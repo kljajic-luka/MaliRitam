@@ -41,57 +41,46 @@ Ovo je naš jednostavan standard na jednoj strani za vođenje **Malog Ritma** na
 
 ---
 
-## 3. Odvojen lični (Student) nalog samo za ovaj projekat — dok poslovni ostaje globalni
+## 3. Najlakše povezivanje sa ličnim (Student) nalogom — radi iz bilo kog foldera
 
-Sve je podešeno tako da se tvoj poslovni i lični GitHub **nikada** ne pomešaju (poslovni nalog i `hireai-me` pravila na ovom računaru ostaju 100% netaknuti):
+Sve smo zapakovali u **jednu bezbednu skriptu** koju možeš da pokreneš iz **bilo kog foldera** na svom Mac-u (ne menja tvoj globalni poslovni nalog):
 
-### Šta je već lokalno podešeno u ovom folderu
-- **Lokalni potpis promena (`--local`):** Samo za `/Users/kljaja01/Desktop/mali-ritam` zaključani su `user.name = kljajic-luka` i `user.email = luka.kljajic.21@singimail.rs`.
-- **Odvojen SSH adresar (`origin`):** Ovaj projekat je vezan za adresu `git@github-personal:kljajic-luka/mali-ritam-ios.git` (umesto HTTPS-a, kako nikada ne bi povukao poslovni `gh` token).
+```bash
+bash /Users/kljaja01/Desktop/mali-ritam/ios/scripts/setup_personal_github.sh && source ~/.zshrc
+```
 
-### Jednokratna podešavanja na tvom Mac-u (2 minuta — bez pravljenja novih ključeva)
-Na tvom Mac-u **već postoje** tvoj lični SSH ključ (`~/.ssh/id_ed25519` za `luka.kljajic.21@singimail.rs`) i već si ulogovan u `gh` sa oba naloga (poslovni je podrazumevani, a `kljajic-luka` je već sačuvan u Keychain-u). Ostaju samo ova **2 kratka koraka**:
+### Šta ta jedna komanda automatski radi za tebe
+1. **Lokalni potpis samo za ovaj projekat (`--local`):** Zaključava `kljajic-luka <luka.kljajic.21@singimail.rs>` i SSH adresu `git@github-personal:kljajic-luka/mali-ritam-ios.git` (tako da nikad ne povuče poslovni nalog).
+2. **Odvojen SSH nadimak (`github-personal` u `~/.ssh/config`):** Koristi tvoj postojeći lični ključ `~/.ssh/id_ed25519` — poslovni `github-hireai` ostaje netaknut. *(Ako taj ključ još nije dodat na GitHub pod nalogom `kljajic-luka`, skripta će ti ga sama kopirati u clipboard i reći tačno gde da ga nalepiš.)*
+3. **Pametni `gh` + `ghp` u `~/.zshrc`:**
+   - **Svuda drugde na računaru:** običan `gh` ostaje **100% tvoj poslovni nalog** (`luka-hireai`).
+   - **Kad si u folderu `mali-ritam`:** i običan `gh` automatski koristi `kljajic-luka` (uz izuzetak `gh auth` komandi).
+   - **Iz bilo kog foldera na računaru:** komanda `ghp` (npr. `ghp pr list` ili `ghp issue list`) uvek koristi `kljajic-luka`.
+4. **Automatsko podešavanje celog GitHub-a (bez ručnog kliktanja):**
+   - Pravi privatni repozitorijum `kljajic-luka/mali-ritam-ios` i šalje zaključanu čistu granu `main`.
+   - Podešava **Squash & Merge** i automatsko brisanje starih radnih grana.
+   - Pravi svih **10 standardnih oznaka (Labels)**.
+   - Uključuje **zaštitu glavne grane (`main`)**, privatnu prijavu bezbednosnih propusta i (gde plan dozvoljava) zaštitu od curenja lozinki (*Secret scanning & Push protection*).
 
-1. **Dodaj lični SSH nadimak `github-personal` u `~/.ssh/config`** (potpuno isto kao što već imaš `github-hireai` za posao):
-   ```bash
-   cat <<'EOF' >> ~/.ssh/config
-
-   # Lični Student nalog (kljajic-luka) za Mali Ritam
-   Host github-personal
-     HostName github.com
-     User git
-     IdentityFile ~/.ssh/id_ed25519
-     IdentitiesOnly yes
-   EOF
-   ```
-   *(Proveri na [github.com/settings/keys](https://github.com/settings/keys) dok si ulogovan kao `kljajic-luka` da je tvoj ključ `~/.ssh/id_ed25519.pub` već dodat na taj nalog; ako nije, kopiraj ga sa `pbcopy < ~/.ssh/id_ed25519.pub` i nalepi.)*
-
-2. **Dodaj kratku prečicu `ghp` (*gh personal*) u `~/.zshrc`** — da običan `gh` uvek ostane poslovni, a `ghp` u letu koristi `kljajic-luka` bez prebacivanja aktivnog naloga:
-   ```bash
-   echo 'alias ghp='\''GH_TOKEN="$(gh auth token --user kljajic-luka)" gh'\''' >> ~/.zshrc && source ~/.zshrc
-   ```
-   - Običan `gh` i svi poslovni repozitorijumi ostaju **100% poslovni**.
-   - Za *Mali Ritam* u terminalu koristiš `ghp` (npr. `ghp pr create`, `ghp issue list`, `ghp run list`).
+> **Jedine 2 sitnice koje po želji klikneš na GitHub stranici (1 minut):**
+> 1. Pod **Settings -> Code security** proveri da su **Secret scanning** i **Push protection** uključeni (ako ih već imaš na Student Pro paketu).
+> 2. Pod **Projects -> New project (Board)** napravi jednostavnu tablu sa 4 kolone: `Čeka red` · `Ove nedelje (max 3)` · `Na proveri na telefonu` · `Završeno`.
 
 > **Bonus tvog GitHub Student Education paketa (besplatan GitHub Pro):** Dobijaš **3.000 besplatnih minuta mesečno** (umesto 2.000), **besplatnu zaštitu glavne grane (`main`) na privatnom repozitorijumu** i lakši put za besplatnu stranicu privatnosti i podrške!
 
 ---
 
-## 4. Jednokratno pravljenje privatnog repozitorijuma i podešavanja (5 minuta)
+## 4. Kako svakodnevno radiš iz bilo kog foldera (kratki primeri)
 
-1. Kad budeš spreman da pošalješ prvu zaključanu verziju na GitHub, napravi **Privatni (Private)** prazan repozitorijum `kljajic-luka/mali-ritam-ios` i pošalji kod jednim korakom:
-   ```bash
-   ghp repo create kljajic-luka/mali-ritam-ios --private
-   git -C /Users/kljaja01/Desktop/mali-ritam push -u origin main
-   ```
-   *(Ne koristimo `--source` kako `gh` ne bi zamenio naš SSH `github-personal` link za HTTPS.)*
-2. Na GitHub stranici novog repozitorijuma uključi ove 4 stvari:
-   - **Settings -> Branches / Rulesets -> `main`:** uključi *Require a pull request before merging*, *Require status checks to pass* (`1. Brza provera` + `2. Jezgro` kad se menja kod), *Block force pushes*. (Besplatno uz Student paket!)
-   - **Settings -> General -> Pull Requests:** ostavi uključeno **Allow squash merging** (i uključi *Automatically delete head branches* da se stare radne grane same brišu posle spajanja).
-   - **Settings -> Code security:** uključi **Secret scanning** i **Push protection** (besplatno blokira slučajno slanje lozinki).
-   - **Issues -> Labels:** dodaj ove kratke oznake: `bug`, `beta-feedback`, `clinical-copy`, `privacy-security`, `docs`, `parking-v1.1`, `parking-v2.0`, `P0-blokira-test`, `P1-pre-objave`, `P2-kasnije`.
-3. Opciono otvori **Projects -> New project (Board)** sa tačno **4 kolone**: `Čeka red` · `Ove nedelje (max 3)` · `Na proveri na telefonu` · `Završeno`.
-4. `.github/CODEOWNERS` i `.github/ISSUE_TEMPLATE/config.yml` su već podešeni za `kljajic-luka/mali-ritam-ios`.
+- **Provera stanja aplikacije iz bilo kog foldera:** `ghp run list -R kljajic-luka/mali-ritam-ios`
+- **Otvaranje nove radne grane i spajanje (kad si u projektu):**
+  ```bash
+  git switch -c fix/moj-zadatak
+  # ... izmene i commit ...
+  git push -u origin fix/moj-zadatak
+  gh pr create
+  ```
+  *(Unutar foldera `mali-ritam` i sam `gh` već zna da koristi `kljajic-luka`, a `ghp` radi isto to iz bilo kog foldera!)*
 
 ---
 
