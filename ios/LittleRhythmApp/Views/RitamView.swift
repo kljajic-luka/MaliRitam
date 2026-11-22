@@ -123,6 +123,14 @@ public struct RitamView: View {
                             accent: palette.accent
                         )
                     )
+                    .accessibilityLabel(
+                        SerbianFormatter.formatDayHeading(
+                            for: day.dateKey,
+                            now: now,
+                            timeZone: tz,
+                            locale: locale
+                        )
+                    )
                     .accessibilityAddTraits(clampedSelectedIndex == index ? .isSelected : [])
                 }
             }

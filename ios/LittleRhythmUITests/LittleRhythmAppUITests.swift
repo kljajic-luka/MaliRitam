@@ -42,7 +42,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         // 3. 2-tap Feed save -> 1-tap "Poništi" undo
         let feedAction = app.buttons["home.action.feed"]
         XCTAssertTrue(feedAction.exists)
-        feedAction.tap()
+        tapScrollingIfNeeded(feedAction, in: app)
 
         let recordNowButton = app.buttons["Zabeleži sada"]
         XCTAssertTrue(recordNowButton.waitForExistence(timeout: 3))
@@ -59,7 +59,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         // 4. 2-tap Diaper save + optional stool appearance ("Zrnasta")
         let diaperAction = app.buttons["home.action.diaper"]
         XCTAssertTrue(diaperAction.exists)
-        diaperAction.tap()
+        tapScrollingIfNeeded(diaperAction, in: app)
 
         let dirtyButton = app.buttons["Prljava"]
         XCTAssertTrue(dirtyButton.waitForExistence(timeout: 5))
@@ -73,7 +73,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Sačuvano"].exists)
 
         // 5. Live dual-side Breastfeeding timer (Start Left -> Switch Right -> Pause -> Save)
-        feedAction.tap()
+        tapScrollingIfNeeded(feedAction, in: app)
         let timerSegment = app.buttons["Tajmer dojenja"]
         XCTAssertTrue(timerSegment.waitForExistence(timeout: 5))
         timerSegment.tap()
@@ -103,7 +103,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         // 6. Live Sleep timer with tag ("Krevetac") -> Stop
         let sleepAction = app.buttons["home.action.sleep"]
         XCTAssertTrue(sleepAction.waitForExistence(timeout: 5))
-        sleepAction.tap()
+        tapScrollingIfNeeded(sleepAction, in: app)
 
         let startSleepButton = app.buttons["sleep.sheet.startTimer"]
         XCTAssertTrue(startSleepButton.waitForExistence(timeout: 5))
@@ -116,7 +116,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Spavanje je u toku"].waitForExistence(timeout: 5))
         let stopSleepButton = app.buttons["Zaustavi tajmer"]
         XCTAssertTrue(stopSleepButton.exists)
-        stopSleepButton.tap()
+        tapScrollingIfNeeded(stopSleepButton, in: app)
 
         XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
 
@@ -249,6 +249,16 @@ final class LittleRhythmAppUITests: XCTestCase {
                 throw caughtError
             }
         }
+    }
+
+    private func tapScrollingIfNeeded(_ element: XCUIElement, in app: XCUIApplication) {
+        let tabBarMinY = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : app.windows.firstMatch.frame.maxY
+        var attempts = 0
+        while (!element.isHittable || element.frame.maxY >= tabBarMinY) && attempts < 3 {
+            app.scrollViews.firstMatch.swipeUp()
+            attempts += 1
+        }
+        element.tap()
     }
 
     private func elementContaining(in app: XCUIApplication, text: String) -> XCUIElement {

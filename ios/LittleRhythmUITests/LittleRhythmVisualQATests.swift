@@ -57,10 +57,13 @@ final class LittleRhythmVisualQATests: XCTestCase {
         // 06. Feed Sheet Quick & Live Dual-Side Timer (Dark)
         try launchScenario("home-active-timers-dark", waitForText: "Dojenje u toku") { app in
             let feedButton = app.buttons["home.action.feed"]
-            if !feedButton.exists {
-                app.swipeUp()
-            }
             XCTAssertTrue(feedButton.waitForExistence(timeout: 3))
+            let tabBarMinY = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : app.windows.firstMatch.frame.maxY
+            var attempts = 0
+            while (!feedButton.isHittable || feedButton.frame.maxY >= tabBarMinY) && attempts < 3 {
+                app.scrollViews.firstMatch.swipeUp()
+                attempts += 1
+            }
             feedButton.tap()
             XCTAssertTrue(app.buttons["Sačuvaj podoj"].waitForExistence(timeout: 3))
             attachScreenshot(of: app, named: "06-feed-sheet-quick-and-timer-dark.png")
