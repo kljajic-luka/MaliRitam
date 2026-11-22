@@ -1,0 +1,56 @@
+name: 💬 Utisak mame / testera iz pilota
+description: Zabeleži anonimni utisak iz ličnog testa ili zatvorenog testa sa 10–30 mama.
+title: "feedback: "
+labels: ["beta-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Privatnost:** Koristi samo anonimne oznake (npr. *„Mama #4“*) — nikada pravo ime, broj telefona ni podatke o bebi.
+
+  - type: dropdown
+    id: wave
+    attributes:
+      label: Iz kog talasa testa je utisak?
+      options:
+        - Lični test na telefonu (Faza 1)
+        - Talas 1 — prvih 5–8 mama
+        - Talas 2 — 10–30 mama
+        - Kratki upitnik (7. dan)
+        - Završni upitnik (21. dan)
+        - Pregled stručnjaka (pedijatar / patronažna / lektor)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: focus
+    attributes:
+      label: Na šta se utisak odnosi?
+      options:
+        - Test u 3 ujutru i brzina unosa (2 dodira / noćne boje)
+        - Jasnoća ekrana, dugmadi i srpskog/engleskog teksta
+        - Ritam i Nauka
+        - Deljenje sa porodicom (Za smenu / Za pregled / Razglednica)
+        - Opšti utisak i poverenje
+    validations:
+      required: true
+
+  - type: textarea
+    id: note
+    attributes:
+      label: Šta je osoba rekla ili primetila?
+      placeholder: Prepiši suštinu utiska običnim rečima...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: decision
+    attributes:
+      label: Predlog šta radimo sa ovim utiskom
+      options:
+        - P0 — Hitna popravka tokom pilota
+        - P1 — Popraviti pre javne objave 1.0
+        - Parking za kasnije (1.1 Pro ili 2.0)
+        - Samo korisna potvrda / beleška (ne zahteva izmenu)
+    validations:
+      required: true

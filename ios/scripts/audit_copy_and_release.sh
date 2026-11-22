@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+IOS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+echo "==> [1/4] Auditing Localizable.xcstrings (bilingual sr-Latn/en parity + forbidden copy)..."
+
+python3 - "$IOS_ROOT" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+ios_root = Path(sys.argv[1])
+catalog_path = ios_root / "LittleRhythmApp/Resources/Localizable.xcstrings"
+data = json.loads(catalog_path.read_text(encoding="utf-8"))
+
+assert data.get("version") == "1.0", "Expected Localizable.xcstrings version 1.0"
+assert data.get("sourceLanguage") == "sr-Latn", "Expected sourceLanguage sr-Latn"
+
+strings = data.get("strings", {})
+assert len(strings) >= 250, f"Expected >= 250 localization keys, found {len(strings)}"
+
+forbidden_words = {
+    "spavao", "spavala", "jeo", "jela", "dečak", "devojčica",
+    "sin", "ćerka", "muško", "žensko", "napredovao", "napredovala",
+    "dobio", "dobila", "hidratacija", "doza", "terapija",
+    "dijagnoza", "lek", "hydrated", "he", "she", "his", "her",
+    "boy", "girl", "dose", "diagnosis", "propustila", "kasniš",
+    "streak", "niz", "obavezno", "cilj",
+    "terapije", "terapiju", "terapijom", "therapy"
+}
+
+forbidden_phrases = [
+    "sve je u redu", "siguran dokaz", "dovoljno mleka",
+    "dovoljno sna", "odlično napreduje", "zdrav ritam",
+    "preporučena strana", "prozor budnosti", "trening sna",
+    "moraš danas", "enough milk", "all is well", "healthy rhythm",
+    "netflix", "hidratacija potvrđena"
+]
+
+approved_therapy_contexts = [
+    "nega i terapija", "care & therapy", "care &amp; therapy", "care and therapy",
+    "caretherapy", "carecategory"
+]
+
+approved_care_medication_line = 'case .medication: return pick("lek", "medication")'
+
+def extract_words(text: str, allow_care_medication_label: bool = False) -> set[str]:
+    scrubbed = text.lower().replace("ne moraš", "")
+    for ctx in approved_therapy_contexts:
+        scrubbed = scrubbed.replace(ctx, " ")
+    if allow_care_medication_label:
+        scrubbed = scrubbed.replace(approved_care_medication_line, " ")
+    return {w for w in re.split(r"[^a-zA-ZčćšžđČĆŠŽĐ]+", scrubbed) if w}
+
+missing_parity = []
+violations = []
+
+for key, entry in strings.items():
+    locs = entry.get("localizations", {})
+    sr = locs.get("sr-Latn", {}).get("stringUnit", {}).get("value", "")
+    en = locs.get("en", {}).get("stringUnit", {}).get("value", "")
+    if not sr or not en:
+        missing_parity.append(key)
+    for lang, val in (("sr-Latn", sr), ("en", en)):
+        lower = val.lower()
+        words = extract_words(lower, allow_care_medication_label=False)
+        if "moraš" in words:
+            violations.append(f"Localizable.xcstrings [{key}][{lang}]: unnegated 'moraš'")
+        bad_words = words & forbidden_words
+        if bad_words:
+            violations.append(f"Localizable.xcstrings [{key}][{lang}]: forbidden words {sorted(bad_words)}")
+        for phrase in forbidden_phrases:
+            if phrase in lower:
+                violations.append(f"Localizable.xcstrings [{key}][{lang}]: forbidden phrase '{phrase}'")
+
+if missing_parity:
+    raise SystemExit(f"FAIL: Missing sr-Latn/en parity on keys: {missing_parity}")
+
+# Audit Swift sources in LittleRhythmApp, LittleRhythmWidgets, plus user-facing catalogs in LittleRhythmCore
+swift_dirs = [
+    ios_root / "LittleRhythmApp",
+    ios_root / "LittleRhythmWidgets",
+]
+core_catalog_files = [
+    ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Domain/ScienceCatalog.swift",
+    ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Formatting/MomSupportCatalog.swift",
+    ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Formatting/SerbianFormatter.swift",
+    ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Formatting/FamilyPostcardFormatter.swift",
+]
+
+swift_files = [p for sdir in swift_dirs for p in sorted(sdir.rglob("*.swift"))] + core_catalog_files
+swift_count = 0
+for path in swift_files:
+    swift_count += 1
+    src = path.read_text(encoding="utf-8")
+    lower = src.lower()
+    is_care_views = path.name == "CareTherapyViews.swift"
+    words = extract_words(lower, allow_care_medication_label=is_care_views)
+    if "moraš" in words:
+        violations.append(f"{path.relative_to(ios_root)}: unnegated 'moraš'")
+    bad_words = words & forbidden_words
+    if bad_words:
+        violations.append(f"{path.relative_to(ios_root)}: forbidden words {sorted(bad_words)}")
+    for phrase in forbidden_phrases:
+        if phrase in lower:
+            violations.append(f"{path.relative_to(ios_root)}: forbidden phrase '{phrase}'")
+
+if violations:
+    for v in violations:
+        print("VIOLATION:", v, file=sys.stderr)
+    raise SystemExit(f"FAIL: {len(violations)} forbidden-copy violation(s) found.")
+
+print(f"    PASS: {len(strings)}/{len(strings)} Localizable.xcstrings keys bilingual parity verified; {swift_count} Swift source files clean.")
+PY
+
+echo "==> [2/4] Validating Plists & Privacy Manifest..."
+plutil -lint \
+  "$IOS_ROOT/PrivacyInfo.xcprivacy" \
+  "$IOS_ROOT/LittleRhythmApp/Info.plist" \
+  "$IOS_ROOT/LittleRhythmWidgets/Info.plist" \
+  "$IOS_ROOT/LittleRhythmApp/LittleRhythmApp.entitlements" \
+  "$IOS_ROOT/LittleRhythmWidgets/LittleRhythmWidgets.entitlements"
+
+echo "==> [3/4] Running LittleRhythmCoreCLIHarness (41/41 contract checks)..."
+(cd "$IOS_ROOT/LittleRhythmCore" && swift run LittleRhythmCoreCLIHarness)
+
+echo "==> [4/4] Building Release Simulator bundle & auditing binary symbol isolation..."
+DERIVED_DATA_DIR="${TMPDIR:-/tmp}/LittleRhythmReleaseAuditDerivedData"
+xcodebuild build \
+  -project "$IOS_ROOT/LittleRhythm.xcodeproj" \
+  -scheme LittleRhythmApp \
+  -configuration Release \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath "$DERIVED_DATA_DIR" \
+  CODE_SIGNING_ALLOWED=NO \
+  -quiet
+
+APP_BIN="$DERIVED_DATA_DIR/Build/Products/Release-iphonesimulator/LittleRhythmApp.app/LittleRhythmApp"
+WIDGET_BIN="$DERIVED_DATA_DIR/Build/Products/Release-iphonesimulator/LittleRhythmApp.app/PlugIns/LittleRhythmWidgets.appex/LittleRhythmWidgets"
+
+if [[ ! -f "$APP_BIN" || ! -f "$WIDGET_BIN" ]]; then
+  echo "FAIL: Expected Release binaries not found at $APP_BIN / $WIDGET_BIN" >&2
+  exit 1
+fi
+
+LEAKS="$(strings "$APP_BIN" "$WIDGET_BIN" | grep -E 'UITestResetLocalData|UITestSeedScenario|UITestScenarioSeeder|SyntheticFixtures|SKProduct|CKContainer' || true)"
+if [[ -n "$LEAKS" ]]; then
+  echo "FAIL: Forbidden test/monetization symbols leaked into Release binary:" >&2
+  echo "$LEAKS" >&2
+  exit 1
+fi
+
+echo "    PASS: Release binaries contain ZERO test seeder, synthetic fixture, StoreKit, or CloudKit symbols."
+echo "ALL COPY & RELEASE ISOLATION AUDITS PASSED."

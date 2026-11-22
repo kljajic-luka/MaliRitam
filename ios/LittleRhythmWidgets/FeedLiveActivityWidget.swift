@@ -1,0 +1,263 @@
+import AppIntents
+import Foundation
+import LittleRhythmCore
+import SwiftUI
+import WidgetKit
+
+#if canImport(ActivityKit) && os(iOS)
+import ActivityKit
+#endif
+
+/// Strict privacy-preserving formatter for Lock Screen breastfeeding Live Activity.
+/// Never displays baby nickname, notes, or private care items.
+public enum FeedLockScreenText {
+    public static func sideBanner(side: BreastSide, locale: AppLocale) -> String {
+        switch (side, locale) {
+        case (.right, .srLatn): return "Dojenje · Desna"
+        case (_, .srLatn): return "Dojenje · Leva"
+        case (.right, .en): return "Nursing · Right"
+        case (_, .en): return "Nursing · Left"
+        }
+    }
+
+    public static func title(locale: AppLocale) -> String {
+        locale == .srLatn ? "Dojenje" : "Nursing"
+    }
+
+    public static func pausedBadge(locale: AppLocale) -> String {
+        locale == .srLatn ? "Pauzirano" : "Paused"
+    }
+
+    public static func switchLabel(locale: AppLocale) -> String {
+        locale == .srLatn ? "Promeni" : "Switch"
+    }
+
+    public static func saveLabel(locale: AppLocale) -> String {
+        locale == .srLatn ? "Sačuvaj" : "Save"
+    }
+
+    public static func pauseAccessibilityLabel(isPaused: Bool, locale: AppLocale) -> String {
+        switch (isPaused, locale) {
+        case (true, .srLatn): return "Nastavi"
+        case (false, .srLatn): return "Pauziraj"
+        case (true, .en): return "Resume"
+        case (false, .en): return "Pause"
+        }
+    }
+
+    public static func compactSideInitial(side: BreastSide, locale: AppLocale) -> String {
+        switch (side, locale) {
+        case (.right, .srLatn): return "D"
+        case (.right, .en): return "R"
+        default: return "L"
+        }
+    }
+}
+
+#if canImport(ActivityKit) && os(iOS)
+public struct FeedLiveActivityWidget: Widget {
+    private static let nightInkBackground = Color(red: 18.0 / 255.0, green: 24.0 / 255.0, blue: 23.0 / 255.0) // #121817
+    private static let nightSurface = Color(red: 23.0 / 255.0, green: 31.0 / 255.0, blue: 29.0 / 255.0) // #171F1D
+    private static let nightPrimaryText = Color(red: 230.0 / 255.0, green: 238.0 / 255.0, blue: 233.0 / 255.0) // #E6EEE9
+    private static let nightSecondaryText = Color(red: 161.0 / 255.0, green: 179.0 / 255.0, blue: 170.0 / 255.0) // #A1B3AA
+    private static let nightAccent = Color(red: 159.0 / 255.0, green: 217.0 / 255.0, blue: 194.0 / 255.0) // #9FD9C2
+    private static let nightBorder = Color(red: 43.0 / 255.0, green: 56.0 / 255.0, blue: 53.0 / 255.0) // #2B3835
+
+    public init() {}
+
+    public var body: some WidgetConfiguration {
+        ActivityConfiguration(for: FeedActivityAttributes.self) { context in
+            let locale = context.state.appLocale
+            let side = context.state.activeSide
+
+            HStack(spacing: 10) {
+                Image(systemName: "drop.fill")
+                    .font(.title3)
+                    .foregroundStyle(Self.nightAccent)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(FeedLockScreenText.sideBanner(side: side, locale: locale))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Self.nightPrimaryText)
+                            .lineLimit(1)
+
+                        if context.state.isPaused {
+                            Text(FeedLockScreenText.pausedBadge(locale: locale))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(Self.nightAccent)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(
+                                    Capsule(style: .continuous)
+                                        .fill(Self.nightSurface)
+                                )
+                                .overlay(
+                                    Capsule(style: .continuous)
+                                        .stroke(Self.nightBorder, lineWidth: 1)
+                                )
+                        }
+                    }
+
+                    timerView(state: context.state)
+                        .font(.headline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Self.nightPrimaryText)
+                }
+
+                Spacer(minLength: 6)
+
+                HStack(spacing: 8) {
+                    Button(intent: SwitchBreastSideLiveActivityIntent()) {
+                        Text(FeedLockScreenText.switchLabel(locale: locale))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Self.nightPrimaryText)
+                            .padding(.horizontal, 12)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(Self.nightSurface)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(Self.nightBorder, lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(.plain)
+
+                    Button(intent: StopFeedLiveActivityIntent()) {
+                        Text(FeedLockScreenText.saveLabel(locale: locale))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Self.nightInkBackground)
+                            .padding(.horizontal, 12)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(Self.nightAccent)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(Self.nightBorder, lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .activityBackgroundTint(Self.nightInkBackground)
+            .activitySystemActionForegroundColor(Self.nightPrimaryText)
+        } dynamicIsland: { context in
+            let locale = context.state.appLocale
+            let side = context.state.activeSide
+
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label(
+                        FeedLockScreenText.sideBanner(side: side, locale: locale),
+                        systemImage: "drop.fill"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Self.nightAccent)
+                    .lineLimit(1)
+                }
+
+                DynamicIslandExpandedRegion(.trailing) {
+                    timerView(state: context.state)
+                        .font(.headline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Self.nightPrimaryText)
+                }
+
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack(spacing: 8) {
+                        Button(intent: PauseResumeFeedLiveActivityIntent()) {
+                            Image(systemName: context.state.isPaused ? "play.fill" : "pause.fill")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Self.nightPrimaryText)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(Self.nightSurface)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .stroke(Self.nightBorder, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(
+                            FeedLockScreenText.pauseAccessibilityLabel(
+                                isPaused: context.state.isPaused,
+                                locale: locale
+                            )
+                        )
+
+                        Button(intent: SwitchBreastSideLiveActivityIntent()) {
+                            Text(FeedLockScreenText.switchLabel(locale: locale))
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Self.nightPrimaryText)
+                                .padding(.horizontal, 10)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(Self.nightSurface)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .stroke(Self.nightBorder, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+
+                        Spacer(minLength: 4)
+
+                        Button(intent: StopFeedLiveActivityIntent()) {
+                            Text(FeedLockScreenText.saveLabel(locale: locale))
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Self.nightInkBackground)
+                                .padding(.horizontal, 12)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(Self.nightAccent)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .stroke(Self.nightBorder, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            } compactLeading: {
+                HStack(spacing: 3) {
+                    Image(systemName: "drop.fill")
+                        .font(.caption2)
+                        .foregroundStyle(Self.nightAccent)
+                    Text(FeedLockScreenText.compactSideInitial(side: side, locale: locale))
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(Self.nightPrimaryText)
+                }
+            } compactTrailing: {
+                timerView(state: context.state)
+                    .monospacedDigit()
+                    .foregroundStyle(context.state.isPaused ? Self.nightSecondaryText : Self.nightPrimaryText)
+            } minimal: {
+                Image(systemName: "drop.fill")
+                    .foregroundStyle(Self.nightAccent)
+            }
+            .keylineTint(Self.nightAccent)
+        }
+    }
+
+    @ViewBuilder
+    private func timerView(state: FeedActivityAttributes.ContentState) -> some View {
+        if state.isPaused {
+            Text(FeedActivityAttributes.ContentState.formatElapsedClock(seconds: state.pausedElapsedSeconds))
+        } else {
+            Text(state.timerAnchorUtc, style: .timer)
+        }
+    }
+}
+#endif

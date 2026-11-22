@@ -1,0 +1,13 @@
+// Release configuration — strict App Store production build.
+// Zero synthetic fixtures, zero UI test flags, zero extra compilation conditions.
+
+LR_APP_BUNDLE_ID = com.kljaja.littlerhythm
+LR_WIDGETS_BUNDLE_ID = com.kljaja.littlerhythm.widgets
+LR_UITESTS_BUNDLE_ID = com.kljaja.littlerhythm.uitests
+LR_APP_GROUP_ID = group.com.kljaja.littlerhythm
+
+// Optional external 2-question caregiver poll URL (empty by default in Release 1.0).
+// Note: if setting an HTTPS URL later, escape '//' in xcconfig as 'https:/$()/...'
+LR_CAREGIVER_POLL_URL =
+
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited)

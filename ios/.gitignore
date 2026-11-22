@@ -1,0 +1,18 @@
+# iOS privacy & build artifact guardrails (local-only safety net)
+.DS_Store
+.env*
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.mrbak
+*.xcresult
+*.ipa
+*.dSYM
+*.mobileprovision
+*.p12
+*.cer
+DerivedData/
+.build/
+.swiftpm/
+**/xcuserdata/
+qa-artifacts/

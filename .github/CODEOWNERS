@@ -1,0 +1,9 @@
+# Vlasništvo nad kritičnim fajlovima (CODEOWNERS)
+# GitHub automatski traži odobrenje vlasnika za svaku osetljivu izmenu.
+
+*                                                           @kljajic-luka
+/ios/LittleRhythmCore/                                      @kljajic-luka
+/ios/Config/Release.xcconfig                                @kljajic-luka
+/ios/PrivacyInfo.xcprivacy                                  @kljajic-luka
+/ios/LittleRhythmApp/Resources/Localizable.xcstrings        @kljajic-luka
+/.github/                                                   @kljajic-luka

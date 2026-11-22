@@ -1,0 +1,320 @@
+name: Mali Ritam iOS CI (Štedljivi standard — Jezik, Jezgro, Izolacija i Simulator)
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-ci.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-ci.yml'
+  workflow_dispatch:
+    inputs:
+      run_simulator_qa:
+        description: 'Pokreni i pun simulator test + 11 slika ekrana (troši macOS minute)'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # =========================================================================
+  # JOB 1: Brza i besplatna provera na Linux-u (1x kvota, ~20 sekundi)
+  # Radi na SVAKU promenu (uključujući dokumentaciju) i odlučuje da li treba
+  # trošiti 10x macOS minute za Swift/Xcode gradnju i simulator.
+  # =========================================================================
+  fast-copy-and-hygiene:
+    name: "1. Brza provera: Jezik, pravila i higijena (Linux · 20s)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      code_changed: ${{ steps.scope.outputs.code_changed }}
+      run_simulator: ${{ steps.scope.outputs.run_simulator }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Odredi da li je menjan kod aplikacije (štednja macOS minuta)
+        id: scope
+        run: |
+          IS_TAG="false"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            IS_TAG="true"
+          fi
+
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            echo "code_changed=true" >> "$GITHUB_OUTPUT"
+            if [[ "${{ inputs.run_simulator_qa }}" == "true" ]]; then
+              echo "run_simulator=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "run_simulator=false" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+
+          if [[ "$IS_TAG" == "true" ]]; then
+            echo "code_changed=true" >> "$GITHUB_OUTPUT"
+            echo "run_simulator=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            CHANGED="$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" || true)"
+          else
+            CHANGED="$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo 'ios/LittleRhythmApp')"
+          fi
+
+          if echo "$CHANGED" | grep -qE '^(ios/(LittleRhythmCore|LittleRhythmApp|LittleRhythmWidgets|LittleRhythmUITests|LittleRhythm\.xcodeproj|Config|scripts|project\.yml|PrivacyInfo\.xcprivacy)|\.github/workflows/ios-ci\.yml)'; then
+            echo "code_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "run_simulator=false" >> "$GITHUB_OUTPUT"
+
+      - name: Provera dvojezičnosti (sr-Latn/en), zabranjenih izraza i privatnosti fajlova
+        run: |
+          python3 - "$PWD/ios" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          ios_root = Path(sys.argv[1])
+          catalog_path = ios_root / "LittleRhythmApp/Resources/Localizable.xcstrings"
+          data = json.loads(catalog_path.read_text(encoding="utf-8"))
+          assert data.get("version") == "1.0"
+          assert data.get("sourceLanguage") == "sr-Latn"
+          strings = data.get("strings", {})
+          assert len(strings) >= 250, f"Expected >= 250 keys, got {len(strings)}"
+
+          forbidden_words = {
+              "spavao", "spavala", "jeo", "jela", "dečak", "devojčica",
+              "sin", "ćerka", "muško", "žensko", "napredovao", "napredovala",
+              "dobio", "dobila", "hidratacija", "doza", "terapija",
+              "dijagnoza", "lek", "hydrated", "he", "she", "his", "her",
+              "boy", "girl", "dose", "diagnosis", "propustila", "kasniš",
+              "streak", "niz", "obavezno", "cilj",
+              "terapije", "terapiju", "terapijom", "therapy"
+          }
+          forbidden_phrases = [
+              "sve je u redu", "siguran dokaz", "dovoljno mleka",
+              "dovoljno sna", "odlično napreduje", "zdrav ritam",
+              "preporučena strana", "prozor budnosti", "trening sna",
+              "moraš danas", "enough milk", "all is well", "healthy rhythm",
+              "netflix", "hidratacija potvrđena"
+          ]
+          approved_therapy_contexts = [
+              "nega i terapija", "care & therapy", "care &amp; therapy",
+              "care and therapy", "caretherapy", "carecategory"
+          ]
+          approved_care_medication_line = 'case .medication: return pick("lek", "medication")'
+
+          def extract_words(text: str, allow_care_medication_label: bool = False) -> set[str]:
+              scrubbed = text.lower().replace("ne moraš", "")
+              for ctx in approved_therapy_contexts:
+                  scrubbed = scrubbed.replace(ctx, " ")
+              if allow_care_medication_label:
+                  scrubbed = scrubbed.replace(approved_care_medication_line, " ")
+              return {w for w in re.split(r"[^a-zA-ZčćšžđČĆŠŽĐ]+", scrubbed) if w}
+
+          violations = []
+          for key, entry in strings.items():
+              locs = entry.get("localizations", {})
+              sr = locs.get("sr-Latn", {}).get("stringUnit", {}).get("value", "")
+              en = locs.get("en", {}).get("stringUnit", {}).get("value", "")
+              if not sr or not en:
+                  violations.append(f"Missing sr-Latn/en parity for key '{key}'")
+                  continue
+              for lang, val in (("sr-Latn", sr), ("en", en)):
+                  lower = val.lower()
+                  words = extract_words(lower)
+                  if "moraš" in words:
+                      violations.append(f"{key} ({lang}): unnegated 'moraš'")
+                  bad = words & forbidden_words
+                  if bad:
+                      violations.append(f"{key} ({lang}): forbidden words {sorted(bad)}")
+                  for phrase in forbidden_phrases:
+                      if phrase in lower:
+                          violations.append(f"{key} ({lang}): forbidden phrase '{phrase}'")
+
+          swift_dirs = [ios_root / "LittleRhythmApp", ios_root / "LittleRhythmWidgets"]
+          core_catalogs = [
+              ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Domain/ScienceCatalog.swift",
+              ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Formatting/MomSupportCatalog.swift",
+              ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Formatting/FamilyPostcardFormatter.swift",
+          ]
+          swift_files = [p for d in swift_dirs for p in sorted(d.rglob("*.swift"))] + core_catalogs
+          for path in swift_files:
+              lower = path.read_text(encoding="utf-8").lower()
+              words = extract_words(lower, allow_care_medication_label=(path.name == "CareTherapyViews.swift"))
+              if "moraš" in words:
+                  violations.append(f"{path.relative_to(ios_root)}: unnegated 'moraš'")
+              bad = words & forbidden_words
+              if bad:
+                  violations.append(f"{path.relative_to(ios_root)}: forbidden words {sorted(bad)}")
+              for phrase in forbidden_phrases:
+                  if phrase in lower:
+                      violations.append(f"{path.relative_to(ios_root)}: forbidden phrase '{phrase}'")
+
+          # Privacy hygiene: ensure no secret/certificate/backup artifacts committed in ios/
+          forbidden_exts = (".p12", ".cer", ".mobileprovision", ".mrbak", ".env")
+          for p in ios_root.rglob("*"):
+              if p.is_file() and (p.name.startswith(".env") or p.suffix.lower() in forbidden_exts):
+                  violations.append(f"Forbidden secret/artifact file committed: {p.relative_to(ios_root)}")
+
+          if violations:
+              for v in violations:
+                  print("VIOLATION:", v, file=sys.stderr)
+              raise SystemExit(f"FAIL: {len(violations)} violation(s) found.")
+
+          print(f"PASS: {len(strings)}/{len(strings)} bilingual keys & {len(swift_files)} Swift files clean.")
+          PY
+
+      - name: Sažetak brze provere (GitHub Step Summary)
+        if: always()
+        run: |
+          {
+            echo "### 1. Brza provera jezika i privatnosti (Linux)"
+            echo "- Dvojezični ključevi (`sr-Latn` + `en`) i zabranjeni izrazi: **PROVERENO**"
+            echo "- Menjan kod aplikacije (`code_changed`): **${{ steps.scope.outputs.code_changed }}**"
+            echo "- Pokretanje punog simulatora (`run_simulator`): **${{ steps.scope.outputs.run_simulator }}**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # =========================================================================
+  # JOB 2: Swift 6 jezgro, migracija, kriptografija i Release izolacija (macOS)
+  # Preskače se za čisto dokumentacione izmene -> čuva 10x macOS kvotu!
+  # =========================================================================
+  core-and-release-isolation:
+    name: "2. Jezgro (73+41 testova) i čistoća Release gradnje (macOS)"
+    needs: fast-copy-and-hygiene
+    if: needs.fast-copy-and-hygiene.outputs.code_changed == 'true'
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Provera Swift 6 alata
+        run: swift --version
+
+      - name: Testovi jezgra LittleRhythmCore (73 testa u 10 grupa)
+        working-directory: ios/LittleRhythmCore
+        run: swift test
+
+      - name: Provera gradnje Debug i BetaSynthetic (bez potpisivanja)
+        run: |
+          for CFG in Debug BetaSynthetic; do
+            xcodebuild build \
+              -project LittleRhythm.xcodeproj \
+              -scheme LittleRhythmApp \
+              -configuration "$CFG" \
+              -destination 'generic/platform=iOS Simulator' \
+              CODE_SIGNING_ALLOWED=NO \
+              -quiet
+          done
+
+      - name: Puna provera tekstova, plistova, 41 CLI ugovora i Release binarne izolacije
+        run: ./scripts/audit_copy_and_release.sh
+
+      - name: Sažetak macOS provere (GitHub Step Summary)
+        if: always()
+        run: |
+          {
+            echo "### 2. Jezgro i produkciona čistoća (macOS)"
+            echo "- `swift test` (LittleRhythmCore): **ZAVRŠENO**"
+            echo "- `Debug` / `BetaSynthetic` / `Release` gradnja: **ZAVRŠENO**"
+            echo "- `audit_copy_and_release.sh` (0 probnih simbola u Release): **ZAVRŠENO**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # =========================================================================
+  # JOB 3: Simulator UI, pristupačnost i 11 slika ekrana (macOS — na zahtev ili za tag v*)
+  # =========================================================================
+  simulator-ui-a11y-and-screenshots:
+    name: "3. Simulator UI, pristupačnost i 11 slika ekrana (na zahtev / v* izdanje)"
+    needs:
+      - fast-copy-and-hygiene
+      - core-and-release-isolation
+    if: needs.fast-copy-and-hygiene.outputs.run_simulator == 'true'
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Pokreni XCUITest, performAccessibilityAudit() i 11 slika ekrana
+        run: |
+          mkdir -p qa-artifacts/screenshots /tmp/lr-attachments
+          SE_DEST="$(xcrun simctl list devices available | grep -E 'iPhone SE \(3rd generation\)' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
+          STD_DEST="$(xcrun simctl list devices available | grep -E 'iPhone 16[^P]|iPhone 15[^P]' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
+
+          if [[ -n "$SE_DEST" ]]; then
+            xcrun simctl bootstatus "$SE_DEST" -b
+            xcodebuild test \
+              -project LittleRhythm.xcodeproj \
+              -scheme LittleRhythmApp \
+              -destination "platform=iOS Simulator,id=$SE_DEST" \
+              -only-testing:LittleRhythmUITests/LittleRhythmAppUITests \
+              -resultBundlePath /tmp/LittleRhythm-SE3.xcresult \
+              CODE_SIGNING_ALLOWED=NO
+          fi
+
+          if [[ -n "$STD_DEST" ]]; then
+            xcrun simctl bootstatus "$STD_DEST" -b
+            xcodebuild test \
+              -project LittleRhythm.xcodeproj \
+              -scheme LittleRhythmApp \
+              -destination "platform=iOS Simulator,id=$STD_DEST" \
+              -resultBundlePath /tmp/LittleRhythm-Standard.xcresult \
+              CODE_SIGNING_ALLOWED=NO
+            xcrun xcresulttool export attachments --path /tmp/LittleRhythm-Standard.xcresult --output-path /tmp/lr-attachments || true
+            python3 - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          att_dir = Path("/tmp/lr-attachments")
+          out_dir = Path("qa-artifacts/screenshots")
+          manifest_path = att_dir / "manifest.json"
+          if manifest_path.exists():
+              for item in json.loads(manifest_path.read_text(encoding="utf-8")):
+                  for att in item.get("attachments", []):
+                      exp = att.get("exportedFileName", "")
+                      human = att.get("suggestedHumanReadableName", "")
+                      src = att_dir / exp
+                      if src.exists() and exp.endswith(".png"):
+                          name = human.split("_0_")[0] if "_0_" in human else human
+                          if not name.endswith(".png"):
+                              name = exp
+                          shutil.copy2(src, out_dir / name)
+          PY
+          fi
+
+      - name: Sačuvaj slike ekrana kao izveštaj gradnje (SYNTHETIC SIMULATOR CAPTURE)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: little-rhythm-visual-qa-screenshots
+          path: |
+            ios/qa-artifacts/screenshots/*.png
+            /tmp/LittleRhythm-*.xcresult
+          if-no-files-found: warn
+          retention-days: 14

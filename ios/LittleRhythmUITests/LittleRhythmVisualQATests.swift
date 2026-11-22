@@ -1,0 +1,135 @@
+import Foundation
+
+#if canImport(XCTest)
+import XCTest
+
+/// Automated Visual & Screenshot QA Harness (`SYNTHETIC SIMULATOR CAPTURE`).
+/// Launches deterministic `-UITestSeedScenario <name>` states and attaches labeled PNGs
+/// for all 11 visual QA matrix scenarios defined in `05-ENGINEERING-QA-CICD-AND-OPERATIONS.md` §3 Layer 3.
+@MainActor
+final class LittleRhythmVisualQATests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    func testGenerateVisualQAScreenshotMatrix() throws {
+        // 01. Onboarding Light & Dark
+        try launchScenario("onboarding-light", waitForText: "Počni bez naloga") { app in
+            attachScreenshot(of: app, named: "01-onboarding-light.png")
+        }
+        try launchScenario("onboarding-dark", waitForText: "Počni bez naloga") { app in
+            attachScreenshot(of: app, named: "01-onboarding-dark.png")
+        }
+
+        // 02. Home Empty & 3-Day Gap (Light)
+        try launchScenario("home-empty-light", waitForText: "Poslednji zapisi") { app in
+            attachScreenshot(of: app, named: "02-home-empty-light.png")
+        }
+        try launchScenario("home-3day-gap-light", waitForText: "Poslednji zapisi") { app in
+            attachScreenshot(of: app, named: "02-home-3day-gap-light.png")
+        }
+
+        // 03. Home Populated Light & Dark
+        try launchScenario("home-populated-light", waitForText: "Poslednji zapisi") { app in
+            attachScreenshot(of: app, named: "03-home-populated-light.png")
+        }
+        try launchScenario("home-populated-dark", waitForText: "Poslednji zapisi") { app in
+            attachScreenshot(of: app, named: "03-home-populated-dark.png")
+        }
+
+        // 04. Home Active Sleep & Feed Timers (Dark)
+        try launchScenario("home-active-timers-dark", waitForText: "Spavanje je u toku") { app in
+            attachScreenshot(of: app, named: "04-home-active-sleep-and-feed-dark.png")
+        }
+
+        // 05. Home AX5 Accessibility Dynamic Type (Light)
+        try launchScenario(
+            "home-populated-light",
+            extraArgs: [
+                "-UIPreferredContentSizeCategoryName",
+                "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge"
+            ],
+            waitForText: "Poslednji zapisi"
+        ) { app in
+            attachScreenshot(of: app, named: "05-home-ax5-accessibility-light.png")
+        }
+
+        // 06. Feed Sheet Quick & Live Dual-Side Timer (Dark)
+        try launchScenario("home-active-timers-dark", waitForText: "Dojenje u toku") { app in
+            let feedButton = app.buttons["home.action.feed"]
+            if !feedButton.exists {
+                app.swipeUp()
+            }
+            XCTAssertTrue(feedButton.waitForExistence(timeout: 3))
+            feedButton.tap()
+            XCTAssertTrue(app.buttons["Sačuvaj podoj"].waitForExistence(timeout: 3))
+            attachScreenshot(of: app, named: "06-feed-sheet-quick-and-timer-dark.png")
+        }
+
+        // 07. Home Saved Undo Banner ("Sačuvano · Poništi")
+        try launchScenario("home-saved-undo", waitForText: "Sačuvano") { app in
+            XCTAssertTrue(app.buttons["Poništi"].exists)
+            attachScreenshot(of: app, named: "07-home-saved-undo-and-error-states.png")
+        }
+
+        // 08. Ritam 24-Hour Concentric Radial Clock & Charts (Light & Dark)
+        try launchScenario("ritam-light", waitForText: "24-časovni sat ritma") { app in
+            attachScreenshot(of: app, named: "08-ritam-clock-and-charts-light.png")
+        }
+        try launchScenario("ritam-dark", waitForText: "24-časovni sat ritma") { app in
+            attachScreenshot(of: app, named: "08-ritam-clock-dark.png")
+        }
+
+        // 09. Nauka Blumberg Decoder & Research Cards (Light)
+        try launchScenario("nauka-light", waitForText: "Da li je ovo normalno?") { app in
+            attachScreenshot(of: app, named: "09-nauka-decoder-and-cards-light.png")
+        }
+
+        // 10. Zapisi Day-Grouped History & Private Nega i terapija (Light)
+        try launchScenario("zapisi-care-light", waitForText: "Upravljaj negom") { app in
+            attachScreenshot(of: app, named: "10-zapisi-day-grouped-and-care-light.png")
+        }
+
+        // 11. Shift Handoff / Checkup / Family Postcard (Light)
+        try launchScenario("home-populated-light", waitForText: "Poslednji zapisi") { app in
+            let viewsMenu = app.buttons["Pregledi"]
+            XCTAssertTrue(viewsMenu.waitForExistence(timeout: 3))
+            viewsMenu.tap()
+            let postcardButton = app.buttons["Dnevna razglednica"]
+            XCTAssertTrue(postcardButton.waitForExistence(timeout: 3))
+            postcardButton.tap()
+            XCTAssertTrue(
+                app.descendants(matching: .any)
+                    .matching(NSPredicate(format: "label CONTAINS %@", "Pregled poruke za poslednja 24 sata"))
+                    .firstMatch
+                    .waitForExistence(timeout: 3)
+            )
+            attachScreenshot(of: app, named: "11-handoff-checkup-postcard-light.png")
+        }
+    }
+
+    private func launchScenario(
+        _ scenario: String,
+        extraArgs: [String] = [],
+        waitForText: String,
+        action: (XCUIApplication) throws -> Void
+    ) throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", scenario] + extraArgs
+        app.launch()
+        let target = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", waitForText))
+            .firstMatch
+        XCTAssertTrue(target.waitForExistence(timeout: 6), "Expected '\(waitForText)' in scenario \(scenario)")
+        try action(app)
+        app.terminate()
+    }
+
+    private func attachScreenshot(of app: XCUIApplication, named name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
+#endif

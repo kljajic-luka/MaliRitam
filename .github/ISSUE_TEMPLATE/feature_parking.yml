@@ -1,0 +1,40 @@
+name: 🅿️ Ideja za „Parking posle 1.0“
+description: Sačuvaj dobru ideju za buduće verzije (1.1 Pro / 2.0) a da ne ometa mirnu isporuku verzije 1.0.
+title: "parking: "
+labels: ["parking-v1.1", "P2-kasnije"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Svaka dobra ideja koja nije neophodna za prvu verziju 1.0 ide ovde da se ne zaboravi, a da verzija 1.0 ostane mirna, jednostavna i završena na vreme.
+
+  - type: dropdown
+    id: phase
+    attributes:
+      label: U koju buduću fazu najbolje spada?
+      options:
+        - Verzija 1.1 (Mali Ritam Pro — jednokratno porodično otključavanje)
+        - Verzija 2.0 (Deljenje između više telefona — iPhone / Android)
+        - Kasnije razmotriti
+    validations:
+      required: true
+
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Kako ova ideja konkretno pomaže mami ili roditelju?
+      placeholder: Opiši u 2–3 obične rečenice šta roditelj vidi i oseća...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: guardrails
+    attributes:
+      label: Provera naših crvenih linija
+      options:
+        - label: Ne zaključava osnovno beleženje, noćni režim, 7-dnevni Ritam, Nauku ni izvoz podataka iza plaćanja
+          required: true
+        - label: Ne uvodi medicinske ocene, dijagnoze, preporuke doza ni osećaj krivice
+          required: true
+        - label: Poštuje privatnost (posebno izolaciju sekcije Nega i terapija)
+          required: true

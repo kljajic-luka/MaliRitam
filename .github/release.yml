@@ -1,0 +1,28 @@
+# Automatsko grupisanje beleški za nova izdanja (GitHub Releases)
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+  categories:
+    - title: "✨ Novo za mame i roditelje"
+      labels:
+        - feat
+        - enhancement
+    - title: "🐛 Popravke grešaka"
+      labels:
+        - bug
+        - fix
+    - title: "💬 Unapređenja iz testa sa mamama"
+      labels:
+        - beta-feedback
+    - title: "🔒 Privatnost, bezbednost i stručni tekstovi"
+      labels:
+        - privacy-security
+        - clinical-copy
+    - title: "📚 Dokumentacija i održavanje"
+      labels:
+        - docs
+        - chore
+    - title: "Ostale promene"
+      labels:
+        - "*"

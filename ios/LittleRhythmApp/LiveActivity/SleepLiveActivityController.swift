@@ -1,0 +1,64 @@
+import Foundation
+import LittleRhythmCore
+
+#if canImport(ActivityKit) && os(iOS)
+import ActivityKit
+#endif
+
+/// Coordinates opt-in Lock Screen Live Activities for an active sleep timer.
+@MainActor
+public final class SleepLiveActivityController {
+    public init() {}
+
+    public func sync(
+        activeSleep: ActiveSleepDraft?,
+        preferences: UserPreferences,
+        timeZone: TimeZone
+    ) async {
+        #if canImport(ActivityKit) && os(iOS)
+        guard preferences.sleepLiveActivityEnabled,
+              let draft = activeSleep,
+              ActivityAuthorizationInfo().areActivitiesEnabled else {
+            await endAll()
+            return
+        }
+
+        let clockText = SerbianFormatter.formatClock24(draft.startedAtUtc, in: timeZone)
+        let state = SleepActivityAttributes.ContentState(
+            startedAtUtc: draft.startedAtUtc,
+            startedClockText: clockText,
+            localeRaw: preferences.preferredLocale.rawValue
+        )
+        let content = ActivityContent(state: state, staleDate: nil)
+
+        var matched = false
+        for activity in Activity<SleepActivityAttributes>.activities {
+            if activity.attributes.draftId == draft.id {
+                matched = true
+                await activity.update(content)
+            } else {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+
+        if !matched {
+            let attributes = SleepActivityAttributes(draftId: draft.id)
+            _ = try? Activity.request(
+                attributes: attributes,
+                content: content,
+                pushType: nil
+            )
+        }
+        #else
+        _ = (activeSleep, preferences, timeZone)
+        #endif
+    }
+
+    public func endAll() async {
+        #if canImport(ActivityKit) && os(iOS)
+        for activity in Activity<SleepActivityAttributes>.activities {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
+        #endif
+    }
+}

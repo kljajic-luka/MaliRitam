@@ -39,3 +39,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# iOS / Swift / Xcode
+ios/.build/
+ios/.swiftpm/
+ios/**/.build/
+ios/**/.swiftpm/
+ios/DerivedData/
+ios/**/xcuserdata/
+ios/**/*.xcworkspace/xcuserdata/
+ios/**/*.xcodeproj/project.xcworkspace/xcuserdata/
+ios/**/*.ipa
+ios/**/*.dSYM
+ios/**/*.mobileprovision
+ios/**/*.p12
+ios/**/*.cer

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Prijava bezbednosnog ili privatnosnog propusta (Security)
+    url: https://github.com/kljajic-luka/mali-ritam-ios/security/advisories/new
+    about: Nikada ne prijavljuj bezbednosne propuste niti privatne podatke bebe u običnom tiketu — koristi privatnu prijavu.

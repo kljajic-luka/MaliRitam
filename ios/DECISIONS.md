@@ -1,0 +1,105 @@
+# Architecture Decision Records (ADR)
+
+> **v2 Planning Baseline:** `ADR-001` through `ADR-008` record the original v1.0 foundation. `ADR-009` through `ADR-015` record the approved **v2 full-companion product & engineering decisions** detailed in [docs/README.md](docs/README.md).
+
+---
+
+## Historical v1.0 Foundation (`ADR-001` .. `ADR-008`)
+
+### ADR-001: Native SwiftUI (iOS 17+) in Isolated `ios/` Folder
+- **Status:** Accepted (Active)
+- **Decision:** Build the production app as a native Swift 6 / SwiftUI app targeting iOS 17+ inside `/Users/kljaja01/Desktop/mali-ritam/ios/`, leaving the legacy Next.js web prototype untouched.
+- **Consequences:** Direct access to iOS file protection, `CoreHaptics`, `VoiceOver`, `Dynamic Type`, `Canvas`, `Charts`, `CryptoKit`, `AppIntents`, `WidgetKit`, and `ActivityKit`; zero web-wrapper review risk.
+
+### ADR-002: Global English Internals, Localized User-Facing Brand
+- **Status:** Accepted (Active)
+- **Decision:** Use global English for Swift module names (`LittleRhythmCore`), bundle identifiers (`com.kljaja.littlerhythm`), App Group (`group.com.kljaja.littlerhythm`), and code symbols; localize the user-facing display name (`Mali Ritam` in `sr-Latn`, `Little Rhythm` in `en`).
+- **Consequences:** Clean multi-language expansion without renaming targets, bundle IDs, or stored schemas later.
+
+### ADR-003: Local-Only v1.0 with Zero External Dependencies
+- **Status:** Extended by `ADR-013`, `ADR-014`, `ADR-015`
+- **Decision:** Ship Release 1 without accounts, backend sync, analytics SDKs, or third-party Swift packages, using native Apple frameworks only (`Foundation`, `SQLite3`, `SwiftUI`, `Charts`, `CryptoKit`, `ActivityKit`, `WidgetKit`, `AppIntents`, `CoreHaptics`, `MetricKit`, `OSLog`).
+- **Consequences:** Zero server operating costs, genuine Apple `"Data Not Collected"` privacy posture, and zero supply-chain dependency risk in Release 1.
+
+### ADR-004: Strict Backup Exclusion & Complete File Protection
+- **Status:** Active (Extended by `ADR-013` and `ADR-015`)
+- **Decision:** Store the primary SQLite database in a `0o700` private App Support directory with `isExcludedFromBackup = true` and `FileProtectionType.complete` on iOS. Never weaken primary DB file protection for widgets or Siri intents.
+- **Consequences:** Sensitive baby logs never leak into automatic unencrypted backups; recovery is provided via explicit user-controlled portable JSON/CSV backups (`ADR-013`).
+
+### ADR-005: Cloud-Ready Local Schema from Day 1
+- **Status:** Extended by `ADR-012` and `ADR-014`
+- **Decision:** Use UUID event IDs, UTC instants alongside `entered_tz` and `entered_offset_sec`, soft deletes (`deleted_at_utc`), monotonic per-row `revision`, and `PRAGMA user_version` migrations from schema `v1`.
+
+### ADR-006: Sparse-First Factual Baby Layer + Non-Clinical Mom Support Notes
+- **Status:** Extended by `ADR-010`
+- **Decision:** Record and display only factual baby observations and freshness; prohibit daily targets, streaks, fake zeros, hydration judgments, wake-window predictions, and gendered baby grammar.
+
+### ADR-007: Instant 1–2 Tap Feed/Diaper Capture + Persistent Local Sleep Timer
+- **Status:** Extended by `ADR-011`
+- **Decision:** Preserve 1–2 tap instant feed/diaper saves as the default fast path at 3 a.m. alongside persisted sleep timers, extended in `ADR-011` with an opt-in live dual-side breastfeeding timer and richer optional details.
+
+### ADR-008: System-First Theme with 1-Tap Override & Optional Auto Night Hours
+- **Status:** Accepted (Active — palette reconciled to Quiet Bedside Notebook Day `#F7F4EF` / Night `#121817`)
+- **Decision:** Resolve theme from `UserPreferences.themePreference` (`.system` default), honoring explicit `.day` (`Jutarnji lan`) or `.night` (`Noćni mir`) overrides and an optional `autoNightHoursEnabled` schedule (`21:00–06:29` local time).
+
+---
+
+## Approved v2 Full-Companion Decisions (`ADR-009` .. `ADR-015`)
+
+### ADR-009: 4-Tab Companion Architecture in Quiet Bedside Notebook Aesthetic
+- **Status:** Accepted
+- **Decision:** Expand navigation from 2 tabs to **4 native tabs** (`Početna`, `Ritam`, `Nauka`, `Zapisi`) styled strictly under the **Quiet Bedside Notebook** visual contract (`#F7F4EF`/`#216052` Day; `#121817`/`#9FD9C2` Night; alignment & hairline dividers over card walls; `52 pt` action rows; `>= 44 pt` targets; `AX5` reflow). Use a **Layered Bedside Hierarchy** on `Početna` (active timers + 3-row ledger + 3 primary actions above a hairline divider; quiet opt-in `Nega i terapija` / Tummy Time strip + 1 collapsible contextual Brain Micro-Insight below).
+- **Consequences:** Delivers full Web App companion depth without sacrificing 3 a.m. two-tap serenity or Quiet Bedside Notebook craft.
+
+### ADR-010: Strict 3-Layer Pediatric Trust Separation (Factual Logs vs. Peer-Reviewed Science)
+- **Status:** Accepted
+- **Decision:** Restore the Web App's visual rhythm (`Ritam` 24h concentric clock & 7-day charts) and neuroscience education (`Nauka` 5 articles + interactive *"Da li je ovo normalno?"* Blumberg sleep decoder + contextual Brain Micro-Insights + safe sleep / pediatrician red-flag checklist), while strictly enforcing **3-Layer Trust Separation**:
+  1. Personal logs and `Ritam` charts show **factual observations only** (no pass/fail target bands, no `"6+ wet"` goal lines, no clinical adequacy verdicts, no wake-window countdowns, no fake `0` counts on sparse days).
+  2. `Nauka` cites original peer-reviewed researchers & institutions directly (Fenton & Wallisch NYU, Blumberg Iowa, Spencer UMass, Lampl Emory, AAP, Halo Beba / UNICEF Serbia) with **zero Netflix *"Babies"* branding**.
+  3. All baby references across every surface (including `Dnevna razglednica`) are **strictly gender-neutral Serbian (`sr-Latn`) and English (`en`)**.
+- **Consequences:** Preserves warmth and evidence-based education while preventing Apple Guideline 1.4.1 clinical rejection and sparse-logging guilt.
+
+### ADR-011: Full Web App Logging Parity + Optional Baby Profile + Private `Nega i terapija`
+- **Status:** Accepted
+- **Decision:** Add Web App logging depth strictly as **opt-in enrichments** preserving zero onboarding friction and 2-tap instant logging:
+  - Live dual-side Breastfeeding timer (`ActiveFeedDraft`: L/R switch, pause, duration) alongside instant 2-tap feed save.
+  - Bottle milk type (`Izdojeno mleko` / `Adaptirana formula`) + `ml`/`oz` unit preference (canonically stored in `volumeMl`).
+  - Sleep context tags (`Krevetac`, `Naručje`, `Kolica`, `Aktivan san`) + optional short notes (`<= 160` chars).
+  - Neutral stool appearance notes on dirty diapers (`Senf žuta`, `Žuto-zelena`, `Zrnasta`, `Braon`).
+  - `Vreme na stomaku` (Tummy Time) quick-log event.
+  - Private, strictly local `Nega i terapija` module (Vitamin D, diaper cream, saline drops templates + custom items, action verbs `Davanje`/`Nanošenje`, optional personal pediatrician note, pin/archive, 30-min duplicate guard, caregiver label) excluded from `Za smenu`, `Razglednica`, Widgets, and Live Activities.
+  - Optional Baby Profile in Settings (nickname, optional birth date / stage for 0–12m developmental stage highlighting, feeding mode, volume unit).
+  - Gender-neutral, sparse-safe `Dnevna razglednica` (Family Postcard) alongside `Za smenu` and `Za pregled`.
+
+### ADR-012: Full Bilingual Parity (`sr-Latn` + `en`) & Multi-Baby Schema v2 Future-Proofing
+- **Status:** Accepted
+- **Decision:** Require 100% bilingual `sr-Latn` (Ekavica) + `en` parity across all 4 tabs (including `Nauka` articles, decoder, care templates, and exports). Introduce a `babies` table in SQLite Schema `v2` (via atomic `v1 -> v2` table-rebuild migration) defaulting silently to 1 implicit unnamed baby in Release 1 UI.
+- **Consequences:** Zero onboarding wall today, zero schema migration risk when multi-baby UI switching is added later.
+
+### ADR-013: Portable `CryptoKit` Encrypted JSON Backup/Restore & Legacy Web JSON Importer
+- **Status:** Accepted
+- **Decision:** Add versioned JSON Backup & Restore (`schemaVersion = 2`) with optional Apple `CryptoKit` AES-GCM passphrase encryption (PBKDF2-HMAC-SHA256, `600_000` iterations) and Merge/Replace preview confirmation, plus an opt-in one-way **Legacy Mali Ritam Web App JSON Importer** (`BackupPayload` v1) with preview, sample-data exclusion, vitamin D deduplication, deterministic `legacySourceId` dedupe, and atomic rollback.
+- **Consequences:** Solves local-only phone-loss recovery cleanly without weakening `isExcludedFromBackup = true` and provides a safe migration path for existing Web App users.
+
+### ADR-014: Phased Clean Sync Architecture (Local-First R1, Sync-Ready R2)
+- **Status:** Accepted
+- **Decision:** Ship Release 1 strictly local-first (zero cloud accounts or network code paths), while embedding `outbox_ops`, `sync_metadata`, UUIDs, soft-delete tombstones, monotonic revisions, and a pluggable `SyncEngine` protocol (`LocalOnlySyncEngine` in R1) into `LittleRhythmCore`. Never port the legacy Web App's PIN-based Neon Postgres routes.
+- **Consequences:** Release 2 can adopt Supabase Frankfurt (`eu-central-1` with per-adult OTP + RLS + revocable 24h-lease invites) or Apple CloudKit without rewriting SwiftUI views or migrating local databases again.
+
+### ADR-015: Dual Live Activities, Privacy-Safe Widget Projection & Production Engineering Suite
+- **Status:** Accepted
+- **Decision:** Mandate full production engineering infrastructure for Release 1:
+  - Interactive Lock Screen Live Activities for **both** Sleep and Breastfeeding timers (neutral copy, `#121817`/`#9FD9C2` ink theme, `.requiresAuthentication`).
+  - Opt-in Home Screen Widget (`WidgetKit`) powered exclusively by a sanitized 3-timestamp `WidgetProjection.json` in the App Group (zero baby name, zero notes, zero `Nega i terapija`, wiped when disabled/erased) so primary SQLite retains `FileProtectionType.complete`.
+  - Three isolated Xcode build configurations (`Debug`, `BetaSynthetic`, `Release`) compiling synthetic fixtures completely out of `Release`.
+  - Zero-PII observability (`MetricKit` + redacted `os.Logger` + non-personal Diagnostic Support Bundle).
+  - GitHub Actions macOS CI/CD running Swift 6 tests, SQLite `v1 -> v2` migration tests, forbidden-copy audits, `XCUITest`, `performAccessibilityAudit()`, and an 11-scenario labeled synthetic visual QA screenshot harness.
+  - Persistent `.agents/rules/little-rhythm-ios-guardrails.md` always-on agent rules.
+
+### ADR-016: Phased Hybrid Monetization, Release 1.0 Hooks & Organic Competitor CSV Import
+- **Status:** Accepted
+- **Decision:** Adopt a three-stage ethical monetization path detailed in [docs/07-MONETIZATION-AND-GROWTH-PLAN.md](docs/07-MONETIZATION-AND-GROWTH-PLAN.md):
+  1. **Release 1.0 (100% Free Local Core):** Ship zero IAPs, zero StoreKit UI, and zero unused entitlements while embedding lightweight hooks (`EntitlementProviding` protocol + `ProFeature` enum + `FreeCoreEntitlementService` stub, `origin_device_id` on events, explicit `babyId` on all drafts/intents/widgets, decoupled `ReportDataBuilder`), a **free Nara Baby / Huckleberry CSV importer** alongside the Legacy Web JSON importer, and a quiet external 2-question Caregiver-OS poll link in Settings (preserving `"Data Not Collected"`).
+  2. **Release 1.1 (`Mali Ritam Pro` One-Time Non-Consumable):** Family-Shareable (`isFamilyShareable = true`) one-time unlock via 100% native on-device StoreKit 2 (no RevenueCat -> preserves `"Data Not Collected"`), localized by purchasing power (€12.99 RS & Balkans / €24.99 EU & DACH / £21.99 UK / ~CHF 24 CH / \$24.99 US), unlocking: 30–365d Rhythm archive + factual Pediatrician Checkup PDF (1 free sample PDF included), Multi-Baby/Twins + saved Shift Handoff layouts + calm palettes/icons, and native Apple Watch companion. Zero upgrade prompts between 21:00 and 07:00.
+  3. **Release 2.0 (Conditional Cross-Platform Sync Pass):** Optional auto-renewable subscription (€1.49/mo or €9.99/yr RS; €1.99/mo or €14.99/yr EU/US) built ONLY if the external Settings poll validates mixed iOS/Android household demand (Supabase Frankfurt `eu-central-1` + lightweight caregiver PWA). Defer any iCloud/CloudKit storage of infant/therapy logs pending written Apple Guideline 5.1.3(ii) clarification.
+- **Consequences:** Covers solo fixed costs (~€112/yr) at ~8–15 paying families/year, avoids Apple Guideline 3.1.2(a) ongoing-value subscription rejections, eliminates Year-2 renewal resentment, and protects the permanently free care & export guarantee.

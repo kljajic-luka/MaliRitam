@@ -1,0 +1,68 @@
+name: 🐛 Prijava greške (Bug Report)
+description: Prijavi problem u aplikaciji Mali Ritam (bez ličnih podataka bebe).
+title: "bug: "
+labels: ["bug", "P1-pre-objave"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Važno pravilo privatnosti:** U ovaj tiket **NIKADA** ne upisuj prava imena mama ili beba, datume rođenja, lične beleške niti fotografije stvarnih podataka iz aplikacije.
+
+  - type: input
+    id: version
+    attributes:
+      label: Verzija aplikacije
+      description: Koju verziju si koristio/la (vidi u Podešavanjima ili TestFlight-u)?
+      placeholder: npr. v1.0.0-beta.1 (build 1)
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Model iPhone-a i verzija iOS-a
+      placeholder: npr. iPhone 15, iOS 18.1 (ili Simulator iPhone 16)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Na kom ekranu se problem javio?
+      options:
+        - Početna (unos, tajmeri, poslednji zapisi)
+        - Ritam (24h sat i grafikoni)
+        - Nauka (članci i dekoder)
+        - Zapisi i Nega i terapija
+        - Deljenje (Za smenu, Za pregled, Razglednica)
+        - Zaključani ekran / Vidžet / Siri prečice
+        - Rezervna kopija / Uvoz podataka / Brisanje
+        - Podešavanja / Jezik / Tamni režim
+    validations:
+      required: true
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: Šta se desilo i šta je trebalo da se desi?
+      placeholder: Kratko opiši šta se dogodilo u praksi...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Kako da ponovimo problem (korak po korak)?
+      placeholder: |
+        1. Otvori Početnu...
+        2. Dodirni...
+        3. Pojavi se...
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Opcioni bezlični dijagnostički izveštaj (iz Podešavanja -> Podrška i dijagnostika)
+      description: Sadrži samo verziju aplikacije, šemu baze i opcije — bez ikakvih podataka o bebi.
+      placeholder: Nalepi ovde samo ako je korisno...
