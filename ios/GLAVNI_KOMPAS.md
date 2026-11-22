@@ -16,7 +16,7 @@
 | **Srce aplikacije (logika, čuvanje, privatnost, jezici)** | **GOTOVO I PROVERENO** | Svih 73 automatskih testova logike i 41 bezbednosna i jezička provera (srpski ekavica + engleski, bez zabranjenih medicinskih tvrdnji i rodnih oblika) prolaze bez greške. |
 | **Sva 4 ekrana aplikacije (`Početna`, `Ritam`, `Nauka`, `Zapisi`)** | **IZGRAĐENO** | Svi ekrani, tajmeri (spavanje + dojenje po stranama), privatna `Nega i terapija`, `Za smenu`, `Za pregled`, `Dnevna razglednica`, rezervna kopija i uvoz zapisa su napravljeni. |
 | **Vizuelna provera 11 ekrana (slike iz simulatora)** | **ZAVRŠENO (15 slika pregledano)** | Svih 15 slika (dan/noć, prazno, 3 dana pauze, aktivni tajmeri, Ritam sat, Nauka, Zapisi, Razglednica) izgledaju mirno i čitko. Zabeležene su 2 sitne tačke za proveru na pravom telefonu (dugme `Spavanje` na popunjenoj Početnoj i najkrupnija slova `AX5`). |
-| **GitHub standard i bezbedna istorija verzija** | **ZAKLJUČANO LOKALNO (čeka slanje)** | Lokalni potpis (`kljajic-luka` / `luka.kljajic.21@singimail.rs`) i adresa `kljajic-luka/mali-ritam-ios` su podešeni samo u ovom folderu; čista iPhone verzija je zaključana u lokalnoj istoriji (bez starog veb prototipa), a poslovni `gh` nalog je ostao globalan. Ostaje samo da napraviš prazan privatni repozitorijum i pošalješ prvu kopiju po uputstvu u [GITHUB_STANDARD.md](GITHUB_STANDARD.md). |
+| **GitHub standard i bezbedna istorija verzija** | **ZAKLJUČANO LOKALNO (čeka slanje)** | Lokalni potpis (`kljajic-luka` / `luka.kljajic.21@singimail.rs`) i adresa `kljajic-luka/mali-ritam-ios` podešeni su samo za ovaj projekat; čista iPhone verzija je zaključana lokalno, a poslovni `gh` nalog ostaje globalan. Pokreni jednu skriptu iz bilo kog foldera (`bash /Users/kljaja01/Desktop/mali-ritam/ios/scripts/setup_personal_github.sh`) da povežeš privatni GitHub i sve provere. |
 | **Lični test na pravom iPhone-u u 3 ujutru** | **NIJE URAĐENO (Faza 1)** | Zahteva tvoj pravi telefon u mračnoj sobi (dodir jednom rukom, osećaj noćnih boja, vibracije, zaključani ekran). |
 | **Stranica privatnosti, e-mail i kratka anketa (0 €)** | **NIJE URAĐENO (Faza 2)** | Gotov tekst i HTML već postoje — treba ih postaviti na besplatnu statičnu stranicu i otvoriti e-mail za podršku. |
 | **Plaćeni Apple Developer nalog i TestFlight** | **ČEKA TVOJ TEST (Faza 2)** | Otvaraš tek kad na svom telefonu potvrdiš da je aplikacija mirna i spremna za prvih 10–30 mama. |
@@ -27,7 +27,7 @@
 ## 2. Šta radimo tačno sada (Aktivni fokus — najviše 3 koraka)
 
 1. **[Završeno]** Pregledano svih **15 automatskih slika ekrana** (`ios/qa-artifacts/screenshots/`) — zapisane 2 sitne vizuelne napomene za proveru na pravom telefonu.
-2. **[Sledeće]** Na tvom ličnom nalogu `kljajic-luka` napraviti prazan privatni repozitorijum `mali-ritam-ios` i poslati zaključanu prvu verziju (2 minuta po uputstvu iz [GITHUB_STANDARD.md](GITHUB_STANDARD.md)).
+2. **[Sledeće]** Pokrenuti `bash /Users/kljaja01/Desktop/mali-ritam/ios/scripts/setup_personal_github.sh && source ~/.zshrc` iz bilo kog foldera da se automatski napravi privatni `kljajic-luka/mali-ritam-ios` i podese sva GitHub pravila.
 3. **[Zatim]** Instalirati aplikaciju kablom na tvoj iPhone i proći 3–5 dana ličnog testiranja u mračnoj sobi (uključujući proveru dugmeta `Spavanje` na popunjenoj Početnoj i krupnog teksta `AX5`).
 
 ---
