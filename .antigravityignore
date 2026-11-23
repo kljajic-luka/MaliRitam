@@ -1,0 +1,27 @@
+# Quarantined legacy Next.js prototype (frozen read-only archive)
+legacy-web/
+
+# Build & Xcode artifacts
+.build/
+ios/.build/
+ios/**/.build/
+DerivedData/
+ios/DerivedData/
+*.xcodeproj/
+ios/qa-artifacts/
+
+# Web artifacts (defense in depth)
+node_modules/
+.next/
+
+# Secrets, signing credentials & local overrides
+.env
+.env.*
+*.p8
+*.p12
+*.cer
+*.pem
+*.mobileprovision
+*.mrbak
+Local.xcconfig
+ios/Local.xcconfig

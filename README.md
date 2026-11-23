@@ -1,36 +1,23 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mali Ritam / Little Rhythm (iOS v1.0)
 
-## Getting Started
+Native, local-first, privacy-first iOS baby care and daily rhythm tracker built with Swift 6.0 and SwiftUI (`iOS 17.0+`, zero third-party SDKs, Apple `"Data Not Collected"` posture).
 
-First, run the development server:
+> **Product Owner Compass (Serbian):** Open [`ios/GLAVNI_KOMPAS.md`](ios/GLAVNI_KOMPAS.md) for current release status, active weekly priorities, and the 8-week launch plan.
+> **AI Agent Governance:** Read [`AGENTS.md`](AGENTS.md), [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md), and [`docs/HANDOFF.md`](docs/HANDOFF.md) before starting any session.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Repository Layout
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `ios/` — Native iOS application (`LittleRhythmApp`), core package (`LittleRhythmCore`), Home/Lock Screen widgets (`LittleRhythmWidgets`), UI/accessibility tests (`LittleRhythmUITests`), and compliance/architecture docs.
+- `docs/` — Tactical cross-account AI checkpoints (`PROJECT_STATE.md`, `HANDOFF.md`).
+- `.agents/` — Scoped Antigravity rules (`.agents/rules/`), Agent Skills (`.agents/skills/`), and deterministic hooks (`.agents/hooks.json`).
+- `scripts/` — Deterministic local guard hooks and verification scripts.
+- `legacy-web/` — **Quarantined, frozen archive** of the earlier Next.js prototype (read-only reference; excluded from iOS development, AI indexing, and CI).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local macOS Prerequisites
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Clone path:** Keep this repository outside iCloud-synced directories (use e.g. `~/Code/mali-ritam`, not iCloud-synced `~/Desktop` or `~/Documents`) to avoid `com.apple.FinderInfo` codesign failures.
+- **Toolchain:** Xcode 26.6+ (iOS 26 SDK — mandatory for App Store uploads since April 28, 2026); verify compatibility with Xcode 27 / iOS 27 SDK ahead of Apple's April 2027 mandate.
+- **Core verification (macOS):**
+  - `swift test --package-path ios/LittleRhythmCore`
+  - `swift run --package-path ios/LittleRhythmCore LittleRhythmCoreCLIHarness`
+  - `ios/scripts/audit_copy_and_release.sh`
