@@ -128,16 +128,19 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Da li je ovo normalno?"].waitForExistence(timeout: 5))
         let smileChip = elementContaining(in: app, text: "osmesi")
-        if smileChip.exists { smileChip.tap() }
-        // iOS 26 AXAuditContrast flakes on scrolled ScrollViews (Run 45273246496 flagged 14.06:1 ink);
-        // Day/Night WCAG 2.1 contrast is enforced deterministically in scripts/lint-copy.py.
-        try auditAccessibility(app, screen: "nauka", includeContrast: false)
+        if smileChip.exists {
+            smileChip.tap()
+            XCTAssertTrue(app.staticTexts["Deo aktivne faze sna"].waitForExistence(timeout: 5))
+            waitForAnimationsToSettle(seconds: 0.7)
+        }
+        try auditAccessibility(app, screen: "nauka")
 
         let ritamTab = app.tabBars.buttons["Ritam"]
         XCTAssertTrue(ritamTab.waitForExistence(timeout: 5))
         ritamTab.tap()
         XCTAssertTrue(app.staticTexts["24-časovni sat ritma"].waitForExistence(timeout: 5))
-        try auditAccessibility(app, screen: "ritam", includeContrast: false)
+        waitForAnimationsToSettle(seconds: 0.7)
+        try auditAccessibility(app, screen: "ritam")
     }
 
     private func verifyHistoryAndCarePrivacy(in app: XCUIApplication) throws {
@@ -222,52 +225,21 @@ final class LittleRhythmAppUITests: XCTestCase {
         target.tap()
     }
 
-    private func auditAccessibility(_ app: XCUIApplication, screen: String, includeContrast: Bool = true) throws {
-        guard #available(iOS 17.0, *) else { return }
-        var caughtError: Error?
-        var failures: [String] = []
-        let types = Self.auditTypes(includeContrast: includeContrast)
-        autoreleasepool {
-            do {
-                try app.performAccessibilityAudit(for: types) { issue in
-                    guard let element = issue.element else { return true }
-                    if issue.auditType == .contrast && Self.isScrolledUnderSystemChrome(element.frame, in: app) {
-                        return true
-                    }
-                    if issue.auditType == .dynamicType && app.navigationBars.buttons[element.label].exists {
-                        return true
-                    }
-                    let rect = element.frame
-                    let summary =
-                        "A11yAudit [\(screen)] [\(issue.auditType.rawValue)] \(issue.compactDescription) | "
-                        + "\(issue.detailedDescription) | label='\(element.label)' "
-                        + "frame=(\(Int(rect.minX)),\(Int(rect.minY)) \(Int(rect.width))x\(Int(rect.height)))"
-                    XCTContext.runActivity(named: summary) { _ in }
-                    failures.append(summary)
-                    return true
-                }
-            } catch {
-                caughtError = error
-            }
+    private func waitForAnimationsToSettle(seconds: TimeInterval = 0.7) {
+        let settled = expectation(description: "UI animations settled")
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+            settled.fulfill()
         }
-        recordedAuditFailures.append(contentsOf: failures)
-        if let caughtError { throw caughtError }
+        wait(for: [settled], timeout: seconds + 1.0)
+    }
+
+    private func auditAccessibility(_ app: XCUIApplication, screen: String) throws {
+        guard #available(iOS 17.0, *) else { return }
+        try AccessibilityAuditSupport.audit(app, screen: screen, recordedFailures: &recordedAuditFailures)
     }
 }
 
 extension LittleRhythmAppUITests {
-    @available(iOS 17.0, *)
-    private static func auditTypes(includeContrast: Bool) -> XCUIAccessibilityAuditType {
-        includeContrast ? .all : XCUIAccessibilityAuditType.all.subtracting(.contrast)
-    }
-
-    private static func isScrolledUnderSystemChrome(_ rect: CGRect, in app: XCUIApplication) -> Bool {
-        let windowFrame = app.windows.firstMatch.frame
-        let navBar = app.navigationBars.firstMatch
-        let navBarMaxY: CGFloat = navBar.exists && navBar.frame.maxY > 0 ? navBar.frame.maxY : 110
-        return !windowFrame.contains(rect) || rect.minY < navBarMaxY || rect.maxY >= windowFrame.height - 90
-    }
-
     private func tapScrollingIfNeeded(_ element: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch
         let tabBarMinY = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : window.frame.maxY
