@@ -40,4 +40,4 @@
 - **Do NOT** weaken `FileProtectionType.complete` or `PRAGMA synchronous = FULL` on the primary App Support SQLite database (explicit Product Owner decision in `ADR-017`).
 - **Do NOT** untrack `ios/LittleRhythm.xcodeproj` until `.github/workflows/ios-ci.yml` runs `xcodegen generate` cleanly on `macos-26`.
 - **Do NOT** refactor oversized Swift files until Step 2 linting/CI gates are merged cleanly; when Phase 3 starts, split strictly **one feature per PR**.
-- **Always** communicate with the Product Owner in plain, everyday Serbian (`sr-Latn`, Ekavica) with zero technical jargon.
+- **Always** match the Product Owner's language (English or Serbian `sr-Latn`, Ekavica), keep explanations clear and jargon-light, and end every stop/checkpoint with interactive questions including a `(Recommended)` option.

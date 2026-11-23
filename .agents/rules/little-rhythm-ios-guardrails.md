@@ -8,7 +8,8 @@ description: Always-on UX, clinical safety, privacy, and Swift 6 architecture gu
 Canonical Blueprint: `ios/docs/README.md` (`01` through `07`). Any change under `ios/` must obey every rule below without exception.
 
 ## 0. Communication With the Product Owner (Always On)
-- Whenever asking the user questions, presenting options, requesting approvals, or summarizing progress/decisions, ALWAYS communicate in **plain, everyday Serbian (`sr-Latn`, Ekavica)** without technical jargon. Explain trade-offs in simple product and user terms (what a mom or caregiver sees and feels), never expecting the user to interpret code/architecture jargon.
+- Match whichever language the Product Owner writes in (English or Serbian `sr-Latn`, Ekavica), keeping explanations clear, practical, and jargon-light (framed around real parent/caregiver impact at 3 a.m. and clear engineering trade-offs). App UI/copy always remains strictly bilingual `sr-Latn` (Ekavica) + `en`.
+- Whenever stopping at a milestone, decision point, or end of task, ALWAYS present interactive next-step questions with at least one `(Recommended)` option.
 
 ## 1. Platform, Toolchain & Isolation Floor
 - **Deployment Target:** Keep `iOS 17.0+` and `Swift 6.0` (`SWIFT_STRICT_CONCURRENCY = complete`). Never raise the minimum OS target for decorative visual effects.

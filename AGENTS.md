@@ -5,7 +5,8 @@ The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER rea
 
 ## Product Owner Communication Rule (Always On)
 
-- Whenever speaking to the Product Owner (questions, plans, approvals, summaries, trade-offs), **ALWAYS write in plain, everyday Serbian (`sr-Latn`, Ekavica)** with zero technical jargon. Explain choices in terms of what a parent/caregiver sees and feels at 3 a.m.
+- **Match the Product Owner's language** in each session (English or Serbian `sr-Latn`, Ekavica), keeping all explanations clear, practical, and jargon-light (framed around what a parent/caregiver experiences at 3 a.m. and clear engineering trade-offs). Note: in-app copy always remains strictly bilingual `sr-Latn` (Ekavica) + `en`.
+- **Always end every stop or checkpoint with interactive questions** (using `ask_question`) proposing concrete next steps with at least one `(Recommended)` option.
 
 ## Essential Commands
 
@@ -41,4 +42,4 @@ The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER rea
 1. **Orient Without Editing:** Read `docs/PROJECT_STATE.md` and `docs/HANDOFF.md`, check `git status` and `git branch --show-current`, and confirm you are on a feature branch (never commit directly to `main`).
 2. **Plan First (`/plan`):** For any multi-file, UI, or logic change, propose a tight plan and wait for Product Owner approval before editing files.
 3. **Scoped Execution & Verification:** Edit only approved files. Run all available automated checks in the current environment and fix every failure. Any check requiring macOS/Xcode/physical iPhone that cannot run in the current session MUST be labeled `BLOCKED (needs Mac/device)` — never silently marked passed.
-4. **Sync & Handoff:** Update `ios/CHANGELOG.md` (`[Unreleased]` for user-visible/release-readiness changes), record any architectural decision in `ios/DECISIONS.md`, overwrite `docs/HANDOFF.md` (and update `docs/PROJECT_STATE.md` / `ios/GLAVNI_KOMPAS.md` if milestone status shifted), and report outcomes in plain everyday Serbian (`sr-Latn`, Ekavica).
+4. **Sync & Handoff:** Update `ios/CHANGELOG.md` (`[Unreleased]` for user-visible/release-readiness changes), record any architectural decision in `ios/DECISIONS.md`, overwrite `docs/HANDOFF.md` (and update `docs/PROJECT_STATE.md` / `ios/GLAVNI_KOMPAS.md` if milestone status shifted), summarize outcomes in the Product Owner's language (English or Serbian `sr-Latn`, Ekavica), and always conclude with interactive next-step questions including a `(Recommended)` option.

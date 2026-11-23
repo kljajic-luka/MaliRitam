@@ -5,7 +5,7 @@ description: "Mandatory post-implementation verification, hygiene check, documen
 
 # Mandatory Post-Implementation Gate
 
-Before telling the Product Owner a task is complete, verify every item below and summarize the outcome in **plain, everyday Serbian (`sr-Latn`, Ekavica)** without technical jargon:
+Before telling the Product Owner a task is complete, verify every item below, summarize the outcome clearly in the **language the Product Owner is using** (English or Serbian `sr-Latn`, Ekavica; jargon-light), and **always conclude with interactive next-step questions featuring at least one `(Recommended)` option**:
 
 1. **Scope & Quarantine Check:** Confirm `git status` and `git diff --stat` touch only approved files on a feature branch (never `main`), with zero unauthorized edits to `legacy-web/` or secret/signing files.
 2. **Automated Verification Honesty:** Run every verification check supported in the current environment (`ios/scripts/audit_copy_and_release.sh` / `./scripts/check.sh` once installed, plist/copy Python checks on Linux, `swift test` and `xcodebuild` on macOS) and confirm exit code `0`. Clearly label any check requiring macOS/Xcode or a physical iPhone as **`BLOCKED (needs Mac/device)`** — never claim an unrun check passed.
