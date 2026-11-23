@@ -147,10 +147,11 @@ extension SQLiteEventStore {
     private func importCareItemsSync(_ careItems: [CareItem]) throws -> Int {
         var inserted = 0
         for item in careItems {
-            if try fetchCareItemSync(id: item.id) == nil {
-                try insertCareItemSync(item)
-                inserted += 1
+            guard try fetchCareItemSync(id: item.id) == nil else {
+                continue
             }
+            try insertCareItemSync(item)
+            inserted += 1
         }
         return inserted
     }
