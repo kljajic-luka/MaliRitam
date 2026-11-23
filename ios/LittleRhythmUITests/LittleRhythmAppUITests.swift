@@ -218,7 +218,7 @@ final class LittleRhythmAppUITests: XCTestCase {
             do {
                 try app.performAccessibilityAudit { issue in
                     guard let element = issue.element else { return true }
-                    if issue.auditType == .contrast && isScrolledUnderSystemChrome(element.frame, in: app) {
+                    if issue.auditType == .contrast && Self.isScrolledUnderSystemChrome(element.frame, in: app) {
                         return true
                     }
                     if issue.auditType == .dynamicType && app.navigationBars.buttons[element.label].exists {
@@ -239,7 +239,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         if let caughtError { throw caughtError }
     }
 
-    private func isScrolledUnderSystemChrome(_ rect: CGRect, in app: XCUIApplication) -> Bool {
+    private static func isScrolledUnderSystemChrome(_ rect: CGRect, in app: XCUIApplication) -> Bool {
         let windowFrame = app.windows.firstMatch.frame
         let navBar = app.navigationBars.firstMatch
         let navBarMaxY: CGFloat = navBar.exists && navBar.frame.maxY > 0 ? navBar.frame.maxY : 110
