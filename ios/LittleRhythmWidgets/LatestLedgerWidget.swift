@@ -68,7 +68,7 @@ private struct WidgetNotebookPalette {
             background: Color(red: 247.0 / 255.0, green: 244.0 / 255.0, blue: 239.0 / 255.0), // #F7F4EF
             surface: Color(red: 252.0 / 255.0, green: 251.0 / 255.0, blue: 248.0 / 255.0), // #FCFBF8
             primaryText: Color(red: 33.0 / 255.0, green: 43.0 / 255.0, blue: 42.0 / 255.0), // #212B2A
-            secondaryText: Color(red: 77.0 / 255.0, green: 97.0 / 255.0, blue: 93.0 / 255.0), // #4D615D
+            secondaryText: Color(red: 59.0 / 255.0, green: 77.0 / 255.0, blue: 73.0 / 255.0), // #3B4D49
             accent: Color(red: 33.0 / 255.0, green: 96.0 / 255.0, blue: 82.0 / 255.0), // #216052
             border: Color(red: 221.0 / 255.0, green: 213.0 / 255.0, blue: 199.0 / 255.0) // #DDD5C7
         )

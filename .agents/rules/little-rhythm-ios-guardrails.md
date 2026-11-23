@@ -18,7 +18,7 @@ Canonical Blueprint: `ios/docs/README.md` (`01` through `07`). Any change under 
 - **No External Actions:** Never deploy, enroll in paid services, upload to TestFlight, submit to App Store Connect, or touch real family data.
 
 ## 2. Quiet Bedside Notebook UI & SwiftUI Craft Checklist
-- **Visual Direction:** Quiet bedside notebook for tired adults at 3 a.m. — warm paper day (`#F7F4EF`, ink `#212B2A`, secondary `#4D615D`, accent `#216052`) and deep ink night (`#121817`, text `#E6EEE9`, secondary `#A1B3AA`, accent `#9FD9C2`). Disciplined chart colors (`chartDaySleep`, `chartNightSleep`, `chartFeedMarker`) live inside `Ritam` charts only.
+- **Visual Direction:** Quiet bedside notebook for tired adults at 3 a.m. — warm paper day (`#F7F4EF`, ink `#212B2A`, secondary `#3B4D49`, accent `#216052`) and deep ink night (`#121817`, text `#E6EEE9`, secondary `#A1B3AA`, accent `#9FD9C2`). Disciplined chart colors (`chartDaySleep`, `chartNightSleep`, `chartFeedMarker`) live inside `Ritam` charts only.
 - **Composition:** Single column, `20 pt` horizontal inset, `4/8/12/16/20/24/32 pt` spacing scale. Prefer one shared surface + `1 pt` hairline dividers over card-per-row walls. Never add hero banners, greetings, glowing progress rings, confetti, gradients, custom glassmorphism, or decorative illustrations to Home.
 - **Ergonomics & Accessibility:**
   - `Početna` -> Feed or Diaper save in `<= 2` deliberate taps.

@@ -22,7 +22,7 @@ All foreground/background pairs MUST verify `>= 4.5:1` for ordinary text and `>=
 | `elevatedSurface` | `#EFEAE1` | `#1E2826` | Chips, subtle callouts, secondary strips |
 | `border` | `#DDD5C7` | `#2B3835` | `1 pt` hairline dividers & quiet control borders |
 | `primaryText` | `#212B2A` | `#E6EEE9` | Primary timestamps, headings, body ink |
-| `secondaryText` | `#4D615D` | `#A1B3AA` | Labels, metadata, attributions |
+| `secondaryText` | `#3B4D49` | `#A1B3AA` | Labels, metadata, attributions |
 | `accent` | `#216052` | `#9FD9C2` | Restrained botanical green primary CTA & active focus |
 | `onAccentText` | `#FFFFFF` | `#121817` | Text/icons rendered on `accent` fills |
 | `warningAccent` | `#9E3B2B` | `#E08A79` | Validation errors, destructive delete/discard only |
