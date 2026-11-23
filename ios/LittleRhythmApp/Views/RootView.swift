@@ -31,6 +31,7 @@ public struct RootView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var activeCaptureSheet: CaptureSheetKind? = nil
+    @State private var captureSheetDetent: PresentationDetent = .medium
     @State private var activeUtilitySheet: UtilitySheetKind? = nil
     @State private var pendingUtilitySheet: UtilitySheetKind? = nil
 
@@ -89,6 +90,11 @@ public struct RootView: View {
                 DatabaseLocator.purgeTemporaryExportFiles()
             }
         }
+        .onChange(of: dynamicTypeSize) { _, newSize in
+            if activeCaptureSheet != nil {
+                captureSheetDetent = newSize.isAccessibilitySize ? .large : .medium
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
             Task { await store.reloadAll() }
         }
@@ -105,10 +111,13 @@ public struct RootView: View {
                     EditActiveSleepSheet(store: store, palette: palette)
                 }
             }
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(palette.background)
-                    .tint(palette.accent)
+            .onAppear {
+                captureSheetDetent = dynamicTypeSize.isAccessibilitySize ? .large : .medium
+            }
+            .presentationDetents([.medium, .large], selection: $captureSheetDetent)
+            .presentationDragIndicator(.visible)
+            .presentationBackground(palette.background)
+            .tint(palette.accent)
         }
         .sheet(item: $activeUtilitySheet, onDismiss: {
             if let next = pendingUtilitySheet {
@@ -155,6 +164,7 @@ public struct RootView: View {
                         palette: palette,
                         onOpenCapture: { kind in
                             store.dismissError()
+                            captureSheetDetent = dynamicTypeSize.isAccessibilitySize ? .large : .medium
                             activeCaptureSheet = kind
                         },
                         onOpenUtility: { utility in

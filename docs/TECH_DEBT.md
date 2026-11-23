@@ -14,11 +14,12 @@
 
 ## Medium Priority (Phase 3 — Split Oversized Swift Files + Dead-Code Sweep)
 
-- **[IN PROGRESS · Phase 3C · AI Quota & Maintainability] Split `21` -> `19` remaining Swift files over 400 lines (one feature per PR):**
+- **[IN PROGRESS · Phase 3D · AI Quota & Maintainability] Split `21` -> `18` remaining Swift files over 400 lines (one feature per PR):**
   - Full ranked inventory tracked in [`docs/AUDIT_BASELINE.md`](AUDIT_BASELINE.md).
   - **Done (Phase 3A):** `SQLiteEventStore.swift` (`2,893` lines -> `17` cohesive `<= 268`-line files under `RhythmStorage/`).
   - **Done (Phase 3C):** `NurseryTheme.swift` (`1,244` lines -> `9` cohesive `<= 208`-line Design/L10n files + iOS 26 Dynamic Type button clipping fix).
-  - Next priority splits: `UtilitySheets.swift` (1,501), `HistoryView.swift` (1,484), `HomeView.swift` (1,443), `CaptureSheets.swift` (1,386), `AppStore.swift` (1,323), `Models.swift` (1,146).
+  - **Done (Phase 3D):** `CaptureSheets.swift` (`1,387` lines -> `8` cohesive `<= 287`-line Views files + AX5 capture-sheet detent/wrapping fix, iOS 26 Liquid Glass Cancel fix, and Tier 2 Linux Swift `6.3.2` bump).
+  - Next priority splits: `UtilitySheets.swift` (1,501), `HistoryView.swift` (1,484), `HomeView.swift` (1,443), `AppStore.swift` (1,323), `Models.swift` (1,146).
 - **[P2 · Dead Code] Run `outskirts scan --strict --config ios/.outskirts.yml` after each module split:**
   - Prune unreachable helpers and stale view code left behind during refactoring.
 - **[DONE · Phase 3B · Project Generation (`ADR-019`)] Transition `ios/LittleRhythm.xcodeproj` to gitignored XcodeGen output:**

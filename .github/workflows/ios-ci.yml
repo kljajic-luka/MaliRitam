@@ -159,7 +159,7 @@ jobs:
         if: needs.fast-guardrails.outputs.ios_changed == 'true'
         uses: tryswift/setup-swift@ce5fe39afee72fd792fabab6db8ec3005962daf7
         with:
-          swift-version: "6.0.3"
+          swift-version: "6.3.2"
           cache: true
 
       - name: Ensure libsqlite3-dev headers for Linux RhythmStorage tests
@@ -174,9 +174,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ios/LittleRhythmCore/.build
-          key: spm-linux-arm64-${{ hashFiles('ios/LittleRhythmCore/Package.swift', 'ios/LittleRhythmCore/Sources/**/*.swift') }}
+          key: spm-linux-arm64-6.3.2-${{ hashFiles('ios/LittleRhythmCore/Package.swift', 'ios/LittleRhythmCore/Sources/**/*.swift') }}
           restore-keys: |
-            spm-linux-arm64-
+            spm-linux-arm64-6.3.2-
 
       - name: Strict Apple swift-format check on newly added Swift files
         if: needs.fast-guardrails.outputs.swift_changed == 'true'

@@ -1104,15 +1104,21 @@ private enum CoreTestRunner {
                 try check(storeText.contains(token), "AppStore.swift missing '\(token)'")
             }
 
-            let captureURL = iosRootURL.appendingPathComponent("LittleRhythmApp/Views/CaptureSheets.swift")
-            let captureText = try String(contentsOf: captureURL, encoding: .utf8)
+            let viewsDirURL = iosRootURL.appendingPathComponent("LittleRhythmApp/Views")
+            let viewFiles = try FileManager.default.contentsOfDirectory(
+                at: viewsDirURL,
+                includingPropertiesForKeys: nil
+            ).filter { $0.pathExtension == "swift" }
+            let captureText = try viewFiles
+                .map { try String(contentsOf: $0, encoding: .utf8) }
+                .joined(separator: "\n")
             for token in [
                 "InlineErrorBanner",
                 "instantDiaperButton",
                 "l10n.diaperUnspecifiedSave",
                 "minHeight: 52"
             ] {
-                try check(captureText.contains(token), "CaptureSheets.swift missing '\(token)'")
+                try check(captureText.contains(token), "LittleRhythmApp/Views missing '\(token)'")
             }
 
             let rootURL = iosRootURL.appendingPathComponent("LittleRhythmApp/Views/RootView.swift")
@@ -1120,7 +1126,7 @@ private enum CoreTestRunner {
             for token in [
                 "NavigationStack",
                 ".toolbar",
-                ".presentationDetents([.medium, .large])",
+                ".presentationDetents([.medium, .large], selection:",
                 ".presentationDragIndicator(.visible)",
                 "frame(width: 44, height: 44)",
                 "frame(minWidth: 44, minHeight: 44)",

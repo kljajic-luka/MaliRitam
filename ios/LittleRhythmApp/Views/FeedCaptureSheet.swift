@@ -1,0 +1,231 @@
+import LittleRhythmCore
+import SwiftUI
+
+/// 2-tap quick feed capture sheet with optional breast/bottle details and live dual-side nursing timer.
+public struct FeedCaptureSheet: View {
+    private enum CaptureMode: Hashable {
+        case quick
+        case timer
+    }
+
+    @Bindable var store: AppStore
+    let palette: NurseryPalette
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    @State private var mode: CaptureMode
+    @State private var showEarlierTime = false
+    @State private var offsetChoice: QuickOffsetChoice = .now
+    @State private var customDate: Date
+    @State private var method: FeedMethod?
+    @State private var breastSide: BreastSide?
+    @State private var showManualSideDurations = false
+    @State private var leftDurationMinutes = 0
+    @State private var rightDurationMinutes = 0
+    @State private var bottleContent: BottleContent?
+    @State private var volumeMl: Int?
+    @State private var noteText = ""
+
+    public init(store: AppStore, palette: NurseryPalette) {
+        self.store = store
+        self.palette = palette
+        self._customDate = State(initialValue: store.currentNow)
+        self._mode = State(initialValue: store.home.activeFeed != nil ? .timer : .quick)
+    }
+
+    private var l10n: L10n { store.l10n }
+    private var volumeUnit: VolumeUnit { store.babyProfile.volumeUnit }
+    private var locale: AppLocale { store.preferences.preferredLocale }
+
+    private var hasModifiedOptions: Bool {
+        showEarlierTime
+            || offsetChoice != .now
+            || method != nil
+            || !noteText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var maxAllowedDate: Date {
+        store.currentNow.addingTimeInterval(TimeInterval(EventValidator.maxFutureSkewSeconds))
+    }
+
+    public var body: some View {
+        CaptureSheetScaffold(store: store, palette: palette, title: l10n.actionFeed) {
+            Picker("", selection: $mode) {
+                Text(l10n.feedModeQuick).tag(CaptureMode.quick)
+                Text(l10n.feedModeTimer).tag(CaptureMode.timer)
+            }
+            .pickerStyle(.segmented)
+
+            if mode == .quick {
+                quickLogContent
+            } else {
+                FeedNursingTimerSection(store: store, palette: palette)
+            }
+        }
+    }
+
+    // MARK: - Quick Log
+
+    private var quickLogContent: some View {
+        VStack(alignment: .leading, spacing: NotebookSpacing.md) {
+            if let memory = store.home.lastBreastSideMemory {
+                Text("\(l10n.feedLastSideMemory) \(l10n.sideName(memory.side))")
+                    .font(.subheadline)
+                    .foregroundStyle(palette.secondaryText)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            primarySaveButton(title: hasModifiedOptions ? l10n.saveAction : l10n.recordNowAction)
+
+            NotebookHairlineDivider(palette: palette)
+
+            EarlierTimeDisclosureSection(
+                isExpanded: $showEarlierTime,
+                choice: $offsetChoice,
+                customDate: $customDate,
+                maxDate: maxAllowedDate,
+                palette: palette,
+                l10n: l10n
+            )
+
+            Text(l10n.optionalDetailsNote)
+                .font(.footnote)
+                .foregroundStyle(palette.secondaryText)
+                .multilineTextAlignment(.leading)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+
+            methodPickerSection
+
+            optionalMethodDetails
+
+            CaptureNoteInputSection(title: l10n.noteOptionalTitle, text: $noteText, palette: palette)
+
+            if hasModifiedOptions {
+                primarySaveButton(title: l10n.saveAction)
+            }
+        }
+    }
+
+    private var methodPickerSection: some View {
+        VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
+            CaptureSectionLabel(text: l10n.feedMethodTitle, palette: palette)
+
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: NotebookSpacing.xs) {
+                    methodChip(.breast, title: l10n.feedMethodBreast)
+                    methodChip(.bottle, title: l10n.feedMethodBottle)
+                }
+            } else {
+                HStack(spacing: NotebookSpacing.sm) {
+                    methodChip(.breast, title: l10n.feedMethodBreast)
+                    methodChip(.bottle, title: l10n.feedMethodBottle)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var optionalMethodDetails: some View {
+        if method == .breast {
+            FeedBreastDetailsSection(
+                breastSide: $breastSide,
+                showManualSideDurations: $showManualSideDurations,
+                leftDurationMinutes: $leftDurationMinutes,
+                rightDurationMinutes: $rightDurationMinutes,
+                palette: palette,
+                l10n: l10n
+            )
+        }
+
+        if method == .bottle {
+            FeedBottleDetailsSection(
+                bottleContent: $bottleContent,
+                volumeMl: $volumeMl,
+                volumeUnit: volumeUnit,
+                locale: locale,
+                palette: palette,
+                l10n: l10n
+            )
+        }
+    }
+
+    private func primarySaveButton(title: String) -> some View {
+        Button {
+            saveQuickFeed()
+        } label: {
+            Text(title)
+        }
+        .buttonStyle(
+            NurseryPrimaryButtonStyle(
+                backgroundColor: palette.accent,
+                foregroundColor: palette.onAccentText,
+                minHeight: 52
+            )
+        )
+        .disabled(store.isSubmitting)
+    }
+
+    private func saveQuickFeed() {
+        Task {
+            let cleanNote = sanitizeCaptureNote(noteText)
+            let leftSeconds = (method == .breast && leftDurationMinutes > 0) ? leftDurationMinutes * 60 : nil
+            let rightSeconds = (method == .breast && rightDurationMinutes > 0) ? rightDurationMinutes * 60 : nil
+            let details = FeedDetails(
+                method: method,
+                breastSide: method == .breast ? breastSide : nil,
+                leftDurationSeconds: leftSeconds,
+                rightDurationSeconds: rightSeconds,
+                endedAtUtc: nil,
+                bottleContent: method == .bottle ? bottleContent : nil,
+                volumeMl: method == .bottle ? volumeMl : nil,
+                note: cleanNote
+            )
+            let didSave = await store.logFeed(
+                offset: offsetChoice.toQuickTimeOffset(customDate: customDate),
+                details: details
+            )
+            if didSave { dismiss() }
+        }
+    }
+
+    private func methodChip(_ value: FeedMethod, title: String) -> some View {
+        Button {
+            toggleMethod(value)
+        } label: {
+            Text(title)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(
+            NurseryChipButtonStyle(
+                palette: palette,
+                isSelected: method == value,
+                accent: palette.accent
+            )
+        )
+    }
+
+    private func toggleMethod(_ value: FeedMethod) {
+        if method == value {
+            method = nil
+            breastSide = nil
+            leftDurationMinutes = 0
+            rightDurationMinutes = 0
+            bottleContent = nil
+            volumeMl = nil
+        } else {
+            method = value
+            if value == .breast {
+                bottleContent = nil
+                volumeMl = nil
+            } else {
+                breastSide = nil
+                leftDurationMinutes = 0
+                rightDurationMinutes = 0
+            }
+        }
+    }
+}
