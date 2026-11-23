@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+### Added
+- Declared `ITSAppUsesNonExemptEncryption = false` in `ios/LittleRhythmApp/Info.plist` so TestFlight and App Store Connect uploads do not stall on export compliance prompts.
+- Added repository-root AI governance (`AGENTS.md`, flat `.agents/rules/*.md`, `.agents/hooks.json` with path/secret and handoff-drift guards, open-standard `.agents/skills/*`, `.antigravityignore`), tactical 3-account handoff checkpoints (`docs/PROJECT_STATE.md`, `docs/HANDOFF.md`), and `ADR-017` in `ios/DECISIONS.md`.
+
+### Changed
+- Quarantined the frozen legacy Next.js web prototype into `legacy-web/` via `git mv` (preserving Git history while keeping iOS development isolated) and replaced the root `README.md` with the Mali Ritam iOS overview.
+
 ## [2.0.0 / Release 1.0] - 2026-11-22 (Wave 1–3 Complete: M0, M1, M2, M3, M4, M5)
 ### Added
 - **M1 — `LittleRhythmCore` v2 (Swift 6 Strict Concurrency, 73/73 `swift test` + 41/41 `LittleRhythmCoreCLIHarness`):**

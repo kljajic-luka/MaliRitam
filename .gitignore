@@ -54,3 +54,15 @@ ios/**/*.dSYM
 ios/**/*.mobileprovision
 ios/**/*.p12
 ios/**/*.cer
+*.p8
+*.mrbak
+Local.xcconfig
+ios/Local.xcconfig
+
+# Quarantined legacy web artifacts
+legacy-web/node_modules/
+legacy-web/.next/
+legacy-web/out/
+legacy-web/coverage/
+legacy-web/.vercel/
+

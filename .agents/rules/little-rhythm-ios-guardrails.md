@@ -13,7 +13,7 @@ Canonical Blueprint: `ios/docs/README.md` (`01` through `07`). Any change under 
 ## 1. Platform, Toolchain & Isolation Floor
 - **Deployment Target:** Keep `iOS 17.0+` and `Swift 6.0` (`SWIFT_STRICT_CONCURRENCY = complete`). Never raise the minimum OS target for decorative visual effects.
 - **Zero Third-Party Dependencies (Release 1):** Use Apple frameworks only (`SwiftUI`, `Canvas`, `Charts`, `SQLite3`, `CryptoKit`, `ActivityKit`, `WidgetKit`, `AppIntents`, `CoreHaptics`, `MetricKit`, `OSLog`). Never add analytics, crash-reporting, or ad SDKs.
-- **Workspace Isolation:** Never modify legacy Next.js files under `src/` or `lib/`, never read or print `.env.local`, and never ship `SyntheticFixtures` or test launch flags in `Release` builds.
+- **Workspace Isolation:** Never read, index, or modify quarantined legacy Next.js files under `legacy-web/`, never read or print `.env*`, signing keys (`*.p8`, `*.p12`, `*.mobileprovision`), or `Local.xcconfig`, and never ship `SyntheticFixtures` or test launch flags in `Release` builds.
 - **No External Actions:** Never deploy, enroll in paid services, upload to TestFlight, submit to App Store Connect, or touch real family data.
 
 ## 2. Quiet Bedside Notebook UI & SwiftUI Craft Checklist

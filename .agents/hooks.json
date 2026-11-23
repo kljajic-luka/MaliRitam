@@ -1,0 +1,27 @@
+{
+  "secret-and-quarantine-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "view_file|replace_file_content|multi_replace_file_content|write_to_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/hooks/guard-paths.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "handoff-drift-check": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./scripts/hooks/verify-handoff-on-stop.sh",
+        "timeout": 10
+      }
+    ]
+  }
+}
