@@ -1,0 +1,208 @@
+import Foundation
+import LittleRhythmCore
+
+extension L10n {
+    // MARK: - Nega i terapija, Tummy Time & Brain Micro-Insights
+
+    public var careSectionTitle: String { pick("Nega i terapija", "Care & therapy") }
+    public var carePrivacyBadge: String {
+        pick(
+            "Sačuvano samo na ovom telefonu · Lična evidencija",
+            "Stored only on this phone · Private record"
+        )
+    }
+    public var careDisclaimer: String {
+        pick(
+            "Tvoja lična beleška — aplikacija ne daje doze niti rasporede.",
+            "Your personal note — this app does not provide doses or schedules."
+        )
+    }
+    public var careVerbGiving: String { pick("Zabeleži davanje", "Log given") }
+    public var careVerbApplying: String { pick("Zabeleži nanošenje", "Log applied") }
+    public var careOptionalAddPrompt: String {
+        pick("Nega i terapija · Opciono · Dodaj stavku", "Care & therapy · Optional · Add item")
+    }
+    public var careManageItems: String { pick("Upravljaj", "Manage") }
+    public var careLastEntryPrefix: String { pick("Poslednji unos:", "Last entry:") }
+    public var careNoEntriesYet: String { pick("Još nema unosa", "No entries yet") }
+    public var careDuplicateConfirmTitle: String {
+        pick("Zabeleženo pre manje od 30 minuta", "Recorded less than 30 minutes ago")
+    }
+    public var careDuplicateConfirmBody: String {
+        pick(
+            "Ova stavka već ima unos u poslednjih 30 minuta. Da li želiš svejedno da zabeležiš još jedan?",
+            "This item already has an entry within the last 30 minutes. Log another one anyway?"
+        )
+    }
+    public var careDuplicateConfirmAction: String { pick("Svejedno zabeleži", "Log anyway") }
+    public var careCustomTimeTitle: String { pick("Zabeleži u drugo vreme", "Log at another time") }
+    public var careCaregiverOptionalTitle: String { pick("Ko beleži (opciono)", "Logged by (optional)") }
+
+    public var tummyTimeOptionalLabel: String { pick("Opciona nega i pokret", "Optional care & movement") }
+    public var tummyTimeQuickAdd: String { "+3 min" }
+    public var tummyTimeTodayPrefix: String { pick("Zabeleženo danas:", "Recorded today:") }
+    public var tummyTimeCustomTitle: String { pick("Vreme na stomaku", "Tummy time") }
+    public var tummyTimeMinutesLabel: String { pick("Trajanje u minutima", "Duration in minutes") }
+
+    public var brainInsightSectionTitle: String {
+        pick("Šta bebin mozak radi sada", "What baby's brain is doing now")
+    }
+    public var brainInsightNextAction: String { pick("Sledeća", "Next") }
+    public var brainInsightReadMoreAction: String { pick("Pročitaj u Nauka", "Read in Science") }
+
+    // MARK: - Rhythm & Science Shared Labels
+
+    public var rhythmClockTitle: String { pick("24-časovni sat ritma", "24-hour rhythm clock") }
+    public var rhythmDisclaimer: String {
+        pick(
+            "Prikaz sadrži samo zabeležene unose. Dani bez zapisa ne znače da se događaj nije desio.",
+            "This view shows recorded entries only. Days without entries do not mean nothing occurred."
+        )
+    }
+    public var scienceHeaderTitle: String { pick("Nauka koja donosi mir", "Science that brings calm") }
+    public var scienceDecoderTitle: String { pick("Da li je ovo normalno?", "Is this normal?") }
+    public var scienceDisclaimer: String {
+        pick(
+            "Opšte naučne informacije o ranom razvoju — nisu zamena za savet pedijatra.",
+            "General developmental science — not a substitute for pediatric advice."
+        )
+    }
+
+    // MARK: - Universal 1-Tap Undo
+
+    public var undoCreatedBannerText: String { pick("Sačuvano", "Saved") }
+    public var undoCreatedAction: String { pick("Poništi", "Undo") }
+    public var undoDeletedBannerText: String { pick("Zapis je obrisan", "Entry deleted") }
+    public var careDeletedBannerText: String { pick("Unos nege je obrisan", "Care entry deleted") }
+    public var undoDeletedAction: String { pick("Vrati", "Undo") }
+    public var undoCreatedVoiceOverAnnouncement: String { pick("Unos je poništen", "Entry undone") }
+    public var undoDeletedVoiceOverAnnouncement: String { pick("Zapis je vraćen", "Entry restored") }
+    public var undoBannerText: String { undoDeletedBannerText }
+    public var undoAction: String { undoDeletedAction }
+
+    public func undoBannerTitle(for state: UndoBannerState) -> String {
+        switch state {
+        case .created, .careCreated:
+            return undoCreatedBannerText
+        case .deleted:
+            return undoDeletedBannerText
+        case .careDeleted:
+            return careDeletedBannerText
+        }
+    }
+
+    public func undoBannerActionTitle(for state: UndoBannerState) -> String {
+        switch state {
+        case .created, .careCreated:
+            return undoCreatedAction
+        case .deleted, .careDeleted:
+            return undoDeletedAction
+        }
+    }
+
+    // MARK: - Capture & Edit
+
+    public var recordNowAction: String { pick("Zabeleži sada", "Record now") }
+    public var enterEarlierTimeAction: String { pick("Unesi ranije vreme", "Enter earlier time") }
+    public var timeSectionTitle: String { pick("Vreme", "Time") }
+    public var offsetNow: String { pick("Sada", "Now") }
+    public var offset5m: String { pick("Pre 5 min", "5m ago") }
+    public var offset10m: String { pick("Pre 10 min", "10m ago") }
+    public var offset15m: String { pick("Pre 15 min", "15m ago") }
+    public var offset30m: String { pick("Pre 30 min", "30m ago") }
+    public var offsetCustom: String { pick("Drugo vreme", "Custom") }
+    public var optionalDetailsNote: String {
+        pick("Svi detalji ispod su opcioni.", "All details below are optional.")
+    }
+
+    public var feedModeQuick: String { pick("Brzi unos", "Quick log") }
+    public var feedModeTimer: String { pick("Tajmer dojenja", "Nursing timer") }
+    public var feedMethodTitle: String { pick("Način (opciono)", "Method (optional)") }
+    public var feedMethodBreast: String { pick("Dojenje", "Breast") }
+    public var feedMethodBottle: String { pick("Flašica", "Bottle") }
+    public var feedBottleContentTitle: String { pick("Sadržaj flašice (opciono)", "Bottle contents (optional)") }
+    public var feedBottleBreastMilk: String { pick("Izdojeno mleko", "Expressed milk") }
+    public var feedBottleFormula: String { pick("Adaptirana formula", "Formula") }
+    public var feedSideTitle: String { pick("Strana (opciono)", "Side (optional)") }
+    public var sideLeft: String { pick("Leva", "Left") }
+    public var sideRight: String { pick("Desna", "Right") }
+    public var sideBoth: String { pick("Obe", "Both") }
+    public var feedManualDurationsTitle: String {
+        pick("Trajanje po strani (opciono)", "Duration per side (optional)")
+    }
+    public var feedVolumeTitle: String { pick("Količina u ml (opciono)", "Volume in ml (optional)") }
+    public var feedVolumeUnspecified: String { pick("Bez unosa ml", "No ml") }
+
+    public func feedVolumeUnitTitle(unit: VolumeUnit) -> String {
+        switch unit {
+        case .ml:
+            return feedVolumeTitle
+        case .oz:
+            return pick("Količina u oz (opciono)", "Volume in oz (optional)")
+        }
+    }
+
+    public func feedVolumeUnspecified(unit: VolumeUnit) -> String {
+        switch unit {
+        case .ml:
+            return feedVolumeUnspecified
+        case .oz:
+            return pick("Bez unosa oz", "No oz")
+        }
+    }
+
+    public var noteOptionalTitle: String {
+        pick("Beleška (opciono, do 160 znakova)", "Note (optional, up to 160 chars)")
+    }
+    public var notePlaceholder: String { pick("Kratka beleška...", "Short note...") }
+
+    public var diaperTypeTitle: String { pick("Stanje pelene (opciono)", "Diaper state (optional)") }
+    public var diaperWet: String { pick("Mokra", "Wet") }
+    public var diaperDirty: String { pick("Prljava", "Dirty") }
+    public var diaperBoth: String { pick("Oba", "Both") }
+    public var diaperUnspecifiedSave: String {
+        pick("Zabeleži sada (bez detalja)", "Record now (no details)")
+    }
+    public var stoolNoteTitle: String {
+        pick("Izgled stolice (opciono, za Prljava ili Oba)", "Stool appearance (optional, for Dirty or Both)")
+    }
+
+    public var sleepModeTimer: String { pick("Pokreni tajmer", "Start timer") }
+    public var sleepModeCompleted: String { pick("Unesi vreme spavanja", "Enter sleep time") }
+    public var sleepStartLabel: String { pick("Početak", "Start") }
+    public var sleepEndLabel: String { pick("Kraj", "End") }
+    public var sleepEditActiveTitle: String { pick("Uredi aktivno spavanje", "Edit active sleep") }
+    public var sleepStartButton: String { pick("Pokreni tajmer", "Start timer") }
+    public var sleepSaveCompletedButton: String { pick("Sačuvaj spavanje", "Save sleep") }
+    public var sleepUpdateStartButton: String { pick("Sačuvaj početak", "Save start time") }
+    public var sleepTagsTitle: String { pick("Okolnosti spavanja (opciono)", "Sleep context (optional)") }
+    public var sleepTagCrib: String { pick("Krevetac", "Crib") }
+    public var sleepTagContact: String { pick("Naručje", "Contact") }
+    public var sleepTagStroller: String { pick("Kolica", "Stroller") }
+    public var sleepTagActive: String { pick("Aktivan san", "Active sleep") }
+    public var editTitle: String { pick("Izmeni zapis", "Edit entry") }
+
+    public func sleepTagTitle(_ tag: SleepTag) -> String {
+        switch tag {
+        case .crib: return sleepTagCrib
+        case .contact: return sleepTagContact
+        case .stroller: return sleepTagStroller
+        case .activeTwitchy: return sleepTagActive
+        }
+    }
+
+    public func careActionButtonTitle(_ verb: CareActionVerb) -> String {
+        switch verb {
+        case .giving: return careVerbGiving
+        case .applying: return careVerbApplying
+        }
+    }
+
+    public func sideName(_ side: BreastSide) -> String {
+        switch side {
+        case .left: return pick("leva", "left")
+        case .right: return pick("desna", "right")
+        case .both: return pick("obe", "both")
+        }
+    }
+}
