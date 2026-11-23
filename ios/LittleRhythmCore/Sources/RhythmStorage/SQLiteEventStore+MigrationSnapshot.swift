@@ -172,5 +172,8 @@ extension SQLiteEventStore {
             let detail = String(cString: sqlite3_errmsg(dest))
             throw StorageError.openFailed("Pre-migration snapshot backup failed: \(detail)")
         }
+        // Make snapshot self-contained (header journal mode = DELETE) so read-only inspection
+        // and cross-device restores never fail with SQLITE_CANTOPEN seeking WAL/SHM sidecars.
+        try executeRaw("PRAGMA journal_mode = DELETE;", on: dest)
     }
 }

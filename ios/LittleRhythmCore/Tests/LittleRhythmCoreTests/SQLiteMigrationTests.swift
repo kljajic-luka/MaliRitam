@@ -195,7 +195,7 @@ struct SQLiteMigrationTests {
 
         let snapshots = SQLiteEventStore.listPreMigrationSnapshots(for: dbURL)
         let expectedURL = SQLiteEventStore.preMigrationSnapshotURL(for: dbURL, fromVersion: 1)
-        #expect(snapshots == [expectedURL])
+        #expect(snapshots.map { $0.resolvingSymlinksInPath() } == [expectedURL.resolvingSymlinksInPath()])
         #expect(FileManager.default.fileExists(atPath: expectedURL.path))
 
         #if canImport(Darwin)
@@ -208,7 +208,7 @@ struct SQLiteMigrationTests {
             applyFileProtection: false,
             excludeFromBackup: false
         )
-        #expect(restoredFrom == expectedURL)
+        #expect(restoredFrom.resolvingSymlinksInPath() == expectedURL.resolvingSymlinksInPath())
 
         var db: OpaquePointer?
         #expect(sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
