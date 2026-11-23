@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 MAX_NUDGES_PER_CONVERSATION = 2
+MAX_TRACKED_CONVERSATIONS = 100
 IOS_SENSITIVE_RE = re.compile(
     r"^ios/.*(?:\.swift$|project\.yml$|Package\.swift$|Info\.plist$|PrivacyInfo\.xcprivacy$)"
 )
@@ -40,9 +41,9 @@ def load_counts(path: Path) -> dict[str, int]:
 def save_counts(path: Path, counts: dict[str, int]) -> None:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        # Keep state bounded to the most recent 100 conversations
-        trimmed = dict(list(counts.items())[-100:])
-        path.write_text(json.dumps(trimmed, sort_keys=True), encoding="utf-8")
+        # Preserve insertion/recency order (no sort_keys) so trimming acts as a true LRU.
+        trimmed = dict(list(counts.items())[-MAX_TRACKED_CONVERSATIONS:])
+        path.write_text(json.dumps(trimmed), encoding="utf-8")
     except OSError as exc:
         print(f"WARN [stop-handoff.py]: could not persist nudge counter ({exc}).", file=sys.stderr)
 
@@ -64,12 +65,19 @@ def changed_files(repo_root: Path) -> list[str]:
     for line in out.splitlines():
         if not line.strip():
             continue
-        # Porcelain format: "XY path" or "XY old -> new"
         path_part = line[3:].strip()
         if " -> " in path_part:
             path_part = path_part.split(" -> ", 1)[1].strip()
         files.append(path_part.strip('"'))
     return files
+
+
+def resolve_conversation_id(payload: dict[str, object]) -> str:
+    for key in ("conversationId", "conversation_id", "sessionId", "session_id"):
+        val = payload.get(key)
+        if val is not None and str(val).strip():
+            return str(val).strip()
+    return f"ppid-{os.getppid()}"
 
 
 def emit(decision: str, reason: str | None = None) -> int:
@@ -92,7 +100,9 @@ def main() -> int:
             print(f"WARN [stop-handoff.py]: malformed JSON payload ({exc}); allowing stop.", file=sys.stderr)
             return emit("allow")
 
-    stop_reason = str(payload.get("stopReason") or payload.get("reason") or payload.get("status") or "").lower()
+    stop_reason = str(
+        payload.get("stopReason") or payload.get("stop_reason") or payload.get("reason") or payload.get("status") or ""
+    ).lower()
     if stop_reason in ERROR_STOP_REASONS or bool(payload.get("error")) or bool(payload.get("isError")):
         return emit("allow")
 
@@ -107,7 +117,7 @@ def main() -> int:
     if not ios_changed or handoff_updated:
         return emit("allow")
 
-    conv_id = str(payload.get("conversationId") or payload.get("sessionId") or "default")
+    conv_id = resolve_conversation_id(payload)
     counter_path = state_file_path()
     counts = load_counts(counter_path)
     used = counts.get(conv_id, 0)
@@ -119,6 +129,8 @@ def main() -> int:
         )
         return emit("allow")
 
+    # Pop + reinsert to refresh recency order for LRU trimming.
+    counts.pop(conv_id, None)
     counts[conv_id] = used + 1
     save_counts(counter_path, counts)
     return emit(

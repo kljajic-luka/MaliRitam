@@ -141,7 +141,7 @@ if [[ "$QUIET" -eq 1 ]]; then
   LATEST_LOG="$LOG_DIR/latest.log"
 
   set +e
-  run_all_checks >"$LOG_FILE" 2>&1
+  ( set -euo pipefail; run_all_checks ) >"$LOG_FILE" 2>&1
   STATUS=$?
   set -e
   cp "$LOG_FILE" "$LATEST_LOG"

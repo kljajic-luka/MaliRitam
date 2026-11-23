@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Antigravity PreToolUse guard protecting secrets, quarantined legacy-web/, git safety,
-and sensitive project/compliance configuration files.
+and sensitive project/compliance/hook configuration files.
 
 Decisions:
-- deny: secret/signing files, quarantined legacy-web/ access across ALL tools (including search/list),
-        and destructive shell/git operations (force-push, --no-verify, git reset --hard, rm -rf).
+- deny: secret/signing files, quarantined legacy-web/ access across ALL tools (case-insensitive for APFS),
+        and destructive shell/git operations (force-push, --no-verify, git reset --hard, recursive-force rm).
 - ask:  plain `git push` and edits to project.yml, Package.swift, PrivacyInfo.xcprivacy,
-        Info.plist, or .agents/hooks.json.
+        Info.plist, .agents/hooks.json, or scripts/hooks/*.
 - allow: everything else (fails open on malformed input with a stderr note so the IDE never deadlocks).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
+import shlex
 import sys
 from typing import Any
 
@@ -23,34 +25,14 @@ BLOCKED_PATH_PATTERN = re.compile(
     r"[^\s/\\\"']+\.(?:p8|p12|cer|mobileprovision|mrbak)\b|"
     r"(?:[^\s/\\\"']*/)?Local\.xcconfig\b|"
     r"(?:[^\s/\\\"']*/)?legacy-web(?:/|$|[\s\"'])"
-    r")"
+    r")",
+    re.IGNORECASE,
 )
 
-DESTRUCTIVE_CMD_PATTERNS: list[tuple[re.Pattern[str], str]] = [
-    (
-        re.compile(r"\bgit\s+push\b[^\n]*(?:--force(?:-with-lease)?|\s-f(?:\s|$))"),
-        "Blocked by Mali Ritam policy: force-push is forbidden.",
-    ),
-    (
-        re.compile(r"\bgit\b[^\n]*--no-verify\b"),
-        "Blocked by Mali Ritam policy: --no-verify bypasses verification hooks.",
-    ),
-    (
-        re.compile(r"\bgit\s+reset\s+--hard\b"),
-        "Blocked by Mali Ritam policy: git reset --hard can destroy uncheckpointed work.",
-    ),
-    (
-        re.compile(
-            r"(?:^|[;&|]\s*)rm\s+(?:-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r|--recursive\s+--force|--force\s+--recursive)\b"
-        ),
-        "Blocked by Mali Ritam policy: recursive force delete (rm -rf) is forbidden.",
-    ),
-]
-
-PLAIN_GIT_PUSH_PATTERN = re.compile(r"\bgit\s+push\b")
-
 SENSITIVE_CONFIG_EDIT_PATTERN = re.compile(
-    r"(?:^|/)(?:ios/project\.yml|project\.yml|Package\.swift|PrivacyInfo\.xcprivacy|Info\.plist|\.agents/hooks\.json)$"
+    r"(?:^|/)(?:ios/project\.yml|project\.yml|Package\.swift|PrivacyInfo\.xcprivacy|Info\.plist|"
+    r"\.agents/hooks\.json|scripts/hooks/(?:guard-paths\.py|stop-handoff\.py|verify-handoff-on-stop\.sh))$",
+    re.IGNORECASE,
 )
 
 WRITE_TOOLS = {
@@ -66,6 +48,7 @@ SHELL_TOOLS = {"run_command", "bash", "shell"}
 PATH_OR_SEARCH_KEYS = {
     "absolutepath",
     "targetfile",
+    "file",
     "file_path",
     "filepath",
     "path",
@@ -79,17 +62,174 @@ PATH_OR_SEARCH_KEYS = {
     "imagepaths",
 }
 
-SHELL_CMD_KEYS = {"commandline", "command", "cmd", "cwd"}
+IGNORED_PROSE_KEYS = {
+    "codecontent",
+    "replacementcontent",
+    "targetcontent",
+    "instruction",
+    "description",
+    "message",
+    "prompt",
+    "body",
+    "summary",
+    "toolsummary",
+    "toolaction",
+}
+
+SHELL_SEPARATORS = {";", "&&", "||", "|", "&", "\n"}
+COMMAND_WRAPPERS = {"sudo", "env", "command", "builtin", "nohup", "time"}
+GIT_GLOBAL_OPTS_WITH_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix"}
+PROSE_VALUE_FLAGS = {"-m", "--message", "--body", "--title", "-t", "-b"}
 
 
-def collect_inspected_strings(tool_name: str, args: dict[str, Any]) -> list[str]:
+def strip_heredocs(command_text: str) -> str:
+    """Remove heredoc bodies (<<EOF ... EOF) so PR/commit prose never triggers false positives."""
+    lines = command_text.splitlines()
+    kept: list[str] = []
+    delimiter: str | None = None
+    for line in lines:
+        if delimiter is not None:
+            if line.strip() == delimiter:
+                delimiter = None
+            continue
+        match = re.search(r"<<-?\s*['\"]?([A-Za-z0-9_]+)['\"]?", line)
+        if match:
+            delimiter = match.group(1)
+        kept.append(line)
+    return "\n".join(kept)
+
+
+def split_shell_segments(command_text: str) -> list[list[str]]:
+    """Split a shell command string into per-command token lists, handling quotes safely."""
+    cleaned = strip_heredocs(command_text)
+    lexer = shlex.shlex(cleaned, posix=True, punctuation_chars=";&|")
+    lexer.whitespace_split = True
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        # Unclosed quote fallback: inspect raw whitespace tokens conservatively
+        tokens = cleaned.split()
+
+    segments: list[list[str]] = []
+    current: list[str] = []
+    for tok in tokens:
+        if tok in SHELL_SEPARATORS or (set(tok) <= set(";&|") and tok):
+            if current:
+                segments.append(current)
+                current = []
+        else:
+            current.append(tok)
+    if current:
+        segments.append(current)
+    return segments
+
+
+def strip_wrappers(tokens: list[str]) -> list[str]:
+    """Skip leading env assignments and wrappers (sudo, env, command, etc.) to find the executable."""
+    idx = 0
+    while idx < len(tokens):
+        tok = tokens[idx]
+        if "=" in tok and not tok.startswith("-"):
+            idx += 1
+            continue
+        base = os.path.basename(tok)
+        if base in COMMAND_WRAPPERS:
+            idx += 1
+            while idx < len(tokens) and tokens[idx].startswith("-"):
+                flag = tokens[idx]
+                idx += 1
+                if base == "sudo" and flag in {"-u", "-g", "-C", "-h", "-p", "-r", "-t"} and idx < len(tokens):
+                    idx += 1
+            continue
+        break
+    return tokens[idx:]
+
+
+def strip_prose_flag_values(tokens: list[str]) -> list[str]:
+    """Drop values passed to commit/PR prose flags (-m/--body/--title) before path/command scanning."""
+    if not tokens:
+        return []
+    exe = os.path.basename(tokens[0]).lower()
+    if exe not in {"git", "gh"}:
+        return tokens
+
+    filtered: list[str] = []
+    idx = 0
+    while idx < len(tokens):
+        tok = tokens[idx]
+        if tok in PROSE_VALUE_FLAGS:
+            filtered.append(tok)
+            idx += 2  # Skip prose argument value
+            continue
+        if any(tok.startswith(flag + "=") for flag in PROSE_VALUE_FLAGS):
+            idx += 1
+            continue
+        filtered.append(tok)
+        idx += 1
+    return filtered
+
+
+def inspect_rm_segment(tokens: list[str]) -> str | None:
+    if not tokens or os.path.basename(tokens[0]) != "rm":
+        return None
+    has_recursive = False
+    has_force = False
+    for tok in tokens[1:]:
+        if tok == "--":
+            break
+        if tok == "--recursive":
+            has_recursive = True
+        elif tok == "--force":
+            has_force = True
+        elif tok.startswith("-") and not tok.startswith("--"):
+            flags = tok[1:]
+            if "r" in flags or "R" in flags:
+                has_recursive = True
+            if "f" in flags:
+                has_force = True
+    if has_recursive and has_force:
+        return "Blocked by Mali Ritam policy: recursive force delete (rm -rf) is forbidden."
+    return None
+
+
+def inspect_git_segment(tokens: list[str]) -> tuple[str, str] | None:
+    if not tokens or os.path.basename(tokens[0]) != "git":
+        return None
+    idx = 1
+    while idx < len(tokens):
+        tok = tokens[idx]
+        if tok in GIT_GLOBAL_OPTS_WITH_ARG:
+            idx += 2
+            continue
+        if any(tok.startswith(opt + "=") for opt in GIT_GLOBAL_OPTS_WITH_ARG):
+            idx += 1
+            continue
+        if tok.startswith("-"):
+            idx += 1
+            continue
+        break
+
+    if idx >= len(tokens):
+        return None
+    subcmd = tokens[idx]
+    rest = tokens[idx + 1 :]
+
+    if "--no-verify" in rest:
+        return ("deny", "Blocked by Mali Ritam policy: --no-verify bypasses verification hooks.")
+    if subcmd == "reset" and "--hard" in rest:
+        return ("deny", "Blocked by Mali Ritam policy: git reset --hard can destroy uncheckpointed work.")
+    if subcmd == "push":
+        for arg in rest:
+            if arg in {"--force", "-f", "--force-with-lease"} or arg.startswith("--force-with-lease="):
+                return ("deny", "Blocked by Mali Ritam policy: force-push is forbidden.")
+            if arg.startswith("-") and not arg.startswith("--") and "f" in arg[1:]:
+                return ("deny", "Blocked by Mali Ritam policy: force-push is forbidden.")
+        return ("ask", "Confirm git push to remote repository (feature branch only; never push directly to main).")
+    return None
+
+
+def collect_non_shell_paths(args: dict[str, Any]) -> list[str]:
     values: list[str] = []
-    if tool_name in SHELL_TOOLS:
-        for key, val in args.items():
-            if key.lower() in SHELL_CMD_KEYS and isinstance(val, str):
-                values.append(val)
-        return values
-
     for key, val in args.items():
         if key.lower() in PATH_OR_SEARCH_KEYS:
             if isinstance(val, str):
@@ -97,6 +237,15 @@ def collect_inspected_strings(tool_name: str, args: dict[str, Any]) -> list[str]
             elif isinstance(val, list):
                 values.extend(str(item) for item in val)
 
+    if not values and args:
+        # Safe fallback for unfamiliar tools without recognized path keys (ignoring prose fields)
+        for key, val in args.items():
+            if key.lower() in IGNORED_PROSE_KEYS:
+                continue
+            if isinstance(val, str):
+                values.append(val)
+            elif isinstance(val, list):
+                values.extend(str(item) for item in val)
     return values
 
 
@@ -106,6 +255,54 @@ def emit(decision: str, reason: str | None = None) -> int:
         payload["reason"] = reason
     print(json.dumps(payload))
     return 0
+
+
+def evaluate_shell_tool(args: dict[str, Any]) -> tuple[str, str | None]:
+    cwd = args.get("Cwd") or args.get("cwd") or ""
+    if isinstance(cwd, str) and BLOCKED_PATH_PATTERN.search(cwd):
+        return (
+            "deny",
+            "Blocked by Mali Ritam policy: working directory targets secret or quarantined legacy-web/ path.",
+        )
+
+    cmd_text = "\n".join(
+        val for key, val in args.items() if key.lower() in {"commandline", "command", "cmd"} and isinstance(val, str)
+    )
+    ask_reason: str | None = None
+
+    for raw_segment in split_shell_segments(cmd_text):
+        segment = strip_wrappers(raw_segment)
+        filtered = strip_prose_flag_values(segment)
+
+        # 1. Path/secret quarantine check across non-prose arguments
+        for tok in filtered:
+            if BLOCKED_PATH_PATTERN.search(tok):
+                return (
+                    "deny",
+                    (
+                        "Blocked by Mali Ritam policy: secret/signing files "
+                        "(.env*, *.p8, *.p12, *.cer, *.mobileprovision, *.mrbak, Local.xcconfig) "
+                        "and quarantined legacy-web/ paths cannot be accessed during iOS tasks."
+                    ),
+                )
+
+        # 2. Recursive force delete check
+        rm_deny = inspect_rm_segment(filtered)
+        if rm_deny:
+            return ("deny", rm_deny)
+
+        # 3. Git safety checks (deny takes precedence over ask across chained commands)
+        git_result = inspect_git_segment(filtered)
+        if git_result:
+            decision, reason = git_result
+            if decision == "deny":
+                return ("deny", reason)
+            if decision == "ask" and ask_reason is None:
+                ask_reason = reason
+
+    if ask_reason:
+        return ("ask", ask_reason)
+    return ("allow", None)
 
 
 def main() -> int:
@@ -133,9 +330,11 @@ def main() -> int:
     if not isinstance(args, dict):
         args = {}
 
-    inspected = collect_inspected_strings(tool_name, args)
+    if tool_name in SHELL_TOOLS:
+        decision, reason = evaluate_shell_tool(args)
+        return emit(decision, reason)
 
-    # 1. Hard deny: secrets, signing assets, and quarantined legacy-web/ across all tools.
+    inspected = collect_non_shell_paths(args)
     for text in inspected:
         if BLOCKED_PATH_PATTERN.search(text):
             return emit(
@@ -147,21 +346,6 @@ def main() -> int:
                 ),
             )
 
-    # 2. Shell command guardrails: deny destructive ops, ask before plain git push.
-    if tool_name in SHELL_TOOLS:
-        cmd_text = "\n".join(
-            val for key, val in args.items() if key.lower() in {"commandline", "command", "cmd"} and isinstance(val, str)
-        )
-        for pattern, reason in DESTRUCTIVE_CMD_PATTERNS:
-            if pattern.search(cmd_text):
-                return emit("deny", reason)
-        if PLAIN_GIT_PUSH_PATTERN.search(cmd_text):
-            return emit(
-                "ask",
-                "Confirm git push to remote repository (feature branch only; never push directly to main).",
-            )
-
-    # 3. Sensitive project/compliance config edits require explicit confirmation.
     if tool_name in WRITE_TOOLS:
         for text in inspected:
             normalized = text.replace("\\", "/")
