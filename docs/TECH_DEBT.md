@@ -4,11 +4,9 @@
 
 ## High Priority (Phase 2 — Compiler Boundaries & Cheap Linux Core Tests)
 
-- **[P1 · Architecture] Modularize `LittleRhythmCore` into 5 scoped SPM targets:**
-  - Currently `LittleRhythmCore` is a single SwiftPM target bundling pure domain math, `SQLite3`, `CryptoKit`/`CommonCrypto`, science content, and `WidgetProjectionStore`.
-  - Splitting into `RhythmDomain` (Foundation only), `RhythmContent` (Foundation only), `RhythmSharedBridge` (Foundation + `RhythmDomain`), `RhythmStorage` (`SQLite3` with `#if os(iOS)` file-protection guard), and `RhythmBackup` (`CryptoKit`/`CommonCrypto`) unlocks:
-    1. Compile-time guarantee that `LittleRhythmWidgets` can never import `SQLite3` or `SQLiteEventStore`.
-    2. Running `RhythmDomain`, `RhythmContent`, `RhythmSharedBridge`, and `RhythmStorage` `swift test` suites on cheap `ubuntu-24.04-arm` Linux CI (`$0.005/min`) instead of `macos-26` (`$0.062/min`).
+- **[DONE · Phase 2B · Architecture] Modularize `LittleRhythmCore` into 5 scoped SPM targets (`ADR-018`):**
+  - Split into `RhythmDomain` (Foundation only), `RhythmContent` (Foundation + `RhythmDomain`), `RhythmSharedBridge` (Foundation + `RhythmDomain` + `RhythmContent`, zero SQLite3), `RhythmStorage` (`SQLite3`/`CSQLite` + `#if canImport(Darwin)` guards), and `RhythmBackup` (`CryptoKit`/`CommonCrypto`).
+  - `LittleRhythmWidgets` now links exclusively to `RhythmSharedBridge`, and Tier 2 Linux ARM64 CI (`$0.005/min`) runs core + SQLite + `v1 -> v2` migration tests on every push.
 - **[DONE · Phase 2A · Safety] Eliminate `try!` fallback in `AppStore.swift:197` and 5 `UUID(...)!` literals:**
   - Resolved via non-throwing `InMemoryFallbackRepository` and 16-byte tuple `UUID(uuid:)` initializers (`0` production force unwraps / `try!` remaining across `ios/`).
 - **[DONE · Phase 2A · Test Net] Expand DST (23h/25h) and Backup Restore Rollback characterization tests:**

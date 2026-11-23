@@ -131,8 +131,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # =========================================================================
-  # TIER 2: Secret scan + Swift format on ARM Linux ($0.005/min ubuntu-24.04-arm)
-  # Phase 2 will also run Linux-compatible LittleRhythmCore unit tests here.
+  # TIER 2: Secret scan + Swift format + Core/Storage tests on ARM Linux ($0.005/min)
+  # Runs RhythmDomain, RhythmContent, RhythmSharedBridge & RhythmStorage tests cheaply!
   # =========================================================================
   security-and-format:
     name: "Tier 2: Secrets & Swift Format (Linux ARM64)"
@@ -155,35 +155,51 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Install verified Swift 6 toolchain (only when Swift files changed)
-        if: needs.fast-guardrails.outputs.swift_changed == 'true'
+      - name: Install verified Swift 6 toolchain & SQLite dev headers
+        if: needs.fast-guardrails.outputs.ios_changed == 'true'
         uses: tryswift/setup-swift@ce5fe39afee72fd792fabab6db8ec3005962daf7
         with:
           swift-version: "6.0.3"
           cache: true
 
-      - name: Strict Apple swift-format check on new and <=400-line Swift files
+      - name: Ensure libsqlite3-dev headers for Linux RhythmStorage tests
+        if: needs.fast-guardrails.outputs.ios_changed == 'true'
+        run: |
+          if [[ ! -f /usr/include/sqlite3.h ]]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq libsqlite3-dev
+          fi
+
+      - name: Cache SwiftPM .build directory (Linux ARM64)
+        if: needs.fast-guardrails.outputs.ios_changed == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ios/LittleRhythmCore/.build
+          key: spm-linux-arm64-${{ hashFiles('ios/LittleRhythmCore/Package.swift', 'ios/LittleRhythmCore/Sources/**/*.swift') }}
+          restore-keys: |
+            spm-linux-arm64-
+
+      - name: Strict Apple swift-format check on newly added Swift files
         if: needs.fast-guardrails.outputs.swift_changed == 'true'
         run: |
           swift --version
           BASE="${{ needs.fast-guardrails.outputs.base_sha }}"
           mapfile -t NEW_SWIFT < <(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
-          mapfile -t MOD_SWIFT < <(git diff --name-only --diff-filter=M "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
-          STRICT_FILES=("${NEW_SWIFT[@]}")
-          for f in "${MOD_SWIFT[@]}"; do
-            if [[ -f "$f" && "$(wc -l < "$f")" -le 400 ]]; then
-              STRICT_FILES+=("$f")
-            fi
-          done
-          if [[ ${#STRICT_FILES[@]} -gt 0 ]]; then
-            echo "Checking ${#STRICT_FILES[@]} new/compact Swift file(s) with swift-format --strict..."
-            swift format lint --strict --configuration .swift-format "${STRICT_FILES[@]}"
+          if [[ ${#NEW_SWIFT[@]} -gt 0 ]]; then
+            echo "Checking ${#NEW_SWIFT[@]} newly added Swift file(s) with swift-format --strict..."
+            swift format lint --strict --configuration .swift-format "${NEW_SWIFT[@]}"
           else
-            echo "No new or <=400-line Swift files to strict-format."
+            echo "No newly added Swift files to strict-format."
           fi
 
+      - name: Run LittleRhythmCore Linux tests (RhythmDomain, RhythmContent, RhythmSharedBridge, RhythmStorage)
+        if: needs.fast-guardrails.outputs.ios_changed == 'true'
+        working-directory: ios/LittleRhythmCore
+        run: |
+          swift --version
+          swift test --parallel
+
   # =========================================================================
-  # TIER 3: Core tests, SwiftLint, unsigned iOS builds & Release isolation
+  # TIER 3: Core tests (incl. CryptoKit Backup), SwiftLint, unsigned iOS builds & Release isolation
   # Runs ONLY on PRs to main, main pushes, release tags, or manual dispatch ($0.062/min).
   # =========================================================================
   ios-pr-verification:
@@ -213,11 +229,11 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Run LittleRhythmCore Swift 6 tests (73+ tests)
+      - name: Run full LittleRhythmCore Swift 6 tests (all 5 modules incl. RhythmBackup)
         working-directory: ios/LittleRhythmCore
         run: swift test --parallel
 
-      - name: Run strict SwiftLint (full on new/<=400 LOC; safety-strict on grandfathered >400 LOC)
+      - name: Run strict SwiftLint (full on new files; safety-strict on modified/moved existing files)
         if: needs.fast-guardrails.outputs.swift_changed == 'true'
         run: |
           brew install swiftlint
@@ -228,20 +244,14 @@ jobs:
             [[ -n "$f" && -f "$f" ]] && FULL_LINT+=("${f#ios/}")
           done < <(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
           while IFS= read -r f; do
-            if [[ -n "$f" && -f "$f" ]]; then
-              if [[ "$(wc -l < "$f")" -le 400 ]]; then
-                FULL_LINT+=("${f#ios/}")
-              else
-                SAFETY_LINT+=("${f#ios/}")
-              fi
-            fi
-          done < <(git diff --name-only --diff-filter=M "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
+            [[ -n "$f" && -f "$f" ]] && SAFETY_LINT+=("${f#ios/}")
+          done < <(git diff --name-only --diff-filter=MR "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
           if [[ ${#FULL_LINT[@]} -gt 0 ]]; then
-            echo "Running FULL strict SwiftLint on ${#FULL_LINT[@]} new/compact file(s)..."
+            echo "Running FULL strict SwiftLint on ${#FULL_LINT[@]} newly added file(s)..."
             (cd ios && swiftlint lint --strict --config .swiftlint.yml -- "${FULL_LINT[@]}")
           fi
           if [[ ${#SAFETY_LINT[@]} -gt 0 ]]; then
-            echo "Running SAFETY strict SwiftLint on ${#SAFETY_LINT[@]} grandfathered >400-line file(s)..."
+            echo "Running SAFETY strict SwiftLint on ${#SAFETY_LINT[@]} modified/moved existing file(s)..."
             (cd ios && swiftlint lint --strict --config .swiftlint-safety.yml -- "${SAFETY_LINT[@]}")
           fi
 

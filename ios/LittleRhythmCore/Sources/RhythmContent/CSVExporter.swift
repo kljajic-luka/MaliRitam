@@ -1,4 +1,5 @@
 import Foundation
+import RhythmDomain
 
 /// Generated CSV payload ready for preview and user-initiated Share Sheet export.
 public struct CSVExportResult: Equatable, Sendable {

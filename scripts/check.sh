@@ -125,10 +125,14 @@ fi
 
 echo "==> [5/5] LittleRhythmCore Swift tests & Release audit"
 if [[ "$(uname -s)" == "Darwin" ]] && command -v swift >/dev/null 2>&1; then
-  swift test --package-path ios/LittleRhythmCore
-  echo "PASS [swift test]: LittleRhythmCore suite green."
+  swift test --package-path ios/LittleRhythmCore --parallel
+  echo "PASS [swift test]: LittleRhythmCore suite (all 5 modules incl. RhythmBackup) green."
+elif command -v swift >/dev/null 2>&1 && [[ -f /usr/include/sqlite3.h ]]; then
+  swift test --package-path ios/LittleRhythmCore --parallel
+  echo "PASS [swift test]: LittleRhythmCore Linux suite (RhythmDomain, RhythmContent, RhythmSharedBridge, RhythmStorage) green."
+  echo "BLOCKED (needs Mac/device): RhythmBackup (CryptoKit/CommonCrypto) and xcodebuild require macOS/Xcode."
 else
-  echo "BLOCKED (needs Mac/device): LittleRhythmCore tests (CryptoKit/CommonCrypto) and xcodebuild require macOS/Xcode until Phase 2 splits Linux-compatible targets."
+  echo "BLOCKED (needs Mac/device): swift toolchain (or macOS/Xcode) not installed in this environment; full LittleRhythmCore + xcodebuild run in GitHub Actions."
 fi
 
 echo "==> Local verification gate complete."

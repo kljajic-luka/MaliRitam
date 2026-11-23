@@ -1,7 +1,12 @@
 import Foundation
-import SQLite3
 import Testing
 @testable import LittleRhythmCore
+
+#if canImport(SQLite3)
+import SQLite3
+#else
+import CSQLite
+#endif
 
 @Suite("SQLite v1->v2 Migration")
 struct SQLiteMigrationTests {
@@ -18,8 +23,10 @@ struct SQLiteMigrationTests {
         #expect(activeBaby.volumeUnit == .ml)
         #expect(activeBaby.feedingMode == .combo)
 
+        #if canImport(Darwin)
         let resourceValues = try dbURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
         #expect(resourceValues.isExcludedFromBackup == true)
+        #endif
 
         // Verify all 9 v2 tables exist via raw SQLite inspection
         var db: OpaquePointer?

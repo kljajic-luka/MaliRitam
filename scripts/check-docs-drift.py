@@ -74,7 +74,7 @@ def check_diff_invariants(repo_root: Path, base_sha: str) -> list[str]:
                 errors.append(f"Quarantined legacy-web/ file modified: {path}")
 
     # Check if SQLite schema version/DDL changed without architecture/ADR update
-    sqlite_file = "ios/LittleRhythmCore/Sources/LittleRhythmCore/Storage/SQLiteEventStore.swift"
+    sqlite_file = "ios/LittleRhythmCore/Sources/RhythmStorage/SQLiteEventStore.swift"
     if sqlite_file in changed_paths:
         diff_text = subprocess.check_output(
             ["git", "diff", f"{base_sha}..HEAD", "--", sqlite_file],

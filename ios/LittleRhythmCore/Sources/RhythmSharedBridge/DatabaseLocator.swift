@@ -1,7 +1,8 @@
 import Foundation
+import RhythmDomain
 
-public extension Notification.Name {
-    static let littleRhythmStoreDidMutate = Notification.Name("com.kljaja.littlerhythm.storeDidMutate")
+extension Notification.Name {
+    public static let littleRhythmStoreDidMutate = Notification.Name("com.kljaja.littlerhythm.storeDidMutate")
 }
 
 /// Resolves protected local database paths, sanitized App Group widget paths,
@@ -50,51 +51,22 @@ public enum DatabaseLocator {
     public static func widgetProjectionURL(
         appGroupIdentifier: String = resolvedAppGroupIdentifier()
     ) -> URL? {
+        #if canImport(Darwin)
         FileManager.default
             .containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier)?
             .appendingPathComponent(widgetProjectionFilename, isDirectory: false)
+        #else
+        _ = appGroupIdentifier
+        return nil
+        #endif
     }
 
     /// Removes temporary CSV export and import staging files immediately on launch,
     /// after share/import completion, and during full local erase.
     public static func purgeTemporaryExportFiles() {
-        let fm = FileManager.default
-        for dir in [exportTempDirectoryURL(), importStagingDirectoryURL()] {
-            if fm.fileExists(atPath: dir.path) {
-                try? fm.removeItem(at: dir)
-            }
+        let fileManager = FileManager.default
+        for dir in [exportTempDirectoryURL(), importStagingDirectoryURL()] where fileManager.fileExists(atPath: dir.path) {
+            try? fileManager.removeItem(at: dir)
         }
-    }
-
-    public static func writeTemporaryCSVFile(_ exportResult: CSVExportResult) throws -> URL {
-        purgeTemporaryExportFiles()
-
-        let fm = FileManager.default
-        let dirURL = exportTempDirectoryURL()
-        var dirAttrs: [FileAttributeKey: Any] = [.posixPermissions: 0o700]
-        #if os(iOS)
-        dirAttrs[.protectionKey] = FileProtectionType.complete
-        #endif
-        try fm.createDirectory(at: dirURL, withIntermediateDirectories: true, attributes: dirAttrs)
-
-        let safeFilename = (exportResult.filename as NSString).lastPathComponent
-        let fileURL = dirURL.appendingPathComponent(safeFilename, isDirectory: false)
-
-        guard let data = exportResult.content.data(using: .utf8) else {
-            throw StorageError.queryFailed("UTF-8 CSV encoding failed")
-        }
-
-        try data.write(to: fileURL, options: [.atomic])
-
-        var excludedURL = fileURL
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = true
-        try? excludedURL.setResourceValues(values)
-
-        #if os(iOS)
-        try? fm.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: fileURL.path)
-        #endif
-
-        return fileURL
     }
 }

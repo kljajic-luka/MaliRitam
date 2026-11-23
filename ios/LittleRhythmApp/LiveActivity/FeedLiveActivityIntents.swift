@@ -1,6 +1,10 @@
 import AppIntents
 import Foundation
+#if LR_WIDGET_EXTENSION
+import RhythmSharedBridge
+#else
 import LittleRhythmCore
+#endif
 
 #if canImport(ActivityKit) && os(iOS)
 import ActivityKit
@@ -10,6 +14,7 @@ import ActivityKit
 import WidgetKit
 #endif
 
+#if !LR_WIDGET_EXTENSION
 private enum FeedLiveActivityBridge {
     static func makeContext() throws -> (repository: SQLiteEventStore, service: EventService, clock: SystemClock) {
         let dbURL = try DatabaseLocator.defaultDatabaseURL()
@@ -63,6 +68,7 @@ private enum FeedLiveActivityBridge {
         }
     }
 }
+#endif
 
 /// Interactive Lock Screen & Dynamic Island intent to switch the active breastfeeding side.
 #if os(iOS)
@@ -97,6 +103,7 @@ public struct SwitchBreastSideLiveActivityIntent: AppIntent {
 
 extension SwitchBreastSideLiveActivityIntent {
     static func executeSwitchSide() async throws {
+        #if !LR_WIDGET_EXTENSION
         let context = try FeedLiveActivityBridge.makeContext()
         if let current = try await context.repository.fetchActiveFeedDraft() {
             let nextSide: BreastSide = (current.activeSide == .right) ? .left : .right
@@ -113,6 +120,7 @@ extension SwitchBreastSideLiveActivityIntent {
             await FeedLiveActivityBridge.endAllActivities()
         }
         await FeedLiveActivityBridge.postStoreMutation()
+        #endif
     }
 }
 
@@ -149,6 +157,7 @@ public struct PauseResumeFeedLiveActivityIntent: AppIntent {
 
 extension PauseResumeFeedLiveActivityIntent {
     static func executeTogglePause() async throws {
+        #if !LR_WIDGET_EXTENSION
         let context = try FeedLiveActivityBridge.makeContext()
         if let updated = try? await context.service.togglePauseFeedTimer() {
             let prefs = (try? await context.service.loadPreferences()) ?? UserPreferences()
@@ -162,6 +171,7 @@ extension PauseResumeFeedLiveActivityIntent {
             await FeedLiveActivityBridge.endAllActivities()
         }
         await FeedLiveActivityBridge.postStoreMutation()
+        #endif
     }
 }
 
@@ -198,6 +208,7 @@ public struct StopFeedLiveActivityIntent: AppIntent {
 
 extension StopFeedLiveActivityIntent {
     static func executeStopFeed() async throws {
+        #if !LR_WIDGET_EXTENSION
         let context = try FeedLiveActivityBridge.makeContext()
         _ = try? await context.service.stopFeedTimer()
         await FeedLiveActivityBridge.endAllActivities()
@@ -207,5 +218,6 @@ extension StopFeedLiveActivityIntent {
         #endif
 
         await FeedLiveActivityBridge.postStoreMutation()
+        #endif
     }
 }

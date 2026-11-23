@@ -1,4 +1,5 @@
 import Foundation
+import RhythmDomain
 
 /// Gender-neutral, sparse-first formatter for Family Postcard ("Dnevna razglednica").
 /// Strictly omits zero categories, contains zero adequacy judgments, and strictly excludes `Nega i terapija`.

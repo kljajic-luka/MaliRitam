@@ -1,5 +1,5 @@
 import Foundation
-import LittleRhythmCore
+import RhythmSharedBridge
 
 #if canImport(ActivityKit) && os(iOS)
 import ActivityKit

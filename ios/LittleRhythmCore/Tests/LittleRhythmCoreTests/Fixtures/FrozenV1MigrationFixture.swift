@@ -1,5 +1,10 @@
 import Foundation
+
+#if canImport(SQLite3)
 import SQLite3
+#else
+import CSQLite
+#endif
 
 private let fixtureSqliteTransient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
@@ -79,12 +84,12 @@ enum FrozenV1MigrationFixture {
 
         let baseTime: TimeInterval = 1_795_200_000 // Fixed deterministic UTC epoch
         let snapshot = SeededV1Snapshot(
-            feedBreastId: UUID(uuidString: "11111111-1111-4111-8111-111111111101")!,
-            feedBottleId: UUID(uuidString: "11111111-1111-4111-8111-111111111102")!,
-            diaperBothNyId: UUID(uuidString: "11111111-1111-4111-8111-111111111103")!,
-            sleepCompletedId: UUID(uuidString: "11111111-1111-4111-8111-111111111104")!,
-            deletedTombstoneId: UUID(uuidString: "11111111-1111-4111-8111-111111111105")!,
-            activeSleepDraftId: UUID(uuidString: "22222222-2222-4222-8222-222222222201")!,
+            feedBreastId: UUID(uuid: (0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x41, 0x11, 0x81, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x01)),
+            feedBottleId: UUID(uuid: (0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x41, 0x11, 0x81, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x02)),
+            diaperBothNyId: UUID(uuid: (0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x41, 0x11, 0x81, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x03)),
+            sleepCompletedId: UUID(uuid: (0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x41, 0x11, 0x81, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x04)),
+            deletedTombstoneId: UUID(uuid: (0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x41, 0x11, 0x81, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x05)),
+            activeSleepDraftId: UUID(uuid: (0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x42, 0x22, 0x82, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x01)),
             feedBreastOccurredAt: Date(timeIntervalSince1970: baseTime),
             feedBottleOccurredAt: Date(timeIntervalSince1970: baseTime + 1800),
             diaperBothNyOccurredAt: Date(timeIntervalSince1970: baseTime + 3600),

@@ -1,4 +1,5 @@
 import Foundation
+import RhythmDomain
 
 /// Warm, optional, non-clinical micro-notes directed strictly at supporting the caregiver.
 /// Never grades the baby, never evaluates adequacy, and never assumes baby gender.

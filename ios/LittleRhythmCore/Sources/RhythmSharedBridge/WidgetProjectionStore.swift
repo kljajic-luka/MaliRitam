@@ -1,4 +1,5 @@
 import Foundation
+import RhythmDomain
 
 /// Writes and purges the sanitized 7-field `WidgetProjection.json` in the App Group container.
 /// Never stores baby names, notes, stool notes, sleep tags, or `Nega i terapija` data.
@@ -32,6 +33,7 @@ public actor WidgetProjectionStore {
         let data = try encoder.encode(projection)
         try data.write(to: fileURL, options: [.atomic])
 
+        #if canImport(Darwin)
         var excludedURL = fileURL
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
@@ -40,6 +42,7 @@ public actor WidgetProjectionStore {
         } catch {
             throw StorageError.backupExclusionFailed(error.localizedDescription)
         }
+        #endif
 
         #if os(iOS)
         do {

@@ -5,7 +5,7 @@ description: Safe step-by-step protocol for evolving the local SQLite schema in 
 
 # Safe SQLite Schema Migration Skill (`/sqlite-migration`)
 
-Follow this checklist whenever changing SQLite tables, columns, indexes, or `PRAGMA user_version` inside `ios/LittleRhythmCore/Sources/LittleRhythmCore/Storage/`:
+Follow this checklist whenever changing SQLite tables, columns, indexes, or `PRAGMA user_version` inside `ios/LittleRhythmCore/Sources/RhythmStorage/`:
 
 1. **Orient & Plan (`/plan`):**
    - Read `ios/DECISIONS.md` (`ADR-004`, `ADR-005`, `ADR-012`, `ADR-013`, `ADR-017`) and `ios/LittleRhythmCore/Tests/LittleRhythmCoreTests/SQLiteMigrationTests.swift`.

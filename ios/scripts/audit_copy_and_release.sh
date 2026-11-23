@@ -83,10 +83,10 @@ swift_dirs = [
     ios_root / "LittleRhythmWidgets",
 ]
 core_catalog_files = [
-    ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Domain/ScienceCatalog.swift",
-    ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Formatting/MomSupportCatalog.swift",
-    ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Formatting/SerbianFormatter.swift",
-    ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Formatting/FamilyPostcardFormatter.swift",
+    ios_root / "LittleRhythmCore/Sources/RhythmContent/ScienceCatalog.swift",
+    ios_root / "LittleRhythmCore/Sources/RhythmContent/MomSupportCatalog.swift",
+    ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter.swift",
+    ios_root / "LittleRhythmCore/Sources/RhythmContent/FamilyPostcardFormatter.swift",
 ]
 
 swift_files = [p for sdir in swift_dirs for p in sorted(sdir.rglob("*.swift"))] + core_catalog_files
