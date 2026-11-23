@@ -107,11 +107,11 @@ struct DSTTransitionTests {
 
         let days = RhythmEngine.computeSevenDayRhythm(events: [feed], now: now, timeZone: tz)
         let keys = days.map(\.dateKey)
-
-        #expect(keys == [
+        let expectedKeys = [
             "2028-03-02", "2028-03-01", "2028-02-29", "2028-02-28",
             "2028-02-27", "2028-02-26", "2028-02-25",
-        ])
+        ]
+        #expect(keys == expectedKeys)
         #expect(days[2].feedCount == 1)
         #expect(days[2].bottleVolumeMl == 90)
         #expect(days[0].hasAnyRecords == false)
