@@ -1,0 +1,138 @@
+import Foundation
+import LittleRhythmCore
+
+extension L10n {
+    // MARK: - History
+
+    public var filterAll: String { pick("Sve", "All") }
+    public var historyEmpty: String {
+        pick(
+            "Još nema sačuvanih zapisa. Dodaj prvi kada ti zatreba.",
+            "No saved records yet. Add one whenever it helps."
+        )
+    }
+    public var historyEmptyFiltered: String {
+        pick("Nema zapisa u ovoj kategoriji.", "No records in this category.")
+    }
+
+    // MARK: - Shift Handoff ("Za smenu")
+
+    public var handoffNoRecord: String { pick("Nema zapisa", "No record yet") }
+    public var handoffDisclaimer: String {
+        pick(
+            "Ovo su samo zabeleženi unosi, ne ceo pregled dana.",
+            "These are recorded observations only, not a complete daily record."
+        )
+    }
+    public var handoffRecentTitle: String {
+        pick("Poslednji unosi (do 3 u poslednja 24 sata)", "Recent entries (up to 3 in last 24h)")
+    }
+    public var handoffNoRecent24h: String {
+        pick("Nema zabeleženih unosa u poslednja 24 sata.", "No entries recorded in the last 24 hours.")
+    }
+    public var handoffIncludeNicknameLabel: String {
+        pick("Uključi nadimak bebe u tekst za deljenje", "Include baby nickname in shared text")
+    }
+    public var handoffShareAction: String { pick("Podeli tekst za smenu", "Share handoff text") }
+
+    // MARK: - Checkup ("Za pregled")
+
+    public var checkupRange24h: String { pick("Poslednja 24 sata", "Last 24 hours") }
+    public var checkupRange3d: String { pick("Poslednja 3 dana", "Last 3 days") }
+    public var checkupDisclaimer: String {
+        pick(
+            "Prikaz sadrži samo ono što je zabeleženo.",
+            "This view shows only what was recorded."
+        )
+    }
+    public var checkupEmpty: String {
+        pick(
+            "Nema zabeleženih unosa u izabranom periodu.",
+            "No entries recorded in the selected period."
+        )
+    }
+    public var checkupExportCsvAction: String { pick("Pripremi CSV za pregled", "Prepare CSV for checkup") }
+
+    // MARK: - Settings ("Podešavanja") & Privacy Shield
+
+    public var settingsAppearanceSection: String { pick("Izgled i ritam noći", "Appearance & night calm") }
+    public var settingsThemeLabel: String { pick("Tema", "Theme") }
+    public var settingsThemeSystem: String { pick("Sistem", "System") }
+    public var settingsAutoNightHours: String {
+        pick("Automatski noćni mir (21:00–06:29)", "Auto Night Calm (21:00–06:29)")
+    }
+    public var settingsLanguageSection: String { pick("Jezik", "Language") }
+    public var settingsLanguageLabel: String { pick("Jezik prikaza", "Display language") }
+    public var settingsComfortSection: String { pick("Udobnost i privatnost", "Comfort & privacy") }
+    public var settingsHapticsToggle: String { pick("Taktilni odziv (CoreHaptics)", "Tactile feedback (CoreHaptics)") }
+    public var settingsMomNotesToggle: String { pick("Nežne poruke podrške za mamu", "Gentle support notes for mom") }
+    public var settingsLiveActivityToggle: String {
+        pick("Tajmer spavanja na zaključanom ekranu", "Lock Screen sleep timer")
+    }
+    public var settingsLiveActivityCaption: String {
+        pick(
+            """
+            Opciona aktivnost uživo prikazuje samo neutralni tekst „Spavanje · od HH:mm“, \
+            bez imena bebe i detalja hranjenja ili pelena.
+            """,
+            """
+            Optional Live Activity displays only neutral text "Sleep · since HH:mm", \
+            without baby nickname or feed/diaper details.
+            """
+        )
+    }
+    public var settingsNicknameLabel: String {
+        pick("Opcioni nadimak bebe (do 32 znaka)", "Optional baby nickname (up to 32 chars)")
+    }
+    public var settingsNicknamePlaceholder: String { pick("Npr. Sunce", "e.g. Little Star") }
+    public var settingsExportSection: String { pick("Izvoz i sigurnost podataka", "Export & data safety") }
+    public var settingsExportCsvButton: String { pick("Izvezi sve zapise kao CSV", "Export all records as CSV") }
+    public var settingsExportReadyTitle: String { pick("CSV datoteka je spremna", "CSV file is ready") }
+    public var settingsShareCsvButton: String { pick("Podeli ili sačuvaj CSV", "Share or save CSV") }
+    public var settingsCsvWarning: String {
+        pick(
+            """
+            Podaci su isključeni iz iCloud i računarske rezervne kopije. Ako izgubiš telefon \
+            bez rezervne kopije ili CSV izvoza, zapisi se ne mogu vratiti.
+            """,
+            """
+            Records are excluded from iCloud and desktop device backups. If you lose your phone \
+            without a backup or CSV export, records cannot be recovered.
+            """
+        )
+    }
+    public var healthDisclaimer: String {
+        pick(
+            """
+            Aplikacija čuva zapise, ali ne procenjuje zdravlje bebe. Ako te nešto brine, \
+            obrati se pedijatru ili patronažnoj sestri.
+            """,
+            """
+            This app stores your notes and does not evaluate your baby's health. If anything \
+            concerns you, contact a pediatrician or visiting nurse.
+            """
+        )
+    }
+    public var settingsDangerSection: String { pick("Brisanje lokalnih podataka", "Local data removal") }
+    public var settingsEraseButton: String { pick("Obriši sve podatke", "Erase all data") }
+    public var settingsEraseConfirmTitle: String {
+        pick("Obrisati sve lokalne zapise?", "Erase all local records?")
+    }
+    public var settingsEraseConfirmBody: String {
+        pick(
+            """
+            Ova radnja trajno briše sve zabeležene unose, aktivni tajmer, podešavanja i \
+            privremene CSV datoteke sa ovog telefona.
+            """,
+            """
+            This permanently removes all logged entries, any running timer, preferences, and \
+            temporary CSV files from this phone.
+            """
+        )
+    }
+    public var settingsEraseConfirmAction: String { pick("Trajno obriši sve", "Permanently erase all") }
+
+    public var privacyShieldSubtitle: String {
+        pick("Lokalni zapisi su zaštićeni", "Local records are protected")
+    }
+}

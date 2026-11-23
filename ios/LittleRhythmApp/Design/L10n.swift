@@ -1,0 +1,132 @@
+import Foundation
+import LittleRhythmCore
+
+/// Deterministic localization mapping aligned 1:1 with `Localizable.xcstrings`
+/// and `COPY_GLOSSARY_SR.md`. Supports instant in-app switching between `sr-Latn` and `en`.
+public struct L10n: Sendable {
+    public let locale: AppLocale
+
+    public init(locale: AppLocale) {
+        self.locale = locale
+    }
+
+    func pick(_ serbian: String, _ english: String) -> String {
+        locale == .srLatn ? serbian : english
+    }
+
+    // MARK: - Brand, Tabs & Screens
+
+    public var appName: String { pick("Mali Ritam", "Little Rhythm") }
+    public var themeDayName: String { pick("Jutarnji lan", "Morning Linen") }
+    public var themeNightName: String { pick("Noćni mir", "Night Calm") }
+    public var tabHome: String { pick("Početna", "Home") }
+    public var tabRhythm: String { pick("Ritam", "Rhythm") }
+    public var tabScience: String { pick("Nauka", "Science") }
+    public var tabHistory: String { pick("Zapisi", "Log") }
+    public var screenHandoffTitle: String { pick("Za smenu", "Shift Handoff") }
+    public var screenCheckupTitle: String { pick("Za pregled", "For Checkup") }
+    public var screenPostcardTitle: String { pick("Dnevna razglednica", "Daily Postcard") }
+    public var screenSettingsTitle: String { pick("Podešavanja", "Settings") }
+    public var moreMenuTitle: String { pick("Pregledi", "Views") }
+
+    // MARK: - Onboarding
+
+    public var onboardingCta: String { pick("Počni bez naloga", "Start without an account") }
+    public var onboardingSubtitle: String {
+        pick("Zapiši samo ono što želiš da zapamtiš.", "Record only what you want to remember.")
+    }
+    public var onboardingPrivacyDisclosureTitle: String {
+        pick("Kako se čuvaju podaci?", "How are records stored?")
+    }
+    public var onboardingBulletLocalTitle: String {
+        pick("Sve ostaje samo na ovom telefonu", "Everything stays on this phone")
+    }
+    public var onboardingBulletLocalBody: String {
+        pick(
+            """
+            Podaci se čuvaju lokalno, bez naloga, bez praćenja i bez automatske \
+            iCloud ili računarske rezervne kopije.
+            """,
+            """
+            Records stay stored locally with no account, no analytics, and no \
+            automatic cloud or desktop device backup.
+            """
+        )
+    }
+    public var onboardingBulletSparseTitle: String {
+        pick("Bez pritiska i bez procena", "No pressure and no scoring")
+    }
+    public var onboardingBulletSparseBody: String {
+        pick(
+            "Beležiš samo kada ti pomaže. Pauze su u redu, a po potrebi možeš da izvezeš CSV ili JSON kopiju.",
+            "Log only when it helps. Gaps are fine, and you can export a CSV or JSON copy whenever you choose."
+        )
+    }
+    public var onboardingThemePreviewLabel: String {
+        pick("Izgled za dan i noć", "Day & night look")
+    }
+
+    // MARK: - Home & Active Timers
+
+    public var homeLedgerTitle: String { pick("Poslednji zapisi", "Latest records") }
+    public var homeLastFeedPrefix: String { pick("Poslednje zabeleženo hranjenje", "Last recorded feed") }
+    public var homeLastDiaperPrefix: String { pick("Poslednja zabeležena pelena", "Last recorded diaper") }
+    public var homeLastSleepPrefix: String { pick("Poslednje zabeleženo spavanje", "Last recorded sleep") }
+    public var homeEmptyFeed: String { pick("Još nema zapisa za hranjenje.", "No feed records yet.") }
+    public var homeEmptyDiaper: String { pick("Još nema zapisa za pelenu.", "No diaper records yet.") }
+    public var homeEmptySleep: String { pick("Još nema zapisa za spavanje.", "No sleep records yet.") }
+    public var feedLastSideMemory: String { pick("Poslednje zabeleženo:", "Last recorded:") }
+    public var actionFeed: String { pick("Hranjenje", "Feed") }
+    public var actionDiaper: String { pick("Pelena", "Diaper") }
+    public var actionSleep: String { pick("Spavanje", "Sleep") }
+    public var tummyTimeTitle: String { pick("Vreme na stomaku", "Tummy time") }
+
+    public var sleepInProgressTitle: String { pick("Spavanje je u toku", "Sleep in progress") }
+    public var sleepStartedAtPrefix: String { pick("Počelo u", "Started at") }
+    public var sleepStopAction: String { pick("Zaustavi tajmer", "Stop timer") }
+    public var sleepAdjustStartAction: String { pick("Ispravi vreme", "Adjust time") }
+    public var sleepDiscardTimerAction: String { pick("Odbaci tajmer", "Discard timer") }
+    public var sleepLongRunningNotice: String {
+        pick(
+            "Tajmer je još uključen. Možeš da ispraviš vreme ili odbaciš tajmer.",
+            "Timer is still running. You can adjust the time or discard the timer."
+        )
+    }
+    public var sleepClockRollbackNotice: String {
+        pick(
+            "Vreme na uređaju se promenilo od pokretanja tajmera. Proveri ili ispravi početak spavanja.",
+            "Device time changed since the timer started. Review or adjust the sleep start time."
+        )
+    }
+
+    public var feedInProgressTitle: String { pick("Dojenje u toku", "Nursing in progress") }
+    public var feedLeftSideButton: String { pick("Leva strana", "Left side") }
+    public var feedRightSideButton: String { pick("Desna strana", "Right side") }
+    public var feedPauseAction: String { pick("Pauziraj", "Pause") }
+    public var feedResumeAction: String { pick("Nastavi", "Resume") }
+    public var feedPausedBadge: String { pick("Pauzirano", "Paused") }
+    public var feedSaveNursingAction: String { pick("Sačuvaj podoj", "Save nursing") }
+    public var feedDiscardTimerAction: String { pick("Odbaci", "Discard") }
+    public var feedTotalLabel: String { pick("Ukupno", "Total") }
+    public var feedSwitchToSidePrefix: String { pick("Prebaci na:", "Switch to:") }
+    public var feedLongRunningNotice: String {
+        pick(
+            "Tajmer dojenja je još uključen. Proveri ili sačuvaj kada ti odgovara.",
+            "Nursing timer is still running. Review or save whenever ready."
+        )
+    }
+    public var feedClockRollbackNotice: String {
+        pick(
+            "Vreme na uređaju se promenilo od pokretanja tajmera dojenja.",
+            "Device time changed since the nursing timer started."
+        )
+    }
+
+    public var momNoteHeader: String { pick("Mala poruka za tebe", "A quiet note for you") }
+    public var dismissAction: String { pick("Sakrij", "Dismiss") }
+    public var closeAction: String { pick("Zatvori", "Close") }
+    public var saveAction: String { pick("Sačuvaj", "Save") }
+    public var cancelAction: String { pick("Otkaži", "Cancel") }
+    public var editAction: String { pick("Izmeni", "Edit") }
+    public var deleteAction: String { pick("Obriši", "Delete") }
+}
