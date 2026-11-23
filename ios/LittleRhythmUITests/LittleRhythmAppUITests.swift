@@ -227,6 +227,12 @@ final class LittleRhythmAppUITests: XCTestCase {
                     if issue.auditType == .dynamicType && app.navigationBars.buttons[element.label].exists {
                         return true
                     }
+                    let rect = element.frame
+                    let summary =
+                        "A11yAudit [\(issue.auditType.rawValue)] \(issue.compactDescription): "
+                        + "label='\(element.label)' "
+                        + "frame=(\(Int(rect.minX)),\(Int(rect.minY)) \(Int(rect.width))x\(Int(rect.height)))"
+                    XCTContext.runActivity(named: summary) { _ in }
                     return false
                 }
             } catch {
