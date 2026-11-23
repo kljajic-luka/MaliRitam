@@ -40,7 +40,10 @@ extension InMemoryFallbackRepository: CareRepository {
             .sorted { $0.recordedAtUtc > $1.recordedAtUtc }
     }
 
-    public func fetchCareEntry(id: UUID) async throws -> CareEntry? { careEntries[id] }
+    public func fetchCareEntry(id: UUID, includeDeleted: Bool) async throws -> CareEntry? {
+        guard let entry = careEntries[id] else { return nil }
+        return (includeDeleted || !entry.isDeleted) ? entry : nil
+    }
 
     public func fetchLatestCareEntry(babyId: UUID, itemId: UUID) async throws -> CareEntry? {
         try await fetchCareEntries(babyId: babyId, itemId: itemId, from: nil, to: nil, includeDeleted: false).first
