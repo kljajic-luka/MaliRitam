@@ -4,7 +4,12 @@
 ### Added
 - Declared `ITSAppUsesNonExemptEncryption = false` in `ios/LittleRhythmApp/Info.plist` so TestFlight and App Store Connect uploads do not stall on export compliance prompts.
 - Added repository-root AI governance (`AGENTS.md`, flat `.agents/rules/*.md`, `.agents/hooks.json` with path/secret and handoff-drift guards, open-standard `.agents/skills/*`, `.antigravityignore`), tactical 3-account handoff checkpoints (`docs/PROJECT_STATE.md`, `docs/HANDOFF.md`), and `ADR-017` in `ios/DECISIONS.md`.
-- Added AI-optimized strict static analysis and release tooling (`ios/.swiftlint.yml`, `.swift-format`, `ios/.outskirts.yml`, `cliff.toml`, `scripts/check.sh`, `scripts/lint-copy.py`, `scripts/check-docs-drift.py`, `scripts/gen-xcodeproj.sh`, `scripts/release.sh`), structural baseline/debt trackers (`docs/AUDIT_BASELINE.md`, `docs/TECH_DEBT.md`), optional gitignored `Local.xcconfig` includes in `ios/Config/*.xcconfig`, and a manual zero-recurring-cost Xcode 27 / iOS 27 SDK readiness workflow (`.github/workflows/xcode27-readiness.yml`).
+- Added AI-optimized strict static analysis and release tooling (`ios/.swiftlint.yml`, `ios/.swiftlint-safety.yml`, `.swift-format`, `ios/.outskirts.yml`, `cliff.toml`, `scripts/check.sh`, `scripts/lint-copy.py`, `scripts/check-docs-drift.py`, `scripts/gen-xcodeproj.sh`, `scripts/release.sh`), structural baseline/debt trackers (`docs/AUDIT_BASELINE.md`, `docs/TECH_DEBT.md`), optional gitignored `Local.xcconfig` includes in `ios/Config/*.xcconfig`, and a manual zero-recurring-cost Xcode 27 / iOS 27 SDK readiness workflow (`.github/workflows/xcode27-readiness.yml`).
+- Added non-throwing `InMemoryFallbackRepository` (`LittleRhythmCore`) and Phase 2A Swift Testing characterization suites (`DSTTransitionTests.swift` covering 23h/25h DST in `Europe/Belgrade` & `America/New_York`, leap day `2028-02-29`, and cross-timezone shifts; `BackupRestoreRollbackTests.swift` covering AAD header tamper rejection, future schema rejection, on-disk SQLite atomic rollback, and widget projection purge).
+
+### Fixed
+- Eliminated all `6` production force-unwrap / `try!` hits (`AppStore.swift:197` now falls back safely to `InMemoryFallbackRepository`, and `Models.swift` / `UITestScenarioSeeder.swift` use safe 16-byte tuple `UUID(uuid:)` initializers).
+- Fixed a sheet-dismissal race condition in `LittleRhythmAppUITests.swift` where tapping the `'Pregledi'` toolbar menu immediately after dismissing `'Za smenu'` triggered `kAXScrollToVisibleAction` on headless CI simulators.
 
 ### Changed
 - Quarantined the frozen legacy Next.js web prototype into `legacy-web/` via `git mv` (preserving Git history while keeping iOS development isolated) and replaced the root `README.md` with the Mali Ritam iOS overview.

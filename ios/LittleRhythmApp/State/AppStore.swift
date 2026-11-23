@@ -194,7 +194,8 @@ public final class AppStore {
             )
         } catch {
             DiagnosticsManager.shared.logError(.storage, operation: "makePersistentStore", error: error)
-            let fallbackRepo = try! SQLiteEventStore(inMemory: true)
+            let fallbackRepo: any EventRepository & CareRepository =
+                (try? SQLiteEventStore(inMemory: true)) ?? InMemoryFallbackRepository()
             let service = EventService(repository: fallbackRepo, clock: clock)
             let careService = CareTherapyService(
                 repository: fallbackRepo,

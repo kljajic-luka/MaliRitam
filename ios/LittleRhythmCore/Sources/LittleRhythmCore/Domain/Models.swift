@@ -147,7 +147,7 @@ public enum DevelopmentalStage: String, Codable, CaseIterable, Sendable {
 
 /// Local baby profile supporting optional nickname, optional birthdate, and unit preferences.
 public struct BabyProfile: Identifiable, Equatable, Codable, Sendable {
-    public static let defaultBabyId = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+    public static let defaultBabyId = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1))
 
     public let id: UUID
     public var nickname: String?
