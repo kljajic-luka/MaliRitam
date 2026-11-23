@@ -140,6 +140,9 @@ jobs:
     if: needs.fast-guardrails.outputs.ios_changed == 'true' || needs.fast-guardrails.outputs.run_simulator == 'true'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
