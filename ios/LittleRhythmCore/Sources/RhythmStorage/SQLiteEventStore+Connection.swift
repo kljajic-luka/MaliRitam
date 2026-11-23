@@ -78,7 +78,7 @@ extension SQLiteEventStore {
         let sidecars = [
             databaseURL,
             URL(fileURLWithPath: databaseURL.path + "-wal"),
-            URL(fileURLWithPath: databaseURL.path + "-shm")
+            URL(fileURLWithPath: databaseURL.path + "-shm"),
         ]
 
         for (index, fileURL) in sidecars.enumerated() {
@@ -162,8 +162,7 @@ extension SQLiteEventStore {
         var errorMessage: UnsafeMutablePointer<CChar>?
         let resultCode = sqlite3_exec(database, query, nil, nil, &errorMessage)
         if resultCode != SQLITE_OK {
-            let detail = errorMessage.map { String(cString: $0) }
-                ?? String(cString: sqlite3_errmsg(database))
+            let detail = errorMessage.map { String(cString: $0) } ?? String(cString: sqlite3_errmsg(database))
             if let errorMessage {
                 sqlite3_free(errorMessage)
             }
