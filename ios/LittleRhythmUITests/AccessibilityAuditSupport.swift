@@ -45,7 +45,8 @@ enum AccessibilityAuditSupport {
     }
 
     /// Exempts `.contrast` issues ONLY when the element is NOT part of a navigation bar or tab bar
-    /// AND is either clipped off-screen or scrolled inside a `ScrollView` underneath translucent chrome.
+    /// AND is either clipped off-screen or a `ScrollView` descendant intersecting translucent chrome
+    /// (including iOS 26's ~44 pt `UIScrollEdgeEffect` fade strip immediately above the floating tab bar).
     private static func shouldExemptChromeContrast(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let rect = element.frame
         guard !rect.isEmpty else { return false }
@@ -55,7 +56,8 @@ enum AccessibilityAuditSupport {
         let activeNavBar = topMostNavigationBar(in: app)
         let activeTabBar = visibleTabBar(in: app)
         let overlapsNavBar = activeNavBar.map { rect.minY < $0.frame.maxY } ?? false
-        let overlapsTabBar = activeTabBar.map { rect.maxY > $0.frame.minY } ?? false
+        let tabScrollEdgeMargin: CGFloat = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26 ? 44 : 0
+        let overlapsTabBar = activeTabBar.map { rect.maxY > ($0.frame.minY - tabScrollEdgeMargin) } ?? false
 
         guard isOffscreen || overlapsNavBar || overlapsTabBar else {
             return false
