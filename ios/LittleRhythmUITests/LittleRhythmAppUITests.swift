@@ -47,6 +47,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(elementContaining(in: app, text: "Unesi ranije vreme").exists)
         try auditAccessibility(app)
         recordNowButton.tap()
+        waitUntilAbsent(recordNowButton)
 
         XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
         let undoFeedButton = app.buttons["Poništi"]
@@ -63,6 +64,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let seedyChip = app.buttons["Zrnasta"]
         if seedyChip.exists { seedyChip.tap() }
         dirtyButton.tap()
+        waitUntilAbsent(dirtyButton)
 
         XCTAssertTrue(elementContaining(in: app, text: "Prljava pelena").waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Sačuvano"].exists)
@@ -100,6 +102,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let cribTag = app.buttons["Krevetac"]
         if cribTag.exists { cribTag.tap() }
         startSleepButton.tap()
+        waitUntilAbsent(startSleepButton)
 
         XCTAssertTrue(app.staticTexts["Spavanje je u toku"].waitForExistence(timeout: 5))
         let stopSleepButton = app.buttons["Zaustavi tajmer"]
