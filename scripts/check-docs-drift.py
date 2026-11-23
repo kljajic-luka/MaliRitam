@@ -74,10 +74,15 @@ def check_diff_invariants(repo_root: Path, base_sha: str) -> list[str]:
                 errors.append(f"Quarantined legacy-web/ file modified: {path}")
 
     # Check if SQLite schema version/DDL changed without architecture/ADR update
-    sqlite_file = "ios/LittleRhythmCore/Sources/RhythmStorage/SQLiteEventStore.swift"
-    if sqlite_file in changed_paths:
+    sqlite_files = [
+        p
+        for p in changed_paths
+        if p.startswith("ios/LittleRhythmCore/Sources/RhythmStorage/SQLiteEventStore")
+        and p.endswith(".swift")
+    ]
+    if sqlite_files:
         diff_text = subprocess.check_output(
-            ["git", "diff", f"{base_sha}..HEAD", "--", sqlite_file],
+            ["git", "diff", f"{base_sha}..HEAD", "--", *sqlite_files],
             cwd=repo_root,
             text=True,
         )
@@ -90,7 +95,7 @@ def check_diff_invariants(repo_root: Path, base_sha: str) -> list[str]:
             "ios/DECISIONS.md" in changed_paths or "ios/ARCHITECTURE.md" in changed_paths
         ):
             errors.append(
-                "SQLite schema/migration changed in SQLiteEventStore.swift without updating ios/DECISIONS.md or ios/ARCHITECTURE.md"
+                "SQLite schema/migration changed in RhythmStorage/SQLiteEventStore*.swift without updating ios/DECISIONS.md or ios/ARCHITECTURE.md"
             )
 
     return errors

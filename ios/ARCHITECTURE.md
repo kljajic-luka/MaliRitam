@@ -22,7 +22,7 @@ ios/
 │   └── 06-MULTI-AGENT-EXECUTION-PLAYBOOK.md # 7 workstreams, file ownership, gates & Coordinator prompt
 ├── AUDIT.md                           # M0 read-only inventory of legacy Next.js prototype
 ├── ARCHITECTURE.md                    # High-level architectural overview (reconciled to v2)
-├── DECISIONS.md                       # Architecture Decision Records (ADR-001..015)
+├── DECISIONS.md                       # Architecture Decision Records (ADR-001..018+)
 ├── THREAT_MODEL.md                    # Local-first & portability threat model
 ├── COPY_GLOSSARY_SR.md                # Gender-neutral Serbian Ekavica/Latinica + English copy contract (v2)
 ├── QA_DEVICE_RUNBOOK.md               # Real-device USB sideloading & 3 A.M. QA runbook
@@ -30,17 +30,18 @@ ios/
 ├── PRIVACY_AND_APP_STORE_PACK.md      # Bilingual Privacy Policy, HTML page & App Store Connect guide
 ├── PrivacyInfo.xcprivacy              # Apple Privacy Manifest (Data Not Collected)
 ├── CHANGELOG.md                       # Release & milestone history
-├── Config/                            # Planned v2: Debug / BetaSynthetic / Release .xcconfig isolation
-├── LittleRhythmCore/                  # Zero-dependency Swift 6 core package
+├── Config/                            # Debug / BetaSynthetic / Release .xcconfig isolation (+ optional Local.xcconfig)
+├── LittleRhythmCore/                  # Zero-dependency Swift 6 modular package (ADR-018)
 │   ├── Package.swift
-│   ├── Sources/LittleRhythmCore/
-│   │   ├── Domain/                    # Clock, Models, ThemeResolver, Snapshots, EventService, CareTherapyService, RhythmEngine, ScienceCatalog
-│   │   ├── Validation/                # EventValidator, CareValidator, DoubleTapGuard
-│   │   ├── Storage/                   # EventRepository, SQLiteEventStore (v2), DatabaseLocator, WidgetProjectionStore
-│   │   ├── Formatting/                # SerbianFormatter, CSVExporter, MomSupportCatalog, FamilyPostcardFormatter
-│   │   ├── Portability/               # BackupCrypto (CryptoKit AES-GCM), JSONBackupCodec, LegacyWebImporter
-│   │   └── Sync/                      # R2-ready SyncEngine protocol & OutboxOp contracts (LocalOnlySyncEngine in R1)
-│   ├── Tests/LittleRhythmCoreTests/   # Swift Testing unit, migration, crypto & importer suites
+│   ├── Sources/
+│   │   ├── RhythmDomain/              # Foundation-only models, Clock, RhythmEngine, Snapshots, Validators, Entitlements, SyncEngine, InMemoryFallbackRepository
+│   │   ├── RhythmContent/             # SerbianFormatter, CSVExporter, ScienceCatalog, MomSupportCatalog, FamilyPostcardFormatter
+│   │   ├── RhythmSharedBridge/        # DatabaseLocator, WidgetProjectionStore (ONLY product linked by LittleRhythmWidgets — zero SQLite3)
+│   │   ├── RhythmStorage/             # Modular SQLiteEventStore*.swift (17 focused <=268-line files), EventService, DatabaseLocator+CSVExport
+│   │   ├── CSQLite/                   # Linux systemLibrary modulemap wrapping libsqlite3-dev for ARM64 CI
+│   │   ├── RhythmBackup/              # Apple-only BackupCrypto (CryptoKit AES-GCM + PBKDF2), JSONBackupCodec, LegacyWeb & Nara/Huckleberry importers
+│   │   └── LittleRhythmCore/          # Thin umbrella re-exporting all targets for LittleRhythmApp
+│   ├── Tests/LittleRhythmCoreTests/   # Swift Testing unit, DST, migration, rollback, crypto & importer suites
 │   └── Tools/CoreTestRunner/          # CLI verification harness (`swift run LittleRhythmCoreCLIHarness`)
 ├── LittleRhythmApp/                   # SwiftUI iOS 17+ 4-tab app shell (Početna, Ritam, Nauka, Zapisi)
 │   ├── Design/                        # NurseryTheme (Quiet Bedside Notebook Day #F7F4EF / Night #121817), NurseryHaptics
