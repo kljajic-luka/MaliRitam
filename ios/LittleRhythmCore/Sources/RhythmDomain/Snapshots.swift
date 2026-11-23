@@ -279,7 +279,7 @@ public struct CheckupSnapshot: Equatable, Sendable {
         )
     }
 
-    static func localDateKey(for date: Date, calendar: Calendar) -> String {
+    public static func localDateKey(for date: Date, calendar: Calendar) -> String {
         let comps = calendar.dateComponents([.year, .month, .day], from: date)
         let y = comps.year ?? 1970
         let m = comps.month ?? 1
