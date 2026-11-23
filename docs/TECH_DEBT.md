@@ -12,11 +12,12 @@
 - **[DONE · Phase 2A · Test Net] Expand DST (23h/25h) and Backup Restore Rollback characterization tests:**
   - Added `DSTTransitionTests.swift` (`Europe/Belgrade` & `America/New_York` 23h/25h DST, leap day `2028-02-29`, timezone travel) and `BackupRestoreRollbackTests.swift` (AAD header tampering, future schema rejection, on-disk SQLite atomic rollback, widget projection purge), plus fixed the `'Pregledi'` toolbar race in `LittleRhythmAppUITests.swift`.
 
-## Medium Priority (Phase 3 — Split `21` Oversized Swift Files + Dead-Code Sweep)
+## Medium Priority (Phase 3 — Split Oversized Swift Files + Dead-Code Sweep)
 
-- **[P2 · AI Quota & Maintainability] Split `21` Swift files over 400 lines (one feature per PR):**
+- **[IN PROGRESS · Phase 3A · AI Quota & Maintainability] Split `21` -> `20` remaining Swift files over 400 lines (one feature per PR):**
   - Full ranked inventory tracked in [`docs/AUDIT_BASELINE.md`](AUDIT_BASELINE.md).
-  - Top 5 priority splits: `SQLiteEventStore.swift` (2,883), `UtilitySheets.swift` (1,501), `HistoryView.swift` (1,484), `HomeView.swift` (1,443), `CaptureSheets.swift` (1,386).
+  - **Done (Phase 3A):** `SQLiteEventStore.swift` (`2,893` lines -> `17` cohesive `<= 268`-line files under `RhythmStorage/`).
+  - Next priority splits: `UtilitySheets.swift` (1,501), `HistoryView.swift` (1,484), `HomeView.swift` (1,443), `CaptureSheets.swift` (1,386), `AppStore.swift` (1,323) — plus core files (`Models.swift`, `EventService.swift`, `SerbianFormatter.swift`, `Snapshots.swift`, `LegacyWebImporter.swift`, `NaraHuckleberryCSVImporter.swift`).
 - **[P2 · Dead Code] Run `outskirts scan --strict --config ios/.outskirts.yml` after each module split:**
   - Prune unreachable helpers and stale view code left behind during refactoring.
 - **[P2 · Project Generation] Transition `ios/LittleRhythm.xcodeproj` to fully gitignored XcodeGen output:**
