@@ -92,7 +92,7 @@ public struct RootView: View {
         }
         .onChange(of: dynamicTypeSize) { _, newSize in
             if activeCaptureSheet != nil {
-                captureSheetDetent = newSize.isAccessibilitySize ? .large : .medium
+                snapCaptureDetent(for: newSize)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
@@ -112,7 +112,7 @@ public struct RootView: View {
                 }
             }
             .onAppear {
-                captureSheetDetent = dynamicTypeSize.isAccessibilitySize ? .large : .medium
+                snapCaptureDetent(for: dynamicTypeSize)
             }
             .presentationDetents([.medium, .large], selection: $captureSheetDetent)
             .presentationDragIndicator(.visible)
@@ -305,6 +305,14 @@ public struct RootView: View {
         #else
         base
         #endif
+    }
+
+    private func snapCaptureDetent(for size: DynamicTypeSize) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            captureSheetDetent = size.isAccessibilitySize ? .large : .medium
+        }
     }
 
     private func switchUtilitySheet(to next: UtilitySheetKind) {
