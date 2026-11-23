@@ -6,8 +6,11 @@ import XCTest
 /// End-to-end XCUITest suite verifying Quiet Bedside Notebook v2 flows and accessibility audits.
 @MainActor
 final class LittleRhythmAppUITests: XCTestCase {
+    private var recordedAuditFailures: [String] = []
+
     override func setUpWithError() throws {
         continueAfterFailure = false
+        recordedAuditFailures = []
     }
 
     func testQuietBedsideNotebookFlowsAndAccessibilityAudits() throws {
@@ -21,6 +24,11 @@ final class LittleRhythmAppUITests: XCTestCase {
         try verifyScienceAndRhythmTabs(in: app)
         try verifyHistoryAndCarePrivacy(in: app)
         verifyUtilitySheets(in: app)
+
+        XCTAssertTrue(
+            recordedAuditFailures.isEmpty,
+            "Unhandled accessibility audit issues:\n" + recordedAuditFailures.joined(separator: "\n")
+        )
     }
 
     private func verifyOnboardingAndEmptyHome(in app: XCUIApplication) throws {
@@ -34,7 +42,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(elementContaining(in: app, text: "Još nema zapisa za hranjenje.").exists)
         XCTAssertTrue(elementContaining(in: app, text: "Još nema zapisa za pelenu.").exists)
         XCTAssertTrue(elementContaining(in: app, text: "Još nema zapisa za spavanje.").exists)
-        try auditAccessibility(app)
+        try auditAccessibility(app, screen: "home")
     }
 
     private func verifyFeedUndoAndDiaperCapture(in app: XCUIApplication) throws {
@@ -45,7 +53,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let recordNowButton = app.buttons["Zabeleži sada"]
         XCTAssertTrue(recordNowButton.waitForExistence(timeout: 3))
         XCTAssertTrue(elementContaining(in: app, text: "Unesi ranije vreme").exists)
-        try auditAccessibility(app)
+        try auditAccessibility(app, screen: "feedSheet")
         recordNowButton.tap()
         waitUntilAbsent(recordNowButton)
 
@@ -123,13 +131,13 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Da li je ovo normalno?"].waitForExistence(timeout: 5))
         let smileChip = elementContaining(in: app, text: "osmesi")
         if smileChip.exists { smileChip.tap() }
-        try auditAccessibility(app)
+        try auditAccessibility(app, screen: "nauka")
 
         let ritamTab = app.tabBars.buttons["Ritam"]
         XCTAssertTrue(ritamTab.waitForExistence(timeout: 5))
         ritamTab.tap()
         XCTAssertTrue(app.staticTexts["24-časovni sat ritma"].waitForExistence(timeout: 5))
-        try auditAccessibility(app)
+        try auditAccessibility(app, screen: "ritam")
     }
 
     private func verifyHistoryAndCarePrivacy(in app: XCUIApplication) throws {
@@ -139,7 +147,7 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["Izmeni"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Obriši"].firstMatch.exists)
-        try auditAccessibility(app)
+        try auditAccessibility(app, screen: "zapisi")
 
         let manageCareButton = elementContaining(in: app, text: "Upravljaj negom")
         XCTAssertTrue(manageCareButton.waitForExistence(timeout: 5))
@@ -214,9 +222,10 @@ final class LittleRhythmAppUITests: XCTestCase {
         target.tap()
     }
 
-    private func auditAccessibility(_ app: XCUIApplication) throws {
+    private func auditAccessibility(_ app: XCUIApplication, screen: String) throws {
         guard #available(iOS 17.0, *) else { return }
         var caughtError: Error?
+        var failures: [String] = []
         autoreleasepool {
             do {
                 try app.performAccessibilityAudit { issue in
@@ -229,16 +238,18 @@ final class LittleRhythmAppUITests: XCTestCase {
                     }
                     let rect = element.frame
                     let summary =
-                        "A11yAudit [\(issue.auditType.rawValue)] \(issue.compactDescription): "
-                        + "label='\(element.label)' "
+                        "A11yAudit [\(screen)] [\(issue.auditType.rawValue)] \(issue.compactDescription) | "
+                        + "\(issue.detailedDescription) | label='\(element.label)' "
                         + "frame=(\(Int(rect.minX)),\(Int(rect.minY)) \(Int(rect.width))x\(Int(rect.height)))"
                     XCTContext.runActivity(named: summary) { _ in }
-                    return false
+                    failures.append(summary)
+                    return true
                 }
             } catch {
                 caughtError = error
             }
         }
+        recordedAuditFailures.append(contentsOf: failures)
         if let caughtError { throw caughtError }
     }
 
