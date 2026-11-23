@@ -12,10 +12,10 @@ private struct SeededSplitMix64 {
 
     mutating func next() -> UInt64 {
         state &+= 0x9E37_79B9_7F4A_7C15
-        var z = state
-        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-        return z ^ (z >> 31)
+        var mixed = state
+        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
+        return mixed ^ (mixed >> 31)
     }
 
     mutating func nextInt(in range: ClosedRange<Int>) -> Int {
@@ -28,14 +28,13 @@ private struct SeededSplitMix64 {
 struct RhythmPropertyAndScaleTests {
     private func appendFeedAndDiaper(
         around sleepStart: Date,
-        weekStart: Date,
-        anchorNow: Date,
+        in window: ClosedRange<Date>,
         timeZone: TimeZone,
         rng: inout SeededSplitMix64,
         into events: inout [BabyEvent]
     ) {
         let feedTime = sleepStart.addingTimeInterval(-TimeInterval(rng.nextInt(in: 5...30) * 60))
-        if feedTime >= weekStart && feedTime <= anchorNow {
+        if window.contains(feedTime) {
             let isBottle = rng.nextInt(in: 0...1) == 1
             let feed = FeedDetails(
                 method: isBottle ? .bottle : .breast,
@@ -65,6 +64,7 @@ struct RhythmPropertyAndScaleTests {
     ) -> [BabyEvent] {
         var events: [BabyEvent] = []
         let weekStart = anchorNow.addingTimeInterval(-7.5 * 86_400)
+        let window = weekStart...anchorNow
         var cursor = weekStart
 
         while cursor < anchorNow {
@@ -85,8 +85,7 @@ struct RhythmPropertyAndScaleTests {
             }
             appendFeedAndDiaper(
                 around: sleepStart,
-                weekStart: weekStart,
-                anchorNow: anchorNow,
+                in: window,
                 timeZone: timeZone,
                 rng: &rng,
                 into: &events
@@ -175,10 +174,10 @@ struct RhythmPropertyAndScaleTests {
         ]
 
         var rng = SeededSplitMix64(seed: 0x2026_1123_CAFE_BABE)
-        for (anchorNow, tz) in anchors {
+        for (anchorNow, timeZone) in anchors {
             for _ in 0..<8 {
-                let events = generateNonOverlappingWeek(anchorNow: anchorNow, timeZone: tz, rng: &rng)
-                let summary = RhythmEngine.computeSevenDayRhythm(events: events, now: anchorNow, timeZone: tz)
+                let events = generateNonOverlappingWeek(anchorNow: anchorNow, timeZone: timeZone, rng: &rng)
+                let summary = RhythmEngine.computeSevenDayRhythm(events: events, now: anchorNow, timeZone: timeZone)
                 assertDayInvariants(summary)
             }
         }
@@ -194,9 +193,9 @@ struct RhythmPropertyAndScaleTests {
             applyFileProtection: false,
             excludeFromBackup: false
         )
-        let tz = SyntheticFixtures.belgradeTZ
-        let now = SyntheticFixtures.date(in: tz, year: 2026, month: 11, day: 23, hour: 12)
-        let events = buildThreeYearDataset(anchorNow: now, timeZone: tz, totalDays: 1_095)
+        let timeZone = SyntheticFixtures.belgradeTZ
+        let now = SyntheticFixtures.date(in: timeZone, year: 2026, month: 11, day: 23, hour: 12)
+        let events = buildThreeYearDataset(anchorNow: now, timeZone: timeZone, totalDays: 1_095)
 
         let batchResult = try await store.importBatchAtomically(
             events: events,
@@ -210,7 +209,7 @@ struct RhythmPropertyAndScaleTests {
         let recent = try await store.fetchActiveEvents(kind: nil, from: windowStart, to: now)
         #expect(!recent.isEmpty)
 
-        let rhythm = RhythmEngine.computeSevenDayRhythm(events: recent, now: now, timeZone: tz)
+        let rhythm = RhythmEngine.computeSevenDayRhythm(events: recent, now: now, timeZone: timeZone)
         assertDayInvariants(rhythm)
         let allDaysHaveRecords = rhythm.allSatisfy(\.hasAnyRecords)
         #expect(allDaysHaveRecords)

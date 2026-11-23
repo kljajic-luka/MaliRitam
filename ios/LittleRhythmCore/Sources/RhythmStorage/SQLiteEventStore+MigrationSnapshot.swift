@@ -54,9 +54,9 @@ extension SQLiteEventStore {
     ) throws {
         let finalURL = preMigrationSnapshotURL(for: databaseURL, fromVersion: fromVersion)
         let tempURL = finalURL.appendingPathExtension("tmp")
-        let fm = FileManager.default
-        if fm.fileExists(atPath: tempURL.path) {
-            try? fm.removeItem(at: tempURL)
+        let fileManager = FileManager.default
+        if fileManager.fileExists(atPath: tempURL.path) {
+            try? fileManager.removeItem(at: tempURL)
         }
 
         do {
@@ -68,7 +68,7 @@ extension SQLiteEventStore {
             )
             try atomicReplaceFile(at: finalURL, with: tempURL)
         } catch {
-            try? fm.removeItem(at: tempURL)
+            try? fileManager.removeItem(at: tempURL)
             throw error
         }
     }
@@ -84,14 +84,14 @@ extension SQLiteEventStore {
         guard let latestSnapshot = listPreMigrationSnapshots(for: databaseURL).last else {
             throw StorageError.openFailed("No pre-migration snapshot available")
         }
-        let fm = FileManager.default
+        let fileManager = FileManager.default
         let stagingURL = databaseURL.appendingPathExtension("restore-tmp")
-        if fm.fileExists(atPath: stagingURL.path) {
-            try? fm.removeItem(at: stagingURL)
+        if fileManager.fileExists(atPath: stagingURL.path) {
+            try? fileManager.removeItem(at: stagingURL)
         }
 
         do {
-            try fm.copyItem(at: latestSnapshot, to: stagingURL)
+            try fileManager.copyItem(at: latestSnapshot, to: stagingURL)
             try applySecurityAttributes(
                 to: stagingURL,
                 applyFileProtection: applyFileProtection,
@@ -99,14 +99,14 @@ extension SQLiteEventStore {
             )
             try atomicReplaceFile(at: databaseURL, with: stagingURL)
         } catch {
-            try? fm.removeItem(at: stagingURL)
+            try? fileManager.removeItem(at: stagingURL)
             throw error
         }
 
         for suffix in ["-wal", "-shm"] {
             let sidecar = URL(fileURLWithPath: databaseURL.path + suffix)
-            if fm.fileExists(atPath: sidecar.path) {
-                try? fm.removeItem(at: sidecar)
+            if fileManager.fileExists(atPath: sidecar.path) {
+                try? fileManager.removeItem(at: sidecar)
             }
         }
         return latestSnapshot
@@ -116,9 +116,9 @@ extension SQLiteEventStore {
     static func purgePreMigrationSnapshots(for databaseURL: URL) {
         let dir = databaseURL.deletingLastPathComponent()
         let baseName = databaseURL.lastPathComponent
-        let fm = FileManager.default
+        let fileManager = FileManager.default
         guard
-            let contents = try? fm.contentsOfDirectory(
+            let contents = try? fileManager.contentsOfDirectory(
                 at: dir,
                 includingPropertiesForKeys: nil,
                 options: [.skipsHiddenFiles]
@@ -129,7 +129,7 @@ extension SQLiteEventStore {
         for url in contents {
             let name = url.lastPathComponent
             if name.hasPrefix("\(baseName).pre-v") || name.hasPrefix("\(baseName).restore-tmp") {
-                try? fm.removeItem(at: url)
+                try? fileManager.removeItem(at: url)
             }
         }
     }
