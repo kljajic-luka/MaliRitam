@@ -4,7 +4,7 @@
 
 - **Last Updated (UTC):** `2026-11-23`
 - **Current Release Target:** `v1.0.0` (Internal iPhone 3 a.m. validation -> Closed TestFlight pilot with 10–30 families in Serbia -> App Store v1.0)
-- **Current Engineering Phase:** **PR #9 In Progress** — Non-animated AX5 detent snap (`RootView`) + `@ScaledMetric` button vertical padding (`NurseryButtonStyles`) to finish green iOS 26 Tier 4 `performAccessibilityAudit()` (after Phase 3D PR #8 merged at `096efa7`; `18` files >400 lines remaining)
+- **Current Engineering Phase:** **PR #10 In Progress** — Default capture sheets to `.large` detent (still draggable to `.medium`, zero UIKit mid-sweep jump) + restore balanced AX5 button padding (after PR #9 merged at `642f6a9`; `18` files >400 lines remaining)
 - **Pre-Audit Safety Tag:** `v0.9.0-pre-audit` (`9b9c5ac`, pushed to `origin`)
 - **Active GitHub Governance:** `Protect main (Solo GitHub Flow)` Ruleset active (`id: 27902161` — Require PR with 0 approvals, linear history, Squash & Merge only, auto-delete branches, block force pushes/deletions, strict required status checks on Tiers 1–3).
 - **Toolchain Baseline:** Swift `6.0` language mode (`SWIFT_STRICT_CONCURRENCY = complete`, Tier 2 Linux ARM64 toolchain `6.3.2`), `iOS 17.0+` deployment target, Xcode `26.6` on `macos-26` (iOS 26 SDK mandatory since April 28, 2026), XcodeGen single source of truth (`ios/project.yml`); manual `.github/workflows/xcode27-readiness.yml` ready ahead of April 2027.

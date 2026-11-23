@@ -31,7 +31,6 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
 
     private struct ButtonBody: View {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @ScaledMetric(relativeTo: .headline) private var verticalPadding: CGFloat = NotebookSpacing.sm
         let configuration: Configuration
         let backgroundColor: Color
         let foregroundColor: Color
@@ -48,7 +47,7 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, NotebookSpacing.md)
-                .padding(.vertical, verticalPadding)
+                .padding(.vertical, NotebookSpacing.sm)
                 .frame(maxWidth: .infinity, minHeight: minHeight)
                 .background(
                     shape.fill(backgroundColor.opacity(configuration.isPressed ? 0.86 : 1.0))
@@ -93,7 +92,6 @@ public struct NotebookSecondaryActionRowStyle: ButtonStyle {
 
     private struct ButtonBody: View {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @ScaledMetric(relativeTo: .headline) private var verticalPadding: CGFloat = NotebookSpacing.sm
         let configuration: Configuration
         let palette: NurseryPalette
         let minHeight: CGFloat
@@ -110,7 +108,7 @@ public struct NotebookSecondaryActionRowStyle: ButtonStyle {
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, NotebookSpacing.md)
-                .padding(.vertical, verticalPadding)
+                .padding(.vertical, NotebookSpacing.sm)
                 .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
                 .background(
                     shape.fill(configuration.isPressed ? palette.elevatedSurface : palette.surface)
@@ -137,40 +135,23 @@ public struct NurseryChipButtonStyle: ButtonStyle {
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        ChipBody(
-            configuration: configuration,
-            palette: palette,
-            isSelected: isSelected,
-            accent: accent
-        )
-    }
-
-    private struct ChipBody: View {
-        @ScaledMetric(relativeTo: .subheadline) private var verticalPadding: CGFloat = NotebookSpacing.xs
-        let configuration: Configuration
-        let palette: NurseryPalette
-        let isSelected: Bool
-        let accent: Color
-
-        var body: some View {
-            let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-            configuration.label
-                .font(.subheadline.weight(isSelected ? .semibold : .medium))
-                .foregroundStyle(isSelected ? palette.onAccentText : palette.primaryText)
-                .multilineTextAlignment(.center)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, NotebookSpacing.sm)
-                .padding(.vertical, verticalPadding)
-                .frame(minHeight: NotebookSpacing.minHitTarget)
-                .background(
-                    shape.fill(isSelected ? accent : palette.elevatedSurface)
-                )
-                .overlay(
-                    shape.stroke(isSelected ? accent : palette.border, lineWidth: 1)
-                )
-                .opacity(configuration.isPressed ? 0.84 : 1.0)
-                .contentShape(shape)
-        }
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        configuration.label
+            .font(.subheadline.weight(isSelected ? .semibold : .medium))
+            .foregroundStyle(isSelected ? palette.onAccentText : palette.primaryText)
+            .multilineTextAlignment(.center)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, NotebookSpacing.sm)
+            .padding(.vertical, NotebookSpacing.xs)
+            .frame(minHeight: NotebookSpacing.minHitTarget)
+            .background(
+                shape.fill(isSelected ? accent : palette.elevatedSurface)
+            )
+            .overlay(
+                shape.stroke(isSelected ? accent : palette.border, lineWidth: 1)
+            )
+            .opacity(configuration.isPressed ? 0.84 : 1.0)
+            .contentShape(shape)
     }
 }
