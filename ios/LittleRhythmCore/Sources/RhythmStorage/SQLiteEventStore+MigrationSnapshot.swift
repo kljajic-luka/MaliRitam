@@ -28,9 +28,10 @@ extension SQLiteEventStore {
         else {
             return []
         }
-        return contents
-            .filter { $0.lastPathComponent.hasPrefix(prefix) && $0.pathExtension == "bak" }
-            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        let matches = contents.filter {
+            $0.lastPathComponent.hasPrefix(prefix) && $0.pathExtension == "bak"
+        }
+        return matches.sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
     /// Creates a WAL-safe SQLite Online Backup snapshot before migrating an existing on-disk database.
