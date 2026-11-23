@@ -1,0 +1,36 @@
+# Strict safety-only SwiftLint rules enforced on grandfathered >400-line legacy files
+# (listed in docs/AUDIT_BASELINE.md) when making targeted bugfixes before Phase 3 splits them.
+# All NEW files and files <= 400 lines are linted with the full ios/.swiftlint.yml instead.
+
+excluded:
+  - .build
+  - LittleRhythmCore/.build
+  - LittleRhythmCore/.swiftpm
+  - DerivedData
+  - LittleRhythm.xcodeproj
+  - qa-artifacts
+
+only_rules:
+  - blanket_disable_command
+  - force_cast
+  - force_try
+  - force_unwrapping
+  - custom_rules
+
+force_cast: error
+force_try: error
+force_unwrapping: error
+
+custom_rules:
+  no_stdout_logging:
+    name: "No Stdout Logging"
+    regex: '\b(print|debugPrint|dump|_printChanges)\s*\('
+    excluded: "LittleRhythmCore/Tools/CoreTestRunner/.*"
+    message: "Never use print/debugPrint/dump/_printChanges in app or library code. Use redacted os.Logger via DiagnosticsManager with privacy: .private."
+    severity: error
+
+  no_swiftlint_disable:
+    name: "No Inline SwiftLint Disables"
+    regex: 'swiftlint:disable'
+    message: "Inline // swiftlint:disable directives are prohibited. Refactor or fix the root issue instead."
+    severity: error

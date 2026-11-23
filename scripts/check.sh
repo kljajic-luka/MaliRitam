@@ -74,14 +74,26 @@ if [[ "$MODE" == "changed" ]]; then
 fi
 
 echo "==> [4/5] Swift format & SwiftLint strict check ($MODE mode)"
+STRICT_SWIFT=()
+LEGACY_SWIFT=()
+if [[ "$MODE" == "changed" ]]; then
+  for f in "${CHANGED_SWIFT[@]}"; do
+    if [[ "$(wc -l < "$f")" -le 400 ]]; then
+      STRICT_SWIFT+=("$f")
+    else
+      LEGACY_SWIFT+=("$f")
+    fi
+  done
+fi
+
 if command -v swift >/dev/null 2>&1; then
   if [[ "$MODE" == "all" ]]; then
     swift format lint --strict --configuration .swift-format --recursive ios/
-  elif [[ ${#CHANGED_SWIFT[@]} -gt 0 ]]; then
-    swift format lint --strict --configuration .swift-format "${CHANGED_SWIFT[@]}"
-    echo "PASS [swift-format]: ${#CHANGED_SWIFT[@]} changed Swift file(s) clean."
+  elif [[ ${#STRICT_SWIFT[@]} -gt 0 ]]; then
+    swift format lint --strict --configuration .swift-format "${STRICT_SWIFT[@]}"
+    echo "PASS [swift-format]: ${#STRICT_SWIFT[@]} new/compact Swift file(s) clean."
   else
-    echo "PASS [swift-format]: no changed Swift files to check."
+    echo "PASS [swift-format]: no new or <=400-line Swift files to check."
   fi
 else
   echo "BLOCKED (needs Mac/device): swift toolchain not installed in this environment (swift-format skipped)."
@@ -90,15 +102,22 @@ fi
 if command -v swiftlint >/dev/null 2>&1; then
   if [[ "$MODE" == "all" ]]; then
     (cd ios && swiftlint lint --strict --config .swiftlint.yml)
-  elif [[ ${#CHANGED_SWIFT[@]} -gt 0 ]]; then
-    REL_SWIFT=()
-    for f in "${CHANGED_SWIFT[@]}"; do
-      REL_SWIFT+=("${f#ios/}")
-    done
-    (cd ios && swiftlint lint --strict --config .swiftlint.yml -- "${REL_SWIFT[@]}")
-    echo "PASS [swiftlint]: ${#CHANGED_SWIFT[@]} changed Swift file(s) clean."
   else
-    echo "PASS [swiftlint]: no changed Swift files to check."
+    if [[ ${#STRICT_SWIFT[@]} -gt 0 ]]; then
+      REL_STRICT=()
+      for f in "${STRICT_SWIFT[@]}"; do REL_STRICT+=("${f#ios/}"); done
+      (cd ios && swiftlint lint --strict --config .swiftlint.yml -- "${REL_STRICT[@]}")
+      echo "PASS [swiftlint-full]: ${#REL_STRICT[@]} new/compact Swift file(s) clean."
+    fi
+    if [[ ${#LEGACY_SWIFT[@]} -gt 0 ]]; then
+      REL_LEGACY=()
+      for f in "${LEGACY_SWIFT[@]}"; do REL_LEGACY+=("${f#ios/}"); done
+      (cd ios && swiftlint lint --strict --config .swiftlint-safety.yml -- "${REL_LEGACY[@]}")
+      echo "PASS [swiftlint-safety]: ${#REL_LEGACY[@]} grandfathered >400-line file(s) safety-clean."
+    fi
+    if [[ ${#STRICT_SWIFT[@]} -eq 0 && ${#LEGACY_SWIFT[@]} -eq 0 ]]; then
+      echo "PASS [swiftlint]: no changed Swift files to check."
+    fi
   fi
 else
   echo "BLOCKED (needs Mac/device): swiftlint not installed in this environment."

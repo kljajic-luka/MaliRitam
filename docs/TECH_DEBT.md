@@ -9,10 +9,10 @@
   - Splitting into `RhythmDomain` (Foundation only), `RhythmContent` (Foundation only), `RhythmSharedBridge` (Foundation + `RhythmDomain`), `RhythmStorage` (`SQLite3` with `#if os(iOS)` file-protection guard), and `RhythmBackup` (`CryptoKit`/`CommonCrypto`) unlocks:
     1. Compile-time guarantee that `LittleRhythmWidgets` can never import `SQLite3` or `SQLiteEventStore`.
     2. Running `RhythmDomain`, `RhythmContent`, `RhythmSharedBridge`, and `RhythmStorage` `swift test` suites on cheap `ubuntu-24.04-arm` Linux CI (`$0.005/min`) instead of `macos-26` (`$0.062/min`).
-- **[P1 · Safety] Eliminate `try!` fallback in `AppStore.swift:197` and 5 `UUID(...)!` literals:**
-  - Replace `try! SQLiteEventStore(inMemory: true)` with a safe error-recovery path and replace `UUID(uuidString: ...)!` with tuple-initialized `UUID(uuid: ...)` constants (zero crash risk).
-- **[P1 · Test Net] Expand DST (23h/25h) and Backup Restore Rollback characterization tests:**
-  - Add explicit Swift Testing (`@Test`) coverage for `Europe/Belgrade` and `America/New_York` spring-forward/fall-back transitions, plus simulated mid-restore failure rollback before splitting `SQLiteEventStore.swift`.
+- **[DONE · Phase 2A · Safety] Eliminate `try!` fallback in `AppStore.swift:197` and 5 `UUID(...)!` literals:**
+  - Resolved via non-throwing `InMemoryFallbackRepository` and 16-byte tuple `UUID(uuid:)` initializers (`0` production force unwraps / `try!` remaining across `ios/`).
+- **[DONE · Phase 2A · Test Net] Expand DST (23h/25h) and Backup Restore Rollback characterization tests:**
+  - Added `DSTTransitionTests.swift` (`Europe/Belgrade` & `America/New_York` 23h/25h DST, leap day `2028-02-29`, timezone travel) and `BackupRestoreRollbackTests.swift` (AAD header tampering, future schema rejection, on-disk SQLite atomic rollback, widget projection purge), plus fixed the `'Pregledi'` toolbar race in `LittleRhythmAppUITests.swift`.
 
 ## Medium Priority (Phase 3 — Split `21` Oversized Swift Files + Dead-Code Sweep)
 

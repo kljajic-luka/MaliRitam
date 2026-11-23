@@ -89,7 +89,7 @@ enum UITestScenarioSeeder {
             )
             let sleepStart = now.addingTimeInterval(-42 * 60)
             let sleepDraft = ActiveSleepDraft(
-                id: UUID(uuidString: "A1000000-0000-0000-0000-000000000001")!,
+                id: UUID(uuid: (0xA1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)),
                 babyId: babyId,
                 startedAtUtc: sleepStart,
                 enteredTimeZoneId: tz.identifier,
@@ -102,7 +102,7 @@ enum UITestScenarioSeeder {
             let feedStart = now.addingTimeInterval(-8 * 60)
             let feedResumed = now.addingTimeInterval(-5 * 60)
             let feedDraft = ActiveFeedDraft(
-                id: UUID(uuidString: "A2000000-0000-0000-0000-000000000001")!,
+                id: UUID(uuid: (0xA2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)),
                 babyId: babyId,
                 startedAtUtc: feedStart,
                 enteredTimeZoneId: tz.identifier,
@@ -473,8 +473,8 @@ enum UITestScenarioSeeder {
         events.append(latestFeed)
 
         // Private Nega i terapija items & entries
-        let vitaminDId = UUID(uuidString: "C1000000-0000-0000-0000-000000000001")!
-        let creamId = UUID(uuidString: "C1000000-0000-0000-0000-000000000002")!
+        let vitaminDId = UUID(uuid: (0xC1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1))
+        let creamId = UUID(uuid: (0xC1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2))
 
         let careItems: [CareItem] = [
             CareItem(

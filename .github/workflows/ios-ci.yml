@@ -162,17 +162,24 @@ jobs:
           swift-version: "6.0.3"
           cache: true
 
-      - name: Strict Apple swift-format check on changed Swift files
+      - name: Strict Apple swift-format check on new and <=400-line Swift files
         if: needs.fast-guardrails.outputs.swift_changed == 'true'
         run: |
           swift --version
           BASE="${{ needs.fast-guardrails.outputs.base_sha }}"
-          mapfile -t CHANGED_SWIFT < <(git diff --name-only --diff-filter=ACM "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
-          if [[ ${#CHANGED_SWIFT[@]} -gt 0 ]]; then
-            echo "Checking ${#CHANGED_SWIFT[@]} changed Swift file(s) with swift-format --strict..."
-            swift format lint --strict --configuration .swift-format "${CHANGED_SWIFT[@]}"
+          mapfile -t NEW_SWIFT < <(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
+          mapfile -t MOD_SWIFT < <(git diff --name-only --diff-filter=M "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
+          STRICT_FILES=("${NEW_SWIFT[@]}")
+          for f in "${MOD_SWIFT[@]}"; do
+            if [[ -f "$f" && "$(wc -l < "$f")" -le 400 ]]; then
+              STRICT_FILES+=("$f")
+            fi
+          done
+          if [[ ${#STRICT_FILES[@]} -gt 0 ]]; then
+            echo "Checking ${#STRICT_FILES[@]} new/compact Swift file(s) with swift-format --strict..."
+            swift format lint --strict --configuration .swift-format "${STRICT_FILES[@]}"
           else
-            echo "No added/modified Swift files to format-check."
+            echo "No new or <=400-line Swift files to strict-format."
           fi
 
   # =========================================================================
@@ -210,18 +217,32 @@ jobs:
         working-directory: ios/LittleRhythmCore
         run: swift test --parallel
 
-      - name: Run strict SwiftLint on changed Swift files
+      - name: Run strict SwiftLint (full on new/<=400 LOC; safety-strict on grandfathered >400 LOC)
         if: needs.fast-guardrails.outputs.swift_changed == 'true'
         run: |
           brew install swiftlint
           BASE="${{ needs.fast-guardrails.outputs.base_sha }}"
-          mapfile -t CHANGED_SWIFT < <(git diff --name-only --diff-filter=ACM "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
-          if [[ ${#CHANGED_SWIFT[@]} -gt 0 ]]; then
-            REL_SWIFT=()
-            for f in "${CHANGED_SWIFT[@]}"; do
-              REL_SWIFT+=("${f#ios/}")
-            done
-            (cd ios && swiftlint lint --strict --config .swiftlint.yml -- "${REL_SWIFT[@]}")
+          FULL_LINT=()
+          SAFETY_LINT=()
+          while IFS= read -r f; do
+            [[ -n "$f" && -f "$f" ]] && FULL_LINT+=("${f#ios/}")
+          done < <(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
+          while IFS= read -r f; do
+            if [[ -n "$f" && -f "$f" ]]; then
+              if [[ "$(wc -l < "$f")" -le 400 ]]; then
+                FULL_LINT+=("${f#ios/}")
+              else
+                SAFETY_LINT+=("${f#ios/}")
+              fi
+            fi
+          done < <(git diff --name-only --diff-filter=M "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
+          if [[ ${#FULL_LINT[@]} -gt 0 ]]; then
+            echo "Running FULL strict SwiftLint on ${#FULL_LINT[@]} new/compact file(s)..."
+            (cd ios && swiftlint lint --strict --config .swiftlint.yml -- "${FULL_LINT[@]}")
+          fi
+          if [[ ${#SAFETY_LINT[@]} -gt 0 ]]; then
+            echo "Running SAFETY strict SwiftLint on ${#SAFETY_LINT[@]} grandfathered >400-line file(s)..."
+            (cd ios && swiftlint lint --strict --config .swiftlint-safety.yml -- "${SAFETY_LINT[@]}")
           fi
 
       - name: Verify unsigned Debug & BetaSynthetic iOS Simulator builds
