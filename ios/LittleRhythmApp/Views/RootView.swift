@@ -31,7 +31,7 @@ public struct RootView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var activeCaptureSheet: CaptureSheetKind? = nil
-    @State private var captureSheetDetent: PresentationDetent = .medium
+    @State private var captureSheetDetent: PresentationDetent = .large
     @State private var activeUtilitySheet: UtilitySheetKind? = nil
     @State private var pendingUtilitySheet: UtilitySheetKind? = nil
 
@@ -90,11 +90,6 @@ public struct RootView: View {
                 DatabaseLocator.purgeTemporaryExportFiles()
             }
         }
-        .onChange(of: dynamicTypeSize) { _, newSize in
-            if activeCaptureSheet != nil {
-                snapCaptureDetent(for: newSize)
-            }
-        }
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
             Task { await store.reloadAll() }
         }
@@ -110,9 +105,6 @@ public struct RootView: View {
                 case .editActiveSleep:
                     EditActiveSleepSheet(store: store, palette: palette)
                 }
-            }
-            .onAppear {
-                snapCaptureDetent(for: dynamicTypeSize)
             }
             .presentationDetents([.medium, .large], selection: $captureSheetDetent)
             .presentationDragIndicator(.visible)
@@ -164,7 +156,7 @@ public struct RootView: View {
                         palette: palette,
                         onOpenCapture: { kind in
                             store.dismissError()
-                            captureSheetDetent = dynamicTypeSize.isAccessibilitySize ? .large : .medium
+                            captureSheetDetent = .large
                             activeCaptureSheet = kind
                         },
                         onOpenUtility: { utility in
@@ -305,14 +297,6 @@ public struct RootView: View {
         #else
         base
         #endif
-    }
-
-    private func snapCaptureDetent(for size: DynamicTypeSize) {
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
-            captureSheetDetent = size.isAccessibilitySize ? .large : .medium
-        }
     }
 
     private func switchUtilitySheet(to next: UtilitySheetKind) {
