@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import RhythmDomain
 
 public enum ExternalCSVSource: String, Codable, CaseIterable, Sendable {
     case naraBaby = "nara_baby"

@@ -1,4 +1,7 @@
 import Foundation
+import RhythmContent
+import RhythmDomain
+import RhythmSharedBridge
 
 /// Coordinated domain service orchestrating validation, double-tap protection,
 /// persistence, active timers, snapshots, widget projection, and exports.

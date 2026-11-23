@@ -13,8 +13,10 @@ struct SQLiteEventStoreTests {
         let version = try await store.schemaVersion()
         #expect(version == 2)
 
+        #if canImport(Darwin)
         let resourceValues = try dbURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
         #expect(resourceValues.isExcludedFromBackup == true)
+        #endif
     }
 
     @Test("Events, active sleep draft, and preferences survive store reopen")

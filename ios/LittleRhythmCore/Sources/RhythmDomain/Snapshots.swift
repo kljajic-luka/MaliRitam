@@ -477,15 +477,15 @@ public enum ReportDataBuilder {
     }
 }
 
-enum SnapshotSorting {
-    static func newestFirst(_ lhs: BabyEvent, _ rhs: BabyEvent) -> Bool {
+public enum SnapshotSorting {
+    public static func newestFirst(_ lhs: BabyEvent, _ rhs: BabyEvent) -> Bool {
         if lhs.occurredAtUtc != rhs.occurredAtUtc {
             return lhs.occurredAtUtc > rhs.occurredAtUtc
         }
         return lhs.id.uuidString > rhs.id.uuidString
     }
 
-    static func oldestFirst(_ lhs: BabyEvent, _ rhs: BabyEvent) -> Bool {
+    public static func oldestFirst(_ lhs: BabyEvent, _ rhs: BabyEvent) -> Bool {
         if lhs.occurredAtUtc != rhs.occurredAtUtc {
             return lhs.occurredAtUtc < rhs.occurredAtUtc
         }

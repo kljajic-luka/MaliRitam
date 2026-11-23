@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import RhythmDomain
 
 public enum LegacyWebImportError: Error, Equatable, Sendable {
     case invalidJSON(String)

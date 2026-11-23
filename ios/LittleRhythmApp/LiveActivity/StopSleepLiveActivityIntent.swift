@@ -1,6 +1,10 @@
 import AppIntents
 import Foundation
+#if LR_WIDGET_EXTENSION
+import RhythmSharedBridge
+#else
 import LittleRhythmCore
+#endif
 
 #if canImport(ActivityKit) && os(iOS)
 import ActivityKit
@@ -44,6 +48,7 @@ public struct StopSleepLiveActivityIntent: AppIntent {
 
 extension StopSleepLiveActivityIntent {
     static func executeStopSleep() async throws {
+        #if !LR_WIDGET_EXTENSION
         let dbURL = try DatabaseLocator.defaultDatabaseURL()
         let repository = try SQLiteEventStore(databaseURL: dbURL)
         let service = EventService(
@@ -66,5 +71,6 @@ extension StopSleepLiveActivityIntent {
         await MainActor.run {
             NotificationCenter.default.post(name: .littleRhythmStoreDidMutate, object: nil)
         }
+        #endif
     }
 }

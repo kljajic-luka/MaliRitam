@@ -1,3 +1,4 @@
+#if canImport(CryptoKit)
 import Foundation
 import Testing
 @testable import LittleRhythmCore
@@ -841,3 +842,5 @@ struct BackupAndImportTests {
         #expect(mergeResult.restoredCareEntries == 1)
     }
 }
+#endif
+

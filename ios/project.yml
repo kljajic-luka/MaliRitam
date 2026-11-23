@@ -78,8 +78,10 @@ targets:
         CODE_SIGN_ENTITLEMENTS: LittleRhythmWidgets/LittleRhythmWidgets.entitlements
         INFOPLIST_KEY_CFBundleDisplayName: "Mali Ritam Widgets"
         SKIP_INSTALL: true
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "LR_WIDGET_EXTENSION $(inherited)"
     dependencies:
       - package: LittleRhythmCore
+        product: RhythmSharedBridge
 
   LittleRhythmUITests:
     type: bundle.ui-testing

@@ -693,6 +693,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "LR_WIDGET_EXTENSION $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
@@ -720,6 +721,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "LR_WIDGET_EXTENSION $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
@@ -747,6 +749,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "LR_WIDGET_EXTENSION $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
@@ -866,10 +869,10 @@
 			package = AA8000010000000000000001 /* XCLocalSwiftPackageReference "LittleRhythmCore" */;
 			productName = LittleRhythmCore;
 		};
-		AA9000010000000000000002 /* LittleRhythmCore */ = {
+		AA9000010000000000000002 /* RhythmSharedBridge */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = AA8000010000000000000001 /* XCLocalSwiftPackageReference "LittleRhythmCore" */;
-			productName = LittleRhythmCore;
+			productName = RhythmSharedBridge;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -1,3 +1,4 @@
+#if canImport(CryptoKit)
 import Foundation
 import Testing
 
@@ -186,3 +187,5 @@ struct BackupRestoreRollbackTests {
         #expect(try await widgetStore.read() == nil)
     }
 }
+#endif
+

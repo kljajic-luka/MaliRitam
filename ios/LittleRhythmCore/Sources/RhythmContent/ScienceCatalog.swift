@@ -1,4 +1,5 @@
 import Foundation
+import RhythmDomain
 
 /// Layer-2 peer-reviewed developmental science catalog (`Nauka` tab, Blumberg decoder,
 /// safe sleep guidelines, and deterministic contextual micro-insights).

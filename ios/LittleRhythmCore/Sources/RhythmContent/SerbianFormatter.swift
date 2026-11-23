@@ -1,4 +1,5 @@
 import Foundation
+import RhythmDomain
 
 /// Pure, deterministic, gender-neutral Serbian Ekavica/Latinica and English formatter.
 public enum SerbianFormatter {

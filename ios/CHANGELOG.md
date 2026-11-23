@@ -12,6 +12,7 @@
 - Fixed a sheet-dismissal race condition in `LittleRhythmAppUITests.swift` where tapping the `'Pregledi'` toolbar menu immediately after dismissing `'Za smenu'` triggered `kAXScrollToVisibleAction` on headless CI simulators.
 
 ### Changed
+- Modularized `LittleRhythmCore` into 5 compiler-enforced SwiftPM targets (`RhythmDomain`, `RhythmContent`, `RhythmSharedBridge`, `RhythmStorage` with Linux `CSQLite`, and Apple `RhythmBackup`) behind a thin `LittleRhythmCore` umbrella (`ADR-018`), locked `LittleRhythmWidgets` to link exclusively against `RhythmSharedBridge` (zero `SQLite3` linkage), and enabled continuous Linux ARM64 `swift test` execution inside Tier 2 CI (`$0.005/min`).
 - Quarantined the frozen legacy Next.js web prototype into `legacy-web/` via `git mv` (preserving Git history while keeping iOS development isolated) and replaced the root `README.md` with the Mali Ritam iOS overview.
 - Upgraded `.github/workflows/ios-ci.yml` to late-2026 cost-optimized 4-tier runners (`ubuntu-slim`, `ubuntu-24.04-arm` with pinned Gitleaks v3 & `tryswift/setup-swift`, and `macos-26` / Xcode 26.6 reserved for PRs, `main`, and release tags) using Node 24 actions (`checkout@v7`, `upload-artifact@v7`) and concurrency cancellation.
 - Updated `.github/PULL_REQUEST_TEMPLATE.md` with unified `./scripts/check.sh`, quarantine, code-hygiene, and 3-account living-docs verification checkboxes.

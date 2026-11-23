@@ -1,5 +1,5 @@
 import Foundation
-import LittleRhythmCore
+import RhythmSharedBridge
 import SwiftUI
 import WidgetKit
 

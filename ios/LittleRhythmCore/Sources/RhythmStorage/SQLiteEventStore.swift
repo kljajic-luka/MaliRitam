@@ -1,5 +1,11 @@
 import Foundation
+import RhythmDomain
+
+#if canImport(SQLite3)
 import SQLite3
+#else
+import CSQLite
+#endif
 
 private let sqliteTransient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
@@ -2724,6 +2730,7 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
                 continue
             }
 
+            #if canImport(Darwin)
             if excludeFromBackup {
                 var targetURL = fileURL
                 var values = URLResourceValues()
@@ -2734,6 +2741,9 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
                     throw StorageError.backupExclusionFailed(error.localizedDescription)
                 }
             }
+            #else
+            _ = excludeFromBackup
+            #endif
 
             #if os(iOS)
             if applyFileProtection {

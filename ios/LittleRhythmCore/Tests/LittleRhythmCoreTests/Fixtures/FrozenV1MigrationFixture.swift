@@ -1,5 +1,10 @@
 import Foundation
+
+#if canImport(SQLite3)
 import SQLite3
+#else
+import CSQLite
+#endif
 
 private let fixtureSqliteTransient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 

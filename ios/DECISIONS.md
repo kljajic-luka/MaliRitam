@@ -118,3 +118,16 @@
   4. Declare `ITSAppUsesNonExemptEncryption = false` in `ios/LittleRhythmApp/Info.plist` (relies exclusively on Apple OS `CryptoKit`/`CommonCrypto` with zero bundled third-party crypto).
 - **Consequences:** Eliminates AI context pollution from legacy web files, prevents TestFlight `"Missing Compliance"` stalls, enables deterministic 60-second handoffs across rotating Google AI Pro accounts, and preserves maximum data protection on locked phones.
 
+### ADR-018: Five-Target `LittleRhythmCore` Modularization, Linux ARM64 Core Testing & Compile-Locked Widget Boundary
+- **Status:** Accepted (Active — 2026-11-23)
+- **Context:** Keeping all core domain math, formatting, widget bridge, SQLite3 storage, and Apple CryptoKit/CommonCrypto backup code in one monolithic SwiftPM target meant (1) `LittleRhythmWidgets` linked against SQLite3/storage code transitively, and (2) `swift test` could only run on expensive macOS CI runners (`$0.062/min`) instead of cheap ARM Linux runners (`$0.005/min`).
+- **Considered Options:**
+  - *(A) Five narrowly scoped SwiftPM targets (`RhythmDomain`, `RhythmContent`, `RhythmSharedBridge`, `RhythmStorage` + Linux `CSQLite`, `RhythmBackup` on Apple platforms) behind a thin `LittleRhythmCore` umbrella product and standalone `RhythmSharedBridge` product for Widgets.*
+  - *(B) Keep monolithic `LittleRhythmCore` and rely solely on code-review discipline and macOS-only testing.*
+- **Decision:** Adopt Option A:
+  1. `RhythmDomain` imports `Foundation` only; `RhythmContent` imports `Foundation` + `RhythmDomain`; `RhythmSharedBridge` imports `RhythmDomain` + `RhythmContent` (zero `SQLite3`, zero `CryptoKit`); `RhythmStorage` isolates `SQLite3` (and Linux `CSQLite` system library) + `EventService` + CSV file writing; `RhythmBackup` isolates Apple `CryptoKit`/`CommonCrypto` backup encryption and importers.
+  2. `LittleRhythmWidgets` links exclusively to the `RhythmSharedBridge` product (`LR_WIDGET_EXTENSION` compile flag), making `import SQLite3` or `SQLiteEventStore` physically impossible inside the widget target at compile and link time.
+  3. Tier 2 CI (`ubuntu-24.04-arm`, `$0.005/min`) compiles and executes `RhythmDomain`, `RhythmContent`, `RhythmSharedBridge`, and `RhythmStorage` (real SQLite + `v1 -> v2` frozen migration + DST) tests on every push, while Tier 3 (`macos-26`) executes full 5-module tests including `RhythmBackup` plus iOS Simulator builds and `Release ZERO_LEAKS`.
+- **Consequences:** Architectural boundaries are enforced by the Swift 6 compiler rather than prose, `LittleRhythmWidgets` carries zero SQLite linkage (eliminating `0xdead10cc` extension-lock risk by construction), and continuous core+storage verification runs on cheap ARM Linux CI with zero breaking changes to `LittleRhythmApp` imports.
+
+
