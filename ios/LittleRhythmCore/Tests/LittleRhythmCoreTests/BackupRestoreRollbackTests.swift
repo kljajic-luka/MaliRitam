@@ -77,6 +77,36 @@ struct BackupRestoreRollbackTests {
         }
     }
 
+    private func makeBrokenOrphanCarePreview(at now: Date) -> DecodedBackupPreview {
+        let orphanCareEntry = CareEntry(
+            itemId: UUID(),
+            itemNameSnapshot: "Vitamin D",
+            categorySnapshot: .supplement,
+            actionVerb: .giving,
+            recordedAtUtc: now,
+            enteredTimeZoneId: SyntheticFixtures.belgradeTZ.identifier,
+            enteredUtcOffsetSeconds: 3600,
+            createdAtUtc: now,
+            updatedAtUtc: now
+        )
+        let brokenPayload = LittleRhythmBackupV2(
+            exportedAtUtc: now,
+            babies: [BabyProfile(createdAtUtc: now, updatedAtUtc: now)],
+            events: [],
+            careItems: [],
+            careEntries: [orphanCareEntry],
+            preferences: UserPreferences(hasCompletedOnboarding: false, homeWidgetEnabled: false)
+        )
+        return DecodedBackupPreview(
+            payload: brokenPayload,
+            wasEncrypted: false,
+            babyCount: 1,
+            eventCount: 0,
+            careItemCount: 0,
+            careEntryCount: 1
+        )
+    }
+
     @Test("On-disk SQLite restore failure rolls back atomically preserving existing events, care, and prefs")
     func onDiskRestoreFailureRollsBackIntact() async throws {
         let now = belgradeDate(hour: 3, minute: 30)
@@ -97,40 +127,11 @@ struct BackupRestoreRollbackTests {
         _ = try await store.saveCareItem(existingCareItem)
         try await store.savePreferences(UserPreferences(hasCompletedOnboarding: true, homeWidgetEnabled: true))
 
-        // Build a corrupted replace preview whose careEntry references a missing careItem (FK violation).
-        let orphanCareEntry = CareEntry(
-            itemId: UUID(),
-            itemNameSnapshot: "Vitamin D",
-            categorySnapshot: .supplement,
-            actionVerb: .giving,
-            recordedAtUtc: now,
-            enteredTimeZoneId: SyntheticFixtures.belgradeTZ.identifier,
-            enteredUtcOffsetSeconds: 3600,
-            createdAtUtc: now,
-            updatedAtUtc: now
-        )
-        let brokenPayload = LittleRhythmBackupV2(
-            exportedAtUtc: now,
-            babies: [BabyProfile(createdAtUtc: now, updatedAtUtc: now)],
-            events: [],
-            careItems: [],
-            careEntries: [orphanCareEntry],
-            preferences: UserPreferences(hasCompletedOnboarding: false, homeWidgetEnabled: false)
-        )
-        let brokenPreview = DecodedBackupPreview(
-            payload: brokenPayload,
-            wasEncrypted: false,
-            babyCount: 1,
-            eventCount: 0,
-            careItemCount: 0,
-            careEntryCount: 1
-        )
-
+        let brokenPreview = makeBrokenOrphanCarePreview(at: now)
         await #expect(throws: Error.self) {
             _ = try await JSONBackupCodec.applyRestore(brokenPreview, mode: .replaceAll, to: store)
         }
 
-        // Verify all original on-disk data survived the failed restore untouched.
         let eventsAfter = try await store.fetchActiveEvents(kind: nil, from: nil, to: nil)
         let careItemsAfter = try await store.fetchCareItems(babyId: BabyProfile.defaultBabyId, includeArchived: true)
         let prefsAfter = try await store.loadPreferences()

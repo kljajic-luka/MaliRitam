@@ -14,7 +14,7 @@ struct DSTTransitionTests {
 
     @Test("America/New_York 23-hour spring-forward preserves exact sleep minutes and day/night split")
     func newYorkSpringForward23HourDay() throws {
-        let tz = SyntheticFixtures.newYorkTZ
+        let timeZone = SyntheticFixtures.newYorkTZ
         // 2026-03-08 02:00 EST -> 03:00 EDT (23-hour local day)
         // Sleep: 01:30 EST (06:30 UTC) -> 07:30 EDT (11:30 UTC) = 300 actual min:
         // 01:30 EST..06:30 EDT = 240 min night; 06:30 EDT..07:30 EDT = 60 min day.
@@ -24,10 +24,10 @@ struct DSTTransitionTests {
 
         let sleep = SyntheticFixtures.makeEvent(
             occurredAtUtc: start,
-            timeZone: tz,
+            timeZone: timeZone,
             payload: .sleep(SleepDetails(endedAtUtc: end))
         )
-        let days = RhythmEngine.computeSevenDayRhythm(events: [sleep], now: now, timeZone: tz)
+        let days = RhythmEngine.computeSevenDayRhythm(events: [sleep], now: now, timeZone: timeZone)
         let springDay = try #require(days.first)
 
         #expect(springDay.dateKey == "2026-03-08")
@@ -41,7 +41,7 @@ struct DSTTransitionTests {
 
     @Test("America/New_York 25-hour fall-back preserves exact overnight sleep across repeated hour")
     func newYorkFallBack25HourDay() throws {
-        let tz = SyntheticFixtures.newYorkTZ
+        let timeZone = SyntheticFixtures.newYorkTZ
         // 2026-11-01 02:00 EDT -> 01:00 EST (25-hour local day)
         // Sleep: 2026-10-31 23:00 EDT (03:00 UTC Nov 1) -> 2026-11-01 07:00 EST (12:00 UTC Nov 1)
         // Total = 9 real hours (540 min):
@@ -53,10 +53,10 @@ struct DSTTransitionTests {
 
         let sleep = SyntheticFixtures.makeEvent(
             occurredAtUtc: start,
-            timeZone: tz,
+            timeZone: timeZone,
             payload: .sleep(SleepDetails(endedAtUtc: end))
         )
-        let days = RhythmEngine.computeSevenDayRhythm(events: [sleep], now: now, timeZone: tz)
+        let days = RhythmEngine.computeSevenDayRhythm(events: [sleep], now: now, timeZone: timeZone)
 
         #expect(days[1].dateKey == "2026-10-31")
         #expect(days[1].nightSleepMinutes == 60)
@@ -71,7 +71,7 @@ struct DSTTransitionTests {
 
     @Test("Europe/Belgrade 25-hour fall-back splits overnight midnight and morning boundaries accurately")
     func belgradeFallBackOvernightSplit() throws {
-        let tz = SyntheticFixtures.belgradeTZ
+        let timeZone = SyntheticFixtures.belgradeTZ
         // 2026-10-25 03:00 CEST -> 02:00 CET (25-hour local day)
         // Sleep: 2026-10-24 23:30 CEST (21:30 UTC) -> 2026-10-25 07:00 CET (06:00 UTC)
         // Oct 24: 23:30-24:00 = 30 min night
@@ -82,10 +82,10 @@ struct DSTTransitionTests {
 
         let sleep = SyntheticFixtures.makeEvent(
             occurredAtUtc: start,
-            timeZone: tz,
+            timeZone: timeZone,
             payload: .sleep(SleepDetails(endedAtUtc: end))
         )
-        let days = RhythmEngine.computeSevenDayRhythm(events: [sleep], now: now, timeZone: tz)
+        let days = RhythmEngine.computeSevenDayRhythm(events: [sleep], now: now, timeZone: timeZone)
 
         #expect(days[1].dateKey == "2026-10-24")
         #expect(days[1].nightSleepMinutes == 30)
@@ -96,16 +96,16 @@ struct DSTTransitionTests {
 
     @Test("Leap day 2028-02-29 stays ordered inside 7-day rolling rhythm window")
     func leapDaySevenDayWindowOrdering() throws {
-        let tz = SyntheticFixtures.belgradeTZ
+        let timeZone = SyntheticFixtures.belgradeTZ
         let leapFeedUtc = try utcDate(year: 2028, month: 2, day: 29, hour: 11, minute: 0)
         let now = try utcDate(year: 2028, month: 3, day: 2, hour: 12, minute: 0)
         let feed = SyntheticFixtures.makeEvent(
             occurredAtUtc: leapFeedUtc,
-            timeZone: tz,
+            timeZone: timeZone,
             payload: .feed(FeedDetails(method: .bottle, volumeMl: 90))
         )
 
-        let days = RhythmEngine.computeSevenDayRhythm(events: [feed], now: now, timeZone: tz)
+        let days = RhythmEngine.computeSevenDayRhythm(events: [feed], now: now, timeZone: timeZone)
         let keys = days.map(\.dateKey)
         let expectedKeys = [
             "2028-03-02", "2028-03-01", "2028-02-29", "2028-02-28",

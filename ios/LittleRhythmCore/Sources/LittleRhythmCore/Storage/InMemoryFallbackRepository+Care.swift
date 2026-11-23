@@ -25,8 +25,8 @@ extension InMemoryFallbackRepository: CareRepository {
     public func fetchCareEntries(
         babyId: UUID,
         itemId: UUID?,
-        from: Date?,
-        to: Date?,
+        from startDate: Date?,
+        to endDate: Date?,
         includeDeleted: Bool
     ) async throws -> [CareEntry] {
         careEntries.values
@@ -34,8 +34,8 @@ extension InMemoryFallbackRepository: CareRepository {
                 entry.babyId == babyId
                     && (includeDeleted || !entry.isDeleted)
                     && (itemId == nil || entry.itemId == itemId)
-                    && (from == nil || entry.recordedAtUtc >= from ?? .distantPast)
-                    && (to == nil || entry.recordedAtUtc <= to ?? .distantFuture)
+                    && (startDate == nil || entry.recordedAtUtc >= startDate ?? .distantPast)
+                    && (endDate == nil || entry.recordedAtUtc <= endDate ?? .distantFuture)
             }
             .sorted { $0.recordedAtUtc > $1.recordedAtUtc }
     }

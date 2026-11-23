@@ -45,23 +45,27 @@ public actor InMemoryFallbackRepository: EventRepository {
         return existing
     }
 
-    public func fetchActiveEvents(kind: EventKind?, from: Date?, to: Date?) async throws -> [BabyEvent] {
-        try await fetchActiveEvents(babyId: nil, kind: kind, from: from, to: to)
+    public func fetchActiveEvents(
+        kind: EventKind?,
+        from startDate: Date?,
+        to endDate: Date?
+    ) async throws -> [BabyEvent] {
+        try await fetchActiveEvents(babyId: nil, kind: kind, from: startDate, to: endDate)
     }
 
     public func fetchActiveEvents(
         babyId: UUID?,
         kind: EventKind?,
-        from: Date?,
-        to: Date?
+        from startDate: Date?,
+        to endDate: Date?
     ) async throws -> [BabyEvent] {
         events.values
             .filter { event in
                 !event.isDeleted
                     && (babyId == nil || event.babyId == babyId)
                     && (kind == nil || event.kind == kind)
-                    && (from == nil || event.occurredAtUtc >= from ?? .distantPast)
-                    && (to == nil || event.occurredAtUtc <= to ?? .distantFuture)
+                    && (startDate == nil || event.occurredAtUtc >= startDate ?? .distantPast)
+                    && (endDate == nil || event.occurredAtUtc <= endDate ?? .distantFuture)
             }
             .sorted { $0.occurredAtUtc > $1.occurredAtUtc }
     }
