@@ -218,11 +218,8 @@ final class LittleRhythmAppUITests: XCTestCase {
             do {
                 try app.performAccessibilityAudit { issue in
                     guard let element = issue.element else { return true }
-                    if issue.auditType == .contrast {
-                        let windowFrame = app.windows.firstMatch.frame
-                        if !windowFrame.contains(element.frame) || element.frame.maxY >= windowFrame.height - 90 {
-                            return true
-                        }
+                    if issue.auditType == .contrast && isScrolledUnderSystemChrome(element.frame, in: app) {
+                        return true
                     }
                     if issue.auditType == .dynamicType && app.navigationBars.buttons[element.label].exists {
                         return true
@@ -240,6 +237,13 @@ final class LittleRhythmAppUITests: XCTestCase {
             }
         }
         if let caughtError { throw caughtError }
+    }
+
+    private func isScrolledUnderSystemChrome(_ rect: CGRect, in app: XCUIApplication) -> Bool {
+        let windowFrame = app.windows.firstMatch.frame
+        let navBar = app.navigationBars.firstMatch
+        let navBarMaxY: CGFloat = navBar.exists && navBar.frame.maxY > 0 ? navBar.frame.maxY : 110
+        return !windowFrame.contains(rect) || rect.minY < navBarMaxY || rect.maxY >= windowFrame.height - 90
     }
 
     private func tapScrollingIfNeeded(_ element: XCUIElement, in app: XCUIApplication) {
