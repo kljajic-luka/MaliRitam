@@ -24,7 +24,8 @@
 - **Open PRs (`gh pr list --state open`):**
   - **PR #13** (`chore/agent-ci-and-compliance-upgrades`, Account C): Tiers 1–3 **PASS** (`Run 45277989708`, `CLEAN`).
   - **PR #14** (`feat/backup-safety-and-migration-snapshots`, Account B): Tiers 1–3 **PASS** (`Run 45278829868`, `CLEAN`).
-  - **PR #12** (`fix/uitest-navbar-contrast-bound`, Account A): Tiers 1–3 **PASS** (`Run 45281188988`); Tier 4 `workflow_dispatch` (`Run 45281171138`) in progress.
+  - **PR #12** (`fix/uitest-navbar-contrast-bound`, Account A): Tiers 1–3 **PASS** (`Run 45281188988`), Tier 4 XCUITest A11y & 11 Screenshots **PASS** (`Run 45281171138`).
+  - **PR #15** (`docs/task-board-and-coordination-rules`, Account C): Tier 1 **PASS** (`Run 45283096227`, `CLEAN`, `0` overlaps with PRs #12/#13/#14).
 - **macOS Xcode/Simulator & Physical iPhone Validation:** **`BLOCKED (needs Mac/device)`** locally (Swift/Xcode not installed on Linux Devbox; physical iPhone 3 a.m. validation and detached Console.app `0xdead10cc` check require real hardware).
 
 ## Exact Next Actions for Incoming Account (Check `docs/TASK_BOARD.md` First!)

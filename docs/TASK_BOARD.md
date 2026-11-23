@@ -10,10 +10,10 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **#12** | `fix/uitest-navbar-contrast-bound` | **Account A** (UI / A11y) | `navBarMaxY` top-bar contrast bound, Day `secondaryText` (`#4D615D` -> `#3B4D49`), WCAG contrast gate in `scripts/lint-copy.py` | Tiers 1–3 **PASS** (`Run 45281188988`); Tier 4 `workflow_dispatch` (`Run 45281171138`) running · `BLOCKED: awaiting Tier 4 completion & Founder merge to main` |
+| **#12** | `fix/uitest-navbar-contrast-bound` | **Account A** (UI / A11y) | `navBarMaxY` top-bar contrast bound, Day `secondaryText` (`#4D615D` -> `#3B4D49`), WCAG contrast gate in `scripts/lint-copy.py` | Tiers 1–3 **PASS** (`Run 45281188988`); Tier 4 **PASS** (`Run 45281171138`) · `MERGE-READY (BLOCKED: awaiting Founder merge to main)` |
 | **#13** | `chore/agent-ci-and-compliance-upgrades` | **Account C** (Gov / CI / Docs) | `guard-paths.py` hardening, capped `stop-handoff.py`, `check.sh --quiet`, `.agents/skills/{independent-review,founder-explain}`, `FOUNDER_DECISIONS.md`, 2026–2027 compliance docs | Tiers 1–3 **PASS** (`Run 45277989708`); `CLEAN` / `MERGEABLE` · `MERGE-READY (BLOCKED: awaiting Founder merge to main)` |
 | **#14** | `feat/backup-safety-and-migration-snapshots` | **Account B** (Storage / Backup) | `ADR-020`: WAL-safe pre-migration SQLite snapshots, `25 MB` import cap, calm `"Last backup"` status (`lastBackupExportedAtUtc`), fuzz & 3-year scale tests | Tiers 1–3 **PASS** (`Run 45278829868`); `CLEAN` / `MERGEABLE` · `MERGE-READY (BLOCKED: awaiting Founder merge to main)` |
-| **#15** | `docs/task-board-and-coordination-rules` | **Account C** (Gov / CI / Docs) | Add `docs/TASK_BOARD.md`, `.agents/rules/multi-account-coordination.md`, `.agents/rules/pii-session-hygiene.md`, update `AGENTS.md` map, and sync `HANDOFF.md` / `PROJECT_STATE.md` / `GLAVNI_KOMPAS.md` | **IN FLIGHT** (this PR — awaiting Tier 1 CI & Founder merge to `main`) |
+| **#15** | `docs/task-board-and-coordination-rules` | **Account C** (Gov / CI / Docs) | Add `docs/TASK_BOARD.md`, `.agents/rules/multi-account-coordination.md`, `.agents/rules/pii-session-hygiene.md`, update `AGENTS.md` map, and sync `HANDOFF.md` / `PROJECT_STATE.md` / `GLAVNI_KOMPAS.md` | **MERGE-READY** (`BLOCKED: awaiting Founder merge to main`; Tier 1 docs-only CI) |
 
 ## Locked Files (Do Not Edit Until Lock Clears)
 
