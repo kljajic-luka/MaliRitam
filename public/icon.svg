@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Full-bleed warm linen background -->
+  <rect width="512" height="512" fill="#F5EFE6"/>
+  <!-- Soft warm inner glow circle -->
+  <circle cx="256" cy="256" r="200" fill="#FAF7F2"/>
+  <!-- Gentle rhythm ring -->
+  <circle cx="256" cy="256" r="184" stroke="#E8DFD2" stroke-width="14"/>
+  <path d="M 256 72 A 184 184 0 0 1 428 190" stroke="#5B7F6E" stroke-width="16" stroke-linecap="round"/>
+  <path d="M 386 386 A 184 184 0 0 1 112 370" stroke="#3B4954" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Warm terracotta-gold crescent moon cradle -->
+  <path d="M 332 332 C 254 364 166 324 146 244 C 128 174 168 104 236 86 C 142 96 86 188 112 280 C 138 372 236 420 328 386 C 366 372 396 344 412 310 C 388 324 360 330 332 332 Z" fill="#D98A5F"/>
+
+  <!-- Soft sage swaddle blanket tucked in the moon -->
+  <path d="M 192 276 C 192 240 226 222 268 232 C 306 240 332 268 326 300 C 320 328 282 344 240 334 C 206 326 192 302 192 276 Z" fill="#5B7F6E"/>
+  <path d="M 206 286 C 224 268 264 266 306 284" stroke="#789D8B" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Cute sleeping baby head -->
+  <circle cx="226" cy="214" r="46" fill="#FCE2CE"/>
+  <!-- Little baby curl on top -->
+  <path d="M 220 168 C 226 154 244 156 242 168 C 240 176 228 176 230 182" stroke="#8C583A" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <!-- Peaceful closed eyes (little smiling lashes) -->
+  <path d="M 204 214 Q 213 222 222 214" stroke="#5C4738" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M 234 214 Q 243 222 252 214" stroke="#5C4738" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <!-- Rosy cheeks -->
+  <circle cx="198" cy="226" r="8" fill="#E89980" opacity="0.65"/>
+  <circle cx="256" cy="226" r="8" fill="#E89980" opacity="0.65"/>
+  <!-- Sweet tiny sleeping smile -->
+  <path d="M 221 232 Q 228 238 235 232" stroke="#8C583A" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+
+  <!-- Cute little warm heart above baby -->
+  <path d="M 318 172 C 318 163 306 157 299 165 C 292 157 280 163 280 172 C 280 184 299 195 299 195 C 299 195 318 184 318 172 Z" fill="#D98A5F"/>
+
+  <!-- Twinkling little stars -->
+  <path d="M 356 126 L 360 138 L 372 142 L 360 146 L 356 158 L 352 146 L 340 142 L 352 138 Z" fill="#D8A44E"/>
+  <circle cx="282" cy="118" r="6" fill="#D8A44E"/>
+  <circle cx="376" cy="212" r="7" fill="#5B7F6E"/>
+</svg>

@@ -58,10 +58,13 @@ final class LittleRhythmVisualQATests: XCTestCase {
         try launchScenario("home-active-timers-dark", waitForText: "Dojenje u toku") { app in
             let feedButton = app.buttons["home.action.feed"]
             XCTAssertTrue(feedButton.waitForExistence(timeout: 3))
-            let tabBarMinY = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : app.windows.firstMatch.frame.maxY
+            let window = app.windows.firstMatch
+            let tabBarMinY = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : window.frame.maxY
             var attempts = 0
-            while (!feedButton.isHittable || feedButton.frame.maxY >= tabBarMinY) && attempts < 3 {
-                app.scrollViews.firstMatch.swipeUp()
+            while (!feedButton.isHittable || feedButton.frame.maxY > tabBarMinY - 12) && attempts < 3 {
+                let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+                let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.40))
+                start.press(forDuration: 0.05, thenDragTo: end)
                 attempts += 1
             }
             feedButton.tap()

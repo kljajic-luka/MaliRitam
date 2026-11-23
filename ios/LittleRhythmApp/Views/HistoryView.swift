@@ -97,7 +97,7 @@ public struct HistoryView: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(palette.accent)
 
-                                LazyVStack(spacing: 0) {
+                                VStack(spacing: 0) {
                                     ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
                                         if index > 0 {
                                             NotebookHairlineDivider(palette: palette)
@@ -187,41 +187,44 @@ public struct HistoryView: View {
                 showCareManagementFallback = true
             }
         } label: {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                    Text(l10n.careSectionTitle)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(palette.primaryText)
-                    Text(pick("Upravljaj negom", "Manage care"))
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(palette.accent)
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                        Text(l10n.careSectionTitle)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(palette.primaryText)
+                        Text(pick("Upravljaj negom", "Manage care"))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(palette.accent)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    HStack(spacing: NotebookSpacing.sm) {
+                        Label(l10n.careSectionTitle, systemImage: "lock.shield")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(palette.primaryText)
+                        Spacer(minLength: NotebookSpacing.xs)
+                        Text(pick("Upravljaj negom", "Manage care"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(palette.accent)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                HStack(spacing: NotebookSpacing.sm) {
-                    Label(l10n.careSectionTitle, systemImage: "lock.shield")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(palette.primaryText)
-                    Spacer(minLength: NotebookSpacing.xs)
-                    Text(pick("Upravljaj negom", "Manage care"))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(palette.accent)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(.horizontal, NotebookSpacing.md)
+            .padding(.vertical, NotebookSpacing.sm)
+            .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                    .fill(palette.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                    .stroke(palette.border, lineWidth: 1)
+            )
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, NotebookSpacing.md)
-        .padding(.vertical, NotebookSpacing.sm)
-        .frame(minHeight: NotebookSpacing.minHitTarget)
-        .background(
-            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                .fill(palette.surface)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                .stroke(palette.border, lineWidth: 1)
-        )
     }
 
     private var emptyStateView: some View {

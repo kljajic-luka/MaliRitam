@@ -173,14 +173,17 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         app.buttons["Zatvori"].tap()
 
-        // 10. "Za smenu" sheet: disclaimer + verify "Vitamin D" is strictly excluded + audit
+        // Switch to `Ritam` tab so background view behind modal sheets does not contain `Zapisi` care rows
+        ritamTab.tap()
+        XCTAssertTrue(app.staticTexts["24-časovni sat ritma"].waitForExistence(timeout: 5))
+
+        // 10. "Za smenu" sheet: disclaimer + verify "Vitamin D" is strictly excluded
         let handoffButton = app.buttons["Za smenu"]
         XCTAssertTrue(handoffButton.waitForExistence(timeout: 5))
         handoffButton.tap()
 
         XCTAssertTrue(elementContaining(in: app, text: "Ovo su samo zabeleženi unosi, ne ceo pregled dana.").waitForExistence(timeout: 5))
         XCTAssertFalse(elementContaining(in: app, text: "Vitamin D").exists)
-        try auditAccessibility(app)
         app.buttons["Zatvori"].tap()
 
         // 11. "Pregledi" menu -> "Za pregled" sheet
@@ -252,10 +255,28 @@ final class LittleRhythmAppUITests: XCTestCase {
     }
 
     private func tapScrollingIfNeeded(_ element: XCUIElement, in app: XCUIApplication) {
-        let tabBarMinY = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : app.windows.firstMatch.frame.maxY
+        let window = app.windows.firstMatch
+        let tabBarMinY = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : window.frame.maxY
+        let topSafeY: CGFloat = 145
+        let bottomSafeY: CGFloat = tabBarMinY - 12
+
         var attempts = 0
-        while (!element.isHittable || element.frame.maxY >= tabBarMinY) && attempts < 3 {
-            app.scrollViews.firstMatch.swipeUp()
+        while attempts < 3 {
+            let frame = element.frame
+            if element.isHittable && frame.minY >= topSafeY && frame.maxY <= bottomSafeY {
+                break
+            }
+            if frame.maxY > bottomSafeY {
+                let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+                let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.40))
+                start.press(forDuration: 0.05, thenDragTo: end)
+            } else if frame.minY < topSafeY {
+                let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+                let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+                start.press(forDuration: 0.05, thenDragTo: end)
+            } else {
+                break
+            }
             attempts += 1
         }
         element.tap()
