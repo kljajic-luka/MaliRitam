@@ -57,7 +57,7 @@ ios/**/*.cer
 *.p8
 *.mrbak
 Local.xcconfig
-ios/Local.xcconfig
+**/Local.xcconfig
 
 # Quarantined legacy web artifacts
 legacy-web/node_modules/

@@ -1,0 +1,39 @@
+name: Xcode 27 / iOS 27 SDK Readiness Check (Manual)
+
+# Zero recurring CI cost: trigger manually once a month ahead of Apple's April 2027 iOS 27 SDK mandate.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  xcode-27-readiness:
+    name: Verify iOS 27 SDK & Scene Lifecycle Build (xcode-27 preview)
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Log Xcode 27 & Swift versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Run LittleRhythmCore Swift tests
+        working-directory: ios/LittleRhythmCore
+        run: swift test --parallel
+
+      - name: Build LittleRhythmApp against iOS 27 SDK (unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild build \
+            -project LittleRhythm.xcodeproj \
+            -scheme LittleRhythmApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet

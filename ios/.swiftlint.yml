@@ -1,0 +1,72 @@
+# Mali Ritam / Little Rhythm — AI-Optimized SwiftLint Configuration
+# Formatting rules are delegated exclusively to Apple's `swift-format` (.swift-format)
+# to avoid formatter/linter churn across AI sessions.
+#
+# Phase 1: enforced `--strict` on all touched/new Swift files.
+# Phase 4: promoted to `--strict` across the entire ios/ tree after Phase 3 splits >400 LOC files.
+
+excluded:
+  - .build
+  - LittleRhythmCore/.build
+  - LittleRhythmCore/.swiftpm
+  - DerivedData
+  - LittleRhythm.xcodeproj
+  - qa-artifacts
+
+disabled_rules:
+  # Formatting owned by Apple swift-format (.swift-format)
+  - line_length
+  - trailing_whitespace
+  - trailing_comma
+  - opening_brace
+  - vertical_whitespace
+  - trailing_newline
+  - colon
+  - comma
+  - statement_position
+
+opt_in_rules:
+  - blanket_disable_command
+  - accessibility_label_for_image
+  - accessibility_trait_for_button
+  - force_unwrapping
+  - empty_count
+  - fatal_error_message
+  - redundant_nil_coalescing
+  - sorted_imports
+
+# AI-friendly modularity & complexity caps
+file_length:
+  warning: 300
+  error: 400
+  ignore_comment_only_lines: true
+
+function_body_length:
+  warning: 50
+  error: 80
+
+type_body_length:
+  warning: 250
+  error: 350
+
+cyclomatic_complexity:
+  warning: 10
+  error: 15
+
+force_cast: error
+force_try: error
+force_unwrapping: error
+
+custom_rules:
+  no_stdout_logging:
+    name: "No Stdout Logging"
+    regex: '\b(print|debugPrint|dump|_printChanges)\s*\('
+    excluded: "LittleRhythmCore/Tools/CoreTestRunner/.*"
+    message: "Never use print/debugPrint/dump/_printChanges in app or library code. Use redacted os.Logger via DiagnosticsManager with privacy: .private."
+    severity: error
+
+  no_swiftlint_disable:
+    name: "No Inline SwiftLint Disables"
+    regex: 'swiftlint:disable'
+    message: "Inline // swiftlint:disable directives are prohibited. Refactor or fix the root issue instead."
+    severity: error

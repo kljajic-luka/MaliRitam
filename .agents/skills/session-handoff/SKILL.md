@@ -13,13 +13,11 @@ Use this skill whenever ending a coding turn, reaching ~85% of a 5-hour Google A
    - Run `git status` and `git branch --show-current`.
    - Confirm you are on a feature branch (never `main`) and that zero unauthorized edits touched `legacy-web/` or secret files.
 2. **Run Available Automated Verification:**
-   - On Linux or macOS, run:
+   - Run the unified verification gate (works on both Linux and macOS):
      ```bash
-     python3 .agents/skills/copy-compliance-check/scripts/check_copy_and_privacy.py
+     ./scripts/check.sh
      ```
-   - On macOS (when Xcode/Swift toolchain is present), also run:
-     - `swift test --package-path ios/LittleRhythmCore`
-     - `ios/scripts/audit_copy_and_release.sh`
+   - On macOS (when Xcode/Swift toolchain is present), also run `ios/scripts/audit_copy_and_release.sh` if UI/Core/Config changed.
    - Label any check that could not run in this environment as `BLOCKED (needs Mac/device)` — never report an unrun check as passed.
 3. **Sync Documentation:**
    - If user-visible or release-readiness behavior changed, add a concise bullet under `## [Unreleased]` in `ios/CHANGELOG.md`.

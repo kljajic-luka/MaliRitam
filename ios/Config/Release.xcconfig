@@ -11,3 +11,8 @@ LR_APP_GROUP_ID = group.com.kljaja.littlerhythm
 LR_CAREGIVER_POLL_URL =
 
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited)
+
+// Optional gitignored local overrides (e.g. DEVELOPMENT_TEAM for App Store distribution)
+#include? "../Local.xcconfig"
+#include? "Local.xcconfig"
+

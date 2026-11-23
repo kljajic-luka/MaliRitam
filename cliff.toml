@@ -1,0 +1,55 @@
+# git-cliff configuration for Mali Ritam / Little Rhythm
+# Generates Keep a Changelog 1.1.0 entries from Conventional Commits, excluding legacy-web/.
+# Usage: git cliff --bump -o ios/CHANGELOG.md (or preview via `git cliff --unreleased`)
+
+[changelog]
+header = """
+# Changelog
+
+All notable changes to Mali Ritam / Little Rhythm iOS are documented in this file.
+Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning 2.0.0](https://semver.org/).
+"""
+body = """
+{% if version %}\
+## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+{% else %}\
+## [Unreleased]
+{% endif %}\
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }}\
+{% endfor %}
+{% endfor %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+split_commits = false
+commit_parsers = [
+  { message = "^feat", group = "Added" },
+  { message = "^fix", group = "Fixed" },
+  { message = "^sec|^security", group = "Security" },
+  { message = "^perf|^refactor|^style", group = "Changed" },
+  { message = "^deprecate", group = "Deprecated" },
+  { message = "^remove|^revert", group = "Removed" },
+  { message = "^docs|^chore|^test|^ci|^build", skip = true },
+]
+protect_breaking_commits = false
+filter_commits = true
+tag_pattern = "v[0-9]+\\.[0-9]+\\.[0-9]+.*"
+skip_tags = "v0\\.9\\.0-pre-audit"
+ignore_tags = ""
+topo_order = false
+sort_commits = "newest"
+include_paths = [
+  "ios/**",
+  ".github/**",
+  "scripts/**",
+  "docs/**",
+]
+exclude_paths = [
+  "legacy-web/**",
+]

@@ -10,3 +10,8 @@ LR_APP_GROUP_ID = group.com.kljaja.littlerhythm.beta
 LR_CAREGIVER_POLL_URL =
 
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = LR_BETA_SYNTHETIC LR_ALLOW_SYNTHETIC_FIXTURES $(inherited)
+
+// Optional gitignored local overrides (e.g. DEVELOPMENT_TEAM for TestFlight signing)
+#include? "../Local.xcconfig"
+#include? "Local.xcconfig"
+

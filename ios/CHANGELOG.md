@@ -4,9 +4,12 @@
 ### Added
 - Declared `ITSAppUsesNonExemptEncryption = false` in `ios/LittleRhythmApp/Info.plist` so TestFlight and App Store Connect uploads do not stall on export compliance prompts.
 - Added repository-root AI governance (`AGENTS.md`, flat `.agents/rules/*.md`, `.agents/hooks.json` with path/secret and handoff-drift guards, open-standard `.agents/skills/*`, `.antigravityignore`), tactical 3-account handoff checkpoints (`docs/PROJECT_STATE.md`, `docs/HANDOFF.md`), and `ADR-017` in `ios/DECISIONS.md`.
+- Added AI-optimized strict static analysis and release tooling (`ios/.swiftlint.yml`, `.swift-format`, `ios/.outskirts.yml`, `cliff.toml`, `scripts/check.sh`, `scripts/lint-copy.py`, `scripts/check-docs-drift.py`, `scripts/gen-xcodeproj.sh`, `scripts/release.sh`), structural baseline/debt trackers (`docs/AUDIT_BASELINE.md`, `docs/TECH_DEBT.md`), optional gitignored `Local.xcconfig` includes in `ios/Config/*.xcconfig`, and a manual zero-recurring-cost Xcode 27 / iOS 27 SDK readiness workflow (`.github/workflows/xcode27-readiness.yml`).
 
 ### Changed
 - Quarantined the frozen legacy Next.js web prototype into `legacy-web/` via `git mv` (preserving Git history while keeping iOS development isolated) and replaced the root `README.md` with the Mali Ritam iOS overview.
+- Upgraded `.github/workflows/ios-ci.yml` to late-2026 cost-optimized 4-tier runners (`ubuntu-slim`, `ubuntu-24.04-arm` with pinned Gitleaks v3 & `tryswift/setup-swift`, and `macos-26` / Xcode 26.6 reserved for PRs, `main`, and release tags) using Node 24 actions (`checkout@v7`, `upload-artifact@v7`) and concurrency cancellation.
+- Updated `.github/PULL_REQUEST_TEMPLATE.md` with unified `./scripts/check.sh`, quarantine, code-hygiene, and 3-account living-docs verification checkboxes.
 
 ## [2.0.0 / Release 1.0] - 2026-11-22 (Wave 1–3 Complete: M0, M1, M2, M3, M4, M5)
 ### Added
