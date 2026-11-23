@@ -85,9 +85,9 @@ private final class MutableTestClock: Clock, @unchecked Sendable {
 }
 
 private enum Fixtures {
-    static let belgrade = TimeZone(identifier: "Europe/Belgrade")!
-    static let newYork = TimeZone(identifier: "America/New_York")!
-    static let gmt = TimeZone(secondsFromGMT: 0)!
+    static let gmt = TimeZone.gmt
+    static let belgrade = TimeZone(identifier: "Europe/Belgrade") ?? TimeZone.gmt
+    static let newYork = TimeZone(identifier: "America/New_York") ?? TimeZone.gmt
 
     static func date(
         in tz: TimeZone,
@@ -107,7 +107,7 @@ private enum Fixtures {
             hour: hour,
             minute: minute,
             second: 0
-        ))!
+        )) ?? Date(timeIntervalSince1970: 0)
     }
 
     static func makeEvent(
@@ -552,10 +552,8 @@ private enum CoreTestRunner {
             let springSleep = try await service.logCompletedSleep(startedAtUtc: springStart, endedAtUtc: springEnd)
             try checkEqual(springSleep.sleepDurationSeconds, 3600, "spring forward 1h")
 
-            var utcCal = Calendar(identifier: .gregorian)
-            utcCal.timeZone = Fixtures.gmt
-            let utcFallStart = utcCal.date(from: DateComponents(year: 2026, month: 10, day: 24, hour: 23, minute: 30))!
-            let utcFallEnd = utcCal.date(from: DateComponents(year: 2026, month: 10, day: 25, hour: 1, minute: 30))!
+            let utcFallStart = Fixtures.date(in: Fixtures.gmt, year: 2026, month: 10, day: 24, hour: 23, minute: 30)
+            let utcFallEnd = Fixtures.date(in: Fixtures.gmt, year: 2026, month: 10, day: 25, hour: 1, minute: 30)
 
             clock.setNow(utcFallEnd)
             let fallSleep = try await service.logCompletedSleep(startedAtUtc: utcFallStart, endedAtUtc: utcFallEnd)
@@ -1065,8 +1063,14 @@ private enum CoreTestRunner {
                 try check(catalogText.contains(token), "Localizable.xcstrings missing '\(token)'")
             }
 
-            let themeURL = iosRootURL.appendingPathComponent("LittleRhythmApp/Design/NurseryTheme.swift")
-            let themeText = try String(contentsOf: themeURL, encoding: .utf8)
+            let designDirURL = iosRootURL.appendingPathComponent("LittleRhythmApp/Design")
+            let designFiles = try FileManager.default.contentsOfDirectory(
+                at: designDirURL,
+                includingPropertiesForKeys: nil
+            ).filter { $0.pathExtension == "swift" }
+            let themeText = try designFiles
+                .map { try String(contentsOf: $0, encoding: .utf8) }
+                .joined(separator: "\n")
             for token in [
                 "public struct InlineErrorBanner: View",
                 "undoCreatedBannerText",
@@ -1082,9 +1086,10 @@ private enum CoreTestRunner {
                 "Unesi ranije vreme",
                 "Unesi vreme spavanja",
                 "actionRowMinHeight: CGFloat = 52",
-                "minWidth: 44, minHeight: 44"
+                "minHitTarget: CGFloat = 44",
+                "minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget"
             ] {
-                try check(themeText.contains(token), "NurseryTheme.swift missing '\(token)'")
+                try check(themeText.contains(token), "LittleRhythmApp/Design missing '\(token)'")
             }
 
             let storeURL = iosRootURL.appendingPathComponent("LittleRhythmApp/State/AppStore.swift")
@@ -1200,16 +1205,28 @@ private enum CoreTestRunner {
                     "public struct FamilyPostcardSheet: View",
                     "FamilyPostcardFormatter.format("
                 ]),
-                ("LittleRhythmApp/Design/NurseryTheme.swift", [
+                ("LittleRhythmApp/Design", [
                     "Sačuvano samo na ovom telefonu · Lična evidencija",
                     "aplikacija ne daje doze niti rasporede"
                 ])
             ]
             for (relativePath, tokens) in v2Contracts {
-                let fileURL = iosRootURL.appendingPathComponent(relativePath)
-                let text = try String(contentsOf: fileURL, encoding: .utf8)
+                let targetURL = iosRootURL.appendingPathComponent(relativePath)
+                let isDirectory = (try? targetURL.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+                let text: String
+                if isDirectory {
+                    let swiftFiles = try FileManager.default.contentsOfDirectory(
+                        at: targetURL,
+                        includingPropertiesForKeys: nil
+                    ).filter { $0.pathExtension == "swift" }
+                    text = try swiftFiles
+                        .map { try String(contentsOf: $0, encoding: .utf8) }
+                        .joined(separator: "\n")
+                } else {
+                    text = try String(contentsOf: targetURL, encoding: .utf8)
+                }
                 for token in tokens {
-                    try check(text.contains(token), "\(fileURL.lastPathComponent) missing '\(token)'")
+                    try check(text.contains(token), "\(targetURL.lastPathComponent) missing '\(token)'")
                 }
             }
         }
