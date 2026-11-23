@@ -182,7 +182,7 @@ struct SQLiteMigrationTests {
         #expect(String(cString: sqlite3_column_text(rowStmt, 0)) == "must-stay-intact")
     }
 
-    @Test("v1 -> v2 migration creates protected pre-migration snapshot that restores cleanly")
+    @Test("v1 -> v2 migration creates protected pre-migration snapshot that restores v1 rows cleanly")
     func preMigrationSnapshotCreatedAndRestorable() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -213,24 +213,39 @@ struct SQLiteMigrationTests {
         var db: OpaquePointer?
         #expect(sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
         defer { if let db { sqlite3_close_v2(db) } }
-        var verStmt: OpaquePointer?
-        #expect(sqlite3_prepare_v2(db, "PRAGMA user_version;", -1, &verStmt, nil) == SQLITE_OK)
-        defer { sqlite3_finalize(verStmt) }
-        #expect(sqlite3_step(verStmt) == SQLITE_ROW)
-        #expect(sqlite3_column_int(verStmt, 0) == 1)
+        #expect(try queryScalarInt(db, sql: "PRAGMA user_version;") == 1)
+        #expect(try queryScalarInt(db, sql: "SELECT COUNT(*) FROM events;") == 5)
+        #expect(try queryScalarInt(db, sql: "SELECT COUNT(*) FROM active_sleep_draft;") == 1)
+        #expect(try queryScalarInt(db, sql: "SELECT COUNT(*) FROM preferences;") == 1)
     }
 
-    @Test("eraseAllData removes pre-migration snapshots so zero residual data lingers")
-    func eraseAllDataPurgesPreMigrationSnapshots() async throws {
+    @Test("Pre-migration snapshot listing sorts numerically (v2 before v10) and erase purges all staging files")
+    func numericSnapshotSortAndErasePurgesAllStagingFiles() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
         _ = try FrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
         let store = try SQLiteEventStore(databaseURL: dbURL)
-        #expect(!SQLiteEventStore.listPreMigrationSnapshots(for: dbURL).isEmpty)
+
+        let v2URL = SQLiteEventStore.preMigrationSnapshotURL(for: dbURL, fromVersion: 2)
+        let v10URL = SQLiteEventStore.preMigrationSnapshotURL(for: dbURL, fromVersion: 10)
+        let leftoverTmp = v2URL.appendingPathExtension("tmp")
+        let leftoverRestore = dbURL.appendingPathExtension("restore-tmp")
+        for extra in [v2URL, v10URL, leftoverTmp, leftoverRestore] {
+            try Data("stub".utf8).write(to: extra)
+        }
+
+        let ordered = SQLiteEventStore.listPreMigrationSnapshots(for: dbURL)
+        #expect(ordered.map(\.lastPathComponent) == [
+            "\(dbURL.lastPathComponent).pre-v1.bak",
+            "\(dbURL.lastPathComponent).pre-v2.bak",
+            "\(dbURL.lastPathComponent).pre-v10.bak",
+        ])
 
         try await store.eraseAllData()
         #expect(SQLiteEventStore.listPreMigrationSnapshots(for: dbURL).isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: leftoverTmp.path))
+        #expect(!FileManager.default.fileExists(atPath: leftoverRestore.path))
     }
 
     @Test("UserPreferences decodes legacy JSON without lastBackupExportedAtUtc and round-trips when set")
@@ -242,7 +257,8 @@ struct SQLiteMigrationTests {
         #expect(decoded.lastBackupExportedAtUtc == nil)
 
         let store = try SQLiteEventStore(inMemory: true)
-        let backupTime = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 23, hour: 3)
+        let tz = SyntheticFixtures.belgradeTZ
+        let backupTime = SyntheticFixtures.date(in: tz, year: 2026, month: 11, day: 23, hour: 3)
         var prefs = decoded
         prefs.lastBackupExportedAtUtc = backupTime
         try await store.savePreferences(prefs)
@@ -250,5 +266,12 @@ struct SQLiteMigrationTests {
         let reloaded = try await store.loadPreferences()
         #expect(reloaded.lastBackupExportedAtUtc == backupTime)
     }
-}
 
+    private func queryScalarInt(_ db: OpaquePointer?, sql: String) throws -> Int {
+        var stmt: OpaquePointer?
+        #expect(sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK)
+        defer { sqlite3_finalize(stmt) }
+        #expect(sqlite3_step(stmt) == SQLITE_ROW)
+        return Int(sqlite3_column_int(stmt, 0))
+    }
+}

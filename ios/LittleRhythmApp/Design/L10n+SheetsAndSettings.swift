@@ -139,20 +139,22 @@ extension L10n {
     public func lastBackupStatusText(date: Date?, timeZone: TimeZone) -> String {
         guard let date else {
             return pick(
-                "Poslednja rezervna kopija: Još nije napravljena",
-                "Last backup: Not created yet"
+                "Poslednja pripremljena kopija: Još nije pripremljena",
+                "Last prepared backup: Not prepared yet"
             )
         }
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.timeZone = timeZone
-        formatter.locale = Locale(identifier: locale == .srLatn ? "sr_Latn_RS" : "en_US_POSIX")
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .short
-        let formatted = formatter.string(from: date)
+        let formatted = date.formatted(
+            Date.FormatStyle(
+                date: .abbreviated,
+                time: .shortened,
+                locale: Locale(identifier: locale == .srLatn ? "sr_Latn_RS" : "en_US"),
+                calendar: Calendar(identifier: .gregorian),
+                timeZone: timeZone
+            )
+        )
         return pick(
-            "Poslednja rezervna kopija: \(formatted)",
-            "Last backup: \(formatted)"
+            "Poslednja pripremljena kopija: \(formatted)",
+            "Last prepared backup: \(formatted)"
         )
     }
 

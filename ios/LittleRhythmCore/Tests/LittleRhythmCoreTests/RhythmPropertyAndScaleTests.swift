@@ -105,7 +105,8 @@ struct RhythmPropertyAndScaleTests {
             #expect(day.totalSleepHours >= 0)
             let totalMinutes = day.daySleepMinutes + day.nightSleepMinutes
             #expect(totalMinutes <= 1_500)
-            #expect(abs((Double(totalMinutes) / 60.0) - day.totalSleepHours) < 0.05)
+            // totalSleepHours rounds to 0.1 h (6 min), so half-step + minute rounding stays within 0.07 h.
+            #expect(abs((Double(totalMinutes) / 60.0) - day.totalSleepHours) <= 0.07)
             #expect(day.feedCount == day.feedPoints.count)
             #expect(day.totalDiapers >= max(day.wetDiapers, day.dirtyDiapers))
             #expect(day.wetDiapers + day.dirtyDiapers >= day.totalDiapers)
@@ -211,6 +212,7 @@ struct RhythmPropertyAndScaleTests {
 
         let rhythm = RhythmEngine.computeSevenDayRhythm(events: recent, now: now, timeZone: tz)
         assertDayInvariants(rhythm)
-        #expect(rhythm.allSatisfy(\.hasAnyRecords))
+        let allDaysHaveRecords = rhythm.allSatisfy(\.hasAnyRecords)
+        #expect(allDaysHaveRecords)
     }
 }

@@ -1,6 +1,12 @@
 import Foundation
 import RhythmDomain
 
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
+
 #if canImport(SQLite3)
 import SQLite3
 #else
@@ -15,7 +21,7 @@ extension SQLiteEventStore {
         return dir.appendingPathComponent(fileName, isDirectory: false)
     }
 
-    /// Lists all existing pre-migration snapshots for `databaseURL`, ordered oldest to newest by filename.
+    /// Lists all existing pre-migration snapshots for `databaseURL`, sorted numerically by schema version.
     public static func listPreMigrationSnapshots(for databaseURL: URL) -> [URL] {
         let dir = databaseURL.deletingLastPathComponent()
         let prefix = "\(databaseURL.lastPathComponent).pre-v"
@@ -28,15 +34,17 @@ extension SQLiteEventStore {
         else {
             return []
         }
-        let matches = contents.filter {
-            $0.lastPathComponent.hasPrefix(prefix) && $0.pathExtension == "bak"
+        let matches = contents.compactMap { url -> (version: Int, url: URL)? in
+            guard let version = snapshotVersion(from: url.lastPathComponent, prefix: prefix) else {
+                return nil
+            }
+            return (version: version, url: url)
         }
-        return matches.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        return matches.sorted { $0.version < $1.version }.map(\.url)
     }
 
     /// Creates a WAL-safe SQLite Online Backup snapshot before migrating an existing on-disk database.
-    /// Applies the exact same `0o700`, `FileProtectionType.complete`, and `isExcludedFromBackup = true`
-    /// security attributes as the primary database.
+    /// Applies `FileProtectionType.complete` and `isExcludedFromBackup = true` before atomic rename.
     static func createPreMigrationSnapshot(
         from sourceDatabase: OpaquePointer,
         databaseURL: URL,
@@ -51,20 +59,21 @@ extension SQLiteEventStore {
             try? fm.removeItem(at: tempURL)
         }
 
-        try writeSQLiteBackup(from: sourceDatabase, to: tempURL)
-
-        if fm.fileExists(atPath: finalURL.path) {
-            try fm.removeItem(at: finalURL)
+        do {
+            try writeSQLiteBackup(from: sourceDatabase, to: tempURL)
+            try applySecurityAttributes(
+                to: tempURL,
+                applyFileProtection: applyFileProtection,
+                excludeFromBackup: excludeFromBackup
+            )
+            try atomicReplaceFile(at: finalURL, with: tempURL)
+        } catch {
+            try? fm.removeItem(at: tempURL)
+            throw error
         }
-        try fm.moveItem(at: tempURL, to: finalURL)
-        try applySecurityAttributes(
-            to: finalURL,
-            applyFileProtection: applyFileProtection,
-            excludeFromBackup: excludeFromBackup
-        )
     }
 
-    /// Restores the most recent pre-migration snapshot back over `databaseURL` (removing stale WAL/SHM sidecars).
+    /// Atomically restores the highest-version pre-migration snapshot back over `databaseURL`.
     /// Callers must ensure no live `SQLiteEventStore` connection is open on `databaseURL`.
     @discardableResult
     public static func restoreLatestPreMigrationSnapshot(
@@ -80,28 +89,65 @@ extension SQLiteEventStore {
         if fm.fileExists(atPath: stagingURL.path) {
             try? fm.removeItem(at: stagingURL)
         }
-        try fm.copyItem(at: latestSnapshot, to: stagingURL)
 
-        for suffix in ["", "-wal", "-shm"] {
-            let candidate = URL(fileURLWithPath: databaseURL.path + suffix)
-            if fm.fileExists(atPath: candidate.path) {
-                try fm.removeItem(at: candidate)
+        do {
+            try fm.copyItem(at: latestSnapshot, to: stagingURL)
+            try applySecurityAttributes(
+                to: stagingURL,
+                applyFileProtection: applyFileProtection,
+                excludeFromBackup: excludeFromBackup
+            )
+            try atomicReplaceFile(at: databaseURL, with: stagingURL)
+        } catch {
+            try? fm.removeItem(at: stagingURL)
+            throw error
+        }
+
+        for suffix in ["-wal", "-shm"] {
+            let sidecar = URL(fileURLWithPath: databaseURL.path + suffix)
+            if fm.fileExists(atPath: sidecar.path) {
+                try? fm.removeItem(at: sidecar)
             }
         }
-        try fm.moveItem(at: stagingURL, to: databaseURL)
-        try applySecurityAttributes(
-            to: databaseURL,
-            applyFileProtection: applyFileProtection,
-            excludeFromBackup: excludeFromBackup
-        )
         return latestSnapshot
     }
 
-    /// Removes all pre-migration snapshots for `databaseURL` so full local erase leaves zero residual baby data.
+    /// Removes all pre-migration snapshots and temporary staging files so local erase leaves zero residual data.
     static func purgePreMigrationSnapshots(for databaseURL: URL) {
+        let dir = databaseURL.deletingLastPathComponent()
+        let baseName = databaseURL.lastPathComponent
         let fm = FileManager.default
-        for url in listPreMigrationSnapshots(for: databaseURL) {
-            try? fm.removeItem(at: url)
+        guard
+            let contents = try? fm.contentsOfDirectory(
+                at: dir,
+                includingPropertiesForKeys: nil,
+                options: [.skipsHiddenFiles]
+            )
+        else {
+            return
+        }
+        for url in contents {
+            let name = url.lastPathComponent
+            if name.hasPrefix("\(baseName).pre-v") || name.hasPrefix("\(baseName).restore-tmp") {
+                try? fm.removeItem(at: url)
+            }
+        }
+    }
+
+    private static func snapshotVersion(from fileName: String, prefix: String) -> Int? {
+        guard fileName.hasPrefix(prefix), fileName.hasSuffix(".bak") else {
+            return nil
+        }
+        let versionStart = fileName.index(fileName.startIndex, offsetBy: prefix.count)
+        let versionEnd = fileName.index(fileName.endIndex, offsetBy: -4)
+        guard versionStart < versionEnd else { return nil }
+        return Int(fileName[versionStart..<versionEnd])
+    }
+
+    private static func atomicReplaceFile(at destinationURL: URL, with sourceURL: URL) throws {
+        guard rename(sourceURL.path, destinationURL.path) == 0 else {
+            let code = errno
+            throw StorageError.openFailed("Atomic snapshot replace failed (errno \(code))")
         }
     }
 

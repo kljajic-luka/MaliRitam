@@ -778,13 +778,16 @@ public struct BackupImportSheet: View {
         }
 
         do {
+            let maxBytes = JSONBackupCodec.maxImportBytes
             if let fileSize = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
-               fileSize > JSONBackupCodec.maxImportBytes {
-                throw JSONBackupError.payloadTooLarge(maxBytes: JSONBackupCodec.maxImportBytes)
+               fileSize > maxBytes {
+                throw JSONBackupError.payloadTooLarge(maxBytes: maxBytes)
             }
-            let data = try Data(contentsOf: url)
-            if data.count > JSONBackupCodec.maxImportBytes {
-                throw JSONBackupError.payloadTooLarge(maxBytes: JSONBackupCodec.maxImportBytes)
+            let handle = try FileHandle(forReadingFrom: url)
+            defer { try? handle.close() }
+            let data = try handle.read(upToCount: maxBytes + 1) ?? Data()
+            if data.count > maxBytes {
+                throw JSONBackupError.payloadTooLarge(maxBytes: maxBytes)
             }
             let filename = url.lastPathComponent
 

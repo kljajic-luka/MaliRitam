@@ -1066,10 +1066,18 @@ public final class AppStore {
     public func prepareJSONBackupFile(passphrase: String?) async -> URL? {
         guard let repository else { return nil }
         lastErrorMessage = nil
+        let previousPreferences = preferences
         do {
             let cleanPass = passphrase?.trimmingCharacters(in: .whitespacesAndNewlines)
             let hasPass = !(cleanPass ?? "").isEmpty
             let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+
+            var updatedPreferences = previousPreferences
+            updatedPreferences.lastBackupExportedAtUtc = clock.now
+            if (try? await repository.savePreferences(updatedPreferences)) != nil {
+                preferences = updatedPreferences
+            }
+
             let data = try await JSONBackupCodec.exportBackup(
                 from: repository,
                 appVersion: appVersion,
@@ -1100,16 +1108,15 @@ public final class AppStore {
             try? fm.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: fileURL.path)
             #endif
 
-            var updatedPreferences = preferences
-            updatedPreferences.lastBackupExportedAtUtc = clock.now
-            if (try? await repository.savePreferences(updatedPreferences)) != nil {
-                preferences = updatedPreferences
-            }
-
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             DiagnosticsManager.shared.backup.info("JSON backup file prepared encrypted=\(hasPass, privacy: .public)")
             return fileURL
         } catch {
+            if preferences.lastBackupExportedAtUtc != previousPreferences.lastBackupExportedAtUtc {
+                if (try? await repository.savePreferences(previousPreferences)) != nil {
+                    preferences = previousPreferences
+                }
+            }
             DiagnosticsManager.shared.logError(.backup, operation: "prepareJSONBackupFile", error: error)
             lastErrorMessage = l10n.errorMessage(for: error)
             return nil

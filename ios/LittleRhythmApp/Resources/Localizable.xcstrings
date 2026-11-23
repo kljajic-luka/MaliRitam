@@ -900,13 +900,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last backup: %@"
+            "value": "Last prepared backup: %@"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslednja rezervna kopija: %@"
+            "value": "Poslednja pripremljena kopija: %@"
           }
         }
       }
@@ -917,13 +917,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last backup: Not created yet"
+            "value": "Last prepared backup: Not prepared yet"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslednja rezervna kopija: Još nije napravljena"
+            "value": "Poslednja pripremljena kopija: Još nije pripremljena"
           }
         }
       }
