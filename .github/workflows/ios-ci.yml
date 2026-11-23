@@ -255,6 +255,38 @@ jobs:
             (cd ios && swiftlint lint --strict --config .swiftlint-safety.yml -- "${SAFETY_LINT[@]}")
           fi
 
+      - name: Generate Xcode project from ios/project.yml (XcodeGen)
+        run: |
+          brew install xcodegen
+          ./scripts/gen-xcodeproj.sh
+
+      - name: Verify XcodeGen 3-config build settings & flag isolation
+        working-directory: ios
+        run: |
+          check_setting() {
+            local target="$1" config="$2" key="$3" expected="$4"
+            local actual
+            actual="$(xcodebuild -project LittleRhythm.xcodeproj -target "$target" -configuration "$config" -showBuildSettings 2>/dev/null | awk -F' = ' -v k="$key" '$1 ~ ("^[[:space:]]*" k "$") { print $2; exit }')"
+            echo "  [$target | $config] $key = $actual"
+            if [[ "$actual" != *"$expected"* ]]; then
+              echo "FAIL: Expected $key to contain '$expected' for $target ($config), got '$actual'" >&2
+              exit 1
+            fi
+          }
+          check_setting LittleRhythmApp Debug PRODUCT_BUNDLE_IDENTIFIER "com.kljaja.littlerhythm.dev"
+          check_setting LittleRhythmApp Debug SWIFT_ACTIVE_COMPILATION_CONDITIONS "LR_ALLOW_SYNTHETIC_FIXTURES"
+          check_setting LittleRhythmApp BetaSynthetic PRODUCT_BUNDLE_IDENTIFIER "com.kljaja.littlerhythm.beta"
+          check_setting LittleRhythmApp BetaSynthetic SWIFT_ACTIVE_COMPILATION_CONDITIONS "LR_BETA_SYNTHETIC"
+          check_setting LittleRhythmApp Release PRODUCT_BUNDLE_IDENTIFIER "com.kljaja.littlerhythm"
+          check_setting LittleRhythmWidgets Release PRODUCT_BUNDLE_IDENTIFIER "com.kljaja.littlerhythm.widgets"
+          check_setting LittleRhythmWidgets Release SWIFT_ACTIVE_COMPILATION_CONDITIONS "LR_WIDGET_EXTENSION"
+          REL_FLAGS="$(xcodebuild -project LittleRhythm.xcodeproj -target LittleRhythmApp -configuration Release -showBuildSettings 2>/dev/null | awk -F' = ' '$1 ~ /^[[:space:]]*SWIFT_ACTIVE_COMPILATION_CONDITIONS$/ { print $2; exit }')"
+          if echo "$REL_FLAGS" | grep -qE 'DEBUG|LR_ALLOW_SYNTHETIC_FIXTURES|LR_BETA_SYNTHETIC'; then
+            echo "FAIL: Forbidden debug/synthetic flags leaked into Release settings: $REL_FLAGS" >&2
+            exit 1
+          fi
+          echo "PASS: XcodeGen 3-config isolation verified."
+
       - name: Verify unsigned Debug & BetaSynthetic iOS Simulator builds
         working-directory: ios
         run: |
@@ -277,6 +309,7 @@ jobs:
         run: |
           {
             echo "### Tier 3: iOS Verification (`macos-26` / Xcode 26.6)"
+            echo "- `xcodegen generate --spec ios/project.yml` + 3-config isolation: **DONE**"
             echo "- `swift test --parallel` (`LittleRhythmCore`): **DONE**"
             echo "- `Debug` / `BetaSynthetic` / `Release` unsigned builds: **DONE**"
             echo "- `audit_copy_and_release.sh` (`ZERO_LEAKS` in Release): **DONE**"
@@ -306,6 +339,11 @@ jobs:
             sudo xcode-select -s "/Applications/Xcode_26.6.app"
           fi
           xcodebuild -version
+
+      - name: Generate Xcode project from ios/project.yml (XcodeGen)
+        run: |
+          brew install xcodegen
+          ./scripts/gen-xcodeproj.sh
 
       - name: Run XCUITest, performAccessibilityAudit() & 11-scenario visual QA
         working-directory: ios

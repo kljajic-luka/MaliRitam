@@ -9,7 +9,7 @@ This runbook guides physical iPhone installation, dark-room 3 a.m. **Quiet Bedsi
 ## 1. Opening `LittleRhythm.xcodeproj` & USB Sideloading on a Physical iPhone
 
 ### 1.1 Prerequisites
-1. A Mac with **Xcode 16.0+ / 26 SDK** installed.
+1. A Mac with **Xcode 26+ (iOS 26 SDK)** and **XcodeGen** (`brew install xcodegen`) installed, cloned to a **non-iCloud local path** (e.g. `~/Code/mali-ritam`, never `~/Desktop` or `~/Documents` if iCloud sync is enabled).
 2. An iPhone running **iOS 17.0+**.
 3. A USB-C or Lightning data cable connecting the iPhone to the Mac.
 4. Developer Mode enabled on the iPhone:
@@ -22,11 +22,13 @@ The project defines three isolated configurations under `ios/Config/`:
 - **`Release`** (`com.kljaja.littlerhythm`, App Group `group.com.kljaja.littlerhythm`): Strict production build with `UITestScenarioSeeder` and all synthetic fixture code paths completely compiled out.
 
 ### 1.3 Free Personal Team Signing vs. Paid Apple Developer Program
-1. Open `/Users/kljaja01/Desktop/mali-ritam/ios/LittleRhythm.xcodeproj` in Xcode.
-2. Select the top-level **`LittleRhythm`** project -> select **`LittleRhythmApp`** and **`LittleRhythmWidgets`** targets -> **Signing & Capabilities**:
-   - Check **Automatically manage signing** and select your **Team**.
-3. Select your physical iPhone in the Xcode run destination toolbar and press **`Cmd+R`**.
-4. If using a free Personal Team on first install, trust your developer certificate on iPhone under **Settings -> General -> VPN & Device Management**.
+1. Generate the gitignored Xcode project from `ios/project.yml`:
+   - Run `./scripts/gen-xcodeproj.sh` from the repository root.
+   - *(Optional)* To override `DEVELOPMENT_TEAM` locally without modifying tracked files, create a gitignored `ios/Local.xcconfig` with `DEVELOPMENT_TEAM = YOUR_TEAM_ID`.
+2. Open `ios/LittleRhythm.xcodeproj` in Xcode (e.g. `open ios/LittleRhythm.xcodeproj`).
+3. Confirm **`LittleRhythmApp`** and **`LittleRhythmWidgets`** targets under **Signing & Capabilities** show **Automatically manage signing** with your **Team** (remember: persist any permanent build setting edits in `ios/project.yml`, not Xcode's GUI).
+4. Select your physical iPhone in the Xcode run destination toolbar and press **`Cmd+R`**.
+5. If using a free Personal Team on first install, trust your developer certificate on iPhone under **Settings -> General -> VPN & Device Management**.
 
 ---
 

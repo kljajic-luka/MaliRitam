@@ -126,6 +126,10 @@ echo "==> [3/4] Running LittleRhythmCoreCLIHarness (41/41 contract checks)..."
 (cd "$IOS_ROOT/LittleRhythmCore" && swift run LittleRhythmCoreCLIHarness)
 
 echo "==> [4/4] Building Release Simulator bundle & auditing binary symbol isolation..."
+if [[ ! -d "$IOS_ROOT/LittleRhythm.xcodeproj" ]]; then
+  echo "    LittleRhythm.xcodeproj not found — generating via scripts/gen-xcodeproj.sh..."
+  "$IOS_ROOT/../scripts/gen-xcodeproj.sh"
+fi
 DERIVED_DATA_DIR="${TMPDIR:-/tmp}/LittleRhythmReleaseAuditDerivedData"
 xcodebuild build \
   -project "$IOS_ROOT/LittleRhythm.xcodeproj" \
@@ -136,11 +140,18 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO \
   -quiet
 
-APP_BIN="$DERIVED_DATA_DIR/Build/Products/Release-iphonesimulator/LittleRhythmApp.app/LittleRhythmApp"
-WIDGET_BIN="$DERIVED_DATA_DIR/Build/Products/Release-iphonesimulator/LittleRhythmApp.app/PlugIns/LittleRhythmWidgets.appex/LittleRhythmWidgets"
+APP_BUNDLE="$DERIVED_DATA_DIR/Build/Products/Release-iphonesimulator/LittleRhythmApp.app"
+WIDGET_BUNDLE="$APP_BUNDLE/PlugIns/LittleRhythmWidgets.appex"
+APP_BIN="$APP_BUNDLE/LittleRhythmApp"
+WIDGET_BIN="$WIDGET_BUNDLE/LittleRhythmWidgets"
 
 if [[ ! -f "$APP_BIN" || ! -f "$WIDGET_BIN" ]]; then
   echo "FAIL: Expected Release binaries not found at $APP_BIN / $WIDGET_BIN" >&2
+  exit 1
+fi
+
+if [[ ! -f "$APP_BUNDLE/PrivacyInfo.xcprivacy" || ! -f "$WIDGET_BUNDLE/PrivacyInfo.xcprivacy" ]]; then
+  echo "FAIL: PrivacyInfo.xcprivacy missing from Release app or widget extension bundle." >&2
   exit 1
 fi
 
@@ -151,5 +162,5 @@ if [[ -n "$LEAKS" ]]; then
   exit 1
 fi
 
-echo "    PASS: Release binaries contain ZERO test seeder, synthetic fixture, StoreKit, or CloudKit symbols."
+echo "    PASS: Release binaries contain ZERO test seeder, synthetic fixture, StoreKit, or CloudKit symbols, and both bundles ship PrivacyInfo.xcprivacy."
 echo "ALL COPY & RELEASE ISOLATION AUDITS PASSED."

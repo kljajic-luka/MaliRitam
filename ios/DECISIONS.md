@@ -130,4 +130,17 @@
   3. Tier 2 CI (`ubuntu-24.04-arm`, `$0.005/min`) compiles and executes `RhythmDomain`, `RhythmContent`, `RhythmSharedBridge`, and `RhythmStorage` (real SQLite + `v1 -> v2` frozen migration + DST) tests on every push, while Tier 3 (`macos-26`) executes full 5-module tests including `RhythmBackup` plus iOS Simulator builds and `Release ZERO_LEAKS`.
 - **Consequences:** Architectural boundaries are enforced by the Swift 6 compiler rather than prose, `LittleRhythmWidgets` carries zero SQLite linkage (eliminating `0xdead10cc` extension-lock risk by construction), and continuous core+storage verification runs on cheap ARM Linux CI with zero breaking changes to `LittleRhythmApp` imports.
 
+### ADR-019: XcodeGen Single Source of Truth (`ios/project.yml`) & Gitignored `.xcodeproj`
+- **Status:** Accepted (Active — 2026-11-23)
+- **Context:** Keeping a hand-maintained `ios/LittleRhythm.xcodeproj/project.pbxproj` committed in Git created fragile UUID churn and blocked AI coding agents from safely decomposing oversized `LittleRhythmApp/Views/` files (`UtilitySheets.swift`, `HistoryView.swift`, `HomeView.swift`, `CaptureSheets.swift`, etc.) without editing raw `.pbxproj` sections.
+- **Considered Options:**
+  - *(A) Make `ios/project.yml` the sole source of truth via XcodeGen (`./scripts/gen-xcodeproj.sh`), untrack and gitignore `ios/LittleRhythm.xcodeproj/`, and generate + verify 3-config build-setting isolation (`Debug`, `BetaSynthetic`, `Release`) directly in CI.*
+  - *(B) Keep `project.pbxproj` committed alongside `project.yml` and manually maintain both on every UI file split.*
+- **Decision:** Adopt Option A:
+  1. Bring `ios/project.yml` to 1:1 parity with the original Xcode targets, build settings (`TARGETED_DEVICE_FAMILY = 1`, `SUPPORTS_MACCATALYST = NO`, `SWIFT_EMIT_LOC_STRINGS = YES`, `ENABLE_USER_SCRIPT_SANDBOXING = YES`, explicit `SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited)` so `Config/*.xcconfig` flags are never shadowed), explicit SwiftPM product bindings (`LittleRhythmApp -> LittleRhythmCore`, `LittleRhythmWidgets -> RhythmSharedBridge`), `PrivacyInfo.xcprivacy` bundling in both app and widget extension, and shared `LittleRhythmApp` scheme attaching `LittleRhythmUITests`.
+  2. Move default `DEVELOPMENT_TEAM = T6C984AD64` into `ios/Config/{Debug,BetaSynthetic,Release}.xcconfig` right above `#include? "../Local.xcconfig"` so personal sideloading works out of the box while gitignored `Local.xcconfig` overrides cleanly.
+  3. Untrack `ios/LittleRhythm.xcodeproj/` and add it to `.gitignore`; run `./scripts/gen-xcodeproj.sh` automatically in `.github/workflows/ios-ci.yml` (Tiers 3 & 4), `.github/workflows/xcode27-readiness.yml`, and `ios/scripts/audit_copy_and_release.sh`.
+- **Consequences:** Adding or splitting Swift files under `LittleRhythmApp/`, `LittleRhythmWidgets/`, or `LittleRhythmUITests/` requires zero `.pbxproj` edits, pull requests show clean YAML diffs for every target/setting change, and Tier 3 CI mechanically enforces 3-config flag isolation and `PrivacyInfo.xcprivacy` bundling on every PR.
+
+
 

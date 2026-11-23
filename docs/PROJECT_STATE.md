@@ -4,10 +4,10 @@
 
 - **Last Updated (UTC):** `2026-11-23`
 - **Current Release Target:** `v1.0.0` (Internal iPhone 3 a.m. validation -> Closed TestFlight pilot with 10–30 families in Serbia -> App Store v1.0)
-- **Current Engineering Phase:** **Phase 3A In Progress (PR #5)** — Decomposing oversized Swift files one module per PR (`SQLiteEventStore.swift` 2,893 -> 17 `<= 268`-line files; `20` files >400 lines remaining)
+- **Current Engineering Phase:** **Phase 3B In Progress (PR #6)** — XcodeGen Single Source of Truth (`ios/project.yml`, gitignored `.xcodeproj`, `ADR-019`) after merging Phase 3A (`SQLiteEventStore.swift` split into 17 `<= 268`-line files; `20` files >400 lines remaining)
 - **Pre-Audit Safety Tag:** `v0.9.0-pre-audit` (`9b9c5ac`, pushed to `origin`)
 - **Active GitHub Governance:** `Protect main (Solo GitHub Flow)` Ruleset active (`id: 27902161` — Require PR with 0 approvals, linear history, Squash & Merge only, auto-delete branches, block force pushes/deletions, strict required status checks on Tiers 1–3).
-- **Toolchain Baseline:** Swift `6.0` (`SWIFT_STRICT_CONCURRENCY = complete`), `iOS 17.0+` deployment target, Xcode `26.6` on `macos-26` (iOS 26 SDK mandatory since April 28, 2026); manual `.github/workflows/xcode27-readiness.yml` ready ahead of April 2027.
+- **Toolchain Baseline:** Swift `6.0` (`SWIFT_STRICT_CONCURRENCY = complete`), `iOS 17.0+` deployment target, Xcode `26.6` on `macos-26` (iOS 26 SDK mandatory since April 28, 2026), XcodeGen single source of truth (`ios/project.yml`); manual `.github/workflows/xcode27-readiness.yml` ready ahead of April 2027.
 
 ## Verified Codebase Metrics (2026-11-23)
 
@@ -24,10 +24,10 @@
 | **Phase 1 (Step 2)** | Add strict linters, unified `scripts/check.sh`, `scripts/check-docs-drift.py`, `docs/{AUDIT_BASELINE,TECH_DEBT}.md`, optional `Local.xcconfig`, 4-tier 2026 CI (`ubuntu-slim`, `ubuntu-24.04-arm`, `macos-26`) + manual `xcode27-readiness.yml`, wire strict required status checks | **Merged (PR #2)** | `ba705e6` on `main`. |
 | **Phase 2A** | Eliminate all `6` production force-unwrap/`try!` hits, fix `'Pregledi'` UI test race, add `DSTTransitionTests` & `BackupRestoreRollbackTests` (`+10` `@Test` cases) | **Merged (PR #3)** | `1ab9520` on `main` (83/83 core tests PASS on `macos-26`, strict lint/format 0 violations). |
 | **Phase 2B** | Modularize `LittleRhythmCore` into 5 scoped SPM targets (`ADR-018`), lock `LittleRhythmWidgets` to `RhythmSharedBridge` only (zero SQLite3), enable Linux ARM64 `swift test` in Tier 2 (`$0.005/min`) | **Merged (PR #4)** | `da68123` on `main` (Tier 1: 14s, Tier 2 Linux ARM64 `swift test`: 1m 15s, Tier 3 `macos-26`: 2m 59s). |
-| **Phase 3** | Split `21` Swift files >400 lines (one feature per PR) + `outskirts scan --strict` dead-code pass + migrate `.xcodeproj` to gitignored XcodeGen | **In Progress (3A in PR #5)** | 3A splits `SQLiteEventStore.swift` (2,893 -> 17 `<= 268`-line files); `20` files >400 lines left. |
+| **Phase 3** | Split `21` Swift files >400 lines (one feature per PR) + `outskirts scan --strict` dead-code pass + migrate `.xcodeproj` to gitignored XcodeGen | **In Progress (3A Merged `32431db`, 3B in PR #6)** | 3A split `SQLiteEventStore.swift` (2,893 -> 17 `<= 268`-line files); 3B migrates `.xcodeproj` to gitignored XcodeGen (`ADR-019`); `20` files >400 lines left. |
 | **Phase 4** | Promote `./scripts/check.sh --all` blocking across entire `ios/` tree, physical iPhone 3 a.m. validation (`ios/QA_DEVICE_RUNBOOK.md`), detached Console.app zero-`0xdead10cc` check, 3 human sign-offs, Regulated Medical Device = `No`, TestFlight beta | **Queued** | Requires physical iPhone + human clinical/language sign-offs. |
 
-## Active Architectural Invariants (`ADR-001` .. `ADR-018`)
+## Active Architectural Invariants (`ADR-001` .. `ADR-019`)
 
 - **Zero third-party SDKs**; zero outbound network calls; Apple `"Data Not Collected"`.
 - **Primary SQLite DB (`ADR-004`, `ADR-017`):** Private Application Support (`0o700`, WAL, `PRAGMA synchronous = FULL`, `FileProtectionType.complete`, `isExcludedFromBackup = true`). Never move SQLite into an App Group container.

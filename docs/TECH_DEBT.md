@@ -20,8 +20,8 @@
   - Next priority splits: `UtilitySheets.swift` (1,501), `HistoryView.swift` (1,484), `HomeView.swift` (1,443), `CaptureSheets.swift` (1,386), `AppStore.swift` (1,323) — plus core files (`Models.swift`, `EventService.swift`, `SerbianFormatter.swift`, `Snapshots.swift`, `LegacyWebImporter.swift`, `NaraHuckleberryCSVImporter.swift`).
 - **[P2 · Dead Code] Run `outskirts scan --strict --config ios/.outskirts.yml` after each module split:**
   - Prune unreachable helpers and stale view code left behind during refactoring.
-- **[P2 · Project Generation] Transition `ios/LittleRhythm.xcodeproj` to fully gitignored XcodeGen output:**
-  - Keep `.xcodeproj` tracked until `xcodegen generate --spec ios/project.yml` is verified green inside `macos-26` PR CI and all Xcode build phases match `ios/project.yml` 1:1.
+- **[DONE · Phase 3B · Project Generation (`ADR-019`)] Transition `ios/LittleRhythm.xcodeproj` to gitignored XcodeGen output:**
+  - `ios/project.yml` is now the single source of truth; `ios/LittleRhythm.xcodeproj/` is untracked & gitignored; Tier 3/4 CI, `xcode27-readiness.yml`, and `audit_copy_and_release.sh` run `./scripts/gen-xcodeproj.sh` and enforce 3-config build-setting & `PrivacyInfo.xcprivacy` parity.
 
 ## Low Priority / Release Gates (Phase 4 & Post-v1.0 Parking)
 
