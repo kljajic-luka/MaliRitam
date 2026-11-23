@@ -135,4 +135,31 @@ extension L10n {
     public var privacyShieldSubtitle: String {
         pick("Lokalni zapisi su zaštićeni", "Local records are protected")
     }
+
+    public func lastBackupStatusText(date: Date?, timeZone: TimeZone) -> String {
+        guard let date else {
+            return pick(
+                "Poslednja rezervna kopija: Još nije napravljena",
+                "Last backup: Not created yet"
+            )
+        }
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = timeZone
+        formatter.locale = Locale(identifier: locale == .srLatn ? "sr_Latn_RS" : "en_US_POSIX")
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        let formatted = formatter.string(from: date)
+        return pick(
+            "Poslednja rezervna kopija: \(formatted)",
+            "Last backup: \(formatted)"
+        )
+    }
+
+    public var backupTransferReminder: String {
+        pick(
+            "Zamena telefona ne prenosi automatski lokalne zapise.",
+            "Switching phones does not automatically transfer local records."
+        )
+    }
 }

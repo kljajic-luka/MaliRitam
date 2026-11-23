@@ -179,6 +179,17 @@ public struct BackupImportSheet: View {
 
             VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
                 Text(
+                    l10n.lastBackupStatusText(
+                        date: store.preferences.lastBackupExportedAtUtc,
+                        timeZone: store.currentTimeZone
+                    )
+                )
+                .font(.footnote.weight(.medium))
+                .monospacedDigit()
+                .foregroundStyle(palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+
+                Text(
                     pick(
                         "Ostavi lozinku praznu za običan JSON ili unesi lozinku (najmanje 6 znakova) za šifrovanu kopiju.",
                         "Leave passphrase blank for plain JSON, or enter a passphrase (at least 6 characters) for an encrypted backup."
@@ -767,7 +778,14 @@ public struct BackupImportSheet: View {
         }
 
         do {
+            if let fileSize = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+               fileSize > JSONBackupCodec.maxImportBytes {
+                throw JSONBackupError.payloadTooLarge(maxBytes: JSONBackupCodec.maxImportBytes)
+            }
             let data = try Data(contentsOf: url)
+            if data.count > JSONBackupCodec.maxImportBytes {
+                throw JSONBackupError.payloadTooLarge(maxBytes: JSONBackupCodec.maxImportBytes)
+            }
             let filename = url.lastPathComponent
 
             switch activeImportKind {

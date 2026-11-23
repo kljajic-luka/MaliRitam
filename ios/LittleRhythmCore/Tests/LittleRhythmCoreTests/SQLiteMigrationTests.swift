@@ -181,4 +181,74 @@ struct SQLiteMigrationTests {
         #expect(sqlite3_step(rowStmt) == SQLITE_ROW)
         #expect(String(cString: sqlite3_column_text(rowStmt, 0)) == "must-stay-intact")
     }
+
+    @Test("v1 -> v2 migration creates protected pre-migration snapshot that restores cleanly")
+    func preMigrationSnapshotCreatedAndRestorable() async throws {
+        let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        _ = try FrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
+        do {
+            let store = try SQLiteEventStore(databaseURL: dbURL)
+            #expect(try await store.schemaVersion() == 2)
+        }
+
+        let snapshots = SQLiteEventStore.listPreMigrationSnapshots(for: dbURL)
+        let expectedURL = SQLiteEventStore.preMigrationSnapshotURL(for: dbURL, fromVersion: 1)
+        #expect(snapshots == [expectedURL])
+        #expect(FileManager.default.fileExists(atPath: expectedURL.path))
+
+        #if canImport(Darwin)
+        let snapValues = try expectedURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        #expect(snapValues.isExcludedFromBackup == true)
+        #endif
+
+        let restoredFrom = try SQLiteEventStore.restoreLatestPreMigrationSnapshot(
+            for: dbURL,
+            applyFileProtection: false,
+            excludeFromBackup: false
+        )
+        #expect(restoredFrom == expectedURL)
+
+        var db: OpaquePointer?
+        #expect(sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
+        defer { if let db { sqlite3_close_v2(db) } }
+        var verStmt: OpaquePointer?
+        #expect(sqlite3_prepare_v2(db, "PRAGMA user_version;", -1, &verStmt, nil) == SQLITE_OK)
+        defer { sqlite3_finalize(verStmt) }
+        #expect(sqlite3_step(verStmt) == SQLITE_ROW)
+        #expect(sqlite3_column_int(verStmt, 0) == 1)
+    }
+
+    @Test("eraseAllData removes pre-migration snapshots so zero residual data lingers")
+    func eraseAllDataPurgesPreMigrationSnapshots() async throws {
+        let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        _ = try FrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
+        let store = try SQLiteEventStore(databaseURL: dbURL)
+        #expect(!SQLiteEventStore.listPreMigrationSnapshots(for: dbURL).isEmpty)
+
+        try await store.eraseAllData()
+        #expect(SQLiteEventStore.listPreMigrationSnapshots(for: dbURL).isEmpty)
+    }
+
+    @Test("UserPreferences decodes legacy JSON without lastBackupExportedAtUtc and round-trips when set")
+    func userPreferencesLastBackupBackwardsCompatible() async throws {
+        let legacyJSON = Data("{\"hasCompletedOnboarding\":true,\"preferredLocale\":\"en\"}".utf8)
+        let decoded = try JSONDecoder().decode(UserPreferences.self, from: legacyJSON)
+        #expect(decoded.hasCompletedOnboarding == true)
+        #expect(decoded.preferredLocale == .en)
+        #expect(decoded.lastBackupExportedAtUtc == nil)
+
+        let store = try SQLiteEventStore(inMemory: true)
+        let backupTime = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 23, hour: 3)
+        var prefs = decoded
+        prefs.lastBackupExportedAtUtc = backupTime
+        try await store.savePreferences(prefs)
+
+        let reloaded = try await store.loadPreferences()
+        #expect(reloaded.lastBackupExportedAtUtc == backupTime)
+    }
 }
+

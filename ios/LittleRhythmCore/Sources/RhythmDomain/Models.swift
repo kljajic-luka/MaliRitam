@@ -743,6 +743,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var activeBabyId: UUID
     public var optionalCaregiverName: String?
     public var installDeviceId: String?
+    public var lastBackupExportedAtUtc: Date?
 
     public init(
         hasCompletedOnboarding: Bool = false,
@@ -760,7 +761,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         showTummyTimeOnHome: Bool = true,
         activeBabyId: UUID = BabyProfile.defaultBabyId,
         optionalCaregiverName: String? = nil,
-        installDeviceId: String? = nil
+        installDeviceId: String? = nil,
+        lastBackupExportedAtUtc: Date? = nil
     ) {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.themePreference = themePreference
@@ -778,6 +780,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.activeBabyId = activeBabyId
         self.optionalCaregiverName = optionalCaregiverName
         self.installDeviceId = installDeviceId
+        self.lastBackupExportedAtUtc = lastBackupExportedAtUtc
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -797,6 +800,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         case activeBabyId
         case optionalCaregiverName
         case installDeviceId
+        case lastBackupExportedAtUtc
     }
 
     public init(from decoder: Decoder) throws {
@@ -817,6 +821,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.activeBabyId = try c.decodeIfPresent(UUID.self, forKey: .activeBabyId) ?? BabyProfile.defaultBabyId
         self.optionalCaregiverName = try c.decodeIfPresent(String.self, forKey: .optionalCaregiverName)
         self.installDeviceId = try c.decodeIfPresent(String.self, forKey: .installDeviceId)
+        self.lastBackupExportedAtUtc = try c.decodeIfPresent(Date.self, forKey: .lastBackupExportedAtUtc)
     }
 }
 

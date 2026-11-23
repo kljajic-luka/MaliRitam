@@ -1100,6 +1100,12 @@ public final class AppStore {
             try? fm.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: fileURL.path)
             #endif
 
+            var updatedPreferences = preferences
+            updatedPreferences.lastBackupExportedAtUtc = clock.now
+            if (try? await repository.savePreferences(updatedPreferences)) != nil {
+                preferences = updatedPreferences
+            }
+
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             DiagnosticsManager.shared.backup.info("JSON backup file prepared encrypted=\(hasPass, privacy: .public)")
             return fileURL

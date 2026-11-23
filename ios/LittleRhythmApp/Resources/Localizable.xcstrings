@@ -877,6 +877,74 @@
         }
       }
     },
+    "backup.error.fileTooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected file is too large to import (maximum %lld MB)."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datoteka je prevelika za uvoz (najviše %lld MB)."
+          }
+        }
+      }
+    },
+    "backup.lastExported.date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last backup: %@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslednja rezervna kopija: %@"
+          }
+        }
+      }
+    },
+    "backup.lastExported.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last backup: Not created yet"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslednja rezervna kopija: Još nije napravljena"
+          }
+        }
+      }
+    },
+    "backup.transferReminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switching phones does not automatically transfer local records."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamena telefona ne prenosi automatski lokalne zapise."
+          }
+        }
+      }
+    },
     "brain.insight.next": {
       "extractionState": "manual",
       "localizations": {

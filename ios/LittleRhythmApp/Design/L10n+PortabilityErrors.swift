@@ -2,6 +2,14 @@ import Foundation
 import LittleRhythmCore
 
 extension L10n {
+    private func payloadTooLargeMessage(maxBytes: Int) -> String {
+        let maxMegabytes = max(1, maxBytes / (1024 * 1024))
+        return pick(
+            "Datoteka je prevelika za uvoz (najviše \(maxMegabytes) MB).",
+            "The selected file is too large to import (maximum \(maxMegabytes) MB)."
+        )
+    }
+
     func backupErrorMessage(_ backupError: JSONBackupError) -> String {
         switch backupError {
         case .passphraseRequired:
@@ -9,6 +17,8 @@ extension L10n {
                 "Ova rezervna kopija je šifrovana. Unesi lozinku za otključavanje.",
                 "This backup is encrypted. Enter the passphrase to unlock."
             )
+        case .payloadTooLarge(let maxBytes):
+            return payloadTooLargeMessage(maxBytes: maxBytes)
         case .unsupportedApp:
             return pick(
                 "Izabrana datoteka nije rezervna kopija aplikacije Mali Ritam.",
@@ -44,6 +54,8 @@ extension L10n {
                 "Lozinka mora imati najmanje \(min) znakova.",
                 "Passphrase must be at least \(min) characters."
             )
+        case .payloadTooLarge(let maxBytes):
+            return payloadTooLargeMessage(maxBytes: maxBytes)
         case .invalidEnvelope:
             return pick(
                 "Šifrovana rezervna kopija nije u prepoznatom formatu.",
@@ -69,6 +81,8 @@ extension L10n {
 
     func legacyWebImportErrorMessage(_ webError: LegacyWebImportError) -> String {
         switch webError {
+        case .payloadTooLarge(let maxBytes):
+            return payloadTooLargeMessage(maxBytes: maxBytes)
         case .invalidJSON:
             return pick(
                 "JSON datoteka iz veb aplikacije nije ispravnog formata.",
@@ -94,6 +108,8 @@ extension L10n {
 
     func externalCSVImportErrorMessage(_ csvError: ExternalCSVImportError) -> String {
         switch csvError {
+        case .payloadTooLarge(let maxBytes):
+            return payloadTooLargeMessage(maxBytes: maxBytes)
         case .emptyInput:
             return pick("CSV datoteka je prazna.", "The CSV file is empty.")
         case .malformedCSV:
