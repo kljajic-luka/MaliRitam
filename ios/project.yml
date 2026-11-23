@@ -7,14 +7,19 @@ options:
   knownRegions:
     - sr-Latn
     - en
+    - Base
+  createIntermediateGroups: true
+
 configs:
   Debug: debug
   BetaSynthetic: release
   Release: release
+
 configFiles:
   Debug: Config/Debug.xcconfig
   BetaSynthetic: Config/BetaSynthetic.xcconfig
   Release: Config/Release.xcconfig
+
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -22,6 +27,19 @@ settings:
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: true
+    SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: false
+    SWIFT_EMIT_LOC_STRINGS: true
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
+    BetaSynthetic:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
+    Release:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
 
 packages:
   LittleRhythmCore:
@@ -41,7 +59,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: "$(LR_APP_BUNDLE_ID)"
-        PRODUCT_NAME: LittleRhythmApp
+        PRODUCT_NAME: "$(TARGET_NAME)"
         GENERATE_INFOPLIST_FILE: true
         INFOPLIST_FILE: LittleRhythmApp/Info.plist
         CODE_SIGN_ENTITLEMENTS: LittleRhythmApp/LittleRhythmApp.entitlements
@@ -50,8 +68,12 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
         INFOPLIST_KEY_UILaunchScreen_Generation: true
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
     dependencies:
       - package: LittleRhythmCore
+        product: LittleRhythmCore
       - target: LittleRhythmWidgets
         embed: true
 
@@ -72,13 +94,17 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: "$(LR_WIDGETS_BUNDLE_ID)"
-        PRODUCT_NAME: LittleRhythmWidgets
+        PRODUCT_NAME: "$(TARGET_NAME)"
         GENERATE_INFOPLIST_FILE: true
         INFOPLIST_FILE: LittleRhythmWidgets/Info.plist
         CODE_SIGN_ENTITLEMENTS: LittleRhythmWidgets/LittleRhythmWidgets.entitlements
         INFOPLIST_KEY_CFBundleDisplayName: "Mali Ritam Widgets"
         SKIP_INSTALL: true
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "LR_WIDGET_EXTENSION $(inherited)"
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+          - "@executable_path/../../Frameworks"
     dependencies:
       - package: LittleRhythmCore
         product: RhythmSharedBridge
@@ -91,8 +117,28 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: "$(LR_UITESTS_BUNDLE_ID)"
-        PRODUCT_NAME: LittleRhythmUITests
+        PRODUCT_NAME: "$(TARGET_NAME)"
         GENERATE_INFOPLIST_FILE: true
         TEST_TARGET_NAME: LittleRhythmApp
     dependencies:
       - target: LittleRhythmApp
+
+schemes:
+  LittleRhythmApp:
+    build:
+      targets:
+        LittleRhythmApp: all
+        LittleRhythmUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - name: LittleRhythmUITests
+          parallelizable: false
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

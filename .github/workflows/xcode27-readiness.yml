@@ -27,6 +27,11 @@ jobs:
         working-directory: ios/LittleRhythmCore
         run: swift test --parallel
 
+      - name: Generate Xcode project from ios/project.yml (XcodeGen)
+        run: |
+          brew install xcodegen
+          ./scripts/gen-xcodeproj.sh
+
       - name: Build LittleRhythmApp against iOS 27 SDK (unsigned)
         working-directory: ios
         run: |

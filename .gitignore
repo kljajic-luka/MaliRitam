@@ -41,6 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 # iOS / Swift / Xcode
+ios/LittleRhythm.xcodeproj/
 ios/.build/
 ios/.swiftpm/
 ios/**/.build/

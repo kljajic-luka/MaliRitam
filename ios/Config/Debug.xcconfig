@@ -12,6 +12,9 @@ LR_CAREGIVER_POLL_URL =
 
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG LR_ALLOW_SYNTHETIC_FIXTURES $(inherited)
 
+// Default personal sideloading team; override locally in gitignored Local.xcconfig
+DEVELOPMENT_TEAM = T6C984AD64
+
 // Optional gitignored local overrides (e.g. DEVELOPMENT_TEAM for USB sideloading)
 #include? "../Local.xcconfig"
 #include? "Local.xcconfig"
