@@ -1,0 +1,19 @@
+# Dead-code audit configuration for `outskirts` (late-2026 successor to archived Periphery).
+# Run from ios/: `outskirts scan --strict --config .outskirts.yml`
+# Note: Promoted to blocking across ios/ in Phase 4 after Phase 3 modular cleanup.
+
+project: LittleRhythm.xcodeproj
+schemes:
+  - LittleRhythmApp
+targets:
+  - LittleRhythmApp
+  - LittleRhythmWidgets
+retain_public: true
+retain_objc_accessible: true
+retain_unused_protocol_func_params: true
+index_exclude:
+  - "LittleRhythmUITests/**"
+  - "LittleRhythmCore/Tests/**"
+  - "LittleRhythmCore/Tools/**"
+report_exclude:
+  - "LittleRhythmApp/State/UITestScenarioSeeder.swift"

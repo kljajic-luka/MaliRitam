@@ -10,11 +10,13 @@ The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER rea
 
 ## Essential Commands
 
+- Run unified local gate (required before EVERY completion): `./scripts/check.sh` (pass `--all` for full-tree strict lint)
+- Run copy, Privacy Manifest & export-compliance linter (Linux/macOS): `python3 scripts/lint-copy.py`
+- Run doc, rules & quarantine drift check (Linux/macOS): `python3 scripts/check-docs-drift.py`
 - Run core Swift package tests (macOS): `swift test --package-path ios/LittleRhythmCore`
-- Run core CLI contract harness (macOS): `swift run --package-path ios/LittleRhythmCore LittleRhythmCoreCLIHarness`
-- Run bilingual copy, plist, and Release isolation audit (macOS): `ios/scripts/audit_copy_and_release.sh`
-- Run bilingual copy & privacy hygiene check (Linux/macOS, Python 3): inspect via `/copy-compliance-check` skill (unified `./scripts/check.sh`, `swiftlint --strict`, `swift format lint --strict`, and `outskirts scan --strict` arrive in Phase 1 / Step 2)
-- Regenerate Xcode project when `ios/project.yml` changes (macOS): `xcodegen generate --spec ios/project.yml`
+- Run core CLI contract harness & Release isolation audit (macOS): `ios/scripts/audit_copy_and_release.sh`
+- Regenerate Xcode project from `ios/project.yml` (macOS): `./scripts/gen-xcodeproj.sh`
+- Lint / format / dead-code configs: `ios/.swiftlint.yml`, `.swift-format`, `ios/.outskirts.yml`
 
 ## Non-Negotiable Architecture & Privacy Invariants
 

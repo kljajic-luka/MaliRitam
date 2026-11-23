@@ -1,24 +1,15 @@
-name: Mali Ritam iOS CI (Štedljivi standard — Jezik, Jezgro, Izolacija i Simulator)
+name: Little Rhythm iOS CI (2026 Cost-Optimized Tiered Pipeline)
 
 on:
   push:
-    branches:
-      - main
-    tags:
-      - 'v*'
-    paths:
-      - 'ios/**'
-      - '.github/workflows/ios-ci.yml'
+    branches: ["main", "feat/**", "fix/**", "refactor/**", "test/**", "docs/**", "chore/**"]
+    tags: ["v[0-9]*.[0-9]*.[0-9]*"]
   pull_request:
-    branches:
-      - main
-    paths:
-      - 'ios/**'
-      - '.github/workflows/ios-ci.yml'
+    branches: ["main"]
   workflow_dispatch:
     inputs:
       run_simulator_qa:
-        description: 'Pokreni i pun simulator test + 11 slika ekrana (troši macOS minute)'
+        description: "Run full Simulator XCUITest, accessibility audit & 11-screen visual QA (uses macOS budget)"
         required: false
         default: true
         type: boolean
@@ -27,199 +18,211 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') && github.ref != 'refs/heads/main' }}
 
 jobs:
   # =========================================================================
-  # JOB 1: Brza i besplatna provera na Linux-u (1x kvota, ~20 sekundi)
-  # Radi na SVAKU promenu (uključujući dokumentaciju) i odlučuje da li treba
-  # trošiti 10x macOS minute za Swift/Xcode gradnju i simulator.
+  # TIER 1: Ultra-cheap guardrails on every push & PR ($0.002/min ubuntu-slim)
+  # Always runs on PRs (no top-level paths filter) so required checks never hang.
   # =========================================================================
-  fast-copy-and-hygiene:
-    name: "1. Brza provera: Jezik, pravila i higijena (Linux · 20s)"
-    runs-on: ubuntu-latest
+  fast-guardrails:
+    name: "Tier 1: Fast Guardrails (Copy, Docs, Privacy · ubuntu-slim)"
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     outputs:
-      code_changed: ${{ steps.scope.outputs.code_changed }}
+      ios_changed: ${{ steps.scope.outputs.ios_changed }}
+      swift_changed: ${{ steps.scope.outputs.swift_changed }}
       run_simulator: ${{ steps.scope.outputs.run_simulator }}
+      base_sha: ${{ steps.scope.outputs.base_sha }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Odredi da li je menjan kod aplikacije (štednja macOS minuta)
+      - name: Detect iOS, Swift & release-tag scope
         id: scope
         run: |
-          IS_TAG="false"
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            IS_TAG="true"
+          IS_RELEASE_TAG="false"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != *-pre-audit ]]; then
+            IS_RELEASE_TAG="true"
           fi
 
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+
+          if [[ -z "$BASE" || "$BASE" == "0000000000000000000000000000000000000000" ]]; then
+            BASE="$(git rev-parse HEAD~1 2>/dev/null || echo '')"
+          fi
+          echo "base_sha=$BASE" >> "$GITHUB_OUTPUT"
+
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
-            echo "code_changed=true" >> "$GITHUB_OUTPUT"
-            if [[ "${{ inputs.run_simulator_qa }}" == "true" ]]; then
-              echo "run_simulator=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "run_simulator=false" >> "$GITHUB_OUTPUT"
-            fi
+            echo "ios_changed=true" >> "$GITHUB_OUTPUT"
+            echo "swift_changed=false" >> "$GITHUB_OUTPUT"
+            echo "run_simulator=${{ inputs.run_simulator_qa }}" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          if [[ "$IS_TAG" == "true" ]]; then
-            echo "code_changed=true" >> "$GITHUB_OUTPUT"
+          if [[ "$IS_RELEASE_TAG" == "true" ]]; then
+            echo "ios_changed=true" >> "$GITHUB_OUTPUT"
+            echo "swift_changed=false" >> "$GITHUB_OUTPUT"
             echo "run_simulator=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
-            CHANGED="$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" || true)"
+          if [[ -n "$BASE" ]]; then
+            CHANGED="$(git diff --name-only "$BASE" HEAD || true)"
           else
-            CHANGED="$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo 'ios/LittleRhythmApp')"
+            CHANGED="ios/LittleRhythmApp"
           fi
 
-          if echo "$CHANGED" | grep -qE '^(ios/(LittleRhythmCore|LittleRhythmApp|LittleRhythmWidgets|LittleRhythmUITests|LittleRhythm\.xcodeproj|Config|scripts|project\.yml|PrivacyInfo\.xcprivacy)|\.github/workflows/ios-ci\.yml)'; then
-            echo "code_changed=true" >> "$GITHUB_OUTPUT"
+          if echo "$CHANGED" | grep -qE '^(ios/(LittleRhythmCore|LittleRhythmApp|LittleRhythmWidgets|LittleRhythmUITests|LittleRhythm\.xcodeproj|Config|scripts|project\.yml|PrivacyInfo\.xcprivacy|\.swiftlint\.yml|\.outskirts\.yml)|\.swift-format|scripts/|\.github/workflows/ios-ci\.yml)'; then
+            echo "ios_changed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "code_changed=false" >> "$GITHUB_OUTPUT"
+            echo "ios_changed=false" >> "$GITHUB_OUTPUT"
           fi
+
+          if echo "$CHANGED" | grep -qE '^ios/.*\.swift$'; then
+            echo "swift_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "swift_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
           echo "run_simulator=false" >> "$GITHUB_OUTPUT"
 
-      - name: Provera dvojezičnosti (sr-Latn/en), zabranjenih izraza i privatnosti fajlova
+      - name: Run bilingual copy, PrivacyInfo.xcprivacy, Info.plist & secret hygiene linter
+        run: python3 scripts/lint-copy.py
+
+      - name: Run documentation, rules & quarantine drift check
         run: |
-          python3 - "$PWD/ios" <<'PY'
-          import json
-          import re
-          import sys
-          from pathlib import Path
+          if [[ -n "${{ steps.scope.outputs.base_sha }}" ]]; then
+            python3 scripts/check-docs-drift.py --base "${{ steps.scope.outputs.base_sha }}"
+          else
+            python3 scripts/check-docs-drift.py
+          fi
 
-          ios_root = Path(sys.argv[1])
-          catalog_path = ios_root / "LittleRhythmApp/Resources/Localizable.xcstrings"
-          data = json.loads(catalog_path.read_text(encoding="utf-8"))
-          assert data.get("version") == "1.0"
-          assert data.get("sourceLanguage") == "sr-Latn"
-          strings = data.get("strings", {})
-          assert len(strings) >= 250, f"Expected >= 250 keys, got {len(strings)}"
-
-          forbidden_words = {
-              "spavao", "spavala", "jeo", "jela", "dečak", "devojčica",
-              "sin", "ćerka", "muško", "žensko", "napredovao", "napredovala",
-              "dobio", "dobila", "hidratacija", "doza", "terapija",
-              "dijagnoza", "lek", "hydrated", "he", "she", "his", "her",
-              "boy", "girl", "dose", "diagnosis", "propustila", "kasniš",
-              "streak", "niz", "obavezno", "cilj",
-              "terapije", "terapiju", "terapijom", "therapy"
-          }
-          forbidden_phrases = [
-              "sve je u redu", "siguran dokaz", "dovoljno mleka",
-              "dovoljno sna", "odlično napreduje", "zdrav ritam",
-              "preporučena strana", "prozor budnosti", "trening sna",
-              "moraš danas", "enough milk", "all is well", "healthy rhythm",
-              "netflix", "hidratacija potvrđena"
-          ]
-          approved_therapy_contexts = [
-              "nega i terapija", "care & therapy", "care &amp; therapy",
-              "care and therapy", "caretherapy", "carecategory"
-          ]
-          approved_care_medication_line = 'case .medication: return pick("lek", "medication")'
-
-          def extract_words(text: str, allow_care_medication_label: bool = False) -> set[str]:
-              scrubbed = text.lower().replace("ne moraš", "")
-              for ctx in approved_therapy_contexts:
-                  scrubbed = scrubbed.replace(ctx, " ")
-              if allow_care_medication_label:
-                  scrubbed = scrubbed.replace(approved_care_medication_line, " ")
-              return {w for w in re.split(r"[^a-zA-ZčćšžđČĆŠŽĐ]+", scrubbed) if w}
-
-          violations = []
-          for key, entry in strings.items():
-              locs = entry.get("localizations", {})
-              sr = locs.get("sr-Latn", {}).get("stringUnit", {}).get("value", "")
-              en = locs.get("en", {}).get("stringUnit", {}).get("value", "")
-              if not sr or not en:
-                  violations.append(f"Missing sr-Latn/en parity for key '{key}'")
-                  continue
-              for lang, val in (("sr-Latn", sr), ("en", en)):
-                  lower = val.lower()
-                  words = extract_words(lower)
-                  if "moraš" in words:
-                      violations.append(f"{key} ({lang}): unnegated 'moraš'")
-                  bad = words & forbidden_words
-                  if bad:
-                      violations.append(f"{key} ({lang}): forbidden words {sorted(bad)}")
-                  for phrase in forbidden_phrases:
-                      if phrase in lower:
-                          violations.append(f"{key} ({lang}): forbidden phrase '{phrase}'")
-
-          swift_dirs = [ios_root / "LittleRhythmApp", ios_root / "LittleRhythmWidgets"]
-          core_catalogs = [
-              ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Domain/ScienceCatalog.swift",
-              ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Formatting/MomSupportCatalog.swift",
-              ios_root / "LittleRhythmCore/Sources/LittleRhythmCore/Formatting/FamilyPostcardFormatter.swift",
-          ]
-          swift_files = [p for d in swift_dirs for p in sorted(d.rglob("*.swift"))] + core_catalogs
-          for path in swift_files:
-              lower = path.read_text(encoding="utf-8").lower()
-              words = extract_words(lower, allow_care_medication_label=(path.name == "CareTherapyViews.swift"))
-              if "moraš" in words:
-                  violations.append(f"{path.relative_to(ios_root)}: unnegated 'moraš'")
-              bad = words & forbidden_words
-              if bad:
-                  violations.append(f"{path.relative_to(ios_root)}: forbidden words {sorted(bad)}")
-              for phrase in forbidden_phrases:
-                  if phrase in lower:
-                      violations.append(f"{path.relative_to(ios_root)}: forbidden phrase '{phrase}'")
-
-          # Privacy hygiene: ensure no secret/certificate/backup artifacts committed in ios/
-          forbidden_exts = (".p12", ".cer", ".mobileprovision", ".mrbak", ".env")
-          for p in ios_root.rglob("*"):
-              if p.is_file() and (p.name.startswith(".env") or p.suffix.lower() in forbidden_exts):
-                  violations.append(f"Forbidden secret/artifact file committed: {p.relative_to(ios_root)}")
-
-          if violations:
-              for v in violations:
-                  print("VIOLATION:", v, file=sys.stderr)
-              raise SystemExit(f"FAIL: {len(violations)} violation(s) found.")
-
-          print(f"PASS: {len(strings)}/{len(strings)} bilingual keys & {len(swift_files)} Swift files clean.")
+      - name: Verify Antigravity path-guard hook
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          for payload, expected in [
+              ({"toolCall": {"name": "view_file", "args": {"AbsolutePath": "/repo/legacy-web/package.json"}}}, "deny"),
+              ({"toolCall": {"name": "view_file", "args": {"AbsolutePath": "/repo/.env.local"}}}, "deny"),
+              ({"toolCall": {"name": "view_file", "args": {"AbsolutePath": "/repo/ios/LittleRhythmApp/Views/HomeView.swift"}}}, "allow"),
+          ]:
+              out = subprocess.check_output(["./scripts/hooks/guard-paths.py"], input=json.dumps(payload), text=True)
+              assert json.loads(out)["decision"] == expected
+          print("PASS: guard-paths.py smoke check clean.")
           PY
 
-      - name: Sažetak brze provere (GitHub Step Summary)
+      - name: Tier 1 Summary
         if: always()
         run: |
           {
-            echo "### 1. Brza provera jezika i privatnosti (Linux)"
-            echo "- Dvojezični ključevi (`sr-Latn` + `en`) i zabranjeni izrazi: **PROVERENO**"
-            echo "- Menjan kod aplikacije (`code_changed`): **${{ steps.scope.outputs.code_changed }}**"
-            echo "- Pokretanje punog simulatora (`run_simulator`): **${{ steps.scope.outputs.run_simulator }}**"
+            echo "### Tier 1: Fast Guardrails (`ubuntu-slim`)"
+            echo "- Bilingual copy (`sr-Latn` + `en`), `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption=NO`: **CHECKED**"
+            echo "- Docs, rules & `legacy-web/` quarantine drift: **CHECKED**"
+            echo "- `ios_changed`: **${{ steps.scope.outputs.ios_changed }}** | `swift_changed`: **${{ steps.scope.outputs.swift_changed }}** | `run_simulator`: **${{ steps.scope.outputs.run_simulator }}**"
           } >> "$GITHUB_STEP_SUMMARY"
 
   # =========================================================================
-  # JOB 2: Swift 6 jezgro, migracija, kriptografija i Release izolacija (macOS)
-  # Preskače se za čisto dokumentacione izmene -> čuva 10x macOS kvotu!
+  # TIER 2: Secret scan + Swift format on ARM Linux ($0.005/min ubuntu-24.04-arm)
+  # Phase 2 will also run Linux-compatible LittleRhythmCore unit tests here.
   # =========================================================================
-  core-and-release-isolation:
-    name: "2. Jezgro (73+41 testova) i čistoća Release gradnje (macOS)"
-    needs: fast-copy-and-hygiene
-    if: needs.fast-copy-and-hygiene.outputs.code_changed == 'true'
-    runs-on: macos-15
-    timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: ios
+  security-and-format:
+    name: "Tier 2: Secrets & Swift Format (Linux ARM64)"
+    needs: fast-guardrails
+    if: needs.fast-guardrails.outputs.ios_changed == 'true' || needs.fast-guardrails.outputs.run_simulator == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Provera Swift 6 alata
-        run: swift --version
+      - name: Scan Git history for leaked secrets (Gitleaks v3.0.0 pinned)
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Testovi jezgra LittleRhythmCore (73 testa u 10 grupa)
+      - name: Install verified Swift 6 toolchain (only when Swift files changed)
+        if: needs.fast-guardrails.outputs.swift_changed == 'true'
+        uses: tryswift/setup-swift@ce5fe39afee72fd792fabab6db8ec3005962daf7
+        with:
+          swift-version: "6.0.3"
+          cache: true
+
+      - name: Strict Apple swift-format check on changed Swift files
+        if: needs.fast-guardrails.outputs.swift_changed == 'true'
+        run: |
+          swift --version
+          BASE="${{ needs.fast-guardrails.outputs.base_sha }}"
+          mapfile -t CHANGED_SWIFT < <(git diff --name-only --diff-filter=ACM "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
+          if [[ ${#CHANGED_SWIFT[@]} -gt 0 ]]; then
+            echo "Checking ${#CHANGED_SWIFT[@]} changed Swift file(s) with swift-format --strict..."
+            swift format lint --strict --configuration .swift-format "${CHANGED_SWIFT[@]}"
+          else
+            echo "No added/modified Swift files to format-check."
+          fi
+
+  # =========================================================================
+  # TIER 3: Core tests, SwiftLint, unsigned iOS builds & Release isolation
+  # Runs ONLY on PRs to main, main pushes, release tags, or manual dispatch ($0.062/min).
+  # =========================================================================
+  ios-pr-verification:
+    name: "Tier 3: Core Tests, SwiftLint & Release Isolation (macOS-26)"
+    needs: [fast-guardrails, security-and-format]
+    if: |
+      (github.event_name == 'pull_request' && needs.fast-guardrails.outputs.ios_changed == 'true') ||
+      (github.ref == 'refs/heads/main' && needs.fast-guardrails.outputs.ios_changed == 'true') ||
+      needs.fast-guardrails.outputs.run_simulator == 'true' ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select pinned Xcode 26.6 & log exact toolchain versions
+        run: |
+          if [[ -d "/Applications/Xcode_26.6.app" ]]; then
+            sudo xcode-select -s "/Applications/Xcode_26.6.app"
+          fi
+          xcodebuild -version
+          swift --version
+
+      - name: Run LittleRhythmCore Swift 6 tests (73+ tests)
         working-directory: ios/LittleRhythmCore
-        run: swift test
+        run: swift test --parallel
 
-      - name: Provera gradnje Debug i BetaSynthetic (bez potpisivanja)
+      - name: Run strict SwiftLint on changed Swift files
+        if: needs.fast-guardrails.outputs.swift_changed == 'true'
+        run: |
+          brew install swiftlint
+          BASE="${{ needs.fast-guardrails.outputs.base_sha }}"
+          mapfile -t CHANGED_SWIFT < <(git diff --name-only --diff-filter=ACM "$BASE" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
+          if [[ ${#CHANGED_SWIFT[@]} -gt 0 ]]; then
+            REL_SWIFT=()
+            for f in "${CHANGED_SWIFT[@]}"; do
+              REL_SWIFT+=("${f#ios/}")
+            done
+            (cd ios && swiftlint lint --strict --config .swiftlint.yml -- "${REL_SWIFT[@]}")
+          fi
+
+      - name: Verify unsigned Debug & BetaSynthetic iOS Simulator builds
+        working-directory: ios
         run: |
           for CFG in Debug BetaSynthetic; do
             xcodebuild build \
@@ -231,42 +234,51 @@ jobs:
               -quiet
           done
 
-      - name: Puna provera tekstova, plistova, 41 CLI ugovora i Release binarne izolacije
+      - name: Run full copy, plist, 41 CLI contract & Release ZERO_LEAKS binary audit
+        working-directory: ios
         run: ./scripts/audit_copy_and_release.sh
 
-      - name: Sažetak macOS provere (GitHub Step Summary)
+      - name: Tier 3 Summary
         if: always()
         run: |
           {
-            echo "### 2. Jezgro i produkciona čistoća (macOS)"
-            echo "- `swift test` (LittleRhythmCore): **ZAVRŠENO**"
-            echo "- `Debug` / `BetaSynthetic` / `Release` gradnja: **ZAVRŠENO**"
-            echo "- `audit_copy_and_release.sh` (0 probnih simbola u Release): **ZAVRŠENO**"
+            echo "### Tier 3: iOS Verification (`macos-26` / Xcode 26.6)"
+            echo "- `swift test --parallel` (`LittleRhythmCore`): **DONE**"
+            echo "- `Debug` / `BetaSynthetic` / `Release` unsigned builds: **DONE**"
+            echo "- `audit_copy_and_release.sh` (`ZERO_LEAKS` in Release): **DONE**"
           } >> "$GITHUB_STEP_SUMMARY"
 
   # =========================================================================
-  # JOB 3: Simulator UI, pristupačnost i 11 slika ekrana (macOS — na zahtev ili za tag v*)
+  # TIER 4: Full Simulator XCUITest, Accessibility Audit, Screenshots & Dead Code
+  # Runs strictly on release tags (v*) or manual workflow_dispatch.
   # =========================================================================
-  simulator-ui-a11y-and-screenshots:
-    name: "3. Simulator UI, pristupačnost i 11 slika ekrana (na zahtev / v* izdanje)"
-    needs:
-      - fast-copy-and-hygiene
-      - core-and-release-isolation
-    if: needs.fast-copy-and-hygiene.outputs.run_simulator == 'true'
-    runs-on: macos-15
+  ios-release-ui-and-deadcode:
+    name: "Tier 4: XCUITest A11y Audit, 11 Screenshots & Dead Code (Release)"
+    needs: [fast-guardrails, ios-pr-verification]
+    if: needs.fast-guardrails.outputs.run_simulator == 'true'
+    runs-on: macos-26
     timeout-minutes: 40
-    defaults:
-      run:
-        working-directory: ios
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Pokreni XCUITest, performAccessibilityAudit() i 11 slika ekrana
+      - name: Select pinned Xcode 26.6
+        run: |
+          if [[ -d "/Applications/Xcode_26.6.app" ]]; then
+            sudo xcode-select -s "/Applications/Xcode_26.6.app"
+          fi
+          xcodebuild -version
+
+      - name: Run XCUITest, performAccessibilityAudit() & 11-scenario visual QA
+        working-directory: ios
         run: |
           mkdir -p qa-artifacts/screenshots /tmp/lr-attachments
           SE_DEST="$(xcrun simctl list devices available | grep -E 'iPhone SE \(3rd generation\)' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
-          STD_DEST="$(xcrun simctl list devices available | grep -E 'iPhone 16[^P]|iPhone 15[^P]' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
+          STD_DEST="$(xcrun simctl list devices available | grep -E 'iPhone 16[^P]|iPhone 15[^P]|iPhone 17[^P]' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
 
           if [[ -n "$SE_DEST" ]]; then
             xcrun simctl bootstatus "$SE_DEST" -b
@@ -308,9 +320,9 @@ jobs:
           PY
           fi
 
-      - name: Sačuvaj slike ekrana kao izveštaj gradnje (SYNTHETIC SIMULATOR CAPTURE)
+      - name: Upload Visual QA Screenshots & Test Results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: little-rhythm-visual-qa-screenshots
           path: |

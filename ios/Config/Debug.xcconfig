@@ -11,3 +11,8 @@ LR_APP_GROUP_ID = group.com.kljaja.littlerhythm.dev
 LR_CAREGIVER_POLL_URL =
 
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG LR_ALLOW_SYNTHETIC_FIXTURES $(inherited)
+
+// Optional gitignored local overrides (e.g. DEVELOPMENT_TEAM for USB sideloading)
+#include? "../Local.xcconfig"
+#include? "Local.xcconfig"
+
