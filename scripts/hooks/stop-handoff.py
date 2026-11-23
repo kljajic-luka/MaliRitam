@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Antigravity Stop hook: nudges agent back into the loop if iOS source/config files changed
+while docs/HANDOFF.md was not refreshed, capped at 2 nudges per conversation to prevent quota loops.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+MAX_NUDGES_PER_CONVERSATION = 2
+IOS_SENSITIVE_RE = re.compile(
+    r"^ios/.*(?:\.swift$|project\.yml$|Package\.swift$|Info\.plist$|PrivacyInfo\.xcprivacy$)"
+)
+ERROR_STOP_REASONS = {"error", "errored", "cancelled", "canceled", "user_cancelled", "aborted", "timeout"}
+
+
+def state_file_path() -> Path:
+    override = os.environ.get("MALI_RITAM_STOP_STATE_FILE")
+    if override:
+        return Path(override)
+    return Path(tempfile.gettempdir()) / "mali-ritam-stop-handoff-counts.json"
+
+
+def load_counts(path: Path) -> dict[str, int]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return {str(k): int(v) for k, v in data.items() if isinstance(v, int)}
+    except (OSError, ValueError, TypeError):
+        pass
+    return {}
+
+
+def save_counts(path: Path, counts: dict[str, int]) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # Keep state bounded to the most recent 100 conversations
+        trimmed = dict(list(counts.items())[-100:])
+        path.write_text(json.dumps(trimmed, sort_keys=True), encoding="utf-8")
+    except OSError as exc:
+        print(f"WARN [stop-handoff.py]: could not persist nudge counter ({exc}).", file=sys.stderr)
+
+
+def changed_files(repo_root: Path) -> list[str]:
+    override = os.environ.get("MALI_RITAM_TEST_CHANGED_FILES")
+    if override is not None:
+        return [line.strip() for line in override.splitlines() if line.strip()]
+    try:
+        out = subprocess.check_output(
+            ["git", "status", "--porcelain", "-uall"],
+            cwd=repo_root,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    files: list[str] = []
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        # Porcelain format: "XY path" or "XY old -> new"
+        path_part = line[3:].strip()
+        if " -> " in path_part:
+            path_part = path_part.split(" -> ", 1)[1].strip()
+        files.append(path_part.strip('"'))
+    return files
+
+
+def emit(decision: str, reason: str | None = None) -> int:
+    payload: dict[str, str] = {"decision": decision}
+    if reason:
+        payload["reason"] = reason
+    print(json.dumps(payload))
+    return 0
+
+
+def main() -> int:
+    raw = sys.stdin.read().strip()
+    payload: dict[str, object] = {}
+    if raw:
+        try:
+            parsed = json.loads(raw)
+            if isinstance(parsed, dict):
+                payload = parsed
+        except json.JSONDecodeError as exc:
+            print(f"WARN [stop-handoff.py]: malformed JSON payload ({exc}); allowing stop.", file=sys.stderr)
+            return emit("allow")
+
+    stop_reason = str(payload.get("stopReason") or payload.get("reason") or payload.get("status") or "").lower()
+    if stop_reason in ERROR_STOP_REASONS or bool(payload.get("error")) or bool(payload.get("isError")):
+        return emit("allow")
+
+    repo_root = Path(__file__).resolve().parents[2]
+    changed = changed_files(repo_root)
+    if not changed:
+        return emit("allow")
+
+    ios_changed = any(IOS_SENSITIVE_RE.search(path) for path in changed)
+    handoff_updated = any(path == "docs/HANDOFF.md" for path in changed)
+
+    if not ios_changed or handoff_updated:
+        return emit("allow")
+
+    conv_id = str(payload.get("conversationId") or payload.get("sessionId") or "default")
+    counter_path = state_file_path()
+    counts = load_counts(counter_path)
+    used = counts.get(conv_id, 0)
+
+    if used >= MAX_NUDGES_PER_CONVERSATION:
+        print(
+            f"WARN [stop-handoff.py]: nudge cap ({MAX_NUDGES_PER_CONVERSATION}) reached for {conv_id}; allowing stop.",
+            file=sys.stderr,
+        )
+        return emit("allow")
+
+    counts[conv_id] = used + 1
+    save_counts(counter_path, counts)
+    return emit(
+        "continue",
+        (
+            "iOS source or compliance files changed in the working tree, but docs/HANDOFF.md has not been updated "
+            f"(nudge {used + 1}/{MAX_NUDGES_PER_CONVERSATION}). Refresh docs/HANDOFF.md (or run /session-handoff) "
+            "with verified checks and next steps before ending the turn."
+        ),
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
