@@ -110,6 +110,9 @@ extension SQLiteEventStore {
         }
         try executeRaw("PRAGMA wal_checkpoint(TRUNCATE);")
         try executeRaw("VACUUM;")
+        if let databaseURL {
+            Self.purgePreMigrationSnapshots(for: databaseURL)
+        }
         try reapplySidecarSecurityIfFileBacked()
     }
 

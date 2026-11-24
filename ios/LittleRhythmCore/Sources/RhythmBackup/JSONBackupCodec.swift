@@ -9,6 +9,7 @@ public enum BackupRestoreMode: String, Codable, Sendable {
 
 public enum JSONBackupError: Error, Equatable, Sendable {
     case passphraseRequired
+    case payloadTooLarge(maxBytes: Int)
     case unsupportedApp(String)
     case unsupportedSchemaVersion(Int)
     case invalidPayload(String)
@@ -99,6 +100,7 @@ public struct BackupRestoreResult: Equatable, Sendable {
 public enum JSONBackupCodec {
     public static let appIdentifier = "little-rhythm-ios"
     public static let currentSchemaVersion = 2
+    public static let maxImportBytes = BackupCrypto.maxInputBytes
 
     /// Exports all persistent babies, active events, Nega i terapija items/entries, and preferences.
     /// Never exports transient active timer drafts (`ActiveSleepDraft` / `ActiveFeedDraft`).
@@ -155,6 +157,9 @@ public enum JSONBackupCodec {
         now: Date = Date(),
         timeZone: TimeZone = .current
     ) throws -> DecodedBackupPreview {
+        guard data.count <= maxImportBytes else {
+            throw JSONBackupError.payloadTooLarge(maxBytes: maxImportBytes)
+        }
         let wasEncrypted = BackupCrypto.isEncryptedBackup(data)
         let plainData: Data
         if wasEncrypted {
@@ -162,6 +167,9 @@ public enum JSONBackupCodec {
                 throw JSONBackupError.passphraseRequired
             }
             plainData = try BackupCrypto.decrypt(encryptedData: data, passphrase: passphrase)
+            guard plainData.count <= maxImportBytes else {
+                throw JSONBackupError.payloadTooLarge(maxBytes: maxImportBytes)
+            }
         } else {
             plainData = data
         }

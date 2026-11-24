@@ -142,5 +142,15 @@
   3. Untrack `ios/LittleRhythm.xcodeproj/` and add it to `.gitignore`; run `./scripts/gen-xcodeproj.sh` automatically in `.github/workflows/ios-ci.yml` (Tiers 3 & 4), `.github/workflows/xcode27-readiness.yml`, and `ios/scripts/audit_copy_and_release.sh`.
 - **Consequences:** Adding or splitting Swift files under `LittleRhythmApp/`, `LittleRhythmWidgets/`, or `LittleRhythmUITests/` requires zero `.pbxproj` edits, pull requests show clean YAML diffs for every target/setting change, and Tier 3 CI mechanically enforces 3-config flag isolation and `PrivacyInfo.xcprivacy` bundling on every PR.
 
+### ADR-020: Pre-Migration SQLite Snapshots, Untrusted Import Size Bounds & Non-Guilt Last-Backup Visibility
+- **Status:** Accepted (Active — 2026-11-23)
+- **Context:** Because primary SQLite storage intentionally enforces `isExcludedFromBackup = true` (`ADR-004`, `ADR-017`), parents face silent data loss if they swap iPhones without exporting a manual backup. Additionally, future schema upgrades need an on-disk rollback safety net beyond SQLite transaction rollback, and untrusted import files (`.json`, `.mrbak`, `.csv`) previously loaded unbounded bytes into memory via `Data(contentsOf:)` before validation.
+- **Decision:**
+  1. Before migrating any existing on-disk SQLite database (`version > 0 && version < currentSchemaVersion`), automatically create a WAL-safe snapshot using SQLite's Online Backup API (`sqlite3_backup_*`) in the same `0o700` private Application Support directory (`little-rhythm.sqlite.pre-v<N>.bak`) with identical `FileProtectionType.complete` and `isExcludedFromBackup = true` attributes, expose `restoreLatestPreMigrationSnapshot(for:)`, and purge all pre-migration snapshots inside `eraseAllData()`.
+  2. Enforce a strict `25 MB` upper bound (`BackupCrypto.maxInputBytes`) on all untrusted backup/CSV imports — checked via `URLResourceValues.fileSizeKey` before `Data(contentsOf:)` in `BackupImportSheets.swift` and enforced inside `BackupCrypto`, `JSONBackupCodec`, `LegacyWebImporter`, and `NaraHuckleberryCSVImporter`.
+  3. Add backwards-compatible optional `lastBackupExportedAtUtc: Date?` to `UserPreferences` (zero schema bump) and surface a calm, non-guilt last-backup indicator + device-transfer note in Settings and `BackupImportSheet`.
+- **Consequences:** Protects parents from silent phone-swap loss without weakening `isExcludedFromBackup = true` or introducing guilt copy, guards against malicious/oversized backup DoS before KDF/parsing, and ensures full local erase leaves zero residual snapshot files.
+
+
 
 
