@@ -16,7 +16,7 @@ description: "Mandatory 3-account (A/B/C) coordination, pre-edit path/PR claim c
    - **Account A:** SwiftUI UI, design system, accessibility, Widgets/Live Activities, XCUITests.
    - **Account B:** `LittleRhythmCore` domain, `SQLiteEventStore`, `RhythmBackup`, state/tests.
    - **Account C:** Governance, CI/CD, hooks, living documentation, independent PR review.
-   - Never merge to `main`, never push directly to `main`, and never force-push `main` (only the Product Owner merges PRs).
+   - Never push directly to `main` and never force-push `main`. Never merge a PR without explicit Product Owner approval in chat.
 
 3. **Append-Only `ios/CHANGELOG.md` `[Unreleased]` Discipline:**
    - When adding entries to `ios/CHANGELOG.md` under `## [Unreleased]`, use **append-only** edits: append new bullets to the **bottom** of the relevant subsection (`### Added`, `### Fixed`, or `### Changed`).
@@ -28,3 +28,10 @@ description: "Mandatory 3-account (A/B/C) coordination, pre-edit path/PR claim c
 
 5. **Session PII Protection:**
    - Never paste parent emails, screenshots showing baby names or private `Nega i terapija` notes, or decrypted backups into any agent session (also enforced by `.agents/rules/pii-session-hygiene.md`).
+
+6. **Zero Manual Chores Rule:**
+   - Once the Product Owner approves a step or independently reviewed PR in chat, agents execute all GitHub/CLI/merge/rebase/doc steps themselves (including `gh pr merge --squash --admin --delete-branch` when authorized and GraphQL `resolveReviewThread` after fixes).
+   - Only ask the Product Owner to act manually for: physical hardware (iPhone/Mac), Apple ID/payment/legal identity, human clinical/language sign-offs, or a hard HTTP 403 token block.
+
+7. **Mandatory Next-Session Kickoff Prompt Rule:**
+   - Every session completion, stop, or checkpoint must conclude with interactive `ask_question` choices (`(Recommended)` first) **AND** a ready-to-paste Kickoff Prompt naming the target Account (`A`, `B`, or `C`) and exact mission for the next session.

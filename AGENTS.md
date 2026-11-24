@@ -3,17 +3,19 @@
 Native local-first, privacy-first iOS baby care and daily rhythm tracker (Swift 6.0, SwiftUI, iOS 17.0+, zero third-party SDKs).
 The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER read, index, or modify `legacy-web/` during iOS tasks.**
 
-## Product Owner Communication Rule (Always On)
+## Product Owner Communication & Execution Rules (Always On)
 
 - **Match the Product Owner's language** in each session (English or Serbian `sr-Latn`, Ekavica), keeping all explanations clear, practical, and jargon-light (framed around what a parent/caregiver experiences at 3 a.m. and clear engineering trade-offs). Note: in-app copy always remains strictly bilingual `sr-Latn` (Ekavica) + `en`.
-- **Always end every stop or checkpoint with interactive questions** (using `ask_question`) proposing concrete next steps with at least one `(Recommended)` option.
+- **Zero Manual Chores Rule:** Once the Product Owner approves a step or independently reviewed PR in chat, agents execute all GitHub/CLI/merge/rebase/doc steps themselves (including `gh pr merge --squash --admin --delete-branch` when authorized) and only interrupt the Product Owner for physical hardware, Apple ID/payment/legal identity, human clinical/language sign-offs, or hard HTTP 403 token blocks.
+- **Mandatory Next-Session Kickoff Prompt Rule:** Always end every stop, checkpoint, or session completion with interactive `ask_question` choices (`(Recommended)` first) **AND** a ready-to-paste Kickoff Prompt naming the target Account (`A`, `B`, or `C`) and exact mission for the next session.
 
 ## Essential Commands
 
+- Bootstrap `$0` Linux Swift `6.3.2` + SQLite devbox (Ubuntu 24.04): `./scripts/setup-linux-swift.sh`
 - Run unified local gate (required before EVERY completion): `./scripts/check.sh` (pass `--all` for full-tree strict lint)
 - Run copy, Privacy Manifest & export-compliance linter (Linux/macOS): `python3 scripts/lint-copy.py`
 - Run doc, rules & quarantine drift check (Linux/macOS): `python3 scripts/check-docs-drift.py`
-- Run core Swift package tests (macOS): `swift test --package-path ios/LittleRhythmCore`
+- Run core Swift package tests (Linux/macOS): `swift test --package-path ios/LittleRhythmCore --parallel`
 - Run core CLI contract harness & Release isolation audit (macOS): `ios/scripts/audit_copy_and_release.sh`
 - Regenerate Xcode project from `ios/project.yml` (macOS): `./scripts/gen-xcodeproj.sh`
 - Lint / format / dead-code configs: `ios/.swiftlint.yml`, `.swift-format`, `ios/.outskirts.yml`

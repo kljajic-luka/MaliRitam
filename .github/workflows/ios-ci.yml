@@ -2,10 +2,11 @@ name: Little Rhythm iOS CI (2026 Cost-Optimized Tiered Pipeline)
 
 on:
   push:
-    branches: ["main", "feat/**", "fix/**", "refactor/**", "test/**", "docs/**", "chore/**"]
+    branches: ["main"]
     tags: ["v[0-9]*.[0-9]*.[0-9]*"]
   pull_request:
     branches: ["main"]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
       run_simulator_qa:
@@ -189,13 +190,13 @@ jobs:
 
   # =========================================================================
   # TIER 3: Core tests (incl. CryptoKit Backup), SwiftLint, unsigned iOS builds & Release isolation
-  # Runs ONLY on PRs to main, main pushes, release tags, or manual dispatch ($0.062/min).
+  # Runs ONLY on ready-for-review PRs to main, main pushes, release tags, or manual dispatch ($0.062/min).
   # =========================================================================
   ios-pr-verification:
     name: "Tier 3: Core Tests, SwiftLint & Release Isolation (macOS-26)"
     needs: [fast-guardrails, security-and-format]
     if: |
-      (github.event_name == 'pull_request' && needs.fast-guardrails.outputs.ios_changed == 'true') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false && needs.fast-guardrails.outputs.ios_changed == 'true') ||
       (github.ref == 'refs/heads/main' && needs.fast-guardrails.outputs.ios_changed == 'true') ||
       needs.fast-guardrails.outputs.run_simulator == 'true' ||
       github.event_name == 'workflow_dispatch'
