@@ -545,7 +545,8 @@ public actor EventService {
         return FamilyPostcardSnapshot.build(
             events: events,
             activeSleep: sleepDraft,
-            now: clock.now
+            now: clock.now,
+            monotonic: clock.monotonicSample()
         )
     }
 

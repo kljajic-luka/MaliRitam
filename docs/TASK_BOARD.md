@@ -10,7 +10,9 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **#16** *(opening)* | `feat/monotonic-active-timer` | **Account B** (Storage / Timers / Core) | `ADR-021`: Sleep-safe monotonic active Sleep & Breastfeeding timers (`CLOCK_MONOTONIC_RAW` / `CLOCK_BOOTTIME` + boot-session UUID, SQLite `v2 -> v3` migration with `pre-v2.bak` snapshot, reboot/legacy fallback, wall-clock jump & EU/US DST tests) + `scripts/setup-linux-swift.sh` (`$0.00` local Swift 6.3.2 verification) | Local `./scripts/check.sh --base main` **PASS** (live Linux `swift-format --strict` + `81/81` `LittleRhythmCore` tests green); `RhythmBackup` / `xcodebuild` `BLOCKED (needs Mac/device)` |
+| **#18** | `feat/monotonic-active-timer` | **Account B** (Storage / Timers / Core) | `ADR-021`: Sleep-safe monotonic active Sleep & Breastfeeding timers (`CLOCK_MONOTONIC_RAW` / `CLOCK_BOOTTIME` + boot-session UUID, SQLite `v2 -> v3` migration with `pre-v2.bak` snapshot, reboot/legacy fallback, wall-clock jump & EU/US DST tests) + `scripts/setup-linux-swift.sh` (`$0.00` local Swift 6.3.2 verification) | Independent review **APPROVE WITH MINOR NOTES** (addressed); local `./scripts/check.sh --base main` **PASS** (`81/81` Linux core tests green); `RhythmBackup` / `xcodebuild` `BLOCKED (needs Mac/device)` |
+| **#17** | `refactor/split-history-view` | **Account A** (UI / A11y) | Phase 3E: Split `HistoryView.swift` into 10 cohesive `<= 246`-line files | Open (independent review / Founder merge pending) |
+| **#16** | `chore/ci-cost-guard-and-kickoff-rules` | **Account C** (Gov / CI / Docs) | CI cost guard, Zero Manual Chores & Kickoff rules, `$0` Linux Swift 6.3.2 setup | Open (overlaps `scripts/setup-linux-swift.sh`, `scripts/check.sh`, and `docs/*` — rebase whichever merges second) |
 
 ## Recently Merged PRs (On `main @ 498af78`)
 
