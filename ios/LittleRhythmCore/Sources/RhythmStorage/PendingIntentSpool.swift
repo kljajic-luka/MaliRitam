@@ -72,10 +72,29 @@ public struct PendingSpoolReadResult: Equatable, Sendable {
     }
 }
 
+private final class PendingSpoolRegistry: @unchecked Sendable {
+    static let shared = PendingSpoolRegistry()
+    private let lock = NSLock()
+    private var spoolsByPath: [String: PendingIntentSpool] = [:]
+
+    func spool(for fileURL: URL) -> PendingIntentSpool {
+        let canonicalKey = fileURL.standardizedFileURL.path
+        lock.lock()
+        defer { lock.unlock() }
+        if let existing = spoolsByPath[canonicalKey] {
+            return existing
+        }
+        let created = PendingIntentSpool(fileURL: fileURL)
+        spoolsByPath[canonicalKey] = created
+        return created
+    }
+}
+
 /// Atomic, `fsync`-backed Class C (`completeUntilFirstUserAuthentication`) JSONL spool inside
 /// the private `0o700` Application Support directory (`ADR-022`).
 ///
-/// Primary SQLite remains strictly Class A (`FileProtectionType.complete`, `ADR-004`).
+/// Serializes both in-process callers (via `shared(for:)`) and cross-instance/process callers
+/// (via an exclusive `flock` sibling lock file `PendingIntentOps.lock`).
 public actor PendingIntentSpool {
     public let fileURL: URL
 
@@ -87,75 +106,50 @@ public actor PendingIntentSpool {
         self.fileURL = try DatabaseLocator.defaultPendingIntentSpoolURL()
     }
 
-    /// Atomically appends `op` (idempotent on `op.id`) and `fsync`s before returning.
-    public func append(_ op: PendingIntentOp) throws {
-        try Self.ensureParentDirectoryExists(for: fileURL)
-        let current = try readPending()
-        if current.operations.contains(where: { $0.id == op.id }) {
-            return
-        }
+    public static func shared(for fileURL: URL) -> PendingIntentSpool {
+        PendingSpoolRegistry.shared.spool(for: fileURL)
+    }
 
-        let existingLines = try Self.readRawNonEmptyLines(from: fileURL)
-        let encodedLine = try Self.encodeLine(op)
-        var nextLines = existingLines
-        nextLines.append(encodedLine)
-        try Self.writeLinesAtomicallyAndSync(nextLines, to: fileURL)
+    public static func defaultShared() throws -> PendingIntentSpool {
+        let defaultURL = try DatabaseLocator.defaultPendingIntentSpoolURL()
+        return shared(for: defaultURL)
+    }
+
+    /// Atomically appends `operation` (idempotent on `operation.id`) and `fsync`s before returning.
+    public func append(_ operation: PendingIntentOp) throws {
+        try Self.ensureParentDirectoryExists(for: fileURL)
+        try Self.withExclusiveFileLock(for: fileURL) {
+            let current = try Self.readPendingUnlocked(from: fileURL)
+            if current.operations.contains(where: { $0.id == operation.id }) {
+                return
+            }
+            var nextLines = try Self.readRawNonEmptyLines(from: fileURL)
+            nextLines.append(try Self.encodeLine(operation))
+            try Self.writeLinesAtomicallyAndSync(nextLines, to: fileURL)
+        }
     }
 
     /// Reads all valid queued operations in FIFO order, skipping any malformed/truncated lines.
     public func readPending() throws -> PendingSpoolReadResult {
-        let rawLines = try Self.readRawNonEmptyLines(from: fileURL)
-        if rawLines.isEmpty {
+        guard FileManager.default.fileExists(atPath: fileURL.deletingLastPathComponent().path) else {
             return PendingSpoolReadResult(operations: [], malformedLineCount: 0)
         }
-
-        let decoder = Self.makeDecoder()
-        var operations: [PendingIntentOp] = []
-        var seenIds = Set<UUID>()
-        var malformedCount = 0
-
-        for line in rawLines {
-            guard let data = line.data(using: .utf8),
-                let decoded = try? decoder.decode(PendingIntentOp.self, from: data)
-            else {
-                malformedCount += 1
-                continue
-            }
-            if seenIds.insert(decoded.id).inserted {
-                operations.append(decoded)
-            }
+        return try Self.withExclusiveFileLock(for: fileURL) {
+            try Self.readPendingUnlocked(from: fileURL)
         }
-        return PendingSpoolReadResult(operations: operations, malformedLineCount: malformedCount)
     }
 
-    /// Atomically removes replayed operation IDs while preserving any newly appended concurrent ops.
+    /// Atomically removes replayed operation IDs while preserving any newly appended concurrent operations.
     public func acknowledge(processedIds: Set<UUID>, dropMalformedLines: Bool = true) throws {
-        let rawLines = try Self.readRawNonEmptyLines(from: fileURL)
-        if rawLines.isEmpty {
-            Self.purgeFile(at: fileURL)
+        guard FileManager.default.fileExists(atPath: fileURL.deletingLastPathComponent().path) else {
             return
         }
-
-        let decoder = Self.makeDecoder()
-        var remainingLines: [String] = []
-        for line in rawLines {
-            guard let data = line.data(using: .utf8),
-                let decoded = try? decoder.decode(PendingIntentOp.self, from: data)
-            else {
-                if !dropMalformedLines {
-                    remainingLines.append(line)
-                }
-                continue
-            }
-            if !processedIds.contains(decoded.id) {
-                remainingLines.append(line)
-            }
-        }
-
-        if remainingLines.isEmpty {
-            Self.purgeFile(at: fileURL)
-        } else {
-            try Self.writeLinesAtomicallyAndSync(remainingLines, to: fileURL)
+        try Self.withExclusiveFileLock(for: fileURL) {
+            try Self.acknowledgeUnlocked(
+                at: fileURL,
+                processedIds: processedIds,
+                dropMalformedLines: dropMalformedLines
+            )
         }
     }
 
@@ -165,23 +159,12 @@ public actor PendingIntentSpool {
     }
 
     public static func purgeFile(at fileURL: URL) {
-        let fm = FileManager.default
-        if fm.fileExists(atPath: fileURL.path) {
-            try? fm.removeItem(at: fileURL)
-        }
         let dirURL = fileURL.deletingLastPathComponent()
-        let stagingPrefix = "\(fileURL.lastPathComponent).tmp."
-        guard
-            let items = try? fm.contentsOfDirectory(
-                at: dirURL,
-                includingPropertiesForKeys: nil,
-                options: [.skipsHiddenFiles]
-            )
-        else {
+        guard FileManager.default.fileExists(atPath: dirURL.path) else {
             return
         }
-        for item in items where item.lastPathComponent.hasPrefix(stagingPrefix) {
-            try? fm.removeItem(at: item)
+        if (try? withExclusiveFileLock(for: fileURL, body: { removeSpoolAndStagingUnlocked(at: fileURL) })) == nil {
+            removeSpoolAndStagingUnlocked(at: fileURL)
         }
     }
 }

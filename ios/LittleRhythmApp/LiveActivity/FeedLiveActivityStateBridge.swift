@@ -6,8 +6,6 @@ import ActivityKit
 #endif
 
 /// Main-app ActivityKit state updater for Lock Screen & Dynamic Island breastfeeding Live Activities.
-/// Keeps `FeedLiveActivityIntents.swift` compact (`< 230` lines) while handling both unlocked SQLite
-/// commits and durably spooled Class C lock-screen mutations.
 enum FeedLiveActivityStateBridge {
     struct CommittedFeedState: Sendable {
         let draft: ActiveFeedDraft
@@ -54,18 +52,20 @@ enum FeedLiveActivityStateBridge {
         #if canImport(ActivityKit) && os(iOS)
         for activity in Activity<FeedActivityAttributes>.activities {
             var next = activity.content.state
-            let currentSide = next.activeSide
-            let delta = next.isPaused ? 0 : max(0, Int(now.timeIntervalSince(next.timerAnchorUtc).rounded(.down)))
-            if currentSide == .right {
-                next.rightSeconds = max(next.rightSeconds, next.pausedElapsedSeconds + (next.isPaused ? 0 : delta))
-            } else {
-                next.leftSeconds = max(next.leftSeconds, next.pausedElapsedSeconds + (next.isPaused ? 0 : delta))
-            }
-            let flipped: BreastSide = targetSide ?? (currentSide == .right ? .left : .right)
-            let newSideAccumulated = flipped == .right ? next.rightSeconds : next.leftSeconds
-            next.activeSideRaw = flipped.rawValue
-            next.pausedElapsedSeconds = newSideAccumulated
-            next.timerAnchorUtc = next.isPaused ? now : now.addingTimeInterval(-TimeInterval(newSideAccumulated))
+            let transitioned = FeedLiveActivityTimerState(
+                activeSide: next.activeSide,
+                isPaused: next.isPaused,
+                timerAnchorUtc: next.timerAnchorUtc,
+                pausedElapsedSeconds: next.pausedElapsedSeconds,
+                leftSeconds: next.leftSeconds,
+                rightSeconds: next.rightSeconds
+            ).switchingSide(at: now, targetSide: targetSide)
+            next.activeSideRaw = transitioned.activeSide.rawValue
+            next.isPaused = transitioned.isPaused
+            next.timerAnchorUtc = transitioned.timerAnchorUtc
+            next.pausedElapsedSeconds = transitioned.pausedElapsedSeconds
+            next.leftSeconds = transitioned.leftSeconds
+            next.rightSeconds = transitioned.rightSeconds
             await activity.update(ActivityContent(state: next, staleDate: nil))
         }
         #else
@@ -77,20 +77,20 @@ enum FeedLiveActivityStateBridge {
         #if canImport(ActivityKit) && os(iOS)
         for activity in Activity<FeedActivityAttributes>.activities {
             var next = activity.content.state
-            if next.isPaused {
-                next.isPaused = false
-                next.timerAnchorUtc = now.addingTimeInterval(-TimeInterval(max(0, next.pausedElapsedSeconds)))
-            } else {
-                let elapsed = max(0, Int(now.timeIntervalSince(next.timerAnchorUtc).rounded(.down)))
-                next.isPaused = true
-                next.pausedElapsedSeconds = elapsed
-                next.timerAnchorUtc = now
-                if next.activeSide == .right {
-                    next.rightSeconds = elapsed
-                } else {
-                    next.leftSeconds = elapsed
-                }
-            }
+            let transitioned = FeedLiveActivityTimerState(
+                activeSide: next.activeSide,
+                isPaused: next.isPaused,
+                timerAnchorUtc: next.timerAnchorUtc,
+                pausedElapsedSeconds: next.pausedElapsedSeconds,
+                leftSeconds: next.leftSeconds,
+                rightSeconds: next.rightSeconds
+            ).togglingPause(at: now)
+            next.activeSideRaw = transitioned.activeSide.rawValue
+            next.isPaused = transitioned.isPaused
+            next.timerAnchorUtc = transitioned.timerAnchorUtc
+            next.pausedElapsedSeconds = transitioned.pausedElapsedSeconds
+            next.leftSeconds = transitioned.leftSeconds
+            next.rightSeconds = transitioned.rightSeconds
             await activity.update(ActivityContent(state: next, staleDate: nil))
         }
         #else

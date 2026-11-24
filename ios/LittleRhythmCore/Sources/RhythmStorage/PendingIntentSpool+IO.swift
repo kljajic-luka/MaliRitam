@@ -23,8 +23,8 @@ extension PendingIntentSpool {
         return decoder
     }
 
-    public static func encodeLine(_ op: PendingIntentOp) throws -> String {
-        let data = try makeEncoder().encode(op)
+    public static func encodeLine(_ operation: PendingIntentOp) throws -> String {
+        let data = try makeEncoder().encode(operation)
         guard let line = String(data: data, encoding: .utf8), !line.contains("\n") else {
             throw StorageError.queryFailed("PendingIntentOp JSONL encoding failed")
         }
@@ -33,20 +33,124 @@ extension PendingIntentSpool {
 
     static func ensureParentDirectoryExists(for fileURL: URL) throws {
         let dirURL = fileURL.deletingLastPathComponent()
-        let fm = FileManager.default
+        let fileManager = FileManager.default
         var isDirectory: ObjCBool = false
-        if fm.fileExists(atPath: dirURL.path, isDirectory: &isDirectory) {
+        if fileManager.fileExists(atPath: dirURL.path, isDirectory: &isDirectory) {
             if !isDirectory.boolValue {
                 throw StorageError.openFailed("Spool parent path is not a directory")
             }
             return
         }
-        try fm.createDirectory(
+        try fileManager.createDirectory(
             at: dirURL,
             withIntermediateDirectories: true,
             attributes: [.posixPermissions: 0o700]
         )
         _ = chmod(dirURL.path, 0o700)
+    }
+
+    static func withExclusiveFileLock<Result>(
+        for spoolFileURL: URL,
+        body: () throws -> Result
+    ) throws -> Result {
+        try ensureParentDirectoryExists(for: spoolFileURL)
+        let lockURL = spoolFileURL.deletingLastPathComponent()
+            .appendingPathComponent("PendingIntentOps.lock", isDirectory: false)
+        if !FileManager.default.fileExists(atPath: lockURL.path) {
+            try? writeClassCStagingFile(Data(), to: lockURL)
+            try? applySpoolSecurityAttributes(to: lockURL)
+        }
+        let lockDescriptor = open(lockURL.path, O_CREAT | O_RDWR, 0o600)
+        guard lockDescriptor >= 0 else {
+            let code = errno
+            throw StorageError.openFailed("PendingIntentOps lock open failed (errno \(code))")
+        }
+        defer { _ = close(lockDescriptor) }
+
+        guard flock(lockDescriptor, LOCK_EX) == 0 else {
+            let code = errno
+            throw StorageError.openFailed("PendingIntentOps flock failed (errno \(code))")
+        }
+        defer { _ = flock(lockDescriptor, LOCK_UN) }
+
+        return try body()
+    }
+
+    static func readPendingUnlocked(from fileURL: URL) throws -> PendingSpoolReadResult {
+        let rawLines = try readRawNonEmptyLines(from: fileURL)
+        if rawLines.isEmpty {
+            return PendingSpoolReadResult(operations: [], malformedLineCount: 0)
+        }
+        let decoder = makeDecoder()
+        var operations: [PendingIntentOp] = []
+        var seenIds = Set<UUID>()
+        var malformedCount = 0
+
+        for line in rawLines {
+            guard let data = line.data(using: .utf8),
+                let decoded = try? decoder.decode(PendingIntentOp.self, from: data)
+            else {
+                malformedCount += 1
+                continue
+            }
+            if seenIds.insert(decoded.id).inserted {
+                operations.append(decoded)
+            }
+        }
+        return PendingSpoolReadResult(operations: operations, malformedLineCount: malformedCount)
+    }
+
+    static func acknowledgeUnlocked(
+        at fileURL: URL,
+        processedIds: Set<UUID>,
+        dropMalformedLines: Bool
+    ) throws {
+        let rawLines = try readRawNonEmptyLines(from: fileURL)
+        if rawLines.isEmpty {
+            removeSpoolAndStagingUnlocked(at: fileURL)
+            return
+        }
+        let decoder = makeDecoder()
+        var remainingLines: [String] = []
+        for line in rawLines {
+            guard let data = line.data(using: .utf8),
+                let decoded = try? decoder.decode(PendingIntentOp.self, from: data)
+            else {
+                if !dropMalformedLines {
+                    remainingLines.append(line)
+                }
+                continue
+            }
+            if !processedIds.contains(decoded.id) {
+                remainingLines.append(line)
+            }
+        }
+        if remainingLines.isEmpty {
+            removeSpoolAndStagingUnlocked(at: fileURL)
+        } else {
+            try writeLinesAtomicallyAndSync(remainingLines, to: fileURL)
+        }
+    }
+
+    static func removeSpoolAndStagingUnlocked(at fileURL: URL) {
+        let fileManager = FileManager.default
+        if fileManager.fileExists(atPath: fileURL.path) {
+            try? fileManager.removeItem(at: fileURL)
+        }
+        let dirURL = fileURL.deletingLastPathComponent()
+        let stagingPrefix = "\(fileURL.lastPathComponent).tmp."
+        guard
+            let items = try? fileManager.contentsOfDirectory(
+                at: dirURL,
+                includingPropertiesForKeys: nil,
+                options: [.skipsHiddenFiles]
+            )
+        else {
+            return
+        }
+        for item in items where item.lastPathComponent.hasPrefix(stagingPrefix) {
+            try? fileManager.removeItem(at: item)
+        }
     }
 
     static func readRawNonEmptyLines(from fileURL: URL) throws -> [String] {
@@ -128,20 +232,20 @@ extension PendingIntentSpool {
     }
 
     private static func syncFileDescriptor(at fileURL: URL) throws {
-        let fd = open(fileURL.path, O_RDWR)
-        guard fd >= 0 else {
+        let fileDescriptor = open(fileURL.path, O_RDWR)
+        guard fileDescriptor >= 0 else {
             let code = errno
             throw StorageError.openFailed("PendingIntentOps open for fsync failed (errno \(code))")
         }
-        defer { _ = close(fd) }
+        defer { _ = close(fileDescriptor) }
 
         #if canImport(Darwin)
-        if fcntl(fd, F_FULLFSYNC) != 0 && fsync(fd) != 0 {
+        if fcntl(fileDescriptor, F_FULLFSYNC) != 0 && fsync(fileDescriptor) != 0 {
             let code = errno
             throw StorageError.openFailed("PendingIntentOps fsync failed (errno \(code))")
         }
         #else
-        guard fsync(fd) == 0 else {
+        guard fsync(fileDescriptor) == 0 else {
             let code = errno
             throw StorageError.openFailed("PendingIntentOps fsync failed (errno \(code))")
         }
@@ -149,9 +253,9 @@ extension PendingIntentSpool {
     }
 
     private static func bestEffortSyncDirectory(at directoryURL: URL) {
-        let dirFd = open(directoryURL.path, O_RDONLY)
-        guard dirFd >= 0 else { return }
-        _ = fsync(dirFd)
-        _ = close(dirFd)
+        let directoryDescriptor = open(directoryURL.path, O_RDONLY)
+        guard directoryDescriptor >= 0 else { return }
+        _ = fsync(directoryDescriptor)
+        _ = close(directoryDescriptor)
     }
 }

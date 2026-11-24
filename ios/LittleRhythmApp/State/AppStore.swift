@@ -282,7 +282,7 @@ public final class AppStore {
         if pendingPersistentDatabaseURL == nil {
             isBootstrapped = true
             DiagnosticsManager.shared.lifecycle.info(
-                "AppStore bootstrap complete schema=\(self.currentSchemaVersion, privacy: .public)"
+                "AppStore bootstrap complete schema=\(self.currentSchemaVersion, privacy: .private)"
             )
         }
     }
@@ -405,12 +405,14 @@ public final class AppStore {
             if !isBootstrapped {
                 isBootstrapped = true
                 DiagnosticsManager.shared.lifecycle.info(
-                    "AppStore deferred unlock bootstrap complete schema=\(self.currentSchemaVersion, privacy: .public)"
+                    "AppStore deferred unlock bootstrap complete schema=\(self.currentSchemaVersion, privacy: .private)"
                 )
             }
         } catch {
             DiagnosticsManager.shared.logError(.storage, operation: "reloadAll", error: error)
-            lastErrorMessage = l10n.errorMessage(for: error)
+            if !PendingIntentDispatcher.isDatabaseLockOrAccessError(error) {
+                lastErrorMessage = l10n.errorMessage(for: error)
+            }
         }
     }
 

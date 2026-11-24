@@ -76,8 +76,11 @@ extension SwitchBreastSideLiveActivityIntent {
             } else {
                 await IntentExecutionBridge.endAllFeedLiveActivities()
             }
-        case .spooled(let op):
-            await FeedLiveActivityStateBridge.applySpooledSwitchSide(at: op.queuedAtUtc, targetSide: op.breastSide)
+        case .spooled(let operation):
+            await FeedLiveActivityStateBridge.applySpooledSwitchSide(
+                at: operation.queuedAtUtc,
+                targetSide: operation.breastSide
+            )
         }
         await IntentExecutionBridge.reloadWidgetsAndNotifyStore()
         #endif
@@ -152,8 +155,8 @@ extension PauseResumeFeedLiveActivityIntent {
             } else {
                 await IntentExecutionBridge.endAllFeedLiveActivities()
             }
-        case .spooled(let op):
-            await FeedLiveActivityStateBridge.applySpooledTogglePause(at: op.queuedAtUtc)
+        case .spooled(let operation):
+            await FeedLiveActivityStateBridge.applySpooledTogglePause(at: operation.queuedAtUtc)
         }
         await IntentExecutionBridge.reloadWidgetsAndNotifyStore()
         #endif

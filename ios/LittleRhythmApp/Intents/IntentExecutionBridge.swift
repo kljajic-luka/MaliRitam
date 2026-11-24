@@ -35,14 +35,13 @@ enum IntentExecutionBridge {
     }
 
     static func makeSpool() throws -> PendingIntentSpool {
-        let spoolURL = try DatabaseLocator.defaultPendingIntentSpoolURL()
-        return PendingIntentSpool(fileURL: spoolURL)
+        try PendingIntentSpool.defaultShared()
     }
 
     static func makeContext() throws -> StorageContext {
         let dbURL = try DatabaseLocator.defaultDatabaseURL()
         let spoolURL = DatabaseLocator.pendingIntentSpoolURL(forDatabaseURL: dbURL)
-        let spool = PendingIntentSpool(fileURL: spoolURL)
+        let spool = PendingIntentSpool.shared(for: spoolURL)
         let repository = try SQLiteEventStore(databaseURL: dbURL)
         let clock = SystemClock()
         let service = EventService(
@@ -67,7 +66,7 @@ enum IntentExecutionBridge {
         commit: @Sendable (StorageContext) async throws -> Value
     ) async throws -> PendingIntentOutcome<Value> {
         let clock = SystemClock()
-        let op = PendingIntentOp(
+        let operation = PendingIntentOp(
             kind: kind,
             queuedAtUtc: clock.now,
             enteredTimeZoneId: clock.timeZone.identifier,
@@ -80,12 +79,12 @@ enum IntentExecutionBridge {
 
         do {
             let outcome = try await PendingIntentDispatcher.executeOrSpool(
-                op: op,
+                operation: operation,
                 isProtectedDataAvailable: { await isProtectedDataAvailable() },
                 spool: spool,
                 commit: {
                     let context = try makeContext()
-                    _ = try? await context.service.replayPendingIntentSpool()
+                    _ = try await context.service.replayPendingIntentSpool()
                     return try await commit(context)
                 }
             )
@@ -135,16 +134,16 @@ enum IntentExecutionBridge {
         if let prefs = try? await service.loadPreferences(),
             let home = try? await service.homeSnapshot()
         {
-            let tz = TimeZone.current
+            let timeZone = TimeZone.current
             await SleepLiveActivityController().sync(
                 activeSleep: home.activeSleep,
                 preferences: prefs,
-                timeZone: tz
+                timeZone: timeZone
             )
             await FeedLiveActivityController().sync(
                 activeFeed: home.activeFeed,
                 preferences: prefs,
-                timeZone: tz
+                timeZone: timeZone
             )
         }
         #if canImport(WidgetKit) && os(iOS)

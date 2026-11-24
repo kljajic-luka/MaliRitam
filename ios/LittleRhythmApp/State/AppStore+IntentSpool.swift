@@ -117,7 +117,7 @@ extension AppStore {
     ) {
         let repository = try SQLiteEventStore(databaseURL: databaseURL)
         let spoolURL = DatabaseLocator.pendingIntentSpoolURL(forDatabaseURL: databaseURL)
-        let spool = PendingIntentSpool(fileURL: spoolURL)
+        let spool = PendingIntentSpool.shared(for: spoolURL)
         let widgetStore = WidgetProjectionStore()
         let service = EventService(
             repository: repository,

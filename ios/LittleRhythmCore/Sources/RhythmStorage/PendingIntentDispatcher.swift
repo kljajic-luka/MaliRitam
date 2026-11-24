@@ -13,7 +13,7 @@ public enum PendingIntentOutcome<Value: Sendable>: Sendable {
 /// Guarantees an intent only succeeds when EITHER durable SQLite commit OR durable `fsync` spool succeeds.
 public enum PendingIntentDispatcher {
     public static func executeOrSpool<Value: Sendable>(
-        op: PendingIntentOp,
+        operation: PendingIntentOp,
         isProtectedDataAvailable: @Sendable () async -> Bool,
         spool: PendingIntentSpool,
         commit: @Sendable () async throws -> Value
@@ -29,8 +29,8 @@ public enum PendingIntentDispatcher {
             }
         }
 
-        try await spool.append(op)
-        return .spooled(op)
+        try await spool.append(operation)
+        return .spooled(operation)
     }
 
     /// Distinguishes Class A lock/auth/open/I/O failures from normal domain validation or state errors.
