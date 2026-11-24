@@ -19,10 +19,12 @@ ios/
 │   ├── 03-DESIGN-SYSTEM-QUIET-NOTEBOOK.md   # Quiet Bedside Notebook tokens, Canvas clock, Charts, a11y
 │   ├── 04-CLINICAL-COPY-AND-COMPLIANCE.md   # 3-layer trust boundary, citations, Apple/ZZPL compliance
 │   ├── 05-ENGINEERING-QA-CICD-AND-OPERATIONS.md # Build configs, MetricKit/OSLog, CI/CD, screenshot harness
-│   └── 06-MULTI-AGENT-EXECUTION-PLAYBOOK.md # 7 workstreams, file ownership, gates & Coordinator prompt
+│   ├── 06-MULTI-AGENT-EXECUTION-PLAYBOOK.md # 7 workstreams, file ownership, gates & Coordinator prompt
+│   ├── 07-MONETIZATION-AND-GROWTH-PLAN.md   # StoreKit 2 Pro (v1.1), Routine CKShare, Serbian tax/legal & Stage D gates
+│   └── 08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md # 1-20 Maternal UX ranking, 4-wave v1.1-v2.0 specs, SQLite v4-v6 & OSLog rules
 ├── AUDIT.md                           # M0 read-only inventory of legacy Next.js prototype
 ├── ARCHITECTURE.md                    # High-level architectural overview (reconciled to v2)
-├── DECISIONS.md                       # Architecture Decision Records (ADR-001..018+)
+├── DECISIONS.md                       # Architecture Decision Records (ADR-001..023+)
 ├── THREAT_MODEL.md                    # Local-first & portability threat model
 ├── COPY_GLOSSARY_SR.md                # Gender-neutral Serbian Ekavica/Latinica + English copy contract (v2)
 ├── QA_DEVICE_RUNBOOK.md               # Real-device USB sideloading & 3 A.M. QA runbook
