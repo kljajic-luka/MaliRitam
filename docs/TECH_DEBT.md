@@ -20,18 +20,25 @@
   - **Done (Phase 3C):** `NurseryTheme.swift` (`1,244` lines -> `9` cohesive `<= 208`-line Design/L10n files + iOS 26 Dynamic Type button clipping fix).
   - **Done (Phase 3D):** `CaptureSheets.swift` (`1,387` lines -> `8` cohesive `<= 287`-line Views files + AX5 capture-sheet detent/wrapping fix, iOS 26 Liquid Glass Cancel fix, and Tier 2 Linux Swift `6.3.2` bump).
   - **Done (Phase 3E):** `HistoryView.swift` (`1,484` lines -> `10` cohesive `<= 246`-line Views files under `ios/LittleRhythmApp/Views/` with zero `.xcodeproj` edits via XcodeGen).
-  - Next priority splits: `UtilitySheets.swift` (1,501 — after PR #14 merges), `HomeView.swift` (1,443), `AppStore.swift` (1,323), `Models.swift` (1,146).
+  - Next priority splits: `UtilitySheets.swift` (1,521), `HomeView.swift` (1,446), `AppStore.swift` (1,323), `Models.swift` (1,146).
 - **[P2 · Dead Code] Run `outskirts scan --strict --config ios/.outskirts.yml` after each module split:**
   - Prune unreachable helpers and stale view code left behind during refactoring.
 - **[DONE · Phase 3B · Project Generation (`ADR-019`)] Transition `ios/LittleRhythm.xcodeproj` to gitignored XcodeGen output:**
   - `ios/project.yml` is now the single source of truth; `ios/LittleRhythm.xcodeproj/` is untracked & gitignored; Tier 3/4 CI, `xcode27-readiness.yml`, and `audit_copy_and_release.sh` run `./scripts/gen-xcodeproj.sh` and enforce 3-config build-setting & `PrivacyInfo.xcprivacy` parity.
 
+## Pre-Public-Launch Hardening Gates (`ADR-022` — Queued Before Stage B App Store Submission)
+
+- **[P0 · Pre-Stage B · 3 a.m. Lock-Screen Safety] Add Class C `PendingIntentOps.jsonl` Atomic Spool + `isProtectedDataAvailable` Guard (`fix/live-activity-locked-spool`, Account B/A):**
+  - Keep primary SQLite strictly at `FileProtectionType.complete` (Class A). Fix the Apple Watch Smart Stack `.requiresAuthentication` bypass and silent `try?` error swallowing in `StopSleepLiveActivityIntent.swift` / `FeedLiveActivityIntents.swift` / `LittleRhythmShortcuts.swift` by appending locked-state mutations (`CLOCK_MONOTONIC_RAW` + boot UUID + wall clock) to a Class C `PendingIntentOps.jsonl` spool in private App Support, replaying on next unlock, never ending a Live Activity on uncommitted failure, and migrating `openAppWhenRun = false` to iOS 26 `supportedModes = .background`.
+- **[P0 · Pre-Stage B · App Review Lexical Scrub] Rename `"Nega i terapija"` -> `"Dnevna nega"` / `"Daily care notes"` (`copy/daily-care-lexical-scrub`, Account A):**
+  - Replace user-facing `"Nega i terapija"` / `"Care & therapy"` with `"Dnevna nega"` / `"Daily care notes"`, replace preset `"lek"` / `"medication"` label with `"Lična beleška"` / `"Custom note"` (preserving internal SQLite enum `'medication'` for backwards compatibility), reframe the 30-minute duplicate prompt as neutral accidental double-tap debounce copy, and tighten `scripts/lint-copy.py` exemptions.
+
 ## Low Priority / Release Gates (Phase 4 & Post-v1.0 Parking)
 
 - **[P3 · Phase 4 Gate] Promote full-tree `--strict` lint & format (`./scripts/check.sh --all`):**
   - Flip CI from changed-file strict checking to entire `ios/` tree strict checking once Phase 3 reaches 0 files >400 lines.
-- **[P3 · Platform Deadline] Verify Xcode 27 / iOS 27 SDK scene-based lifecycle build before April 2027:**
-  - Run manual `workflow_dispatch` on GitHub's `xcode-27` preview image well ahead of Apple's April 2027 upload mandate.
-- **[P3 · App Store Connect] File Regulated Medical Device Status = `No`:**
-  - Mandatory in EEA, UK, and US by early 2027 for Health & Fitness / Medical apps.
-- **[Parked · v1.1 / v2.0]** `Mali Ritam Pro` StoreKit 2 one-time unlock (`ADR-016`), multi-baby UI switching (`babies` table already present in schema v2), and conditional cross-platform sync (only if external caregiver poll validates demand).
+- **[P3 · Platform Deadline] Verify Xcode 27.1+ / iOS 27 SDK & automate `iPhone Duo` screenshots (`1398 × 2034`, `2007 × 2853`) before April 2027:**
+  - Run manual `workflow_dispatch` on GitHub's `xcode-27` image well ahead of Apple's April 2027 upload & screenshot mandate.
+- **[P3 · App Store Connect] Configure `Lifestyle` + `9+` Age Rating + France (`FR`) exclusion + Accessibility Nutrition Labels (`ADR-022`):**
+  - Set Regulated Medical Device Status = `No` if prompted; uncheck France (`FR`) at v1.0 launch pending ANSSI encryption declaration.
+- **[Parked · v1.1.0 / v2.0 (`ADR-022`)]** `Mali Ritam Pro` StoreKit 2 one-time Family-Shareable unlock (`$9.99 USD` RS / `€24.99` EU / `$24.99` US, `watchOS` cut, adding Routine-Only CloudKit `CKShare` with `Dnevna nega` physically excluded + Pumping/Milk-Stash Countdown + Newborn Weight Log + daytime `07:00–21:00` Pro overview), and hard-gated `Stage D` cross-platform sync (`>= 12,000–15,000` sustained MAU + priced smoke test + Serbian `d.o.o.` + EU/UK Art. 27 Reps + Android PWA).
