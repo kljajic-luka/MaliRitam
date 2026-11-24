@@ -1,0 +1,3 @@
+{
+  "install": "./scripts/setup-linux-swift.sh"
+}

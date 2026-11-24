@@ -3,43 +3,44 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-24T17:14:00Z`
-- **Verified `main` Head:** `2c7c30d` (PRs #1–#15, #18 merged; PR #17 merging on top)
+- **Last Updated (UTC):** `2026-11-24T17:55:00Z`
+- **Verified `main` Head:** `b9f8420` + PR #16 merging cleanly (**0 other open PRs in flight**)
+- **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via GitHub Actions cloud Mac when ready)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **#16** | `chore/ci-cost-guard-and-kickoff-rules` | **Account C** (Gov / CI / Docs) | CI cost guard, Zero Manual Chores & Kickoff rules, `$0` Linux Swift 6.3.2 setup | Open (overlaps `scripts/setup-linux-swift.sh`, `scripts/check.sh`, and `docs/*` — rebase onto latest `main` before merging) |
+| *(none once PR #16 squash-merges)* | — | — | **All PRs #1–#18 reconciled on `main`! Run 1 session at a time (`1 Goal = Hard Stop`).** | Clean |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
-| **#17** | *(merging)* | **Account A** (UI / A11y) | **MERGING** — Phase 3E: split `HistoryView.swift` (`1,484` lines) into 10 cohesive `<= 246`-line SwiftUI files (`18` -> `17` files >400 lines), zero UI/AX5/privacy changes, independent review `APPROVE`. |
+| **#16** | *(merging)* | **Account C** (Gov / CI / Docs) | **MERGING** — Stopped `ios-ci.yml` PR double-burn, added `.agents/environment.json`, locked in `iPad + iPhone Only` (No MacBook) + `Zero Manual Chores` + `1 Goal = Hard Stop` anti-context-bloat rules, and recorded Founder Decisions #2 & #3. |
+| **#17** | `b9f8420` | **Account A** (UI / A11y) | **MERGED** — Phase 3E: split `HistoryView.swift` (`1,484` lines) into 10 cohesive `<= 246`-line SwiftUI files (`18` -> `17` files >400 lines), zero UI/AX5/privacy changes, independent review `APPROVE`. |
 | **#18** | `2c7c30d` | **Account B** (Storage / Timers / Core) | **MERGED** — `ADR-021`: Sleep-safe monotonic active Sleep & Breastfeeding timers, SQLite `v2 -> v3` migration with `pre-v2.bak` snapshot, `81/81` Linux core tests green, and `$0.00` `scripts/setup-linux-swift.sh`. |
 | **#15** | `498af78` | **Account C** (Gov / CI / Docs) | **MERGED** — Added `docs/TASK_BOARD.md`, `.agents/rules/{multi-account-coordination,pii-session-hygiene}.md`, and synced living maps. |
 | **#14** | `714a4c8` | **Account B** (Storage / Backup) | **MERGED** — `ADR-020`: WAL-safe pre-migration SQLite snapshots, `25 MB` import cap, calm `"Last backup"` status (`lastBackupExportedAtUtc`), frozen v2 backup & 3-year scale tests. |
 | **#12** | `f0253bb` | **Account A** (UI / A11y) | **MERGED** — Narrowed `AccessibilityAuditSupport.swift` chrome contrast exemptions, achieved **100% green Tier 4** live contrast audits across all 4 tabs + `FeedCaptureSheet` + `11/11` Visual QA (`d321f02`), deepened Day `secondaryText` (`#3B4D49`), and added 36-pair WCAG contrast gate in `scripts/lint-copy.py`. |
-| **#13** | `5368bf8` | **Account C** (Gov / CI / Docs) | **MERGED** — Hardened `guard-paths.py` & capped `stop-handoff.py` (`test-hooks.py`), added `check.sh --quiet`, `.agents/skills/{independent-review,founder-explain}`, [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md), and 2026–2027 App Store compliance docs. |
 
 ## Locked Files
 
 | Locked File Path | Locked By | Reason / Unlock Condition |
 |---|---|---|
-| *(none for Swift views)* | — | All PR #14 and PR #18 Swift locks (`UtilitySheets.swift`, `HomeView.swift`, `AppStore.swift`, `Models.swift`, `BackupImportSheets.swift`) are **unlocked** on `main`. |
+| *(none)* | — | **Zero open PRs / zero file locks.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
 
 ## Blocked Queue & External Gates
 
 - **`BLOCKED: GitHub Actions monthly quota / $0.00 spending limit reached`** — Remote runners fail pre-flight with `steps: 0`; local Linux Swift 6.3.2 verification (`./scripts/setup-linux-swift.sh` + `./scripts/check.sh`) runs live `swift-format --strict` and `81/81` `LittleRhythmCore` tests at `$0.00`.
-- **`BLOCKED (needs Mac/device):` macOS `RhythmBackup` (`CryptoKit`/`CommonCrypto`), `swiftlint`, `xcodebuild`, physical iPhone 3–5 night dark-room validation & detached Console.app `0xdead10cc` check** — ([`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md)).
-- **`BLOCKED (Founder-only):` App Store Connect & legal calls** — Needs Founder-only calls in [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (Category, Individual vs. Legal Entity / EU DSA, App Name, Privacy Policy legal review).
+- **`BLOCKED (no Mac — iPad/iPhone only):` Local Xcode / cable installs unavailable while MacBook is broken** — Never ask the Product Owner to use a Mac. When ready to test on iPhone, use **Mac-free GitHub Actions (`macos-26`) -> TestFlight** (requires Apple Developer `$99/yr` + App Store Connect API Key from iPad Safari + ~$5 GitHub Actions budget).
+- **`BLOCKED (Pre-App-Store Phase 4):` Human sign-offs & legal review** — 3 human sign-offs (pediatrician, nurse, Serbian proofreader) + ZZPL/GDPR lawyer review before public App Store launch.
 
-## Next Recommended Queue
+## Single-Mission Next Queue (Pick ONE Chat at a Time)
 
-1. **Phase 3F (Account A):** Split `ios/LittleRhythmApp/Views/UtilitySheets.swift` (`1,521` lines — unlocked!) into cohesive `<= 300`-line files (`17` -> `16` files >400 lines).
-2. **Phase 3G (Account A):** Split `ios/LittleRhythmApp/Views/HomeView.swift` (`1,443` lines).
-3. **Phase 3H (Account B):** Split `ios/LittleRhythmApp/State/AppStore.swift` (`1,336` lines) or `ios/LittleRhythmCore/Sources/RhythmDomain/Models.swift` (`1,151` lines).
+1. **Option A (`$0` Linux Housekeeping — Account A, Phase 3F):** Split `ios/LittleRhythmApp/Views/UtilitySheets.swift` (`1,521` lines) into cohesive `<= 300`-line files (`17` -> `16` files >400 lines), verify with `./scripts/setup-linux-swift.sh && ./scripts/check.sh`, merge, and hard-stop.
+2. **Option B (Mac-Free iPhone TestFlight Pipeline — Account C):** Add manual `.github/workflows/testflight-upload.yml` (`macos-26` + XcodeGen + automatic cloud signing via App Store Connect API Key) + a 1-page iPad Safari setup checklist, merge, and hard-stop.
+3. **Option C (`$0` Linux Housekeeping — Account A, Phase 3G):** Split `ios/LittleRhythmApp/Views/HomeView.swift` (`1,446` lines), merge, and hard-stop.
 
 ## Account Lane Ownership
 

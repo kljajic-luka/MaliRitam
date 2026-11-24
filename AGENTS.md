@@ -3,17 +3,20 @@
 Native local-first, privacy-first iOS baby care and daily rhythm tracker (Swift 6.0, SwiftUI, iOS 17.0+, zero third-party SDKs).
 The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER read, index, or modify `legacy-web/` during iOS tasks.**
 
-## Product Owner Communication Rule (Always On)
+## Product Owner Communication & Execution Rules (Always On)
 
 - **Match the Product Owner's language** in each session (English or Serbian `sr-Latn`, Ekavica), keeping all explanations clear, practical, and jargon-light (framed around what a parent/caregiver experiences at 3 a.m. and clear engineering trade-offs). Note: in-app copy always remains strictly bilingual `sr-Latn` (Ekavica) + `en`.
-- **Always end every stop or checkpoint with interactive questions** (using `ask_question`) proposing concrete next steps with at least one `(Recommended)` option.
+- **Hardware Reality (`iPad + iPhone Only` — No MacBook):** The Product Owner's MacBook is currently broken; only an **iPad and an iPhone** are available. **Never** ask the Product Owner to run macOS terminal/Xcode commands or USB-cable installs, and **never** re-ask already-recorded decisions in `docs/FOUNDER_DECISIONS.md`. Mark Mac-only checks `BLOCKED (no Mac — iPad/iPhone only)` without nagging; route iPhone installs via cloud CI -> TestFlight when requested.
+- **Zero Manual Chores Rule:** Once the Product Owner approves a step or independently reviewed PR in chat, agents execute all GitHub/CLI/merge/rebase/doc steps themselves (including `gh pr merge --squash --admin --delete-branch` when authorized) and only interrupt for physical iPhone testing, Apple ID/payment/legal identity, human clinical/language sign-offs, or hard HTTP 403 token blocks.
+- **1 Goal = Hard Stop + Kickoff Rule (Anti-Context-Bloat):** Execute **one single atomic goal per chat** (and run **1 session at a time** by default so status docs never collide). Once that single PR is verified and merged, output a **`✅ MISSION COMPLETE — CLOSE THIS CHAT`** box + **one** short copy-paste Kickoff Prompt (`Account A|B|C` + exact single goal), and set the first `ask_question` option to **`(Recommended) Done — closing this chat now`** instead of chaining another task in the same chat.
 
 ## Essential Commands
 
+- Bootstrap `$0` Linux Swift `6.3.2` + SQLite devbox (Ubuntu 24.04): `./scripts/setup-linux-swift.sh`
 - Run unified local gate (required before EVERY completion): `./scripts/check.sh` (pass `--all` for full-tree strict lint)
 - Run copy, Privacy Manifest & export-compliance linter (Linux/macOS): `python3 scripts/lint-copy.py`
 - Run doc, rules & quarantine drift check (Linux/macOS): `python3 scripts/check-docs-drift.py`
-- Run core Swift package tests (macOS): `swift test --package-path ios/LittleRhythmCore`
+- Run core Swift package tests (Linux/macOS): `swift test --package-path ios/LittleRhythmCore --parallel`
 - Run core CLI contract harness & Release isolation audit (macOS): `ios/scripts/audit_copy_and_release.sh`
 - Regenerate Xcode project from `ios/project.yml` (macOS): `./scripts/gen-xcodeproj.sh`
 - Lint / format / dead-code configs: `ios/.swiftlint.yml`, `.swift-format`, `ios/.outskirts.yml`

@@ -28,7 +28,8 @@ Use this skill whenever ending a coding turn, reaching ~85% of a 5-hour Google A
      - Next 1–3 atomic tasks in priority order (tagging recommended model tier: Gemini Pro vs. Gemini Flash).
      - Explicit do-not-touch warnings.
    - Update `docs/PROJECT_STATE.md` (and `ios/GLAVNI_KOMPAS.md` only if Product Owner milestone status changed).
-4. **Checkpoint Commit & Kickoff Prompt:**
-   - Commit clean progress on the feature branch using Conventional Commits (e.g., `chore(wip): checkpoint before account handoff` or the final feature commit).
-   - Provide the Product Owner a short plain-Serbian (`sr-Latn`, Ekavica) summary plus the ready-to-paste 1-line kickoff prompt for the next account:
-     `"Read @docs/PROJECT_STATE.md and @docs/HANDOFF.md, verify git status, and execute Next Action #1 using /plan."`
+4. **Hard-Stop Closure & Next-Session Kickoff Prompt:**
+   - Commit clean progress on the feature branch (or merge the approved PR once verified) using Conventional Commits with `Account: A|B|C` in the commit body.
+   - In the Product Owner's active language (English or Serbian `sr-Latn`, Ekavica), print a short **`✅ MISSION COMPLETE — CLOSE THIS CHAT`** summary plus **one** ready-to-paste Kickoff Prompt naming the target Account (`A`, `B`, or `C`) and exact single mission:
+     `"Account A — Read @docs/PROJECT_STATE.md and @docs/HANDOFF.md, verify git status, execute ONLY Task #1, merge after review/approval, and hard-stop."`
+   - End with `ask_question` where Option 1 is **`(Recommended) Done — closing this chat now`** so sessions never chain extra tasks or bloat context.
