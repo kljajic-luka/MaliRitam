@@ -32,7 +32,8 @@ extension SQLiteEventStore {
                 UPDATE active_feed_draft
                 SET baby_id = ?, started_at_utc = ?, entered_tz = ?, entered_offset_sec = ?,
                     active_side = ?, is_paused = ?, last_resumed_at_utc = ?,
-                    left_accumulated_sec = ?, right_accumulated_sec = ?
+                    left_accumulated_sec = ?, right_accumulated_sec = ?,
+                    boot_session_id = ?, last_resumed_monotonic_sec = ?
                 WHERE singleton_id = 1;
                 """
             let statement = try prepare(query)
@@ -46,6 +47,8 @@ extension SQLiteEventStore {
             try bindOptionalDouble(draft.lastResumedAtUtc?.timeIntervalSince1970, at: 7, stmt: statement)
             try bindInt(max(0, draft.leftAccumulatedSeconds), at: 8, stmt: statement)
             try bindInt(max(0, draft.rightAccumulatedSeconds), at: 9, stmt: statement)
+            try bindOptionalText(draft.bootSessionId, at: 10, stmt: statement)
+            try bindOptionalDouble(draft.lastResumedMonotonicSeconds, at: 11, stmt: statement)
             try stepDone(statement)
         }
         try reapplySidecarSecurityIfFileBacked()
@@ -101,7 +104,8 @@ extension SQLiteEventStore {
         let query = """
             SELECT id, baby_id, started_at_utc, entered_tz, entered_offset_sec,
                    active_side, is_paused, last_resumed_at_utc, left_accumulated_sec,
-                   right_accumulated_sec, created_at_utc
+                   right_accumulated_sec, created_at_utc,
+                   boot_session_id, last_resumed_monotonic_sec
             FROM active_feed_draft
             WHERE singleton_id = 1
             LIMIT 1;
@@ -133,7 +137,9 @@ extension SQLiteEventStore {
                 lastResumedAtUtc: lastResumed,
                 leftAccumulatedSeconds: Int(sqlite3_column_int(row, 8)),
                 rightAccumulatedSeconds: Int(sqlite3_column_int(row, 9)),
-                createdAtUtc: Date(timeIntervalSince1970: sqlite3_column_double(row, 10))
+                createdAtUtc: Date(timeIntervalSince1970: sqlite3_column_double(row, 10)),
+                bootSessionId: columnText(row, index: 11),
+                lastResumedMonotonicSeconds: columnOptionalDouble(row, index: 12)
             )
         }
     }
@@ -144,8 +150,9 @@ extension SQLiteEventStore {
             INSERT INTO active_feed_draft (
                 singleton_id, id, baby_id, started_at_utc, entered_tz, entered_offset_sec,
                 active_side, is_paused, last_resumed_at_utc, left_accumulated_sec,
-                right_accumulated_sec, created_at_utc
-            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                right_accumulated_sec, created_at_utc,
+                boot_session_id, last_resumed_monotonic_sec
+            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             """
         let statement = try prepare(query)
         defer { sqlite3_finalize(statement) }
@@ -160,6 +167,8 @@ extension SQLiteEventStore {
         try bindInt(max(0, draft.leftAccumulatedSeconds), at: 9, stmt: statement)
         try bindInt(max(0, draft.rightAccumulatedSeconds), at: 10, stmt: statement)
         try bindDouble(draft.createdAtUtc.timeIntervalSince1970, at: 11, stmt: statement)
+        try bindOptionalText(draft.bootSessionId, at: 12, stmt: statement)
+        try bindOptionalDouble(draft.lastResumedMonotonicSeconds, at: 13, stmt: statement)
         try stepDone(statement)
     }
 }

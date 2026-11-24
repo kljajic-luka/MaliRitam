@@ -34,7 +34,8 @@ struct FeedNursingTimerSection: View {
     private func activeTimerView(draft: ActiveFeedDraft) -> some View {
         TimelineView(.periodic(from: .now, by: draft.isPaused ? 20.0 : 1.0)) { context in
             let now = context.date
-            let counts = draft.elapsedSeconds(at: now)
+            let monotonic = store.currentMonotonicSample()
+            let counts = draft.elapsedSeconds(at: now, monotonic: monotonic)
             let startedClock = SerbianFormatter.formatClock24(draft.startedAtUtc, in: store.currentTimeZone)
             let spokenTotal = SerbianFormatter.formatDuration(seconds: TimeInterval(counts.total), locale: locale)
 
@@ -46,7 +47,7 @@ struct FeedNursingTimerSection: View {
                     spokenTotal: spokenTotal
                 )
 
-                activeTimerNotice(draft: draft, now: now)
+                activeTimerNotice(draft: draft, now: now, monotonic: monotonic)
 
                 FeedActiveSideButtons(
                     store: store,
@@ -97,10 +98,14 @@ struct FeedNursingTimerSection: View {
     }
 
     @ViewBuilder
-    private func activeTimerNotice(draft: ActiveFeedDraft, now: Date) -> some View {
-        if draft.hasClockRollback(at: now) {
+    private func activeTimerNotice(
+        draft: ActiveFeedDraft,
+        now: Date,
+        monotonic: MonotonicSample?
+    ) -> some View {
+        if draft.hasClockRollback(at: now, monotonic: monotonic) {
             warningNoticeBanner(l10n.feedClockRollbackNotice)
-        } else if draft.isLongRunning(at: now) {
+        } else if draft.isLongRunning(at: now, monotonic: monotonic) {
             warningNoticeBanner(l10n.feedLongRunningNotice)
         }
     }

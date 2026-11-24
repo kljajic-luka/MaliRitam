@@ -38,8 +38,13 @@ extension SQLiteEventStore {
         let nowSeconds = Date().timeIntervalSince1970
         if version == 0 {
             try migrateFreshDatabase(database, timestamp: nowSeconds)
-        } else if version == 1 {
-            try migrateV1ToV2(database, timestamp: nowSeconds)
+        } else {
+            if version == 1 {
+                try migrateV1ToV2(database, timestamp: nowSeconds)
+            }
+            if version <= 2 {
+                try migrateV2ToV3(database)
+            }
         }
     }
 
@@ -52,11 +57,11 @@ extension SQLiteEventStore {
             try executeRaw(v2TablesDDL, on: database)
             try insertDefaultBaby(on: database, nickname: nil, timestamp: timestamp)
             try checkForeignKeys(on: database)
-            try executeRaw("PRAGMA user_version = 2;", on: database)
+            try executeRaw("PRAGMA user_version = 3;", on: database)
             try executeRaw("COMMIT;", on: database)
         } catch {
             try? executeRaw("ROLLBACK;", on: database)
-            throw StorageError.migrationFailed(version: 2, detail: "\(error)")
+            throw StorageError.migrationFailed(version: 3, detail: "\(error)")
         }
     }
 
@@ -85,6 +90,63 @@ extension SQLiteEventStore {
             try? executeRaw("ROLLBACK;", on: database)
             throw StorageError.migrationFailed(version: 2, detail: "\(error)")
         }
+    }
+
+    private static func migrateV2ToV3(_ database: OpaquePointer) throws {
+        try executeRaw("BEGIN IMMEDIATE;", on: database)
+        do {
+            try addColumnIfMissing(
+                table: "active_sleep_draft",
+                column: "boot_session_id",
+                definition: "TEXT",
+                on: database
+            )
+            try addColumnIfMissing(
+                table: "active_sleep_draft",
+                column: "started_monotonic_sec",
+                definition: "REAL",
+                on: database
+            )
+            try addColumnIfMissing(
+                table: "active_feed_draft",
+                column: "boot_session_id",
+                definition: "TEXT",
+                on: database
+            )
+            try addColumnIfMissing(
+                table: "active_feed_draft",
+                column: "last_resumed_monotonic_sec",
+                definition: "REAL",
+                on: database
+            )
+            try checkForeignKeys(on: database)
+            try executeRaw("PRAGMA user_version = 3;", on: database)
+            try executeRaw("COMMIT;", on: database)
+        } catch {
+            try? executeRaw("ROLLBACK;", on: database)
+            throw StorageError.migrationFailed(version: 3, detail: "\(error)")
+        }
+    }
+
+    private static func addColumnIfMissing(
+        table: String,
+        column: String,
+        definition: String,
+        on database: OpaquePointer
+    ) throws {
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(database, "PRAGMA table_info(\(table));", -1, &stmt, nil) == SQLITE_OK,
+            let stmt
+        else {
+            throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
+        }
+        defer { sqlite3_finalize(stmt) }
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            if let namePtr = sqlite3_column_text(stmt, 1), String(cString: namePtr) == column {
+                return
+            }
+        }
+        try executeRaw("ALTER TABLE \(table) ADD COLUMN \(column) \(definition);", on: database)
     }
 
     private static func migrateV1Preferences(

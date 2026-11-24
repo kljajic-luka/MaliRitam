@@ -392,6 +392,8 @@ public struct ActiveSleepDraft: Equatable, Codable, Sendable {
     public var enteredUtcOffsetSeconds: Int
     public var tags: [SleepTag]
     public let createdAtUtc: Date
+    public var bootSessionId: String?
+    public var startedMonotonicSeconds: Double?
 
     public init(
         id: UUID = UUID(),
@@ -400,7 +402,9 @@ public struct ActiveSleepDraft: Equatable, Codable, Sendable {
         enteredTimeZoneId: String,
         enteredUtcOffsetSeconds: Int,
         tags: [SleepTag] = [],
-        createdAtUtc: Date
+        createdAtUtc: Date,
+        bootSessionId: String? = nil,
+        startedMonotonicSeconds: Double? = nil
     ) {
         self.id = id
         self.babyId = babyId
@@ -409,6 +413,8 @@ public struct ActiveSleepDraft: Equatable, Codable, Sendable {
         self.enteredUtcOffsetSeconds = enteredUtcOffsetSeconds
         self.tags = tags
         self.createdAtUtc = createdAtUtc
+        self.bootSessionId = bootSessionId
+        self.startedMonotonicSeconds = startedMonotonicSeconds
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -419,6 +425,8 @@ public struct ActiveSleepDraft: Equatable, Codable, Sendable {
         case enteredUtcOffsetSeconds
         case tags
         case createdAtUtc
+        case bootSessionId
+        case startedMonotonicSeconds
     }
 
     public init(from decoder: Decoder) throws {
@@ -430,21 +438,8 @@ public struct ActiveSleepDraft: Equatable, Codable, Sendable {
         self.enteredUtcOffsetSeconds = try container.decode(Int.self, forKey: .enteredUtcOffsetSeconds)
         self.tags = try container.decodeIfPresent([SleepTag].self, forKey: .tags) ?? []
         self.createdAtUtc = try container.decode(Date.self, forKey: .createdAtUtc)
-    }
-
-    /// Elapsed duration clamped at zero to prevent negative display under clock jumps.
-    public func elapsedSeconds(at now: Date) -> TimeInterval {
-        max(0, now.timeIntervalSince(startedAtUtc))
-    }
-
-    /// True if the device clock moved earlier than the recorded sleep start instant.
-    public func hasClockRollback(at now: Date) -> Bool {
-        now < startedAtUtc
-    }
-
-    /// True once the timer has remained open beyond the neutral review threshold.
-    public func isLongRunning(at now: Date, thresholdHours: Double = 8.0) -> Bool {
-        elapsedSeconds(at: now) >= thresholdHours * 3600.0
+        self.bootSessionId = try container.decodeIfPresent(String.self, forKey: .bootSessionId)
+        self.startedMonotonicSeconds = try container.decodeIfPresent(Double.self, forKey: .startedMonotonicSeconds)
     }
 }
 
@@ -461,6 +456,8 @@ public struct ActiveFeedDraft: Equatable, Codable, Sendable {
     public var leftAccumulatedSeconds: Int
     public var rightAccumulatedSeconds: Int
     public let createdAtUtc: Date
+    public var bootSessionId: String?
+    public var lastResumedMonotonicSeconds: Double?
 
     public init(
         id: UUID = UUID(),
@@ -473,7 +470,9 @@ public struct ActiveFeedDraft: Equatable, Codable, Sendable {
         lastResumedAtUtc: Date? = nil,
         leftAccumulatedSeconds: Int = 0,
         rightAccumulatedSeconds: Int = 0,
-        createdAtUtc: Date
+        createdAtUtc: Date,
+        bootSessionId: String? = nil,
+        lastResumedMonotonicSeconds: Double? = nil
     ) {
         self.id = id
         self.babyId = babyId
@@ -486,74 +485,44 @@ public struct ActiveFeedDraft: Equatable, Codable, Sendable {
         self.leftAccumulatedSeconds = max(0, leftAccumulatedSeconds)
         self.rightAccumulatedSeconds = max(0, rightAccumulatedSeconds)
         self.createdAtUtc = createdAtUtc
+        self.bootSessionId = bootSessionId
+        self.lastResumedMonotonicSeconds = isPaused ? nil : lastResumedMonotonicSeconds
     }
 
-    public func elapsedSeconds(at now: Date) -> (left: Int, right: Int, total: Int) {
-        var left = max(0, leftAccumulatedSeconds)
-        var right = max(0, rightAccumulatedSeconds)
-        if !isPaused, let lastResumedAtUtc {
-            let delta = max(0, Int(now.timeIntervalSince(lastResumedAtUtc).rounded(.down)))
-            if activeSide == .right {
-                right += delta
-            } else {
-                left += delta
-            }
-        }
-        return (left: left, right: right, total: left + right)
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case babyId
+        case startedAtUtc
+        case enteredTimeZoneId
+        case enteredUtcOffsetSeconds
+        case activeSide
+        case isPaused
+        case lastResumedAtUtc
+        case leftAccumulatedSeconds
+        case rightAccumulatedSeconds
+        case createdAtUtc
+        case bootSessionId
+        case lastResumedMonotonicSeconds
     }
 
-    public func hasClockRollback(at now: Date) -> Bool {
-        if now < startedAtUtc { return true }
-        if !isPaused, let lastResumedAtUtc, now < lastResumedAtUtc { return true }
-        return false
-    }
-
-    public func isLongRunning(at now: Date, thresholdHours: Double = 4.0) -> Bool {
-        let total = elapsedSeconds(at: now).total
-        return Double(total) >= thresholdHours * 3600.0
-    }
-
-    public func switchingSide(to newSide: BreastSide, at now: Date) -> ActiveFeedDraft {
-        let normalizedNewSide: BreastSide = (newSide == .right) ? .right : .left
-        let counts = elapsedSeconds(at: now)
-        var copy = self
-        copy.leftAccumulatedSeconds = counts.left
-        copy.rightAccumulatedSeconds = counts.right
-        copy.activeSide = normalizedNewSide
-        copy.lastResumedAtUtc = isPaused ? nil : now
-        return copy
-    }
-
-    public func pausing(at now: Date) -> ActiveFeedDraft {
-        if isPaused { return self }
-        let counts = elapsedSeconds(at: now)
-        var copy = self
-        copy.leftAccumulatedSeconds = counts.left
-        copy.rightAccumulatedSeconds = counts.right
-        copy.isPaused = true
-        copy.lastResumedAtUtc = nil
-        return copy
-    }
-
-    public func resuming(at now: Date) -> ActiveFeedDraft {
-        if !isPaused { return self }
-        var copy = self
-        copy.isPaused = false
-        copy.lastResumedAtUtc = now
-        return copy
-    }
-
-    public func resolvedBreastSide() -> BreastSide {
-        if leftAccumulatedSeconds > 0 && rightAccumulatedSeconds > 0 {
-            return .both
-        }
-        if leftAccumulatedSeconds > 0 {
-            return .left
-        }
-        if rightAccumulatedSeconds > 0 {
-            return .right
-        }
-        return activeSide == .right ? .right : .left
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(UUID.self, forKey: .id)
+        self.babyId = try container.decodeIfPresent(UUID.self, forKey: .babyId) ?? BabyProfile.defaultBabyId
+        self.startedAtUtc = try container.decode(Date.self, forKey: .startedAtUtc)
+        self.enteredTimeZoneId = try container.decode(String.self, forKey: .enteredTimeZoneId)
+        self.enteredUtcOffsetSeconds = try container.decode(Int.self, forKey: .enteredUtcOffsetSeconds)
+        let decodedSide = try container.decode(BreastSide.self, forKey: .activeSide)
+        self.activeSide = (decodedSide == .right) ? .right : .left
+        self.isPaused = try container.decode(Bool.self, forKey: .isPaused)
+        let decodedResumed = try container.decodeIfPresent(Date.self, forKey: .lastResumedAtUtc)
+        self.lastResumedAtUtc = self.isPaused ? nil : (decodedResumed ?? self.startedAtUtc)
+        self.leftAccumulatedSeconds = max(0, try container.decodeIfPresent(Int.self, forKey: .leftAccumulatedSeconds) ?? 0)
+        self.rightAccumulatedSeconds = max(0, try container.decodeIfPresent(Int.self, forKey: .rightAccumulatedSeconds) ?? 0)
+        self.createdAtUtc = try container.decode(Date.self, forKey: .createdAtUtc)
+        self.bootSessionId = try container.decodeIfPresent(String.self, forKey: .bootSessionId)
+        let decodedMono = try container.decodeIfPresent(Double.self, forKey: .lastResumedMonotonicSeconds)
+        self.lastResumedMonotonicSeconds = self.isPaused ? nil : decodedMono
     }
 }
 

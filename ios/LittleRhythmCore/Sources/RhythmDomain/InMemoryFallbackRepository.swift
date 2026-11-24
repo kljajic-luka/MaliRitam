@@ -128,12 +128,18 @@ public actor InMemoryFallbackRepository: EventRepository {
 
     public func clearActiveSleepDraft() async throws { activeSleepDraft = nil }
 
-    public func commitActiveSleep(endedAtUtc: Date, newEventId: UUID, now: Date) async throws -> BabyEvent {
+    public func commitActiveSleep(
+        occurredAtUtc: Date? = nil,
+        endedAtUtc: Date,
+        newEventId: UUID,
+        now: Date
+    ) async throws -> BabyEvent {
         guard let draft = activeSleepDraft else { throw StorageError.noActiveSleepDraft }
+        let startInstant = occurredAtUtc ?? draft.startedAtUtc
         let event = BabyEvent(
             id: newEventId,
             babyId: draft.babyId,
-            occurredAtUtc: draft.startedAtUtc,
+            occurredAtUtc: startInstant,
             enteredTimeZoneId: draft.enteredTimeZoneId,
             enteredUtcOffsetSeconds: draft.enteredUtcOffsetSeconds,
             payload: .sleep(SleepDetails(endedAtUtc: endedAtUtc, tags: draft.tags)),
@@ -263,5 +269,5 @@ public actor InMemoryFallbackRepository: EventRepository {
         babies = [fallback.id: fallback]
     }
 
-    public func schemaVersion() async throws -> Int { 2 }
+    public func schemaVersion() async throws -> Int { 3 }
 }

@@ -158,7 +158,9 @@ extension SQLiteEventStore {
             entered_tz TEXT NOT NULL,
             entered_offset_sec INTEGER NOT NULL,
             tags_json TEXT NOT NULL DEFAULT '[]',
-            created_at_utc REAL NOT NULL
+            created_at_utc REAL NOT NULL,
+            boot_session_id TEXT,
+            started_monotonic_sec REAL
         );
 
         CREATE TABLE IF NOT EXISTS active_feed_draft (
@@ -173,7 +175,9 @@ extension SQLiteEventStore {
             last_resumed_at_utc REAL,
             left_accumulated_sec INTEGER NOT NULL DEFAULT 0,
             right_accumulated_sec INTEGER NOT NULL DEFAULT 0,
-            created_at_utc REAL NOT NULL
+            created_at_utc REAL NOT NULL,
+            boot_session_id TEXT,
+            last_resumed_monotonic_sec REAL
         );
 
         CREATE TABLE IF NOT EXISTS care_items (

@@ -154,10 +154,12 @@ public struct HomeView: View {
         tz: TimeZone,
         locale: AppLocale
     ) -> some View {
-        let elapsedText = formatHMS(draft.elapsedSeconds(at: now))
+        let monotonic = store.currentMonotonicSample()
+        let elapsed = draft.elapsedSeconds(at: now, monotonic: monotonic)
+        let elapsedText = formatHMS(elapsed)
         let clockText = SerbianFormatter.formatClock24(draft.startedAtUtc, in: tz)
         let spokenDuration = SerbianFormatter.formatDuration(
-            seconds: draft.elapsedSeconds(at: now),
+            seconds: elapsed,
             locale: locale
         )
 
@@ -216,9 +218,9 @@ public struct HomeView: View {
                 }
             }
 
-            if draft.hasClockRollback(at: now) {
+            if draft.hasClockRollback(at: now, monotonic: monotonic) {
                 noticeStrip(text: l10n.sleepClockRollbackNotice)
-            } else if draft.isLongRunning(at: now) {
+            } else if draft.isLongRunning(at: now, monotonic: monotonic) {
                 noticeStrip(text: l10n.sleepLongRunningNotice)
             }
 
@@ -312,7 +314,8 @@ public struct HomeView: View {
         tz: TimeZone,
         locale: AppLocale
     ) -> some View {
-        let counts = draft.elapsedSeconds(at: now)
+        let monotonic = store.currentMonotonicSample()
+        let counts = draft.elapsedSeconds(at: now, monotonic: monotonic)
         let activeSeconds = draft.activeSide == .right ? counts.right : counts.left
         let activeClockText = formatMS(activeSeconds)
         let totalClockText = formatMS(counts.total)
@@ -354,9 +357,9 @@ public struct HomeView: View {
                 }
             }
 
-            if draft.hasClockRollback(at: now) {
+            if draft.hasClockRollback(at: now, monotonic: monotonic) {
                 noticeStrip(text: l10n.feedClockRollbackNotice)
-            } else if draft.isLongRunning(at: now) {
+            } else if draft.isLongRunning(at: now, monotonic: monotonic) {
                 noticeStrip(text: l10n.feedLongRunningNotice)
             }
 

@@ -14,12 +14,14 @@ public final class FeedLiveActivityController {
         activeFeed: ActiveFeedDraft?,
         preferences: UserPreferences,
         timeZone: TimeZone,
-        now: Date = Date()
+        now: Date = Date(),
+        monotonic: MonotonicSample? = nil
     ) async {
         #if canImport(ActivityKit) && os(iOS)
         guard preferences.feedLiveActivityEnabled,
-              let draft = activeFeed,
-              ActivityAuthorizationInfo().areActivitiesEnabled else {
+            let draft = activeFeed,
+            ActivityAuthorizationInfo().areActivitiesEnabled
+        else {
             await endAll()
             return
         }
@@ -28,7 +30,8 @@ public final class FeedLiveActivityController {
             from: draft,
             locale: preferences.preferredLocale,
             timeZone: timeZone,
-            now: now
+            now: now,
+            monotonic: monotonic
         )
         let content = ActivityContent(state: state, staleDate: nil)
 
@@ -51,7 +54,7 @@ public final class FeedLiveActivityController {
             )
         }
         #else
-        _ = (activeFeed, preferences, timeZone, now)
+        _ = (activeFeed, preferences, timeZone, now, monotonic)
         #endif
     }
 
