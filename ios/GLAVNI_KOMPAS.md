@@ -37,7 +37,7 @@
 **Šta radimo:**
 - Pregledamo svih 11 slika ekrana (mali i standardni iPhone, dan i noć, krupan tekst) i ispravimo svaku vizuelnu sitnicu ako se pojavi.
 - Zaključamo početnu čistu verziju iPhone projekta i sačuvamo je na privatnom GitHub-u (stari veb prototip ostavljamo potpuno po strani).
-- Prebacimo aplikaciju kablom na tvoj iPhone i ti je testiraš 3–5 dana po [Vodiču za testiranje na telefonu](QA_DEVICE_RUNBOOK.md): unos u 2 dodira jednom rukom, noćni izgled u mraku, tajmeri na zaključanom ekranu, vidžet, rezervna kopija i brisanje.
+- Pošaljemo aplikaciju iz GitHub oblaka pravo na **TestFlight** na tvoj iPhone (dok je MacBook u kvaru — bez potrebe za kablom) i ti je testiraš 3–5 dana po [Vodiču za testiranje na telefonu](QA_DEVICE_RUNBOOK.md): unos u 2 dodira jednom rukom, noćni izgled u mraku, tajmeri na zaključanom ekranu, vidžet, rezervna kopija i brisanje.
 
 **Tačka provere za prelazak u Fazu 2:**
 - Ti lično potvrđuješ: *„Aplikacija je mirna, brza, ne bode oči noću i nemam stid da je pošaljem bliskim mamama.“*
@@ -116,16 +116,16 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ### Aktivni dokumenti (ono što stvarno otvaraš)
 1. **`GLAVNI_KOMPAS.md`** *(ovaj fajl)* — Tvoje jedino glavno mesto: gde smo danas, šta radimo ove nedelje i plan od 8 nedelja.
-2. **[Tabla aktivnih zadataka (`TASK_BOARD.md`)](../docs/TASK_BOARD.md)** — Pregled otvorenih PR-ova (`#14`, `#15`), nedavno spojenih (`#12`, `#13`), zauzetih/zaključanih fajlova i blokada između naloga A, B i C.
+2. **[Tabla aktivnih zadataka (`TASK_BOARD.md`)](../docs/TASK_BOARD.md)** — Pregled aktivnih i nedavno spojenih PR-ova (`#1–#18` spojeni), zaključanih fajlova i sledećeg pojedinačnog zadatka.
 3. **[Odluke osnivača (`FOUNDER_DECISIONS.md`)](../docs/FOUNDER_DECISIONS.md)** — Sažetak ljudskih odluka pre Apple prodavnice (kategorija, fizičko/pravno lice za EU DSA, rezervacija imena, pravni pregled).
 4. **[GITHUB_STANDARD.md](GITHUB_STANDARD.md)** — Kratak vodič za čisto čuvanje verzija, prijave grešaka, utiske mama i besplatne GitHub provere.
-5. **[QA_DEVICE_RUNBOOK.md](QA_DEVICE_RUNBOOK.md)** — Korak-po-korak vodič za prebacivanje na tvoj iPhone i lični test u mračnoj sobi (Faza 1).
+5. **[QA_DEVICE_RUNBOOK.md](QA_DEVICE_RUNBOOK.md)** — Korak-po-korak vodič za lični test na tvom iPhone-u u mračnoj sobi (Faza 1).
 6. **[CLINICAL_AND_COPY_REVIEW_PACK.md](CLINICAL_AND_COPY_REVIEW_PACK.md)** — Gotov paket za slanje pedijatru, patronažnoj sestri i lektoru sa mestom za potpis (Faze 2–4).
 7. **[PRIVACY_AND_APP_STORE_PACK.md](PRIVACY_AND_APP_STORE_PACK.md)** — Gotova dvojezična stranica privatnosti i podrške (HTML) + spisak koraka za Apple prodavnicu (Faze 2 i 4).
 
 ### Tehničke reference (za arhitektu i buduće izmene — ne moraš ih čitati svake nedelje)
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Kako su složeni delovi aplikacije.
-- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-019`; `ADR-020` je u otvorenom PR #14).
+- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-021`).
 - [THREAT_MODEL.md](THREAT_MODEL.md) — Spisak bezbednosnih rizika i kako su zaštićeni.
 - [COPY_GLOSSARY_SR.md](COPY_GLOSSARY_SR.md) — Rečnik dozvoljenih i zabranjenih izraza na srpskom i engleskom.
 - [CHANGELOG.md](CHANGELOG.md) — Istorija završenih verzija.

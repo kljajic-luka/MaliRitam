@@ -23,6 +23,7 @@
 - **Local Linux `./scripts/check.sh --base origin/main`:** **PASS (exit `0`)** — `282/282` bilingual keys, `36/36` Day & Night WCAG contrast pairs, `PrivacyInfo.xcprivacy`, `Info.plist`, `check-docs-drift.py` (`AGENTS.md` `< 200` lines, all links & `.agents/rules/*.md` valid), and `33/33` hook tests.
 - **Structural Audit (`scan_swift_metrics.py`):** **PASS** (`127` Swift files, `17` >400 lines, `0` force unwraps, `0` `print`, `0` `swiftlint:disable`, `0` `SQLite3` in Views/Widgets).
 - **`BLOCKED (no Mac — iPad/iPhone only)`:** Local `xcodebuild` / `swiftlint` / USB `Console.app` unavailable while MacBook is broken; physical iPhone testing routes through Mac-free GitHub Actions -> TestFlight when ready.
+- **`BLOCKED (GitHub Actions monthly quota / $0.00 spending limit reached)`:** Remote GitHub-hosted CI runners currently fail pre-flight (`steps: 0`) until the monthly quota resets or a spending cap is added.
 
 ## Single Recommended Mission for Next Fresh Chat (Pick ONE)
 
