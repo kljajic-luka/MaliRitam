@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Optional repository git pre-push hook (enable with: git config core.hooksPath .githooks)
+# Blocks direct pushes to main and runs the unified Mali Ritam local check gate against origin/main.
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [[ "$remote_ref" == "refs/heads/main" ]]; then
+    echo "BLOCKED [pre-push]: Direct pushes to 'main' are forbidden. Push to a feature branch and open a PR." >&2
+    exit 1
+  fi
+done
+
+echo "==> [pre-push] Running Mali Ritam local gate (./scripts/check.sh --quiet)..."
+if git rev-parse --verify origin/main >/dev/null 2>&1; then
+  ./scripts/check.sh --quiet --base origin/main
+else
+  ./scripts/check.sh --quiet
+fi

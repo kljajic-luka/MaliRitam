@@ -22,7 +22,7 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
    - Radi sprečavanja neželjenog kopiranja zapisa van uređaja, lokalna baza podataka označena je atributom `isExcludedFromBackup = true` i ne ulazi u automatske iCloud, Finder ili iTunes rezervne kopije.
    - **Važna napomena:** Ako izgubite telefon ili obrišete aplikaciju bez prethodnog ručnog izvoza JSON ili CSV rezervne kopije, lokalni zapisi se ne mogu povratiti.
 4. **Šifrovane JSON rezervne kopije (`CryptoKit` AES-GCM) i lokalni uvoz:**
-   - U ekranu **Podešavanja -> Rezervna kopija i uvoz** možete izvesti kompletnu JSON rezervnu kopiju (`.json`) ili šifrovanu rezervnu kopiju (`.mrbak`) zaštićenu vašom lozinkom pomoću `CryptoKit` AES-GCM 256-bitnog šifrovanja i PBKDF2-HMAC-SHA256 izvođenja ključa (`210.000` iteracija).
+   - U ekranu **Podešavanja -> Rezervna kopija i uvoz** možete izvesti kompletnu JSON rezervnu kopiju (`.json`) ili šifrovanu rezervnu kopiju (`.mrbak`) zaštićenu vašom lozinkom pomoću `CryptoKit` AES-GCM 256-bitnog šifrovanja i PBKDF2-HMAC-SHA256 izvođenja ključa (`600.000` iteracija).
    - Lokalni uvoz iz veb verzije aplikacije Mali Ritam (`.json`) ili iz aplikacija Nara Baby / Huckleberry (`.csv`) izvršava se 100% na vašem telefonu bez slanja datoteka na internet.
 5. **Stroga privatnost sekcije `Nega i terapija`:**
    - Zapisi u sekciji `Nega i terapija` služe isključivo kao vaša lična evidencija na telefonu i automatski su isključeni iz pregleda `Za smenu`, `Za pregled`, `Dnevna razglednica`, CSV izvoza, Vidžeta na početnom ekranu i aktivnosti na zaključanom ekranu.
@@ -55,7 +55,7 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
    - The database, WAL/SHM sidecars, widget projection file, and temporary export files are excluded from automatic iCloud and Finder/iTunes backups.
    - **Important:** Because automatic cloud backups are disabled, records cannot be recovered if your phone is lost or erased unless you have exported a manual JSON or CSV backup.
 4. **Encrypted JSON Backups (`CryptoKit` AES-GCM) & On-Device Importers:**
-   - In **Settings -> Backup & import**, you can export a full JSON v2 backup (`.json`) or an encrypted backup (`.mrbak`) protected with your passphrase using `CryptoKit` 256-bit AES-GCM and PBKDF2-HMAC-SHA256 (`210,000` iterations).
+   - In **Settings -> Backup & import**, you can export a full JSON v2 backup (`.json`) or an encrypted backup (`.mrbak`) protected with your passphrase using `CryptoKit` 256-bit AES-GCM and PBKDF2-HMAC-SHA256 (`600,000` iterations).
    - Importing from the Legacy Mali Ritam Web App (`.json`) or Nara Baby / Huckleberry (`.csv`) runs 100% locally on your iPhone.
 5. **Strict Isolation of Private `Care & therapy` Records:**
    - Entries in `Care & therapy` are stored strictly as your private on-device record and are never included in `Shift Handoff`, `For Checkup`, `Daily Postcard`, CSV exports, Home Screen Widgets, or Lock Screen Live Activities.
@@ -168,5 +168,10 @@ Save the snippet below as `index.html` on any static HTTPS host to serve both th
 - **Monetization in Release 1.0:** 100% free download with **zero** StoreKit IAP entitlements and **zero** CloudKit entitlements linked.
 - **Primary App Store Connect Metadata Locale (Serbia Storefront):** `English (U.K.)` (`en-GB`), explicitly stating *"Full Serbian (Latinica) and English in-app interface"*. Never mislabel Serbian metadata under Croatian (`hr`).
 - **App Privacy Nutrition Label:** **Data Not Collected** (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`).
-- **Age Rating:** **4+** (Adult caregiver utility — **NOT** "Made for Kids").
-- **Release Mode:** Select **Manually release this version** (never auto-release without explicit owner sign-off after physical device QA and clinical/legal review).
+- **Age Rating:** **4+** (Adult caregiver utility — **NOT** "Made for Kids"). Answer the mandatory Nov 16, 2026 / Jan 12, 2027 Age Rating descriptors honestly: **Shared Location = `No`**, **Dating and Relationships = `No`**.
+- **Regulated Medical Device Status (EEA / UK / US, required for new submissions & early 2027 for existing apps):** Select **`No`** if prompted (coordinate Primary Category *Lifestyle* vs. *Health & Fitness* in `docs/FOUNDER_DECISIONS.md`).
+- **EU Digital Services Act (DSA) Trader Status:** Required for EU distribution; trader contact details are shown publicly on the EU storefront — align Individual vs. Legal Entity enrollment and non-home business contact address in `docs/FOUNDER_DECISIONS.md` before launch.
+- **Screenshots & SDK Floor:** Capture iPhone 6.9-inch screenshots at **`1260 × 2736`** (synthetic data only). Track the **April 2027 iOS 27 SDK** deadline via `.github/workflows/xcode27-readiness.yml`.
+- **App Review Notes (Guideline 2.1 & 1.4.1):** Explain that Mali Ritam has **zero login/account wall** (reviewers can tap right in and log a feed/diaper/sleep in 2 taps), restate the non-clinical personal-notebook disclaimer, and link the live Privacy Policy URL (Guideline 5.1.1(i)).
+- **Release Mode:** Select **Manually release this version** (never auto-release without explicit owner sign-off after physical device QA, legal privacy-policy check, and clinical/language review).
+

@@ -40,7 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# iOS / Swift / Xcode
+# iOS / Swift / Xcode & local verification logs
+/.build/
 ios/LittleRhythm.xcodeproj/
 ios/.build/
 ios/.swiftpm/
