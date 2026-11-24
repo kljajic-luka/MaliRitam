@@ -3,7 +3,7 @@
 > **Čemu služi ovaj dokument:** Ovo je jedina stranica koju treba da otvoriš na početku svake radne nedelje. Za 60 sekundi pokazuje šta je stvarno gotovo, šta radimo tačno sada (1–3 mala koraka), šta čeka ljudsku proveru i koja pravila nas čuvaju od gubljenja kontrole.
 
 **Poslednje ažuriranje:** 24. novembar 2026.  
-**Trenutna faza:** Aplikacija 1.0 je 100% izgrađena i proverena na `main` (`PR #1–#18` spojeni, **0 otvorenih PR-ova**); pošto je MacBook trenutno u kvaru (**samo iPad + iPhone**), test na tvom iPhone-u ide **bez Mac-a preko GitHub oblaka i TestFlight-a** kada budeš spreman  
+**Trenutna faza:** Aplikacija 1.0 je 100% izgrađena i proverena na `main` (`PR #1–#19` spojeni, **0 otvorenih PR-ova**); pošto je MacBook trenutno u kvaru (**samo iPad + iPhone**), test na tvom iPhone-u ide **bez Mac-a preko GitHub oblaka i TestFlight-a** kada budeš spreman  
 **Ritam rada:** Jedan kratak razgovor = jedan mali zadatak = čisto zatvaranje četa (`1 Goal = Hard Stop`)  
 **Prvi veliki prag:** Lični test na tvom iPhone-u preko TestFlight-a (3–5 noći), zatim zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji**, pa javna objava u Apple prodavnici.
 
@@ -17,16 +17,16 @@
 | **Sva 4 ekrana aplikacije (`Početna`, `Ritam`, `Nauka`, `Zapisi`)** | **100% IZGRAĐENO ZA v1.0** | Svi ekrani, tajmeri, privatna `Nega i terapija`, `Za smenu`, `Za pregled`, `Dnevna razglednica`, šifrovana rezervna kopija i uvoz zapisa su završeni i provereni na iOS 26 simulatoru. |
 | **Vizuelna i pristupačna provera ekrana (iOS 26 simulator)** | **100% PROVERENO (`PR #12` spojen)** | Svih **11 slika ekrana**, sva **4 taba uživo sa proverom kontrasta** i ceo tok unosa do najkrupnijih slova (`AX5`) prolaze bez greške i odsecanja. |
 | **Koordinacija sesija i zaštita od vrtenja u krug** | **SREĐENO (`PR #16` spojen, `0` otvorenih PR-ova)** | Uvedeno pravilo **„1 zadatak = kraj četa“** i zapisano da trenutno koristiš **samo iPad i iPhone (bez MacBook-a)** — agenti više ne traže Mac komande niti ponavljaju već donete odluke. |
-| **Lični test na tvom iPhone-u (bez MacBook-a)** | **MOGUĆE SA iPad + iPhone PREKO TESTFLIGHT-A** | Kablom bez Mac-a ne može, ali **sa iPad-a (Safari)** možeš otvoriti Apple Developer nalog (`$99`/god), napraviti API ključ, a GitHub oblak šalje aplikaciju pravo na **TestFlight** na tvom iPhone-u. |
-| **Odluke osnivača, stranica privatnosti i pravni pregled** | **KLJUČNE ODLUKE ZAKLJUČANE (`#1, #2, #3, #5`)** | Kategorija (`Lifestyle`) i nalog (`Individual` + poštanski fah za EU DSA) su zaključani u [Odlukama osnivača (`FOUNDER_DECISIONS.md`)](../docs/FOUNDER_DECISIONS.md); pre javne objave ostaju provera imena i pravni pregled politike privatnosti. |
-| **Potpisi pedijatra, patronažne sestre i lektora** | **NIJE URAĐENO (Faza 2–4)** | Gotov paket za pregled je spreman; šaljemo ga paralelno sa pilotom za mame, a sva tri potpisa tražimo pre javne objave u Apple prodavnici. |
+| **Lični test na tvom iPhone-u (bez MacBook-a)** | **ARHITEKTURA ZAKLJUČANA (`ADR-022`)** | Sa **iPad-a (Safari)** otvaraš Apple Developer nalog (`$99`/god), registruješ App Group i trajni `.p12` sertifikat (zaštita od Apple `ITMS-90035` greške sa slovom `ć`), a GitHub oblak šalje aplikaciju pravo na **TestFlight**. |
+| **Pravni, poreski i komercijalni plan (`ADR-022`)** | **100% ZAKLJUČANO (`#1, #2, #3, #5, #6`)** | Zaključani su uzrast `9+`, isključenje Francuske dok se ne prijavi ANSSI, **Cloudflare Pages** + dopunski uslovi uz Apple EULA, **javni TestFlight link (30 mesta)** bez slanja mejlova, prelazak na naziv *„Dnevna nega“*, kao i `v1.1` Pro (`$9.99` za Srbiju, bez `watchOS`-a, uz rutinski iCloud `CKShare` i pumpanje). |
+| **Potpisi pedijatra, patronažne sestre i lektora** | **NIJE URAĐENO (Faza 2–4)** | Gotov paket za pregled je spreman; šaljemo ga paralelno sa pilotom za mame, a sva tri potpisa + kratku proveru advokata tražimo pre javne objave. |
 
 ---
 
 ## 2. Šta radimo tačno sada (Jedan po jedan kratak čet — bez preklapanja)
 
-1. **[Opcija A — ako želiš aplikaciju na svom iPhone-u bez čekanja popravke MacBook-a]** U jednom kratkom četu (Nalog C) pravimo **automatsko slanje na TestFlight iz GitHub oblaka** + kratko uputstvo od 5 koraka za iPad Safari (Apple Developer `$99`/god + ~`$5` GitHub Actions limita).
-2. **[Opcija B — ako još ne želiš trošak od `$99` dok se MacBook ne popravi]** Radimo besplatno (`$0`) unutrašnje sređivanje preostalih velikih fajlova po jedan kratak čet (sledeći je `UtilitySheets.swift`), bez ikakvog pritiska.
+1. **[Sledeći glavni korak — Milestone 2 (`ci/testflight-cloud-upload`, Nalog C, `$0` izrada)]** Pravimo potpuno spreman GitHub Actions tok za slanje na TestFlight bez Mac-a (trajni `-legacy` `.p12` + provera slova `ć` i ikonica) i kratko uputstvo korak-po-korak za iPad Safari.
+2. **[Pre javne objave u prodavnici — 2 male zaštitne dorade u kodu (`$0` na Linux-u)]** (a) Dodajemo zaštitni red (`PendingIntentOps.jsonl`) za tajmere na zaključanom ekranu kada se klikne sa Apple Watch-a u mraku; (b) menjamo natpis *„Nega i terapija“* u mirnije *„Dnevna nega“* kako Apple pregled ne bi pomislio da je u pitanju medicinska aplikacija.
 3. **[Paralelno kad god ti odgovara]** Možeš poslati gotov [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru.
 
 ---
@@ -46,12 +46,12 @@
 
 ### Faza 2 (Nedelje 3–4): Priprema za prvih 10–30 mama (minimalan trošak)
 **Šta radimo:**
-- **Besplatna javna postavka (0 €):** Postavimo već pripremljenu dvojezičnu stranicu privatnosti i podrške (iz [Paketa za privatnost i Apple prodavnicu](PRIVACY_AND_APP_STORE_PACK.md)) na besplatnu statičnu stranicu (npr. GitHub Pages), otvorimo poseban e-mail za podršku i napravimo kratku besplatnu formu za povratne informacije + 2 pitanja o telefonu partnera (za verziju 2.0).
-- **Apple nalog i TestFlight:** Otvoriš plaćeni Apple Developer nalog (~99 USD godišnje) i podignemo prvu čistu test verziju na Apple TestFlight (mame dobiju jednostavan link za instalaciju i automatska ažuriranja).
+- **Besplatna javna postavka (`0 €` na Cloudflare Pages):** Postavimo dvojezičnu stranicu privatnosti, dopunskih uslova (uz Apple Standard EULA) i podrške iz [Paketa za privatnost i Apple prodavnicu](PRIVACY_AND_APP_STORE_PACK.md) na **Cloudflare Pages** (bez kolačića), otvorimo EU e-mail za podršku i anonimnu anketu od 2 pitanja o telefonu partnera.
+- **Apple nalog i TestFlight (`Non-Trader` u test fazi):** Otvoriš plaćeni Apple Developer nalog (`$99`/god kao fizičko lice), označiš `Non-Trader` za TestFlight i podeliš **ograničeni javni TestFlight link (do 30 mesta)** u zatvorenoj Viber/WhatsApp grupi (tako nikada ne šaljemo mejlove mama na američke servere). Paralelno predaš zahtev za *Poštanski fah* i eSIM za kasniji EU `Trader` status.
 - **Stručni pregled paralelno:** Pošaljemo gotov [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru za srpski jezik, kako bi njihov pregled tekao dok mame testiraju.
 
 **Tačka provere za prelazak u Fazu 3:**
-- TestFlight instalacija radi bez greške na tvom telefonu, stranica privatnosti se otvara javno, a stručni paket je poslat.
+- TestFlight instalacija radi bez greške na tvom telefonu (i na iPad-u), stranica privatnosti i uslova se otvara javno, a stručni paket je poslat.
 
 ---
 
@@ -102,10 +102,10 @@ Zadržavamo sva 4 ekrana aplikacije, ali mamama **ne** dajemo dugačke liste zad
 ## 5. Zlatna pravila vođenja projekta (da ostanemo mirni i organizovani)
 
 1. **Jedna mala tema -> provera -> sačuvana verzija:** Nikad ne menjamo 5 nepovezanih delova odjednom. Svaka mala izmena prođe proveru i zabeleži se kao jasna tačka u istoriji verzija.
-2. **Stroga granica za verziju 1.0 („Parking za kasnije“):** Sve ideje za budućnost (Pro opcije, više beba, PDF za pedijatra, Apple Watch, deljenje između iPhone i Android telefona) upisujemo u odeljak 7 ispod — ne ometaju prvu objavu.
+2. **Stroga granica za verziju 1.0 („Parking za kasnije“):** Sve ideje za budućnost (Pro opcije, rutinski iCloud `CKShare` između dva iPhone-a, pumpanje, više beba, PDF za pedijatra, deljenje između iPhone i Android telefona) upisujemo u odeljak 7 ispod — ne ometaju prvu objavu.
 3. **Jedno živo mesto istine:** Samo ovaj `GLAVNI_KOMPAS.md` prati gde smo danas i šta radimo ove nedelje. Ako se donese nova važna odluka, upišemo je ovde u jednoj rečenici.
 4. **Stari veb prototip ostaje po strani:** Fajlove starog veb prototipa u glavnom folderu ne diramo i ne mešamo sa iPhone aplikacijom.
-5. **Bez prečica na privatnosti i bezbednosti:** Podaci bebe ostaju samo na telefonu, `Nega i terapija` nikad ne izlazi u deljene preglede, a probni lažni podaci nikad ne ulaze u verziju za prave korisnike.
+5. **Bez prečica na privatnosti i bezbednosti:** Podaci bebe ostaju samo na telefonu, `Dnevna nega` (`Nega i terapija`) nikad ne izlazi u deljene preglede niti u budući iCloud, a probni lažni podaci nikad ne ulaze u verziju za prave korisnike.
 6. **Iskreni dokazi:** Simulator na računaru potvrđuje raspored i logiku, ali stvarni test u 3 ujutru i stručni potpisi se označavaju kao urađeni tek kad ih stvarna osoba zaista obavi.
 
 ---
@@ -116,28 +116,29 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ### Aktivni dokumenti (ono što stvarno otvaraš)
 1. **`GLAVNI_KOMPAS.md`** *(ovaj fajl)* — Tvoje jedino glavno mesto: gde smo danas, šta radimo ove nedelje i plan od 8 nedelja.
-2. **[Tabla aktivnih zadataka (`TASK_BOARD.md`)](../docs/TASK_BOARD.md)** — Pregled aktivnih i nedavno spojenih PR-ova (`#1–#18` spojeni), zaključanih fajlova i sledećeg pojedinačnog zadatka.
-3. **[Odluke osnivača (`FOUNDER_DECISIONS.md`)](../docs/FOUNDER_DECISIONS.md)** — Sažetak ljudskih odluka pre Apple prodavnice (kategorija, fizičko/pravno lice za EU DSA, rezervacija imena, pravni pregled).
+2. **[Tabla aktivnih zadataka (`TASK_BOARD.md`)](../docs/TASK_BOARD.md)** — Pregled aktivnih i nedavno spojenih PR-ova (`#1–#19` spojeni), zaključanih fajlova i sledećeg pojedinačnog zadatka.
+3. **[Odluke osnivača (`FOUNDER_DECISIONS.md`)](../docs/FOUNDER_DECISIONS.md)** — Sažetak ljudskih odluka pre Apple prodavnice (kategorija, uzrast `9+`, Francuska ANSSI, EU DSA poštanski fah, pravni i poreski okvir).
 4. **[GITHUB_STANDARD.md](GITHUB_STANDARD.md)** — Kratak vodič za čisto čuvanje verzija, prijave grešaka, utiske mama i besplatne GitHub provere.
 5. **[QA_DEVICE_RUNBOOK.md](QA_DEVICE_RUNBOOK.md)** — Korak-po-korak vodič za lični test na tvom iPhone-u u mračnoj sobi (Faza 1).
 6. **[CLINICAL_AND_COPY_REVIEW_PACK.md](CLINICAL_AND_COPY_REVIEW_PACK.md)** — Gotov paket za slanje pedijatru, patronažnoj sestri i lektoru sa mestom za potpis (Faze 2–4).
-7. **[PRIVACY_AND_APP_STORE_PACK.md](PRIVACY_AND_APP_STORE_PACK.md)** — Gotova dvojezična stranica privatnosti i podrške (HTML) + spisak koraka za Apple prodavnicu (Faze 2 i 4).
+7. **[PRIVACY_AND_APP_STORE_PACK.md](PRIVACY_AND_APP_STORE_PACK.md)** — Gotova dvojezična stranica privatnosti, dopunskih uslova i podrške (Cloudflare Pages HTML) + spisak koraka i ASO ključnih reči za Apple prodavnicu.
 
 ### Tehničke reference (za arhitektu i buduće izmene — ne moraš ih čitati svake nedelje)
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Kako su složeni delovi aplikacije.
-- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-021`).
+- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-022`).
 - [THREAT_MODEL.md](THREAT_MODEL.md) — Spisak bezbednosnih rizika i kako su zaštićeni.
 - [COPY_GLOSSARY_SR.md](COPY_GLOSSARY_SR.md) — Rečnik dozvoljenih i zabranjenih izraza na srpskom i engleskom.
 - [CHANGELOG.md](CHANGELOG.md) — Istorija završenih verzija.
 
 ### Arhiva početnog planiranja (istorijski materijal — čuva se kao podsetnik, ne uređuje se redovno)
-- `docs/01-PRODUCT-REQUIREMENTS.md` do `docs/07-MONETIZATION-AND-GROWTH-PLAN.md` i `docs/README.md` — Detaljni početni nacrt po kome je izgrađena verzija 1.0 (i dugoročna ideja za 1.1 / 2.0).
+- `docs/01-PRODUCT-REQUIREMENTS.md` do `docs/07-MONETIZATION-AND-GROWTH-PLAN.md` i `docs/README.md` — Detaljni nacrt po kome je izgrađena verzija 1.0 i zaključan plan za `1.1.0` / `2.0` (`ADR-022`).
 - `HANDOFF_RESUME.md` i `AUDIT.md` — Istorijske beleške iz rane faze gradnje.
 
 ---
 
-## 7. Parking za posle verzije 1.0 (svesno na čekanju)
+## 7. Parking za posle verzije 1.0 (svesno zaključano po `ADR-022`)
 
-Ove ideje su već pažljivo promišljene da ne opterećuju verziju 1.0, a da aplikacija za njih bude spremna kad dođe vreme:
-- **Verzija 1.1 (`Mali Ritam Pro` — jednokratno porodično otključavanje, bez pretplate):** Dugoročni `Ritam` (30–365 dana), čist 1-strani PDF pregled za pedijatra (sa 1 besplatnim probnim PDF-om), podrška za više beba/blizance, sačuvani rasporedi za primopredaju (`Baka`, `Tata`, `Dadilja`) i Apple Watch aplikacija. Osnovno beleženje, noćni režim, 7-dnevni Ritam, Nauka i izvoz podataka ostaju **zauvek besplatni**.
-- **Verzija 2.0 (Deljenje između više telefona):** Gradi se **isključivo** ako 2-pitanjska anketa od prvih 300–500 porodica potvrdi da veliki broj roditelja zaista traži zajedničko beleženje između iPhone-a i Androida.
+Ove faze su zaključane tako da verzija 1.0 izađe brzo (4–6 nedelja besplatnog prozora za prve ocene), a da Pro donese stvarnu vrednost bez servera:
+- **Verzija 1.1.0 (`Mali Ritam Pro` — jednokratno porodično otključavanje preko StoreKit 2, `$9.99 USD` u Srbiji / `€24.99` EU / `$24.99` SAD, uz očuvanu oznaku *Data Not Collected*):** Opciona **rutinska iCloud (`CKShare`) sinhronizacija između dva iPhone-a** (isključivo hranjenje, spavanje i pelene — privatna `Dnevna nega` i beleške ostaju 100% samo na telefonu), praćenje izmuzanja i zaliha mleka u zamrzivaču + beleženje težine novorođenčeta, dugoročni `Ritam` (30–365 dana) + 1-strani PDF za pedijatra (uz 1 besplatan probni PDF), više beba/blizanci, šabloni za smenu i mirne teme (`watchOS` je svesno izbačen iz `v1.1.0`). Osnovno beleženje, noćni režim, 7-dnevni Ritam, Nauka, 6 Siri prečica i izvoz podataka ostaju **zauvek besplatni**.
+- **Verzija 2.0 (`Stage D` — deljenje između iPhone i Android telefona preko sopstvenog servera):** Gradi se **isključivo ako se ispune sva 3 stroga uslova** (nikada samo na osnovu besplatne ankete): **(1) najmanje `12.000–15.000` aktivnih mesečnih korisnika**, **(2) potvrđena spremnost na plaćanje u cenovnom testu**, i **(3) otvaranje srpskog `d.o.o.`** radi zaštite lične imovine + imenovanje EU/UK GDPR predstavnika (čl. 27) i Android PWA aplikacija.
+
