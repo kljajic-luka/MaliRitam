@@ -136,6 +136,9 @@ def main() -> int:
         if p.name.startswith(".env") or p.name == "Local.xcconfig" or p.suffix.lower() in forbidden_exts:
             violations.append(f"Forbidden secret/artifact file inside ios/: {p.relative_to(repo_root)}")
 
+    # 5. Deterministic WCAG 2.1 palette contrast & Widget parity audit (Day & Night)
+    contrast_pairs_checked = check_palette_contrast(ios_root, violations)
+
     if violations:
         for v in violations:
             print(f"VIOLATION: {v}", file=sys.stderr)
@@ -144,9 +147,102 @@ def main() -> int:
 
     print(
         f"PASS [lint-copy]: {len(strings)}/{len(strings)} bilingual keys, {len(swift_files)} Swift files, "
+        f"{contrast_pairs_checked} WCAG Day/Night contrast pairs, "
         "PrivacyInfo.xcprivacy, Info.plist (ITSAppUsesNonExemptEncryption=NO), and secret hygiene clean."
     )
     return 0
+
+
+def _relative_luminance(rgb: tuple[int, int, int]) -> float:
+    def channel(value: int) -> float:
+        c = value / 255.0
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2])
+
+
+def _contrast_ratio(a: tuple[int, int, int], b: tuple[int, int, int]) -> float:
+    la, lb = _relative_luminance(a), _relative_luminance(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _hex_to_rgb(hex_str: str) -> tuple[int, int, int]:
+    val = int(hex_str, 16)
+    return ((val >> 16) & 0xFF, (val >> 8) & 0xFF, val & 0xFF)
+
+
+def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
+    theme_path = ios_root / "LittleRhythmApp/Design/NurseryTheme.swift"
+    widget_path = ios_root / "LittleRhythmWidgets/LatestLedgerWidget.swift"
+    if not theme_path.exists():
+        violations.append("Missing ios/LittleRhythmApp/Design/NurseryTheme.swift")
+        return 0
+
+    theme_src = theme_path.read_text(encoding="utf-8")
+    palettes: dict[str, dict[str, tuple[int, int, int]]] = {}
+    for theme in ("day", "night"):
+        match = re.search(rf"public static let {theme} = NurseryPalette\((.*?)\n    \)", theme_src, re.S)
+        if not match:
+            violations.append(f"NurseryTheme.swift: missing NurseryPalette.{theme}")
+            continue
+        tokens = {
+            k: _hex_to_rgb(hx)
+            for k, hx in re.findall(r"(\w+):\s*Color\(hex:\s*0x([0-9A-Fa-f]{6})\)", match.group(1))
+        }
+        palettes[theme] = tokens
+
+    checked = 0
+    for theme, tokens in palettes.items():
+        for fg in ("primaryText", "secondaryText", "accent", "warningAccent"):
+            for bg in ("background", "surface", "elevatedSurface"):
+                if fg not in tokens or bg not in tokens:
+                    violations.append(f"NurseryTheme.{theme}: missing color token '{fg}' or '{bg}'")
+                    continue
+                ratio = _contrast_ratio(tokens[fg], tokens[bg])
+                checked += 1
+                if ratio < 4.5:
+                    violations.append(
+                        f"WCAG AA contrast failure in NurseryPalette.{theme}: "
+                        f"{fg} on {bg} is {ratio:.2f}:1 (< 4.50:1)"
+                    )
+        if "onAccentText" in tokens and "accent" in tokens:
+            ratio = _contrast_ratio(tokens["onAccentText"], tokens["accent"])
+            checked += 1
+            if ratio < 4.5:
+                violations.append(
+                    f"WCAG AA contrast failure in NurseryPalette.{theme}: "
+                    f"onAccentText on accent is {ratio:.2f}:1 (< 4.50:1)"
+                )
+        for chart_token in ("chartDaySleep", "chartNightSleep", "chartFeedMarker", "chartDiaperWet", "chartDiaperDirty"):
+            if chart_token in tokens and "surface" in tokens:
+                ratio = _contrast_ratio(tokens[chart_token], tokens["surface"])
+                checked += 1
+                if ratio < 3.0:
+                    violations.append(
+                        f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
+                        f"{chart_token} on surface is {ratio:.2f}:1 (< 3.00:1)"
+                    )
+
+    if widget_path.exists() and "day" in palettes and "night" in palettes:
+        widget_src = widget_path.read_text(encoding="utf-8")
+        widget_blocks = re.findall(r"WidgetNotebookPalette\((.*?)\n\s+\)", widget_src, re.S)
+        if len(widget_blocks) >= 2:
+            for theme, block in (("night", widget_blocks[0]), ("day", widget_blocks[1])):
+                w_tokens = {
+                    k: (int(float(r)), int(float(g)), int(float(b)))
+                    for k, r, g, b in re.findall(
+                        r"(\w+):\s*Color\(red:\s*([0-9.]+)\s*/\s*255\.0,\s*green:\s*([0-9.]+)\s*/\s*255\.0,\s*blue:\s*([0-9.]+)\s*/\s*255\.0\)",
+                        block,
+                    )
+                }
+                for key in ("background", "surface", "primaryText", "secondaryText", "accent", "border"):
+                    if key in w_tokens and key in palettes[theme] and w_tokens[key] != palettes[theme][key]:
+                        violations.append(
+                            f"LatestLedgerWidget.swift ({theme}) token '{key}' {w_tokens[key]} "
+                            f"drifted from NurseryTheme.swift {palettes[theme][key]}"
+                        )
+    return checked
 
 
 if __name__ == "__main__":

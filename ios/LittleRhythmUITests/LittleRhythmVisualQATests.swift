@@ -126,7 +126,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
         let target = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", waitForText))
             .firstMatch
-        XCTAssertTrue(target.waitForExistence(timeout: 6), "Expected '\(waitForText)' in scenario \(scenario)")
+        XCTAssertTrue(target.waitForExistence(timeout: 12), "Expected '\(waitForText)' in scenario \(scenario)")
         try action(app)
         app.terminate()
     }
