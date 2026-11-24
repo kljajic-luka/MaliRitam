@@ -1,17 +1,24 @@
 import Foundation
+
 @testable import LittleRhythmCore
 
 final class TestClock: Clock, @unchecked Sendable {
     private let lock = NSLock()
     private var _now: Date
     private var _timeZone: TimeZone
+    private var _bootSessionId: String?
+    private var _monotonicSeconds: Double?
 
     init(
         now: Date,
-        timeZone: TimeZone = SyntheticFixtures.belgradeTZ
+        timeZone: TimeZone = SyntheticFixtures.belgradeTZ,
+        bootSessionId: String? = nil,
+        monotonicSeconds: Double? = nil
     ) {
         self._now = now
         self._timeZone = timeZone
+        self._bootSessionId = bootSessionId
+        self._monotonicSeconds = monotonicSeconds
     }
 
     var now: Date {
@@ -24,6 +31,15 @@ final class TestClock: Clock, @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return _timeZone
+    }
+
+    func monotonicSample() -> MonotonicSample? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let bootId = _bootSessionId, let seconds = _monotonicSeconds else {
+            return nil
+        }
+        return MonotonicSample(bootSessionId: bootId, continuousSeconds: seconds)
     }
 
     func setNow(_ newDate: Date) {
@@ -41,6 +57,22 @@ final class TestClock: Clock, @unchecked Sendable {
     func advance(by seconds: TimeInterval) {
         lock.lock()
         _now = _now.addingTimeInterval(seconds)
+        if let mono = _monotonicSeconds {
+            _monotonicSeconds = mono + seconds
+        }
+        lock.unlock()
+    }
+
+    func jumpWallClock(by seconds: TimeInterval) {
+        lock.lock()
+        _now = _now.addingTimeInterval(seconds)
+        lock.unlock()
+    }
+
+    func simulateReboot(newBootSessionId: String, resetMonotonicTo seconds: Double = 15.0) {
+        lock.lock()
+        _bootSessionId = newBootSessionId
+        _monotonicSeconds = seconds
         lock.unlock()
     }
 }

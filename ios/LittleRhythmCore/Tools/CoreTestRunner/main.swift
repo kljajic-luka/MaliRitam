@@ -298,7 +298,7 @@ private enum CoreTestRunner {
             defer { try? FileManager.default.removeItem(at: dir) }
 
             let store = try SQLiteEventStore(databaseURL: dbURL)
-            try checkEqual(try await store.schemaVersion(), 2, "schemaVersion")
+            try checkEqual(try await store.schemaVersion(), 3, "schemaVersion")
             let vals = try dbURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
             try checkEqual(vals.isExcludedFromBackup, true, "isExcludedFromBackup")
         }
@@ -1245,7 +1245,7 @@ private enum CoreTestRunner {
 
             let seeded = try CLIFrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
             let store = try SQLiteEventStore(databaseURL: dbURL)
-            try checkEqual(try await store.schemaVersion(), 2, "upgraded schemaVersion")
+            try checkEqual(try await store.schemaVersion(), 3, "upgraded schemaVersion")
             try checkEqual(try await store.fetchActiveEvents().count, 4, "4 active events preserved")
             let tombstone = try await store.fetchEvent(id: seeded.deletedTombstoneId, includeDeleted: true)
             try checkEqual(tombstone?.revision, 3, "tombstone revision preserved")
