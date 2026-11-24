@@ -1,0 +1,146 @@
+import Foundation
+
+#if canImport(XCTest)
+import XCTest
+
+/// Narrowed accessibility-audit helpers ensuring visible navigation/tab chrome is never exempted
+/// while scrolled `ScrollView` content obscured behind translucent system bars is ignored.
+@MainActor
+enum AccessibilityAuditSupport {
+    private static let frameTolerance: CGFloat = 1.5
+
+    @available(iOS 17.0, *)
+    static func audit(
+        _ app: XCUIApplication,
+        screen: String,
+        recordedFailures: inout [String]
+    ) throws {
+        var caughtError: Error?
+        var failures: [String] = []
+        autoreleasepool {
+            do {
+                try app.performAccessibilityAudit(for: .all) { issue in
+                    guard let element = issue.element else { return true }
+                    if issue.auditType == .contrast && shouldExemptChromeContrast(element, in: app) {
+                        return true
+                    }
+                    if issue.auditType == .dynamicType && app.navigationBars.buttons[element.label].exists {
+                        return true
+                    }
+                    let rect = element.frame
+                    let summary =
+                        "A11yAudit [\(screen)] [\(issue.auditType.rawValue)] \(issue.compactDescription) | "
+                        + "\(issue.detailedDescription) | label='\(element.label)' "
+                        + "frame=(\(Int(rect.minX)),\(Int(rect.minY)) \(Int(rect.width))x\(Int(rect.height)))"
+                    XCTContext.runActivity(named: summary) { _ in }
+                    failures.append(summary)
+                    return true
+                }
+            } catch {
+                caughtError = error
+            }
+        }
+        recordedFailures.append(contentsOf: failures)
+        if let caughtError { throw caughtError }
+    }
+
+    /// Exempts `.contrast` issues ONLY when the element is NOT part of a navigation bar or tab bar
+    /// AND is either clipped off-screen or a `ScrollView` descendant intersecting translucent chrome
+    /// (including iOS 26's ~44 pt `UIScrollEdgeEffect` fade strip immediately above the floating tab bar).
+    private static func shouldExemptChromeContrast(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let rect = element.frame
+        guard !rect.isEmpty else { return false }
+
+        let windowFrame = app.windows.firstMatch.frame
+        let isOffscreen = !windowFrame.contains(rect)
+        let activeNavBar = topMostNavigationBar(in: app)
+        let activeTabBar = visibleTabBar(in: app)
+        let overlapsNavBar = activeNavBar.map { rect.minY < $0.frame.maxY } ?? false
+        let tabScrollEdgeMargin: CGFloat = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26 ? 44 : 0
+        let overlapsTabBar = activeTabBar.map { rect.maxY > ($0.frame.minY - tabScrollEdgeMargin) } ?? false
+
+        guard isOffscreen || overlapsNavBar || overlapsTabBar else {
+            return false
+        }
+
+        if isSystemChromeElement(element, rect: rect, in: app) {
+            return false
+        }
+
+        if isOffscreen {
+            return true
+        }
+
+        return isInsideScrollView(element, rect: rect, in: app)
+    }
+
+    private static func topMostNavigationBar(in app: XCUIApplication) -> XCUIElement? {
+        app.navigationBars.allElementsBoundByIndex.last { $0.exists && $0.frame.height > 0 }
+    }
+
+    private static func visibleTabBar(in app: XCUIApplication) -> XCUIElement? {
+        guard !app.sheets.firstMatch.exists else { return nil }
+        return app.tabBars.allElementsBoundByIndex.first { $0.exists && $0.frame.height > 0 }
+    }
+
+    private static func isSystemChromeElement(
+        _ element: XCUIElement,
+        rect: CGRect,
+        in app: XCUIApplication
+    ) -> Bool {
+        let type = element.elementType
+        if type == .navigationBar || type == .tabBar {
+            return true
+        }
+        let label = element.label
+        for bar in app.navigationBars.allElementsBoundByIndex where bar.exists && bar.frame.intersects(rect) {
+            if containsMatchingDescendant(in: bar, type: type, label: label, rect: rect) {
+                return true
+            }
+        }
+        for bar in app.tabBars.allElementsBoundByIndex where bar.exists && bar.frame.intersects(rect) {
+            if containsMatchingDescendant(in: bar, type: type, label: label, rect: rect) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private static func isInsideScrollView(
+        _ element: XCUIElement,
+        rect: CGRect,
+        in app: XCUIApplication
+    ) -> Bool {
+        let type = element.elementType
+        let label = element.label
+        let scrollViews = app.scrollViews.allElementsBoundByIndex
+        for scrollView in scrollViews where scrollView.exists && scrollView.frame.height > 0 {
+            if containsMatchingDescendant(in: scrollView, type: type, label: label, rect: rect) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private static func containsMatchingDescendant(
+        in container: XCUIElement,
+        type: XCUIElement.ElementType,
+        label: String,
+        rect: CGRect
+    ) -> Bool {
+        for candidate in container.descendants(matching: type).allElementsBoundByIndex {
+            if candidate.label == label && framesMatch(candidate.frame, rect) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private static func framesMatch(_ lhs: CGRect, _ rhs: CGRect) -> Bool {
+        abs(lhs.minX - rhs.minX) <= frameTolerance
+            && abs(lhs.minY - rhs.minY) <= frameTolerance
+            && abs(lhs.width - rhs.width) <= frameTolerance
+            && abs(lhs.height - rhs.height) <= frameTolerance
+    }
+}
+#endif

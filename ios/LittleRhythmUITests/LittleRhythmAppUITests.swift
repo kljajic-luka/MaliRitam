@@ -6,8 +6,11 @@ import XCTest
 /// End-to-end XCUITest suite verifying Quiet Bedside Notebook v2 flows and accessibility audits.
 @MainActor
 final class LittleRhythmAppUITests: XCTestCase {
+    private var recordedAuditFailures: [String] = []
+
     override func setUpWithError() throws {
         continueAfterFailure = false
+        recordedAuditFailures = []
     }
 
     func testQuietBedsideNotebookFlowsAndAccessibilityAudits() throws {
@@ -21,6 +24,9 @@ final class LittleRhythmAppUITests: XCTestCase {
         try verifyScienceAndRhythmTabs(in: app)
         try verifyHistoryAndCarePrivacy(in: app)
         verifyUtilitySheets(in: app)
+
+        let failureMessage = "Unhandled accessibility audit issues:\n" + recordedAuditFailures.joined(separator: "\n")
+        XCTAssertTrue(recordedAuditFailures.isEmpty, failureMessage)
     }
 
     private func verifyOnboardingAndEmptyHome(in app: XCUIApplication) throws {
@@ -34,7 +40,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(elementContaining(in: app, text: "Još nema zapisa za hranjenje.").exists)
         XCTAssertTrue(elementContaining(in: app, text: "Još nema zapisa za pelenu.").exists)
         XCTAssertTrue(elementContaining(in: app, text: "Još nema zapisa za spavanje.").exists)
-        try auditAccessibility(app)
+        try auditAccessibility(app, screen: "home")
     }
 
     private func verifyFeedUndoAndDiaperCapture(in app: XCUIApplication) throws {
@@ -45,8 +51,9 @@ final class LittleRhythmAppUITests: XCTestCase {
         let recordNowButton = app.buttons["Zabeleži sada"]
         XCTAssertTrue(recordNowButton.waitForExistence(timeout: 3))
         XCTAssertTrue(elementContaining(in: app, text: "Unesi ranije vreme").exists)
-        try auditAccessibility(app)
+        try auditAccessibility(app, screen: "feedSheet")
         recordNowButton.tap()
+        waitUntilAbsent(recordNowButton)
 
         XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
         let undoFeedButton = app.buttons["Poništi"]
@@ -63,6 +70,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let seedyChip = app.buttons["Zrnasta"]
         if seedyChip.exists { seedyChip.tap() }
         dirtyButton.tap()
+        waitUntilAbsent(dirtyButton)
 
         XCTAssertTrue(elementContaining(in: app, text: "Prljava pelena").waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Sačuvano"].exists)
@@ -100,6 +108,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let cribTag = app.buttons["Krevetac"]
         if cribTag.exists { cribTag.tap() }
         startSleepButton.tap()
+        waitUntilAbsent(startSleepButton)
 
         XCTAssertTrue(app.staticTexts["Spavanje je u toku"].waitForExistence(timeout: 5))
         let stopSleepButton = app.buttons["Zaustavi tajmer"]
@@ -119,14 +128,19 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Da li je ovo normalno?"].waitForExistence(timeout: 5))
         let smileChip = elementContaining(in: app, text: "osmesi")
-        if smileChip.exists { smileChip.tap() }
-        try auditAccessibility(app)
+        if smileChip.exists {
+            smileChip.tap()
+            XCTAssertTrue(app.staticTexts["Deo aktivne faze sna"].waitForExistence(timeout: 5))
+            waitForAnimationsToSettle(seconds: 0.7)
+        }
+        try auditAccessibility(app, screen: "nauka")
 
         let ritamTab = app.tabBars.buttons["Ritam"]
         XCTAssertTrue(ritamTab.waitForExistence(timeout: 5))
         ritamTab.tap()
         XCTAssertTrue(app.staticTexts["24-časovni sat ritma"].waitForExistence(timeout: 5))
-        try auditAccessibility(app)
+        waitForAnimationsToSettle(seconds: 0.7)
+        try auditAccessibility(app, screen: "ritam")
     }
 
     private func verifyHistoryAndCarePrivacy(in app: XCUIApplication) throws {
@@ -136,7 +150,7 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["Izmeni"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Obriši"].firstMatch.exists)
-        try auditAccessibility(app)
+        try auditAccessibility(app, screen: "zapisi")
 
         let manageCareButton = elementContaining(in: app, text: "Upravljaj negom")
         XCTAssertTrue(manageCareButton.waitForExistence(timeout: 5))
@@ -211,37 +225,21 @@ final class LittleRhythmAppUITests: XCTestCase {
         target.tap()
     }
 
-    private func auditAccessibility(_ app: XCUIApplication) throws {
-        guard #available(iOS 17.0, *) else { return }
-        var caughtError: Error?
-        autoreleasepool {
-            do {
-                try app.performAccessibilityAudit { issue in
-                    guard let element = issue.element else { return true }
-                    if issue.auditType == .contrast {
-                        let windowFrame = app.windows.firstMatch.frame
-                        if !windowFrame.contains(element.frame) || element.frame.maxY >= windowFrame.height - 90 {
-                            return true
-                        }
-                    }
-                    if issue.auditType == .dynamicType && app.navigationBars.buttons[element.label].exists {
-                        return true
-                    }
-                    let rect = element.frame
-                    let summary =
-                        "A11yAudit [\(issue.auditType.rawValue)] \(issue.compactDescription): "
-                        + "label='\(element.label)' "
-                        + "frame=(\(Int(rect.minX)),\(Int(rect.minY)) \(Int(rect.width))x\(Int(rect.height)))"
-                    XCTContext.runActivity(named: summary) { _ in }
-                    return false
-                }
-            } catch {
-                caughtError = error
-            }
+    private func waitForAnimationsToSettle(seconds: TimeInterval = 0.7) {
+        let settled = expectation(description: "UI animations settled")
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+            settled.fulfill()
         }
-        if let caughtError { throw caughtError }
+        wait(for: [settled], timeout: seconds + 1.0)
     }
 
+    private func auditAccessibility(_ app: XCUIApplication, screen: String) throws {
+        guard #available(iOS 17.0, *) else { return }
+        try AccessibilityAuditSupport.audit(app, screen: screen, recordedFailures: &recordedAuditFailures)
+    }
+}
+
+extension LittleRhythmAppUITests {
     private func tapScrollingIfNeeded(_ element: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch
         let tabBarMinY = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : window.frame.maxY
@@ -267,9 +265,7 @@ final class LittleRhythmAppUITests: XCTestCase {
     }
 
     private func elementContaining(in app: XCUIApplication, text: String) -> XCUIElement {
-        app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS %@", text))
-            .firstMatch
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 }
 #endif

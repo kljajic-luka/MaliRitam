@@ -106,19 +106,8 @@ jobs:
             python3 scripts/check-docs-drift.py
           fi
 
-      - name: Verify Antigravity path-guard hook
-        run: |
-          python3 - <<'PY'
-          import json, subprocess
-          for payload, expected in [
-              ({"toolCall": {"name": "view_file", "args": {"AbsolutePath": "/repo/legacy-web/package.json"}}}, "deny"),
-              ({"toolCall": {"name": "view_file", "args": {"AbsolutePath": "/repo/.env.local"}}}, "deny"),
-              ({"toolCall": {"name": "view_file", "args": {"AbsolutePath": "/repo/ios/LittleRhythmApp/Views/HomeView.swift"}}}, "allow"),
-          ]:
-              out = subprocess.check_output(["./scripts/hooks/guard-paths.py"], input=json.dumps(payload), text=True)
-              assert json.loads(out)["decision"] == expected
-          print("PASS: guard-paths.py smoke check clean.")
-          PY
+      - name: Verify Antigravity PreToolUse & Stop hooks
+        run: python3 scripts/hooks/test-hooks.py
 
       - name: Tier 1 Summary
         if: always()

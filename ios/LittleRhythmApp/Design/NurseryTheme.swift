@@ -37,7 +37,7 @@ public struct NurseryPalette: Sendable {
         elevatedSurface: Color(hex: 0xEFEAE1),
         border: Color(hex: 0xDDD5C7),
         primaryText: Color(hex: 0x212B2A),
-        secondaryText: Color(hex: 0x4D615D),
+        secondaryText: Color(hex: 0x3B4D49),
         accent: Color(hex: 0x216052),
         feedAccent: Color(hex: 0x216052),
         diaperAccent: Color(hex: 0x216052),

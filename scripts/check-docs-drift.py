@@ -114,6 +114,7 @@ def main() -> int:
         "README.md",
         "docs/PROJECT_STATE.md",
         "docs/HANDOFF.md",
+        "docs/FOUNDER_DECISIONS.md",
         "docs/AUDIT_BASELINE.md",
         "docs/TECH_DEBT.md",
         "ios/GLAVNI_KOMPAS.md",
@@ -146,6 +147,7 @@ def main() -> int:
         "README.md",
         "docs/PROJECT_STATE.md",
         "docs/HANDOFF.md",
+        "docs/FOUNDER_DECISIONS.md",
         "ios/ARCHITECTURE.md",
     ]:
         p = repo_root / rel

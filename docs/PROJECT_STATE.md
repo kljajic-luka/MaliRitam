@@ -1,24 +1,25 @@
 # Mali Ritam / Little Rhythm — Project State (AI Tactical Snapshot)
 
 > **Human Compass (Serbian):** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) remains the Product Owner's single strategic dashboard.
-> **Live PR & Lock Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Session Baton:** [`docs/HANDOFF.md`](HANDOFF.md)
+> **Live PR & Lock Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Session Baton:** [`docs/HANDOFF.md`](HANDOFF.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md)
 
-- **Last Updated (UTC):** `2026-11-23`
-- **Current Release Target:** `v1.0.0` (Merge open PRs #12–#15 -> Physical iPhone 3 a.m. validation -> Closed TestFlight pilot with 10–30 families in Serbia -> App Store v1.0)
-- **Current Engineering Phase:** **Phase 3D Complete on `main` (`2d3eca6`, PRs #1–#11 merged) + 4 PRs in flight**
-  - On `main`: `CaptureSheets.swift` split (`1,387` -> `8` `<= 287`-line files), Tier 2 Linux Swift `6.3.2`, Liquid Glass Cancel + `.large` default detent + `FeedCaptureSheet` `Large -> AX5` audit 100% PASS on iOS 26 (`18` files >400 lines remaining).
-  - Open PRs awaiting Founder merge: **PR #12** (Account A — `navBarMaxY` top-bar contrast bound, `#3B4D49` Day `secondaryText`, WCAG contrast linter), **PR #13** (Account C — agent/git hooks, `--quiet` check mode, `docs/FOUNDER_DECISIONS.md`, 2026–2027 compliance docs), **PR #14** (Account B — `ADR-020` pre-migration SQLite snapshots, `25 MB` import cap, `"Last backup"` timestamp, resilience tests), and **PR #15** (Account C — `TASK_BOARD.md` + coordination/PII rules + docs sync).
+- **Last Updated (UTC):** `2026-11-24`
+- **Current Release Target:** `v1.0.0` (Merge PR #15 & PR #14 -> Physical iPhone 3 a.m. validation -> Closed TestFlight pilot with 10–30 families in Serbia -> App Store v1.0)
+- **Current Engineering Phase:** **Tier 4 100% Green on iOS 26 + Governance Hardened on `main` (`f0253bb`, PRs #1–#13 merged)**
+  - Merged on `main`: PR #13 (`5368bf8` — hardened agent/git hooks, `FOUNDER_DECISIONS.md`, 2026–2027 compliance docs) and PR #12 (`f0253bb` — `AccessibilityAuditSupport.swift`, live `.contrast` audits passing across all 4 tabs + `FeedCaptureSheet` + `11/11` Visual QA green at `d321f02`, plus 36-pair deterministic Day & Night WCAG 2.1 gate in `scripts/lint-copy.py`).
+  - Open PRs in flight: **PR #14** (Account B — `ADR-020` pre-migration SQLite snapshots, `25 MB` import cap, `"Last backup"` timestamp, resilience tests; needs rebase onto `main`) and **PR #15** (Account C — `TASK_BOARD.md`, coordination & PII rules, living docs sync).
   - **Active Lock:** `UtilitySheets.swift`, `AppStore.swift`, `Models.swift`, and `BackupImportSheets.swift` are locked until **PR #14 merges** (`Phase 3E` is `BLOCKED: waiting for PR #14 to merge to main`).
-- **Pre-Audit Safety Tag:** `v0.9.0-pre-audit` (`5d5b0db`, pushed to `origin`)
-- **Active GitHub Governance:** `Protect main (Solo GitHub Flow)` Ruleset active (`id: 27902161` — Require PR with 0 approvals, linear history, Squash & Merge only, auto-delete branches, block force pushes/deletions, strict required status checks on Tiers 1–3).
+  - **CI Infrastructure Blocker:** `BLOCKED: GitHub Actions monthly quota / $0.00 spending limit exhausted` (`Run 45413379832` failed pre-flight with `steps: 0` on `main @ f0253bb`).
+- **Pre-Audit Safety Tag:** `v0.9.0-pre-audit` (`9b9c5ac`, pushed to `origin`)
+- **Active GitHub Governance:** `Protect main (Solo GitHub Flow)` Ruleset active (`id: 27902161` — Require PR with 0 approvals, linear history, Squash & Merge only, auto-delete branches, block force pushes/deletions, strict required status checks on Tiers 1–3; Founder admin bypass temporarily used while Actions quota is exhausted).
 - **Toolchain Baseline:** Swift `6.0` language mode (`SWIFT_STRICT_CONCURRENCY = complete`, Tier 2 Linux ARM64 toolchain `6.3.2`), `iOS 17.0+` deployment target, Xcode `26.6` on `macos-26` (iOS 26 SDK mandatory since April 28, 2026), XcodeGen single source of truth (`ios/project.yml`); manual `.github/workflows/xcode27-readiness.yml` ready ahead of April 2027.
 
-## Verified Codebase Metrics (`main @ 2d3eca6`, 2026-11-23)
+## Verified Codebase Metrics (`main @ f0253bb`, 2026-11-24)
 
-- **Swift footprint:** `109` Swift files under `ios/` across 5 modular `LittleRhythmCore` targets + `LittleRhythmApp` + `LittleRhythmWidgets` + `LittleRhythmUITests` (`18` legacy files >400 lines remaining from initial `21` in [`docs/AUDIT_BASELINE.md`](AUDIT_BASELINE.md)).
-- **Automated tests on `main`:** `83/83` Swift Testing `@Test` cases + `41/41` `LittleRhythmCoreCLIHarness` checks verified on `macos-26` (with additional fuzz/property/3-year scale tests pending in PR #14).
+- **Swift footprint:** `110` Swift files under `ios/` across 5 modular `LittleRhythmCore` targets + `LittleRhythmApp` + `LittleRhythmWidgets` + `LittleRhythmUITests` (`18` legacy files >400 lines remaining from initial `21` in [`docs/AUDIT_BASELINE.md`](AUDIT_BASELINE.md)).
+- **Automated tests on `main`:** `83/83` Swift Testing `@Test` cases + `41/41` `LittleRhythmCoreCLIHarness` checks + 4-tab live `.contrast` `LittleRhythmAppUITests` + `11/11` `LittleRhythmVisualQATests` verified on `macos-26` (`d321f02`, `Run 45285522593`; additional fuzz/property/3-year scale tests pending in PR #14).
 - **Production hygiene:** `0` `print`/`debugPrint`/`dump` calls, `0` `swiftlint:disable` directives, **`0` production force-unwrap/`try!` hits**, `import SQLite3` confined strictly to `RhythmStorage/SQLiteEventStore*.swift`, `LittleRhythmWidgets` links ONLY `RhythmSharedBridge`.
-- **Localization & compliance:** `278/278` `Localizable.xcstrings` bilingual (`sr-Latn` Ekavica + `en`) keys clean on `main` (`282/282` in PR #14); `ios/PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, empty collected types, `CA92.1` + `C617.1`); `ios/LittleRhythmApp/Info.plist` sets `ITSAppUsesNonExemptEncryption = NO`.
+- **Localization, contrast & compliance:** `278/278` `Localizable.xcstrings` bilingual (`sr-Latn` Ekavica + `en`) keys clean on `main` (`282/282` in PR #14); `36/36` Day & Night WCAG 2.1 contrast pairs + Widget palette parity enforced in Tier 1 (`scripts/lint-copy.py`; Day `secondaryText` `#3B4D49` at `8.66:1` solid on cards); `ios/PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, empty collected types, `CA92.1` + `C617.1`); `ios/LittleRhythmApp/Info.plist` sets `ITSAppUsesNonExemptEncryption = NO`.
 - **Legacy web prototype:** Quarantined intact under `legacy-web/` via `git mv` (`15,409` LOC), excluded by `.antigravityignore`, `.agents/hooks.json`, `cliff.toml`, and `scripts/check-docs-drift.py`.
 
 ## Hardening & Audit Roadmap Status
@@ -29,8 +30,8 @@
 | **Phase 1 (Step 2)** | Add strict linters, unified `scripts/check.sh`, `scripts/check-docs-drift.py`, `docs/{AUDIT_BASELINE,TECH_DEBT}.md`, optional `Local.xcconfig`, 4-tier 2026 CI (`ubuntu-slim`, `ubuntu-24.04-arm`, `macos-26`) + manual `xcode27-readiness.yml`, wire strict required status checks | **Merged (PR #2)** | `ba705e6` on `main`. |
 | **Phase 2A** | Eliminate all `6` production force-unwrap/`try!` hits, fix `'Pregledi'` UI test race, add `DSTTransitionTests` & `BackupRestoreRollbackTests` (`+10` `@Test` cases) | **Merged (PR #3)** | `1ab9520` on `main` (83/83 core tests PASS on `macos-26`, strict lint/format 0 violations). |
 | **Phase 2B** | Modularize `LittleRhythmCore` into 5 scoped SPM targets (`ADR-018`), lock `LittleRhythmWidgets` to `RhythmSharedBridge` only (zero SQLite3), enable Linux ARM64 `swift test` in Tier 2 (`$0.005/min`) | **Merged (PR #4)** | `da68123` on `main`. |
-| **Phase 3 (3A–3D + Stabilization)** | Split `21` Swift files >400 lines (one feature per PR) + `outskirts scan --strict` dead-code pass + migrate `.xcodeproj` to gitignored XcodeGen (`ADR-019`) + harden governance/backup/a11y | **3A–3D + PRs #9–#11 Merged (`2d3eca6`); PRs #12–#15 Open** | `18` files >400 lines left. Open PRs #12 (Account A UI/a11y), #13 (Account C gov/CI/compliance), #14 (Account B `ADR-020` backup safety), #15 (Account C `TASK_BOARD` + rules). **Phase 3E (`UtilitySheets.swift`) `BLOCKED: waiting for PR #14 to merge`.** |
-| **Phase 4** | Promote `./scripts/check.sh --all` blocking across entire `ios/` tree, physical iPhone 3 a.m. validation (`ios/QA_DEVICE_RUNBOOK.md`), detached Console.app zero-`0xdead10cc` check, 3 human sign-offs, Regulated Medical Device = `No`, TestFlight beta | **Queued (`BLOCKED`)** | `BLOCKED: needs Mac/device` for hardware QA + human clinical/language sign-offs + Founder decisions in `docs/FOUNDER_DECISIONS.md` (PR #13). |
+| **Phase 3 (3A–3D + Stabilization)** | Split `21` Swift files >400 lines (one feature per PR) + `outskirts scan --strict` dead-code pass + migrate `.xcodeproj` to gitignored XcodeGen (`ADR-019`) + harden governance/backup/a11y | **3A–3D + PRs #9–#13 Merged (`f0253bb`); PRs #14–#15 Open** | `18` files >400 lines left. PR #13 (`5368bf8`) & PR #12 (`f0253bb`) merged. Open: PR #14 (Account B `ADR-020` backup safety, needs rebase) and PR #15 (Account C `TASK_BOARD` + rules). **Phase 3E (`UtilitySheets.swift`) `BLOCKED: waiting for PR #14 to merge`.** |
+| **Phase 4** | Promote `./scripts/check.sh --all` blocking across entire `ios/` tree, physical iPhone 3 a.m. validation (`ios/QA_DEVICE_RUNBOOK.md`), detached Console.app zero-`0xdead10cc` check, 3 human sign-offs, Regulated Medical Device = `No`, TestFlight beta | **Queued (`BLOCKED`)** | `BLOCKED: needs Mac/device` for hardware QA + human clinical/language sign-offs + Founder decisions in [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md). |
 
 ## Active Architectural & Multi-Account Invariants (`ADR-001` .. `ADR-019`, `ADR-020` pending in PR #14)
 
