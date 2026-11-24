@@ -105,6 +105,7 @@ public protocol EventRepository: Sendable {
     func updateActiveSleepDraft(_ draft: ActiveSleepDraft) async throws
     func clearActiveSleepDraft() async throws
     func commitActiveSleep(
+        occurredAtUtc: Date?,
         endedAtUtc: Date,
         newEventId: UUID,
         now: Date
@@ -153,6 +154,21 @@ public protocol EventRepository: Sendable {
 
     func eraseAllData() async throws
     func schemaVersion() async throws -> Int
+}
+
+extension EventRepository {
+    public func commitActiveSleep(
+        endedAtUtc: Date,
+        newEventId: UUID,
+        now: Date
+    ) async throws -> BabyEvent {
+        try await commitActiveSleep(
+            occurredAtUtc: nil,
+            endedAtUtc: endedAtUtc,
+            newEventId: newEventId,
+            now: now
+        )
+    }
 }
 
 /// Strictly private local-only repository contract for Nega i terapija.

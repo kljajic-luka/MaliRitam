@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+
 #if LR_WIDGET_EXTENSION
 import RhythmSharedBridge
 #else
@@ -32,14 +33,16 @@ private enum FeedLiveActivityBridge {
         for draft: ActiveFeedDraft,
         locale: AppLocale,
         timeZone: TimeZone,
-        now: Date
+        now: Date,
+        monotonic: MonotonicSample? = nil
     ) async {
         #if canImport(ActivityKit) && os(iOS)
         let state = FeedActivityAttributes.ContentState.make(
             from: draft,
             locale: locale,
             timeZone: timeZone,
-            now: now
+            now: now,
+            monotonic: monotonic
         )
         let content = ActivityContent(state: state, staleDate: nil)
         for activity in Activity<FeedActivityAttributes>.activities {
@@ -50,7 +53,7 @@ private enum FeedLiveActivityBridge {
             }
         }
         #else
-        _ = (draft, locale, timeZone, now)
+        _ = (draft, locale, timeZone, now, monotonic)
         #endif
     }
 
@@ -113,7 +116,8 @@ extension SwitchBreastSideLiveActivityIntent {
                     for: updated,
                     locale: prefs.preferredLocale,
                     timeZone: context.clock.timeZone,
-                    now: context.clock.now
+                    now: context.clock.now,
+                    monotonic: context.clock.monotonicSample()
                 )
             }
         } else {
@@ -128,7 +132,8 @@ extension SwitchBreastSideLiveActivityIntent {
 #if os(iOS)
 public struct PauseResumeFeedLiveActivityIntent: LiveActivityIntent {
     public static let title: LocalizedStringResource = "Pauziraj ili nastavi dojenje"
-    public static let description = IntentDescription("Pauzira ili nastavlja aktivni tajmer dojenja sa zaključanog ekrana.")
+    public static let description = IntentDescription(
+        "Pauzira ili nastavlja aktivni tajmer dojenja sa zaključanog ekrana.")
     public static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     public static let openAppWhenRun: Bool = false
 
@@ -142,7 +147,8 @@ public struct PauseResumeFeedLiveActivityIntent: LiveActivityIntent {
 #else
 public struct PauseResumeFeedLiveActivityIntent: AppIntent {
     public static let title: LocalizedStringResource = "Pauziraj ili nastavi dojenje"
-    public static let description = IntentDescription("Pauzira ili nastavlja aktivni tajmer dojenja sa zaključanog ekrana.")
+    public static let description = IntentDescription(
+        "Pauzira ili nastavlja aktivni tajmer dojenja sa zaključanog ekrana.")
     public static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     public static let openAppWhenRun: Bool = false
 
@@ -165,7 +171,8 @@ extension PauseResumeFeedLiveActivityIntent {
                 for: updated,
                 locale: prefs.preferredLocale,
                 timeZone: context.clock.timeZone,
-                now: context.clock.now
+                now: context.clock.now,
+                monotonic: context.clock.monotonicSample()
             )
         } else {
             await FeedLiveActivityBridge.endAllActivities()

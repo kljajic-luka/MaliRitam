@@ -1,17 +1,18 @@
 import Foundation
 import Testing
+
 @testable import LittleRhythmCore
 
 @Suite("SQLiteEventStore")
 struct SQLiteEventStoreTests {
-    @Test("File-backed store initializes schema v2 and marks database excluded from backup")
+    @Test("File-backed store initializes schema v3 and marks database excluded from backup")
     func schemaMigrationAndBackupExclusionOnFileBackedStore() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
         let store = try SQLiteEventStore(databaseURL: dbURL)
         let version = try await store.schemaVersion()
-        #expect(version == 2)
+        #expect(version == 3)
 
         #if canImport(Darwin)
         let resourceValues = try dbURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
@@ -24,7 +25,8 @@ struct SQLiteEventStoreTests {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let t0 = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 2, minute: 15)
+        let t0 = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 2, minute: 15)
         let feedEvent = SyntheticFixtures.makeEvent(
             occurredAtUtc: t0,
             payload: .feed(FeedDetails(method: .breast, breastSide: .left))
@@ -70,7 +72,8 @@ struct SQLiteEventStoreTests {
     @Test("Active sleep commit is atomic and prevents duplicate starts or double stops")
     func atomicActiveSleepCommitAndDoubleStopGuard() async throws {
         let store = try SQLiteEventStore(inMemory: true)
-        let start = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 1, minute: 0)
+        let start = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 1, minute: 0)
         let draft = ActiveSleepDraft(
             startedAtUtc: start,
             enteredTimeZoneId: SyntheticFixtures.belgradeTZ.identifier,
@@ -110,7 +113,8 @@ struct SQLiteEventStoreTests {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let t0 = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 20, hour: 3, minute: 10)
+        let t0 = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 20, hour: 3, minute: 10)
         let original = SyntheticFixtures.makeEvent(
             occurredAtUtc: t0,
             payload: .feed(FeedDetails(method: .bottle, volumeMl: 80))
@@ -120,7 +124,8 @@ struct SQLiteEventStoreTests {
         try await store.saveNewEvent(original)
 
         var edited = original
-        let tEdited = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 20, hour: 2, minute: 55)
+        let tEdited = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 20, hour: 2, minute: 55)
         edited.occurredAtUtc = tEdited
         edited.payload = .feed(FeedDetails(method: .bottle, volumeMl: 95))
         edited.updatedAtUtc = t0.addingTimeInterval(300)
@@ -163,7 +168,8 @@ struct SQLiteEventStoreTests {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let t0 = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 4, minute: 0)
+        let t0 = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 4, minute: 0)
         let draft = ActiveFeedDraft(
             startedAtUtc: t0,
             enteredTimeZoneId: SyntheticFixtures.belgradeTZ.identifier,
@@ -207,7 +213,7 @@ struct SQLiteEventStoreTests {
             now: t0.addingTimeInterval(210)
         )
         #expect(try await reopened.fetchActiveFeedDraft() == nil)
-        if case let .feed(details) = committed.payload {
+        if case .feed(let details) = committed.payload {
             #expect(details.leftDurationSeconds == 120)
             #expect(details.rightDurationSeconds == 90)
             #expect(details.breastSide == .both)
@@ -222,7 +228,8 @@ struct SQLiteEventStoreTests {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let t0 = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 9, minute: 0)
+        let t0 = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 9, minute: 0)
         let baby = BabyProfile(
             id: BabyProfile.defaultBabyId,
             nickname: "Zvezda",
@@ -269,14 +276,16 @@ struct SQLiteEventStoreTests {
         #expect(fetchedBaby.feedingMode == .breastfeeding)
         #expect(fetchedBaby.volumeUnit == .oz)
         #expect(fetchedBaby.updatedAtUtc == t0)
-        let fetchedBottle = try await reopened.fetchEvent(byLegacySourceId: "web:feed-1", babyId: BabyProfile.defaultBabyId)
+        let fetchedBottle = try await reopened.fetchEvent(
+            byLegacySourceId: "web:feed-1", babyId: BabyProfile.defaultBabyId)
         #expect(fetchedBottle == bottle)
         #expect(try await reopened.fetchActiveEvents().count == 3)
     }
 
     @Test("Outbox stays empty by default and records atomic outbox_ops when enabled")
     func outboxDormantByDefaultAndAtomicWhenEnabled() async throws {
-        let t0 = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 10, minute: 0)
+        let t0 = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 10, minute: 0)
         let event = SyntheticFixtures.makeEvent(occurredAtUtc: t0, payload: .diaper(DiaperDetails(diaperType: .wet)))
 
         let defaultStore = try SQLiteEventStore(inMemory: true)

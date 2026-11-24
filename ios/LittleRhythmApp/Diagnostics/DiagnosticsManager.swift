@@ -101,7 +101,8 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
             #endif
         }()
 
-        let privacyNote = preferences.preferredLocale == .srLatn
+        let privacyNote =
+            preferences.preferredLocale == .srLatn
             ? "Ovaj izveštaj ne sadrži nikakve podatke o bebi ni zabeležene unose."
             : "This report contains no baby data or recorded entries."
 
@@ -124,7 +125,7 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
             "active_events_count: \(activeEventsCount)",
             "active_care_items_count: \(activeCareItemsCount)",
             "active_care_entries_count: \(activeCareEntriesCount)",
-            "note: \(privacyNote)"
+            "note: \(privacyNote)",
         ].joined(separator: "\n")
     }
 
@@ -136,7 +137,7 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
         activeCareItemsCount: Int,
         activeCareEntriesCount: Int
     ) async -> String {
-        let queriedVersion = (try? await repository?.schemaVersion()) ?? 2
+        let queriedVersion = (try? await repository?.schemaVersion()) ?? 3
         return buildZeroPIIDiagnosticBundle(
             preferences: preferences,
             schemaVersion: queriedVersion,

@@ -151,6 +151,11 @@
   3. Add backwards-compatible optional `lastBackupExportedAtUtc: Date?` to `UserPreferences` (zero schema bump) and surface a calm, non-guilt last-backup indicator + device-transfer note in Settings and `BackupImportSheet`.
 - **Consequences:** Protects parents from silent phone-swap loss without weakening `isExcludedFromBackup = true` or introducing guilt copy, guards against malicious/oversized backup DoS before KDF/parsing, and ensures full local erase leaves zero residual snapshot files.
 
-
-
-
+### ADR-021: Sleep-Safe Monotonic Active Timers & Boot-Session Reboot Fallback (SQLite Schema v3)
+- **Status:** Accepted (Active — 2026-11-24)
+- **Context:** Active Sleep and dual-side Breastfeeding timers previously relied solely on wall-clock `Date()` deltas (`now - startedAtUtc` / `now - lastResumedAtUtc`). Overnight NTP adjustments, manual clock corrections, or timezone/DST transitions could clamp elapsed time to `00:00`, inflate committed sleep/feed durations, or trigger `ValidationError.futureTimestamp` / `feedEndBeforeStart` when tapping Stop at 3 a.m.
+- **Decision:**
+  1. Pair a sleep-safe monotonic clock (`CLOCK_MONOTONIC_RAW` on Darwin / `CLOCK_BOOTTIME` with `CLOCK_MONOTONIC_RAW` fallback on Linux) with the kernel's anonymous boot-session UUID (`kern.bootsessionuuid` / `/proc/sys/kernel/random/boot_id`) in `RhythmDomain/MonotonicClock.swift` and `Clock.monotonicSample()`.
+  2. Persist nullable monotonic anchor columns (`boot_session_id TEXT`, `started_monotonic_sec REAL` on `active_sleep_draft`; `boot_session_id TEXT`, `last_resumed_monotonic_sec REAL` on `active_feed_draft`) via an atomic, idempotent SQLite `v2 -> v3` migration (`PRAGMA user_version = 3`), automatically protected on disk by `ADR-020`'s WAL-safe `pre-v2.bak` snapshot. JSON backup format remains `schemaVersion = 2` because active drafts are local-only and excluded from backups.
+  3. Compute live elapsed time, rollback checks, Rhythm chart live sleep intervals, Lock Screen Live Activity anchors, and commit bounds from the monotonic delta whenever `bootSessionId` matches the current boot session, falling back cleanly to wall-clock `startedAtUtc` / `lastResumedAtUtc` across device reboots or for legacy/imported drafts.
+- **Consequences:** 3 a.m. active timers survive NTP jumps, screen lock/sleep, and EU/US DST shifts without jumping backward or corrupting durations; device reboots degrade gracefully to wall-clock deltas; zero PII is logged or persisted in the boot-session UUID; and primary DB protection (`0o700`, WAL, `synchronous = FULL`, `FileProtectionType.complete`, `isExcludedFromBackup = true`) remains unchanged.
