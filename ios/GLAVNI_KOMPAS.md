@@ -125,20 +125,25 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ### Tehničke reference (za arhitektu i buduće izmene — ne moraš ih čitati svake nedelje)
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Kako su složeni delovi aplikacije.
-- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-022`).
+- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-023`).
 - [THREAT_MODEL.md](THREAT_MODEL.md) — Spisak bezbednosnih rizika i kako su zaštićeni.
 - [COPY_GLOSSARY_SR.md](COPY_GLOSSARY_SR.md) — Rečnik dozvoljenih i zabranjenih izraza na srpskom i engleskom.
 - [CHANGELOG.md](CHANGELOG.md) — Istorija završenih verzija.
 
-### Arhiva početnog planiranja (istorijski materijal — čuva se kao podsetnik, ne uređuje se redovno)
-- `docs/01-PRODUCT-REQUIREMENTS.md` do `docs/07-MONETIZATION-AND-GROWTH-PLAN.md` i `docs/README.md` — Detaljni nacrt po kome je izgrađena verzija 1.0 i zaključan plan za `1.1.0` / `2.0` (`ADR-022`).
+### Arhiva početnog planiranja i specifikacije budućih verzija
+- `docs/01-PRODUCT-REQUIREMENTS.md` do `docs/07-MONETIZATION-AND-GROWTH-PLAN.md`, [docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md](docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md) i `docs/README.md` — Detaljni nacrt po kome je izgrađena verzija 1.0 i zaključan plan po talasima od `1.1.0` do `2.0` (`ADR-022`, `ADR-023`).
 - `HANDOFF_RESUME.md` i `AUDIT.md` — Istorijske beleške iz rane faze gradnje.
 
 ---
 
-## 7. Parking za posle verzije 1.0 (svesno zaključano po `ADR-022`)
+## 7. Parking za posle verzije 1.0 (zaključan raspored po talasima — `ADR-022` i `ADR-023`)
 
-Ove faze su zaključane tako da verzija 1.0 izađe brzo (4–6 nedelja besplatnog prozora za prve ocene), a da Pro donese stvarnu vrednost bez servera:
-- **Verzija 1.1.0 (`Mali Ritam Pro` — jednokratno porodično otključavanje preko StoreKit 2, `$9.99 USD` u Srbiji / `€24.99` EU / `$24.99` SAD, uz očuvanu oznaku *Data Not Collected*):** Opciona **rutinska iCloud (`CKShare`) sinhronizacija između dva iPhone-a** (isključivo hranjenje, spavanje i pelene — privatna `Dnevna nega` i beleške ostaju 100% samo na telefonu), praćenje izmuzanja i zaliha mleka u zamrzivaču + beleženje težine novorođenčeta, dugoročni `Ritam` (30–365 dana) + 1-strani PDF za pedijatra (uz 1 besplatan probni PDF), više beba/blizanci, šabloni za smenu i mirne teme (`watchOS` je svesno izbačen iz `v1.1.0`). Osnovno beleženje, noćni režim, 7-dnevni Ritam, Nauka, 6 Siri prečica i izvoz podataka ostaju **zauvek besplatni**.
-- **Verzija 2.0 (`Stage D` — deljenje između iPhone i Android telefona preko sopstvenog servera):** Gradi se **isključivo ako se ispune sva 3 stroga uslova** (nikada samo na osnovu besplatne ankete): **(1) najmanje `12.000–15.000` aktivnih mesečnih korisnika**, **(2) potvrđena spremnost na plaćanje u cenovnom testu**, i **(3) otvaranje srpskog `d.o.o.`** radi zaštite lične imovine + imenovanje EU/UK GDPR predstavnika (čl. 27) i Android PWA aplikacija.
+Verzija `1.0.0` ostaje **100% zaključana** za TestFlight i pilot sa mamama (4–6 nedelja besplatnog prozora za prve ocene, bez ubacivanja novih funkcija). Sve istražene potrebe mama iz sveta raspoređene su u 4 mirna, strogo dozirana talasa u [Specifikaciji 08](docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md):
+
+1. **Talas 1 — Verzija `1.1.0` (*Noćna lakoća u 3 ujutru + `Mali Ritam Pro`*):**
+   - **Besplatno zauvek za sve mame:** iPhone *StandBy* noćni sat na punjaču (automatski crveni OLED prikaz bez otključavanja), unos u 1 dodir *„Ponovi poslednje“*, nežno skraćivanje zaboravljenog tajmera (bez alarma koji bude bebu), beležnica u 3 ujutru *„Pitaj pedijatra / patronažnu“*, tihi režim *„Teška noć“* (pauza grafika na 24–48h), mirni ekran podrške za večernji plač (*PURPLE crying* + 10-minutni predah), prilagodljiv početak dana (`06:00`/`07:00`), kartica bezbednog čuvanja izdojenog mleka u `Za smenu`, skrivanje kategorija koje više ne trebaju i `iOS 18+` prečice u Kontrolnom centru.
+   - **Jednokratni porodični `Mali Ritam Pro` (`$9.99 USD` RS / `€24.99` EU / `$24.99` SAD, *Data Not Collected*):** Rutinska iCloud (`CKShare`) sinhronizacija između dva iPhone-a (samo hranjenje, spavanje i pelene — privatne beleške nikad ne idu na oblak), pregled izmuzanja/zaliha i težine novorođenčeta, `30–365` dana Ritma, 1-strani PDF za pedijatra (sa automatski ubačenim pitanjima za lekara i 1 besplatnim probnim PDF-om), blizanci/više beba uz uporedni prikaz, šabloni za smenu (`Tata`, `Baka`, `Dadilja`) i topla ćilibarna noćna tema proverenog kontrasta (`watchOS` ostaje van `1.1.0`).
+2. **Talas 2 — Verzija `1.2.0` (*Nauka u 3 ujutru i briga o mami — 100% besplatno*):** Prošireni brzi vodič od **24 najčešća noćna straha** u `Nauka` (100% bez interneta i bez AI halucinacija, uz potpis pedijatra i patronažne sestre), deljive **Nežne naučne kartice za porodicu i bake** za Viber/WhatsApp (*voda/čaj pre 6m, promaja i utopljavanje, široki povoj, bezbedan krevetac*), strogo privatni **Mamin mirni kutak** (oporavak posle porođaja/carskog reza + 1-dodir *„Tihi signal“* poruka partneru, potpuno zaključan na telefonu kao `Dnevna nega`) i brzi čipovi za beleške u 1 dodir.
+3. **Talas 3 — Verzija `1.3.0` (*Od 5. do 18. meseca i opcioni Apple Watch*):** Privremeni režim **Pojačano praćenje i udobnost** za dane sa temperaturom (čisto činjenična temperatura, mokre pelene i lične beleške — **nula doziranja lekova i nula alarma**), mirni dnevnik **Prve hrane i 9 glavnih alergena** (osnovni dnevnik i zaključavanje namirnice posle reakcije besplatni; 1-strani PDF za alergologa u `Pro`), povezano beleženje trostrukog hranjenja (`dojenje + dohrana + pumpica`) i opcioni `watchOS` dodatak u `Pro`.
+4. **Talas 4 — Verzija `1.4.0` i uslovna `2.0.0`:** Štampana porodična knjiga uspomena za 1. rođendan (*Boshi Techo* PDF u `Pro` na samom telefonu, bez čuvanja slika u bazi), a `v2.0` (`Stage D` deljenje između iPhone i Android telefona uz *PiyoSup* kodove za bake/dadilje) gradi se **isključivo ako se ispune sva 3 stroga uslova**: `>= 12.000–15.000` mesečno aktivnih korisnika, potvrđen cenovni test i otvoren srpski `d.o.o.`.
 

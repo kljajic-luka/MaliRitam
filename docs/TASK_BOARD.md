@@ -3,21 +3,22 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-24T20:15:00Z`
-- **Verified `main` Head:** `PR #19` merging onto `main` (**0 other open PRs in flight**)
+- **Last Updated (UTC):** `2026-11-24T21:50:00Z`
+- **Verified `main` Head:** `3f6ffd6` + PR #20 merging onto `main` (**0 other open PRs in flight**)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via GitHub Actions cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none once PR #19 squash-merges)* | — | — | **All PRs #1–#19 reconciled on `main`! Run 1 session at a time (`1 Goal = Hard Stop`).** | Clean |
+| *(none once PR #20 squash-merges)* | — | — | **All PRs #1–#20 reconciled on `main`! Run 1 session at a time (`1 Goal = Hard Stop`).** | Clean |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
-| **#19** | *(merging)* | **Account C** (Gov / Legal / Commercial) | **MERGING** — `ADR-022`: Synthesized & locked all 3 Deep Research reports across `FOUNDER_DECISIONS.md`, `PRIVACY_AND_APP_STORE_PACK.md` (`SQLite v3`, Cloudflare Pages, Supplemental Terms + Standard EULA, `9+` rating, France ANSSI, ASO clusters), `07-MONETIZATION-AND-GROWTH-PLAN.md` (`$9.99 USD` RS, cut `watchOS`, Routine-Only CloudKit `CKShare` + Pumping/Weight in `v1.1.0`, Serbian *Frilenseri* `110,647 RSD/qtr` & `5829` math, `v2.0` `12k–15k MAU` + `d.o.o.` gate), and Milestone 2 persistent-`.p12` CI spec. |
+| **#20** | *(merging)* | **Account C** (Product / Arch / Docs) | **MERGING** — `ADR-023` + `ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`: Ranked all 20 Global Maternal UX proposals, banned 9 anti-features (`B6b` app-open popup, standalone `B9`, WCAG-failing dark red), locked 4-wave `v1.1`–`v2.0` spec cards (`FEAT-*`), `SQLite v3 -> v6` DDL, 8-surface Privacy/`CKShare` `5.1.3(ii)` matrix & Zero-PII `OSLog` contract while keeping `v1.0.0` frozen. |
+| **#19** | `3f6ffd6` | **Account C** (Gov / Legal / Commercial) | **MERGED** — `ADR-022`: Synthesized & locked all 3 Deep Research reports across `FOUNDER_DECISIONS.md`, `PRIVACY_AND_APP_STORE_PACK.md` (`SQLite v3`, Cloudflare Pages, Supplemental Terms + Standard EULA, `9+` rating, France ANSSI, ASO clusters), `07-MONETIZATION-AND-GROWTH-PLAN.md` (`$9.99 USD` RS, cut `watchOS`, Routine-Only CloudKit `CKShare` + Pumping/Weight in `v1.1.0`, Serbian *Frilenseri* `110,647 RSD/qtr` & `5829` math, `v2.0` `12k–15k MAU` + `d.o.o.` gate), and Milestone 2 persistent-`.p12` CI spec. |
 | **#16** | `400c3d9` | **Account C** (Gov / CI / Docs) | **MERGED** — Stopped `ios-ci.yml` PR double-burn, added `.agents/environment.json`, locked in `iPad + iPhone Only` (No MacBook) + `Zero Manual Chores` + `1 Goal = Hard Stop` anti-context-bloat rules, and recorded Founder Decisions #2 & #3. |
 | **#17** | `b9f8420` | **Account A** (UI / A11y) | **MERGED** — Phase 3E: split `HistoryView.swift` (`1,484` lines) into 10 cohesive `<= 246`-line SwiftUI files (`18` -> `17` files >400 lines), zero UI/AX5/privacy changes, independent review `APPROVE`. |
 | **#18** | `2c7c30d` | **Account B** (Storage / Timers / Core) | **MERGED** — `ADR-021`: Sleep-safe monotonic active Sleep & Breastfeeding timers, SQLite `v2 -> v3` migration with `pre-v2.bak` snapshot, `81/81` Linux core tests green, and `$0.00` `scripts/setup-linux-swift.sh`. |

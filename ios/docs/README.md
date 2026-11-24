@@ -31,11 +31,12 @@ When any downstream coding or review agent encounters a question, consult docume
 | **04** | [04-CLINICAL-COPY-AND-COMPLIANCE.md](04-CLINICAL-COPY-AND-COMPLIANCE.md) | 3-layer pediatric trust boundary, gender-neutral Serbian/English copy contract, peer-reviewed citation register for `Nauka`, Apple Review & Serbian/EU legal checklists. |
 | **05** | [05-ENGINEERING-QA-CICD-AND-OPERATIONS.md](05-ENGINEERING-QA-CICD-AND-OPERATIONS.md) | Build configs (`Debug`/`Beta-Synthetic`/`Release`), zero-PII observability (`MetricKit`/`os.Logger`), test pyramid, automated screenshot/a11y QA harness, GitHub Actions CI/CD, release & rollback runbook. |
 | **06** | [06-MULTI-AGENT-EXECUTION-PLAYBOOK.md](06-MULTI-AGENT-EXECUTION-PLAYBOOK.md) | 7-workstream swarm decomposition, strict file ownership boundaries, milestone gates (`M0`–`M6`), verification commands, and the **Ready-to-Paste Coordinator Kickoff Prompt**. |
-| **07** | [07-MONETIZATION-AND-GROWTH-PLAN.md](07-MONETIZATION-AND-GROWTH-PLAN.md) | Phased Hybrid monetization (Free 1.0 -> One-Time Family-Shareable Pro 1.1 -> Conditional Hosted Sync 2.0), PPP pricing, R1.0 hooks (`EntitlementProviding`, Nara/Huckleberry CSV importer, external 2-question OS poll), StoreKit 2 & Serbian solo-founder compliance gates. |
+| **07** | [07-MONETIZATION-AND-GROWTH-PLAN.md](07-MONETIZATION-AND-GROWTH-PLAN.md) | Phased Hybrid monetization (Free 1.0 -> One-Time Family-Shareable Pro 1.1 -> Hard-Gated Hosted Sync 2.0), PPP pricing, R1.0 hooks (`EntitlementProviding`, Nara/Huckleberry CSV importer, external 2-question OS poll), StoreKit 2 & Serbian solo-founder compliance gates (`ADR-022`). |
+| **08** | [08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md](08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md) | Complete 1–20 Maternal UX feature ranking, permanent `NEVER BUILD` trap registry, 4-wave `v1.1`–`v2.0` SemVer roadmap, 8-block `FEAT-*` spec cards, SQLite `v3 -> v6` DDL, 8-surface Privacy/`CKShare` `5.1.3(ii)` matrix & Zero-PII `OSLog` contract (`ADR-023`). |
 
 ### Reconciled Root-Level `ios/` References
 - [../ARCHITECTURE.md](../ARCHITECTURE.md) — High-level architectural map updated to v2.
-- [../DECISIONS.md](../DECISIONS.md) — Complete ADR log (`ADR-001` through `ADR-015`).
+- [../DECISIONS.md](../DECISIONS.md) — Complete ADR log (`ADR-001` through `ADR-023`).
 - [../COPY_GLOSSARY_SR.md](../COPY_GLOSSARY_SR.md) — Reconciled bilingual copy glossary & forbidden-copy contract.
 - [../THREAT_MODEL.md](../THREAT_MODEL.md), [../QA_DEVICE_RUNBOOK.md](../QA_DEVICE_RUNBOOK.md), [../CLINICAL_AND_COPY_REVIEW_PACK.md](../CLINICAL_AND_COPY_REVIEW_PACK.md), [../PRIVACY_AND_APP_STORE_PACK.md](../PRIVACY_AND_APP_STORE_PACK.md) — Existing v1.0 security/QA/store packs to be updated during `M5` / `M6` to reflect v2 features.
 - [../../.agents/rules/little-rhythm-ios-guardrails.md](../../.agents/rules/little-rhythm-ios-guardrails.md) — Always-on agent guardrails preventing UX, clinical, privacy, and toolchain drift.
