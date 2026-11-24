@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import LittleRhythmCore
 
 #if canImport(SQLite3)
@@ -8,15 +9,15 @@ import SQLite3
 import CSQLite
 #endif
 
-@Suite("SQLite v1->v2 Migration")
+@Suite("SQLite v1->v2->v3 Migration")
 struct SQLiteMigrationTests {
-    @Test("Fresh v0 -> v2 bootstrap initializes schema v2, default baby, and backup exclusion")
-    func freshV0ToV2Bootstrap() async throws {
+    @Test("Fresh v0 -> v3 bootstrap initializes schema v3, default baby, and backup exclusion")
+    func freshV0ToV3Bootstrap() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
         let store = try SQLiteEventStore(databaseURL: dbURL)
-        #expect(try await store.schemaVersion() == 2)
+        #expect(try await store.schemaVersion() == 3)
 
         let activeBaby = try await store.fetchActiveBaby()
         #expect(activeBaby.id == BabyProfile.defaultBabyId)
@@ -28,17 +29,19 @@ struct SQLiteMigrationTests {
         #expect(resourceValues.isExcludedFromBackup == true)
         #endif
 
-        // Verify all 9 v2 tables exist via raw SQLite inspection
+        // Verify all 9 tables exist via raw SQLite inspection
         var db: OpaquePointer?
         #expect(sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
         defer { if let db { sqlite3_close_v2(db) } }
 
         let expectedTables: Set<String> = [
             "babies", "events", "active_sleep_draft", "active_feed_draft",
-            "care_items", "care_entries", "outbox_ops", "sync_metadata", "preferences"
+            "care_items", "care_entries", "outbox_ops", "sync_metadata", "preferences",
         ]
         var stmt: OpaquePointer?
-        #expect(sqlite3_prepare_v2(db, "SELECT name FROM sqlite_master WHERE type='table';", -1, &stmt, nil) == SQLITE_OK)
+        #expect(
+            sqlite3_prepare_v2(db, "SELECT name FROM sqlite_master WHERE type='table';", -1, &stmt, nil) == SQLITE_OK
+        )
         defer { sqlite3_finalize(stmt) }
 
         var foundTables: Set<String> = []
@@ -50,15 +53,15 @@ struct SQLiteMigrationTests {
         #expect(expectedTables.isSubset(of: foundTables))
     }
 
-    @Test("Lossless v1 -> v2 upgrade preserves events, tombstones, draft, and migrates nickname to babies")
-    func losslessStandardV1ToV2Upgrade() async throws {
+    @Test("Lossless v1 -> v3 upgrade preserves events, tombstones, draft, and migrates nickname to babies")
+    func losslessStandardV1ToV3Upgrade() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
         let seeded = try FrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
 
         let store = try SQLiteEventStore(databaseURL: dbURL)
-        #expect(try await store.schemaVersion() == 2)
+        #expect(try await store.schemaVersion() == 3)
 
         let activeEvents = try await store.fetchActiveEvents()
         #expect(activeEvents.count == 4)
@@ -89,11 +92,13 @@ struct SQLiteMigrationTests {
         #expect(tombstone?.revision == 3)
         #expect(tombstone?.isDeleted == true)
 
-        // Verify active_sleep_draft preserved
+        // Verify active_sleep_draft preserved with nil monotonic fallback
         let draft = try await store.fetchActiveSleepDraft()
         #expect(draft?.id == seeded.activeSleepDraftId)
         #expect(draft?.babyId == BabyProfile.defaultBabyId)
         #expect(draft?.tags == [])
+        #expect(draft?.bootSessionId == nil)
+        #expect(draft?.startedMonotonicSeconds == nil)
 
         // Verify nickname migrated into babies.nickname and preferences preserved
         let baby = try await store.fetchActiveBaby()
@@ -105,7 +110,7 @@ struct SQLiteMigrationTests {
         #expect(prefs.themePreference == .night)
         #expect(prefs.preferredLocale == .srLatn)
 
-        // Verify post-migration v2 writes succeed cleanly
+        // Verify post-migration v3 writes succeed cleanly
         let service = EventService(repository: store)
         let tummy = try await service.logTummyTime(details: TummyTimeDetails(durationMinutes: 5))
         #expect(tummy.kind == .tummyTime)
@@ -126,7 +131,7 @@ struct SQLiteMigrationTests {
 
         try FrozenV1MigrationFixture.seedMinimalV1Database(at: dbURL, includeBlankNicknamePreferences: true)
         let store = try SQLiteEventStore(databaseURL: dbURL)
-        #expect(try await store.schemaVersion() == 2)
+        #expect(try await store.schemaVersion() == 3)
         #expect(try await store.fetchActiveEvents().isEmpty)
         #expect(try await store.fetchActiveSleepDraft() == nil)
 
@@ -137,18 +142,18 @@ struct SQLiteMigrationTests {
         #expect(prefs.preferredLocale == .en)
     }
 
-    @Test("Reopening migrated v2 database is idempotent")
-    func reopenMigratedV2IsIdempotent() async throws {
+    @Test("Reopening migrated v3 database is idempotent")
+    func reopenMigratedV3IsIdempotent() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
         _ = try FrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
         do {
             let store1 = try SQLiteEventStore(databaseURL: dbURL)
-            #expect(try await store1.schemaVersion() == 2)
+            #expect(try await store1.schemaVersion() == 3)
         }
         let store2 = try SQLiteEventStore(databaseURL: dbURL)
-        #expect(try await store2.schemaVersion() == 2)
+        #expect(try await store2.schemaVersion() == 3)
         #expect(try await store2.fetchActiveEvents().count == 4)
         #expect(try await store2.fetchAllEvents(includeDeleted: true).count == 5)
     }
@@ -176,13 +181,21 @@ struct SQLiteMigrationTests {
         #expect(sqlite3_column_int(verStmt, 0) == 99)
 
         var rowStmt: OpaquePointer?
-        #expect(sqlite3_prepare_v2(db, "SELECT note FROM future_sentinel WHERE id='sentinel-1';", -1, &rowStmt, nil) == SQLITE_OK)
+        #expect(
+            sqlite3_prepare_v2(
+                db,
+                "SELECT note FROM future_sentinel WHERE id='sentinel-1';",
+                -1,
+                &rowStmt,
+                nil
+            ) == SQLITE_OK
+        )
         defer { sqlite3_finalize(rowStmt) }
         #expect(sqlite3_step(rowStmt) == SQLITE_ROW)
         #expect(String(cString: sqlite3_column_text(rowStmt, 0)) == "must-stay-intact")
     }
 
-    @Test("v1 -> v2 migration creates protected pre-migration snapshot that restores v1 rows cleanly")
+    @Test("v1 -> v3 migration creates protected pre-migration snapshot that restores v1 rows cleanly")
     func preMigrationSnapshotCreatedAndRestorable() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -190,7 +203,7 @@ struct SQLiteMigrationTests {
         _ = try FrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
         do {
             let store = try SQLiteEventStore(databaseURL: dbURL)
-            #expect(try await store.schemaVersion() == 2)
+            #expect(try await store.schemaVersion() == 3)
         }
 
         let snapshots = SQLiteEventStore.listPreMigrationSnapshots(for: dbURL)
@@ -236,11 +249,12 @@ struct SQLiteMigrationTests {
         }
 
         let ordered = SQLiteEventStore.listPreMigrationSnapshots(for: dbURL)
-        #expect(ordered.map(\.lastPathComponent) == [
-            "\(dbURL.lastPathComponent).pre-v1.bak",
-            "\(dbURL.lastPathComponent).pre-v2.bak",
-            "\(dbURL.lastPathComponent).pre-v10.bak",
-        ])
+        #expect(
+            ordered.map(\.lastPathComponent) == [
+                "\(dbURL.lastPathComponent).pre-v1.bak",
+                "\(dbURL.lastPathComponent).pre-v2.bak",
+                "\(dbURL.lastPathComponent).pre-v10.bak",
+            ])
 
         try await store.eraseAllData()
         #expect(SQLiteEventStore.listPreMigrationSnapshots(for: dbURL).isEmpty)

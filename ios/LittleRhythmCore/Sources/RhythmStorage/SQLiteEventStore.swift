@@ -7,10 +7,10 @@ import SQLite3
 import CSQLite
 #endif
 
-/// Native zero-dependency SQLite store with WAL durability, atomic v1->v2 migration,
+/// Native zero-dependency SQLite store with WAL durability, atomic v1->v2->v3 migration,
 /// backup exclusion, complete iOS file protection, CareRepository, and dormant outbox support.
 public actor SQLiteEventStore: EventRepository, CareRepository {
-    static let currentSchemaVersion = 2
+    static let currentSchemaVersion = 3
     nonisolated(unsafe) static let transientDestructor = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
     nonisolated(unsafe) var databaseHandle: OpaquePointer?
@@ -39,7 +39,8 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
         let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX
         let openResult = sqlite3_open_v2(databaseURL.path, &handle, flags, nil)
         guard openResult == SQLITE_OK, let openedDatabase = handle else {
-            let message = handle.flatMap { String(cString: sqlite3_errmsg($0)) }
+            let message =
+                handle.flatMap { String(cString: sqlite3_errmsg($0)) }
                 ?? "sqlite3_open_v2 failed (\(openResult))"
             if let handle { sqlite3_close_v2(handle) }
             throw StorageError.openFailed(message)
@@ -77,7 +78,8 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
         let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX
         let openResult = sqlite3_open_v2(target, &handle, flags, nil)
         guard openResult == SQLITE_OK, let openedDatabase = handle else {
-            let message = handle.flatMap { String(cString: sqlite3_errmsg($0)) }
+            let message =
+                handle.flatMap { String(cString: sqlite3_errmsg($0)) }
                 ?? "sqlite3_open_v2 failed (\(openResult))"
             if let handle { sqlite3_close_v2(handle) }
             throw StorageError.openFailed(message)

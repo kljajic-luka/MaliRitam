@@ -329,7 +329,8 @@ public struct FamilyPostcardSnapshot: Equatable, Sendable {
     public static func build(
         events: [BabyEvent],
         activeSleep: ActiveSleepDraft? = nil,
-        now: Date
+        now: Date,
+        monotonic: MonotonicSample? = nil
     ) -> FamilyPostcardSnapshot {
         let windowStart = now.addingTimeInterval(-24 * 3600)
         var totalSleepSeconds: TimeInterval = 0
@@ -379,9 +380,11 @@ public struct FamilyPostcardSnapshot: Equatable, Sendable {
 
         if let activeSleep {
             isSleepActive = true
-            let s = max(activeSleep.startedAtUtc, windowStart)
-            if now > s {
-                totalSleepSeconds += now.timeIntervalSince(s)
+            let interval = activeSleep.resolvedCommitInterval(at: now, monotonic: monotonic)
+            let s = max(interval.startedAtUtc, windowStart)
+            let e = min(interval.endedAtUtc, now)
+            if e > s {
+                totalSleepSeconds += e.timeIntervalSince(s)
             }
         }
 

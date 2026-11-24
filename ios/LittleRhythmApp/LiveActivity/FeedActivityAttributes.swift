@@ -53,11 +53,13 @@ public struct FeedActivityAttributes: Codable, Hashable, Sendable {
             from draft: ActiveFeedDraft,
             locale: AppLocale,
             timeZone: TimeZone,
-            now: Date = Date()
+            now: Date = Date(),
+            monotonic: MonotonicSample? = nil
         ) -> ContentState {
-            let counts = draft.elapsedSeconds(at: now)
+            let counts = draft.elapsedSeconds(at: now, monotonic: monotonic)
             let activeSideElapsed = draft.activeSide == .right ? counts.right : counts.left
-            let anchor = draft.isPaused
+            let anchor =
+                draft.isPaused
                 ? now
                 : now.addingTimeInterval(-TimeInterval(activeSideElapsed))
             let clockText = SerbianFormatter.formatClock24(draft.startedAtUtc, in: timeZone)

@@ -13,19 +13,24 @@ public final class SleepLiveActivityController {
     public func sync(
         activeSleep: ActiveSleepDraft?,
         preferences: UserPreferences,
-        timeZone: TimeZone
+        timeZone: TimeZone,
+        now: Date = Date(),
+        monotonic: MonotonicSample? = nil
     ) async {
         #if canImport(ActivityKit) && os(iOS)
         guard preferences.sleepLiveActivityEnabled,
-              let draft = activeSleep,
-              ActivityAuthorizationInfo().areActivitiesEnabled else {
+            let draft = activeSleep,
+            ActivityAuthorizationInfo().areActivitiesEnabled
+        else {
             await endAll()
             return
         }
 
+        let elapsed = draft.elapsedSeconds(at: now, monotonic: monotonic)
+        let timerAnchor = now.addingTimeInterval(-elapsed)
         let clockText = SerbianFormatter.formatClock24(draft.startedAtUtc, in: timeZone)
         let state = SleepActivityAttributes.ContentState(
-            startedAtUtc: draft.startedAtUtc,
+            startedAtUtc: timerAnchor,
             startedClockText: clockText,
             localeRaw: preferences.preferredLocale.rawValue
         )
@@ -50,7 +55,7 @@ public final class SleepLiveActivityController {
             )
         }
         #else
-        _ = (activeSleep, preferences, timeZone)
+        _ = (activeSleep, preferences, timeZone, now, monotonic)
         #endif
     }
 

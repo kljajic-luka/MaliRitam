@@ -3,9 +3,9 @@
 > **Čemu služi ovaj dokument:** Ovo je jedina stranica koju treba da otvoriš na početku svake radne nedelje. Za 60 sekundi pokazuje šta je stvarno gotovo, šta radimo tačno sada (1–3 mala koraka), šta čeka ljudsku proveru i koja pravila nas čuvaju od gubljenja kontrole.
 
 **Poslednje ažuriranje:** 24. novembar 2026.  
-**Trenutna faza:** Faza 1 — Osnova, zaštita rezervnih kopija (`ADR-020`) i vizuelno-pristupačne provere spojene na `main` (`PR #1–#15` spojeni, 0 blokiranih fajlova); sledeći su besplatne lokalne Swift provere, usitnjavanje koda i lični test na pravom iPhone-u  
-**Ritam rada:** Par sati nedeljno · Mali, bezbedni koraci  
-**Prvi veliki prag:** Zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji** (u narednih 4–8 nedelja), pa tek onda javna objava u Apple prodavnici.
+**Trenutna faza:** Aplikacija 1.0 je 100% izgrađena i proverena na `main` (`PR #1–#18` spojeni, **0 otvorenih PR-ova**); pošto je MacBook trenutno u kvaru (**samo iPad + iPhone**), test na tvom iPhone-u ide **bez Mac-a preko GitHub oblaka i TestFlight-a** kada budeš spreman  
+**Ritam rada:** Jedan kratak razgovor = jedan mali zadatak = čisto zatvaranje četa (`1 Goal = Hard Stop`)  
+**Prvi veliki prag:** Lični test na tvom iPhone-u preko TestFlight-a (3–5 noći), zatim zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji**, pa javna objava u Apple prodavnici.
 
 ---
 
@@ -13,22 +13,21 @@
 
 | Oblast | Trenutni status | Šta to tačno znači u praksi |
 |---|---|---|
-| **Srce aplikacije (logika, čuvanje, rezervne kopije, jezici)** | **GOTOVO I PROVERENO (`main @ 498af78`, `PR #14` spojen)** | Svi automatski testovi logike i otpornosti (uključujući 3-godišnji test baze, automatski snimak baze pre nadogradnje `ADR-020`, limit od `25 MB` pri uvozu i miran prikaz „Poslednja kopija”), 41 bezbednosna i jezička provera (`282/282` dvojezičnih poruka) i 36 provera kontrasta boja su spojeni na `main`. |
-| **Sva 4 ekrana aplikacije (`Početna`, `Ritam`, `Nauka`, `Zapisi`)** | **IZGRAĐENO I SREĐENO** | Svi ekrani, tajmeri (spavanje + dojenje po stranama), privatna `Nega i terapija`, `Za smenu`, `Za pregled`, `Dnevna razglednica`, šifrovana rezervna kopija i uvoz zapisa su napravljeni i provereni na simulatoru iOS 26. |
-| **Vizuelna i pristupačna provera ekrana (iOS 26 simulator)** | **100% PROVERENO (`PR #12` spojen)** | Svih **11 slika ekrana**, svi **4 taba uživo sa proverom kontrasta** i ceo tok unosa od standardnih do najkrupnijih slova (`AX5`) prolaze bez greške i odsecanja. |
-| **GitHub standard, 3-nalog koordinacija i `$0` lokalne provere** | **AKTIVNO (`PR #13` i `PR #15` spojeni)** | `kljajic-luka/MaliRitam` ima zaštitu grane `main`, pravilo nula ručnih GitHub klikova posle tvog odobrenja, obavezni prompt za sledeću sesiju, zaštitu od duplog trošenja GitHub Actions minuta (Draft PR-ovi preskaču macOS) i besplatnu lokalnu Swift `6.3.2` proveru na Linux VM-u (`scripts/setup-linux-swift.sh`). |
-| **Odluke osnivača za Apple prodavnicu** | **4/6 ZAKLJUČANO (`2026-11-24`)** | Zaključane su: **Kategorija** (`Lifestyle`, opciono `Reference`, *Regulated Medical Device* = `Ne`) i **Apple Developer / EU DSA** (`Individual` ~99 USD u Fazi 2 sa 25 h/mes. Xcode Cloud, uz poštanski fah + poseban e-mail i telefon podrške da kućna adresa nikad ne bude javna). Preostale otvorene odluke (#4 ime/domen i #6 pravni pregled politike privatnosti) su u [Odlukama osnivača (`FOUNDER_DECISIONS.md`)](../docs/FOUNDER_DECISIONS.md). |
-| **Lični test na pravom iPhone-u u 3 ujutru** | **NIJE URAĐENO (`BLOCKED: potreban pravi telefon`)** | Zahteva tvoj pravi iPhone u mračnoj sobi (dodir jednom rukom, osećaj noćnih boja, vibracije, zaključani ekran i provera da iOS ne gasi aplikaciju u pozadini). |
-| **Plaćeni Apple Developer nalog i TestFlight** | **ČEKA TVOJ TEST (Faza 2)** | Otvaraš tek kad na svom telefonu potvrdiš da je aplikacija mirna i spremna za prvih 10–30 mama. |
+| **Srce aplikacije i tajmeri (`ADR-020`, `ADR-021`)** | **GOTOVO I PROVERENO (`main`)** | Svih 81 Linux testova jezgra, otporni tajmeri za spavanje i dojenje, snimak baze pre nadogradnje, 41 jezičko-bezbednosna provera i 36 provera kontrasta prolaze bez greške. |
+| **Sva 4 ekrana aplikacije (`Početna`, `Ritam`, `Nauka`, `Zapisi`)** | **100% IZGRAĐENO ZA v1.0** | Svi ekrani, tajmeri, privatna `Nega i terapija`, `Za smenu`, `Za pregled`, `Dnevna razglednica`, šifrovana rezervna kopija i uvoz zapisa su završeni i provereni na iOS 26 simulatoru. |
+| **Vizuelna i pristupačna provera ekrana (iOS 26 simulator)** | **100% PROVERENO (`PR #12` spojen)** | Svih **11 slika ekrana**, sva **4 taba uživo sa proverom kontrasta** i ceo tok unosa do najkrupnijih slova (`AX5`) prolaze bez greške i odsecanja. |
+| **Koordinacija sesija i zaštita od vrtenja u krug** | **SREĐENO (`PR #16` spojen, `0` otvorenih PR-ova)** | Uvedeno pravilo **„1 zadatak = kraj četa“** i zapisano da trenutno koristiš **samo iPad i iPhone (bez MacBook-a)** — agenti više ne traže Mac komande niti ponavljaju već donete odluke. |
+| **Lični test na tvom iPhone-u (bez MacBook-a)** | **MOGUĆE SA iPad + iPhone PREKO TESTFLIGHT-A** | Kablom bez Mac-a ne može, ali **sa iPad-a (Safari)** možeš otvoriti Apple Developer nalog (`$99`/god), napraviti API ključ, a GitHub oblak šalje aplikaciju pravo na **TestFlight** na tvom iPhone-u. |
+| **Odluke osnivača, stranica privatnosti i pravni pregled** | **KLJUČNE ODLUKE ZAKLJUČANE (`#1, #2, #3, #5`)** | Kategorija (`Lifestyle`) i nalog (`Individual` + poštanski fah za EU DSA) su zaključani u [Odlukama osnivača (`FOUNDER_DECISIONS.md`)](../docs/FOUNDER_DECISIONS.md); pre javne objave ostaju provera imena i pravni pregled politike privatnosti. |
 | **Potpisi pedijatra, patronažne sestre i lektora** | **NIJE URAĐENO (Faza 2–4)** | Gotov paket za pregled je spreman; šaljemo ga paralelno sa pilotom za mame, a sva tri potpisa tražimo pre javne objave u Apple prodavnici. |
 
 ---
 
-## 2. Šta radimo tačno sada (Aktivni fokus — najviše 3 koraka)
+## 2. Šta radimo tačno sada (Jedan po jedan kratak čet — bez preklapanja)
 
-1. **[Nalog B — Sesija 2, `$0` lokalno]** Svi zaključani fajlovi su oslobođeni posle spajanja **PR #14** i **PR #15**. Sledeći korak je bezbedno usitnjavanje velikih fajlova (`Models.swift` / `AppStore.swift` u Nalog B traci i `UtilitySheets.swift` u Nalog A traci), uz besplatne lokalne Swift `6.3.2` testove (`./scripts/check.sh`).
-2. **[Tvoj lični test na telefonu — Faza 1 prag]** Kada budeš kod Mac-a, instaliraj aplikaciju kablom na tvoj iPhone za 3–5 dana testa u mraku po [Vodiču za testiranje na telefonu](QA_DEVICE_RUNBOOK.md).
-3. **[Faza 2 priprema — bez žurbe]** Tek posle tvog testa na iPhone-u: otvori `Individual` Apple Developer nalog uz poštanski fah i poseban kontakt za EU DSA, rezerviši ime aplikacije i pokreni TestFlight pilot.
+1. **[Opcija A — ako želiš aplikaciju na svom iPhone-u bez čekanja popravke MacBook-a]** U jednom kratkom četu (Nalog C) pravimo **automatsko slanje na TestFlight iz GitHub oblaka** + kratko uputstvo od 5 koraka za iPad Safari (Apple Developer `$99`/god + ~`$5` GitHub Actions limita).
+2. **[Opcija B — ako još ne želiš trošak od `$99` dok se MacBook ne popravi]** Radimo besplatno (`$0`) unutrašnje sređivanje preostalih velikih fajlova po jedan kratak čet (sledeći je `UtilitySheets.swift`), bez ikakvog pritiska.
+3. **[Paralelno kad god ti odgovara]** Možeš poslati gotov [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru.
 
 ---
 

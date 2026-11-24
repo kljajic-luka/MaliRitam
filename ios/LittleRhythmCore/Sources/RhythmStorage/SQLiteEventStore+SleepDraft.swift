@@ -31,7 +31,8 @@ extension SQLiteEventStore {
             let query = """
                 UPDATE active_sleep_draft
                 SET baby_id = ?, started_at_utc = ?, entered_tz = ?,
-                    entered_offset_sec = ?, tags_json = ?
+                    entered_offset_sec = ?, tags_json = ?,
+                    boot_session_id = ?, started_monotonic_sec = ?
                 WHERE singleton_id = 1;
                 """
             let statement = try prepare(query)
@@ -41,6 +42,8 @@ extension SQLiteEventStore {
             try bindText(draft.enteredTimeZoneId, at: 3, stmt: statement)
             try bindInt(draft.enteredUtcOffsetSeconds, at: 4, stmt: statement)
             try bindText(tagsJson, at: 5, stmt: statement)
+            try bindOptionalText(draft.bootSessionId, at: 6, stmt: statement)
+            try bindOptionalDouble(draft.startedMonotonicSeconds, at: 7, stmt: statement)
             try stepDone(statement)
         }
         try reapplySidecarSecurityIfFileBacked()
@@ -53,6 +56,7 @@ extension SQLiteEventStore {
     }
 
     public func commitActiveSleep(
+        occurredAtUtc: Date? = nil,
         endedAtUtc: Date,
         newEventId: UUID,
         now: Date
@@ -61,13 +65,14 @@ extension SQLiteEventStore {
             guard let draft = try fetchActiveSleepDraftSync() else {
                 throw StorageError.noActiveSleepDraft
             }
-            guard endedAtUtc > draft.startedAtUtc else {
+            let startInstant = occurredAtUtc ?? draft.startedAtUtc
+            guard endedAtUtc > startInstant else {
                 throw ValidationError.sleepEndBeforeOrEqualStart
             }
             let completed = BabyEvent(
                 id: newEventId,
                 babyId: draft.babyId,
-                occurredAtUtc: draft.startedAtUtc,
+                occurredAtUtc: startInstant,
                 enteredTimeZoneId: draft.enteredTimeZoneId,
                 enteredUtcOffsetSeconds: draft.enteredUtcOffsetSeconds,
                 payload: .sleep(SleepDetails(endedAtUtc: endedAtUtc, tags: draft.tags)),
@@ -96,7 +101,8 @@ extension SQLiteEventStore {
 
     func fetchActiveSleepDraftSync() throws -> ActiveSleepDraft? {
         let query = """
-            SELECT id, baby_id, started_at_utc, entered_tz, entered_offset_sec, tags_json, created_at_utc
+            SELECT id, baby_id, started_at_utc, entered_tz, entered_offset_sec, tags_json,
+                   created_at_utc, boot_session_id, started_monotonic_sec
             FROM active_sleep_draft
             WHERE singleton_id = 1
             LIMIT 1;
@@ -120,7 +126,9 @@ extension SQLiteEventStore {
                 enteredTimeZoneId: timeZoneId,
                 enteredUtcOffsetSeconds: Int(sqlite3_column_int(row, 4)),
                 tags: Self.decodeTagsJson(tagsJson),
-                createdAtUtc: Date(timeIntervalSince1970: sqlite3_column_double(row, 6))
+                createdAtUtc: Date(timeIntervalSince1970: sqlite3_column_double(row, 6)),
+                bootSessionId: columnText(row, index: 7),
+                startedMonotonicSeconds: columnOptionalDouble(row, index: 8)
             )
         }
     }
@@ -130,8 +138,9 @@ extension SQLiteEventStore {
         let query = """
             INSERT INTO active_sleep_draft (
                 singleton_id, id, baby_id, started_at_utc, entered_tz,
-                entered_offset_sec, tags_json, created_at_utc
-            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?);
+                entered_offset_sec, tags_json, created_at_utc,
+                boot_session_id, started_monotonic_sec
+            ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             """
         let statement = try prepare(query)
         defer { sqlite3_finalize(statement) }
@@ -142,6 +151,8 @@ extension SQLiteEventStore {
         try bindInt(draft.enteredUtcOffsetSeconds, at: 5, stmt: statement)
         try bindText(tagsJson, at: 6, stmt: statement)
         try bindDouble(draft.createdAtUtc.timeIntervalSince1970, at: 7, stmt: statement)
+        try bindOptionalText(draft.bootSessionId, at: 8, stmt: statement)
+        try bindOptionalDouble(draft.startedMonotonicSeconds, at: 9, stmt: statement)
         try stepDone(statement)
     }
 }

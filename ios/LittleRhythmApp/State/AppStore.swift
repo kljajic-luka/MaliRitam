@@ -84,7 +84,7 @@ public final class AppStore {
     public private(set) var preferences: UserPreferences
     public private(set) var babyProfile: BabyProfile
     public private(set) var developmentalStage: DevelopmentalStage?
-    public private(set) var currentSchemaVersion: Int = 2
+    public private(set) var currentSchemaVersion: Int = 3
     public private(set) var home: HomeSnapshot
     public private(set) var history: [BabyEvent]
     public private(set) var rhythmDays: [RhythmDaySummary]
@@ -217,6 +217,7 @@ public final class AppStore {
 
     public var currentNow: Date { clock.now }
     public var currentTimeZone: TimeZone { clock.timeZone }
+    public func currentMonotonicSample() -> MonotonicSample? { clock.monotonicSample() }
     public var l10n: L10n { L10n(locale: preferences.preferredLocale) }
 
     public var pinnedCareItems: [CareItem] {
@@ -360,12 +361,14 @@ public final class AppStore {
             )
             home = homeSnap
             history = events
+            let monotonicSample = clock.monotonicSample()
             rhythmDays = RhythmEngine.computeSevenDayRhythm(
                 events: events,
                 activeSleep: homeSnap.activeSleep,
                 now: now,
                 timeZone: tz,
-                babyId: prefs.activeBabyId
+                babyId: prefs.activeBabyId,
+                monotonic: monotonicSample
             )
             contextualInsights = ScienceCatalog.selectContextualInsights(
                 events: events,
@@ -407,13 +410,16 @@ public final class AppStore {
             await liveActivity.sync(
                 activeSleep: homeSnap.activeSleep,
                 preferences: prefs,
-                timeZone: tz
+                timeZone: tz,
+                now: now,
+                monotonic: monotonicSample
             )
             await feedLiveActivity.sync(
                 activeFeed: homeSnap.activeFeed,
                 preferences: prefs,
                 timeZone: tz,
-                now: now
+                now: now,
+                monotonic: monotonicSample
             )
 
             #if canImport(WidgetKit) && os(iOS)

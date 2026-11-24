@@ -13,8 +13,8 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
-if [[ -d "${HOME}/.local/swift/current/usr/bin" && ":${PATH}:" != *":${HOME}/.local/swift/current/usr/bin:"* ]]; then
-  export PATH="${HOME}/.local/swift/current/usr/bin:${PATH}"
+if ! command -v swift >/dev/null 2>&1 && [[ -x "$HOME/.local/swift-6.3.2/usr/bin/swift" ]]; then
+  export PATH="$HOME/.local/swift-6.3.2/usr/bin:$PATH"
 fi
 
 MODE="changed"

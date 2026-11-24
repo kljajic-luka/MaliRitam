@@ -14,7 +14,8 @@ public enum RhythmEngine {
             activeSleep: activeSleep,
             now: clock.now,
             timeZone: clock.timeZone,
-            babyId: babyId
+            babyId: babyId,
+            monotonic: clock.monotonicSample()
         )
     }
 
@@ -23,7 +24,8 @@ public enum RhythmEngine {
         activeSleep: ActiveSleepDraft? = nil,
         now: Date,
         timeZone: TimeZone,
-        babyId: UUID? = nil
+        babyId: UUID? = nil,
+        monotonic: MonotonicSample? = nil
     ) -> [RhythmDaySummary] {
         let filteredEvents = events.filter { event in
             !event.isDeleted && (babyId == nil || event.babyId == babyId)
@@ -31,14 +33,15 @@ public enum RhythmEngine {
 
         var sleepIntervals: [(start: Date, end: Date, isActive: Bool)] = []
         for event in filteredEvents {
-            if case let .sleep(details) = event.payload, details.endedAtUtc > event.occurredAtUtc {
+            if case .sleep(let details) = event.payload, details.endedAtUtc > event.occurredAtUtc {
                 sleepIntervals.append((start: event.occurredAtUtc, end: details.endedAtUtc, isActive: false))
             }
         }
-        if let activeSleep,
-           (babyId == nil || activeSleep.babyId == babyId),
-           now > activeSleep.startedAtUtc {
-            sleepIntervals.append((start: activeSleep.startedAtUtc, end: now, isActive: true))
+        if let activeSleep, babyId == nil || activeSleep.babyId == babyId {
+            let interval = activeSleep.resolvedCommitInterval(at: now, monotonic: monotonic)
+            if interval.endedAtUtc > interval.startedAtUtc {
+                sleepIntervals.append((start: interval.startedAtUtc, end: interval.endedAtUtc, isActive: true))
+            }
         }
 
         var calendar = Calendar(identifier: .gregorian)
@@ -53,9 +56,11 @@ public enum RhythmEngine {
             let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(24 * 3600)
             let dateKey = CheckupSnapshot.localDateKey(for: dayStart, calendar: calendar)
 
-            let morningBoundary = calendar.date(bySettingHour: 6, minute: 30, second: 0, of: dayStart)
+            let morningBoundary =
+                calendar.date(bySettingHour: 6, minute: 30, second: 0, of: dayStart)
                 ?? dayStart.addingTimeInterval(6.5 * 3600)
-            let eveningBoundary = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: dayStart)
+            let eveningBoundary =
+                calendar.date(bySettingHour: 20, minute: 0, second: 0, of: dayStart)
                 ?? dayStart.addingTimeInterval(20.0 * 3600)
 
             var sleepArcs: [RhythmSleepArc] = []
@@ -65,7 +70,7 @@ public enum RhythmEngine {
             let windows: [(start: Date, end: Date, isNight: Bool)] = [
                 (dayStart, morningBoundary, true),
                 (morningBoundary, eveningBoundary, false),
-                (eveningBoundary, dayEnd, true)
+                (eveningBoundary, dayEnd, true),
             ]
 
             for interval in sleepIntervals {
@@ -91,12 +96,13 @@ public enum RhythmEngine {
                         endMin = min(1440.0, startMin + max(0.5, elapsed / 60.0))
                     }
 
-                    sleepArcs.append(RhythmSleepArc(
-                        startMinuteOfDay: startMin,
-                        endMinuteOfDay: endMin,
-                        isNight: window.isNight,
-                        isActive: interval.isActive
-                    ))
+                    sleepArcs.append(
+                        RhythmSleepArc(
+                            startMinuteOfDay: startMin,
+                            endMinuteOfDay: endMin,
+                            isNight: window.isNight,
+                            isActive: interval.isActive
+                        ))
                 }
             }
 
@@ -124,12 +130,14 @@ public enum RhythmEngine {
                     if let ml = details.volumeMl, ml > 0 {
                         bottleVolumeMl += ml
                     }
-                    let minute = minuteOfDay(for: event.occurredAtUtc, dayStart: dayStart, dayEnd: dayEnd, calendar: calendar)
-                    feedPoints.append(RhythmFeedPoint(
-                        minuteOfDay: minute,
-                        method: details.method,
-                        occurredAtUtc: event.occurredAtUtc
-                    ))
+                    let minute = minuteOfDay(
+                        for: event.occurredAtUtc, dayStart: dayStart, dayEnd: dayEnd, calendar: calendar)
+                    feedPoints.append(
+                        RhythmFeedPoint(
+                            minuteOfDay: minute,
+                            method: details.method,
+                            occurredAtUtc: event.occurredAtUtc
+                        ))
                 case .diaper(let details):
                     totalDiapers += 1
                     switch details.diaperType {
@@ -160,26 +168,27 @@ public enum RhythmEngine {
             let totalSleepHours = roundOneDecimal((daySleepSeconds + nightSleepSeconds) / 3600.0)
             let hasAny = !sleepArcs.isEmpty || feedCount > 0 || totalDiapers > 0 || tummyTimeCount > 0
 
-            summaries.append(RhythmDaySummary(
-                dateKey: dateKey,
-                date: dayStart,
-                dayIndex: daysAgo,
-                sleepArcs: sleepArcs,
-                feedPoints: feedPoints,
-                daySleepMinutes: daySleepMin,
-                nightSleepMinutes: nightSleepMin,
-                daySleepHours: daySleepHours,
-                nightSleepHours: nightSleepHours,
-                totalSleepHours: totalSleepHours,
-                feedCount: feedCount,
-                bottleVolumeMl: bottleVolumeMl,
-                wetDiapers: wetDiapers,
-                dirtyDiapers: dirtyDiapers,
-                totalDiapers: totalDiapers,
-                tummyTimeMinutes: tummyTimeMinutes,
-                tummyTimeCount: tummyTimeCount,
-                hasAnyRecords: hasAny
-            ))
+            summaries.append(
+                RhythmDaySummary(
+                    dateKey: dateKey,
+                    date: dayStart,
+                    dayIndex: daysAgo,
+                    sleepArcs: sleepArcs,
+                    feedPoints: feedPoints,
+                    daySleepMinutes: daySleepMin,
+                    nightSleepMinutes: nightSleepMin,
+                    daySleepHours: daySleepHours,
+                    nightSleepHours: nightSleepHours,
+                    totalSleepHours: totalSleepHours,
+                    feedCount: feedCount,
+                    bottleVolumeMl: bottleVolumeMl,
+                    wetDiapers: wetDiapers,
+                    dirtyDiapers: dirtyDiapers,
+                    totalDiapers: totalDiapers,
+                    tummyTimeMinutes: tummyTimeMinutes,
+                    tummyTimeCount: tummyTimeCount,
+                    hasAnyRecords: hasAny
+                ))
         }
 
         return summaries

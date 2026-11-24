@@ -211,6 +211,11 @@ public actor EventService {
 
         try validator.validateSleepStart(startInstant, enteredTimeZoneId: tz.identifier, now: now)
         let prefs = try await repository.loadPreferences()
+        let anchor = ActiveSleepDraft.monotonicStartAnchor(
+            for: startInstant,
+            at: now,
+            sample: clock.monotonicSample()
+        )
 
         let draft = ActiveSleepDraft(
             id: UUID(),
@@ -219,7 +224,9 @@ public actor EventService {
             enteredTimeZoneId: tz.identifier,
             enteredUtcOffsetSeconds: tz.secondsFromGMT(for: startInstant),
             tags: tags,
-            createdAtUtc: now
+            createdAtUtc: now,
+            bootSessionId: anchor.bootSessionId,
+            startedMonotonicSeconds: anchor.startedMonotonicSeconds
         )
         try await repository.saveActiveSleepDraft(draft)
         return draft
@@ -234,12 +241,22 @@ public actor EventService {
         guard var draft = try await repository.fetchActiveSleepDraft() else {
             throw StorageError.noActiveSleepDraft
         }
-        try validator.validateSleepStart(startedAtUtc, enteredTimeZoneId: draft.enteredTimeZoneId, now: now)
-        draft.startedAtUtc = startedAtUtc
-        draft.tags = tags
-        if let tz = TimeZone(identifier: draft.enteredTimeZoneId) {
-            draft.enteredUtcOffsetSeconds = tz.secondsFromGMT(for: startedAtUtc)
+        let startChanged = startedAtUtc != draft.startedAtUtc
+        if startChanged {
+            try validator.validateSleepStart(startedAtUtc, enteredTimeZoneId: draft.enteredTimeZoneId, now: now)
+            draft.startedAtUtc = startedAtUtc
+            if let tz = TimeZone(identifier: draft.enteredTimeZoneId) {
+                draft.enteredUtcOffsetSeconds = tz.secondsFromGMT(for: startedAtUtc)
+            }
+            let anchor = ActiveSleepDraft.monotonicStartAnchor(
+                for: startedAtUtc,
+                at: now,
+                sample: clock.monotonicSample()
+            )
+            draft.bootSessionId = anchor.bootSessionId
+            draft.startedMonotonicSeconds = anchor.startedMonotonicSeconds
         }
+        draft.tags = tags
         try await repository.updateActiveSleepDraft(draft)
         return draft
     }
@@ -247,22 +264,27 @@ public actor EventService {
     @discardableResult
     public func stopSleepTimer(endedAtUtc: Date? = nil, note: String? = nil) async throws -> BabyEvent {
         let now = clock.now
-        let endInstant = endedAtUtc ?? now
 
         guard let draft = try await repository.fetchActiveSleepDraft() else {
             throw StorageError.noActiveSleepDraft
         }
 
+        let interval = draft.resolvedCommitInterval(
+            at: now,
+            explicitEndedAtUtc: endedAtUtc,
+            monotonic: clock.monotonicSample()
+        )
         let cleanNote = try validator.sanitizeNote(note)
         try validator.validateNewEvent(
-            occurredAtUtc: draft.startedAtUtc,
+            occurredAtUtc: interval.startedAtUtc,
             enteredTimeZoneId: draft.enteredTimeZoneId,
-            payload: .sleep(SleepDetails(endedAtUtc: endInstant, tags: draft.tags, note: cleanNote)),
+            payload: .sleep(SleepDetails(endedAtUtc: interval.endedAtUtc, tags: draft.tags, note: cleanNote)),
             now: now
         )
 
         var saved = try await repository.commitActiveSleep(
-            endedAtUtc: endInstant,
+            occurredAtUtc: interval.startedAtUtc,
+            endedAtUtc: interval.endedAtUtc,
             newEventId: UUID(),
             now: now
         )
@@ -295,6 +317,11 @@ public actor EventService {
         try validator.validateFeedStart(startInstant, enteredTimeZoneId: tz.identifier, now: now)
         let prefs = try await repository.loadPreferences()
         let activeSide: BreastSide = (side == .right) ? .right : .left
+        let anchor = ActiveFeedDraft.monotonicResumeAnchor(
+            for: startInstant,
+            at: now,
+            sample: clock.monotonicSample()
+        )
 
         let draft = ActiveFeedDraft(
             id: UUID(),
@@ -307,7 +334,9 @@ public actor EventService {
             lastResumedAtUtc: startInstant,
             leftAccumulatedSeconds: 0,
             rightAccumulatedSeconds: 0,
-            createdAtUtc: now
+            createdAtUtc: now,
+            bootSessionId: anchor.bootSessionId,
+            lastResumedMonotonicSeconds: anchor.lastResumedMonotonicSeconds
         )
         try await repository.saveActiveFeedDraft(draft)
         return draft
@@ -319,7 +348,7 @@ public actor EventService {
         guard let draft = try await repository.fetchActiveFeedDraft() else {
             throw StorageError.noActiveFeedDraft
         }
-        let updated = draft.switchingSide(to: side, at: now)
+        let updated = draft.switchingSide(to: side, at: now, monotonic: clock.monotonicSample())
         try await repository.updateActiveFeedDraft(updated)
         return updated
     }
@@ -327,10 +356,11 @@ public actor EventService {
     @discardableResult
     public func togglePauseFeedTimer() async throws -> ActiveFeedDraft {
         let now = clock.now
+        let sample = clock.monotonicSample()
         guard let draft = try await repository.fetchActiveFeedDraft() else {
             throw StorageError.noActiveFeedDraft
         }
-        let updated = draft.isPaused ? draft.resuming(at: now) : draft.pausing(at: now)
+        let updated = draft.isPaused ? draft.resuming(at: now, monotonic: sample) : draft.pausing(at: now, monotonic: sample)
         try await repository.updateActiveFeedDraft(updated)
         return updated
     }
@@ -338,28 +368,30 @@ public actor EventService {
     @discardableResult
     public func stopFeedTimer(note: String? = nil) async throws -> BabyEvent {
         let now = clock.now
+        let sample = clock.monotonicSample()
         guard let draft = try await repository.fetchActiveFeedDraft() else {
             throw StorageError.noActiveFeedDraft
         }
 
-        let settled = draft.pausing(at: now)
-        let counts = settled.elapsedSeconds(at: now)
+        let settled = draft.pausing(at: now, monotonic: sample)
+        let counts = settled.elapsedSeconds(at: now, monotonic: sample)
         let resolvedSide = settled.resolvedBreastSide()
         let cleanNote = try validator.sanitizeNote(note)
+        let bounds = draft.resolvedCommitBounds(at: now, totalDurationSeconds: counts.total)
 
         let details = FeedDetails(
             method: .breast,
             breastSide: resolvedSide,
             leftDurationSeconds: counts.left,
             rightDurationSeconds: counts.right,
-            endedAtUtc: now,
+            endedAtUtc: bounds.endedAtUtc,
             bottleContent: nil,
             volumeMl: nil,
             note: cleanNote
         )
 
         try validator.validateNewEvent(
-            occurredAtUtc: draft.startedAtUtc,
+            occurredAtUtc: bounds.occurredAtUtc,
             enteredTimeZoneId: draft.enteredTimeZoneId,
             payload: .feed(details),
             now: now
@@ -367,7 +399,7 @@ public actor EventService {
 
         let event = try await repository.commitActiveFeed(
             details: details,
-            occurredAtUtc: draft.startedAtUtc,
+            occurredAtUtc: bounds.occurredAtUtc,
             newEventId: UUID(),
             now: now
         )
@@ -513,7 +545,8 @@ public actor EventService {
         return FamilyPostcardSnapshot.build(
             events: events,
             activeSleep: sleepDraft,
-            now: clock.now
+            now: clock.now,
+            monotonic: clock.monotonicSample()
         )
     }
 
