@@ -1,5 +1,6 @@
 import Foundation
 import RhythmDomain
+import RhythmSharedBridge
 
 #if canImport(SQLite3)
 import SQLite3
@@ -112,6 +113,9 @@ extension SQLiteEventStore {
         try executeRaw("VACUUM;")
         if let databaseURL {
             Self.purgePreMigrationSnapshots(for: databaseURL)
+            PendingIntentSpool.purgeFile(
+                at: DatabaseLocator.pendingIntentSpoolURL(forDatabaseURL: databaseURL)
+            )
         }
         try reapplySidecarSecurityIfFileBacked()
     }
