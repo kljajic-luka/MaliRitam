@@ -8,7 +8,12 @@ import CSQLite
 #endif
 
 extension SQLiteEventStore {
-    static func migrateIfNeeded(_ database: OpaquePointer) throws {
+    static func migrateIfNeeded(
+        _ database: OpaquePointer,
+        databaseURL: URL? = nil,
+        applyFileProtection: Bool = false,
+        excludeFromBackup: Bool = false
+    ) throws {
         let version = try readUserVersion(database)
         if version == currentSchemaVersion {
             return
@@ -17,6 +22,16 @@ extension SQLiteEventStore {
             throw StorageError.migrationFailed(
                 version: version,
                 detail: "Unsupported newer schema version \(version)"
+            )
+        }
+
+        if let databaseURL, version > 0 {
+            try createPreMigrationSnapshot(
+                from: database,
+                databaseURL: databaseURL,
+                fromVersion: version,
+                applyFileProtection: applyFileProtection,
+                excludeFromBackup: excludeFromBackup
             )
         }
 

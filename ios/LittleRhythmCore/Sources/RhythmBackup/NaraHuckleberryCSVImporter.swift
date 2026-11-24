@@ -8,6 +8,7 @@ public enum ExternalCSVSource: String, Codable, CaseIterable, Sendable {
 }
 
 public enum ExternalCSVImportError: Error, Equatable, Sendable {
+    case payloadTooLarge(maxBytes: Int)
     case emptyInput
     case malformedCSV(String)
     case unrecognizedFormat
@@ -42,6 +43,8 @@ public struct CSVImportPreview: Equatable, Sendable {
 /// Maps Sleep, Feed (breast & bottle with oz->ml conversion), and Diaper while skipping
 /// unsupported clinical/medication/pump/solid rows and deduplicating by SHA-256 `legacySourceId`.
 public enum NaraHuckleberryCSVImporter {
+    public static let maxImportBytes = BackupCrypto.maxInputBytes
+
     public static func prepareImport(
         from data: Data,
         existingLegacySourceIds: Set<String> = [],
@@ -49,6 +52,9 @@ public enum NaraHuckleberryCSVImporter {
         defaultTimeZone: TimeZone = .current,
         now: Date = Date()
     ) throws -> CSVImportPreview {
+        guard data.count <= maxImportBytes else {
+            throw ExternalCSVImportError.payloadTooLarge(maxBytes: maxImportBytes)
+        }
         guard var content = String(data: data, encoding: .utf8) else {
             throw ExternalCSVImportError.malformedCSV("File is not valid UTF-8")
         }

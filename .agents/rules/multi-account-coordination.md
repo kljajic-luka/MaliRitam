@@ -1,0 +1,30 @@
+---
+trigger: always_on
+description: "Mandatory 3-account (A/B/C) coordination, pre-edit path/PR claim checks, append-only changelog discipline, and commit body attribution."
+---
+
+# Multi-Account Coordination Rule (Accounts A, B, and C)
+
+1. **Mandatory Pre-Edit Sync & Claim Check:**
+   - Before editing **any** file, every account must:
+     1. Read `docs/TASK_BOARD.md` and `docs/HANDOFF.md`.
+     2. Run `git fetch` and `gh pr list --state open`.
+     3. Verify that no open PR or lock row in `docs/TASK_BOARD.md` claims any file or directory you plan to touch.
+   - **Stop immediately** if your target path is claimed or locked by another open PR or account — do not edit around a lock or open a competing PR on the same path.
+
+2. **Stay in Your Lane:**
+   - **Account A:** SwiftUI UI, design system, accessibility, Widgets/Live Activities, XCUITests.
+   - **Account B:** `LittleRhythmCore` domain, `SQLiteEventStore`, `RhythmBackup`, state/tests.
+   - **Account C:** Governance, CI/CD, hooks, living documentation, independent PR review.
+   - Never merge to `main`, never push directly to `main`, and never force-push `main` (only the Product Owner merges PRs).
+
+3. **Append-Only `ios/CHANGELOG.md` `[Unreleased]` Discipline:**
+   - When adding entries to `ios/CHANGELOG.md` under `## [Unreleased]`, use **append-only** edits: append new bullets to the **bottom** of the relevant subsection (`### Added`, `### Fixed`, or `### Changed`).
+   - Never edit, reorder, or delete bullets written by another account or open PR.
+   - If open PRs already modify `ios/CHANGELOG.md` and your PR is pure internal coordination/docs with no user-visible or release-readiness change, leave `ios/CHANGELOG.md` untouched so open PRs stay conflict-free.
+
+4. **Mandatory Commit Body Attribution:**
+   - Every commit body across all branches and accounts **must** include `Account: A`, `Account: B`, or `Account: C` on its own line matching the active account lane.
+
+5. **Session PII Protection:**
+   - Never paste parent emails, screenshots showing baby names or private `Nega i terapija` notes, or decrypted backups into any agent session (also enforced by `.agents/rules/pii-session-hygiene.md`).

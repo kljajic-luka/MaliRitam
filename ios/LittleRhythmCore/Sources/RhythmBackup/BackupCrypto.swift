@@ -6,6 +6,7 @@ import Security
 public enum BackupCryptoError: Error, Equatable, Sendable {
     case emptyPassphrase
     case passphraseTooShort(minLength: Int)
+    case payloadTooLarge(maxBytes: Int)
     case invalidEnvelope(String)
     case keyDerivationFailed
     case authenticationFailed
@@ -55,12 +56,16 @@ public enum BackupCrypto {
     public static let kdfIdentifier = "pbkdf2-sha256"
     public static let pbkdf2Iterations = 600_000
     public static let maxPbkdf2Iterations = 5_000_000
+    public static let maxInputBytes = 25 * 1024 * 1024
     public static let minPassphraseLength = 6
     public static let saltByteCount = 32
     public static let nonceByteCount = 12
     public static let tagByteCount = 16
 
     public static func isEncryptedBackup(_ data: Data) -> Bool {
+        guard data.count <= maxInputBytes else {
+            return false
+        }
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let format = obj["format"] as? String else {
             return false
@@ -110,6 +115,9 @@ public enum BackupCrypto {
     }
 
     public static func decrypt(encryptedData: Data, passphrase: String) throws -> Data {
+        guard encryptedData.count <= maxInputBytes else {
+            throw BackupCryptoError.payloadTooLarge(maxBytes: maxInputBytes)
+        }
         let normalizedPass = try validatePassphrase(passphrase)
 
         let envelope: EncryptedBackupEnvelope

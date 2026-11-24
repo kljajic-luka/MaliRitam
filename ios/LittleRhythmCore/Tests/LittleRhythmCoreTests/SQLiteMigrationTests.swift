@@ -181,4 +181,97 @@ struct SQLiteMigrationTests {
         #expect(sqlite3_step(rowStmt) == SQLITE_ROW)
         #expect(String(cString: sqlite3_column_text(rowStmt, 0)) == "must-stay-intact")
     }
+
+    @Test("v1 -> v2 migration creates protected pre-migration snapshot that restores v1 rows cleanly")
+    func preMigrationSnapshotCreatedAndRestorable() async throws {
+        let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        _ = try FrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
+        do {
+            let store = try SQLiteEventStore(databaseURL: dbURL)
+            #expect(try await store.schemaVersion() == 2)
+        }
+
+        let snapshots = SQLiteEventStore.listPreMigrationSnapshots(for: dbURL)
+        let expectedURL = SQLiteEventStore.preMigrationSnapshotURL(for: dbURL, fromVersion: 1)
+        #expect(snapshots.map { $0.resolvingSymlinksInPath() } == [expectedURL.resolvingSymlinksInPath()])
+        #expect(FileManager.default.fileExists(atPath: expectedURL.path))
+
+        #if canImport(Darwin)
+        let snapValues = try expectedURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        #expect(snapValues.isExcludedFromBackup == true)
+        #endif
+
+        let restoredFrom = try SQLiteEventStore.restoreLatestPreMigrationSnapshot(
+            for: dbURL,
+            applyFileProtection: false,
+            excludeFromBackup: false
+        )
+        #expect(restoredFrom.resolvingSymlinksInPath() == expectedURL.resolvingSymlinksInPath())
+
+        var db: OpaquePointer?
+        #expect(sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
+        defer { if let db { sqlite3_close_v2(db) } }
+        #expect(try queryScalarInt(db, sql: "PRAGMA user_version;") == 1)
+        #expect(try queryScalarInt(db, sql: "SELECT COUNT(*) FROM events;") == 5)
+        #expect(try queryScalarInt(db, sql: "SELECT COUNT(*) FROM active_sleep_draft;") == 1)
+        #expect(try queryScalarInt(db, sql: "SELECT COUNT(*) FROM preferences;") == 1)
+    }
+
+    @Test("Pre-migration snapshot listing sorts numerically (v2 before v10) and erase purges all staging files")
+    func numericSnapshotSortAndErasePurgesAllStagingFiles() async throws {
+        let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        _ = try FrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
+        let store = try SQLiteEventStore(databaseURL: dbURL)
+
+        let v2URL = SQLiteEventStore.preMigrationSnapshotURL(for: dbURL, fromVersion: 2)
+        let v10URL = SQLiteEventStore.preMigrationSnapshotURL(for: dbURL, fromVersion: 10)
+        let leftoverTmp = v2URL.appendingPathExtension("tmp")
+        let leftoverRestore = dbURL.appendingPathExtension("restore-tmp")
+        for extra in [v2URL, v10URL, leftoverTmp, leftoverRestore] {
+            try Data("stub".utf8).write(to: extra)
+        }
+
+        let ordered = SQLiteEventStore.listPreMigrationSnapshots(for: dbURL)
+        #expect(ordered.map(\.lastPathComponent) == [
+            "\(dbURL.lastPathComponent).pre-v1.bak",
+            "\(dbURL.lastPathComponent).pre-v2.bak",
+            "\(dbURL.lastPathComponent).pre-v10.bak",
+        ])
+
+        try await store.eraseAllData()
+        #expect(SQLiteEventStore.listPreMigrationSnapshots(for: dbURL).isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: leftoverTmp.path))
+        #expect(!FileManager.default.fileExists(atPath: leftoverRestore.path))
+    }
+
+    @Test("UserPreferences decodes legacy JSON without lastBackupExportedAtUtc and round-trips when set")
+    func userPreferencesLastBackupBackwardsCompatible() async throws {
+        let legacyJSON = Data("{\"hasCompletedOnboarding\":true,\"preferredLocale\":\"en\"}".utf8)
+        let decoded = try JSONDecoder().decode(UserPreferences.self, from: legacyJSON)
+        #expect(decoded.hasCompletedOnboarding == true)
+        #expect(decoded.preferredLocale == .en)
+        #expect(decoded.lastBackupExportedAtUtc == nil)
+
+        let store = try SQLiteEventStore(inMemory: true)
+        let tz = SyntheticFixtures.belgradeTZ
+        let backupTime = SyntheticFixtures.date(in: tz, year: 2026, month: 11, day: 23, hour: 3)
+        var prefs = decoded
+        prefs.lastBackupExportedAtUtc = backupTime
+        try await store.savePreferences(prefs)
+
+        let reloaded = try await store.loadPreferences()
+        #expect(reloaded.lastBackupExportedAtUtc == backupTime)
+    }
+
+    private func queryScalarInt(_ db: OpaquePointer?, sql: String) throws -> Int {
+        var stmt: OpaquePointer?
+        #expect(sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK)
+        defer { sqlite3_finalize(stmt) }
+        #expect(sqlite3_step(stmt) == SQLITE_ROW)
+        return Int(sqlite3_column_int(stmt, 0))
+    }
 }

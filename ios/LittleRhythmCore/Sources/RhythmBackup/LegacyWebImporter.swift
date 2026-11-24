@@ -3,6 +3,7 @@ import Foundation
 import RhythmDomain
 
 public enum LegacyWebImportError: Error, Equatable, Sendable {
+    case payloadTooLarge(maxBytes: Int)
     case invalidJSON(String)
     case unsupportedApp(String)
     case unsupportedVersion(Int)
@@ -43,6 +44,7 @@ public struct LegacyWebImportPreview: Equatable, Sendable {
 public enum LegacyWebImporter {
     public static let expectedApp = "mali-ritam"
     public static let expectedVersion = 1
+    public static let maxImportBytes = BackupCrypto.maxInputBytes
 
     public static func prepareImport(
         from data: Data,
@@ -54,6 +56,9 @@ public enum LegacyWebImporter {
         timeZone: TimeZone = .current,
         now: Date = Date()
     ) throws -> LegacyWebImportPreview {
+        guard data.count <= maxImportBytes else {
+            throw LegacyWebImportError.payloadTooLarge(maxBytes: maxImportBytes)
+        }
         let rawPayload: RawLegacyBackupPayload
         do {
             rawPayload = try JSONDecoder().decode(RawLegacyBackupPayload.self, from: data)

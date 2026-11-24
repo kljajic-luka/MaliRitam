@@ -48,7 +48,12 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
 
         do {
             try Self.configureConnection(openedDatabase)
-            try Self.migrateIfNeeded(openedDatabase)
+            try Self.migrateIfNeeded(
+                openedDatabase,
+                databaseURL: databaseURL,
+                applyFileProtection: applyFileProtection,
+                excludeFromBackup: excludeFromBackup
+            )
             try Self.applySecurityAttributes(
                 to: databaseURL,
                 applyFileProtection: applyFileProtection,

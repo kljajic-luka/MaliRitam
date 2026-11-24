@@ -1259,6 +1259,26 @@ public struct SettingsSheet: View {
                     )
                 )
 
+                VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                    Text(
+                        l10n.lastBackupStatusText(
+                            date: store.preferences.lastBackupExportedAtUtc,
+                            timeZone: store.currentTimeZone
+                        )
+                    )
+                    .font(.footnote.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundStyle(palette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                    Text(l10n.backupTransferReminder)
+                        .font(.footnote)
+                        .foregroundStyle(palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, NotebookSpacing.xs)
+
                 if let pollURL = store.caregiverPollURL {
                     Link(destination: pollURL) {
                         HStack(spacing: NotebookSpacing.sm) {
