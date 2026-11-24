@@ -1,54 +1,52 @@
 # Session Handoff (3-Account Rotation Checkpoint)
 
-> **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Baseline:** [`docs/AUDIT_BASELINE.md`](AUDIT_BASELINE.md) | **Debt:** [`docs/TECH_DEBT.md`](TECH_DEBT.md)
+> **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Task Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) | **Baseline:** [`docs/AUDIT_BASELINE.md`](AUDIT_BASELINE.md) | **Debt:** [`docs/TECH_DEBT.md`](TECH_DEBT.md)
 
-- **Handoff Timestamp (UTC):** `2026-11-24T11:57:30Z`
-- **Outgoing Account / Environment:** Account A (`UI / accessibility / views / UITests` lane) · Linux Devbox (Antigravity)
-- **Latest Verified `main` Commit:** `5368bf8` (PR #13 merged)
-- **Active Git Branch:** `fix/uitest-navbar-contrast-bound` — **PR #12 rebased onto `main @ 5368bf8`, `ios/CHANGELOG.md` appended, Copilot thread resolved, code @ `d321f02` Tiers 1–4 green; waiting on GitHub Actions billing/quota cap clear for final commit CI**
-- **Merged Milestones on `main`:** PR #1 (`bc143df`), PR #2 (`ba705e6`), PR #3 (`1ab9520`), PR #4 (`da68123`), PR #5 (`32431db` — 3A `SQLiteEventStore`), PR #6 (`fd90d8e` — 3B XcodeGen `ADR-019`), PR #7 (`3fda57a` — 3C `NurseryTheme`), PR #8 (`096efa7` — 3D `CaptureSheets` split + Tier 2 Swift `6.3.2`), PR #9 (`642f6a9`), PR #10 (`97506d5`), PR #11 (`2d3eca6`), PR #13 (`5368bf8`)
+- **Handoff Timestamp (UTC):** `2026-11-24T14:40:00Z`
+- **Outgoing Account / Lane:** Account `C` (Governance, CI, Docs, Review) — Linux Devbox (Antigravity)
+- **Latest Verified `main` Commit:** `f0253bb` (PRs #1–#13 merged: PR #13 `5368bf8` + PR #12 `f0253bb`)
+- **Active Git Branch:** `docs/task-board-and-coordination-rules` (PR #15 — synced with `main @ f0253bb` and Copilot review feedback resolved)
+- **Merged Milestones on `main`:** PR #1 (`bc143df`), PR #2 (`ba705e6`), PR #3 (`1ab9520`), PR #4 (`da68123`), PR #5 (`32431db` — 3A `SQLiteEventStore`), PR #6 (`fd90d8e` — 3B XcodeGen `ADR-019`), PR #7 (`3fda57a` — 3C `NurseryTheme`), PR #8 (`096efa7` — 3D `CaptureSheets` split + Tier 2 Swift `6.3.2`), PR #9 (`642f6a9`), PR #10 (`97506d5`), PR #11 (`2d3eca6`), PR #13 (`5368bf8` — governance/hooks/compliance), PR #12 (`f0253bb` — `AccessibilityAuditSupport` 100% Tier 4 green + 36-pair WCAG contrast gate)
 
-## Completed in This Session (PR #12 — Account A)
+## Completed in This Account C Sync (PR #15)
 
-1. **Merged PR #13 & Rebased PR #12 onto `main @ 5368bf8`:**
-   - Squash-merged PR #13 (`5368bf8`, `chore/agent-ci-and-compliance-upgrades`) as requested.
-   - Rebased `fix/uitest-navbar-contrast-bound` onto `origin/main @ 5368bf8` cleanly with zero rewrites (`ios/CHANGELOG.md` preserves both PR #13 `### Added` entries and PR #12 `### Fixed` entries).
-2. **Resolved Copilot Review Thread (`#discussion_r4671684869`) & Narrowed Chrome Contrast Exemptions (`ios/LittleRhythmUITests/AccessibilityAuditSupport.swift`, `146` lines):**
-   - Replaced coordinate-only `isScrolledUnderSystemChrome` with `AccessibilityAuditSupport.shouldExemptChromeContrast`, which explicitly excludes all `navigationBars` and `tabBars` descendants (`isSystemChromeElement` matching type, label, and frame) so visible titles, toolbar buttons (`Za smenu`, `Pregledi`, `Podešavanja`), and tab bar items are **always** contrast-audited.
-   - Restricted chrome contrast exemptions strictly to off-screen elements (`!windowFrame.contains(rect)`) or `ScrollView` descendants (`isInsideScrollView`) intersecting active navigation/tab chrome (including iOS 26's `44 pt` bottom `UIScrollEdgeEffect` blur strip above `activeTabBar.frame.minY`, gated at runtime on iOS `>= 26` and disabled behind active modal sheets).
-3. **Eliminated Blanket Per-Tab Contrast Disables (`includeContrast: false` Removed):**
-   - Re-enabled full `.all` (`includeContrast: true`) `performAccessibilityAudit()` checks across all 4 tabs (`Početna`, `Ritam`, `Nauka`, `Zapisi`) plus `FeedCaptureSheet` in `ios/LittleRhythmUITests/LittleRhythmAppUITests.swift` (`271` lines).
-   - Synchronized `Nauka` decoder chip switches (`waitForExistence` on `"Deo aktivne faze sna"` + `waitForAnimationsToSettle(seconds: 0.7)`) and `Ritam` tab transitions (`waitForAnimationsToSettle(seconds: 0.7)`) so mid-crossfade animation frames are never sampled prematurely.
-4. **Verified Tap Targets & Scope Discipline:**
-   - Audited primary (`>= 52 pt`, `NotebookSpacing.actionRowMinHeight`) and secondary (`>= 44 pt`, `NotebookSpacing.minHitTarget`) tap targets across app views; zero regressions.
-   - Kept storage, backup, and model files completely untouched (owned by PR #14).
+1. **Installed 3-Account Coordination, File Locks & PII Session Rules:**
+   - Added [`docs/TASK_BOARD.md`](TASK_BOARD.md) listing active open PRs (**#14** Account B, **#15** Account C), recently merged PRs (**#12** Account A `f0253bb`, **#13** Account C `5368bf8`), and locking `UtilitySheets.swift`, `AppStore.swift`, `Models.swift`, and `BackupImportSheets.swift` until **PR #14 merges**.
+   - Added always-on [`multi-account-coordination.md`](../.agents/rules/multi-account-coordination.md) (pre-edit `TASK_BOARD` + `HANDOFF` + `git fetch` + `gh pr list` check, append-only `ios/CHANGELOG.md` `[Unreleased]`, `Account: A|B|C` commit body) and [`pii-session-hygiene.md`](../.agents/rules/pii-session-hygiene.md) (bans parent emails, baby-name screenshots, and decrypted backups from agent sessions).
+   - Registered `docs/TASK_BOARD.md` in [`AGENTS.md`](../AGENTS.md) (`48` lines total).
+2. **Merged `origin/main` (`f0253bb`) & Addressed Copilot Review Feedback on PR #15:**
+   - Preserved PR #12's verified `d321f02` / `f0253bb` milestones (`AccessibilityAuditSupport.swift`, live `.contrast` audits across all 4 tabs + `FeedCaptureSheet`, `11/11` Visual QA green, `36/36` Day/Night WCAG contrast verifier in `scripts/lint-copy.py`) and PR #13's `test-hooks.py` / `FOUNDER_DECISIONS.md`.
+   - Fixed `v0.9.0-pre-audit` commit SHA (`9b9c5ac`) in `docs/PROJECT_STATE.md`, included PR #15 in this handoff inventory, and documented `docs/HANDOFF.md` + `ios/CHANGELOG.md` as claimed by PR #14 so Account B can rebase PR #14 cleanly once PR #15 merges.
 
 ## Latest Verification Evidence
 
-- **Local Linux `./scripts/check.sh --base origin/main` (post-rebase onto `5368bf8`):** **PASS** (`278/278` bilingual keys, `49` Swift files, `36` WCAG Day/Night contrast pairs + Widget parity, `PrivacyInfo.xcprivacy`, `Info.plist`, docs/quarantine drift, `guard-paths.py` 27/27, `stop-handoff.py` 5/5, `check.sh --quiet` 1/1).
-- **Latest Swift Code Changes (`d321f02`, `pull_request` Run `45285523797`):** **PASS** across Tiers 1, 2 (`swift-format --strict` on `AccessibilityAuditSupport.swift`), and 3 (`swiftlint --strict` on `AccessibilityAuditSupport.swift` + safety lint on `LittleRhythmAppUITests.swift`, full 5-module `LittleRhythmCore`, Release `ZERO_LEAKS`).
-- **Latest Swift Code Changes (`d321f02`, `workflow_dispatch` Run `45285522593`):** **PASS** across **Tiers 1 (`7s`), 2 (`1m 17s`), 3 (`3m 6s`), and 4 (`6m 53s`)** — **`LittleRhythmAppUITests` 100% PASS with live `.contrast` auditing enabled across all 4 tabs + `FeedCaptureSheet` + utility sheets, and `LittleRhythmVisualQATests` 11/11 screenshots PASS.**
+- **Local Linux `./scripts/check.sh --base origin/main` (on `docs/task-board-and-coordination-rules` merged with `f0253bb`):** **PASS** (`278/278` bilingual keys, `49` Swift files, `36` WCAG Day/Night contrast pairs + Widget parity, `PrivacyInfo.xcprivacy`, `Info.plist`, `check-docs-drift.py` clean, `test-hooks.py` `guard-paths` + `stop-handoff` + `check.sh --quiet` clean).
+- **Latest Swift Code Verification on `main` (`d321f02` -> `f0253bb`):** **PASS** across **Tiers 1–4** (`Run 45285522593` & `Run 45285523797` — `LittleRhythmAppUITests` 100% PASS with live `.contrast` auditing across all 4 tabs + `FeedCaptureSheet`, `11/11` Visual QA PASS, full 5-module `LittleRhythmCore`, Release `ZERO_LEAKS`).
+- **Open PRs (`gh pr list --state open`):**
+  - **PR #15** (`docs/task-board-and-coordination-rules`, Account C): Reconciled onto `main @ f0253bb`; local gate **PASS**; remote GitHub Actions pre-flight blocked by billing quota unless admin bypass is used.
+  - **PR #14** (`feat/backup-safety-and-migration-snapshots`, Account B, `e5ac5fb`): Tiers 1–3 **PASS** at `e5ac5fb` (`Run 45282994136`); currently **`CONFLICTING`** against `main @ f0253bb` (`ios/CHANGELOG.md` + `docs/HANDOFF.md` — needs Account B rebase after PR #15 merges).
 - **`BLOCKED` Items:**
-  - **`BLOCKED: GitHub Actions account monthly quota / $0.00 spending limit reached`** (all runner tiers including `ubuntu-slim` fail in 2–3s pre-flight with `steps: []`, e.g., Run `45288124366` and its rerun — cannot run remote CI Tiers 1–3 on the rebased head until GitHub Billing/Actions minutes are replenished).
-  - **`BLOCKED (needs Mac/device)`:** Local macOS `swift-format` / `swiftlint` / `swift test` / `xcodebuild` and physical iPhone 3 a.m. validation + detached Console.app `0xdead10cc` check (`ios/QA_DEVICE_RUNBOOK.md`).
+  - **`BLOCKED: GitHub Actions monthly quota / $0.00 spending limit reached`** (`Run 45413379832` on `main @ f0253bb` failed pre-flight with `steps: 0`; remote CI requires quota/billing reset or Founder admin bypass after verified local checks).
+  - **`BLOCKED: Phase 3E UtilitySheets.swift split`** — Locked until PR #14 merges to `main`.
+  - **`BLOCKED (needs Mac/device)`:** Local macOS `swift-format` / `swiftlint` / `swift test` / `xcodebuild` and physical iPhone 3 a.m. validation + detached Console.app `0xdead10cc` check ([`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md)).
+  - **`BLOCKED (Founder-only)`:** App Store Connect Category, Legal Entity / EU DSA, App Name, and Privacy Policy legal review in [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md).
 
-## Exact Next Actions for Incoming Account / Product Owner (Execute in Order)
+## Exact Next Actions (Check `docs/TASK_BOARD.md` First!)
 
-1. **Task 1 (Product Owner — Unblock GitHub Actions Quota + Merge PR #12):**
-   - Increase/replenish GitHub Actions minutes/spending limit in GitHub Settings → Billing, re-run CI on PR #12 (`https://github.com/kljajic-luka/MaliRitam/pull/12`), and Squash & Merge PR #12 once Tiers 1–3 turn green.
-2. **Task 2 (Product Owner — Review & Merge PR #14 & PR #15):**
-   - Review/merge PR #14 (`feat/backup-safety-and-migration-snapshots`) and PR #15 (`docs/task-board-and-coordination-rules`) once Actions CI runs again.
-3. **Task 3 (Recommended next code PR — Phase 3E, Gemini Pro, 1 Feature per PR):**
-   - Branch from updated `main` and split `ios/LittleRhythmApp/Views/UtilitySheets.swift` (`1,502` lines) into cohesive `<= 300`-line files under `ios/LittleRhythmApp/Views/` (zero `.pbxproj` edits thanks to XcodeGen).
-   - Remaining top targets after `UtilitySheets.swift`: `HistoryView.swift` (1,485), `HomeView.swift` (1,444), `AppStore.swift` (1,324), `Models.swift` (1,146).
-4. **Task 4 (Product Owner — Hardware):**
-   - Run physical iPhone 3 a.m. validation per `ios/QA_DEVICE_RUNBOOK.md`.
+1. **Product Owner — Merge PR #15 (`docs/task-board-and-coordination-rules`):**
+   - Merge PR #15 (via admin bypass while Actions quota is exhausted, backed by clean local `./scripts/check.sh --base origin/main` + `test-hooks.py`), and replenish GitHub Actions minutes/spending cap when ready.
+2. **Account B — Rebase & Merge-Prep PR #14 (`feat/backup-safety-and-migration-snapshots`):**
+   - Read `docs/TASK_BOARD.md` + `docs/HANDOFF.md`, `git fetch origin main`, rebase PR #14 onto `origin/main` (after PR #15 merges), resolve `ios/CHANGELOG.md` **append-only** and refresh `docs/HANDOFF.md`, run `./scripts/check.sh --base origin/main`, include `Account: B` in commit bodies, and prepare for Founder merge.
+3. **Account A or B — Phase 3E `UtilitySheets.swift` Split (`BLOCKED` until PR #14 merges):**
+   - Do **not** touch `UtilitySheets.swift`, `AppStore.swift`, `Models.swift`, or `BackupImportSheets.swift` until PR #14 merges to `main` and clears `docs/TASK_BOARD.md`.
+   - Only after PR #14 merges, split `ios/LittleRhythmApp/Views/UtilitySheets.swift` (`1,502` lines) into `<= 300`-line files under `ios/LittleRhythmApp/Views/`.
+4. **Product Owner — Hardware & Founder Decisions:**
+   - Run physical iPhone 3 a.m. validation per [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) and resolve open items in [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md).
 
 ## Do-Not-Touch / Warnings for Next Agent
 
-- **Do NOT** read, index, or modify `legacy-web/`.
-- **Do NOT** touch storage, backup, or model files while PR #14 is open.
-- **Do NOT** re-commit `ios/LittleRhythm.xcodeproj/` — always edit `ios/project.yml` (`ADR-019`).
-- **Do NOT** weaken `FileProtectionType.complete` or `PRAGMA synchronous = FULL` on the primary App Support SQLite database (`ADR-004`, `ADR-017`).
-- **Do NOT** add `RhythmStorage` or `SQLite3` back into `LittleRhythmWidgets` (`ADR-018`).
-- **Always** match the Product Owner's language, include `Account: A|B|C` in commit bodies, never merge to `main`, and end interactive stops with next-step questions including a `(Recommended)` option.
+- **Always** read `docs/TASK_BOARD.md` + `docs/HANDOFF.md`, run `git fetch`, and check `gh pr list --state open` **before editing any file**.
+- **Never** touch locked files (`UtilitySheets.swift`, `AppStore.swift`, `Models.swift`, `BackupImportSheets.swift`) until PR #14 merges.
+- **Always** include `Account: A`, `Account: B`, or `Account: C` in every commit body, and treat `ios/CHANGELOG.md` `[Unreleased]` as append-only.
+- **Never** paste parent emails, baby-name screenshots, or decrypted backups into an agent session.
+- **Do NOT** read, index, or modify `legacy-web/`, re-commit `ios/LittleRhythm.xcodeproj/` (`ADR-019`), weaken `FileProtectionType.complete` / `synchronous = FULL` (`ADR-004`, `ADR-017`), or add `SQLite3` back into `LittleRhythmWidgets` (`ADR-018`).

@@ -35,6 +35,7 @@ The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER rea
 - `ios/GLAVNI_KOMPAS.md` — Single human-facing strategic compass for the Product Owner (Serbian).
 - `docs/PROJECT_STATE.md` — Tactical milestone & toolchain status for AI sessions.
 - `docs/HANDOFF.md` — Tactical baton-pass checkpoint for rotating across Google AI Pro Accounts A, B, and C.
+- `docs/TASK_BOARD.md` — Live 3-account PR board, lane claims & temporary file locks.
 - `ios/DECISIONS.md` — Immutable ADR log (`ADR-001`..`ADR-017+`).
 - `ios/ARCHITECTURE.md` & `ios/docs/README.md` (`01`–`07`) — Canonical architecture & product specs.
 - `ios/CHANGELOG.md` — Curated Keep a Changelog history (`[Unreleased]` for pending changes).
