@@ -47,7 +47,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
             "home-populated-light",
             extraArgs: [
                 "-UIPreferredContentSizeCategoryName",
-                "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge"
+                "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge",
             ],
             waitForText: "Poslednji zapisi"
         ) { app in
@@ -91,7 +91,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
             attachScreenshot(of: app, named: "09-nauka-decoder-and-cards-light.png")
         }
 
-        // 10. Zapisi Day-Grouped History & Private Nega i terapija (Light)
+        // 10. Zapisi Day-Grouped History & Private Dnevna nega (Light)
         try launchScenario("zapisi-care-light", waitForText: "Upravljaj negom") { app in
             attachScreenshot(of: app, named: "10-zapisi-day-grouped-and-care-light.png")
         }

@@ -2,9 +2,9 @@ import Foundation
 import LittleRhythmCore
 
 extension L10n {
-    // MARK: - Nega i terapija, Tummy Time & Brain Micro-Insights
+    // MARK: - Dnevna nega, Tummy Time & Brain Micro-Insights
 
-    public var careSectionTitle: String { pick("Nega i terapija", "Care & therapy") }
+    public var careSectionTitle: String { pick("Dnevna nega", "Daily care notes") }
     public var carePrivacyBadge: String {
         pick(
             "Sačuvano samo na ovom telefonu · Lična evidencija",
@@ -20,21 +20,21 @@ extension L10n {
     public var careVerbGiving: String { pick("Zabeleži davanje", "Log given") }
     public var careVerbApplying: String { pick("Zabeleži nanošenje", "Log applied") }
     public var careOptionalAddPrompt: String {
-        pick("Nega i terapija · Opciono · Dodaj stavku", "Care & therapy · Optional · Add item")
+        pick("Dnevna nega · Opciono · Dodaj stavku", "Daily care notes · Optional · Add item")
     }
     public var careManageItems: String { pick("Upravljaj", "Manage") }
     public var careLastEntryPrefix: String { pick("Poslednji unos:", "Last entry:") }
     public var careNoEntriesYet: String { pick("Još nema unosa", "No entries yet") }
     public var careDuplicateConfirmTitle: String {
-        pick("Zabeleženo pre manje od 30 minuta", "Recorded less than 30 minutes ago")
+        pick("Već zabeleženo nedavno", "Already recorded recently")
     }
     public var careDuplicateConfirmBody: String {
         pick(
-            "Ova stavka već ima unos u poslednjih 30 minuta. Da li želiš svejedno da zabeležiš još jedan?",
-            "This item already has an entry within the last 30 minutes. Log another one anyway?"
+            "Ova beleška je već sačuvana nedavno. Provera postoji samo da spreči slučajni dupli dodir — želiš li da dodaš još jedan unos?",
+            "This note was already saved recently. This check only prevents accidental double-taps — would you like to add another entry?"
         )
     }
-    public var careDuplicateConfirmAction: String { pick("Svejedno zabeleži", "Log anyway") }
+    public var careDuplicateConfirmAction: String { pick("Dodaj još jedan unos", "Add another entry") }
     public var careCustomTimeTitle: String { pick("Zabeleži u drugo vreme", "Log at another time") }
     public var careCaregiverOptionalTitle: String { pick("Ko beleži (opciono)", "Logged by (optional)") }
 

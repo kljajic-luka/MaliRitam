@@ -1,11 +1,11 @@
 # Mali Ritam (Little Rhythm) — Paket za klinički i jezički pregled (v2.0 / Release 1.0)
 
 Ovaj dokument je pripremljen za stručni pregled i potpis pre javnog objavljivanja aplikacije **Mali Ritam (v2.0 / Release 1.0)** u Srbiji:
-1. **Pedijatar** (granica namene u 3 sloja, odsustvo medicinskih tvrdnji i doziranja, pregled taba `Nauka`, Blumbergovog dekodera, privatne sekcije `Nega i terapija`, ekrana `Za pregled` i CSV/JSON izvoza)
+1. **Pedijatar** (granica namene u 3 sloja, odsustvo medicinskih tvrdnji i doziranja, pregled taba `Nauka`, Blumbergovog dekodera, privatne sekcije `Dnevna nega`, ekrana `Za pregled` i CSV/JSON izvoza)
 2. **Patronažna sestra** (praktična upotrebljivost u prvim nedeljama i mesecima do 12. meseca, primopredaja smene `Za smenu`, `Dnevna razglednica`, opcione napomene o stolici i vreme na stomaku)
 3. **Lektor za srpski jezik** (ekavski izgovor, latinica sa svim dijakritičkim znacima `č ć š ž đ`, stroga rodna neutralnost, trooblična množina brojeva)
 
-> **Status ljudske verifikacije:** Automatska provera svih 278 dvojezičnih ključeva (`sr-Latn` + `en`), 5 naučnih članaka, 5 stavki dekodera i 12 poruka podrške (`audit_copy_and_release.sh` + `LittleRhythmCoreCLIHarness` 41/41) je **PASS**. Ljudski potpisi pedijatra, patronažne sestre i lektora ostaju označeni kao **`NOT RUN (zahteva ljudski stručni potpis pre javne objave)`**.
+> **Status ljudske verifikacije:** Automatska provera svih 282 dvojezična ključa (`sr-Latn` + `en`), 5 naučnih članaka, 5 stavki dekodera i 18 poruka podrške (`scripts/lint-copy.py` + `90/90` Linux testova jezgra) je **PASS**; potpuni macOS `audit_copy_and_release.sh` (`LittleRhythmCoreCLIHarness` 41/41) izvršava se u `macos-26` CI / TestFlight toku. Ljudski potpisi pedijatra, patronažne sestre i lektora ostaju označeni kao **`NOT RUN (zahteva ljudski stručni potpis pre javne objave)`**.
 
 ---
 
@@ -15,9 +15,9 @@ U skladu sa `04-CLINICAL-COPY-AND-COMPLIANCE.md` i Apple App Store smernicom **1
 
 | Sloj | Gde se nalazi u aplikaciji | Šta je dozvoljeno | Šta je STROGO ZABRANJENO |
 |---|---|---|---|
-| **Sloj 1: Činjenični zabeleženi unosi** | `Početna` (`Poslednji zapisi` + aktivni tajmeri), forme za unos/izmenu, `Ritam` (24h radijalni sat i 7-dnevni grafikoni), `Zapisi`, `Za smenu`, `Za pregled`, `Dnevna razglednica`, CSV/JSON izvoz, Zaključani ekran i Vidžet | Tačna zabeležena vremena, trajanja (uključujući levo/desno dojenje), opcioni način/količina (`ml`/`oz`), oznake spavanja (`Krevetac`, `Naručje`, `Kolica`, `Aktivan san`), neutralni opis stolice (`Senf žuta`, `Zrnasta`, `Zelenkasta`, `Sluzava`), minuti za `Vreme na stomaku`, privatna lokalna evidencija `Nega i terapija` ("šta je već zabeleženo i kada"). | Bilo kakva procena dovoljnosti ili zdravlja (`dovoljno mleka`, `dovoljno sna`, `hidratacija potvrđena`, `sve je u redu`, `odlično napreduje`, `zdrav ritam`), odbrojavanje „prozora budnosti“, ciljne linije na grafikonima, lažne nule (`0`) za dane bez zapisa, „nizovi“ (*streaks*). |
+| **Sloj 1: Činjenični zabeleženi unosi** | `Početna` (`Poslednji zapisi` + aktivni tajmeri), forme za unos/izmenu, `Ritam` (24h radijalni sat i 7-dnevni grafikoni), `Zapisi`, `Za smenu`, `Za pregled`, `Dnevna razglednica`, CSV/JSON izvoz, Zaključani ekran i Vidžet | Tačna zabeležena vremena, trajanja (uključujući levo/desno dojenje), opcioni način/količina (`ml`/`oz`), oznake spavanja (`Krevetac`, `Naručje`, `Kolica`, `Aktivan san`), neutralni opis stolice (`Senf žuta`, `Žuto-zelena`, `Zrnasta`, `Smeđa`), minuti za `Vreme na stomaku`, privatna lokalna evidencija `Dnevna nega` ("šta je već zabeleženo i kada", sa kategorijama `Nega kože`, `Kapi`, `Dodatak ishrani`, `Lična beleška`, `Ostalo`). | Bilo kakva procena dovoljnosti ili zdravlja (`dovoljno mleka`, `dovoljno sna`, `hidratacija potvrđena`, `sve je u redu`, `odlično napreduje`, `zdrav ritam`), odbrojavanje „prozora budnosti“, ciljne linije na grafikonima, lažne nule (`0`) za dane bez zapisa, „nizovi“ (*streaks*). |
 | **Sloj 2: Opšta razvojna nauka** | Tab `Nauka`, interaktivni dekoder *„Da li je ovo normalno?“*, opcioni mikro-uvidi *„Šta bebin mozak radi sada“* na `Početnoj`, razvojne faze spavanja (0–12 meseci) u tabu `Ritam` | Opšte recenzirane naučne informacije o razvoju novorođenčeta i bezbednom snu, direktno pripisane istraživačima, univerzitetima, AAP-u i Halo Bebi / UNICEF Srbija, uz jasnu ogradu: *„Opšte naučne informacije o ranom razvoju — nisu zamena za savet pedijatra.“* | Pominjanje Netflix-a ili dokumentarca *„Babies“*, personalizovane dijagnoze („tvoja beba je zdrava“), trening sna (*sleep training*), predviđanje sledećeg podoja ili spavanja. |
-| **Sloj 3: Klinički savet / Dijagnoza / Doziranje** | **Nigde u aplikaciji** | Samo neutralno upućivanje na lekara: *„Aplikacija čuva zapise, ali ne procenjuje zdravlje bebe. Ako te nešto brine, obrati se pedijatru ili patronažnoj sestri.“* + standardni AAP / Halo Beba znaci kada se odmah javiti pedijatru. | Dijagnoze, preporuke doza, unapred upisane doze u `Nega i terapija`, rasporedi lekova, podsetnici za propuštene doze, trijaža simptoma. |
+| **Sloj 3: Klinički savet / Dijagnoza / Doziranje** | **Nigde u aplikaciji** | Samo neutralno upućivanje na lekara: *„Aplikacija čuva zapise, ali ne procenjuje zdravlje bebe. Ako te nešto brine, obrati se pedijatru ili patronažnoj sestri.“* + standardni AAP / Halo Beba znaci kada se odmah javiti pedijatru. | Dijagnoze, preporuke doza, unapred upisane doze u `Dnevna nega`, rasporedi, podsetnici za propuštene doze, trijaža simptoma. |
 
 ---
 
@@ -48,14 +48,15 @@ Svi tekstovi u tabu `Nauka` citiraju isključivo izvorne naučne radove i zvani�
 
 ---
 
-## 3. Privatna sekcija `Nega i terapija` i `Dnevna razglednica`
+## 3. Privatna sekcija `Dnevna nega` i `Dnevna razglednica`
 
-### 3.1 Stroga ograda za `Nega i terapija`
+### 3.1 Stroga ograda za `Dnevna nega` (`Daily care notes`)
 - Prikazuje isključivo ličnu evidenciju onoga što je roditelj već uradio (*„šta je zabeleženo i kada“*).
 - Uvek prikazuje bedž: **`Sačuvano samo na ovom telefonu · Lična evidencija`** i napomenu: **`Tvoja lična beleška — aplikacija ne daje doze niti rasporede.`**
-- Šabloni (`Vitamin D`, `Pelenska krema`, `Fiziološki rastvor (nos)`) samo popunjavaju naziv i kategoriju u formi pre čuvanja, bez ikakvih predefinisanih doza ili medicinskih uputstava.
-- Ugrađena zaštita od slučajnog duplog unosa u roku od 30 minuta (*„Zabeleženo pre manje od 30 minuta“*).
-- **Potpuna izolacija privatnosti:** Stavke i unosi iz sekcije `Nega i terapija` nikada ne ulaze u `Za smenu`, `Za pregled`, `Dnevna razglednica`, CSV izvoz, Vidžet na početnom ekranu niti aktivnosti na zaključanom ekranu.
+- Opcione kategorije prikazane u interfejsu su strogo nekliničke: `Nega kože`, `Kapi`, `Dodatak ishrani`, `Lična beleška` (`Custom note`) i `Ostalo`.
+- Šabloni (`Vitamin D`, `Pelenska krema`, `Fiziološki za nos`) samo popunjavaju naziv i kategoriju u formi pre čuvanja, bez ikakvih predefinisanih doza ili medicinskih uputstava.
+- Ugrađena mirna provera od slučajnog duplog dodira ako je ista beleška nedavno već sačuvana (*„Već zabeleženo nedavno — Provera postoji samo da spreči slučajni dupli dodir — želiš li da dodaš još jedan unos?“*).
+- **Potpuna izolacija privatnosti:** Stavke i unosi iz sekcije `Dnevna nega` nikada ne ulaze u `Za smenu`, `Za pregled`, `Dnevna razglednica`, CSV izvoz, Vidžet na početnom ekranu niti aktivnosti na zaključanom ekranu.
 
 ### 3.2 Rodno neutralna `Dnevna razglednica` (`FamilyPostcardFormatter`)
 - Prikazuje isključivo kategorije koje imaju stvarno zabeležene unose u poslednja 24 sata (bez lažnih nula za kategorije koje nisu beležene i bez privatnih beleški ili stavki nege):
@@ -66,7 +67,7 @@ Svi tekstovi u tabu `Nauka` citiraju isključivo izvorne naučne radove i zvani�
 
 ## 4. Struktura CSV izvoza v2 (`mali-ritam-zapisi-YYYY-MM-DD.csv`)
 
-CSV izvoz u verziji 2 sadrži 18 činjeničnih kolona (bez internih UUID identifikatora, bez nadimka bebe i bez stavki iz sekcije `Nega i terapija`) i zaštićen je od izvršavanja formula (`=`, `+`, `-`, `@`, `\t`, `\r`, `\n`):
+CSV izvoz u verziji 2 sadrži 18 činjeničnih kolona (bez internih UUID identifikatora, bez nadimka bebe i bez stavki iz sekcije `Dnevna nega`) i zaštićen je od izvršavanja formula (`=`, `+`, `-`, `@`, `\t`, `\r`, `\n`):
 
 ```csv
 schema_version,occurred_at_utc,utc_offset,entered_tz,kind,ended_at_utc,feed_method,breast_side,left_duration_sec,right_duration_sec,bottle_content,volume_ml,volume_display,diaper_type,stool_note,sleep_tags,tummy_time_min,note
@@ -86,7 +87,7 @@ schema_version,occurred_at_utc,utc_offset,entered_tz,kind,ended_at_utc,feed_meth
 - **Potvrđujem da aplikacija:**
   - [ ] Dosledno odvaja činjenične zapise (Sloj 1) od opšte razvojne nauke u tabu `Nauka` (Sloj 2) i ne daje dijagnoze niti doziranja (Sloj 3).
   - [ ] Prikazuje pravila bezbednog sna i znake za hitno javljanje pedijatru u skladu sa preporukama AAP-a i Halo Bebe / UNICEF Srbija.
-  - [ ] Čuva sekciju `Nega i terapija` isključivo kao ličnu, lokalnu evidenciju bez preporuka doza ili rasporeda.
+  - [ ] Čuva sekciju `Dnevna nega` isključivo kao ličnu, lokalnu evidenciju bez preporuka doza ili rasporeda.
 - **Status:** `[ ] Odobreno bez izmena` / `[ ] Odobreno uz predložene izmene ispod`
 - **Datum i potpis:** ________________________________________________
 
@@ -104,7 +105,7 @@ schema_version,occurred_at_utc,utc_offset,entered_tz,kind,ended_at_utc,feed_meth
 - **Ime i prezime:** ________________________________________________
 - **Zvanje / Referenca:** ____________________________________________
 - **Pregledana verzija:** `Mali Ritam iOS v2.0 (Release 1.0)`
-- **Potvrđujem da su svi tekstovi (278 ključeva, 5 naučnih članaka, dekoder i 12 poruka podrške):**
+- **Potvrđujem da su svi tekstovi (282 ključa, 5 naučnih članaka, dekoder i 18 poruka podrške):**
   - [ ] Dosledno napisani na srpskom jeziku (ekavski izgovor, latinično pismo `sr-Latn`) sa ispravnim dijakritičkim znacima (`č, ć, ž, š, đ`).
   - [ ] Potpuno rodno neutralni u odnosu na bebu i gramatički ispravni u oblicima množine (`1 sat / 2 sata / 5 sati`, `24 sata`, `1 pelena / 2 pelene / 5 pelena`).
 - **Status:** `[ ] Odobreno bez izmena` / `[ ] Odobreno uz predložene izmene ispod`

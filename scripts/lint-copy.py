@@ -15,11 +15,14 @@ FORBIDDEN_WORDS = {
     "spavao", "spavala", "jeo", "jela", "dečak", "devojčica",
     "sin", "ćerka", "muško", "žensko", "napredovao", "napredovala",
     "dobio", "dobila", "hidratacija", "doza", "terapija",
-    "dijagnoza", "lek", "hydrated", "he", "she", "his", "her",
+    "dijagnoza", "lek", "leka", "leku", "lekom", "lekovi", "lekova", "lekove",
+    "hydrated", "he", "she", "his", "her",
     "boy", "girl", "dose", "diagnosis", "propustila", "kasniš",
     "streak", "niz", "obavezno", "cilj",
-    "terapije", "terapiju", "terapijom", "therapy",
+    "terapije", "terapiju", "terapijom", "terapiji", "terapijama", "therapy",
 }
+
+FORBIDDEN_LOCALIZABLE_ONLY_WORDS = {"medication", "medications"}
 
 FORBIDDEN_PHRASES = [
     "sve je u redu", "siguran dokaz", "dovoljno mleka",
@@ -27,23 +30,21 @@ FORBIDDEN_PHRASES = [
     "preporučena strana", "prozor budnosti", "trening sna",
     "moraš danas", "enough milk", "all is well", "healthy rhythm",
     "netflix", "hidratacija potvrđena",
+    "nega i terapija", "care & therapy", "care &amp; therapy", "care and therapy",
 ]
 
-APPROVED_THERAPY_CONTEXTS = [
-    "nega i terapija", "care & therapy", "care &amp; therapy",
-    "care and therapy", "caretherapy", "carecategory",
-]
-
-APPROVED_CARE_MEDICATION_LINE = 'case .medication: return pick("lek", "medication")'
+INTERNAL_ENUM_MEDICATION_RE = re.compile(r"\.medication\b")
+MEDICATION_WORD_RE = re.compile(r"\bmedications?\b")
 
 
-def extract_words(text: str, allow_care_medication_label: bool = False) -> set[str]:
+def extract_words(text: str) -> set[str]:
     scrubbed = text.lower().replace("ne moraš", "")
-    for ctx in APPROVED_THERAPY_CONTEXTS:
-        scrubbed = scrubbed.replace(ctx, " ")
-    if allow_care_medication_label:
-        scrubbed = scrubbed.replace(APPROVED_CARE_MEDICATION_LINE, " ")
     return {w for w in re.split(r"[^a-zA-ZčćšžđČĆŠŽĐ]+", scrubbed) if w}
+
+
+def has_quoted_medication_literal(source: str) -> bool:
+    scrubbed = INTERNAL_ENUM_MEDICATION_RE.sub("", source)
+    return bool(MEDICATION_WORD_RE.search(scrubbed.lower()))
 
 
 def main() -> int:
@@ -63,6 +64,7 @@ def main() -> int:
     if len(strings) < 250:
         violations.append(f"Expected >= 250 localization keys, found {len(strings)}")
 
+    catalog_forbidden_words = FORBIDDEN_WORDS | FORBIDDEN_LOCALIZABLE_ONLY_WORDS
     for key, entry in strings.items():
         locs = entry.get("localizations", {})
         sr = locs.get("sr-Latn", {}).get("stringUnit", {}).get("value", "")
@@ -75,14 +77,14 @@ def main() -> int:
             words = extract_words(lower)
             if "moraš" in words:
                 violations.append(f"Localizable.xcstrings [{key}][{lang}]: unnegated 'moraš'")
-            bad_words = words & FORBIDDEN_WORDS
+            bad_words = words & catalog_forbidden_words
             if bad_words:
                 violations.append(f"Localizable.xcstrings [{key}][{lang}]: forbidden words {sorted(bad_words)}")
             for phrase in FORBIDDEN_PHRASES:
                 if phrase in lower:
                     violations.append(f"Localizable.xcstrings [{key}][{lang}]: forbidden phrase '{phrase}'")
 
-    # 2. Swift user-facing copy audit
+    # 2. Swift user-facing copy audit (internal Swift enum raw value `.medication` remains allowed)
     swift_dirs = [ios_root / "LittleRhythmApp", ios_root / "LittleRhythmWidgets"]
     core_catalogs = [
         ios_root / "LittleRhythmCore/Sources/RhythmContent/ScienceCatalog.swift",
@@ -92,13 +94,16 @@ def main() -> int:
     ]
     swift_files = [p for d in swift_dirs for p in sorted(d.rglob("*.swift"))] + core_catalogs
     for path in swift_files:
-        lower = path.read_text(encoding="utf-8").lower()
-        words = extract_words(lower, allow_care_medication_label=(path.name == "CareTherapyViews.swift"))
+        src = path.read_text(encoding="utf-8")
+        lower = src.lower()
+        words = extract_words(lower)
         if "moraš" in words:
             violations.append(f"{path.relative_to(repo_root)}: unnegated 'moraš'")
         bad_words = words & FORBIDDEN_WORDS
         if bad_words:
             violations.append(f"{path.relative_to(repo_root)}: forbidden words {sorted(bad_words)}")
+        if has_quoted_medication_literal(src):
+            violations.append(f"{path.relative_to(repo_root)}: forbidden UI string literal containing 'medication'")
         for phrase in FORBIDDEN_PHRASES:
             if phrase in lower:
                 violations.append(f"{path.relative_to(repo_root)}: forbidden phrase '{phrase}'")

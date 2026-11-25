@@ -49,7 +49,7 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
   - Open **`Hranjenje`** -> switch segmented control to **`Tajmer dojenja`** -> tap **`Leva strana`**.
   - Verify the active nursing strip appears on `Početna` with `.monospacedDigit()` timers (`Leva`, `Ukupno`), **`Prebaci na: Desna`**, **`Pauziraj`**, **`Sačuvaj podoj`**, and **`Odbaci`**.
   - Switch to **`Desna`**, pause, resume, and tap **`Sačuvaj podoj`**. Verify per-side and total durations are saved in `Zapisi`.
-- [ ] **Below-the-Fold Companions (`Nega i terapija`, `Vreme na stomaku`, Brain Micro-Insight):**
+- [ ] **Below-the-Fold Companions (`Dnevna nega`, `Vreme na stomaku`, Brain Micro-Insight):**
   - Scroll below the hairline on `Početna`.
   - Tap **`+3 min`** on `Vreme na stomaku` -> verify 1-tap save + Undo banner.
   - Tap **`Sledeća`** and **`Pročitaj u Nauka`** on the collapsible **`Šta bebin mozak radi sada`** card -> verify it switches to the `Nauka` tab and expands the cited research card.
@@ -65,9 +65,9 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
 - [ ] **Tab 3 — `Nauka` (Blumberg Interactive Decoder & Peer-Reviewed Cards):**
   - Tap all 5 chips in **`Da li je ovo normalno?`** (`Trzanje u snu`, `Zvukovi i stenjanje`, `Osmeh u snu`, `Naglo buđenje`, `Kratke dremke`) and verify the explanation and *"Kada proveriti sa pedijatrom"* box update smoothly.
   - Expand all 5 research cards (NYU Fenton/Wallisch, Iowa Blumberg, UMass Spencer, Emory Lampl, AAP & Halo Beba Safe Sleep) and verify external links (`halobeba.rs`, `aap.org`) open in Safari.
-- [ ] **Tab 4 — `Zapisi` & Private `Nega i terapija`:**
-  - Verify day-grouped headers, category filter chips (`Sve`, `San`, `Hranjenje`, `Pelene`, `Vreme na stomaku`, `Nega i terapija`), and visible **`Izmeni`** / **`Obriši`** buttons on every row.
-  - Tap **`Upravljaj negom`**, add **`Vitamin D`** via template, log an entry, and immediately tap **`Zabeleži davanje`** a second time -> verify the **30-minute duplicate guard** prompts before logging a duplicate.
+- [ ] **Tab 4 — `Zapisi` & Private `Dnevna nega`:**
+  - Verify day-grouped headers, category filter chips (`Sve`, `San`, `Hranjenje`, `Pelene`, `Vreme na stomaku`, `Dnevna nega`), and visible **`Izmeni`** / **`Obriši`** buttons on every row.
+  - Tap **`Upravljaj negom`**, add **`Vitamin D`** via template, log an entry, and immediately tap **`Zabeleži davanje`** a second time -> verify the calm accidental double-tap debounce prompt (**`Već zabeleženo nedavno`** / **`Dodaj još jedan unos`**) appears before logging a duplicate.
   - Open **`Za smenu`**, **`Za pregled`**, and **`Dnevna razglednica`** from the top toolbar and confirm **`Vitamin D` never appears** in any shared view.
 
 ---
@@ -108,5 +108,5 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
   - **Pass Criteria:** Document the exact OS transfer outcome (expected: primary DB is excluded from iCloud/desktop backups, so the restored phone opens cleanly to Onboarding with zero leaked records). Then restore the `.mrbak` file via `Podešavanja -> Rezervna kopija i uvoz` and verify 100% of synthetic records, care items, and preferences return intact.
 
 ### TestFlight Beta Privacy Reminder (Before Inviting External Families)
-- TestFlight's built-in screenshot feedback tool sends tester screenshots directly to App Store Connect. Before inviting Wave 1/Wave 2 beta families, explicitly remind testers **never to attach screenshots containing real baby names or private `Nega i terapija` notes** in TestFlight feedback or support emails.
+- TestFlight's built-in screenshot feedback tool sends tester screenshots directly to App Store Connect. Before inviting Wave 1/Wave 2 beta families, explicitly remind testers **never to attach screenshots containing real baby names or private `Dnevna nega` notes** in TestFlight feedback or support emails.
 

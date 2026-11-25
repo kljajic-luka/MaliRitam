@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Quiet Bedside Notebook home screen with active sleep/feed strips,
 /// the shared `Poslednji zapisi` ledger, 52pt capture actions, and optional
-/// below-the-fold companions (`Nega i terapija`, `Vreme na stomaku`, Brain micro-insight).
+/// below-the-fold companions (`Dnevna nega`, `Vreme na stomaku`, Brain micro-insight).
 public struct HomeView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -738,7 +738,7 @@ public struct HomeView: View {
         }
     }
 
-    // MARK: - Below-the-Fold Optional Companion: Nega i terapija & Vreme na stomaku
+    // MARK: - Below-the-Fold Optional Companion: Dnevna nega & Vreme na stomaku
 
     private func careAndMovementSection(
         now: Date,

@@ -1,13 +1,15 @@
 import Foundation
 import Testing
+
 @testable import LittleRhythmCore
 
 @Suite("CareTherapyService & Privacy Isolation")
 struct CareTherapyServiceTests {
     @Test("Template drafts, custom items, pin ordering, and archive preservation")
     func templateAndCustomItemCRUD() async throws {
-        let t0 = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 8, minute: 0)
-        let clock = TestClock(now: t0)
+        let startTime = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 8, minute: 0)
+        let clock = TestClock(now: startTime)
         let store = try SQLiteEventStore(inMemory: true)
         let care = CareTherapyService(repository: store, eventRepository: store, clock: clock)
 
@@ -50,19 +52,23 @@ struct CareTherapyServiceTests {
 
     @Test("30-minute duplicate guard blocks unconfirmed double log and allows bypass or >30m")
     func duplicateGuardAndBypass() async throws {
-        let t0 = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 9, minute: 0)
-        let clock = TestClock(now: t0)
+        let startTime = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 9, minute: 0)
+        let clock = TestClock(now: startTime)
         let store = try SQLiteEventStore(inMemory: true)
         let care = CareTherapyService(repository: store, eventRepository: store, clock: clock)
 
         let vitD = try await care.createItem(name: "Vitamin D", category: .supplement, actionVerb: .giving)
         let drops = try await care.createItem(name: "Fiziološki za nos", category: .drops, actionVerb: .applying)
 
-        let e1 = try await care.logEntry(itemId: vitD.id, loggedByName: "Ana")
+        let firstEntry = try await care.logEntry(itemId: vitD.id, loggedByName: "Ana")
         clock.advance(by: 15 * 60)
 
         // Same item within 30 min throws
-        await #expect(throws: CareValidationError.recentDuplicateEntry(itemId: vitD.id, lastRecordedAtUtc: e1.recordedAtUtc)) {
+        await #expect(
+            throws: CareValidationError.recentDuplicateEntry(
+                itemId: vitD.id, lastRecordedAtUtc: firstEntry.recordedAtUtc)
+        ) {
             _ = try await care.logEntry(itemId: vitD.id)
         }
 
@@ -82,8 +88,9 @@ struct CareTherapyServiceTests {
 
     @Test("Duplicate idempotencyKey is rejected without creating double entry")
     func idempotencyKeyUniqueness() async throws {
-        let t0 = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 10, minute: 0)
-        let clock = TestClock(now: t0)
+        let startTime = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 10, minute: 0)
+        let clock = TestClock(now: startTime)
         let store = try SQLiteEventStore(inMemory: true)
         let care = CareTherapyService(repository: store, eventRepository: store, clock: clock)
 
@@ -95,13 +102,14 @@ struct CareTherapyServiceTests {
         }
     }
 
-    @Test("Hard Privacy Isolation: Nega i terapija never leaks into Shift Handoff, Postcard, Checkup, or Widget")
+    @Test("Hard Privacy Isolation: Dnevna nega never leaks into Shift Handoff, Postcard, Checkup, or Widget")
     func hardPrivacyIsolationAcrossAllSharedSurfaces() async throws {
         let (dir, widgetURL) = SyntheticFixtures.makeTempDatabaseURL(fileName: "WidgetProjection.json")
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let t0 = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 12, minute: 0)
-        let clock = TestClock(now: t0)
+        let startTime = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 12, minute: 0)
+        let clock = TestClock(now: startTime)
         let store = try SQLiteEventStore(inMemory: true)
         let widgetStore = WidgetProjectionStore(fileURL: widgetURL)
         let eventService = EventService(repository: store, clock: clock, widgetProjectionStore: widgetStore)
@@ -123,7 +131,8 @@ struct CareTherapyServiceTests {
         )
 
         let handoff = try await eventService.shiftHandoffSnapshot()
-        let handoffText = SerbianFormatter.formatShiftHandoffText(handoff, displayTimeZone: SyntheticFixtures.belgradeTZ)
+        let handoffText = SerbianFormatter.formatShiftHandoffText(
+            handoff, displayTimeZone: SyntheticFixtures.belgradeTZ)
         let postcardSnap = try await eventService.familyPostcardSnapshot()
         let postcardText = FamilyPostcardFormatter.format(snapshot: postcardSnap)
         let checkup = try await eventService.checkupSnapshot(range: .last24Hours)
@@ -135,5 +144,39 @@ struct CareTherapyServiceTests {
             #expect(!allSharedText.contains(secret))
         }
         #expect(checkup.totalRecordedCount == 1)
+    }
+
+    @Test(
+        "Backwards-compatible CareCategory.medication raw value persists in SQLite while UI strings lock to Dnevna nega"
+    )
+    func medicationRawEnumCompatibilityAndLexicalScrubLock() async throws {
+        #expect(CareCategory.medication.rawValue == "medication")
+        #expect(CareCategory(rawValue: "medication") == .medication)
+
+        let store = try SQLiteEventStore(inMemory: true)
+        let careService = CareTherapyService(repository: store, eventRepository: store)
+        let saved = try await careService.createItem(
+            name: "Lična stavka",
+            category: .medication,
+            actionVerb: .giving
+        )
+        let reloaded = try await careService.fetchItems(includeArchived: true)
+        #expect(reloaded.first(where: { $0.id == saved.id })?.category == .medication)
+
+        let iosRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let catalogURL = iosRoot.appendingPathComponent("LittleRhythmApp/Resources/Localizable.xcstrings")
+        let catalogText = try String(contentsOf: catalogURL, encoding: .utf8)
+        let lowerCatalog = catalogText.lowercased()
+        #expect(catalogText.contains("\"Dnevna nega\""))
+        #expect(catalogText.contains("\"Daily care notes\""))
+        #expect(!lowerCatalog.contains("nega i terapija"))
+        #expect(!lowerCatalog.contains("care & therapy"))
+        #expect(!lowerCatalog.contains("pre manje od 30 minuta"))
+        #expect(!lowerCatalog.contains("u poslednjih 30 minuta"))
+        #expect(!lowerCatalog.contains("within the last 30 minutes"))
     }
 }

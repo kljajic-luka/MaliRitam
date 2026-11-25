@@ -824,86 +824,83 @@ private enum CoreTestRunner {
             "spavao", "spavala", "jeo", "jela", "dečak", "devojčica",
             "sin", "ćerka", "muško", "žensko", "napredovao", "napredovala",
             "dobio", "dobila", "hidratacija", "doza", "terapija",
-            "dijagnoza", "lek", "hydrated", "he", "she", "his", "her",
+            "dijagnoza", "lek", "leka", "leku", "lekom", "lekovi", "lekova", "lekove",
+            "hydrated", "he", "she", "his", "her",
             "boy", "girl", "dose", "diagnosis", "propustila", "kasniš",
-            "streak", "niz", "obavezno", "cilj"
+            "streak", "niz", "obavezno", "cilj",
+            "terapije", "terapiju", "terapijom", "terapiji", "terapijama", "therapy"
         ]
+        let m2LocalizableOnlyForbiddenWords: Set<String> = ["medication", "medications"]
         let m2ForbiddenPhrases = [
             "sve je u redu", "siguran dokaz", "dovoljno mleka",
             "dovoljno sna", "odlično napreduje", "zdrav ritam",
             "preporučena strana", "prozor budnosti", "trening sna",
             "moraš danas", "enough milk", "all is well", "healthy rhythm",
-            "netflix", "hidratacija potvrđena"
+            "netflix", "hidratacija potvrđena",
+            "nega i terapija", "care & therapy", "care &amp; therapy", "care and therapy"
         ]
 
-        // `04-CLINICAL-COPY-AND-COMPLIANCE.md` §2.1: "terapija" is allowed ONLY inside the approved,
-        // private, local-only `Nega i terapija` / `Care & therapy` section context (and the matching
-        // `CareCategory` / `CareTherapy*` type identifiers). In `CareTherapyViews.swift`, `CareCategory.medication`
-        // displays the neutral category label `case .medication: return pick("Lek", "Medication")`.
-        // Everywhere else (standalone clinical usage, `MomSupportCatalog`, `ScienceCatalog`, `Localizable.xcstrings`)
-        // both "terapija" and "lek" stay strictly forbidden.
-        let m2ScopedTherapyWords: Set<String> = ["terapija", "terapije", "terapiju", "terapijom", "therapy"]
-        let m2ApprovedTherapyContexts = [
-            "nega i terapija", "care & therapy", "care &amp; therapy", "care and therapy",
-            "caretherapy", "carecategory"
-        ]
-        let m2ApprovedCareTherapyMedicationLine = "case .medication: return pick(\"lek\", \"medication\")"
-        @Sendable func m2WordsAllowingScopedTherapy(_ lower: String, allowCareCategoryMedicationLabel: Bool = false) -> Set<String> {
-            var scrubbed = lower.replacingOccurrences(of: "ne moraš", with: "")
-            for context in m2ApprovedTherapyContexts {
-                scrubbed = scrubbed.replacingOccurrences(of: context, with: " ")
-            }
-            if allowCareCategoryMedicationLabel {
-                scrubbed = scrubbed.replacingOccurrences(of: m2ApprovedCareTherapyMedicationLine, with: " ")
-            }
+        // Post-ADR-022 lexical scrub: all user-facing "terapija" / "therapy" / "lek" / "medication"
+        // labels are strictly forbidden across Localizable.xcstrings and Swift UI/content sources.
+        // Internal Swift identifiers (`CareTherapyService`, `CareCategory.medication`) remain intact.
+        @Sendable func m2Words(_ lower: String) -> Set<String> {
+            let scrubbed = lower.replacingOccurrences(of: "ne moraš", with: "")
             return Set(scrubbed.split { !$0.isLetter }.map(String.init))
         }
-        let m2StrictForbiddenWords = m2ForbiddenWords.union(m2ScopedTherapyWords)
+        @Sendable func m2HasQuotedMedicationLiteral(_ source: String) -> Bool {
+            let scrubbed = source.replacingOccurrences(
+                of: #"\.medication\b"#,
+                with: "",
+                options: .regularExpression
+            )
+            return scrubbed.lowercased().range(of: #"\bmedications?\b"#, options: .regularExpression) != nil
+        }
 
         // Executed inside `m2_swift_sources_zero_forbidden_copy` (keeps the harness at 41 named checks).
         @Sendable func m2AssertTherapyScopingContract() throws {
-            // Approved scoped usages pass.
+            // Approved neutral daily-care labels and internal Swift symbols pass.
             for approved in [
-                "Nega i terapija",
-                "Nega i terapija · Opciono · Dodaj stavku",
-                "Care & therapy",
+                "Dnevna nega",
+                "Dnevna nega · Opciono · Dodaj stavku",
+                "Daily care notes",
                 "CareTherapyService.templateDraft(for: key)",
-                "// MARK: - Private Nega i terapija (Strictly Local-Only)"
+                "case .medication: return pick(\"Lična beleška\", \"Custom note\")",
+                "let prev = \"Other\"\ncase .medication: return pick(\"Lična beleška\", \"Custom note\")"
             ] {
-                let words = m2WordsAllowingScopedTherapy(approved.lowercased())
-                for word in m2ScopedTherapyWords {
-                    try check(!words.contains(word), "approved scoped usage rejected: '\(approved)'")
-                }
+                let lower = approved.lowercased()
+                let words = m2Words(lower)
+                try check(words.isDisjoint(with: m2ForbiddenWords), "approved neutral label rejected: '\(approved)'")
+                try check(!m2HasQuotedMedicationLiteral(approved), "approved enum case rejected: '\(approved)'")
             }
-            let careMedWords = m2WordsAllowingScopedTherapy(
-                "case .medication: return pick(\"Lek\", \"Medication\")".lowercased(),
-                allowCareCategoryMedicationLabel: true
-            )
-            try check(!careMedWords.contains("lek"), "approved CareCategory.medication label rejected in CareTherapyViews.swift")
-            let unapprovedLekWords = m2WordsAllowingScopedTherapy(
-                "case .medication: return pick(\"Lek\", \"Medication\")".lowercased(),
-                allowCareCategoryMedicationLabel: false
-            )
-            try check(unapprovedLekWords.contains("lek"), "unapproved 'lek' must remain forbidden outside CareTherapyViews.swift")
-            // Standalone clinical usage stays forbidden.
+            // Legacy clinical UI labels and standalone clinical usages must all be caught.
             for violation in [
+                "Nega i terapija",
+                "Care & therapy",
                 "Terapija za bebu",
                 "Preporučena terapija danas",
                 "Start therapy now",
                 "Nega bebe i terapija",
-                "Preporučen lek za bebu"
+                "Preporučen lek za bebu",
+                "case .medication: return pick(\"Lek\", \"Medication\")",
+                "Text(\"Prefix \\(flag ? \"Medication\" : \"Other\")\")",
+                "\"\"\"\nDaily medication schedule\n\"\"\""
             ] {
-                let words = m2WordsAllowingScopedTherapy(violation.lowercased(), allowCareCategoryMedicationLabel: true)
+                let lower = violation.lowercased()
+                let words = m2Words(lower)
+                let hitsWord = !words.isDisjoint(with: m2ForbiddenWords)
+                let hitsPhrase = m2ForbiddenPhrases.contains { lower.contains($0) }
+                let hitsMedicationLiteral = m2HasQuotedMedicationLiteral(violation)
                 try check(
-                    !words.isDisjoint(with: m2StrictForbiddenWords),
-                    "standalone clinical usage not caught: '\(violation)'"
+                    hitsWord || hitsPhrase || hitsMedicationLiteral,
+                    "clinical UI regression not caught: '\(violation)'"
                 )
             }
-            // MomSupportCatalog & ScienceCatalog: strictly forbidden, no scoped exception at all.
+            // MomSupportCatalog & ScienceCatalog: strictly forbidden, no exceptions.
+            let strictCatalogWords = m2ForbiddenWords.union(m2LocalizableOnlyForbiddenWords)
             for note in MomSupportCatalog.allNotes {
                 for text in [note.textSr, note.textEn] {
                     let words = Set(text.lowercased().split { !$0.isLetter }.map(String.init))
-                    try check(words.isDisjoint(with: m2StrictForbiddenWords), "forbidden wording in MomSupportCatalog \(note.id)")
+                    try check(words.isDisjoint(with: strictCatalogWords), "forbidden wording in MomSupportCatalog \(note.id)")
                 }
             }
             for article in ScienceCatalog.articles {
@@ -911,7 +908,7 @@ private enum CoreTestRunner {
                     + article.paragraphsSr + article.paragraphsEn
                 for text in texts {
                     let words = Set(text.lowercased().split { !$0.isLetter }.map(String.init))
-                    try check(words.isDisjoint(with: m2StrictForbiddenWords), "forbidden wording in ScienceCatalog \(article.id)")
+                    try check(words.isDisjoint(with: strictCatalogWords), "forbidden wording in ScienceCatalog \(article.id)")
                 }
             }
         }
@@ -945,6 +942,8 @@ private enum CoreTestRunner {
                 ("home.empty.feed", "Još nema zapisa za hranjenje."),
                 ("home.empty.diaper", "Još nema zapisa za pelenu."),
                 ("home.empty.sleep", "Još nema zapisa za spavanje."),
+                ("care.section.title", "Dnevna nega"),
+                ("care.optionalAddPrompt", "Dnevna nega · Opciono · Dodaj stavku"),
                 ("feed.lastSide.memory", "Poslednje zabeleženo:"),
                 ("capture.recordNow", "Zabeleži sada"),
                 ("capture.time.earlier", "Unesi ranije vreme"),
@@ -968,14 +967,15 @@ private enum CoreTestRunner {
                 try check(!(enVal ?? "").isEmpty, "en value non-empty for \(key)")
             }
 
+            let catalogForbiddenWords = m2ForbiddenWords.union(m2LocalizableOnlyForbiddenWords)
             for (key, rawEntry) in strings {
                 let locs = (rawEntry as? [String: Any])?["localizations"] as? [String: Any] ?? [:]
                 for (lang, locRaw) in locs {
                     let value = (((locRaw as? [String: Any])?["stringUnit"] as? [String: Any])?["value"] as? String) ?? ""
                     let lower = value.lowercased()
-                    let words = m2WordsAllowingScopedTherapy(lower)
+                    let words = m2Words(lower)
                     try check(!words.contains("moraš"), "unnegated moraš in \(key) [\(lang)]")
-                    for word in m2StrictForbiddenWords {
+                    for word in catalogForbiddenWords {
                         try check(!words.contains(word), "forbidden word '\(word)' in \(key) [\(lang)]")
                     }
                     for phrase in m2ForbiddenPhrases {
@@ -1005,15 +1005,15 @@ private enum CoreTestRunner {
             for fileURL in swiftFiles {
                 let source = try String(contentsOf: fileURL, encoding: .utf8)
                 let lower = source.lowercased()
-                let isCareTherapyViews = fileURL.lastPathComponent == "CareTherapyViews.swift"
-                let words = m2WordsAllowingScopedTherapy(
-                    lower,
-                    allowCareCategoryMedicationLabel: isCareTherapyViews
-                )
+                let words = m2Words(lower)
                 try check(!words.contains("moraš"), "unnegated moraš in \(fileURL.lastPathComponent)")
-                for word in m2StrictForbiddenWords {
+                for word in m2ForbiddenWords {
                     try check(!words.contains(word), "forbidden word '\(word)' in \(fileURL.lastPathComponent)")
                 }
+                try check(
+                    !m2HasQuotedMedicationLiteral(lower),
+                    "forbidden UI string literal containing 'medication' in \(fileURL.lastPathComponent)"
+                )
                 for phrase in m2ForbiddenPhrases {
                     try check(!lower.contains(phrase), "forbidden phrase '\(phrase)' in \(fileURL.lastPathComponent)")
                 }

@@ -94,7 +94,7 @@ public struct CareItemsManagementSheet: View {
                 .tint(palette.accent)
             }
             .alert(
-                pick("Nedavno zabeleženo", "Recently recorded"),
+                l10n.careDuplicateConfirmTitle,
                 isPresented: Binding(
                     get: { duplicatePrompt != nil },
                     set: { if !$0 { duplicatePrompt = nil } }
@@ -104,7 +104,7 @@ public struct CareItemsManagementSheet: View {
                 Button(l10n.cancelAction, role: .cancel) {
                     duplicatePrompt = nil
                 }
-                Button(pick("Zabeleži ipak", "Log anyway")) {
+                Button(l10n.careDuplicateConfirmAction) {
                     Task {
                         let result = await store.logCareEntry(
                             itemId: prompt.item.id,
@@ -123,8 +123,8 @@ public struct CareItemsManagementSheet: View {
                 let clock = SerbianFormatter.formatClock24(prompt.lastRecordedAtUtc, in: store.currentTimeZone)
                 Text(
                     pick(
-                        "Stavka „\(prompt.item.name)“ je već zabeležena u \(clock) (u poslednjih 30 minuta). Želiš li da dodaš još jedan unos?",
-                        "\"\(prompt.item.name)\" was already logged at \(clock) (within the last 30 minutes). Would you like to record another entry?"
+                        "Beleška „\(prompt.item.name)“ je već sačuvana u \(clock). Provera sprečava slučajni dupli dodir — želiš li da dodaš još jedan unos?",
+                        "\"\(prompt.item.name)\" was already saved at \(clock). This check prevents accidental double-taps — would you like to add another entry?"
                     )
                 )
             }
@@ -710,7 +710,7 @@ public struct CareItemsManagementSheet: View {
         case .skinCare: return pick("Nega kože", "Skin care")
         case .drops: return pick("Kapi", "Drops")
         case .supplement: return pick("Dodatak ishrani", "Supplement")
-        case .medication: return pick("Lek", "Medication")
+        case .medication: return pick("Lična beleška", "Custom note")
         case .other: return pick("Ostalo", "Other")
         }
     }
@@ -881,7 +881,7 @@ private struct CareCustomLogSheet: View {
                 }
             }
             .alert(
-                pick("Nedavno zabeleženo", "Recently recorded"),
+                l10n.careDuplicateConfirmTitle,
                 isPresented: Binding(
                     get: { duplicateLastRecordedAt != nil },
                     set: { if !$0 { duplicateLastRecordedAt = nil } }
@@ -891,7 +891,7 @@ private struct CareCustomLogSheet: View {
                 Button(l10n.cancelAction, role: .cancel) {
                     duplicateLastRecordedAt = nil
                 }
-                Button(pick("Zabeleži ipak", "Log anyway")) {
+                Button(l10n.careDuplicateConfirmAction) {
                     duplicateLastRecordedAt = nil
                     Task { await submitLog(bypassDuplicateGuard: true) }
                 }
@@ -899,8 +899,8 @@ private struct CareCustomLogSheet: View {
                 let clock = SerbianFormatter.formatClock24(lastAt, in: store.currentTimeZone)
                 Text(
                     pick(
-                        "Stavka „\(item.name)“ je već zabeležena u \(clock) (u poslednjih 30 minuta). Želiš li da dodaš još jedan unos?",
-                        "\"\(item.name)\" was already logged at \(clock) (within the last 30 minutes). Would you like to record another entry?"
+                        "Beleška „\(item.name)“ je već sačuvana u \(clock). Provera sprečava slučajni dupli dodir — želiš li da dodaš još jedan unos?",
+                        "\"\(item.name)\" was already saved at \(clock). This check prevents accidental double-taps — would you like to add another entry?"
                     )
                 )
             }

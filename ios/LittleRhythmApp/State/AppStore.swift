@@ -857,7 +857,7 @@ public final class AppStore {
         }
     }
 
-    // MARK: - Private Nega i terapija (Strictly Local-Only)
+    // MARK: - Private Dnevna nega (Strictly Local-Only)
 
     @discardableResult
     public func createCareItem(

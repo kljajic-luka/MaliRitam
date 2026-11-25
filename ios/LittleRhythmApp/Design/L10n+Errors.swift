@@ -151,8 +151,8 @@ extension L10n {
             return pick("Vremenska zona uređaja nije prepoznata.", "Device time zone could not be recognized.")
         case .recentDuplicateEntry:
             return pick(
-                "Ista stavka je već zabeležena u poslednjih 30 minuta.",
-                "The same item was already logged within the last 30 minutes."
+                "Ova beleška je već nedavno sačuvana (zaštita od slučajnog duplog dodira).",
+                "This note was already saved recently (accidental double-tap check)."
             )
         }
     }
