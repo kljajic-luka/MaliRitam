@@ -42,7 +42,7 @@ forbidden_phrases = [
     "nega i terapija", "care & therapy", "care &amp; therapy", "care and therapy"
 ]
 
-swift_string_literal_re = re.compile(r'"(?:\\.|[^"\\\n])*"')
+internal_enum_medication_re = re.compile(r"\.medication\b")
 medication_word_re = re.compile(r"\bmedications?\b")
 
 def extract_words(text: str) -> set[str]:
@@ -50,11 +50,8 @@ def extract_words(text: str) -> set[str]:
     return {w for w in re.split(r"[^a-zA-ZčćšžđČĆŠŽĐ]+", scrubbed) if w}
 
 def has_quoted_medication_literal(source: str) -> bool:
-    for line in source.splitlines():
-        for literal in swift_string_literal_re.findall(line):
-            if medication_word_re.search(literal.lower()):
-                return True
-    return False
+    scrubbed = internal_enum_medication_re.sub("", source)
+    return bool(medication_word_re.search(scrubbed.lower()))
 
 missing_parity = []
 violations = []

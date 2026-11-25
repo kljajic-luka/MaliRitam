@@ -176,5 +176,7 @@ struct CareTherapyServiceTests {
         #expect(!lowerCatalog.contains("nega i terapija"))
         #expect(!lowerCatalog.contains("care & therapy"))
         #expect(!lowerCatalog.contains("pre manje od 30 minuta"))
+        #expect(!lowerCatalog.contains("u poslednjih 30 minuta"))
+        #expect(!lowerCatalog.contains("within the last 30 minutes"))
     }
 }

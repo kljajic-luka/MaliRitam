@@ -848,32 +848,12 @@ private enum CoreTestRunner {
             return Set(scrubbed.split { !$0.isLetter }.map(String.init))
         }
         @Sendable func m2HasQuotedMedicationLiteral(_ source: String) -> Bool {
-            for line in source.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
-                var inLiteral = false
-                var escaped = false
-                var current = ""
-                for character in line {
-                    if !inLiteral {
-                        if character == "\"" {
-                            inLiteral = true
-                            current.removeAll(keepingCapacity: true)
-                        }
-                    } else if escaped {
-                        current.append(character)
-                        escaped = false
-                    } else if character == "\\" {
-                        escaped = true
-                    } else if character == "\"" {
-                        inLiteral = false
-                        if current.lowercased().range(of: #"\bmedications?\b"#, options: .regularExpression) != nil {
-                            return true
-                        }
-                    } else {
-                        current.append(character)
-                    }
-                }
-            }
-            return false
+            let scrubbed = source.replacingOccurrences(
+                of: #"\.medication\b"#,
+                with: "",
+                options: .regularExpression
+            )
+            return scrubbed.lowercased().range(of: #"\bmedications?\b"#, options: .regularExpression) != nil
         }
 
         // Executed inside `m2_swift_sources_zero_forbidden_copy` (keeps the harness at 41 named checks).
@@ -901,23 +881,26 @@ private enum CoreTestRunner {
                 "Start therapy now",
                 "Nega bebe i terapija",
                 "Preporučen lek za bebu",
-                "case .medication: return pick(\"Lek\", \"Medication\")"
+                "case .medication: return pick(\"Lek\", \"Medication\")",
+                "Text(\"Prefix \\(flag ? \"Medication\" : \"Other\")\")",
+                "\"\"\"\nDaily medication schedule\n\"\"\""
             ] {
                 let lower = violation.lowercased()
                 let words = m2Words(lower)
                 let hitsWord = !words.isDisjoint(with: m2ForbiddenWords)
                 let hitsPhrase = m2ForbiddenPhrases.contains { lower.contains($0) }
-                let hitsMedicationLiteral = m2HasQuotedMedicationLiteral(lower)
+                let hitsMedicationLiteral = m2HasQuotedMedicationLiteral(violation)
                 try check(
                     hitsWord || hitsPhrase || hitsMedicationLiteral,
                     "clinical UI regression not caught: '\(violation)'"
                 )
             }
             // MomSupportCatalog & ScienceCatalog: strictly forbidden, no exceptions.
+            let strictCatalogWords = m2ForbiddenWords.union(m2LocalizableOnlyForbiddenWords)
             for note in MomSupportCatalog.allNotes {
                 for text in [note.textSr, note.textEn] {
                     let words = Set(text.lowercased().split { !$0.isLetter }.map(String.init))
-                    try check(words.isDisjoint(with: m2ForbiddenWords), "forbidden wording in MomSupportCatalog \(note.id)")
+                    try check(words.isDisjoint(with: strictCatalogWords), "forbidden wording in MomSupportCatalog \(note.id)")
                 }
             }
             for article in ScienceCatalog.articles {
@@ -925,7 +908,7 @@ private enum CoreTestRunner {
                     + article.paragraphsSr + article.paragraphsEn
                 for text in texts {
                     let words = Set(text.lowercased().split { !$0.isLetter }.map(String.init))
-                    try check(words.isDisjoint(with: m2ForbiddenWords), "forbidden wording in ScienceCatalog \(article.id)")
+                    try check(words.isDisjoint(with: strictCatalogWords), "forbidden wording in ScienceCatalog \(article.id)")
                 }
             }
         }

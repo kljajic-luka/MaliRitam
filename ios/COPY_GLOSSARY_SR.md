@@ -14,7 +14,7 @@ All primary user-facing text is **Serbian Ekavica in Latin script (`sr-Latn`)** 
 | `tab.home` | `Početna` | `Home` | Layered bedside ledger + fast capture |
 | `tab.rhythm` | `Ritam` | `Rhythm` | 24h concentric clock, 0–12m stages & 7-day factual charts |
 | `tab.science` | `Nauka` | `Science` | Peer-reviewed articles & interactive sleep decoder |
-| `tab.history` | `Zapisi` | `Log` | Day-grouped chronological timeline & `Nega i terapija` |
+| `tab.history` | `Zapisi` | `Log` | Day-grouped chronological timeline & `Dnevna nega` |
 | `screen.handoff.title` | `Za smenu` | `Shift Handoff` | Same-phone / Share Sheet factual handoff |
 | `screen.checkup.title` | `Za pregled` | `For Checkup` | 24h / 3-day factual timeline + CSV |
 | `screen.postcard.title` | `Dnevna razglednica` | `Daily Postcard` | Gender-neutral, sparse-safe family update |
@@ -44,7 +44,10 @@ All primary user-facing text is **Serbian Ekavica in Latin script (`sr-Latn`)** 
 | `sleep.tag.stroller` | `Kolica` | `Stroller` | Optional sleep tag |
 | `sleep.tag.active` | `Aktivan san` | `Active sleep` | Optional sleep tag |
 | `tummyTime.title` | `Vreme na stomaku` | `Tummy time` | Neutral optional care action |
-| `care.section.title` | `Nega i terapija` | `Care & therapy` | Scoped strictly to private local action log |
+| `care.section.title` | `Dnevna nega` | `Daily care notes` | Scoped strictly to private local action log (replaces legacy clinical heading) |
+| `care.category.customNote` | `Lična beleška` | `Custom note` | Non-clinical UI display label (internal SQLite enum raw value stays `'medication'` for backwards compatibility) |
+| `care.duplicate.title` | `Već zabeleženo nedavno` | `Already recorded recently` | Calm accidental double-tap debounce prompt (zero dosing/clinical implication) |
+| `care.duplicate.confirm` | `Dodaj još jedan unos` | `Add another entry` | Explicit confirmation to bypass accidental double-tap debounce |
 | `care.privacy.badge` | `Sačuvano samo na ovom telefonu · Lična evidencija` | `Stored only on this phone · Private record` | Mandatory privacy cue |
 | `care.disclaimer` | `Tvoja lična beleška — aplikacija ne daje doze niti rasporede.` | `Your personal note — this app does not provide doses or schedules.` | Mandatory non-prescriptive cue |
 | `care.verb.giving` | `Zabeleži davanje` | `Log given` | Action button |
@@ -66,16 +69,16 @@ All primary user-facing text is **Serbian Ekavica in Latin script (`sr-Latn`)** 
 Automated CI verification fails if any of the following appear in `LittleRhythmCore`, `LittleRhythmApp`, `LittleRhythmWidgets`, or `Localizable.xcstrings`:
 
 - **Gendered baby terms:** `spavao`, `spavala`, `jeo`, `jela`, `utonuo`, `utonula`, `dečak`, `devojčica`, `sin`, `ćerka`, `muško`, `žensko`, `napredovao`, `napredovala`, `dobio`, `dobila`, `njegov mozak`, `njen mozak`, `za našeg dečaka`.
-- **Clinical / reassurance / diagnostic / prescriptive claims:** `sve je u redu`, `hidratacija potvrđena`, `siguran dokaz`, `dovoljno mleka`, `dovoljno sna`, `odlično napreduje`, `zdrav ritam`, `doza`, `dijagnoza`, `preporučena strana`, `cilj`, `prozor budnosti`, `trening sna`, `sit je i odmoran`.
+- **Clinical / reassurance / diagnostic / prescriptive claims:** `sve je u redu`, `hidratacija potvrđena`, `siguran dokaz`, `dovoljno mleka`, `dovoljno sna`, `odlično napreduje`, `zdrav ritam`, `doza`, `dijagnoza`, `terapija` (`terapije`/`terapiju`/`terapijom`/`terapiji`/`terapijama`), `therapy`, `lek` (`leka`/`leku`/`lekom`/`lekovi`/`lekova`/`lekove`), UI-rendered `medication`/`medications`, `Nega i terapija`, `Care & therapy`, `preporučena strana`, `cilj`, `prozor budnosti`, `trening sna`, `sit je i odmoran`.
 - **Third-party documentary branding:** `Netflix`, `dokumentarac „Babies”`, `serijal „Babies”` (cite peer-reviewed researchers, universities, AAP, and Halo Beba / UNICEF Serbia directly).
 - **Pressure / streak / guilt language:** `niz`, `propustila`, `kasniš`, `obavezno`, `moraš danas`, `Niste zabeležili ništa već`.
 
-*Scope Clarification:* `Nega i terapija` (and the optional user-selected category `Lek`) are allowed **exclusively** inside the private, local-only personal action log paired with explicit non-prescriptive wording (`Aplikacija ne daje doze niti rasporede`).
+*ADR-022 Lexical Lock & Backwards Compatibility:* All user-facing clinical labels (`Nega i terapija`, `Care & therapy`, `Lek`, `Medication`) are permanently banned from UI strings and `Localizable.xcstrings`. Only the internal SQLite/JSON raw enum value `CareCategory.medication` (`"medication"`) and `LegacyWebImporter` import mapping remain intact in storage/import code for seamless upgrade compatibility.
 
 ## 4. Pre-Launch Human Sign-Off Register
 
 | Reviewer Role | Scope | Status | Date / Version |
 |---|---|---|---|
-| Serbian Pediatrician | Intended use, 3-layer boundary, `Nauka` articles, Blumberg decoder, stool notes, safe sleep/red flags, `Nega i terapija` framing, `Za pregled` & CSV headers | Pending (before external beta) | — |
+| Serbian Pediatrician | Intended use, 3-layer boundary, `Nauka` articles, Blumberg decoder, stool notes, safe sleep/red flags, `Dnevna nega` framing, `Za pregled` & CSV headers | Pending (before external beta) | — |
 | Patronažna sestra | Practical recall, `Za smenu`, `Za pregled`, `Dnevna razglednica` usefulness | Pending (before external beta) | — |
 | Serbian Language Editor | Ekavica, Latinica diacritics, 3-form plurals, strict gender neutrality across all 4 tabs | Pending (before external beta) | — |

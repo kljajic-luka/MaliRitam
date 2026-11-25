@@ -33,7 +33,7 @@ FORBIDDEN_PHRASES = [
     "nega i terapija", "care & therapy", "care &amp; therapy", "care and therapy",
 ]
 
-SWIFT_STRING_LITERAL_RE = re.compile(r'"(?:\\.|[^"\\\n])*"')
+INTERNAL_ENUM_MEDICATION_RE = re.compile(r"\.medication\b")
 MEDICATION_WORD_RE = re.compile(r"\bmedications?\b")
 
 
@@ -43,11 +43,8 @@ def extract_words(text: str) -> set[str]:
 
 
 def has_quoted_medication_literal(source: str) -> bool:
-    for line in source.splitlines():
-        for literal in SWIFT_STRING_LITERAL_RE.findall(line):
-            if MEDICATION_WORD_RE.search(literal.lower()):
-                return True
-    return False
+    scrubbed = INTERNAL_ENUM_MEDICATION_RE.sub("", source)
+    return bool(MEDICATION_WORD_RE.search(scrubbed.lower()))
 
 
 def main() -> int:
