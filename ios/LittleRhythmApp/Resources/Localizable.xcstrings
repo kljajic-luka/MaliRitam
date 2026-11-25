@@ -1239,13 +1239,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This item already has an entry within the last 30 minutes. Log another one anyway?"
+            "value": "This note was already saved recently. This check only prevents accidental double-taps — would you like to add another entry?"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ova stavka već ima unos u poslednjih 30 minuta. Da li želiš svejedno da zabeležiš još jedan?"
+            "value": "Ova beleška je već sačuvana nedavno. Provera postoji samo da spreči slučajni dupli dodir — želiš li da dodaš još jedan unos?"
           }
         }
       },
@@ -1257,13 +1257,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log anyway"
+            "value": "Add another entry"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Svejedno zabeleži"
+            "value": "Dodaj još jedan unos"
           }
         }
       }
@@ -1274,13 +1274,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recorded less than 30 minutes ago"
+            "value": "Already recorded recently"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zabeleženo pre manje od 30 minuta"
+            "value": "Već zabeleženo nedavno"
           }
         }
       }
@@ -1341,13 +1341,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Care & therapy · Optional · Add item"
+            "value": "Daily care notes · Optional · Add item"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nega i terapija · Opciono · Dodaj stavku"
+            "value": "Dnevna nega · Opciono · Dodaj stavku"
           }
         }
       },
@@ -1376,13 +1376,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Care & therapy"
+            "value": "Daily care notes"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nega i terapija"
+            "value": "Dnevna nega"
           }
         }
       }
@@ -1817,13 +1817,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The same item was already logged within the last 30 minutes."
+            "value": "This note was already saved recently (accidental double-tap check)."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ista stavka je već zabeležena u poslednjih 30 minuta."
+            "value": "Ova beleška je već nedavno sačuvana (zaštita od slučajnog duplog dodira)."
           }
         }
       },

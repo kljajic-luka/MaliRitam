@@ -1,7 +1,7 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Sheet for editing a private local-only Care & Therapy entry.
+/// Sheet for editing a private local-only Daily care note entry.
 public struct CareEntryEditSheet: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette

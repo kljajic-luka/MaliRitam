@@ -24,37 +24,41 @@ forbidden_words = {
     "spavao", "spavala", "jeo", "jela", "dečak", "devojčica",
     "sin", "ćerka", "muško", "žensko", "napredovao", "napredovala",
     "dobio", "dobila", "hidratacija", "doza", "terapija",
-    "dijagnoza", "lek", "hydrated", "he", "she", "his", "her",
+    "dijagnoza", "lek", "leka", "leku", "lekom", "lekovi", "lekova", "lekove",
+    "hydrated", "he", "she", "his", "her",
     "boy", "girl", "dose", "diagnosis", "propustila", "kasniš",
     "streak", "niz", "obavezno", "cilj",
-    "terapije", "terapiju", "terapijom", "therapy"
+    "terapije", "terapiju", "terapijom", "terapiji", "terapijama", "therapy"
 }
+
+forbidden_localizable_only_words = {"medication", "medications"}
 
 forbidden_phrases = [
     "sve je u redu", "siguran dokaz", "dovoljno mleka",
     "dovoljno sna", "odlično napreduje", "zdrav ritam",
     "preporučena strana", "prozor budnosti", "trening sna",
     "moraš danas", "enough milk", "all is well", "healthy rhythm",
-    "netflix", "hidratacija potvrđena"
+    "netflix", "hidratacija potvrđena",
+    "nega i terapija", "care & therapy", "care &amp; therapy", "care and therapy"
 ]
 
-approved_therapy_contexts = [
-    "nega i terapija", "care & therapy", "care &amp; therapy", "care and therapy",
-    "caretherapy", "carecategory"
-]
+swift_string_literal_re = re.compile(r'"(?:\\.|[^"\\\n])*"')
+medication_word_re = re.compile(r"\bmedications?\b")
 
-approved_care_medication_line = 'case .medication: return pick("lek", "medication")'
-
-def extract_words(text: str, allow_care_medication_label: bool = False) -> set[str]:
+def extract_words(text: str) -> set[str]:
     scrubbed = text.lower().replace("ne moraš", "")
-    for ctx in approved_therapy_contexts:
-        scrubbed = scrubbed.replace(ctx, " ")
-    if allow_care_medication_label:
-        scrubbed = scrubbed.replace(approved_care_medication_line, " ")
     return {w for w in re.split(r"[^a-zA-ZčćšžđČĆŠŽĐ]+", scrubbed) if w}
+
+def has_quoted_medication_literal(source: str) -> bool:
+    for line in source.splitlines():
+        for literal in swift_string_literal_re.findall(line):
+            if medication_word_re.search(literal.lower()):
+                return True
+    return False
 
 missing_parity = []
 violations = []
+catalog_forbidden_words = forbidden_words | forbidden_localizable_only_words
 
 for key, entry in strings.items():
     locs = entry.get("localizations", {})
@@ -64,10 +68,10 @@ for key, entry in strings.items():
         missing_parity.append(key)
     for lang, val in (("sr-Latn", sr), ("en", en)):
         lower = val.lower()
-        words = extract_words(lower, allow_care_medication_label=False)
+        words = extract_words(lower)
         if "moraš" in words:
             violations.append(f"Localizable.xcstrings [{key}][{lang}]: unnegated 'moraš'")
-        bad_words = words & forbidden_words
+        bad_words = words & catalog_forbidden_words
         if bad_words:
             violations.append(f"Localizable.xcstrings [{key}][{lang}]: forbidden words {sorted(bad_words)}")
         for phrase in forbidden_phrases:
@@ -95,13 +99,14 @@ for path in swift_files:
     swift_count += 1
     src = path.read_text(encoding="utf-8")
     lower = src.lower()
-    is_care_views = path.name == "CareTherapyViews.swift"
-    words = extract_words(lower, allow_care_medication_label=is_care_views)
+    words = extract_words(lower)
     if "moraš" in words:
         violations.append(f"{path.relative_to(ios_root)}: unnegated 'moraš'")
     bad_words = words & forbidden_words
     if bad_words:
         violations.append(f"{path.relative_to(ios_root)}: forbidden words {sorted(bad_words)}")
+    if has_quoted_medication_literal(src):
+        violations.append(f"{path.relative_to(ios_root)}: forbidden UI string literal containing 'medication'")
     for phrase in forbidden_phrases:
         if phrase in lower:
             violations.append(f"{path.relative_to(ios_root)}: forbidden phrase '{phrase}'")

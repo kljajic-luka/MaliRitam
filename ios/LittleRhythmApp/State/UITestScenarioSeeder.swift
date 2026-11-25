@@ -472,7 +472,7 @@ enum UITestScenarioSeeder {
         )
         events.append(latestFeed)
 
-        // Private Nega i terapija items & entries
+        // Private Dnevna nega items & entries
         let vitaminDId = UUID(uuid: (0xC1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1))
         let creamId = UUID(uuid: (0xC1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2))
 

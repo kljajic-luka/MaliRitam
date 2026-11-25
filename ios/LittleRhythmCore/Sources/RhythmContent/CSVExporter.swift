@@ -15,7 +15,7 @@ public struct CSVExportResult: Equatable, Sendable {
 }
 
 /// Formula-safe, versioned CSV exporter containing strictly factual recorded columns
-/// (no internal UUIDs, identities, optional nicknames, or Nega i terapija rows).
+/// (no internal UUIDs, identities, optional nicknames, or Dnevna nega rows).
 public enum CSVExporter {
     public static let schemaVersion = "2"
     public static let header =
@@ -28,7 +28,8 @@ public enum CSVExporter {
         locale: AppLocale = .srLatn,
         volumeUnit: VolumeUnit = .ml
     ) -> CSVExportResult {
-        let chronological = events
+        let chronological =
+            events
             .filter { !$0.isDeleted }
             .sorted(by: SnapshotSorting.oldestFirst)
 
@@ -101,7 +102,7 @@ public enum CSVExporter {
                 stoolNote,
                 sleepTags,
                 tummyTimeMin,
-                note
+                note,
             ].map(escapeCSVField)
 
             lines.append(fields.joined(separator: ","))
@@ -121,10 +122,10 @@ public enum CSVExporter {
     }
 
     private static let formulaTriggerScalars: Set<Unicode.Scalar> = [
-        "=", "+", "-", "@", "\t", "\r", "\n"
+        "=", "+", "-", "@", "\t", "\r", "\n",
     ]
     private static let csvQuotingScalars: Set<Unicode.Scalar> = [
-        ",", "\"", "\n", "\r"
+        ",", "\"", "\n", "\r",
     ]
 
     /// Protects external spreadsheet tools against CSV formula injection by prefixing
