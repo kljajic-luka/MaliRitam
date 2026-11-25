@@ -1,34 +1,116 @@
 # Little Rhythm / Mali Ritam — Real-Device & 3 A.M. Hardware QA Runbook (v2.0 / Release 1.0)
 
-This runbook guides physical iPhone installation, dark-room 3 a.m. **Quiet Bedside Notebook** ergonomic verification, accessibility auditing, dual Live Activities & Privacy-Safe Widget testing, and durability edge-case drills for **Mali Ritam / Little Rhythm v2.0 (Release 1.0)**.
+This runbook guides **100% Mac-free iPad -> TestFlight cloud uploads**, physical iPhone installation, dark-room 3 a.m. **Quiet Bedside Notebook** ergonomic verification, accessibility auditing, dual Live Activities & Privacy-Safe Widget testing, and durability edge-case drills for **Mali Ritam / Little Rhythm v2.0 (Release 1.0)**.
 
 > **Important Honesty Gate:** Automated simulator tests (`LittleRhythmAppUITests` + `LittleRhythmVisualQATests`) verify functional flows, `performAccessibilityAudit()`, and `SYNTHETIC SIMULATOR CAPTURE` screenshots on `iPhone SE (3rd gen)` and `iPhone 16`. Physical hardware checks below must be executed on a real iPhone before any external TestFlight or App Store release and remain marked **`NOT RUN (requires physical iPhone)`** until completed by the owner.
 
 ---
 
-## 1. Opening `LittleRhythm.xcodeproj` & USB Sideloading on a Physical iPhone
+## 1. 100% Mac-Free iPad Setup & TestFlight Upload Guide (`ADR-022` — Zero MacBook Needed)
 
-### 1.1 Prerequisites
-1. A Mac with **Xcode 26+ (iOS 26 SDK)** and **XcodeGen** (`brew install xcodegen`) installed, cloned to a **non-iCloud local path** (e.g. `~/Code/mali-ritam`, never `~/Desktop` or `~/Documents` if iCloud sync is enabled).
-2. An iPhone running **iOS 17.0+**.
-3. A USB-C or Lightning data cable connecting the iPhone to the Mac.
-4. Developer Mode enabled on the iPhone:
-   - On iPhone: **Settings -> Privacy & Security -> Developer Mode -> On** (reboot when prompted and confirm).
+You can set up signing and ship **Build #1** straight to your iPhone using **only iPad Safari + the free offline `a-Shell` app** on iPad (and **TestFlight** on iPhone). Once configured, every future upload is **one tap** in GitHub Actions (~8–10 minutes on `macos-26`, `~$0.65` per upload).
 
-### 1.2 Build Configurations (`Debug`, `BetaSynthetic`, `Release`)
-The project defines three isolated configurations under `ios/Config/`:
-- **`Debug`** (`com.kljaja.littlerhythm.dev`, App Group `group.com.kljaja.littlerhythm.dev`): Local Xcode development and UI test scenarios.
-- **`BetaSynthetic`** (`com.kljaja.littlerhythm.beta`, App Group `group.com.kljaja.littlerhythm.beta`): Internal visual/usability testing with synthetic scenario support isolated from real data.
-- **`Release`** (`com.kljaja.littlerhythm`, App Group `group.com.kljaja.littlerhythm`): Strict production build with `UITestScenarioSeeder` and all synthetic fixture code paths completely compiled out.
+> **CRITICAL PRIVACY & SECURITY WARNING — READ FIRST:**
+> **NEVER paste, upload, or screenshot** your private key (`dist.key`), `.p12` certificate file, `.p12` password, `.mobileprovision` files, or App Store Connect `.p8` key into **any** AI chat, messaging app, or public webpage. Keep all private keys **100% offline on your iPad** and paste base64 strings **ONLY** into **GitHub -> Settings -> Secrets and variables -> Actions**.
 
-### 1.3 Free Personal Team Signing vs. Paid Apple Developer Program
-1. Generate the gitignored Xcode project from `ios/project.yml`:
-   - Run `./scripts/gen-xcodeproj.sh` from the repository root.
-   - *(Optional)* To override `DEVELOPMENT_TEAM` locally without modifying tracked files, create a gitignored `ios/Local.xcconfig` with `DEVELOPMENT_TEAM = YOUR_TEAM_ID`.
-2. Open `ios/LittleRhythm.xcodeproj` in Xcode (e.g. `open ios/LittleRhythm.xcodeproj`).
-3. Confirm **`LittleRhythmApp`** and **`LittleRhythmWidgets`** targets under **Signing & Capabilities** show **Automatically manage signing** with your **Team** (remember: persist any permanent build setting edits in `ios/project.yml`, not Xcode's GUI).
-4. Select your physical iPhone in the Xcode run destination toolbar and press **`Cmd+R`**.
-5. If using a free Personal Team on first install, trust your developer certificate on iPhone under **Settings -> General -> VPN & Device Management**.
+### 1.1 One-Time Apple Developer Portal Setup (in iPad Safari)
+Open **[developer.apple.com/account](https://developer.apple.com/account)** in iPad Safari (signed into your paid Individual Apple Developer Program account):
+
+1. **Create the App Group:**
+   - Go to **Certificates, Identifiers & Profiles -> Identifiers -> `+` -> App Groups**.
+   - Description: `Mali Ritam Shared Widget Group`
+   - Identifier: **`group.com.kljaja.littlerhythm`** -> **Continue -> Register**.
+2. **Register Explicit App ID #1 (Main iPhone App):**
+   - Go to **Identifiers -> `+` -> App IDs -> App**.
+   - Description: `Mali Ritam`
+   - Bundle ID (**Explicit**): **`com.kljaja.littlerhythm`**
+   - Capabilities: check **App Groups** -> click **Configure** -> select **`group.com.kljaja.littlerhythm`** -> **Save -> Continue -> Register**.
+   - *(Do NOT enable iCloud/CloudKit, Push Notifications, or In-App Purchase for Release 1.0.)*
+3. **Register Explicit App ID #2 (Widgets & Live Activities Extension):**
+   - Go to **Identifiers -> `+` -> App IDs -> App**.
+   - Description: `Mali Ritam Widgets`
+   - Bundle ID (**Explicit**): **`com.kljaja.littlerhythm.widgets`**
+   - Capabilities: check **App Groups** -> click **Configure** -> select **`group.com.kljaja.littlerhythm`** -> **Save -> Continue -> Register**.
+4. **Create the App Record in App Store Connect:**
+   - Open **[appstoreconnect.apple.com](https://appstoreconnect.apple.com)** in iPad Safari -> **Apps -> `+` -> New App**.
+   - Platform: **iOS**, Primary Language: **English (U.K.)**, Bundle ID: **`com.kljaja.littlerhythm`**, SKU: `maliritam-ios-v1`.
+
+### 1.2 Generate Persistent `-legacy` Apple Distribution `.p12` Offline on iPad (`a-Shell`)
+Install the free, open-source **[a-Shell](https://apps.apple.com/app/a-shell/id1473805438)** app on your iPad (or `a-Shell mini` — includes `openssl` and runs 100% offline).
+
+1. **Generate your private key and Certificate Signing Request (CSR) offline in `a-Shell`:**
+   ```sh
+   mkdir -p ~/Documents/lr-signing && cd ~/Documents/lr-signing
+   openssl genrsa -out dist.key 2048
+   openssl req -new -key dist.key -out dist.csr -subj "/CN=Mali Ritam Distribution/C=RS"
+   ```
+   *(Tip: Use plain ASCII characters in `-subj` above so CSR creation never triggers encoding quirks.)*
+2. **Issue your persistent Apple Distribution certificate in iPad Safari:**
+   - Open **developer.apple.com -> Certificates -> `+` -> Apple Distribution** -> **Continue**.
+   - Tap **Choose File** -> pick **`On My iPad -> a-Shell -> lr-signing -> dist.csr`** -> **Continue**.
+   - Tap **Download** to save `distribution.cer` into iPad **Files (`Downloads`)**, then move/copy `distribution.cer` into **`On My iPad -> a-Shell -> lr-signing/`**.
+3. **Bundle into a macOS-compatible `-legacy` `.p12` offline in `a-Shell`:**
+   - OpenSSL 3 defaults break macOS `security import`, so **`-legacy` is mandatory**:
+   ```sh
+   cd ~/Documents/lr-signing
+   openssl x509 -in distribution.cer -inform DER -out dist.pem -outform PEM
+   openssl pkcs12 -export -legacy -out apple-dist.p12 -inkey dist.key -in dist.pem
+   ```
+   - Enter a strong passphrase when prompted and store it safely in Apple Passwords / iCloud Keychain (you will save it as `BUILD_CERTIFICATE_PASSWORD`).
+   - *(If your `a-Shell` OpenSSL build ever reports `Error loading legacy provider` or `unknown option -legacy`, run `openssl pkcs12 -export -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 -out apple-dist.p12 -inkey dist.key -in dist.pem` instead.)*
+   - *(Why persistent `.p12`? It avoids Apple's Cloud-Managed signing `ITMS-90035` / `FB25351765` Unicode NFD bug for Serbian diacritics such as `Kljajić`, and the CI workflow verifies strict `codesign` + NFC `csreq` automatically before uploading.)*
+
+### 1.3 Download Both Explicit App Store Provisioning Profiles & Admin API Key (iPad Safari)
+1. **Provisioning Profile #1 (`com.kljaja.littlerhythm`):**
+   - In **developer.apple.com -> Profiles -> `+` -> Distribution -> App Store Connect**.
+   - App ID: **`com.kljaja.littlerhythm`** -> select your new **Apple Distribution** certificate -> Name: `MaliRitam_AppStore_App` -> **Generate -> Download**.
+   - Move the downloaded file into **`On My iPad -> a-Shell -> lr-signing/`** and rename it `app.mobileprovision`.
+2. **Provisioning Profile #2 (`com.kljaja.littlerhythm.widgets`):**
+   - Repeat **Profiles -> `+` -> Distribution -> App Store Connect**.
+   - App ID: **`com.kljaja.littlerhythm.widgets`** -> select the **same** Apple Distribution certificate -> Name: `MaliRitam_AppStore_Widgets` -> **Generate -> Download**.
+   - Move it into **`On My iPad -> a-Shell -> lr-signing/`** and rename it `widgets.mobileprovision`.
+3. **App Store Connect Admin API Key:**
+   - Open **appstoreconnect.apple.com -> Users and Access -> Integrations -> App Store Connect API -> Team Keys -> `+`**.
+   - Name: `MaliRitam_GitHub_TestFlight`, Access: **`Admin`** -> **Generate**.
+   - Copy the **Issuer ID** (top of page) and the new **Key ID**.
+   - Tap **Download** *(Apple allows only one download!)* and move `AuthKey_<KEY_ID>.p8` into **`On My iPad -> a-Shell -> lr-signing/`**.
+
+### 1.4 Base64-Encode Offline in `a-Shell` & Save the 7 GitHub Repository Secrets
+In `a-Shell`, encode the 4 binary/key files directly to your iPad clipboard one at a time using `openssl` (zero cloud intermediary; replace `<KEY_ID>` with your exact 10-character Key ID):
+
+```sh
+cd ~/Documents/lr-signing
+openssl base64 -A -in apple-dist.p12 | tr -d '\r\n' | pbcopy           # -> paste into BUILD_CERTIFICATE_BASE64
+openssl base64 -A -in app.mobileprovision | tr -d '\r\n' | pbcopy      # -> paste into APP_PROVISION_PROFILE_BASE64
+openssl base64 -A -in widgets.mobileprovision | tr -d '\r\n' | pbcopy  # -> paste into WIDGET_PROVISION_PROFILE_BASE64
+openssl base64 -A -in AuthKey_<KEY_ID>.p8 | tr -d '\r\n' | pbcopy      # -> paste into ASC_PRIVATE_KEY_BASE64
+```
+
+Open your GitHub repository in iPad Safari -> **Settings -> Secrets and variables -> Actions -> New repository secret** and add all **7** secrets:
+
+| Secret Name | Value |
+|---|---|
+| `BUILD_CERTIFICATE_BASE64` | Base64 output of `apple-dist.p12` (copied above) |
+| `BUILD_CERTIFICATE_PASSWORD` | The passphrase you set when creating `apple-dist.p12` |
+| `APP_PROVISION_PROFILE_BASE64` | Base64 output of `app.mobileprovision` (`com.kljaja.littlerhythm`) |
+| `WIDGET_PROVISION_PROFILE_BASE64` | Base64 output of `widgets.mobileprovision` (`com.kljaja.littlerhythm.widgets`) |
+| `ASC_KEY_ID` | 10-character Key ID from App Store Connect |
+| `ASC_ISSUER_ID` | UUID Issuer ID from App Store Connect |
+| `ASC_PRIVATE_KEY_BASE64` | Base64 output of `AuthKey_<KEY_ID>.p8` |
+
+> **Save a safe offline copy** of `dist.key`, `apple-dist.p12`, and `AuthKey_<KEY_ID>.p8` in your personal password manager or encrypted iPad Files folder, then clear clipboard history once secrets are saved.
+
+### 1.5 Trigger Build #1 & Install on Your iPhone (1 Tap)
+1. Ensure GitHub Actions billing has a modest cap (e.g., `$5/mo` — each TestFlight upload costs `~$0.65` on `macos-26`).
+2. In iPad Safari, open **GitHub -> Actions -> `TestFlight Cloud Upload (Mac-Free iPad Pipeline)` -> Run workflow**:
+   - Branch: **`main`**
+   - `build_number`: leave blank *(automatically uses `github.run_number` so every upload auto-increments without manual commits)*
+   - `run_ui_smoke`: leave **`false`** *(keeps uploads fast & low-cost; flip to `true` when you want a Simulator smoke check before archiving)*
+   - Tap **Run workflow**.
+3. Wait ~8–12 minutes for the green checkmark (the workflow automatically runs `./scripts/check.sh`, `./scripts/gen-xcodeproj.sh`, `audit_copy_and_release.sh`, `sips -g hasAlpha` icon check, `ZERO_LEAKS` binary audit, `codesign --verify --strict`, `ITMS-90035` NFC `csreq` check, and TestFlight upload).
+4. Wait ~5–15 minutes for Apple TestFlight processing, then open **TestFlight** on your **iPhone** (and **iPad** to confirm iPhone-compatibility layout!) and tap **Install**.
+
+*(Because `ios/LittleRhythmApp/Info.plist` sets `ITSAppUsesNonExemptEncryption = NO`, TestFlight clears export compliance automatically without blocking every build.)*
 
 ---
 
@@ -87,10 +169,11 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
 
 ## 5. Lock Screen Dual Live Activities, Home Screen Widget & Portability Drills
 
-- [ ] **Drill 1 — Dual Lock Screen Live Activities (`requiresAuthentication`):**
+- [ ] **Drill 1 — Dual Lock Screen Live Activities & Locked-Nightstand Durability (`requiresAuthentication` + Class C Spool):**
   - Start both a Sleep timer and a Breastfeeding timer, then lock the iPhone.
-  - **Pass Criteria:** Lock Screen and Dynamic Island render neutral `#121817` banners (`Spavanje · od HH:mm` with **`Zaustavi`**; `Dojenje · Leva/Desna` with **`Promeni stranu`** and **`Sačuvaj`**) with zero baby nickname or notes.
-  - Tap **`Promeni stranu`** and **`Zaustavi`** on the Lock Screen -> verify iOS requires Face ID / Passcode unlock and updates SQLite without opening the app (`openAppWhenRun = false`).
+  - **Pass Criteria:** Lock Screen and Dynamic Island render neutral `#121817` banners (`Spavanje · od HH:mm` with **`Zaustavi`**; `Dojenje · Leva/Desna` with **`Promeni`** and **`Sačuvaj`**) with zero baby nickname or notes.
+  - Tap **`Promeni`** and **`Zaustavi`** on the Lock Screen -> verify iOS requires Face ID / Passcode unlock and updates SQLite in the background (`supportedModes = .background`).
+  - *(If testing with a paired Apple Watch Smart Stack or tapping right as the phone locks)* confirm the action is durably spooled to Class C `PendingIntentOps.jsonl`, replays with exact monotonic duration upon unlock, and never silently drops a sleep or nursing record.
 - [ ] **Drill 2 — Privacy-Safe Home Screen Widget (`LatestLedgerWidget`):**
   - Add the **Mali Ritam** Small and Medium widgets to the iOS Home Screen while `Vidžet na početnom ekranu` is OFF in `Podešavanja`.
   - **Pass Criteria:** Widget displays neutral placeholder *"Uključi vidžet u Podešavanjima"*.
@@ -101,7 +184,7 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
   - Test importing a Legacy Mali Ritam Web `.json` file and a Nara Baby / Huckleberry `.csv` file via the preview sheet.
 - [ ] **Drill 4 — Double-Confirmed Full Local Erase (`Obriši sve podatke`):**
   - In `Podešavanja`, trigger **`Obriši sve podatke`** and complete both confirmation alerts.
-  - **Pass Criteria:** SQLite tables (`babies`, `events`, `care_items`, `care_entries`, drafts, preferences), `WidgetProjection.json`, active Live Activities, pre-migration snapshots, and temp export files are permanently wiped (`WAL checkpoint + VACUUM`), returning the app to Onboarding.
+  - **Pass Criteria:** SQLite tables (`babies`, `events`, `care_items`, `care_entries`, drafts, preferences), `PendingIntentOps.jsonl`, `WidgetProjection.json`, active Live Activities, pre-migration snapshots, and temp export files are permanently wiped (`WAL checkpoint + VACUUM`), returning the app to Onboarding.
 - [ ] **Drill 5 — Spare-iPhone Quick Start / iCloud Device-Transfer Verification (`isExcludedFromBackup = true`):**
   - On a spare iPhone with synthetic records logged, first export an encrypted `.mrbak` backup to Files/AirDrop.
   - Perform an iCloud restore or Quick Start device transfer to a second test device (or erase & restore from device backup) and launch Mali Ritam.
@@ -110,3 +193,28 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
 ### TestFlight Beta Privacy Reminder (Before Inviting External Families)
 - TestFlight's built-in screenshot feedback tool sends tester screenshots directly to App Store Connect. Before inviting Wave 1/Wave 2 beta families, explicitly remind testers **never to attach screenshots containing real baby names or private `Dnevna nega` notes** in TestFlight feedback or support emails.
 
+---
+
+<details>
+<summary><strong>Appendix (Optional — Only if a MacBook Is Available Later): Legacy Mac Xcode &amp; USB Sideloading</strong></summary>
+
+### Prerequisites
+1. A Mac with **Xcode 26+ (iOS 26 SDK)** and **XcodeGen** (`brew install xcodegen`) installed, cloned to a **non-iCloud local path** (e.g. `~/Code/mali-ritam`, never `~/Desktop` or `~/Documents` if iCloud sync is enabled).
+2. An iPhone running **iOS 17.0+** connected via USB-C or Lightning data cable with **Settings -> Privacy & Security -> Developer Mode -> On**.
+
+### Build Configurations (`Debug`, `BetaSynthetic`, `Release`)
+The project defines three isolated configurations under `ios/Config/`:
+- **`Debug`** (`com.kljaja.littlerhythm.dev`, App Group `group.com.kljaja.littlerhythm.dev`): Local Xcode development and UI test scenarios.
+- **`BetaSynthetic`** (`com.kljaja.littlerhythm.beta`, App Group `group.com.kljaja.littlerhythm.beta`): Internal visual/usability testing with synthetic scenario support isolated from real data.
+- **`Release`** (`com.kljaja.littlerhythm`, App Group `group.com.kljaja.littlerhythm`): Strict production build with `UITestScenarioSeeder` and all synthetic fixture code paths completely compiled out.
+
+### Sideloading Steps
+1. Generate the gitignored Xcode project from `ios/project.yml`:
+   - Run `./scripts/gen-xcodeproj.sh` from the repository root.
+   - *(Optional)* To override `DEVELOPMENT_TEAM` locally without modifying tracked files, create a gitignored `ios/Local.xcconfig` with `DEVELOPMENT_TEAM = YOUR_TEAM_ID`.
+2. Open `ios/LittleRhythm.xcodeproj` in Xcode (`open ios/LittleRhythm.xcodeproj`).
+3. Confirm **`LittleRhythmApp`** and **`LittleRhythmWidgets`** targets under **Signing & Capabilities** show **Automatically manage signing** with your **Team** (persist any permanent build setting edits in `ios/project.yml`, never Xcode's GUI).
+4. Select your physical iPhone in the Xcode run destination toolbar and press **`Cmd+R`**.
+5. If using a free Personal Team on first install, trust your developer certificate on iPhone under **Settings -> General -> VPN & Device Management**.
+
+</details>
