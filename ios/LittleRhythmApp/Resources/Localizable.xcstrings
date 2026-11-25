@@ -65,6 +65,22 @@
         }
       }
     },
+    "Dan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dan"
+          }
+        }
+      }
+    },
     "Desna": {
       "localizations": {
         "en": {
@@ -109,6 +125,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dodaje zapis pelene u Mali Ritam."
+          }
+        }
+      }
+    },
+    "Dodirni za detalje segmenata dana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap for day segment details"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodirni za detalje segmenata dana"
           }
         }
       }
@@ -177,6 +209,38 @@
         }
       }
     },
+    "Još nema zabeleženog ritma": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recorded rhythm yet"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema zabeleženog ritma"
+          }
+        }
+      }
+    },
+    "Kada zabeležiš san ili hranjenje, ovde će se prikazati lukovi dana.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once you log sleep or feeds, daily arcs will appear here."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kada zabeležiš san ili hranjenje, ovde će se prikazati lukovi dana."
+          }
+        }
+      }
+    },
     "Leva": {
       "localizations": {
         "en": {
@@ -237,6 +301,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Način hranjenja"
+          }
+        }
+      }
+    },
+    "Nema sna": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sleep"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nema sna"
+          }
+        }
+      }
+    },
+    "Nema zabeleženih segmenata za ovaj dan.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recorded segments for this day."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nema zabeleženih segmenata za ovaj dan."
+          }
+        }
+      }
+    },
+    "Nema zapisa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No records"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nema zapisa"
+          }
+        }
+      }
+    },
+    "Noć": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noć"
           }
         }
       }
@@ -5211,6 +5339,22 @@
         }
       },
       "extractionState": "manual"
+    },
+    "sna": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sleep"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sna"
+          }
+        }
+      }
     },
     "tab.history": {
       "extractionState": "manual",

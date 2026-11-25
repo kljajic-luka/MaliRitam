@@ -11,40 +11,87 @@ struct RhythmDaySelectorStrip: View {
     let timeZone: TimeZone
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
+    @Namespace private var daySelectionNamespace
+
+    private var resolvedSelect: ResolvedMotion {
+        MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
+    }
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: NotebookSpacing.xs) {
-                ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
-                    Button {
-                        if reduceMotion {
-                            selectedDayIndex = index
-                        } else {
-                            withAnimation(.easeInOut(duration: 0.18)) {
-                                selectedDayIndex = index
-                            }
+        if !days.isEmpty {
+            ScrollViewReader { scrollProxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: NotebookSpacing.xxs) {
+                        ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
+                            dayPillButton(index: index, day: day)
+                                .id(day.id)
                         }
-                    } label: {
-                        Text(RhythmDayFormatters.chipTitle(for: day, timeZone: timeZone, locale: locale))
-                            .monospacedDigit()
                     }
-                    .buttonStyle(
-                        NurseryChipButtonStyle(
-                            palette: palette,
-                            isSelected: clampedSelectedIndex == index,
-                            accent: palette.accent
-                        )
-                    )
-                    .accessibilityLabel(
-                        SerbianFormatter.formatDayHeading(
-                            for: day.dateKey,
-                            now: now,
-                            timeZone: timeZone,
-                            locale: locale
-                        )
-                    )
-                    .accessibilityAddTraits(clampedSelectedIndex == index ? .isSelected : [])
+                    .padding(NotebookSpacing.xxs)
+                    .background(Capsule().fill(palette.surface))
+                    .overlay(Capsule().stroke(palette.border, lineWidth: 1))
                 }
+                .haptic(.selection, trigger: clampedSelectedIndex)
+                .onChange(of: clampedSelectedIndex) { _, newIndex in
+                    guard days.indices.contains(newIndex) else { return }
+                    let targetId = days[newIndex].id
+                    withAnimation(resolvedSelect.animation) {
+                        scrollProxy.scrollTo(targetId, anchor: .center)
+                    }
+                }
+            }
+        }
+    }
+
+    private func dayPillButton(index: Int, day: RhythmDaySummary) -> some View {
+        let isSelected = (clampedSelectedIndex == index)
+        return Button {
+            withAnimation(resolvedSelect.animation) { selectedDayIndex = index }
+        } label: {
+            dayPillLabel(day: day, isSelected: isSelected)
+                .padding(.horizontal, NotebookSpacing.sm)
+                .padding(.vertical, NotebookSpacing.xs)
+                .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
+                .background {
+                    if isSelected {
+                        Capsule()
+                            .fill(palette.accent)
+                            .matchedGeometryEffect(
+                                id: reduceMotion ? day.id : "ritamSelectedDayPill",
+                                in: daySelectionNamespace
+                            )
+                    }
+                }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(
+            SerbianFormatter.formatDayHeading(for: day.dateKey, now: now, timeZone: timeZone, locale: locale)
+        )
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("ritam.day.\(day.dayIndex)")
+    }
+
+    private func dayPillLabel(day: RhythmDaySummary, isSelected: Bool) -> some View {
+        let isNumericLabel = (day.dayIndex > 1)
+        let title = RhythmDayFormatters.chipTitle(for: day, timeZone: timeZone, locale: locale)
+        return VStack(spacing: 3) {
+            Text(title)
+                .font(
+                    isNumericLabel
+                        ? .number(.subheadline, weight: isSelected ? .semibold : .medium)
+                        : .subheadline.weight(isSelected ? .semibold : .medium)
+                )
+                .monospacedDigit()
+                .foregroundStyle(isSelected ? palette.onAccentText : palette.primaryText)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: true)
+            if day.dayIndex == 0 {
+                Circle()
+                    .fill(isSelected ? palette.onAccentText : palette.accent)
+                    .frame(width: 5, height: 5)
+                    .accessibilityHidden(true)
             }
         }
     }
@@ -53,6 +100,16 @@ struct RhythmDaySelectorStrip: View {
 enum RhythmDayFormatters {
     private static func pick(_ serbian: String, _ english: String, locale: AppLocale) -> String {
         locale == .srLatn ? serbian : english
+    }
+
+    static func formatMinuteClock(_ minute: Double) -> String {
+        let clamped = min(1440, max(0, Int(minute.rounded())))
+        if clamped == 1440 {
+            return "24:00"
+        }
+        let hours = clamped / 60
+        let minutes = clamped % 60
+        return String(format: "%02d:%02d", hours, minutes)
     }
 
     static func chipTitle(for day: RhythmDaySummary, timeZone: TimeZone, locale: AppLocale) -> String {

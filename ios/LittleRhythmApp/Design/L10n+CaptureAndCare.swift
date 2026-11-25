@@ -53,6 +53,24 @@ extension L10n {
     // MARK: - Rhythm & Science Shared Labels
 
     public var rhythmClockTitle: String { pick("24-časovni sat ritma", "24-hour rhythm clock") }
+    public var rhythmClockCenterHint: String {
+        pick("Dodirni za detalje segmenata dana", "Tap for day segment details")
+    }
+    public var rhythmClockNoSleepShort: String { pick("Nema sna", "No sleep") }
+    public var rhythmClockSleepUnit: String { pick("sna", "sleep") }
+    public var rhythmClockNoRecordsShort: String { pick("Nema zapisa", "No records") }
+    public var rhythmSegmentsEmpty: String {
+        pick("Nema zabeleženih segmenata za ovaj dan.", "No recorded segments for this day.")
+    }
+    public var rhythmSegmentsDayTag: String { pick("Dan", "Day") }
+    public var rhythmSegmentsNightTag: String { pick("Noć", "Night") }
+    public var rhythmEmptyTitle: String { pick("Još nema zabeleženog ritma", "No recorded rhythm yet") }
+    public var rhythmEmptyBody: String {
+        pick(
+            "Kada zabeležiš san ili hranjenje, ovde će se prikazati lukovi dana.",
+            "Once you log sleep or feeds, daily arcs will appear here."
+        )
+    }
     public var rhythmDisclaimer: String {
         pick(
             "Prikaz sadrži samo zabeležene unose. Dani bez zapisa ne znače da se događaj nije desio.",
