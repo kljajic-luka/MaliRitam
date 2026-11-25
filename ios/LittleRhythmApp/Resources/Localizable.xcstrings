@@ -4515,6 +4515,57 @@
       },
       "extractionState": "manual"
     },
+    "settings.legal.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politika privatnosti"
+          }
+        }
+      }
+    },
+    "settings.legal.section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy & terms"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privatnost i uslovi"
+          }
+        }
+      }
+    },
+    "settings.legal.terms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of Use"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uslovi korišćenja"
+          }
+        }
+      }
+    },
     "settings.liveActivity": {
       "extractionState": "manual",
       "localizations": {

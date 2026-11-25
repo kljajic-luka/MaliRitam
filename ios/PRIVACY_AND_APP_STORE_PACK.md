@@ -44,7 +44,7 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
 2. **Nemedicinska priroda aplikacije (isključivo lična beležnica i opšta edukacija):** Mali Ritam nije medicinsko sredstvo, ne postavlja dijagnoze, ne predlaže terapiju, ne izračunava doze niti procenjuje zdravstveno stanje deteta. Naučne kartice u sekciji `Nauka` predstavljaju opšte obrazovne sažetke javnih smernica i recenziranih studija. Pre svake odluke koja se tiče zdravlja, ishrane ili nege bebe uvek se posavetujte sa pedijatrom ili patronažnom sestrom.
 3. **Obavezna provera uputstava kod ličnih beleški o nezi:** Privatna evidencija dnevne nege služi isključivo kao lični podsetnik. Roditelj ili staratelj je dužan da uvek samostalno proveri originalno uputstvo proizvođača, pakovanje i pisani savet lekara i da se **nikada ne oslanja isključivo na vremena ili beleške u aplikaciji** prilikom davanja suplemenata ili sredstava za negu.
 4. **Ograničenje odgovornosti uz poštovanje prinudnih propisa:** U najvećoj meri dozvoljenoj merodavnim pravom, ukupna ugovorna i vanugovorna odgovornost autora aplikacije ograničena je na veći od sledeća dva iznosa: (a) ukupan iznos koji ste platili za aplikaciju u prethodnih 12 meseci ili (b) `50 EUR` (`50 USD`). **Ništa u ovim uslovima ne isključuje niti ograničava odgovornost koja se po prinudnim propisima Republike Srbije, Evropske unije (uključujući Direktivu `(EU) 2024/2853` o odgovornosti za proizvode) ili Ujedinjenog Kraljevstva ne može zakonski isključiti ili ograničiti.**
-5. **Kontakt za podršku i privatnost:** `support@littlerhythm.app` *(zameniti aktivnom EU-hostovanom adresom podrške pre javne objave)*.
+5. **Kontakt za podršku i privatnost:** `support@maliritam.com` *(zameniti aktivnom EU-hostovanom adresom podrške pre javne objave)*.
 
 ---
 
@@ -86,7 +86,7 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
 2. **Non-Medical Disclaimer (Personal Notebook & General Education Only):** Little Rhythm is a personal daily observation notebook and cited general developmental reference — **not** a medical device. It does not diagnose, treat, calculate doses, recommend schedules, or evaluate a child's health. Always consult your pediatrician or a qualified healthcare professional before making medical decisions.
 3. **Care-Note & Label Verification Duty:** Private daily care notes are passive personal timestamps only. Caregivers must always verify physical product labels, packaging, and written clinician instructions independently and must **never rely solely on app timestamps or notes** when administering supplements, drops, or care items.
 4. **Severable Liability Cap:** To the fullest extent permitted by applicable law, the developer's aggregate liability arising out of or relating to the app shall not exceed the greater of (a) the total amount paid by you for the app in the preceding 12 months or (b) `€50 EUR` (`$50 USD`) — **provided that nothing in these Supplemental Terms excludes or limits any liability that cannot lawfully be excluded or limited under mandatory EU (including Product Liability Directive `(EU) 2024/2853`), UK, or Serbian consumer or product-liability law**.
-5. **Support & Privacy Contact:** `support@littlerhythm.app` *(replace with live EU-hosted support alias prior to public release)*.
+5. **Support & Privacy Contact:** `support@maliritam.com` *(replace with live EU-hosted support alias prior to public release)*.
 
 ---
 
@@ -173,7 +173,7 @@ Deploy the zero-dependency snippet below as `index.html` on **Cloudflare Pages**
 
   <section class="card" id="support">
     <h2>Kontakt za podršku / Support Contact</h2>
-    <p>E-mail: <a href="mailto:support@littlerhythm.app">support@littlerhythm.app</a> — molimo vas da u porukama podršci nikada ne šaljete imena dece niti stvarne zapise o bebi / please never email baby names or real care logs.</p>
+    <p>E-mail: <a href="mailto:support@maliritam.com">support@maliritam.com</a> — molimo vas da u porukama podršci nikada ne šaljete imena dece niti stvarne zapise o bebi / please never email baby names or real care logs.</p>
   </section>
 </body>
 </html>

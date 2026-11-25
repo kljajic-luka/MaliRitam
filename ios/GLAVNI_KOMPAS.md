@@ -74,7 +74,7 @@
 ### Faza 4 (Nedelja 8+): Tiha besplatna objava `v1.0` (Balkan + prve ocene) -> Veliki globalni zamah sa `v1.1`
 **Šta radimo:**
 - Prikupljamo sva **3 ljudska potpisa** (pedijatar, patronažna sestra, lektor) i unosimo eventualne jezičke ili stručne finese.
-- Kupujemo sopstveni domen (npr. `maliritam.rs` / `littlerhythm.app`) i prebacujemo stranicu privatnosti i e-mail podrške na zvaničnu adresu.
+- Kupujemo sopstveni domen (npr. `maliritam.rs` / `maliritam.com`) i prebacujemo stranicu privatnosti i e-mail podrške na zvaničnu adresu.
 - **Tiha objava `v1.0` (Srbija/Balkan + pilot ocene):** Objavljujemo potpuno besplatnu verziju `1.0` uz oznaku **„Ne prikuplja podatke“ (*Data Not Collected*)** i čistu listu provera iz [Paketa za privatnost i Apple prodavnicu](PRIVACY_AND_APP_STORE_PACK.md) da mirno potvrdimo dugoročno zadržavanje i prikupimo prvih 30–50 stvarnih ocena bez trošenja velikog globalnog talasa pre nego što stigne sinhronizacija partnera.
 - **Veliki globalni ASO/SEO zamah čuvamo za `v1.1` (`Mali Ritam Pro` + rutinska iCloud `CKShare` sinhronizacija):** Pre izlaska `v1.1` ulažemo punih 3–4 dana u vrhunske noćne App Store slike i posvećenu Cloudflare stranicu sa vodičima za prelazak sa Nara/Huckleberry aplikacija.
 

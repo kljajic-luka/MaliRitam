@@ -2,25 +2,15 @@ import Foundation
 import LittleRhythmCore
 
 extension AppStore {
-    private static let defaultFeedbackBoardURLString = "https://littlerhythm.app/feedback"
+    private static let defaultFeedbackBoardURLString = "https://maliritam.com/feedback"
 
     /// Resolves `[FEEDBACK_BOARD_URL]` from Info.plist (`LittleRhythmFeedbackBoardURL`),
-    /// falling back safely to `https://littlerhythm.app/feedback` with zero force unwraps.
+    /// falling back safely to `https://maliritam.com/feedback` with zero force unwraps.
     public var feedbackBoardURL: URL? {
-        if let raw = Bundle.main.object(forInfoDictionaryKey: "LittleRhythmFeedbackBoardURL") as? String {
-            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty,
-                !trimmed.contains("$("),
-                !trimmed.contains("[FEEDBACK_BOARD_URL]"),
-                let configured = URL(string: trimmed),
-                configured.scheme?.lowercased() == "https",
-                let host = configured.host,
-                !host.isEmpty
-            {
-                return configured
-            }
-        }
-        return URL(string: Self.defaultFeedbackBoardURLString)
+        LittleRhythmPublicLinks.resolveFeedbackBoardURL(
+            rawInfoPlistValue: Bundle.main.object(forInfoDictionaryKey: "LittleRhythmFeedbackBoardURL") as? String,
+            fallbackURLString: Self.defaultFeedbackBoardURLString
+        )
     }
 
     /// Strictly O(1) check: true only when `>= 3` cached active logged days, `09:00..<20:00` daytime,
