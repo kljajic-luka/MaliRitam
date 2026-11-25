@@ -57,6 +57,7 @@ Install the free, open-source **[a-Shell](https://apps.apple.com/app/a-shell/id1
    openssl pkcs12 -export -legacy -out apple-dist.p12 -inkey dist.key -in dist.pem
    ```
    - Enter a strong passphrase when prompted and store it safely in Apple Passwords / iCloud Keychain (you will save it as `BUILD_CERTIFICATE_PASSWORD`).
+   - *(If your `a-Shell` OpenSSL build ever reports `Error loading legacy provider` or `unknown option -legacy`, run `openssl pkcs12 -export -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 -out apple-dist.p12 -inkey dist.key -in dist.pem` instead.)*
    - *(Why persistent `.p12`? It avoids Apple's Cloud-Managed signing `ITMS-90035` / `FB25351765` Unicode NFD bug for Serbian diacritics such as `Kljajić`, and the CI workflow verifies strict `codesign` + NFC `csreq` automatically before uploading.)*
 
 ### 1.3 Download Both Explicit App Store Provisioning Profiles & Admin API Key (iPad Safari)
@@ -75,14 +76,14 @@ Install the free, open-source **[a-Shell](https://apps.apple.com/app/a-shell/id1
    - Tap **Download** *(Apple allows only one download!)* and move `AuthKey_<KEY_ID>.p8` into **`On My iPad -> a-Shell -> lr-signing/`**.
 
 ### 1.4 Base64-Encode Offline in `a-Shell` & Save the 7 GitHub Repository Secrets
-In `a-Shell`, encode the 4 binary/key files directly to your iPad clipboard one at a time (zero cloud intermediary):
+In `a-Shell`, encode the 4 binary/key files directly to your iPad clipboard one at a time using `openssl` (zero cloud intermediary; replace `<KEY_ID>` with your exact 10-character Key ID):
 
 ```sh
 cd ~/Documents/lr-signing
-base64 -i apple-dist.p12 | tr -d '\n' | pbcopy           # -> paste into BUILD_CERTIFICATE_BASE64
-base64 -i app.mobileprovision | tr -d '\n' | pbcopy      # -> paste into APP_PROVISION_PROFILE_BASE64
-base64 -i widgets.mobileprovision | tr -d '\n' | pbcopy  # -> paste into WIDGET_PROVISION_PROFILE_BASE64
-base64 -i AuthKey_*.p8 | tr -d '\n' | pbcopy             # -> paste into ASC_PRIVATE_KEY_BASE64
+openssl base64 -A -in apple-dist.p12 | tr -d '\r\n' | pbcopy           # -> paste into BUILD_CERTIFICATE_BASE64
+openssl base64 -A -in app.mobileprovision | tr -d '\r\n' | pbcopy      # -> paste into APP_PROVISION_PROFILE_BASE64
+openssl base64 -A -in widgets.mobileprovision | tr -d '\r\n' | pbcopy  # -> paste into WIDGET_PROVISION_PROFILE_BASE64
+openssl base64 -A -in AuthKey_<KEY_ID>.p8 | tr -d '\r\n' | pbcopy      # -> paste into ASC_PRIVATE_KEY_BASE64
 ```
 
 Open your GitHub repository in iPad Safari -> **Settings -> Secrets and variables -> Actions -> New repository secret** and add all **7** secrets:

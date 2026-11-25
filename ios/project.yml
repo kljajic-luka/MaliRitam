@@ -74,9 +74,9 @@ targets:
           - "@executable_path/Frameworks"
       configs:
         Release:
-          CODE_SIGN_STYLE: "$(LR_RELEASE_CODE_SIGN_STYLE)"
-          CODE_SIGN_IDENTITY: "$(LR_RELEASE_CODE_SIGN_IDENTITY)"
-          PROVISIONING_PROFILE_SPECIFIER: "$(LR_APP_PROVISIONING_PROFILE_SPECIFIER)"
+          "CODE_SIGN_STYLE[sdk=iphoneos*]": "$(LR_RELEASE_CODE_SIGN_STYLE)"
+          "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "$(LR_RELEASE_CODE_SIGN_IDENTITY)"
+          "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": "$(LR_APP_PROVISIONING_PROFILE_SPECIFIER)"
     dependencies:
       - package: LittleRhythmCore
         product: LittleRhythmCore
@@ -113,9 +113,9 @@ targets:
           - "@executable_path/../../Frameworks"
       configs:
         Release:
-          CODE_SIGN_STYLE: "$(LR_RELEASE_CODE_SIGN_STYLE)"
-          CODE_SIGN_IDENTITY: "$(LR_RELEASE_CODE_SIGN_IDENTITY)"
-          PROVISIONING_PROFILE_SPECIFIER: "$(LR_WIDGETS_PROVISIONING_PROFILE_SPECIFIER)"
+          "CODE_SIGN_STYLE[sdk=iphoneos*]": "$(LR_RELEASE_CODE_SIGN_STYLE)"
+          "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "$(LR_RELEASE_CODE_SIGN_IDENTITY)"
+          "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": "$(LR_WIDGETS_PROVISIONING_PROFILE_SPECIFIER)"
     dependencies:
       - package: LittleRhythmCore
         product: RhythmSharedBridge

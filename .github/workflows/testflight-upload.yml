@@ -54,12 +54,13 @@ jobs:
         env:
           INPUT_BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
-          if [[ -n "$INPUT_BUILD_NUMBER" ]]; then
-            if [[ ! "$INPUT_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
-              echo "ERROR: build_number must be a positive integer (got '$INPUT_BUILD_NUMBER')." >&2
+          TRIMMED_INPUT="$(printf '%s' "$INPUT_BUILD_NUMBER" | tr -d '[:space:]')"
+          if [[ -n "$TRIMMED_INPUT" ]]; then
+            if [[ ! "$TRIMMED_INPUT" =~ ^[1-9][0-9]*$ ]]; then
+              echo "ERROR: build_number must be a positive integer (got '$TRIMMED_INPUT')." >&2
               exit 1
             fi
-            BUILD_NUM="$INPUT_BUILD_NUMBER"
+            BUILD_NUM="$TRIMMED_INPUT"
           else
             BUILD_NUM="${GITHUB_RUN_NUMBER}"
           fi
@@ -166,7 +167,7 @@ jobs:
           KEYCHAIN_PASSWORD="$(openssl rand -base64 32)"
           echo "::add-mask::${KEYCHAIN_PASSWORD}"
 
-          printf '%s' "$BUILD_CERTIFICATE_BASE64" | tr -d '\r\n ' | base64 --decode > "$CERT_PATH"
+          printf '%s' "$BUILD_CERTIFICATE_BASE64" | tr -d '[:space:]' | base64 --decode > "$CERT_PATH"
           chmod 600 "$CERT_PATH"
 
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
@@ -207,8 +208,10 @@ jobs:
           APP_PROVISION_PROFILE_BASE64: ${{ secrets.APP_PROVISION_PROFILE_BASE64 }}
           WIDGET_PROVISION_PROFILE_BASE64: ${{ secrets.WIDGET_PROVISION_PROFILE_BASE64 }}
         run: |
-          PROFILES_DIR="${HOME}/Library/Developer/MobileDevice/Provisioning Profiles"
-          mkdir -p "$PROFILES_DIR"
+          # Install into BOTH Xcode 16+/26 canonical dir and legacy Xcode MobileDevice dir.
+          XCODE26_PROFILES_DIR="${HOME}/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          LEGACY_PROFILES_DIR="${HOME}/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$XCODE26_PROFILES_DIR" "$LEGACY_PROFILES_DIR"
 
           install_profile() {
             local b64="$1"
@@ -217,37 +220,70 @@ jobs:
             local tmp_prof="${RUNNER_TEMP}/${prefix}.mobileprovision"
             local tmp_plist="${RUNNER_TEMP}/${prefix}.plist"
 
-            printf '%s' "$b64" | tr -d '\r\n ' | base64 --decode > "$tmp_prof"
-            security cms -D -i "$tmp_prof" > "$tmp_plist"
+            printf '%s' "$b64" | tr -d '[:space:]' | base64 --decode > "$tmp_prof"
+            security cms -D -i "$tmp_prof" -o "$tmp_plist"
 
-            local uuid name team_id app_id
-            uuid="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$tmp_plist")"
-            name="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$tmp_plist")"
-            team_id="$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' "$tmp_plist")"
-            app_id="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$tmp_plist")"
+            local parsed
+            parsed="$(python3 - "$tmp_plist" "$expected_bundle" "$APP_GROUP_ID" <<'PY'
+          import datetime
+          import plistlib
+          import sys
+          from pathlib import Path
 
-            if /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' "$tmp_plist" >/dev/null 2>&1; then
-              echo "FAIL: Profile '$name' contains ProvisionedDevices (Development/Ad Hoc). Upload an App Store Connect distribution profile." >&2
-              exit 1
-            fi
+          plist_path, expected_bundle, expected_group = sys.argv[1:4]
+          data = plistlib.loads(Path(plist_path).read_bytes())
 
-            if [[ "$app_id" != "${team_id}.${expected_bundle}" ]]; then
-              echo "FAIL: Profile '$name' application-identifier '$app_id' does not match expected '${team_id}.${expected_bundle}'." >&2
-              exit 1
-            fi
+          uuid = str(data.get("UUID", "")).strip()
+          name = str(data.get("Name", "")).strip()
+          teams = data.get("TeamIdentifier") or []
+          team_id = str(teams[0]).strip() if teams else ""
+          entitlements = data.get("Entitlements") or {}
+          app_id = str(entitlements.get("application-identifier", "")).strip()
+          app_groups = list(entitlements.get("com.apple.security.application-groups") or [])
 
-            if ! /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.security.application-groups' "$tmp_plist" | grep -q "$APP_GROUP_ID"; then
-              echo "FAIL: Profile '$name' is missing required App Group entitlement '$APP_GROUP_ID'." >&2
-              exit 1
-            fi
+          if not uuid or not team_id:
+              sys.exit(f"FAIL: Provisioning profile '{name}' missing UUID or TeamIdentifier.")
+          if data.get("ProvisionedDevices"):
+              sys.exit(
+                  f"FAIL: Profile '{name}' contains ProvisionedDevices (Development/Ad Hoc). "
+                  "Upload an App Store Connect distribution profile."
+              )
+          if data.get("ProvisionsAllDevices"):
+              sys.exit(
+                  f"FAIL: Profile '{name}' is an Enterprise In-House profile (ProvisionsAllDevices=true). "
+                  "Upload an App Store Connect distribution profile."
+              )
+          exp = data.get("ExpirationDate")
+          if isinstance(exp, datetime.datetime):
+              exp_utc = exp if exp.tzinfo else exp.replace(tzinfo=datetime.timezone.utc)
+              if exp_utc <= datetime.datetime.now(datetime.timezone.utc):
+                  sys.exit(f"FAIL: Profile '{name}' expired on {exp_utc.isoformat()}.")
+          expected_app_id = f"{team_id}.{expected_bundle}"
+          if app_id != expected_app_id:
+              sys.exit(
+                  f"FAIL: Profile '{name}' application-identifier '{app_id}' "
+                  f"does not match expected '{expected_app_id}'."
+              )
+          if expected_group not in app_groups:
+              sys.exit(
+                  f"FAIL: Profile '{name}' is missing exact App Group entitlement '{expected_group}' "
+                  f"(found: {app_groups})."
+              )
 
-            cp "$tmp_prof" "${PROFILES_DIR}/${uuid}.mobileprovision"
+          print(f"{uuid}\t{team_id}")
+          PY
+          )"
+
+            local uuid team_id
+            IFS=$'\t' read -r uuid team_id <<< "$parsed"
+
+            cp "$tmp_prof" "${XCODE26_PROFILES_DIR}/${uuid}.mobileprovision"
+            cp "$tmp_prof" "${LEGACY_PROFILES_DIR}/${uuid}.mobileprovision"
             rm -f "$tmp_prof" "$tmp_plist"
 
             echo "${prefix}_UUID=${uuid}" >> "$GITHUB_ENV"
-            echo "${prefix}_NAME=${name}" >> "$GITHUB_ENV"
             echo "${prefix}_TEAM_ID=${team_id}" >> "$GITHUB_ENV"
-            echo "PASS: Installed App Store profile for ${expected_bundle} (UUID=${uuid}, Team=${team_id})."
+            echo "PASS: Installed validated App Store profile for ${expected_bundle} (UUID=${uuid}, Team=${team_id})."
           }
 
           install_profile "$APP_PROVISION_PROFILE_BASE64" "$APP_BUNDLE_ID" "APP_PROFILE"
@@ -262,27 +298,23 @@ jobs:
           TEAM_ID="$APP_PROFILE_TEAM_ID"
           echo "TEAM_ID=$TEAM_ID" >> "$GITHUB_ENV"
 
-          CI_XCCONFIG="${RUNNER_TEMP}/ci-signing.xcconfig"
-          cat > "$CI_XCCONFIG" <<EOF
-          DEVELOPMENT_TEAM = ${TEAM_ID}
-          CODE_SIGN_STYLE = Manual
-          LR_RELEASE_CODE_SIGN_STYLE = Manual
-          LR_RELEASE_CODE_SIGN_IDENTITY = ${SIGNING_SHA1}
-          LR_APP_PROVISIONING_PROFILE_SPECIFIER = ${APP_PROFILE_UUID}
-          LR_WIDGETS_PROVISIONING_PROFILE_SPECIFIER = ${WIDGET_PROFILE_UUID}
-          CURRENT_PROJECT_VERSION = ${BUILD_NUMBER}
-          EOF
-
           ARCHIVE_PATH="${RUNNER_TEMP}/LittleRhythm.xcarchive"
           echo "ARCHIVE_PATH=$ARCHIVE_PATH" >> "$GITHUB_ENV"
 
+          # Pass per-target custom signing vars directly on CLI (highest Xcode build-setting precedence,
+          # scoped to [sdk=iphoneos*] in ios/project.yml without bleeding Manual signing onto SwiftPM targets).
           xcodebuild archive \
             -project ios/LittleRhythm.xcodeproj \
             -scheme LittleRhythmApp \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$ARCHIVE_PATH" \
-            -xcconfig "$CI_XCCONFIG" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            LR_RELEASE_CODE_SIGN_STYLE=Manual \
+            LR_RELEASE_CODE_SIGN_IDENTITY="$SIGNING_SHA1" \
+            LR_APP_PROVISIONING_PROFILE_SPECIFIER="$APP_PROFILE_UUID" \
+            LR_WIDGETS_PROVISIONING_PROFILE_SPECIFIER="$WIDGET_PROFILE_UUID" \
             OTHER_CODE_SIGN_FLAGS="--keychain ${KEYCHAIN_PATH}"
 
       - name: Audit archived Release binaries (ZERO_LEAKS, PrivacyInfo, Build Number, codesign)
@@ -385,6 +417,11 @@ jobs:
           import unicodedata
           from pathlib import Path
 
+          # codesign -d -r- emits non-ASCII CN strings as hex literals (0x...), not UTF-8 quotes.
+          cn_req_re = re.compile(
+              r'certificate leaf\[subject\.CN\]\s*=\s*(?:"([^"]+)"|0x([0-9a-fA-F]+))'
+          )
+
           for bundle in sys.argv[1:]:
               proc = subprocess.run(
                   ["codesign", "-d", "-r-", bundle],
@@ -394,44 +431,66 @@ jobs:
               )
               req_output = proc.stdout + "\n" + proc.stderr
               if not unicodedata.is_normalized("NFC", req_output):
-                  print(
+                  sys.exit(
                       f"FAIL [ITMS-90035 / FB25351765]: Designated requirement for {bundle} contains "
-                      "decomposed (NFD) Unicode characters instead of NFC. App Store Connect rejects "
-                      "NFD csreq mismatches when a team name contains diacritics (e.g. 'Kljajić'). "
-                      "Remediation: contact Apple Developer Support to normalize Team Name to ASCII "
-                      "and regenerate the Apple Distribution certificate.",
-                      file=sys.stderr,
+                      "decomposed (NFD) Unicode characters instead of NFC."
                   )
-                  sys.exit(1)
 
-              match = re.search(r'certificate leaf\[subject\.CN\]\s*=\s*"([^"]+)"', req_output)
-              if match:
-                  req_cn = match.group(1)
-                  with tempfile.TemporaryDirectory() as tmpdir:
-                      subprocess.run(
-                          ["codesign", "-d", "--extract-certificates", bundle],
-                          cwd=tmpdir,
-                          capture_output=True,
-                          check=True,
+              # Always extract leaf certificate and verify its CN is NFC UTF-8.
+              cert_cn = None
+              with tempfile.TemporaryDirectory() as tmpdir:
+                  subprocess.run(
+                      ["codesign", "-d", "--extract-certificates", bundle],
+                      cwd=tmpdir,
+                      capture_output=True,
+                      check=True,
+                  )
+                  leaf_cert = Path(tmpdir) / "codesign0"
+                  if not leaf_cert.exists():
+                      sys.exit(f"FAIL: Could not extract leaf signing certificate from {bundle}.")
+                  subj = subprocess.run(
+                      [
+                          "openssl", "x509", "-inform", "DER", "-in", str(leaf_cert),
+                          "-noout", "-subject", "-nameopt", "utf8,sep_multiline",
+                      ],
+                      capture_output=True,
+                      text=True,
+                      check=True,
+                  ).stdout
+                  for line in subj.splitlines():
+                      stripped = line.strip()
+                      if stripped.startswith("CN=") or stripped.startswith("commonName="):
+                          cert_cn = stripped.split("=", 1)[1].strip()
+                          break
+                  if not cert_cn:
+                      sys.exit(f"FAIL: Could not parse leaf certificate Common Name for {bundle}.")
+                  if not unicodedata.is_normalized("NFC", cert_cn):
+                      sys.exit(
+                          f"FAIL [ITMS-90035 / FB25351765]: Leaf certificate CN for {bundle} is not NFC-normalized."
                       )
-                      leaf_cert = Path(tmpdir) / "codesign0"
-                      if leaf_cert.exists():
-                          subj = subprocess.run(
-                              ["openssl", "x509", "-inform", "DER", "-in", str(leaf_cert), "-noout", "-subject", "-nameopt", "utf8,sep_comma_plus"],
-                              capture_output=True,
-                              text=True,
-                              check=True,
-                          ).stdout
-                          cn_match = re.search(r"CN=([^,\n]+)", subj)
-                          if cn_match:
-                              cert_cn = cn_match.group(1).strip()
-                              if cert_cn.encode("utf-8") != req_cn.encode("utf-8"):
-                                  print(
-                                      f"FAIL [ITMS-90035 / FB25351765]: Leaf cert CN UTF-8 bytes differ from "
-                                      f"designated requirement CN bytes for {bundle}.",
-                                      file=sys.stderr,
-                                  )
-                                  sys.exit(1)
+
+              match = cn_req_re.search(req_output)
+              if match:
+                  if match.group(1) is not None:
+                      req_cn = match.group(1)
+                      req_cn_bytes = req_cn.encode("utf-8")
+                  else:
+                      req_cn_bytes = bytes.fromhex(match.group(2))
+                      req_cn = req_cn_bytes.decode("utf-8", errors="strict")
+
+                  if not unicodedata.is_normalized("NFC", req_cn):
+                      sys.exit(
+                          f"FAIL [ITMS-90035 / FB25351765]: Designated requirement CN bytes for {bundle} "
+                          "are decomposed (NFD) instead of NFC. App Store Connect rejects NFD csreq "
+                          "mismatches when a team name contains diacritics (e.g. 'Kljajić'). "
+                          "Remediation: contact Apple Developer Support to normalize Team Name to ASCII "
+                          "and regenerate the Apple Distribution certificate."
+                      )
+                  if cert_cn.encode("utf-8") != req_cn_bytes:
+                      sys.exit(
+                          f"FAIL [ITMS-90035 / FB25351765]: Leaf certificate CN UTF-8 bytes differ from "
+                          f"designated requirement CN bytes for {bundle}."
+                      )
               print(f"PASS: Strict codesign & NFC csreq sanity verified for {Path(bundle).name}.")
           PY
 
@@ -441,10 +500,14 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY_BASE64: ${{ secrets.ASC_PRIVATE_KEY_BASE64 }}
         run: |
+          CLEAN_KEY_ID="$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]')"
+          CLEAN_ISSUER_ID="$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')"
+          echo "CLEAN_ASC_KEY_ID=$CLEAN_KEY_ID" >> "$GITHUB_ENV"
+
           API_KEY_DIR="${HOME}/.appstoreconnect/private_keys"
           mkdir -p "$API_KEY_DIR"
-          API_KEY_PATH="${API_KEY_DIR}/AuthKey_${ASC_KEY_ID}.p8"
-          printf '%s' "$ASC_PRIVATE_KEY_BASE64" | tr -d '\r\n ' | base64 --decode > "$API_KEY_PATH"
+          API_KEY_PATH="${API_KEY_DIR}/AuthKey_${CLEAN_KEY_ID}.p8"
+          printf '%s' "$ASC_PRIVATE_KEY_BASE64" | tr -d '[:space:]' | base64 --decode > "$API_KEY_PATH"
           chmod 600 "$API_KEY_PATH"
 
           if ! grep -q "BEGIN PRIVATE KEY" "$API_KEY_PATH"; then
@@ -483,21 +546,25 @@ jobs:
           </plist>
           EOF
 
+          UPLOAD_LOG_DIR="${RUNNER_TEMP}/upload-logs"
+          mkdir -p "$UPLOAD_LOG_DIR"
+
           echo "==> Uploading to TestFlight via xcodebuild -exportArchive (destination=upload)..."
           if xcodebuild -exportArchive \
             -archivePath "$ARCHIVE_PATH" \
+            -exportPath "$UPLOAD_LOG_DIR" \
             -exportOptionsPlist "$UPLOAD_PLIST" \
             -authenticationKeyPath "$API_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"; then
+            -authenticationKeyID "$CLEAN_KEY_ID" \
+            -authenticationKeyIssuerID "$CLEAN_ISSUER_ID"; then
             echo "PASS: Uploaded build ${BUILD_NUMBER} to TestFlight via xcodebuild -exportArchive."
           else
             echo "WARN: xcodebuild -exportArchive upload failed; retrying with xcrun altool fallback on verified IPA..."
             xcrun altool --upload-app \
               --type ios \
               --file "$IPA_PATH" \
-              --apiKey "$ASC_KEY_ID" \
-              --apiIssuer "$ASC_ISSUER_ID"
+              --apiKey "$CLEAN_KEY_ID" \
+              --apiIssuer "$CLEAN_ISSUER_ID"
             echo "PASS: Uploaded build ${BUILD_NUMBER} to TestFlight via xcrun altool fallback."
           fi
 
@@ -510,35 +577,57 @@ jobs:
             security delete-keychain "$KEYCHAIN_PATH" || true
           fi
           security list-keychains -d user -s login.keychain-db || true
-          PROFILES_DIR="${HOME}/Library/Developer/MobileDevice/Provisioning Profiles"
-          if [[ -n "${APP_PROFILE_UUID:-}" ]]; then
-            rm -f "${PROFILES_DIR}/${APP_PROFILE_UUID}.mobileprovision"
+
+          XCODE26_PROFILES_DIR="${HOME}/Library/Developer/Xcode/UserData/Provisioning Profiles"
+          LEGACY_PROFILES_DIR="${HOME}/Library/MobileDevice/Provisioning Profiles"
+          for DIR in "$XCODE26_PROFILES_DIR" "$LEGACY_PROFILES_DIR"; do
+            if [[ -n "${APP_PROFILE_UUID:-}" ]]; then
+              rm -f "${DIR}/${APP_PROFILE_UUID}.mobileprovision"
+            fi
+            if [[ -n "${WIDGET_PROFILE_UUID:-}" ]]; then
+              rm -f "${DIR}/${WIDGET_PROFILE_UUID}.mobileprovision"
+            fi
+          done
+
+          CLEAN_KEY_ID="${CLEAN_ASC_KEY_ID:-$(printf '%s' "${ASC_KEY_ID:-}" | tr -d '[:space:]')}"
+          if [[ -n "$CLEAN_KEY_ID" ]]; then
+            rm -f "${HOME}/.appstoreconnect/private_keys/AuthKey_${CLEAN_KEY_ID}.p8"
           fi
-          if [[ -n "${WIDGET_PROFILE_UUID:-}" ]]; then
-            rm -f "${PROFILES_DIR}/${WIDGET_PROFILE_UUID}.mobileprovision"
-          fi
-          if [[ -n "${ASC_KEY_ID:-}" ]]; then
-            rm -f "${HOME}/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
-          fi
+
           rm -rf \
             "${RUNNER_TEMP}/apple-dist.p12" \
-            "${RUNNER_TEMP}/ci-signing.xcconfig" \
+            "${RUNNER_TEMP}/APP_PROFILE.mobileprovision" \
+            "${RUNNER_TEMP}/APP_PROFILE.plist" \
+            "${RUNNER_TEMP}/WIDGET_PROFILE.mobileprovision" \
+            "${RUNNER_TEMP}/WIDGET_PROFILE.plist" \
             "${RUNNER_TEMP}/ExportOptions-Export.plist" \
             "${RUNNER_TEMP}/ExportOptions-Upload.plist" \
             "${RUNNER_TEMP}/LittleRhythm.xcarchive" \
             "${RUNNER_TEMP}/export-ipa" \
-            "${RUNNER_TEMP}/ipa-verify"
+            "${RUNNER_TEMP}/ipa-verify" \
+            "${RUNNER_TEMP}/upload-logs"
           echo "PASS: Ephemeral signing material and temporary build artifacts wiped."
 
       - name: TestFlight Upload Summary
         if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
-          {
-            echo "### TestFlight Cloud Upload (\`macos-26\` · Xcode 26.6)"
-            echo "- **Version / Build:** \`${MARKETING_VERSION:-1.0.0} (${BUILD_NUMBER:-unknown})\`"
-            echo "- **Configuration:** Strict \`Release\` (\`ZERO_LEAKS\`, \`PrivacyInfo.xcprivacy\`, \`ITSAppUsesNonExemptEncryption=NO\`)"
-            echo "- **App Icon Opacity:** \`sips -g hasAlpha\` = \`no\` (\`1024x1024\` RGB)"
-            echo "- **Signing & Diacritic Guard:** \`codesign --verify --strict\` + \`ITMS-90035\` / \`FB25351765\` NFC \`csreq\` verified"
-            echo "- **Optional UI Smoke:** \`${{ inputs.run_ui_smoke }}\`"
-            echo "- **Next Step (iPhone):** Wait ~5–15 minutes for Apple TestFlight processing, then open the **TestFlight** app on your iPhone and run the 3 a.m. checklist in \`ios/QA_DEVICE_RUNBOOK.md\`."
-          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$JOB_STATUS" == "success" ]]; then
+            {
+              echo "### TestFlight Cloud Upload — **SUCCEEDED** (\`macos-26\` · Xcode 26.6)"
+              echo "- **Version / Build:** \`${MARKETING_VERSION:-1.0.0} (${BUILD_NUMBER:-unknown})\`"
+              echo "- **Configuration:** Strict \`Release\` (\`ZERO_LEAKS\`, \`PrivacyInfo.xcprivacy\`, \`ITSAppUsesNonExemptEncryption=NO\`)"
+              echo "- **App Icon Opacity:** \`sips -g hasAlpha\` = \`no\` (\`1024x1024\` RGB)"
+              echo "- **Signing & Diacritic Guard:** \`codesign --verify --strict\` + \`ITMS-90035\` / \`FB25351765\` NFC \`csreq\` verified"
+              echo "- **Optional UI Smoke:** \`${{ inputs.run_ui_smoke }}\`"
+              echo "- **Next Step (iPhone):** Wait ~5–15 minutes for Apple TestFlight processing, then open the **TestFlight** app on your iPhone and run the 3 a.m. checklist in \`ios/QA_DEVICE_RUNBOOK.md\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            UPPER_STATUS="$(printf '%s' "$JOB_STATUS" | tr '[:lower:]' '[:upper:]')"
+            {
+              echo "### TestFlight Cloud Upload — **${UPPER_STATUS}** (\`macos-26\` · Xcode 26.6)"
+              echo "- **Build Number:** \`${BUILD_NUMBER:-unresolved}\`"
+              echo "- **Action:** Inspect the failed step log above before retrying; all ephemeral signing material was cleaned up."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
