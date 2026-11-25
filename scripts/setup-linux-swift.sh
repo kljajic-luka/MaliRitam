@@ -5,21 +5,67 @@
 set -euo pipefail
 
 SWIFT_VERSION="${SWIFT_VERSION:-6.3.2}"
+SWIFTLINT_VERSION="${SWIFTLINT_VERSION:-0.65.1}"
 INSTALL_ROOT="${SWIFT_INSTALL_ROOT:-$HOME/.local/swift-${SWIFT_VERSION}}"
 SWIFT_BIN_DIR="${INSTALL_ROOT}/usr/bin"
+LOCAL_BIN_DIR="${HOME}/.local/bin"
 
 if [[ "$(uname -s)" != "Linux" ]]; then
   echo "scripts/setup-linux-swift.sh is intended for Linux devboxes (macOS uses Xcode)."
   exit 0
 fi
 
+ARCH="$(uname -m)"
+
+install_swiftlint() {
+  local swiftlint_bin="${LOCAL_BIN_DIR}/swiftlint"
+  if [[ -x "${swiftlint_bin}" ]]; then
+    echo "SwiftLint is already installed at ${swiftlint_bin}:"
+    "${swiftlint_bin}" version || true
+    return 0
+  fi
+
+  local zip_name=""
+  case "$ARCH" in
+    x86_64|amd64) zip_name="swiftlint_linux_amd64.zip" ;;
+    aarch64|arm64) zip_name="swiftlint_linux_arm64.zip" ;;
+    *)
+      echo "WARN: SwiftLint Linux binary unavailable for architecture '${ARCH}'; skipping SwiftLint." >&2
+      return 0
+      ;;
+  esac
+
+  local sl_url="https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/${zip_name}"
+  local sl_tmp
+  sl_tmp="$(mktemp -d)"
+  echo "==> Downloading SwiftLint ${SWIFTLINT_VERSION} (${ARCH}) into ${LOCAL_BIN_DIR}"
+  if curl -fL --retry 3 --retry-delay 2 -o "${sl_tmp}/${zip_name}" "${sl_url}" \
+    && unzip -qo "${sl_tmp}/${zip_name}" -d "${sl_tmp}/out" \
+    && [[ -f "${sl_tmp}/out/swiftlint" ]]; then
+    mkdir -p "${LOCAL_BIN_DIR}"
+    install -m 0755 "${sl_tmp}/out/swiftlint" "${swiftlint_bin}"
+    if [[ -f "$HOME/.bashrc" ]] && ! grep -Fq "${LOCAL_BIN_DIR}" "$HOME/.bashrc"; then
+      printf '\nexport PATH="%s:$PATH"\n' "${LOCAL_BIN_DIR}" >> "$HOME/.bashrc"
+    fi
+    if [[ -f "$HOME/.bashrc" ]] && [[ -f "${INSTALL_ROOT}/usr/lib/libsourcekitdInProc.so" ]] \
+      && ! grep -Fq "${INSTALL_ROOT}/usr/lib" "$HOME/.bashrc"; then
+      printf '\nexport LD_LIBRARY_PATH="%s/usr/lib:${LD_LIBRARY_PATH:-}"\n' "${INSTALL_ROOT}" >> "$HOME/.bashrc"
+    fi
+    echo "==> Installed SwiftLint:"
+    "${swiftlint_bin}" version || true
+  else
+    echo "WARN: Could not download/install SwiftLint ${SWIFTLINT_VERSION} (network or unzip unavailable); continuing without Linux SwiftLint." >&2
+  fi
+  rm -rf "${sl_tmp}"
+}
+
 if [[ -x "${SWIFT_BIN_DIR}/swift" ]] && [[ -f /usr/include/sqlite3.h ]]; then
   echo "Swift ${SWIFT_VERSION} is already installed at ${INSTALL_ROOT}:"
   "${SWIFT_BIN_DIR}/swift" --version
+  install_swiftlint
   exit 0
 fi
 
-ARCH="$(uname -m)"
 case "$ARCH" in
   x86_64)
     PLATFORM_SLUG="ubuntu2404"
@@ -75,4 +121,5 @@ fi
 
 echo "==> Installed Swift toolchain:"
 "${SWIFT_BIN_DIR}/swift" --version
+install_swiftlint
 echo "==> Add to current shell if needed: ${EXPORT_LINE}"

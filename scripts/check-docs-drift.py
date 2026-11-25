@@ -101,6 +101,59 @@ def check_diff_invariants(repo_root: Path, base_sha: str) -> list[str]:
     return errors
 
 
+AGENTS_MAX_LINES = 100
+CAMEL_TRIGGER_RE = re.compile(r"^(?:alwaysOn|triggerMode|globsPattern)\s*:", re.M)
+
+
+def validate_agents_budget(agents_path: Path, max_lines: int = AGENTS_MAX_LINES) -> list[str]:
+    if not agents_path.exists():
+        return []
+    line_count = len(agents_path.read_text(encoding="utf-8").splitlines())
+    if line_count > max_lines:
+        return [f"{agents_path.name} is {line_count} lines (must stay <= {max_lines} lines)"]
+    return []
+
+
+def validate_rule_frontmatter(rule: Path, repo_root: Path) -> list[str]:
+    errors: list[str] = []
+    rel = rule.relative_to(repo_root) if rule.is_relative_to(repo_root) else rule
+    raw = rule.read_bytes()
+    if len(raw) >= 24_000:
+        errors.append(f"{rel} exceeds Antigravity 24KB per-file limit ({len(raw)} bytes)")
+    text = raw.decode("utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        errors.append(f"{rel} is missing YAML frontmatter")
+        return errors
+    fm = m.group(1)
+    if CAMEL_TRIGGER_RE.search(fm):
+        errors.append(f"{rel} uses forbidden camelCase frontmatter key (use snake_case 'trigger:' / 'globs:')")
+    tm = re.search(r"^trigger:\s*(\S+)\s*$", fm, re.M)
+    dm = re.search(r"^description:\s*.+$", fm, re.M)
+    if not tm or tm.group(1) not in VALID_TRIGGERS:
+        errors.append(f"{rel} has invalid trigger (must be one of {sorted(VALID_TRIGGERS)})")
+    elif tm.group(1) == "glob" and not re.search(r"^globs:\s*.+$", fm, re.M):
+        errors.append(f"{rel} has trigger: glob without a non-empty 'globs:' field")
+    if not dm:
+        errors.append(f"{rel} is missing frontmatter description")
+    return errors
+
+
+def validate_skill_frontmatter(skill_md: Path, repo_root: Path) -> list[str]:
+    errors: list[str] = []
+    rel = skill_md.relative_to(repo_root) if skill_md.is_relative_to(repo_root) else skill_md
+    text = skill_md.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        return [f"{rel} is missing YAML frontmatter"]
+    fm = m.group(1)
+    if not re.search(r"^name:\s*[a-z0-9][a-z0-9._-]*\s*$", fm, re.M):
+        errors.append(f"{rel} is missing a valid frontmatter 'name:'")
+    if not re.search(r"^description:\s*.+$", fm, re.M):
+        errors.append(f"{rel} is missing a frontmatter 'description:'")
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Check Mali Ritam documentation & governance drift.")
     parser.add_argument("--base", help="Optional git base SHA/ref for PR diff checks.")
@@ -127,12 +180,8 @@ def main() -> int:
         if not p.exists() or p.stat().st_size == 0:
             errors.append(f"Missing or empty required doc: {rel}")
 
-    # AGENTS.md line cap
-    agents_path = repo_root / "AGENTS.md"
-    if agents_path.exists():
-        line_count = len(agents_path.read_text(encoding="utf-8").splitlines())
-        if line_count >= 200:
-            errors.append(f"AGENTS.md is {line_count} lines (must stay strictly under 200 lines)")
+    # AGENTS.md line cap (<= 100 lines)
+    errors.extend(validate_agents_budget(repo_root / "AGENTS.md"))
 
     # Keep a Changelog Unreleased heading
     changelog_path = repo_root / "ios/CHANGELOG.md"
@@ -163,21 +212,13 @@ def main() -> int:
             if child.is_dir():
                 errors.append(f"Nested directory inside .agents/rules/ is ignored by Antigravity: {child.name}")
         for rule in sorted(rules_dir.glob("*.md")):
-            raw = rule.read_bytes()
-            if len(raw) >= 24_000:
-                errors.append(f"{rule.relative_to(repo_root)} exceeds Antigravity 24KB per-file limit ({len(raw)} bytes)")
-            text = raw.decode("utf-8")
-            m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
-            if not m:
-                errors.append(f"{rule.relative_to(repo_root)} is missing YAML frontmatter")
-                continue
-            fm = m.group(1)
-            tm = re.search(r"^trigger:\s*(\S+)\s*$", fm, re.M)
-            dm = re.search(r"^description:\s*.+$", fm, re.M)
-            if not tm or tm.group(1) not in VALID_TRIGGERS:
-                errors.append(f"{rule.relative_to(repo_root)} has invalid trigger (must be one of {sorted(VALID_TRIGGERS)})")
-            if not dm:
-                errors.append(f"{rule.relative_to(repo_root)} is missing frontmatter description")
+            errors.extend(validate_rule_frontmatter(rule, repo_root))
+
+    # .agents/skills/*/SKILL.md frontmatter validation
+    skills_dir = repo_root / ".agents/skills"
+    if skills_dir.exists():
+        for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
+            errors.extend(validate_skill_frontmatter(skill_md, repo_root))
 
     # .agents/hooks.json validation
     hooks_path = repo_root / ".agents/hooks.json"
@@ -198,7 +239,7 @@ def main() -> int:
         print(f"FAIL [check-docs-drift]: {len(errors)} drift issue(s) found.", file=sys.stderr)
         return 1
 
-    print("PASS [check-docs-drift]: docs, links, CHANGELOG [Unreleased], AGENTS.md budget, and .agents/rules/ valid.")
+    print("PASS [check-docs-drift]: docs, links, CHANGELOG [Unreleased], AGENTS.md <=100 budget, rules & skills valid.")
     return 0
 
 

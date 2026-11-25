@@ -48,7 +48,7 @@ def save_counts(path: Path, counts: dict[str, int]) -> None:
         print(f"WARN [stop-handoff.py]: could not persist nudge counter ({exc}).", file=sys.stderr)
 
 
-def changed_files(repo_root: Path) -> list[str]:
+def _git_status_files(repo_root: Path) -> list[str]:
     override = os.environ.get("MALI_RITAM_TEST_CHANGED_FILES")
     if override is not None:
         return [line.strip() for line in override.splitlines() if line.strip()]
@@ -70,6 +70,34 @@ def changed_files(repo_root: Path) -> list[str]:
             path_part = path_part.split(" -> ", 1)[1].strip()
         files.append(path_part.strip('"'))
     return files
+
+
+def _git_committed_branch_files(repo_root: Path) -> list[str]:
+    override = os.environ.get("MALI_RITAM_TEST_COMMITTED_FILES")
+    if override is not None:
+        return [line.strip() for line in override.splitlines() if line.strip()]
+    # When MALI_RITAM_TEST_CHANGED_FILES is set without MALI_RITAM_TEST_COMMITTED_FILES,
+    # stay isolated from the host repo's branch state so unit tests remain deterministic.
+    if os.environ.get("MALI_RITAM_TEST_CHANGED_FILES") is not None:
+        return []
+    base_ref = os.environ.get("MALI_RITAM_STOP_BASE_REF", "origin/main")
+    try:
+        out = subprocess.check_output(
+            ["git", "diff", "--name-only", f"{base_ref}...HEAD"],
+            cwd=repo_root,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    return [line.strip() for line in out.splitlines() if line.strip()]
+
+
+def changed_files(repo_root: Path) -> list[str]:
+    seen: dict[str, None] = {}
+    for path in _git_status_files(repo_root) + _git_committed_branch_files(repo_root):
+        seen[path] = None
+    return list(seen.keys())
 
 
 def resolve_conversation_id(payload: dict[str, object]) -> str:

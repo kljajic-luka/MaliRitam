@@ -1,6 +1,7 @@
 ---
-trigger: always_on
-description: Always-on UX, clinical safety, privacy, and Swift 6 architecture guardrails for Mali Ritam / Little Rhythm iOS.
+trigger: glob
+globs: "ios/**"
+description: UX, clinical safety, privacy, and Swift 6 architecture guardrails for Mali Ritam / Little Rhythm iOS.
 ---
 
 # Mali Ritam / Little Rhythm — iOS Always-On Engineering & UX Guardrails
