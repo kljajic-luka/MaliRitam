@@ -2,39 +2,35 @@
 
 > **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Task Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) | **Debt:** [`docs/TECH_DEBT.md`](TECH_DEBT.md)
 
-- **Handoff Timestamp (UTC):** `2026-11-25T12:28:00Z`
-- **Outgoing Account / Environment:** `Account: C` (Governance, CI/CD, Hooks & Living Docs) · Linux Devbox (Antigravity)
+- **Handoff Timestamp (UTC):** `2026-11-25T13:10:00Z`
+- **Outgoing Account / Environment:** `Account: A` (SwiftUI UI, Copy & Core Content) · Branch `polish/settings-haptics-and-3am-helpers` · Linux Devbox (Antigravity)
 - **Active Founder Hardware Mode:** **`iPad + iPhone Only` (MacBook is broken / unavailable — NEVER ask the Product Owner for local Mac/Xcode commands or cable installs)**
-- **Latest Verified `main` Baseline:** `chore/governance-sensors-v2` (Wave A hard local deterministic sensors, Linux SwiftLint `0.65.1`, fail-closed hooks & `/kickoff-spec` skill; `96/96` tests in `16` suites, `305/305` bilingual keys, `57/57` hook & sensor tests)
+- **Latest Verified `main` Baseline:** `chore/governance-sensors-v2` (`96/96` tests, `305/305` bilingual keys, `57/57` hook & sensor tests)
 
-## Completed in Recent Sessions (Wave A Governance Sensors + Pre-Build-#1 Feedback Loop)
+## Completed in Current Session (`CANARY-UI-001`, `polish/settings-haptics-and-3am-helpers`, `Account: A`)
 
-1. **`chore/governance-sensors-v2` (`Account: C`, `GOV-WAVE-A-001`) — Hard Local Deterministic Sensors, Linux SwiftLint, Hardened Hooks & Kickoff Spec Skill:**
-   - **Linux SwiftLint (`$0`):** Pinned `realm/SwiftLint` `0.65.1` install in [`scripts/setup-linux-swift.sh`](../scripts/setup-linux-swift.sh) into `~/.local/bin/swiftlint` (with `LD_LIBRARY_PATH` wired to `libsourcekitdInProc.so` and graceful arch/network fallback), and auto-detected in [`scripts/check.sh`](../scripts/check.sh) + net changed Swift LOC `> 450` budget warning.
-   - **Apple 5.1.3(ii) & Anti-Hollow-Test Sensors:** Added static `import CloudKit`/`NSUbiquitousKeyValueStore` v1.0 ban and anti-hollow-test detector (zero assertions, `#expect(true)`/`XCTAssertTrue(true)` tautologies, empty `catch {}`, with 1-hop same-file helper resolution and 1 grandfathered legacy test) to [`scripts/lint-copy.py`](../scripts/lint-copy.py) (`147` Swift files, `118` test functions scanned clean).
-   - **Context Budget & YAML Frontmatter Guard:** Tightened `AGENTS.md <= 100` lines, added strict `.agents/rules/*.md` snake_case trigger & `glob` validation, and added `.agents/skills/*/SKILL.md` validation in [`scripts/check-docs-drift.py`](../scripts/check-docs-drift.py).
-   - **Hardened Fail-Closed Hooks & Lean Context:** Updated [`scripts/hooks/guard-paths.py`](../scripts/hooks/guard-paths.py) (symlink & `..` canonicalization, fail-closed `deny` on malformed JSON/exceptions, `ask` gate on `gh pr merge --admin`), updated [`scripts/hooks/stop-handoff.py`](../scripts/hooks/stop-handoff.py) to inspect both `git status` and `git diff origin/main...HEAD`, converted [`.agents/rules/little-rhythm-ios-guardrails.md`](../.agents/rules/little-rhythm-ios-guardrails.md) to `trigger: glob` (`globs: "ios/**"`), added [`.agents/skills/kickoff-spec/SKILL.md`](../.agents/skills/kickoff-spec/SKILL.md), and expanded [`scripts/hooks/test-hooks.py`](../scripts/hooks/test-hooks.py) to `57/57` passing cases.
-2. **`feat/seamless-zero-sdk-feedback` (`Account: A`) — Pre-Build-#1 Seamless Zero-SDK 15-Second Feedback Loop:**
-   - Pure `FeedbackPromptEligibility`, zero-PII `AnonymousFeatureSummary`, bilingual `FeedbackMessageBuilder`, `FeedbackSheet.swift`, `HomeFeedbackPromptCard.swift`, top `SettingsSheet` entry, and `305/305` bilingual keys (`96/96` `@Test` passing).
-3. **PRs #21–#25:** Class C atomic `PendingIntentOps.jsonl` spool (`#21`), `"Dnevna nega"` / `"Lična beleška"` lexical scrub (`#22`), manual `.github/workflows/testflight-upload.yml` + opaque `1024×1024` RGB Day/Dark App Icons + iPad `a-Shell` runbook (`#23`), Phase 4 `os.Logger` redaction (`#24`), and `swiftui-pro` + Mali Ritam overrides (`#25`).
+1. **Scrubbed `(CoreHaptics)` Developer Jargon in Settings:**
+   - Updated [`L10n+SheetsAndSettings.swift`](../ios/LittleRhythmApp/Design/L10n+SheetsAndSettings.swift) (`settingsHapticsToggle`) and [`Localizable.xcstrings`](../ios/LittleRhythmApp/Resources/Localizable.xcstrings) (`settings.haptics`) to `"Taktilni odziv"` (`sr-Latn`) and `"Tactile feedback"` (`en`), plus added `"settings.nightHelpers.title"` (`306/306` keys with 100% bilingual parity).
+2. **Calm Collapsed `"3 a.m. helpers (Widget & Siri)"` Guidance Section:**
+   - Added [`NightHelperTipsCatalog.swift`](../ios/LittleRhythmCore/Sources/RhythmContent/NightHelperTipsCatalog.swift) (`72` lines, pure `Sendable` struct) explaining (a) the opt-in Home Screen Widget (off by default; shares only 3 latest timestamps with zero baby name/notes/`Dnevna nega`) and (b) the 6 hands-free Siri & Action Button shortcuts matching [`LittleRhythmShortcutsProvider.swift`](../ios/LittleRhythmApp/Intents/LittleRhythmShortcutsProvider.swift).
+   - Added [`SettingsNightHelpersSection.swift`](../ios/LittleRhythmApp/Views/SettingsNightHelpersSection.swift) (`79` lines, collapsed-by-default `DisclosureGroup`, `>= 44 pt` hit target, `NurseryPalette` + `NotebookSpacing`, AX5-safe `.lineLimit(nil)`, `accessibilityReduceMotion` support) and inserted it directly under `comfortPrivacySection` in [`UtilitySheets.swift`](../ios/LittleRhythmApp/Views/UtilitySheets.swift).
+   - Added [`NightHelperTipsTests.swift`](../ios/LittleRhythmCore/Tests/LittleRhythmCoreTests/NightHelperTipsTests.swift) (`59` lines, `+2` Swift Testing `@Test` cases covering bilingual parity, exact tip/phrase counts, Ekavica diacritics, and zero forbidden strings).
 
 ## Latest Verification Evidence
 
-- **Local Linux `./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main`:** **PASS (exit `0`)** — Swift `6.3.2` + SwiftLint `0.65.1` (`Done linting! Found 0 violations, 0 serious` on `FeedbackSheet.swift` smoke test), `96/96` `LittleRhythmCore` Swift Testing `@Test` cases across `16` suites, `305/305` bilingual keys (`sr-Latn` Ekavica + `en`), `147` 5.1.3(ii) Swift files, `118` test functions, `36/36` WCAG Day/Night contrast pairs, `PrivacyInfo.xcprivacy` (`"Data Not Collected"`), `ITSAppUsesNonExemptEncryption=NO`, `check-docs-drift.py` (`AGENTS.md <= 100`, rules & skills valid), and `57/57` hook & static-sensor tests (`35` guard + `7` stop + `1` quiet + `14` static sensors).
-- **Independent Review (`/independent-review`):** **APPROVE** (zero blocking findings; all 3 optional hardening suggestions applied).
-- **`BLOCKED (no Mac — iPad/iPhone only)`:** Local `xcodegen`, `xcodebuild`, `RhythmBackup` (CryptoKit/CommonCrypto), `LittleRhythmCoreCLIHarness`, `sips`, and `codesign` — all execute inside `.github/workflows/testflight-upload.yml` on `macos-26` (strict `swiftlint` now runs locally on Linux at `$0`!).
-- **`BLOCKED (needs TestFlight on iPhone)`:** Physical iPhone 3 a.m. QA (`ios/QA_DEVICE_RUNBOOK.md` §§2–5), native `ShareLink` (Viber/WhatsApp/Mail) & Copy/VoiceOver check on `FeedbackSheet`, real Lock Screen / Watch Smart Stack verification, 3–5 silent 10-minute pilot sessions, and human Pediatrician / *Patronažna sestra* / Serbian Language Editor sign-offs.
+- **Local Linux `./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main`:** **PASS (exit `0`)** — Swift `6.3.2` + SwiftLint `0.65.1` (`0` violations in 4 new/compact files + `UtilitySheets.swift`), `swift format lint --strict` clean, `98/98` `LittleRhythmCore` Swift Testing `@Test` cases across `17` suites, `306/306` bilingual keys (`sr-Latn` Ekavica + `en`), `150` 5.1.3(ii) Swift files, `120` test functions, `36/36` WCAG Day/Night contrast pairs, `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption=NO`, `check-docs-drift.py` clean, and `57/57` hook & static-sensor tests.
+- **`swiftc -parse -swift-version 6` + Jargon Scan:** **PASS** on `SettingsNightHelpersSection.swift`, `UtilitySheets.swift`, and `L10n+SheetsAndSettings.swift`; `0` occurrences of `"CoreHaptics"` in `L10n*.swift` and `Localizable.xcstrings` (`NurseryHaptics.swift` retains its internal `import CoreHaptics`).
+- **`BLOCKED (no Mac — iPad/iPhone only)`:** Local `xcodegen`, `xcodebuild`, `RhythmBackup` (CryptoKit/CommonCrypto), `LittleRhythmCoreCLIHarness`, `sips`, and `codesign` — execute inside `.github/workflows/testflight-upload.yml` on `macos-26`.
+- **`BLOCKED (needs TestFlight on iPhone)`:** Physical iPhone dark-room legibility, AX5 layout check on `SettingsSheet`, real VoiceOver Serbian/English check on `"Pomoćnici u 3 ujutru (vidžet i Siri)"`, and 3–5 nights QA (`ios/QA_DEVICE_RUNBOOK.md` §§2–5).
 
 ## Single Recommended Next Action
 
-- **Stage 1 — Founder Action (Ship TestFlight Build #1 From `main`):** Once Apple Developer Program enrollment clears, follow [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) Section 1 from iPad Safari + offline `a-Shell` to register `group.com.kljaja.littlerhythm` + both explicit App IDs, generate the persistent `-legacy` `.p12`, save the 7 GitHub Secrets, set a modest Actions spending cap (`~$5/mo`), and tap **Run workflow** on **`TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** to install **Build #1** on your physical iPhone for 3–5 dark-room nights.
-- **Stage 2 — Next AI Coding Session (ONLY After Your 3–5 Nights on Build #1, `Account: A`):** Open one focused PR (`polish/build-2-last-40-discovery`) combining your real-device 3 a.m. notes + calm zero-telemetry discovery cues (Home Widget, 6 Siri/Action Button shortcuts, `Za smenu`) + scrubbing `(CoreHaptics)` jargon in `L10n+SheetsAndSettings.swift` and `Localizable.xcstrings`.
+- **Approve & Merge Open PR (`polish/settings-haptics-and-3am-helpers`), then Ship TestFlight Build #1 From `main`:** Once Founder approves merge, squash-merge `CANARY-UI-001`, then follow [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) Section 1 from iPad Safari + offline `a-Shell` to upload **Build #1** via **`TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** (`macos-26`).
 
 ## Do-Not-Touch / Warnings for Next Agent
 
 - **Do NOT** run `refactor/split-utility-sheets` (Phase 3F) ahead of Build #1 physical iPhone testing and Serbia pilot validation — it is intentionally parked.
 - **Do NOT** start coding `v1.1`–`v2.0` features from `ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md` until `v1.0.0` completes TestFlight validation.
-- **Do NOT** add PostHog/telemetry, email collection, mascots, streaks, or paywalls on core logging.
+- **Do NOT** add telemetry, popups on `HomeView`, email collection, streaks, or paywalls on core logging.
 - **Do NOT** ask the Product Owner to use a Mac or repeat decided items in `docs/FOUNDER_DECISIONS.md`.
 - **Do NOT** read, index, or modify `legacy-web/` or re-commit `ios/LittleRhythm.xcodeproj/` (`ADR-019`).
-- **Do NOT** pass literal restricted secret extensions on `run_command` CLI (`scripts/hooks/guard-paths.py`).

@@ -4470,13 +4470,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tactile feedback (CoreHaptics)"
+            "value": "Tactile feedback"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taktilni odziv (CoreHaptics)"
+            "value": "Taktilni odziv"
           }
         }
       }
@@ -4562,6 +4562,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nežne poruke podrške za mamu"
+          }
+        }
+      }
+    },
+    "settings.nightHelpers.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 a.m. helpers (Widget & Siri)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomoćnici u 3 ujutru (vidžet i Siri)"
           }
         }
       }

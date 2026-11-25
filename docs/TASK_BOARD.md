@@ -3,7 +3,7 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-25T12:28:00Z`
+- **Last Updated (UTC):** `2026-11-25T13:10:00Z`
 - **Verified `main` Head:** `chore/governance-sensors-v2` (Wave A hard local deterministic sensors, Linux SwiftLint `0.65.1`, fail-closed hooks & `/kickoff-spec`; `96/96` tests, `305/305` bilingual keys, `57/57` hook & sensor tests)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none)* | — | — | **All PRs reconciled on `main`. Run 1 session at a time (`1 Goal = Hard Stop`).** | Clean |
+| **open** | `polish/settings-haptics-and-3am-helpers` | **Account A** (UI / Core Content) | `CANARY-UI-001`: Scrub `(CoreHaptics)` jargon in Settings + add collapsed-by-default `"3 a.m. helpers (Widget & Siri)"` `DisclosureGroup` (`NightHelperTipsCatalog`, `SettingsNightHelpersSection`, `+2` `@Test`) | Local `./scripts/check.sh --base origin/main` PASS (`98/98` tests); awaiting Founder merge approval |
 
 ## Recently Merged PRs
 
@@ -34,7 +34,7 @@
 
 | Locked File Path | Locked By | Reason / Unlock Condition |
 |---|---|---|
-| *(none)* | — | **Zero open PRs / zero file locks.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
+| `ios/LittleRhythmApp/Design/L10n+SheetsAndSettings.swift`, `ios/LittleRhythmApp/Resources/Localizable.xcstrings`, `ios/LittleRhythmApp/Views/{UtilitySheets,SettingsNightHelpersSection}.swift`, `ios/LittleRhythmCore/{Sources/RhythmContent/NightHelperTipsCatalog,Tests/LittleRhythmCoreTests/NightHelperTipsTests}.swift` | **Account A** | Active PR `polish/settings-haptics-and-3am-helpers` (`CANARY-UI-001`) pending Founder merge approval. |
 
 ## Blocked Queue & External Gates
 

@@ -648,6 +648,9 @@ public struct SettingsSheet: View {
                     appearanceSection
                     languageSection
                     comfortPrivacySection
+                    SettingsNightHelpersSection(
+                        locale: locale, title: l10n.settingsNightHelpersTitle, palette: palette
+                    )
                     sharingBackupSection
                     exportSafetySection
                     diagnosticsAndHelpSection
