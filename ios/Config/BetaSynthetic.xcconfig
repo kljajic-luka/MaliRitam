@@ -8,6 +8,7 @@ LR_APP_GROUP_ID = group.com.kljaja.littlerhythm.beta
 // Optional external 2-question caregiver poll URL (empty by default in Release 1.0).
 // Note: if setting an HTTPS URL later, escape '//' in xcconfig as 'https:/$()/...'
 LR_CAREGIVER_POLL_URL =
+LR_FEEDBACK_BOARD_URL =
 
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = LR_BETA_SYNTHETIC LR_ALLOW_SYNTHETIC_FIXTURES $(inherited)
 

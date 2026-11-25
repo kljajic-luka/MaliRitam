@@ -87,6 +87,7 @@ public final class AppStore {
     public private(set) var currentSchemaVersion: Int = 3
     public private(set) var home: HomeSnapshot
     public private(set) var history: [BabyEvent]
+    public private(set) var activeLoggedDaysCount: Int = 0
     public private(set) var rhythmDays: [RhythmDaySummary]
     public private(set) var contextualInsights: [BrainMicroInsight]
     public private(set) var careItems: [CareItem]
@@ -337,6 +338,10 @@ public final class AppStore {
             )
             home = homeSnap
             history = events
+            activeLoggedDaysCount = FeedbackPromptEligibility.countActiveLoggedDays(
+                events: events,
+                timeZone: tz
+            )
             let monotonicSample = clock.monotonicSample()
             rhythmDays = RhythmEngine.computeSevenDayRhythm(
                 events: events,
@@ -530,6 +535,7 @@ public final class AppStore {
             _ = try await service.startSleepTimer(startedAtUtc: startedAtUtc, tags: tags)
             DiagnosticsManager.shared.timers.info("Sleep timer started")
             haptics.playSleepStarted(enabled: preferences.hapticsEnabled)
+            await recordFeedbackFeatureUsed(.sleepTimer)
             await reloadAll()
             return true
         } catch {
@@ -645,6 +651,7 @@ public final class AppStore {
             _ = try await service.startFeedTimer(side: side, startedAtUtc: startedAtUtc)
             DiagnosticsManager.shared.timers.info("Feed timer started")
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            await recordFeedbackFeatureUsed(.nursingTimer)
             await reloadAll()
             return true
         } catch {
@@ -846,6 +853,15 @@ public final class AppStore {
         lastErrorMessage = nil
         var next = preferences
         mutate(&next)
+        if next.sleepLiveActivityEnabled || next.feedLiveActivityEnabled {
+            next.feedbackFeatureUsage.markUsed(.liveActivity)
+        }
+        if next.homeWidgetEnabled {
+            next.feedbackFeatureUsage.markUsed(.homeWidget)
+        }
+        if next.lastBackupExportedAtUtc != nil {
+            next.feedbackFeatureUsage.markUsed(.backup)
+        }
 
         do {
             try await service.savePreferences(next)
@@ -1303,7 +1319,11 @@ public final class AppStore {
         }
     }
 
-    private func postAccessibilityAnnouncement(_ text: String) {
+    func mutatePreferencesInMemory(_ mutate: (inout UserPreferences) -> Void) {
+        mutate(&preferences)
+    }
+
+    func postAccessibilityAnnouncement(_ text: String) {
         #if canImport(UIKit)
         UIAccessibility.post(notification: .announcement, argument: text)
         #else

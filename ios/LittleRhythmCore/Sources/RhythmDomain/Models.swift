@@ -713,6 +713,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var optionalCaregiverName: String?
     public var installDeviceId: String?
     public var lastBackupExportedAtUtc: Date?
+    public var hasDismissedHomeFeedbackPrompt: Bool
+    public var feedbackFeatureUsage: FeedbackFeatureUsage
 
     public init(
         hasCompletedOnboarding: Bool = false,
@@ -731,7 +733,9 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         activeBabyId: UUID = BabyProfile.defaultBabyId,
         optionalCaregiverName: String? = nil,
         installDeviceId: String? = nil,
-        lastBackupExportedAtUtc: Date? = nil
+        lastBackupExportedAtUtc: Date? = nil,
+        hasDismissedHomeFeedbackPrompt: Bool = false,
+        feedbackFeatureUsage: FeedbackFeatureUsage = FeedbackFeatureUsage()
     ) {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.themePreference = themePreference
@@ -750,6 +754,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.optionalCaregiverName = optionalCaregiverName
         self.installDeviceId = installDeviceId
         self.lastBackupExportedAtUtc = lastBackupExportedAtUtc
+        self.hasDismissedHomeFeedbackPrompt = hasDismissedHomeFeedbackPrompt
+        self.feedbackFeatureUsage = feedbackFeatureUsage
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -770,6 +776,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         case optionalCaregiverName
         case installDeviceId
         case lastBackupExportedAtUtc
+        case hasDismissedHomeFeedbackPrompt
+        case feedbackFeatureUsage
     }
 
     public init(from decoder: Decoder) throws {
@@ -791,6 +799,11 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.optionalCaregiverName = try c.decodeIfPresent(String.self, forKey: .optionalCaregiverName)
         self.installDeviceId = try c.decodeIfPresent(String.self, forKey: .installDeviceId)
         self.lastBackupExportedAtUtc = try c.decodeIfPresent(Date.self, forKey: .lastBackupExportedAtUtc)
+        self.hasDismissedHomeFeedbackPrompt =
+            try c.decodeIfPresent(Bool.self, forKey: .hasDismissedHomeFeedbackPrompt) ?? false
+        self.feedbackFeatureUsage =
+            try c.decodeIfPresent(FeedbackFeatureUsage.self, forKey: .feedbackFeatureUsage)
+            ?? FeedbackFeatureUsage()
     }
 }
 

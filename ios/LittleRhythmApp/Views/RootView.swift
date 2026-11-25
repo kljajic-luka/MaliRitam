@@ -17,6 +17,7 @@ public enum UtilitySheetKind: String, Identifiable {
     case settings
     case careManagement
     case backupImport
+    case feedback
 
     public var id: String { rawValue }
 }
@@ -90,6 +91,12 @@ public struct RootView: View {
                 DatabaseLocator.purgeTemporaryExportFiles()
             }
         }
+        .onChange(of: store.selectedTab) { _, nextTab in
+            store.recordTabVisit(nextTab)
+        }
+        .onChange(of: activeUtilitySheet) { _, nextSheet in
+            store.recordUtilitySheetVisit(nextSheet)
+        }
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
             Task { await store.reloadAll() }
         }
@@ -111,12 +118,7 @@ public struct RootView: View {
             .presentationBackground(palette.background)
             .tint(palette.accent)
         }
-        .sheet(item: $activeUtilitySheet, onDismiss: {
-            if let next = pendingUtilitySheet {
-                pendingUtilitySheet = nil
-                activeUtilitySheet = next
-            }
-        }) { sheet in
+        .sheet(item: $activeUtilitySheet, onDismiss: handleUtilitySheetDismiss) { sheet in
             Group {
                 switch sheet {
                 case .handoff:
@@ -134,12 +136,17 @@ public struct RootView: View {
                         },
                         onOpenPostcard: {
                             switchUtilitySheet(to: .postcard)
+                        },
+                        onOpenFeedback: {
+                            switchUtilitySheet(to: .feedback)
                         }
                     )
                 case .careManagement:
                     CareItemsManagementSheet(store: store, palette: palette)
                 case .backupImport:
                     BackupImportSheet(store: store, palette: palette)
+                case .feedback:
+                    FeedbackSheet(store: store, palette: palette)
                 }
             }
             .presentationBackground(palette.background)
@@ -219,76 +226,76 @@ public struct RootView: View {
             statusBanners
             content()
         }
-            .navigationTitle(title)
-            .toolbar {
-                ToolbarItemGroup(placement: trailingToolbarPlacement) {
-                    if !dynamicTypeSize.isAccessibilitySize {
+        .navigationTitle(title)
+        .toolbar {
+            ToolbarItemGroup(placement: trailingToolbarPlacement) {
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Button {
+                        store.dismissError()
+                        activeUtilitySheet = .handoff
+                    } label: {
+                        Text(l10n.screenHandoffTitle)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(palette.primaryText)
+                            .lineLimit(1)
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                }
+
+                Menu {
+                    if dynamicTypeSize.isAccessibilitySize {
                         Button {
                             store.dismissError()
                             activeUtilitySheet = .handoff
                         } label: {
-                            Text(l10n.screenHandoffTitle)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(palette.primaryText)
-                                .lineLimit(1)
-                                .frame(minWidth: 44, minHeight: 44)
+                            Label(l10n.screenHandoffTitle, systemImage: "arrow.left.arrow.right")
                         }
                     }
-
-                    Menu {
-                        if dynamicTypeSize.isAccessibilitySize {
-                            Button {
-                                store.dismissError()
-                                activeUtilitySheet = .handoff
-                            } label: {
-                                Label(l10n.screenHandoffTitle, systemImage: "arrow.left.arrow.right")
-                            }
-                        }
-
-                        Button {
-                            store.dismissError()
-                            activeUtilitySheet = .checkup
-                        } label: {
-                            Label(l10n.screenCheckupTitle, systemImage: "doc.text")
-                        }
-
-                        Button {
-                            store.dismissError()
-                            activeUtilitySheet = .postcard
-                        } label: {
-                            Label(l10n.screenPostcardTitle, systemImage: "envelope.open")
-                        }
-
-                        Divider()
-
-                        Button {
-                            Task { await store.cycleQuickTheme(systemIsDark: systemColorScheme == .dark) }
-                        } label: {
-                            Label(
-                                resolvedTheme == .night ? l10n.themeDayName : l10n.themeNightName,
-                                systemImage: resolvedTheme == .night ? "sun.max" : "moon"
-                            )
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(palette.primaryText)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel(l10n.moreMenuTitle)
 
                     Button {
                         store.dismissError()
-                        activeUtilitySheet = .settings
+                        activeUtilitySheet = .checkup
                     } label: {
-                        Image(systemName: "gearshape")
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(palette.primaryText)
-                            .frame(width: 44, height: 44)
+                        Label(l10n.screenCheckupTitle, systemImage: "doc.text")
                     }
-                    .accessibilityLabel(l10n.screenSettingsTitle)
+
+                    Button {
+                        store.dismissError()
+                        activeUtilitySheet = .postcard
+                    } label: {
+                        Label(l10n.screenPostcardTitle, systemImage: "envelope.open")
+                    }
+
+                    Divider()
+
+                    Button {
+                        Task { await store.cycleQuickTheme(systemIsDark: systemColorScheme == .dark) }
+                    } label: {
+                        Label(
+                            resolvedTheme == .night ? l10n.themeDayName : l10n.themeNightName,
+                            systemImage: resolvedTheme == .night ? "sun.max" : "moon"
+                        )
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(palette.primaryText)
+                        .frame(width: 44, height: 44)
                 }
+                .accessibilityLabel(l10n.moreMenuTitle)
+
+                Button {
+                    store.dismissError()
+                    activeUtilitySheet = .settings
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(palette.primaryText)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(l10n.screenSettingsTitle)
             }
+        }
 
         #if os(iOS)
         base
@@ -297,6 +304,13 @@ public struct RootView: View {
         #else
         base
         #endif
+    }
+
+    private func handleUtilitySheetDismiss() {
+        if let next = pendingUtilitySheet {
+            pendingUtilitySheet = nil
+            activeUtilitySheet = next
+        }
     }
 
     private func switchUtilitySheet(to next: UtilitySheetKind) {
