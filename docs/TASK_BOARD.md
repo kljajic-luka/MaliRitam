@@ -3,8 +3,8 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-25T09:14:00Z`
-- **Verified `main` Head:** `PR #25` merging onto `main` (**0 open PRs / zero Swift file locks**)
+- **Last Updated (UTC):** `2026-11-25T11:00:00Z`
+- **Verified `main` Head:** `PR #25` merged on `main` (`docs/pilot-and-launch-playbook` docs sync in progress; zero Swift file locks)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
@@ -42,9 +42,10 @@
 
 ## Single-Mission Next Queue (Pick ONE Chat at a Time)
 
-1. **Founder Action (No AI Coding Needed Yet — iPad Safari + Offline `a-Shell`):** Complete [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) Section 1 after Apple Developer approval and trigger **Actions -> `TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** (`build_number` blank, `run_ui_smoke: false`) -> test Build #1 on physical iPhone for 3–5 nights.
-2. **Optional `$0` Linux Housekeeping (While Awaiting Apple Approval — Account A, Phase 3F):** Branch `refactor/split-utility-sheets` from `main`, split `ios/LittleRhythmApp/Views/UtilitySheets.swift` (`1,521` lines) into cohesive `<= 300`-line files, verify `./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main` + independent review, merge, and hard-stop.
-3. **Post-TestFlight Triage (Account A/B, After iPhone 3 a.m. QA):** Open a single focused fix PR only if real-device TestFlight testing surfaces any ergonomic, VoiceOver, or Live Activity bug.
+1. **Stage 1 — Founder Action (Ship Build #1 AS-IS From `main` — Zero New Code First):** Once Apple Developer approval completes, follow [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) Section 1 from iPad Safari + offline `a-Shell` and trigger **Actions -> `TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** (`build_number` blank, `run_ui_smoke: false`) -> test Build #1 on physical iPhone for 3–5 nights in a dark room.
+2. **Stage 2 — Build #2 "Last 40% + Discovery" Polish PR (`Account A`, After 3–5 Nights on iPhone):** Single focused PR bundling (a) calm, zero-telemetry in-app discovery cues for the opt-in **Home Screen Widget**, **6 Siri / Action Button shortcuts**, and **`Za smenu`**, (b) scrubbing developer jargon `(CoreHaptics)` in `L10n+SheetsAndSettings.swift` + `Localizable.xcstrings` -> `Taktilni odziv` / `Tactile feedback`, and (c) every real one-handed thumb/glare tweak discovered during Stage 1 -> upload Build #2.
+3. **Stage 3 — Serbia Pilot & Post-Pilot Triage (`Account A/B`, Build #3):** Run the 10–30 family TestFlight pilot including **3–5 ten-minute silent "watch-them-tap" sessions** (per [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) Phase 3) + parallel human sign-offs; open a single focused fix PR only for observed pilot friction, then soft-launch free `v1.0` quietly (Serbia/Balkans + pilot reviews) and reserve the 3–4 day global screenshot + Cloudflare switcher SEO push for `v1.1` (Routine CloudKit `CKShare` + `Mali Ritam Pro`).
+4. **Explicitly Parked (Do NOT Pull Ahead of TestFlight & Pilot Validation):** `refactor/split-utility-sheets` (Phase 3F, `UtilitySheets.swift` `1,521` lines) and all `v1.1`–`v2.0` feature builds.
 
 ## Account Lane Ownership
 
