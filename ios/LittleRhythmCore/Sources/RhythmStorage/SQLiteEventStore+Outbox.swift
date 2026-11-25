@@ -36,6 +36,48 @@ extension SQLiteEventStore {
         }
     }
 
+    public func hasAppliedIntentOp(id: UUID) async throws -> Bool {
+        let key = Self.replayedIntentKey(for: id)
+        let query = "SELECT 1 FROM sync_metadata WHERE key = ? LIMIT 1;"
+        let statement = try prepare(query)
+        defer { sqlite3_finalize(statement) }
+        try bindText(key, at: 1, stmt: statement)
+        return try fetchSingleRow(statement) { _ in true } ?? false
+    }
+
+    public func markIntentOpApplied(id: UUID, at appliedAtUtc: Date) async throws {
+        let key = Self.replayedIntentKey(for: id)
+        try withTransaction {
+            let upsertSQL = """
+                INSERT INTO sync_metadata (key, value, updated_at_utc)
+                VALUES (?, '1', ?)
+                ON CONFLICT(key) DO UPDATE SET updated_at_utc = excluded.updated_at_utc;
+                """
+            let statement = try prepare(upsertSQL)
+            defer { sqlite3_finalize(statement) }
+            try bindText(key, at: 1, stmt: statement)
+            try bindDouble(appliedAtUtc.timeIntervalSince1970, at: 2, stmt: statement)
+            try stepDone(statement)
+
+            let pruneSQL = """
+                DELETE FROM sync_metadata
+                WHERE key LIKE 'replayed_intent_op.%'
+                  AND key NOT IN (
+                      SELECT key FROM sync_metadata
+                      WHERE key LIKE 'replayed_intent_op.%'
+                      ORDER BY updated_at_utc DESC
+                      LIMIT 256
+                  );
+                """
+            try executeRaw(pruneSQL)
+        }
+        try reapplySidecarSecurityIfFileBacked()
+    }
+
+    private static func replayedIntentKey(for id: UUID) -> String {
+        "replayed_intent_op.\(id.uuidString)"
+    }
+
     func maybeEnqueueOutbox<Payload: Encodable>(_ mutation: OutboxMutation<Payload>) throws {
         guard recordOutboxMutations else { return }
 

@@ -70,10 +70,10 @@ public enum UndoBannerState: Equatable, Sendable {
 @MainActor
 @Observable
 public final class AppStore {
-    private let service: EventService
-    private let careService: CareTherapyService?
-    private let repository: (any EventRepository & CareRepository)?
-    private let clock: any Clock
+    var service: EventService
+    var careService: CareTherapyService?
+    var repository: (any EventRepository & CareRepository)?
+    let clock: any Clock
     private let haptics: NurseryHaptics
     private let liveActivity: SleepLiveActivityController
     private let feedLiveActivity: FeedLiveActivityController
@@ -101,9 +101,12 @@ public final class AppStore {
     public private(set) var undoBanner: UndoBannerState? = nil
     public var undoBannerEvent: BabyEvent? { undoBanner?.event }
     public private(set) var currentMomNote: MomSupportNote? = nil
-    public private(set) var lastErrorMessage: String? = nil
+    public var lastErrorMessage: String? = nil
     public var isPrivacyShieldActive: Bool = false
     public private(set) var isBootstrapped: Bool = false
+
+    var pendingPersistentDatabaseURL: URL? = nil
+    var protectedDataUnlockTask: Task<Void, Never>? = nil
 
     private var momNoteIndex: Int = 0
     private var undoDismissTask: Task<Void, Never>?
@@ -171,46 +174,7 @@ public final class AppStore {
     }
 
     public static func makePersistentStore() -> AppStore {
-        let clock = SystemClock()
-        do {
-            let dbURL = try DatabaseLocator.defaultDatabaseURL()
-            let repository = try SQLiteEventStore(databaseURL: dbURL)
-            let widgetStore = WidgetProjectionStore()
-            let service = EventService(
-                repository: repository,
-                clock: clock,
-                widgetProjectionStore: widgetStore
-            )
-            let careService = CareTherapyService(
-                repository: repository,
-                eventRepository: repository,
-                clock: clock
-            )
-            return AppStore(
-                service: service,
-                careService: careService,
-                repository: repository,
-                clock: clock
-            )
-        } catch {
-            DiagnosticsManager.shared.logError(.storage, operation: "makePersistentStore", error: error)
-            let fallbackRepo: any EventRepository & CareRepository =
-                (try? SQLiteEventStore(inMemory: true)) ?? InMemoryFallbackRepository()
-            let service = EventService(repository: fallbackRepo, clock: clock)
-            let careService = CareTherapyService(
-                repository: fallbackRepo,
-                eventRepository: fallbackRepo,
-                clock: clock
-            )
-            let store = AppStore(
-                service: service,
-                careService: careService,
-                repository: fallbackRepo,
-                clock: clock
-            )
-            store.lastErrorMessage = store.l10n.errorMessage(for: error)
-            return store
-        }
+        buildPersistentOrDeferredStore()
     }
 
     // MARK: - Computed Helpers
@@ -286,6 +250,7 @@ public final class AppStore {
     // MARK: - Lifecycle & Refresh
 
     public func bootstrap() async {
+        _ = await reconnectPersistentStoreIfNeeded()
         #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
         let launchArgs = ProcessInfo.processInfo.arguments
         if launchArgs.contains("-UITestResetLocalData") {
@@ -293,8 +258,9 @@ public final class AppStore {
         }
         var pendingSeedOutcome: UITestScenarioSeeder.SeedOutcome?
         if let seedFlagIndex = launchArgs.firstIndex(of: "-UITestSeedScenario"),
-           seedFlagIndex + 1 < launchArgs.count,
-           let repository {
+            seedFlagIndex + 1 < launchArgs.count,
+            let repository
+        {
             let scenarioId = launchArgs[seedFlagIndex + 1]
             pendingSeedOutcome = try? await UITestScenarioSeeder.seed(
                 scenario: scenarioId,
@@ -313,11 +279,21 @@ public final class AppStore {
             }
         }
         #endif
-        isBootstrapped = true
-        DiagnosticsManager.shared.lifecycle.info("AppStore bootstrap complete schema=\(self.currentSchemaVersion, privacy: .public)")
+        if pendingPersistentDatabaseURL == nil {
+            isBootstrapped = true
+            DiagnosticsManager.shared.lifecycle.info(
+                "AppStore bootstrap complete schema=\(self.currentSchemaVersion, privacy: .private)"
+            )
+        }
     }
 
     public func reloadAll() async {
+        guard isProtectedDatabaseAvailableOnCurrentPlatform() else {
+            return
+        }
+        _ = await reconnectPersistentStoreIfNeeded()
+        await replayPendingIntentSpoolIfAvailable()
+
         do {
             async let prefsTask = service.loadPreferences()
             async let profileTask = service.fetchBabyProfile()
@@ -425,9 +401,18 @@ public final class AppStore {
             #if canImport(WidgetKit) && os(iOS)
             WidgetCenter.shared.reloadAllTimelines()
             #endif
+
+            if !isBootstrapped {
+                isBootstrapped = true
+                DiagnosticsManager.shared.lifecycle.info(
+                    "AppStore deferred unlock bootstrap complete schema=\(self.currentSchemaVersion, privacy: .private)"
+                )
+            }
         } catch {
             DiagnosticsManager.shared.logError(.storage, operation: "reloadAll", error: error)
-            lastErrorMessage = l10n.errorMessage(for: error)
+            if !PendingIntentDispatcher.isDatabaseLockOrAccessError(error) {
+                lastErrorMessage = l10n.errorMessage(for: error)
+            }
         }
     }
 

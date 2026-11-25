@@ -6,11 +6,12 @@ import RhythmSharedBridge
 /// Coordinated domain service orchestrating validation, double-tap protection,
 /// persistence, active timers, snapshots, widget projection, and exports.
 public actor EventService {
-    private let repository: any EventRepository
-    private let clock: any Clock
-    private let validator: EventValidator
+    let repository: any EventRepository
+    let clock: any Clock
+    let validator: EventValidator
     private var doubleTapGuard: DoubleTapGuard
     private let widgetProjectionStore: WidgetProjectionStore?
+    let intentSpool: PendingIntentSpool?
     private let entitlementService: any EntitlementProviding
     private let syncEngine: any SyncEngine
 
@@ -21,7 +22,8 @@ public actor EventService {
         doubleTapWindowSeconds: TimeInterval = 2.5,
         widgetProjectionStore: WidgetProjectionStore? = nil,
         entitlementService: any EntitlementProviding = FreeCoreEntitlementService(),
-        syncEngine: any SyncEngine = LocalOnlySyncEngine()
+        syncEngine: any SyncEngine = LocalOnlySyncEngine(),
+        intentSpool: PendingIntentSpool? = nil
     ) {
         self.repository = repository
         self.clock = clock
@@ -30,6 +32,7 @@ public actor EventService {
         self.widgetProjectionStore = widgetProjectionStore
         self.entitlementService = entitlementService
         self.syncEngine = syncEngine
+        self.intentSpool = intentSpool
     }
 
     // MARK: - Logging Actions
@@ -615,6 +618,7 @@ public actor EventService {
 
     public func eraseAllData() async throws {
         try await repository.eraseAllData()
+        await intentSpool?.purge()
         try? await widgetProjectionStore?.purge()
         try? await syncEngine.resetLocalSyncState()
     }

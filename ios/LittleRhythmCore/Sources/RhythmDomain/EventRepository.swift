@@ -154,6 +154,8 @@ public protocol EventRepository: Sendable {
 
     func eraseAllData() async throws
     func schemaVersion() async throws -> Int
+    func hasAppliedIntentOp(id: UUID) async throws -> Bool
+    func markIntentOpApplied(id: UUID, at appliedAtUtc: Date) async throws
 }
 
 extension EventRepository {
@@ -168,6 +170,15 @@ extension EventRepository {
             newEventId: newEventId,
             now: now
         )
+    }
+
+    public func hasAppliedIntentOp(id: UUID) async throws -> Bool {
+        _ = id
+        return false
+    }
+
+    public func markIntentOpApplied(id: UUID, at appliedAtUtc: Date) async throws {
+        _ = (id, appliedAtUtc)
     }
 }
 

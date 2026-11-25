@@ -15,6 +15,7 @@ public enum DatabaseLocator {
     public static let defaultAppGroupIdentifier = "group.com.kljaja.littlerhythm"
     public static let appGroupInfoPlistKey = "LittleRhythmAppGroupIdentifier"
     public static let widgetProjectionFilename = "WidgetProjection.json"
+    public static let pendingIntentSpoolFilename = "PendingIntentOps.jsonl"
 
     public static func defaultDatabaseURL() throws -> URL {
         let appSupport = try FileManager.default.url(
@@ -23,9 +24,21 @@ public enum DatabaseLocator {
             appropriateFor: nil,
             create: true
         )
-        return appSupport
+        return
+            appSupport
             .appendingPathComponent(databaseDirectoryName, isDirectory: true)
             .appendingPathComponent(databaseFilename, isDirectory: false)
+    }
+
+    public static func pendingIntentSpoolURL(forDatabaseURL databaseURL: URL) -> URL {
+        databaseURL
+            .deletingLastPathComponent()
+            .appendingPathComponent(pendingIntentSpoolFilename, isDirectory: false)
+    }
+
+    public static func defaultPendingIntentSpoolURL() throws -> URL {
+        let databaseURL = try defaultDatabaseURL()
+        return pendingIntentSpoolURL(forDatabaseURL: databaseURL)
     }
 
     public static func exportTempDirectoryURL() -> URL {
@@ -65,7 +78,8 @@ public enum DatabaseLocator {
     /// after share/import completion, and during full local erase.
     public static func purgeTemporaryExportFiles() {
         let fileManager = FileManager.default
-        for dir in [exportTempDirectoryURL(), importStagingDirectoryURL()] where fileManager.fileExists(atPath: dir.path) {
+        for dir in [exportTempDirectoryURL(), importStagingDirectoryURL()]
+        where fileManager.fileExists(atPath: dir.path) {
             try? fileManager.removeItem(at: dir)
         }
     }
