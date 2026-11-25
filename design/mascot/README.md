@@ -1,7 +1,7 @@
 # Mali Ritam Mascot Specification & Asset Pipeline (`ADR-024`)
 
-> **Status:** Character direction **LOCKED** (Founder Decision #3 & #11, `2026-11-25`, [`ADR-024`](../../ios/DECISIONS.md)).
-> **Session 1 Scope Note:** Documentation and pipeline contract only. **Do NOT commit or copy mascot image files into the repository in Session 1.** Raw source JPEGs currently live off-repo at `/workspace/mascot-candidates/hedgehog02-states/` and will be curated and delivered via `design/mascot/incoming/` for **Session 11**.
+> **Status:** Character direction **LOCKED** (Founder Decision #3 & #11, `2026-11-25`, [`ADR-024`](../../ios/DECISIONS.md)). Founder source deliveries are staged in [`incoming/`](incoming/) (see that folder's README for the file manifest, gaps, and Session 11 conversion work).
+> **Session 1 Scope Note (historical):** Documentation and pipeline contract only were committed in Session 1. Raw source JPEGs were kept off-repo at `/workspace/mascot-candidates/hedgehog02-states/` until this incoming drop.
 
 ---
 
@@ -10,7 +10,7 @@
 - **Character:** **Gouache Hedgehog 02** — a warm, gender-neutral sitting hedgehog with a **cream face**, **sage and slate spines**, and a **terracotta belly**, painted in a **soft storybook gouache** style that harmonizes directly with our Calm Premium palette (linen `#F7F4EF`, botanical sage `#216052`, slate `#3B505C`, terracotta `#A85832`).
 - **Identity Rules:** Strictly **gender-neutral** and **not a baby** (zero bows, pacifiers, diapers, stethoscopes, thermometers, bottles, or gendered blue/pink accessories). Quiet, cozy, observant bedside companion — calm, never hyper or cartoonishly frantic.
 - **Signature Pose:** **Sleeping / curled-up** (`sleeping`) is the mascot's signature pose, featured prominently at night and on sleep-related or sparse rhythm empty states.
-- **Existing Off-Repo Source Art:** Candidate state JPEGs exist off-repo at `/workspace/mascot-candidates/hedgehog02-states/` covering `idle`, `blink`, `wave`, `privacy`, `sleeping`, `searching`, `reading`, and `resting` (some with night variants). Those off-repo files are founder working art — keep them out of Git until converted to transparent, curated `design/mascot/incoming/` deliveries for Session 11.
+- **Incoming Source Art:** Founder working masters now live in [`design/mascot/incoming/`](incoming/) as unprocessed 2048 × 2048 JPEGs (solid backgrounds, not yet the transparent 1024 px PNG/PDF export). Coverage: `idle` (day+night), `blink` (day only), `wave` (day only), `privacy` (day only), `sleeping` (day+night), `searching` (day only), `reading` (day only), `resting` (day+night). Five required night variants are still missing; see [`incoming/README.md`](incoming/README.md). Session 11 converts these into `Assets.xcassets` — do not bundle the JPEGs directly.
 
 ---
 
@@ -67,7 +67,7 @@ Every required state ships with **both** a `day` and a `night` variant using the
 - **Naming Convention:** `mascot_<state>_<day|night>` (lowercase ASCII snake_case, e.g., `mascot_sleeping_night.imageset`).
 
 ### Incoming -> Session 11 Integration Pipeline
-1. **Founder Curation & Delivery (Off-Repo -> `design/mascot/incoming/`):** Founder curates the transparent PNG/PDF exports from `/workspace/mascot-candidates/hedgehog02-states/` (running background removal, color-temperature night pass, and `blink` pixel alignment) and drops raw approved files into `design/mascot/incoming/` (staging only — **never** bundled directly into the iOS target).
+1. **Founder Curation & Delivery (Off-Repo -> `design/mascot/incoming/`):** The founder drop is staged in [`incoming/`](incoming/) (11 state JPEGs + contact sheet). Backgrounds are still solid and five required night variants are still missing. Remaining founder/Session 11 prep: generate the missing night paintings, run background removal or token matching (`#F7F4EF` / `#101413`), color-temperature night pass, and `blink` pixel alignment, producing transparent PNG/PDF masters. Incoming stays staging-only — **never** bundled directly into the iOS target.
 2. **Session 11 Conversion (Account A):** Account A converts/optimizes approved files from `design/mascot/incoming/` into `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/*.imageset` with explicit `light` / `dark` appearance slots (or explicit `mascot_<state>_<day|night>` sets bound to `NurseryPalette.resolvedTheme`), verifies every imageset is `<= 150 KB` and total mascot footprint is `<= 2 MB`, and wires the SwiftUI mascot component.
 
 ---
