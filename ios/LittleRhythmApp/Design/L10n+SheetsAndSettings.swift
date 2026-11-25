@@ -116,6 +116,9 @@ extension L10n {
             """
         )
     }
+    public var settingsLegalSection: String { pick("Privatnost i uslovi", "Privacy & terms") }
+    public var settingsPrivacyPolicyLink: String { pick("Politika privatnosti", "Privacy Policy") }
+    public var settingsTermsOfUseLink: String { pick("Uslovi korišćenja", "Terms of Use") }
     public var settingsDangerSection: String { pick("Brisanje lokalnih podataka", "Local data removal") }
     public var settingsEraseButton: String { pick("Obriši sve podatke", "Erase all data") }
     public var settingsEraseConfirmTitle: String {

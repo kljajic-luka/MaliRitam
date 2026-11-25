@@ -3,7 +3,7 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-25T13:16:00Z`
+- **Last Updated (UTC):** `2026-11-25T17:16:00Z`
 - **Verified `main` Head:** `polish/settings-haptics-and-3am-helpers` (#29 squash-merged; `98/98` tests, `306/306` bilingual keys, `57/57` hook & sensor tests)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none)* | — | — | **All PRs reconciled on `main`. Run 1 session at a time (`1 Goal = Hard Stop`).** | Clean |
+| *(open)* | `feat/domain-maliritam-com-and-settings-links` | **Account A** (UI / Config / Docs) | Switch canonical domain to `maliritam.com` (`Release.xcconfig`, `AppStore+Feedback.swift`, `PRIVACY_AND_APP_STORE_PACK.md`, `FOUNDER_DECISIONS.md`, `GLAVNI_KOMPAS.md`) + add Settings `Privacy Policy` & `Terms of Use` links (`SettingsLegalLinksSection.swift`, `309/309` keys, `100/100` tests) | **IN REVIEW** (awaiting Product Owner merge approval) |
 
 ## Recently Merged PRs
 

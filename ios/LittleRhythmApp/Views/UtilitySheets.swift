@@ -654,6 +654,7 @@ public struct SettingsSheet: View {
                     sharingBackupSection
                     exportSafetySection
                     diagnosticsAndHelpSection
+                    SettingsLegalLinksSection(l10n: l10n, palette: palette)
                     eraseSection
                 }
                 .padding(.horizontal, NotebookSpacing.screenInset)
