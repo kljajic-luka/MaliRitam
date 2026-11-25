@@ -8,5 +8,7 @@
 	<string>$(LR_APP_GROUP_ID)</string>
 	<key>LittleRhythmCaregiverPollURL</key>
 	<string>$(LR_CAREGIVER_POLL_URL)</string>
+	<key>LittleRhythmFeedbackBoardURL</key>
+	<string>$(LR_FEEDBACK_BOARD_URL)</string>
 </dict>
 </plist>

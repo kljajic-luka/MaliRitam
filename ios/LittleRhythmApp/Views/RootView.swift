@@ -17,6 +17,7 @@ public enum UtilitySheetKind: String, Identifiable {
     case settings
     case careManagement
     case backupImport
+    case feedback
 
     public var id: String { rawValue }
 }
@@ -90,6 +91,26 @@ public struct RootView: View {
                 DatabaseLocator.purgeTemporaryExportFiles()
             }
         }
+        .onChange(of: store.selectedTab) { _, nextTab in
+            switch nextTab {
+            case .rhythm:
+                Task { await store.recordFeedbackFeatureUsed(.ritam) }
+            case .science:
+                Task { await store.recordFeedbackFeatureUsed(.nauka) }
+            case .home, .history:
+                break
+            }
+        }
+        .onChange(of: activeUtilitySheet) { _, nextSheet in
+            switch nextSheet {
+            case .handoff:
+                Task { await store.recordFeedbackFeatureUsed(.handoff) }
+            case .checkup:
+                Task { await store.recordFeedbackFeatureUsed(.checkup) }
+            case .postcard, .settings, .careManagement, .backupImport, .feedback, nil:
+                break
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
             Task { await store.reloadAll() }
         }
@@ -134,12 +155,17 @@ public struct RootView: View {
                         },
                         onOpenPostcard: {
                             switchUtilitySheet(to: .postcard)
+                        },
+                        onOpenFeedback: {
+                            switchUtilitySheet(to: .feedback)
                         }
                     )
                 case .careManagement:
                     CareItemsManagementSheet(store: store, palette: palette)
                 case .backupImport:
                     BackupImportSheet(store: store, palette: palette)
+                case .feedback:
+                    FeedbackSheet(store: store, palette: palette)
                 }
             }
             .presentationBackground(palette.background)

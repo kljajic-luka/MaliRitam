@@ -530,6 +530,7 @@ public final class AppStore {
             _ = try await service.startSleepTimer(startedAtUtc: startedAtUtc, tags: tags)
             DiagnosticsManager.shared.timers.info("Sleep timer started")
             haptics.playSleepStarted(enabled: preferences.hapticsEnabled)
+            await recordFeedbackFeatureUsed(.sleepTimer)
             await reloadAll()
             return true
         } catch {
@@ -645,6 +646,7 @@ public final class AppStore {
             _ = try await service.startFeedTimer(side: side, startedAtUtc: startedAtUtc)
             DiagnosticsManager.shared.timers.info("Feed timer started")
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            await recordFeedbackFeatureUsed(.nursingTimer)
             await reloadAll()
             return true
         } catch {
@@ -846,6 +848,15 @@ public final class AppStore {
         lastErrorMessage = nil
         var next = preferences
         mutate(&next)
+        if next.sleepLiveActivityEnabled || next.feedLiveActivityEnabled {
+            next.feedbackFeatureUsage.markUsed(.liveActivity)
+        }
+        if next.homeWidgetEnabled {
+            next.feedbackFeatureUsage.markUsed(.homeWidget)
+        }
+        if next.lastBackupExportedAtUtc != nil {
+            next.feedbackFeatureUsage.markUsed(.backup)
+        }
 
         do {
             try await service.savePreferences(next)
@@ -1303,7 +1314,11 @@ public final class AppStore {
         }
     }
 
-    private func postAccessibilityAnnouncement(_ text: String) {
+    func setPreferencesSnapshot(_ next: UserPreferences) {
+        preferences = next
+    }
+
+    func postAccessibilityAnnouncement(_ text: String) {
         #if canImport(UIKit)
         UIAccessibility.post(notification: .announcement, argument: text)
         #else

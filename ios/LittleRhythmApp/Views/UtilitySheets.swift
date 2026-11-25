@@ -558,6 +558,7 @@ public struct SettingsSheet: View {
     let palette: NurseryPalette
     let onOpenBackupImport: (() -> Void)?
     let onOpenPostcard: (() -> Void)?
+    let onOpenFeedback: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -588,17 +589,20 @@ public struct SettingsSheet: View {
     // Fallback Sheet Presentation if parent closures omitted
     @State private var showPostcardFallback: Bool = false
     @State private var showBackupImportFallback: Bool = false
+    @State private var showFeedbackFallback: Bool = false
 
     public init(
         store: AppStore,
         palette: NurseryPalette,
         onOpenBackupImport: (() -> Void)? = nil,
-        onOpenPostcard: (() -> Void)? = nil
+        onOpenPostcard: (() -> Void)? = nil,
+        onOpenFeedback: (() -> Void)? = nil
     ) {
         self.store = store
         self.palette = palette
         self.onOpenBackupImport = onOpenBackupImport
         self.onOpenPostcard = onOpenPostcard
+        self.onOpenFeedback = onOpenFeedback
 
         let profile = store.babyProfile
         self._nicknameDraft = State(initialValue: profile.nickname ?? store.preferences.optionalBabyNickname ?? "")
@@ -639,6 +643,7 @@ public struct SettingsSheet: View {
                         }
                     }
 
+                    feedbackEntryRow
                     babyProfileSection
                     appearanceSection
                     languageSection
@@ -710,6 +715,11 @@ public struct SettingsSheet: View {
                     .presentationBackground(palette.background)
                     .tint(palette.accent)
             }
+            .sheet(isPresented: $showFeedbackFallback) {
+                FeedbackSheet(store: store, palette: palette)
+                    .presentationBackground(palette.background)
+                    .tint(palette.accent)
+            }
             .onDisappear {
                 DatabaseLocator.purgeTemporaryExportFiles()
             }
@@ -728,6 +738,42 @@ public struct SettingsSheet: View {
             }
         }
         .preferredColorScheme(palette.colorScheme)
+    }
+
+    // MARK: - Direct Maker Feedback Row
+
+    private var feedbackEntryRow: some View {
+        Button {
+            if let onOpenFeedback {
+                onOpenFeedback()
+            } else {
+                showFeedbackFallback = true
+            }
+        } label: {
+            HStack(spacing: NotebookSpacing.sm) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(l10n.settingsFeedbackRowTitle)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(palette.primaryText)
+                    Text(l10n.settingsFeedbackRowSubtitle)
+                        .font(.caption)
+                        .foregroundStyle(palette.secondaryText)
+                }
+                Spacer(minLength: NotebookSpacing.xs)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(palette.accent)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(
+            NotebookSecondaryActionRowStyle(
+                palette: palette,
+                minHeight: NotebookSpacing.actionRowMinHeight,
+                foregroundColor: palette.primaryText
+            )
+        )
     }
 
     // MARK: - Baby Profile

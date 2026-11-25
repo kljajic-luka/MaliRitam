@@ -91,6 +91,7 @@ def main() -> int:
         ios_root / "LittleRhythmCore/Sources/RhythmContent/MomSupportCatalog.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/FamilyPostcardFormatter.swift",
+        ios_root / "LittleRhythmCore/Sources/RhythmContent/FeedbackMessageBuilder.swift",
     ]
     swift_files = [p for d in swift_dirs for p in sorted(d.rglob("*.swift"))] + core_catalogs
     for path in swift_files:

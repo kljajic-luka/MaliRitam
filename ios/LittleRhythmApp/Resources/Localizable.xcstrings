@@ -3053,6 +3053,397 @@
         }
       }
     },
+    "feedback.attachSummaryCaption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only app version, language, theme, coarse active-days range, and feature flags — zero names, dates, notes, or daily care items."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo verzija aplikacije, jezik, tema, grubi opseg aktivnih dana i oznake funkcija — bez imena, datuma, beleški i Dnevne nege."
+          }
+        }
+      }
+    },
+    "feedback.attachSummaryToggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attach anonymous feature summary"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj anonimni pregled korišćenih funkcija"
+          }
+        }
+      }
+    },
+    "feedback.boardLinkTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse & vote on feature ideas"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregledaj i glasaj za ideje"
+          }
+        }
+      }
+    },
+    "feedback.copiedConfirmation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note copied"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poruka je kopirana"
+          }
+        }
+      }
+    },
+    "feedback.copyAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy note"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiraj poruku"
+          }
+        }
+      }
+    },
+    "feedback.homeCardBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If anything feels unclear or helpful, one sentence to the maker helps — no account, no tracking."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako nešto smeta ili pomaže, jedna rečenica autoru puno znači — bez naloga i bez praćenja."
+          }
+        }
+      }
+    },
+    "feedback.homeCardDismissAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne sada"
+          }
+        }
+      }
+    },
+    "feedback.homeCardOpenAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share a thought"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podeli utisak"
+          }
+        }
+      }
+    },
+    "feedback.homeCardTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How is Little Rhythm feeling so far?"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kako ti Mali Ritam služi do sada?"
+          }
+        }
+      }
+    },
+    "feedback.makerHeaderBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every note is read personally by the maker. One sentence is plenty, and no account is needed. Please never include baby names or care notes."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svaku poruku čitam lično. Jedna rečenica je sasvim dovoljna i nalog nije potreban. Molim te da u poruku ne upisuješ ime bebe ni beleške o nezi."
+          }
+        }
+      }
+    },
+    "feedback.makerHeaderTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write directly to the maker"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piši direktno autoru aplikacije"
+          }
+        }
+      }
+    },
+    "feedback.notePlaceholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One sentence, or leave blank..."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedna rečenica ili ostavi prazno..."
+          }
+        }
+      }
+    },
+    "feedback.noteSectionTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short note (optional)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kratka poruka (opciono)"
+          }
+        }
+      }
+    },
+    "feedback.previewToggleTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview exact text to share"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikaži tačan tekst koji se deli"
+          }
+        }
+      }
+    },
+    "feedback.settingsRowSubtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 seconds, no account — Viber, WhatsApp, or Mail"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 sekundi, bez naloga — Viber, WhatsApp ili Mail"
+          }
+        }
+      }
+    },
+    "feedback.settingsRowTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share feedback with the maker"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pošalji utisak autoru"
+          }
+        }
+      }
+    },
+    "feedback.shareAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share note (Viber, WhatsApp, Mail)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podeli poruku (Viber, WhatsApp, Mail)"
+          }
+        }
+      }
+    },
+    "feedback.sheetTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send feedback"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pošalji utisak"
+          }
+        }
+      }
+    },
+    "feedback.topic.bug": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bug"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greška"
+          }
+        }
+      }
+    },
+    "feedback.topic.calmAndClear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm & clear"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirno i jasno"
+          }
+        }
+      }
+    },
+    "feedback.topic.confusing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confusing"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nejasno"
+          }
+        }
+      }
+    },
+    "feedback.topic.idea": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idea"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideja"
+          }
+        }
+      }
+    },
+    "feedback.topicSectionTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a topic (one tap is enough)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izaberi temu (dovoljan je jedan dodir)"
+          }
+        }
+      }
+    },
     "handoff.disclaimer": {
       "extractionState": "manual",
       "localizations": {

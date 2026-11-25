@@ -73,6 +73,20 @@ public struct HomeView: View {
                     if store.preferences.momNotesEnabled, let note = store.currentMomNote {
                         momSupportStrip(note: note, locale: locale)
                     }
+
+                    if store.shouldShowHomeFeedbackCard(at: now) {
+                        HomeFeedbackPromptCard(
+                            l10n: l10n,
+                            palette: palette,
+                            onShareThought: {
+                                Task { await store.dismissHomeFeedbackPrompt() }
+                                onOpenUtility(.feedback)
+                            },
+                            onDismiss: {
+                                Task { await store.dismissHomeFeedbackPrompt() }
+                            }
+                        )
+                    }
                 }
                 .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.vertical, NotebookSpacing.md)
