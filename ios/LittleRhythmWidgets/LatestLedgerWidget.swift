@@ -38,7 +38,8 @@ public struct LatestLedgerProvider: TimelineProvider {
             let now = Date()
             let projection = try? await WidgetProjectionStore().read()
             let entry = LatestLedgerEntry(date: now, projection: projection)
-            let nextRefresh = Calendar.current.date(byAdding: .minute, value: 15, to: now)
+            let nextRefresh =
+                Calendar.current.date(byAdding: .minute, value: 15, to: now)
                 ?? now.addingTimeInterval(15 * 60)
             completion(Timeline(entries: [entry], policy: .after(nextRefresh)))
         }
@@ -56,21 +57,21 @@ private struct WidgetNotebookPalette {
     static func resolve(for colorScheme: ColorScheme) -> WidgetNotebookPalette {
         if colorScheme == .dark {
             return WidgetNotebookPalette(
-                background: Color(red: 18.0 / 255.0, green: 24.0 / 255.0, blue: 23.0 / 255.0), // #121817
-                surface: Color(red: 23.0 / 255.0, green: 31.0 / 255.0, blue: 29.0 / 255.0), // #171F1D
-                primaryText: Color(red: 230.0 / 255.0, green: 238.0 / 255.0, blue: 233.0 / 255.0), // #E6EEE9
-                secondaryText: Color(red: 161.0 / 255.0, green: 179.0 / 255.0, blue: 170.0 / 255.0), // #A1B3AA
-                accent: Color(red: 159.0 / 255.0, green: 217.0 / 255.0, blue: 194.0 / 255.0), // #9FD9C2
-                border: Color(red: 43.0 / 255.0, green: 56.0 / 255.0, blue: 53.0 / 255.0) // #2B3835
+                background: Color(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 19.0 / 255.0),  // #101413
+                surface: Color(red: 22.0 / 255.0, green: 27.0 / 255.0, blue: 26.0 / 255.0),  // #161B1A
+                primaryText: Color(red: 228.0 / 255.0, green: 230.0 / 255.0, blue: 225.0 / 255.0),  // #E4E6E1
+                secondaryText: Color(red: 163.0 / 255.0, green: 174.0 / 255.0, blue: 167.0 / 255.0),  // #A3AEA7
+                accent: Color(red: 152.0 / 255.0, green: 209.0 / 255.0, blue: 186.0 / 255.0),  // #98D1BA
+                border: Color(red: 44.0 / 255.0, green: 53.0 / 255.0, blue: 50.0 / 255.0)  // #2C3532
             )
         }
         return WidgetNotebookPalette(
-            background: Color(red: 247.0 / 255.0, green: 244.0 / 255.0, blue: 239.0 / 255.0), // #F7F4EF
-            surface: Color(red: 252.0 / 255.0, green: 251.0 / 255.0, blue: 248.0 / 255.0), // #FCFBF8
-            primaryText: Color(red: 33.0 / 255.0, green: 43.0 / 255.0, blue: 42.0 / 255.0), // #212B2A
-            secondaryText: Color(red: 59.0 / 255.0, green: 77.0 / 255.0, blue: 73.0 / 255.0), // #3B4D49
-            accent: Color(red: 33.0 / 255.0, green: 96.0 / 255.0, blue: 82.0 / 255.0), // #216052
-            border: Color(red: 221.0 / 255.0, green: 213.0 / 255.0, blue: 199.0 / 255.0) // #DDD5C7
+            background: Color(red: 247.0 / 255.0, green: 244.0 / 255.0, blue: 239.0 / 255.0),  // #F7F4EF
+            surface: Color(red: 252.0 / 255.0, green: 251.0 / 255.0, blue: 248.0 / 255.0),  // #FCFBF8
+            primaryText: Color(red: 33.0 / 255.0, green: 43.0 / 255.0, blue: 42.0 / 255.0),  // #212B2A
+            secondaryText: Color(red: 59.0 / 255.0, green: 77.0 / 255.0, blue: 73.0 / 255.0),  // #3B4D49
+            accent: Color(red: 33.0 / 255.0, green: 96.0 / 255.0, blue: 82.0 / 255.0),  // #216052
+            border: Color(red: 221.0 / 255.0, green: 213.0 / 255.0, blue: 199.0 / 255.0)  // #DDD5C7
         )
     }
 }
@@ -95,8 +96,8 @@ public struct LatestLedgerWidgetEntryView: View {
         return .srLatn
     }
 
-    private func pick(_ sr: String, _ en: String) -> String {
-        locale == .srLatn ? sr : en
+    private func pick(_ serbian: String, _ english: String) -> String {
+        locale == .srLatn ? serbian : english
     }
 
     public var body: some View {
@@ -105,6 +106,7 @@ public struct LatestLedgerWidgetEntryView: View {
                 Image(systemName: "book.closed")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(palette.accent)
+                    .accessibilityHidden(true)
                 Text(pick("Poslednji zapisi", "Latest records"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(palette.secondaryText)
@@ -182,6 +184,7 @@ public struct LatestLedgerWidgetEntryView: View {
                 Image(systemName: icon)
                     .font(.caption2)
                     .foregroundStyle(palette.secondaryText)
+                    .accessibilityHidden(true)
             }
             Text(label)
                 .font(.caption.weight(.medium))
@@ -203,27 +206,27 @@ public struct LatestLedgerWidgetEntryView: View {
 
     private func formattedTimestamp(date: Date?) -> String {
         guard let date else { return "—" }
-        let tz = TimeZone.current
-        let clock = SerbianFormatter.formatClock24(date, in: tz)
+        let timeZone = TimeZone.current
+        let clock = SerbianFormatter.formatClock24(date, in: timeZone)
         if family == .systemSmall {
             let relative = SerbianFormatter.formatRelativeFreshness(from: date, to: entry.date, locale: locale)
-            let dayHeading = localizedDayHeading(for: date, timeZone: tz)
+            let dayHeading = localizedDayHeading(for: date, timeZone: timeZone)
             if dayHeading == (locale == .srLatn ? "Danas" : "Today") {
                 return clock
             }
             return relative.count <= 14 ? relative : "\(dayHeading) · \(clock)"
         }
-        let dayHeading = localizedDayHeading(for: date, timeZone: tz)
+        let dayHeading = localizedDayHeading(for: date, timeZone: timeZone)
         return "\(dayHeading) · \(clock)"
     }
 
     private func formattedSleepTimestamp(start: Date?, end: Date?) -> String {
         guard let anchor = end ?? start else { return "—" }
-        let tz = TimeZone.current
+        let timeZone = TimeZone.current
         if family == .systemMedium, let start, let end {
-            let dayHeading = localizedDayHeading(for: end, timeZone: tz)
-            let startClock = SerbianFormatter.formatClock24(start, in: tz)
-            let endClock = SerbianFormatter.formatClock24(end, in: tz)
+            let dayHeading = localizedDayHeading(for: end, timeZone: timeZone)
+            let startClock = SerbianFormatter.formatClock24(start, in: timeZone)
+            let endClock = SerbianFormatter.formatClock24(end, in: timeZone)
             return "\(dayHeading) · \(startClock)–\(endClock)"
         }
         return formattedTimestamp(date: anchor)

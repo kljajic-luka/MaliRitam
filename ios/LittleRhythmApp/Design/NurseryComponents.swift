@@ -104,7 +104,7 @@ public func notebookTextField(
     palette: NurseryPalette,
     axis: Axis = .vertical
 ) -> some View {
-    let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+    let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
     TextField(
         "",
         text: text,

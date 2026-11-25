@@ -36,6 +36,15 @@ opt_in_rules:
   - sorted_imports
 
 # AI-friendly modularity & complexity caps
+identifier_name:
+  excluded:
+    - id
+    - xs
+    - sm
+    - md
+    - lg
+    - xl
+
 file_length:
   warning: 300
   error: 400

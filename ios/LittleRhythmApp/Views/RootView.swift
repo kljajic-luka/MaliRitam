@@ -6,7 +6,6 @@ public enum CaptureSheetKind: String, Identifiable {
     case diaper
     case sleep
     case editActiveSleep
-
     public var id: String { rawValue }
 }
 
@@ -18,7 +17,6 @@ public enum UtilitySheetKind: String, Identifiable {
     case careManagement
     case backupImport
     case feedback
-
     public var id: String { rawValue }
 }
 
@@ -31,27 +29,17 @@ public struct RootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    @State private var activeCaptureSheet: CaptureSheetKind? = nil
+    @State private var activeCaptureSheet: CaptureSheetKind?
     @State private var captureSheetDetent: PresentationDetent = .large
-    @State private var activeUtilitySheet: UtilitySheetKind? = nil
-    @State private var pendingUtilitySheet: UtilitySheetKind? = nil
+    @State private var activeUtilitySheet: UtilitySheetKind?
+    @State private var pendingUtilitySheet: UtilitySheetKind?
+    @State private var tabBounceCounts: [MainTab: Int] = [:]
 
-    public init(store: AppStore) {
-        self.store = store
-    }
+    public init(store: AppStore) { self.store = store }
 
-    private var resolvedTheme: ResolvedTheme {
-        store.resolvedTheme(systemIsDark: systemColorScheme == .dark)
-    }
-
-    private var palette: NurseryPalette {
-        NurseryPalette.palette(for: resolvedTheme)
-    }
-
-    private var l10n: L10n {
-        store.l10n
-    }
-
+    private var resolvedTheme: ResolvedTheme { store.resolvedTheme(systemIsDark: systemColorScheme == .dark) }
+    private var palette: NurseryPalette { NurseryPalette.palette(for: resolvedTheme) }
+    private var l10n: L10n { store.l10n }
     private var trailingToolbarPlacement: ToolbarItemPlacement {
         #if os(iOS)
         return .topBarTrailing
@@ -62,27 +50,19 @@ public struct RootView: View {
 
     public var body: some View {
         ZStack {
-            palette.background
-                .ignoresSafeArea()
-
+            palette.background.ignoresSafeArea()
             if !store.isBootstrapped {
-                ProgressView()
-                    .tint(palette.primaryText)
+                ProgressView().tint(palette.primaryText)
             } else if !store.preferences.hasCompletedOnboarding {
                 OnboardingView(store: store, palette: palette)
             } else {
                 mainShell
             }
-
-            if store.isPrivacyShieldActive {
-                privacyShieldOverlay
-            }
+            if store.isPrivacyShieldActive { privacyShieldOverlay }
         }
         .preferredColorScheme(palette.colorScheme)
         .tint(palette.accent)
-        .task {
-            await store.bootstrap()
-        }
+        .task { await store.bootstrap() }
         .onChange(of: scenePhase) { _, newPhase in
             store.isPrivacyShieldActive = (newPhase != .active)
             if newPhase == .active {
@@ -93,127 +73,100 @@ public struct RootView: View {
         }
         .onChange(of: store.selectedTab) { _, nextTab in
             store.recordTabVisit(nextTab)
+            if !reduceMotion { tabBounceCounts[nextTab, default: 0] += 1 }
         }
-        .onChange(of: activeUtilitySheet) { _, nextSheet in
-            store.recordUtilitySheetVisit(nextSheet)
-        }
+        .onChange(of: activeUtilitySheet) { _, nextSheet in store.recordUtilitySheetVisit(nextSheet) }
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
             Task { await store.reloadAll() }
         }
         .sheet(item: $activeCaptureSheet) { sheet in
-            Group {
-                switch sheet {
-                case .feed:
-                    FeedCaptureSheet(store: store, palette: palette)
-                case .diaper:
-                    DiaperCaptureSheet(store: store, palette: palette)
-                case .sleep:
-                    SleepCaptureSheet(store: store, palette: palette, editingActiveSleep: false)
-                case .editActiveSleep:
-                    EditActiveSleepSheet(store: store, palette: palette)
-                }
-            }
-            .presentationDetents([.medium, .large], selection: $captureSheetDetent)
-            .presentationDragIndicator(.visible)
-            .presentationBackground(palette.background)
-            .tint(palette.accent)
+            styledSheet(captureSheetContent(for: sheet))
+                .presentationDetents([.medium, .large], selection: $captureSheetDetent)
+                .presentationDragIndicator(.visible)
         }
         .sheet(item: $activeUtilitySheet, onDismiss: handleUtilitySheetDismiss) { sheet in
-            Group {
-                switch sheet {
-                case .handoff:
-                    ShiftHandoffSheet(store: store, palette: palette)
-                case .checkup:
-                    CheckupSheet(store: store, palette: palette)
-                case .postcard:
-                    FamilyPostcardSheet(store: store, palette: palette)
-                case .settings:
-                    SettingsSheet(
-                        store: store,
-                        palette: palette,
-                        onOpenBackupImport: {
-                            switchUtilitySheet(to: .backupImport)
-                        },
-                        onOpenPostcard: {
-                            switchUtilitySheet(to: .postcard)
-                        },
-                        onOpenFeedback: {
-                            switchUtilitySheet(to: .feedback)
-                        }
-                    )
-                case .careManagement:
-                    CareItemsManagementSheet(store: store, palette: palette)
-                case .backupImport:
-                    BackupImportSheet(store: store, palette: palette)
-                case .feedback:
-                    FeedbackSheet(store: store, palette: palette)
-                }
-            }
-            .presentationBackground(palette.background)
-            .tint(palette.accent)
+            styledSheet(utilitySheetContent(for: sheet))
         }
+        .hapticsEnabled(store.preferences.hapticsEnabled)
+        .motionClock(store.clock)
     }
 
     private var mainShell: some View {
         TabView(selection: $store.selectedTab) {
-            NavigationStack {
-                notebookNavigationChrome(title: l10n.appName) {
-                    HomeView(
-                        store: store,
-                        palette: palette,
-                        onOpenCapture: { kind in
-                            store.dismissError()
-                            captureSheetDetent = .large
-                            activeCaptureSheet = kind
-                        },
-                        onOpenUtility: { utility in
-                            store.dismissError()
-                            activeUtilitySheet = utility
-                        }
-                    )
-                }
+            notebookTab(.home, nav: l10n.appName, title: l10n.tabHome, symbol: "house") {
+                HomeView(store: store, palette: palette, onOpenCapture: openCapture, onOpenUtility: openUtility)
             }
-            .tag(MainTab.home)
-            .tabItem {
-                Label(l10n.tabHome, systemImage: "house")
+            notebookTab(.rhythm, title: l10n.tabRhythm, symbol: "clock") {
+                RitamView(store: store, palette: palette)
             }
+            notebookTab(.science, title: l10n.tabScience, symbol: "book") {
+                NaukaView(store: store, palette: palette)
+            }
+            notebookTab(.history, title: l10n.tabHistory, symbol: "list.bullet.rectangle.portrait") {
+                HistoryView(store: store, palette: palette, onOpenCareManagement: { openUtility(.careManagement) })
+            }
+        }
+        .haptic(.tabChange, trigger: store.selectedTab)
+    }
+}
 
-            NavigationStack {
-                notebookNavigationChrome(title: l10n.tabRhythm) {
-                    RitamView(store: store, palette: palette)
+extension RootView {
+    @ViewBuilder
+    private func notebookTab<Content: View>(
+        _ tab: MainTab,
+        nav: String? = nil,
+        title: String,
+        symbol: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        NavigationStack { notebookNavigationChrome(title: nav ?? title, content: content) }
+            .tag(tab)
+            .tabItem {
+                Label {
+                    Text(title)
+                } icon: {
+                    Image(systemName: store.selectedTab == tab ? "\(symbol).fill" : symbol)
+                        .symbolEffect(.bounce, value: tabBounceCounts[tab, default: 0])
+                        .accessibilityHidden(true)
                 }
             }
-            .tag(MainTab.rhythm)
-            .tabItem {
-                Label(l10n.tabRhythm, systemImage: "clock")
-            }
+    }
 
-            NavigationStack {
-                notebookNavigationChrome(title: l10n.tabScience) {
-                    NaukaView(store: store, palette: palette)
-                }
-            }
-            .tag(MainTab.science)
-            .tabItem {
-                Label(l10n.tabScience, systemImage: "book")
-            }
+    private func styledSheet<Content: View>(_ content: Content) -> some View {
+        content
+            .presentationBackground(palette.background)
+            .tint(palette.accent)
+            .hapticsEnabled(store.preferences.hapticsEnabled)
+            .motionClock(store.clock)
+    }
 
-            NavigationStack {
-                notebookNavigationChrome(title: l10n.tabHistory) {
-                    HistoryView(
-                        store: store,
-                        palette: palette,
-                        onOpenCareManagement: {
-                            store.dismissError()
-                            activeUtilitySheet = .careManagement
-                        }
-                    )
-                }
-            }
-            .tag(MainTab.history)
-            .tabItem {
-                Label(l10n.tabHistory, systemImage: "list.bullet.rectangle.portrait")
-            }
+    @ViewBuilder
+    private func captureSheetContent(for sheet: CaptureSheetKind) -> some View {
+        switch sheet {
+        case .feed: FeedCaptureSheet(store: store, palette: palette)
+        case .diaper: DiaperCaptureSheet(store: store, palette: palette)
+        case .sleep: SleepCaptureSheet(store: store, palette: palette, editingActiveSleep: false)
+        case .editActiveSleep: EditActiveSleepSheet(store: store, palette: palette)
+        }
+    }
+
+    @ViewBuilder
+    private func utilitySheetContent(for sheet: UtilitySheetKind) -> some View {
+        switch sheet {
+        case .handoff: ShiftHandoffSheet(store: store, palette: palette)
+        case .checkup: CheckupSheet(store: store, palette: palette)
+        case .postcard: FamilyPostcardSheet(store: store, palette: palette)
+        case .settings:
+            SettingsSheet(
+                store: store,
+                palette: palette,
+                onOpenBackupImport: { switchUtilitySheet(to: .backupImport) },
+                onOpenPostcard: { switchUtilitySheet(to: .postcard) },
+                onOpenFeedback: { switchUtilitySheet(to: .feedback) }
+            )
+        case .careManagement: CareItemsManagementSheet(store: store, palette: palette)
+        case .backupImport: BackupImportSheet(store: store, palette: palette)
+        case .feedback: FeedbackSheet(store: store, palette: palette)
         }
     }
 
@@ -227,90 +180,75 @@ public struct RootView: View {
             content()
         }
         .navigationTitle(title)
-        .toolbar {
-            ToolbarItemGroup(placement: trailingToolbarPlacement) {
-                if !dynamicTypeSize.isAccessibilitySize {
-                    Button {
-                        store.dismissError()
-                        activeUtilitySheet = .handoff
-                    } label: {
-                        Text(l10n.screenHandoffTitle)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(palette.primaryText)
-                            .lineLimit(1)
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                }
-
-                Menu {
-                    if dynamicTypeSize.isAccessibilitySize {
-                        Button {
-                            store.dismissError()
-                            activeUtilitySheet = .handoff
-                        } label: {
-                            Label(l10n.screenHandoffTitle, systemImage: "arrow.left.arrow.right")
-                        }
-                    }
-
-                    Button {
-                        store.dismissError()
-                        activeUtilitySheet = .checkup
-                    } label: {
-                        Label(l10n.screenCheckupTitle, systemImage: "doc.text")
-                    }
-
-                    Button {
-                        store.dismissError()
-                        activeUtilitySheet = .postcard
-                    } label: {
-                        Label(l10n.screenPostcardTitle, systemImage: "envelope.open")
-                    }
-
-                    Divider()
-
-                    Button {
-                        Task { await store.cycleQuickTheme(systemIsDark: systemColorScheme == .dark) }
-                    } label: {
-                        Label(
-                            resolvedTheme == .night ? l10n.themeDayName : l10n.themeNightName,
-                            systemImage: resolvedTheme == .night ? "sun.max" : "moon"
-                        )
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(palette.primaryText)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(l10n.moreMenuTitle)
-
-                Button {
-                    store.dismissError()
-                    activeUtilitySheet = .settings
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(palette.primaryText)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(l10n.screenSettingsTitle)
-            }
-        }
-
+        .toolbar { ToolbarItemGroup(placement: trailingToolbarPlacement) { trailingToolbarItems } }
         #if os(iOS)
-        base
-            .navigationBarTitleDisplayMode(.large)
-            .toolbarBackground(palette.background, for: .navigationBar)
+        base.navigationBarTitleDisplayMode(.large).toolbarBackground(palette.background, for: .navigationBar)
         #else
         base
         #endif
     }
 
-    private func handleUtilitySheetDismiss() {
-        if let next = pendingUtilitySheet {
-            pendingUtilitySheet = nil
-            activeUtilitySheet = next
+    @ViewBuilder
+    private var trailingToolbarItems: some View {
+        if !dynamicTypeSize.isAccessibilitySize {
+            Button {
+                openUtility(.handoff)
+            } label: {
+                Text(l10n.screenHandoffTitle)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(palette.primaryText)
+                    .lineLimit(1)
+                    .frame(minWidth: 44, minHeight: 44)
+            }
         }
+        Menu {
+            if dynamicTypeSize.isAccessibilitySize {
+                Button(l10n.screenHandoffTitle, systemImage: "arrow.left.arrow.right") { openUtility(.handoff) }
+            }
+            Button(l10n.screenCheckupTitle, systemImage: "doc.text") { openUtility(.checkup) }
+            Button(l10n.screenPostcardTitle, systemImage: "envelope.open") { openUtility(.postcard) }
+            Divider()
+            Button(
+                resolvedTheme == .night ? l10n.themeDayName : l10n.themeNightName,
+                systemImage: resolvedTheme == .night ? "sun.max" : "moon"
+            ) {
+                Task { await store.cycleQuickTheme(systemIsDark: systemColorScheme == .dark) }
+            }
+        } label: {
+            toolbarIcon("ellipsis.circle")
+        }
+        .accessibilityLabel(l10n.moreMenuTitle)
+        Button {
+            openUtility(.settings)
+        } label: {
+            toolbarIcon("gearshape")
+        }
+        .accessibilityLabel(l10n.screenSettingsTitle)
+    }
+
+    private func toolbarIcon(_ systemName: String) -> some View {
+        Image(systemName: systemName)
+            .font(.body.weight(.medium))
+            .foregroundStyle(palette.primaryText)
+            .frame(width: 44, height: 44)
+            .accessibilityHidden(true)
+    }
+
+    private func openCapture(_ kind: CaptureSheetKind) {
+        store.dismissError()
+        captureSheetDetent = .large
+        activeCaptureSheet = kind
+    }
+
+    private func openUtility(_ utility: UtilitySheetKind) {
+        store.dismissError()
+        activeUtilitySheet = utility
+    }
+
+    private func handleUtilitySheetDismiss() {
+        guard let next = pendingUtilitySheet else { return }
+        pendingUtilitySheet = nil
+        activeUtilitySheet = next
     }
 
     private func switchUtilitySheet(to next: UtilitySheetKind) {
@@ -328,45 +266,12 @@ public struct RootView: View {
         if store.lastErrorMessage != nil || store.undoBanner != nil {
             VStack(spacing: NotebookSpacing.xs) {
                 if let errorMessage = store.lastErrorMessage {
-                    InlineErrorBanner(
-                        message: errorMessage,
-                        closeTitle: l10n.closeAction,
-                        palette: palette
-                    ) {
+                    InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
                         store.dismissError()
                     }
                     .padding(.horizontal, NotebookSpacing.screenInset)
                 }
-
-                if let undoBanner = store.undoBanner {
-                    HStack(spacing: NotebookSpacing.sm) {
-                        Text(l10n.undoBannerTitle(for: undoBanner))
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(palette.primaryText)
-                        Spacer()
-                        Button {
-                            Task { await store.performUndo() }
-                        } label: {
-                            Text(l10n.undoBannerActionTitle(for: undoBanner))
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(palette.accent)
-                                .frame(minWidth: 48, minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .padding(.horizontal, NotebookSpacing.md)
-                    .padding(.vertical, NotebookSpacing.xxs)
-                    .background(
-                        RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
-                            .fill(palette.elevatedSurface)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
-                            .stroke(palette.border, lineWidth: 1)
-                    )
-                    .padding(.horizontal, NotebookSpacing.screenInset)
-                }
+                if let undoBanner = store.undoBanner { undoBannerRow(undoBanner) }
             }
             .padding(.top, NotebookSpacing.xs)
             .padding(.bottom, NotebookSpacing.xxs)
@@ -375,20 +280,39 @@ public struct RootView: View {
         }
     }
 
+    private func undoBannerRow(_ undoBanner: UndoBannerState) -> some View {
+        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
+        return HStack(spacing: NotebookSpacing.sm) {
+            Text(l10n.undoBannerTitle(for: undoBanner))
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(palette.primaryText)
+            Spacer()
+            Button {
+                Task { await store.performUndo() }
+            } label: {
+                Text(l10n.undoBannerActionTitle(for: undoBanner))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(palette.accent)
+                    .frame(minWidth: 48, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, NotebookSpacing.md)
+        .padding(.vertical, NotebookSpacing.xxs)
+        .background(shape.fill(palette.elevatedSurface))
+        .overlay(shape.stroke(palette.border, lineWidth: 1))
+        .padding(.horizontal, NotebookSpacing.screenInset)
+    }
+
     private var privacyShieldOverlay: some View {
         ZStack {
             palette.background.ignoresSafeArea()
             VStack(spacing: NotebookSpacing.sm) {
                 Image(systemName: "moon.stars")
-                    .font(.title2)
-                    .imageScale(.large)
-                    .foregroundStyle(palette.accent)
-                Text(l10n.appName)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(palette.primaryText)
-                Text(l10n.privacyShieldSubtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(palette.secondaryText)
+                    .font(.title2).imageScale(.large).foregroundStyle(palette.accent).accessibilityHidden(true)
+                Text(l10n.appName).font(.title2.weight(.semibold)).foregroundStyle(palette.primaryText)
+                Text(l10n.privacyShieldSubtitle).font(.subheadline).foregroundStyle(palette.secondaryText)
             }
             .padding(NotebookSpacing.lg)
         }

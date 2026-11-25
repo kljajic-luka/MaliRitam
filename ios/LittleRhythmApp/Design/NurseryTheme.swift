@@ -1,8 +1,8 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Quiet Bedside Notebook visual palette for Day (`Jutarnji lan`) and
-/// Night (`Noćni mir`), meeting >= 4.5:1 text and >= 3:1 UI contrast.
+/// Calm Premium (v3, ADR-024) visual palette for Day (`Jutarnji lan`) and
+/// Night v3 (`Noćni mir`), meeting >= 4.5:1 text and >= 3:1 UI/tint contrast.
 public struct NurseryPalette: Sendable {
     public let resolvedTheme: ResolvedTheme
     public let background: Color
@@ -17,6 +17,14 @@ public struct NurseryPalette: Sendable {
     public let sleepAccent: Color
     public let warningAccent: Color
     public let onAccentText: Color
+
+    // Soft category tints (~12% solid blends toward `surface`, ADR-024)
+    public let tintFeed: Color
+    public let tintFeedInk: Color
+    public let tintDiaper: Color
+    public let tintDiaperInk: Color
+    public let tintSleep: Color
+    public let tintSleepInk: Color
 
     // Disciplined data-visualization tones (`Ritam` charts only)
     public let chartDaySleep: Color
@@ -44,6 +52,12 @@ public struct NurseryPalette: Sendable {
         sleepAccent: Color(hex: 0x216052),
         warningAccent: Color(hex: 0x9E3B2B),
         onAccentText: Color(hex: 0xFFFFFF),
+        tintFeed: Color(hex: 0xF2E7E0),
+        tintFeedInk: Color(hex: 0x944926),
+        tintDiaper: Color(hex: 0xE2ECE7),
+        tintDiaperInk: Color(hex: 0x216052),
+        tintSleep: Color(hex: 0xE4E9EE),
+        tintSleepInk: Color(hex: 0x3B505C),
         chartDaySleep: Color(hex: 0x216052),
         chartNightSleep: Color(hex: 0x3B505C),
         chartFeedMarker: Color(hex: 0xA85832),
@@ -54,50 +68,65 @@ public struct NurseryPalette: Sendable {
 
     public static let night = NurseryPalette(
         resolvedTheme: .night,
-        background: Color(hex: 0x121817),
-        surface: Color(hex: 0x171F1D),
-        elevatedSurface: Color(hex: 0x1E2826),
-        border: Color(hex: 0x2B3835),
-        primaryText: Color(hex: 0xE6EEE9),
-        secondaryText: Color(hex: 0xA1B3AA),
-        accent: Color(hex: 0x9FD9C2),
-        feedAccent: Color(hex: 0x9FD9C2),
-        diaperAccent: Color(hex: 0x9FD9C2),
-        sleepAccent: Color(hex: 0x9FD9C2),
+        background: Color(hex: 0x101413),
+        surface: Color(hex: 0x161B1A),
+        elevatedSurface: Color(hex: 0x1D2422),
+        border: Color(hex: 0x2C3532),
+        primaryText: Color(hex: 0xE4E6E1),
+        secondaryText: Color(hex: 0xA3AEA7),
+        accent: Color(hex: 0x98D1BA),
+        feedAccent: Color(hex: 0x98D1BA),
+        diaperAccent: Color(hex: 0x98D1BA),
+        sleepAccent: Color(hex: 0x98D1BA),
         warningAccent: Color(hex: 0xE08A79),
-        onAccentText: Color(hex: 0x121817),
-        chartDaySleep: Color(hex: 0x9FD9C2),
+        onAccentText: Color(hex: 0x101413),
+        tintFeed: Color(hex: 0x2E2B25),
+        tintFeedInk: Color(hex: 0xE29E78),
+        tintDiaper: Color(hex: 0x26312D),
+        tintDiaperInk: Color(hex: 0x98D1BA),
+        tintSleep: Color(hex: 0x232B30),
+        tintSleepInk: Color(hex: 0x8BA9BC),
+        chartDaySleep: Color(hex: 0x98D1BA),
         chartNightSleep: Color(hex: 0x8BA9BC),
         chartFeedMarker: Color(hex: 0xE29E78),
         chartNightBand: Color(hex: 0x8BA9BC, alpha: 0.12),
-        chartDiaperWet: Color(hex: 0x9FD9C2),
+        chartDiaperWet: Color(hex: 0x98D1BA),
         chartDiaperDirty: Color(hex: 0xE29E78)
     )
 
     public static func palette(for theme: ResolvedTheme) -> NurseryPalette {
-        switch theme {
-        case .day:
-            return .day
-        case .night:
-            return .night
-        }
+        theme == .day ? .day : .night
     }
 
     public func accent(for kind: EventKind) -> Color {
         switch kind {
-        case .feed:
-            return feedAccent
-        case .diaper:
-            return diaperAccent
-        case .sleep:
-            return sleepAccent
-        case .tummyTime:
-            return accent
+        case .feed: return feedAccent
+        case .diaper: return diaperAccent
+        case .sleep: return sleepAccent
+        case .tummyTime: return accent
+        }
+    }
+
+    public func tint(for kind: EventKind) -> Color {
+        switch kind {
+        case .feed: return tintFeed
+        case .diaper: return tintDiaper
+        case .sleep: return tintSleep
+        case .tummyTime: return elevatedSurface
+        }
+    }
+
+    public func tintInk(for kind: EventKind) -> Color {
+        switch kind {
+        case .feed: return tintFeedInk
+        case .diaper: return tintDiaperInk
+        case .sleep: return tintSleepInk
+        case .tummyTime: return accent
         }
     }
 }
 
-/// Strict spacing and hit-target scale (4, 8, 12, 16, 20, 24, 32 pt).
+/// Strict spacing, hit-target, and two-radius scale (`20 pt` containers / `12 pt` controls, ADR-024).
 public enum NotebookSpacing {
     public static let xxs: CGFloat = 4
     public static let xs: CGFloat = 8
@@ -109,8 +138,8 @@ public enum NotebookSpacing {
 
     public static let actionRowMinHeight: CGFloat = 52
     public static let minHitTarget: CGFloat = 44
-    public static let surfaceCornerRadius: CGFloat = 16
-    public static let controlCornerRadius: CGFloat = 14
+    public static let surfaceCornerRadius: CGFloat = 20
+    public static let controlCornerRadius: CGFloat = 12
     public static let dividerHeight: CGFloat = 1
 }
 

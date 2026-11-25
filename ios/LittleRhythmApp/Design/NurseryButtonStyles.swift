@@ -1,4 +1,26 @@
+import LittleRhythmCore
 import SwiftUI
+
+/// Tactile pressable button style driven by the ADR-024 `press` token
+/// (`scale 0.96` with `spring(duration: 0.22, bounce: 0)`; `opacity 0.85` under Reduce Motion).
+public struct PressableButtonStyle: ButtonStyle {
+    public init() {}
+    public func makeBody(configuration: Configuration) -> some View { ButtonBody(configuration: configuration) }
+
+    private struct ButtonBody: View {
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.motionClock) private var clock
+        let configuration: Configuration
+        var body: some View {
+            let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
+            configuration.label
+                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
+                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
+                .animation(resolved.animation, value: configuration.isPressed)
+                .contentShape(Rectangle())
+        }
+    }
+}
 
 /// >= 52pt full-width filled primary action row style with AX5 Dynamic Type wrapping.
 public struct NurseryPrimaryButtonStyle: ButtonStyle {
@@ -135,7 +157,7 @@ public struct NurseryChipButtonStyle: ButtonStyle {
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
         configuration.label
             .font(.subheadline.weight(isSelected ? .semibold : .medium))
             .foregroundStyle(isSelected ? palette.onAccentText : palette.primaryText)
