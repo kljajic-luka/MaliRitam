@@ -54,20 +54,19 @@ Target tokens for later matching: Day `#F7F4EF` `(247, 244, 239)`, Night v3 `#10
 
 No individual file was missing for a state that appears on the contact sheet, so **nothing was cropped from the sheet**. The 2048 × 2048 JPEGs are the masters.
 
-## Gaps versus the Session 11 / README required set
+## Night variants added later
 
-Every required state needs **both** a day and a night variant. Present: 11 of 16 required files. Optional `peek` is also absent (Session 11 decides whether to use it).
+The five night variants missing from the first import were made in Gemini from each day master, with `mascot_idle_night` as the style reference. Luka approved adding them on 25 Nov 2026. In privacy and reading, the belly and the book come out slightly darker than in the day versions.
 
-| Missing file | Notes |
-|---|---|
-| `mascot_blink_night` | Not in the individual set and **not** on the contact sheet. Needed for the night eyelid crossfade. |
-| `mascot_wave_night` | Not in the individual set and **not** on the contact sheet. Needed if onboarding can appear at night. |
-| `mascot_privacy_night` | Not in the individual set and **not** on the contact sheet. |
-| `mascot_searching_night` | Not in the individual set and **not** on the contact sheet. |
-| `mascot_reading_night` | Not in the individual set and **not** on the contact sheet. |
-| `mascot_peek_day` / `mascot_peek_night` | Optional. Leave out unless Session 11 chooses the save-moment peek. |
+| File | State | Mode | Format | Size | Bytes | Median bg | SHA-256 (12) | Status |
+|---|---|---|---|---|---:|---|---|---|
+| `mascot_blink_night.jpeg` | `blink` | night | JPEG RGB | 2048 × 2048 | 1,417,106 | `#181A17` | `0d359fa78f90` | Required (Gemini-generated from the day master + idle_night style, 25 Nov 2026) |
+| `mascot_wave_night.jpeg` | `wave` | night | JPEG RGB | 2048 × 2048 | 1,426,904 | `#171916` | `72312ae0a0b3` | Required (Gemini-generated from the day master + idle_night style, 25 Nov 2026) |
+| `mascot_privacy_night.jpeg` | `privacy` | night | JPEG RGB | 2048 × 2048 | 1,222,069 | `#171916` | `47db6222b63f` | Required (Gemini-generated from the day master + idle_night style, 25 Nov 2026) |
+| `mascot_searching_night.jpeg` | `searching` | night | JPEG RGB | 2048 × 2048 | 1,263,885 | `#181A17` | `c3ae2249f6be` | Required (Gemini-generated from the day master + idle_night style, 25 Nov 2026) |
+| `mascot_reading_night.jpeg` | `reading` | night | JPEG RGB | 2048 × 2048 | 1,365,102 | `#181A17` | `40d12100b471` | Required (Gemini-generated from the day master + idle_night style, 25 Nov 2026) |
 
-`REQ-0` in Session 11 says: if `design/mascot/incoming/` lacks required states, **stop at the gate and list the missing files**. That list is the five night variants above. Recommended path: generate those five night paintings (same pose as the day file, dimmed moonlit gouache, readable on `#101413`) and drop them here before or at the start of Session 11. A documented temporary fallback (reuse the day master on night surfaces) is a founder call, not something this import invents.
+All 16 required files (8 states, day and night) are now present. Optional `peek` day/night is still absent; Session 11 decides whether it's needed.
 
 ## Curation notes for Session 11
 
@@ -81,5 +80,5 @@ Every required state needs **both** a day and a night variant. Present: 11 of 16
 - [x] Character direction locked (gouache hedgehog 02) and all delivered states are the same character
 - [ ] Transparent edges / 1024 PNG masters / catalog budget — **Session 11**
 - [ ] Exact `blink` pixel twin — **verify in Session 11**
-- [ ] All required night variants present — **5 still missing**
+- [x] All required night variants present (5 added from Gemini)
 - [ ] Optional `peek` — **Session 11 decision**
