@@ -39,8 +39,8 @@ The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER rea
 - `docs/PROJECT_STATE.md` — Tactical milestone & toolchain status for AI sessions.
 - `docs/HANDOFF.md` — Tactical baton-pass checkpoint for rotating across Google AI Pro Accounts A, B, and C.
 - `docs/TASK_BOARD.md` — Live 3-account PR board, lane claims & temporary file locks.
-- `ios/DECISIONS.md` — Immutable ADR log (`ADR-001`..`ADR-017+`).
-- `ios/ARCHITECTURE.md` & `ios/docs/README.md` (`01`–`07`) — Canonical architecture & product specs.
+- `ios/DECISIONS.md` — Immutable ADR log (`ADR-001`..`ADR-024+`; see `ADR-024` for the Calm Premium v3 design contract).
+- `ios/ARCHITECTURE.md` & `ios/docs/README.md` (`01`–`07`) — Canonical architecture & product specs (UI sessions must also read `.agents/skills/premium-ui/SKILL.md` and `design/mascot/README.md`).
 - `ios/CHANGELOG.md` — Curated Keep a Changelog history (`[Unreleased]` for pending changes).
 
 ## Mandatory Session Workflow

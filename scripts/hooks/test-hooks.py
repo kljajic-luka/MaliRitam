@@ -297,7 +297,95 @@ def test_static_sensors() -> int:
             p.write_text(fm, encoding="utf-8")
             assert bool(docs_drift.validate_rule_frontmatter(p, tmp)) is expect_err
 
-    return 14
+    # 4. ADR-024 optional category tint contrast sensor (absent skip, valid Day/Night v3, failing pairs)
+    def make_theme(extra_day: str = "", extra_night: str = "") -> str:
+        return (
+            "public struct NurseryPalette {\n"
+            "    public static let day = NurseryPalette(\n"
+            "        background: Color(hex: 0xF7F4EF),\n"
+            "        surface: Color(hex: 0xFCFBF8),\n"
+            "        elevatedSurface: Color(hex: 0xEFEAE1),\n"
+            "        primaryText: Color(hex: 0x212B2A),\n"
+            "        secondaryText: Color(hex: 0x3B4D49),\n"
+            "        accent: Color(hex: 0x216052),\n"
+            "        warningAccent: Color(hex: 0x9E3B2B),\n"
+            "        onAccentText: Color(hex: 0xFFFFFF),\n"
+            "        chartDaySleep: Color(hex: 0x216052),\n"
+            "        chartNightSleep: Color(hex: 0x3B505C),\n"
+            "        chartFeedMarker: Color(hex: 0xA85832),\n"
+            "        chartDiaperWet: Color(hex: 0x216052),\n"
+            "        chartDiaperDirty: Color(hex: 0xA85832)"
+            f"{extra_day}\n"
+            "    )\n"
+            "    public static let night = NurseryPalette(\n"
+            "        background: Color(hex: 0x101413),\n"
+            "        surface: Color(hex: 0x161B1A),\n"
+            "        elevatedSurface: Color(hex: 0x1D2422),\n"
+            "        primaryText: Color(hex: 0xE4E6E1),\n"
+            "        secondaryText: Color(hex: 0xA3AEA7),\n"
+            "        accent: Color(hex: 0x98D1BA),\n"
+            "        warningAccent: Color(hex: 0xE08A79),\n"
+            "        onAccentText: Color(hex: 0x101413),\n"
+            "        chartDaySleep: Color(hex: 0x98D1BA),\n"
+            "        chartNightSleep: Color(hex: 0x8BA9BC),\n"
+            "        chartFeedMarker: Color(hex: 0xE29E78),\n"
+            "        chartDiaperWet: Color(hex: 0x98D1BA),\n"
+            "        chartDiaperDirty: Color(hex: 0xE29E78)"
+            f"{extra_night}\n"
+            "    )\n"
+            "}\n"
+        )
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        ios_tmp = Path(tmpdir) / "ios"
+        design_dir = ios_tmp / "LittleRhythmApp/Design"
+        design_dir.mkdir(parents=True)
+        theme_file = design_dir / "NurseryTheme.swift"
+
+        # 4a. Absent tint tokens -> skips tint checks silently and passes (36 base pairs)
+        theme_file.write_text(make_theme(), encoding="utf-8")
+        v_absent: list[str] = []
+        checked_absent = lint_copy.check_palette_contrast(ios_tmp, v_absent)
+        assert not v_absent and checked_absent == 36, f"Expected 36 clean pairs when tints absent, got {checked_absent}, {v_absent}"
+
+        # 4b. Valid ADR-024 Day + Night v3 tint tokens -> checks all 54 pairs and passes
+        valid_day = (
+            ",\n        tintFeed: Color(hex: 0xF2E7E0),\n        tintFeedInk: Color(hex: 0x944926),"
+            "\n        tintDiaper: Color(hex: 0xE2ECE7),\n        tintDiaperInk: Color(hex: 0x216052),"
+            "\n        tintSleep: Color(hex: 0xE4E9EE),\n        tintSleepInk: Color(hex: 0x3B505C)"
+        )
+        valid_night = (
+            ",\n        tintFeed: Color(hex: 0x2E2B25),\n        tintFeedInk: Color(hex: 0xE29E78),"
+            "\n        tintDiaper: Color(hex: 0x26312D),\n        tintDiaperInk: Color(hex: 0x98D1BA),"
+            "\n        tintSleep: Color(hex: 0x232B30),\n        tintSleepInk: Color(hex: 0x8BA9BC)"
+        )
+        theme_file.write_text(make_theme(valid_day, valid_night), encoding="utf-8")
+        v_valid: list[str] = []
+        checked_valid = lint_copy.check_palette_contrast(ios_tmp, v_valid)
+        assert not v_valid and checked_valid == 54, f"Expected 54 clean pairs with valid tints, got {checked_valid}, {v_valid}"
+
+        # 4c. Failing tint pairs (low primaryText/tintFeed, low tintFeedInk/tintFeed & surface) -> fails clearly
+        bad_day = ",\n        tintFeed: Color(hex: 0x303030),\n        tintFeedInk: Color(hex: 0xD8D4CE)"
+        theme_file.write_text(make_theme(bad_day, ""), encoding="utf-8")
+        v_bad: list[str] = []
+        lint_copy.check_palette_contrast(ios_tmp, v_bad)
+        assert any("primaryText on tintFeed" in e for e in v_bad), f"Missing primaryText/tintFeed failure: {v_bad}"
+        assert any("tintFeedInk on surface" in e for e in v_bad), f"Missing tintFeedInk/surface failure: {v_bad}"
+
+        bad_ink_on_tint = ",\n        tintDiaper: Color(hex: 0xE2ECE7),\n        tintDiaperInk: Color(hex: 0xBFD1C8)"
+        theme_file.write_text(make_theme(bad_ink_on_tint, ""), encoding="utf-8")
+        v_bad_ink: list[str] = []
+        lint_copy.check_palette_contrast(ios_tmp, v_bad_ink)
+        assert any("tintDiaperInk on tintDiaper" in e for e in v_bad_ink), f"Missing tintDiaperInk/tintDiaper failure: {v_bad_ink}"
+
+        # 4d. Incomplete tint pair (tintSleep without tintSleepInk) -> fails clearly
+        half_pair = ",\n        tintSleep: Color(hex: 0xE4E9EE)"
+        theme_file.write_text(make_theme(half_pair, ""), encoding="utf-8")
+        v_half: list[str] = []
+        lint_copy.check_palette_contrast(ios_tmp, v_half)
+        assert any("incomplete category tint pair" in e for e in v_half), f"Missing incomplete tint pair failure: {v_half}"
+
+    return 19
 
 
 def main() -> int:

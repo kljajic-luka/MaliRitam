@@ -3,9 +3,9 @@
 > **Čemu služi ovaj dokument:** Ovo je jedina stranica koju treba da otvoriš na početku svake radne nedelje. Za 60 sekundi pokazuje šta je stvarno gotovo, šta radimo tačno sada (1–3 mala koraka), šta čeka ljudsku proveru i koja pravila nas čuvaju od gubljenja kontrole.
 
 **Poslednje ažuriranje:** 25. novembar 2026.  
-**Trenutna faza:** **Aplikacija 1.0 je 100% spremna za TestFlight na `main`** (`PR #1–#25` spojeni, **0 otvorenih PR-ova**); čim Apple odobri Developer nalog, šalješ **Build #1** jednim klikom sa **iPad Safari-ja** pravo na **TestFlight** na tvom iPhone-u (bez MacBook-a)  
+**Trenutna faza:** **Mirni premijum redizajn (`ADR-024`, Sesije 1–14) pre prvog TestFlight izdanja (`Build #1`)** — osnivač je odlučio da **Build #1 (prvi TestFlight) direktno uključuje Mirni premijum izgled** (bez zasebne stare „as-is” verzije): zadržavamo mirnu noćnu osnovu, unos u 2 dodira i privatnost, a dodajemo nežne opružne animacije, taktilni odziv, SF Pro Rounded naslove i brojeve, meke nijanse kategorija, topliji noćni režim za 3 ujutru i našeg animiranog ježića (gvaš ježić 02) na praznim ekranima, čekanju i uvodu.  
 **Ritam rada:** Jedan kratak razgovor = jedan mali zadatak = čisto zatvaranje četa (`1 Goal = Hard Stop`)  
-**Prvi veliki prag:** Lični test na tvom iPhone-u preko TestFlight-a (3–5 noći), zatim zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji**, pa javna objava u Apple prodavnici.
+**Prvi veliki prag:** Završetak redizajna (S1–S13) -> **Build #1** na tvom iPhone-u preko TestFlight-a (3–5 noći + Sesija 14 finese), zatim zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji**, pa javna objava u Apple prodavnici.
 
 ---
 
@@ -22,21 +22,21 @@
 
 ---
 
-## 2. Šta radimo tačno sada (Tvoj sledeći korak sa iPad-a)
+## 2. Šta radimo tačno sada (Plan Mirni premijum S1–S14 -> Build #1)
 
-1. **[Korak 1 — Build #1 ODMAH sa trenutnog `main` (bez daljeg menjanja koda pre prvog testa)]** Čim Apple potvrdi nalog, otvori [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (Odeljak 1): registruj App Group i 2 App ID-a u iPad Safari-ju, napravi trajni `.p12` oflajn u aplikaciji `a-Shell`, sačuvaj 7 GitHub tajni, dodaj mali limit na GitHub Actions (`~$5`/mes) i klikni **Run workflow** na **`TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** da instaliraš **Build #1** na svoj iPhone.
-2. **[Korak 2 — 3–5 noći ličnog testa u mraku -> Build #2 („Poslednjih 40%” + mirno otkrivanje funkcija)]** Testiraj Build #1 po Odeljcima 2–5 u [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (doseg palca jednom rukom, odsjaj u mraku, zaključani ekran, vidžet, `.mrbak`, iPad prikaz). Zatim u **jednom** fokusiranom PR-u za **Build #2** spajamo: (a) sve ergonomske sitnice koje osetiš pod palcem, (b) mirno, 100% lokalno otkrivanje **vidžeta na početnom ekranu**, **6 Siri / Action Button prečica** i **`Za smenu`**, i (c) čišćenje tehničkog izraza `(CoreHaptics)` iz podešavanja u čist **`Taktilni odziv`**. *(Interno cepanje fajla `UtilitySheets.swift` ostaje parkirano dok ne prođe pilot sa mamama.)*
-3. **[Paralelno kad god ti odgovara]** Pošalji sveže očišćeni [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru za srpski jezik.
+1. **[U toku — Redizajn „Mirni premijum” (`ADR-024`, Sesije 1–13 pre Build #1)]** Prvi TestFlight (**Build #1**) šaljemo tek kad završimo kratak, disciplinovan niz od 13 sesija (S1 pravila i specifikacija ježića [ovaj korak] -> S2 `$0` CI i video provera animacija -> S3–S12 ekrani, meke nijanse, noćni režim v3, pokreti i animirani ježić -> S13 završna provera čim se resetuje besplatna CI kvota). Ježić se pojavljuje animirano na svim praznim ekranima, čekanju i uvodu (uspavani ježić je glavni motiv), dok glavni ekran unosa na `Početna` ostaje potpuno čist za brza 2 dodira u 3 ujutru. *(Interno cepanje fajla `UtilitySheets.swift` ostaje parkirano.)*
+2. **[Posle S13 — Build #1 na pravom iPhone-u (3–5 noći) -> Sesija 14 („Poslednjih 40%”)]** Čim Apple potvrdi nalog i prođe S13, otvaraš [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (Odeljak 1) na iPad Safari-ju + `a-Shell` i jednim klikom šalješ **Build #1** na TestFlight. Posle 3–5 noći ličnog testa u mraku, u **Sesiji 14** radimo završne finese pod palcem pre pozivanja prvih mama.
+3. **[Paralelno kad god ti odgovara]** Pošalji sveže očišćeni [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru za srpski jezik, i pripremi finalne prozirne PNG verzije ježića (gvaš ježić 02) za ubacivanje u Sesiji 11 (`design/mascot/README.md`).
 
 ---
 
 ## 3. Plan od kraja do kraja (4 faze · 8 nedelja · par sati nedeljno)
 
-### Faza 1 (Nedelje 1–2): Build #1 na pravom iPhone-u u 3 ujutru -> Build #2
+### Faza 1 (Nedelje 1–2): Mirni premijum (S1–S13) -> Build #1 na pravom iPhone-u u 3 ujutru -> Sesija 14
 **Šta radimo:**
-- Ne radimo dalja interna prepakivanja koda dok **Build #1** ne stigne na tvoj pravi iPhone.
-- Šaljemo **Build #1** direktno iz GitHub oblaka na **TestFlight** (sa iPad-a, bez MacBook-a) i testiraš ga 3–5 noći po [Vodiču za testiranje na telefonu](QA_DEVICE_RUNBOOK.md): unos u 2 dodira jednom rukom, noćni izgled u potpunom mraku, osećaj vibracije, tajmeri na zaključanom ekranu, vidžet, rezervna kopija i brisanje.
-- Posle tih 3–5 noći radimo **jedan** mali PR za **Build #2** („Poslednjih 40% osećaja + mirno otkrivanje vidžeta/Siri prečica/`Za smenu` + uklanjanje tehničke reči `CoreHaptics`”) i tek onda zovemo prve mame.
+- Završavamo kratak niz sesija S1–S13 za **Mirni premijum** (`ADR-024`: nežne opružne animacije, taktilni odziv, SF Pro Rounded naslovi i brojevi, meke nijanse kategorija, topliji noćni režim v3 i animirani ježić na praznim/uvodnim ekranima) pre nego što pošaljemo **Build #1**.
+- Šaljemo **Build #1** (sa uključenim Mirnim premijumom) direktno iz GitHub oblaka na **TestFlight** (sa iPad-a, bez MacBook-a) i testiraš ga 3–5 noći po [Vodiču za testiranje na telefonu](QA_DEVICE_RUNBOOK.md): unos u 2 dodira jednom rukom, noćni izgled u potpunom mraku, osećaj vibracije, tajmeri na zaključanom ekranu, vidžet, rezervna kopija i brisanje.
+- Posle tih 3–5 noći radimo **Sesiju 14** („Poslednjih 40%” finese na osnovu realnih beleški sa iPhone-a) i tek onda zovemo prve mame.
 
 **Tačka provere za prelazak u Fazu 2:**
 - Ti lično potvrđuješ na svom telefonu: *„Aplikacija je mirna, brza pod jednim palcem, ne bode oči noću i jasno se vidi kako se koriste vidžet i prečice.”*
@@ -128,7 +128,7 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ### Tehničke reference (za arhitektu i buduće izmene — ne moraš ih čitati svake nedelje)
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Kako su složeni delovi aplikacije.
-- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-023`).
+- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-024`, uključujući `ADR-024` Mirni premijum).
 - [THREAT_MODEL.md](THREAT_MODEL.md) — Spisak bezbednosnih rizika i kako su zaštićeni.
 - [COPY_GLOSSARY_SR.md](COPY_GLOSSARY_SR.md) — Rečnik dozvoljenih i zabranjenih izraza na srpskom i engleskom.
 - [CHANGELOG.md](CHANGELOG.md) — Istorija završenih verzija.
