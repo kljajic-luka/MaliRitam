@@ -10,6 +10,7 @@ public struct SleepCaptureSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    @State private var showsActiveSleepEditor: Bool
     @State private var showEarlierTime = false
     @State private var showCompletedBackfill = false
     @State private var offsetChoice: QuickOffsetChoice = .now
@@ -20,6 +21,7 @@ public struct SleepCaptureSheet: View {
     @State private var completedEnd: Date
     @State private var completedTags: [SleepTag] = []
     @State private var completedNote = ""
+    @State private var isFinishingSave = false
 
     public init(
         store: AppStore,
@@ -30,6 +32,7 @@ public struct SleepCaptureSheet: View {
         self.palette = palette
         self.editingActiveSleep = editingActiveSleep
         let now = store.currentNow
+        self._showsActiveSleepEditor = State(initialValue: editingActiveSleep || store.home.activeSleep != nil)
         self._customTimerStart = State(initialValue: now)
         self._completedStart = State(initialValue: now.addingTimeInterval(-3600))
         self._completedEnd = State(initialValue: now)
@@ -42,7 +45,7 @@ public struct SleepCaptureSheet: View {
     }
 
     public var body: some View {
-        if editingActiveSleep || store.home.activeSleep != nil {
+        if showsActiveSleepEditor {
             EditActiveSleepSheet(store: store, palette: palette)
         } else {
             CaptureSheetScaffold(store: store, palette: palette, title: l10n.actionSleep) {
@@ -53,19 +56,13 @@ public struct SleepCaptureSheet: View {
 
     private var idleSleepSection: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.md) {
-            Button {
-                startSleepTimer()
-            } label: {
-                Text(l10n.sleepStartButton)
-            }
-            .buttonStyle(
-                NurseryPrimaryButtonStyle(
-                    backgroundColor: palette.accent,
-                    foregroundColor: palette.onAccentText,
-                    minHeight: 52
-                )
+            SaveMomentButton(
+                title: l10n.sleepStartButton,
+                palette: palette,
+                isDisabled: store.isSubmitting || isFinishingSave,
+                onCommit: { await commitStartSleep() },
+                onCommittedDismiss: { dismiss() }
             )
-            .disabled(store.isSubmitting)
             .accessibilityIdentifier("sleep.sheet.startTimer")
 
             EarlierTimeDisclosureSection(
@@ -107,19 +104,13 @@ public struct SleepCaptureSheet: View {
 
                 CaptureNoteInputSection(title: l10n.noteOptionalTitle, text: $completedNote, palette: palette)
 
-                Button {
-                    saveCompletedSleep()
-                } label: {
-                    Text(l10n.sleepSaveCompletedButton)
-                }
-                .buttonStyle(
-                    NurseryPrimaryButtonStyle(
-                        backgroundColor: palette.accent,
-                        foregroundColor: palette.onAccentText,
-                        minHeight: 52
-                    )
+                SaveMomentButton(
+                    title: l10n.sleepSaveCompletedButton,
+                    palette: palette,
+                    isDisabled: store.isSubmitting || isFinishingSave,
+                    onCommit: { await commitCompletedSleep() },
+                    onCommittedDismiss: { dismiss() }
                 )
-                .disabled(store.isSubmitting)
             }
             .padding(.top, NotebookSpacing.sm)
         } label: {
@@ -134,6 +125,7 @@ public struct SleepCaptureSheet: View {
         .tint(palette.accent)
         .padding(NotebookSpacing.md)
         .notebookLedgerSurface(palette: palette)
+        .motion(.select, value: showCompletedBackfill)
     }
 
     @ViewBuilder
@@ -176,24 +168,24 @@ public struct SleepCaptureSheet: View {
         .monospacedDigit()
     }
 
-    private func startSleepTimer() {
-        Task {
-            let startDate = offsetChoice.toQuickTimeOffset(customDate: customTimerStart)
-                .resolve(relativeTo: store.currentNow)
-            let didStart = await store.startSleep(startedAtUtc: startDate, tags: timerTags)
-            if didStart { dismiss() }
-        }
+    @MainActor
+    private func commitStartSleep() async -> Bool {
+        let startDate = offsetChoice.toQuickTimeOffset(customDate: customTimerStart)
+            .resolve(relativeTo: store.currentNow)
+        let didStart = await store.startSleep(startedAtUtc: startDate, tags: timerTags)
+        if didStart { isFinishingSave = true }
+        return didStart
     }
 
-    private func saveCompletedSleep() {
-        Task {
-            let didSave = await store.logCompletedSleep(
-                startedAtUtc: completedStart,
-                endedAtUtc: completedEnd,
-                tags: completedTags,
-                note: sanitizeCaptureNote(completedNote)
-            )
-            if didSave { dismiss() }
-        }
+    @MainActor
+    private func commitCompletedSleep() async -> Bool {
+        let didSave = await store.logCompletedSleep(
+            startedAtUtc: completedStart,
+            endedAtUtc: completedEnd,
+            tags: completedTags,
+            note: sanitizeCaptureNote(completedNote)
+        )
+        if didSave { isFinishingSave = true }
+        return didSave
     }
 }

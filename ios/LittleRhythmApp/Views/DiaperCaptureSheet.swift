@@ -14,6 +14,7 @@ public struct DiaperCaptureSheet: View {
     @State private var customDate: Date
     @State private var selectedStoolNote: StoolNote?
     @State private var noteText = ""
+    @State private var isFinishingSave = false
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -37,6 +38,10 @@ public struct DiaperCaptureSheet: View {
 
     public var body: some View {
         CaptureSheetScaffold(store: store, palette: palette, title: l10n.actionDiaper) {
+            diaperTypeSection
+
+            NotebookHairlineDivider(palette: palette)
+
             EarlierTimeDisclosureSection(
                 isExpanded: $showEarlierTime,
                 choice: $offsetChoice,
@@ -45,10 +50,6 @@ public struct DiaperCaptureSheet: View {
                 palette: palette,
                 l10n: l10n
             )
-
-            diaperTypeSection
-
-            NotebookHairlineDivider(palette: palette)
 
             stoolNoteSection
 
@@ -117,58 +118,46 @@ public struct DiaperCaptureSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
             }
         }
+        .haptic(.selection, trigger: selectedStoolNote)
+        .motion(.select, value: selectedStoolNote)
     }
 
-    @ViewBuilder
     private func instantDiaperButton(
         title: String,
         diaperType: DiaperType?,
         isFilledPrimary: Bool
     ) -> some View {
-        let button = Button {
-            saveDiaper(type: diaperType)
-        } label: {
-            Text(title)
-                .frame(maxWidth: .infinity, alignment: isFilledPrimary ? .center : .leading)
-        }
-        .disabled(store.isSubmitting)
-
-        if isFilledPrimary {
-            button.buttonStyle(
-                NurseryPrimaryButtonStyle(
-                    backgroundColor: palette.accent,
-                    foregroundColor: palette.onAccentText,
-                    minHeight: 52
-                )
-            )
-        } else {
-            button.buttonStyle(
-                NotebookSecondaryActionRowStyle(
-                    palette: palette,
-                    minHeight: 52
-                )
-            )
-        }
+        SaveMomentButton(
+            title: title,
+            palette: palette,
+            variant: isFilledPrimary ? .primary : .secondary,
+            alignment: isFilledPrimary ? .center : .leading,
+            isDisabled: store.isSubmitting || isFinishingSave,
+            onCommit: { await commitDiaper(type: diaperType) },
+            onCommittedDismiss: { dismiss() }
+        )
     }
 
-    private func saveDiaper(type diaperType: DiaperType?) {
-        Task {
-            let allowsStool = diaperType == .dirty || diaperType == .both
-            let details = DiaperDetails(
-                diaperType: diaperType,
-                stoolNote: allowsStool ? selectedStoolNote : nil,
-                note: sanitizeCaptureNote(noteText)
-            )
-            let didSave = await store.logDiaper(
-                offset: offsetChoice.toQuickTimeOffset(customDate: customDate),
-                details: details
-            )
-            if didSave { dismiss() }
+    @MainActor
+    private func commitDiaper(type diaperType: DiaperType?) async -> Bool {
+        let allowsStool = diaperType == .dirty || diaperType == .both
+        let details = DiaperDetails(
+            diaperType: diaperType,
+            stoolNote: allowsStool ? selectedStoolNote : nil,
+            note: sanitizeCaptureNote(noteText)
+        )
+        let didSave = await store.logDiaper(
+            offset: offsetChoice.toQuickTimeOffset(customDate: customDate),
+            details: details
+        )
+        if didSave {
+            isFinishingSave = true
         }
+        return didSave
     }
 }
