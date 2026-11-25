@@ -3,20 +3,21 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-25T11:00:00Z`
-- **Verified `main` Head:** `PR #25` merged on `main` (`docs/pilot-and-launch-playbook` docs sync in progress; zero Swift file locks)
+- **Last Updated (UTC):** `2026-11-25T11:55:00Z`
+- **Verified `main` Head:** `feat/seamless-zero-sdk-feedback` merged on `main` (`96/96` tests, `305/305` bilingual keys; zero Swift file locks)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none)* | — | — | **All PRs #1–#25 reconciled on `main`. Run 1 session at a time (`1 Goal = Hard Stop`).** | Clean |
+| *(none)* | — | — | **All PRs reconciled on `main`. Run 1 session at a time (`1 Goal = Hard Stop`).** | Clean |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **feedback** | *(squash)* | **Account A** (UI / Core / A11y) | **MERGED** — Pre-Build-#1 Seamless Zero-SDK 15-Second Feedback Loop (`feat/seamless-zero-sdk-feedback`): pure `FeedbackPromptEligibility` (`>= 3` active days, `09:00..<20:00` daytime-only, permanent SQLite dismiss), zero-PII `AnonymousFeatureSummary` (`ActiveDaysBucket` + 9 booleans only), bilingual `FeedbackMessageBuilder` (`+6` `@Test` cases, `96/96` passing), dedicated `FeedbackSheet.swift` + `HomeFeedbackPromptCard.swift` + top row in `SettingsSheet`, and `305/305` `Localizable.xcstrings` bilingual parity. |
 | **#25** | *(squash)* | **Account C** (Governance / Skills) | **MERGED** — Vendored MIT-licensed `twostraws/SwiftUI-Agent-Skill` (`swiftui-pro` @ `f2920b6`) + `references/mali-ritam-overrides.md` under `.agents/skills/swiftui-pro/` locking `iOS 17.0+` / `Swift 6.0` / `Xcode 26.6`, Quiet Bedside Notebook tokens, calm 3 a.m. motion, `L10n`, and privacy invariants (zero `ios/` changes). |
 | **#24** | `52ee6d3` | **Account C** (Readiness / Privacy / Docs) | **MERGED** — Phase 4 Pre-TestFlight Readiness Audit: redacted remaining 5 dynamic numeric `os.Logger` counts (`AppStore.swift`, `DiagnosticsManager.swift`) to `privacy: .private`, verified `63/63` Swift 6 parse + `48/48` XCUITest selectors, and synced living docs. |
 | **#23** | `3d01e0b` | **Account C** (CI / Docs / Release) | **MERGED** — Milestone 2 Mac-free iPad -> TestFlight pipeline: manual `.github/workflows/testflight-upload.yml` (`macos-26`, Xcode `26.6`, dual Xcode 26 + legacy profile dirs, `plistlib` profile validation, `sips -g hasAlpha`, `ZERO_LEAKS`, strict `codesign` + hex/quoted `ITMS-90035`/`FB25351765` NFC `csreq` guard, Admin ASC API Key upload + `xcrun altool` fallback), opaque `1024×1024` RGB Day/Dark App Icons in `Assets.xcassets`, `ios/project.yml` signing vars, and rewritten iPad Safari + offline `a-Shell` Section 1 in `ios/QA_DEVICE_RUNBOOK.md`. |
