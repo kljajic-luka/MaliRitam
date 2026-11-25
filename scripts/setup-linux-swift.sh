@@ -21,7 +21,7 @@ install_swiftlint() {
   local swiftlint_bin="${LOCAL_BIN_DIR}/swiftlint"
   if [[ -x "${swiftlint_bin}" ]]; then
     echo "SwiftLint is already installed at ${swiftlint_bin}:"
-    "${swiftlint_bin}" version || true
+    LD_LIBRARY_PATH="${INSTALL_ROOT}/usr/lib:${LD_LIBRARY_PATH:-}" "${swiftlint_bin}" version || true
     return 0
   fi
 
@@ -52,7 +52,7 @@ install_swiftlint() {
       printf '\nexport LD_LIBRARY_PATH="%s/usr/lib:${LD_LIBRARY_PATH:-}"\n' "${INSTALL_ROOT}" >> "$HOME/.bashrc"
     fi
     echo "==> Installed SwiftLint:"
-    "${swiftlint_bin}" version || true
+    LD_LIBRARY_PATH="${INSTALL_ROOT}/usr/lib:${LD_LIBRARY_PATH:-}" "${swiftlint_bin}" version || true
   else
     echo "WARN: Could not download/install SwiftLint ${SWIFTLINT_VERSION} (network or unzip unavailable); continuing without Linux SwiftLint." >&2
   fi

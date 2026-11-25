@@ -256,13 +256,16 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
 
 
 SWIFT_STR_COMMENT_RE = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|/\*[\s\S]*?\*/|//[^\n]*')
-CLOUDKIT_IMPORT_RE = re.compile(r"^\s*import\s+CloudKit\b", re.M)
+CLOUDKIT_IMPORT_RE = re.compile(
+    r"^\s*(?:@\w+\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?CloudKit\b",
+    re.M,
+)
 KVS_SYMBOL_RE = re.compile(r"\bNSUbiquitousKeyValueStore\b")
 ASSERTION_RE = re.compile(r"#expect\b|#require\b|\bXCTAssert\w*\b|\bXCTFail\b|\bIssue\.record\b|\bperformAccessibilityAudit\b")
 TAUTOLOGY_RE = re.compile(r"#expect\s*\(\s*true\s*\)|\bXCTAssertTrue\s*\(\s*true\s*\)")
 EMPTY_CATCH_RE = re.compile(r"\bcatch\b[^{\n]*\{\s*\}")
 FUNC_DECL_RE = re.compile(
-    r"^\s*(?:(?:public|internal|private|fileprivate|open|static|class|final|override|mutating|nonisolated)\s+)*func\s+([A-Za-z_]\w*)\s*\("
+    r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|internal|private|fileprivate|open|static|class|final|override|mutating|nonisolated)\s+)*func\s+([A-Za-z_]\w*)\s*\("
 )
 GRANDFATHERED_THROWING_TESTS = {("EventValidatorTests.swift", "sparseFeedAndDiaperAreValid")}
 

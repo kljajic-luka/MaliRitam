@@ -21,7 +21,7 @@
 ## Latest Verification Evidence
 
 - **Local Linux `./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main`:** **PASS (exit `0`)** — Swift `6.3.2` + SwiftLint `0.65.1` (`Done linting! Found 0 violations, 0 serious` on `FeedbackSheet.swift` smoke test), `96/96` `LittleRhythmCore` Swift Testing `@Test` cases across `16` suites, `305/305` bilingual keys (`sr-Latn` Ekavica + `en`), `147` 5.1.3(ii) Swift files, `118` test functions, `36/36` WCAG Day/Night contrast pairs, `PrivacyInfo.xcprivacy` (`"Data Not Collected"`), `ITSAppUsesNonExemptEncryption=NO`, `check-docs-drift.py` (`AGENTS.md <= 100`, rules & skills valid), and `57/57` hook & static-sensor tests (`35` guard + `7` stop + `1` quiet + `14` static sensors).
-- **Independent Review (`/independent-review`):** Pending fresh read-only subagent check before PR merge.
+- **Independent Review (`/independent-review`):** **APPROVE** (zero blocking findings; all 3 optional hardening suggestions applied).
 - **`BLOCKED (no Mac — iPad/iPhone only)`:** Local `xcodegen`, `xcodebuild`, `RhythmBackup` (CryptoKit/CommonCrypto), `LittleRhythmCoreCLIHarness`, `sips`, and `codesign` — all execute inside `.github/workflows/testflight-upload.yml` on `macos-26` (strict `swiftlint` now runs locally on Linux at `$0`!).
 - **`BLOCKED (needs TestFlight on iPhone)`:** Physical iPhone 3 a.m. QA (`ios/QA_DEVICE_RUNBOOK.md` §§2–5), native `ShareLink` (Viber/WhatsApp/Mail) & Copy/VoiceOver check on `FeedbackSheet`, real Lock Screen / Watch Smart Stack verification, 3–5 silent 10-minute pilot sessions, and human Pediatrician / *Patronažna sestra* / Serbian Language Editor sign-offs.
 
