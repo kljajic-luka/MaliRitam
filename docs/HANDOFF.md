@@ -2,12 +2,12 @@
 
 > **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Task Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) | **Debt:** [`docs/TECH_DEBT.md`](TECH_DEBT.md)
 
-- **Handoff Timestamp (UTC):** `2026-11-25T17:16:00Z`
-- **Outgoing Account / Environment:** `Account: A` (Settings UI, Config, Core Links & Docs) · Branch `feat/domain-maliritam-com-and-settings-links` · Linux Devbox (Antigravity)
+- **Handoff Timestamp (UTC):** `2026-11-25T17:22:00Z`
+- **Outgoing Account / Environment:** `Account: A` (Settings UI, Config, Core Links & Docs) · PR `#30` (`feat/domain-maliritam-com-and-settings-links`) · Linux Devbox (Antigravity)
 - **Active Founder Hardware Mode:** **`iPad + iPhone Only` (MacBook is broken / unavailable — NEVER ask the Product Owner for local Mac/Xcode commands or cable installs)**
-- **Latest Verified `main` Baseline:** `PR #29` (`c023280` — Settings `(CoreHaptics)` scrub + `"3 a.m. helpers (Widget & Siri)"`)
+- **Latest Verified `main` Baseline:** `PR #30` (`feat/domain-maliritam-com-and-settings-links` — `maliritam.com` domain migration + Settings Privacy/Terms links, `100/100` tests, `309/309` bilingual keys, `57/57` hook & sensor tests)
 
-## Completed in Current Session (`feat/domain-maliritam-com-and-settings-links`, `Account: A`)
+## Completed in Current Session (`PR #30`, `Account: A`)
 
 1. **Canonical Domain Switch (`littlerhythm.app` -> `maliritam.com`):**
    - Set `LR_FEEDBACK_BOARD_URL = https:/$()/maliritam.com/feedback` in [`Release.xcconfig`](../ios/Config/Release.xcconfig).
@@ -28,7 +28,7 @@
 
 ## Single Recommended Next Action
 
-- **Review & Approve Merge of This PR -> Then Stage 1 Build #1 Upload:** Approve merging this PR (`feat/domain-maliritam-com-and-settings-links`) into `main`, ensure Cloudflare Pages hosts `https://maliritam.com/privacy`, `https://maliritam.com/terms`, and `https://maliritam.com/feedback` (plus `support@maliritam.com` EU mailbox before public Stage B), and follow [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) Section 1 from iPad Safari + offline `a-Shell` to trigger **`TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** for Build #1.
+- **Stage 1 — Founder Action (Ship TestFlight Build #1 From `main`):** Ensure Cloudflare Pages serves `https://maliritam.com/privacy`, `https://maliritam.com/terms`, and `https://maliritam.com/feedback` (and activate `support@maliritam.com` before public Stage B), then follow [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) Section 1 from iPad Safari + offline `a-Shell` to register `group.com.kljaja.littlerhythm` + both explicit App IDs, generate the persistent `-legacy` `.p12`, save the 7 GitHub Secrets, set a modest Actions cap (`~$5/mo`), and tap **Run workflow** on **`TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** for Build #1.
 
 ## Do-Not-Touch / Warnings for Next Agent
 
