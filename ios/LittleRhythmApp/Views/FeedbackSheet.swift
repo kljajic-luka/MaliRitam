@@ -15,12 +15,13 @@ public struct FeedbackSheet: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var selectedTopic: FeedbackTopic? = nil
+    @State private var selectedTopic: FeedbackTopic?
     @State private var optionalNote: String = ""
     @State private var includeAnonymousSummary: Bool = false
     @State private var isPreviewExpanded: Bool = false
     @State private var copiedConfirmation: Bool = false
-    @State private var copyResetTask: Task<Void, Never>? = nil
+    @State private var copyResetTask: Task<Void, Never>?
+    @State private var cachedSummary: AnonymousFeatureSummary?
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -30,8 +31,8 @@ public struct FeedbackSheet: View {
     private var l10n: L10n { store.l10n }
     private var locale: AppLocale { store.preferences.preferredLocale }
 
-    private var anonymousSummary: AnonymousFeatureSummary {
-        store.buildAnonymousFeatureSummary()
+    private var resolvedSummary: AnonymousFeatureSummary {
+        cachedSummary ?? store.buildAnonymousFeatureSummary()
     }
 
     private var shareableMessageText: String {
@@ -39,7 +40,7 @@ public struct FeedbackSheet: View {
             topic: selectedTopic,
             userNote: optionalNote,
             includeSummary: includeAnonymousSummary,
-            summary: anonymousSummary,
+            summary: resolvedSummary,
             locale: locale
         )
     }
@@ -68,11 +69,16 @@ public struct FeedbackSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(l10n.closeAction) { dismiss() }
-                        .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
                 }
             }
             .task {
+                cachedSummary = store.buildAnonymousFeatureSummary()
                 await store.dismissHomeFeedbackPrompt()
+            }
+            .onChange(of: includeAnonymousSummary) { _, isIncluded in
+                if isIncluded {
+                    cachedSummary = store.buildAnonymousFeatureSummary()
+                }
             }
             .onDisappear {
                 copyResetTask?.cancel()

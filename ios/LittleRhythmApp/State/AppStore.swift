@@ -87,6 +87,7 @@ public final class AppStore {
     public private(set) var currentSchemaVersion: Int = 3
     public private(set) var home: HomeSnapshot
     public private(set) var history: [BabyEvent]
+    public private(set) var activeLoggedDaysCount: Int = 0
     public private(set) var rhythmDays: [RhythmDaySummary]
     public private(set) var contextualInsights: [BrainMicroInsight]
     public private(set) var careItems: [CareItem]
@@ -337,6 +338,10 @@ public final class AppStore {
             )
             home = homeSnap
             history = events
+            activeLoggedDaysCount = FeedbackPromptEligibility.countActiveLoggedDays(
+                events: events,
+                timeZone: tz
+            )
             let monotonicSample = clock.monotonicSample()
             rhythmDays = RhythmEngine.computeSevenDayRhythm(
                 events: events,
@@ -1314,8 +1319,8 @@ public final class AppStore {
         }
     }
 
-    func setPreferencesSnapshot(_ next: UserPreferences) {
-        preferences = next
+    func mutatePreferencesInMemory(_ mutate: (inout UserPreferences) -> Void) {
+        mutate(&preferences)
     }
 
     func postAccessibilityAnnouncement(_ text: String) {

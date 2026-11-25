@@ -48,56 +48,42 @@ public struct FeedbackFeatureUsage: Equatable, Codable, Sendable {
     }
 
     public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        self.usedNursingTimer = try c.decodeIfPresent(Bool.self, forKey: .usedNursingTimer) ?? false
-        self.usedSleepTimer = try c.decodeIfPresent(Bool.self, forKey: .usedSleepTimer) ?? false
-        self.usedLiveActivity = try c.decodeIfPresent(Bool.self, forKey: .usedLiveActivity) ?? false
-        self.usedHomeWidget = try c.decodeIfPresent(Bool.self, forKey: .usedHomeWidget) ?? false
-        self.usedRitam = try c.decodeIfPresent(Bool.self, forKey: .usedRitam) ?? false
-        self.usedNauka = try c.decodeIfPresent(Bool.self, forKey: .usedNauka) ?? false
-        self.usedHandoff = try c.decodeIfPresent(Bool.self, forKey: .usedHandoff) ?? false
-        self.usedCheckup = try c.decodeIfPresent(Bool.self, forKey: .usedCheckup) ?? false
-        self.usedBackup = try c.decodeIfPresent(Bool.self, forKey: .usedBackup) ?? false
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.usedNursingTimer = try container.decodeIfPresent(Bool.self, forKey: .usedNursingTimer) ?? false
+        self.usedSleepTimer = try container.decodeIfPresent(Bool.self, forKey: .usedSleepTimer) ?? false
+        self.usedLiveActivity = try container.decodeIfPresent(Bool.self, forKey: .usedLiveActivity) ?? false
+        self.usedHomeWidget = try container.decodeIfPresent(Bool.self, forKey: .usedHomeWidget) ?? false
+        self.usedRitam = try container.decodeIfPresent(Bool.self, forKey: .usedRitam) ?? false
+        self.usedNauka = try container.decodeIfPresent(Bool.self, forKey: .usedNauka) ?? false
+        self.usedHandoff = try container.decodeIfPresent(Bool.self, forKey: .usedHandoff) ?? false
+        self.usedCheckup = try container.decodeIfPresent(Bool.self, forKey: .usedCheckup) ?? false
+        self.usedBackup = try container.decodeIfPresent(Bool.self, forKey: .usedBackup) ?? false
     }
 
     /// Marks a feature flag as used. Returns `true` only if the state transitioned from `false` to `true`.
     @discardableResult
     public mutating func markUsed(_ flag: FeedbackFeatureFlag) -> Bool {
-        switch flag {
-        case .nursingTimer:
-            guard !usedNursingTimer else { return false }
-            usedNursingTimer = true
-        case .sleepTimer:
-            guard !usedSleepTimer else { return false }
-            usedSleepTimer = true
-        case .liveActivity:
-            guard !usedLiveActivity else { return false }
-            usedLiveActivity = true
-        case .homeWidget:
-            guard !usedHomeWidget else { return false }
-            usedHomeWidget = true
-        case .ritam:
-            guard !usedRitam else { return false }
-            usedRitam = true
-        case .nauka:
-            guard !usedNauka else { return false }
-            usedNauka = true
-        case .handoff:
-            guard !usedHandoff else { return false }
-            usedHandoff = true
-        case .checkup:
-            guard !usedCheckup else { return false }
-            usedCheckup = true
-        case .backup:
-            guard !usedBackup else { return false }
-            usedBackup = true
+        let flagKeyPaths: [FeedbackFeatureFlag: WritableKeyPath<Self, Bool>] = [
+            .nursingTimer: \.usedNursingTimer,
+            .sleepTimer: \.usedSleepTimer,
+            .liveActivity: \.usedLiveActivity,
+            .homeWidget: \.usedHomeWidget,
+            .ritam: \.usedRitam,
+            .nauka: \.usedNauka,
+            .handoff: \.usedHandoff,
+            .checkup: \.usedCheckup,
+            .backup: \.usedBackup,
+        ]
+        guard let keyPath = flagKeyPaths[flag], !self[keyPath: keyPath] else {
+            return false
         }
+        self[keyPath: keyPath] = true
         return true
     }
 }
 
 /// Identifies one boolean-only feature flag tracked locally for optional feedback summaries.
-public enum FeedbackFeatureFlag: String, CaseIterable, Sendable {
+public enum FeedbackFeatureFlag: String, CaseIterable, Hashable, Sendable {
     case nursingTimer
     case sleepTimer
     case liveActivity
@@ -107,6 +93,17 @@ public enum FeedbackFeatureFlag: String, CaseIterable, Sendable {
     case handoff
     case checkup
     case backup
+}
+
+/// Boolean-only indicator of whether active sleep or nursing drafts are currently running.
+public struct FeedbackActiveTimers: Equatable, Sendable {
+    public let hasActiveSleep: Bool
+    public let hasActiveFeed: Bool
+
+    public init(hasActiveSleep: Bool = false, hasActiveFeed: Bool = false) {
+        self.hasActiveSleep = hasActiveSleep
+        self.hasActiveFeed = hasActiveFeed
+    }
 }
 
 /// Strictly zero-PII optional feature snapshot previewed by the caregiver before sharing.
@@ -162,8 +159,7 @@ public struct AnonymousFeatureSummary: Equatable, Sendable {
         appVersion: String,
         preferences: UserPreferences,
         events: [BabyEvent],
-        hasActiveSleepDraft: Bool,
-        hasActiveFeedDraft: Bool,
+        activeTimers: FeedbackActiveTimers = FeedbackActiveTimers(),
         timeZone: TimeZone
     ) -> AnonymousFeatureSummary {
         let activeDays = FeedbackPromptEligibility.countActiveLoggedDays(events: events, timeZone: timeZone)
@@ -180,8 +176,8 @@ public struct AnonymousFeatureSummary: Equatable, Sendable {
             locale: preferences.preferredLocale,
             themeMode: preferences.themePreference,
             activeDaysBucket: ActiveDaysBucket.from(activeLoggedDays: activeDays),
-            usedNursingTimer: usage.usedNursingTimer || hasActiveFeedDraft || hasRecordedNursingDuration,
-            usedSleepTimer: usage.usedSleepTimer || hasActiveSleepDraft,
+            usedNursingTimer: usage.usedNursingTimer || activeTimers.hasActiveFeed || hasRecordedNursingDuration,
+            usedSleepTimer: usage.usedSleepTimer || activeTimers.hasActiveSleep,
             usedLiveActivity: usage.usedLiveActivity
                 || preferences.sleepLiveActivityEnabled
                 || preferences.feedLiveActivityEnabled,

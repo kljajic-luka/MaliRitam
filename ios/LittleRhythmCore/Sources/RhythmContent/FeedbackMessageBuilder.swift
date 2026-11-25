@@ -5,26 +5,26 @@ import RhythmDomain
 /// Never includes baby names, timestamps/dates, free-text event notes, or `Dnevna nega` content.
 public enum FeedbackMessageBuilder {
     public static func topicTitle(_ topic: FeedbackTopic, locale: AppLocale) -> String {
-        switch (topic, locale) {
-        case (.confusing, .srLatn): return "Nejasno"
-        case (.confusing, .en): return "Confusing"
-        case (.idea, .srLatn): return "Ideja"
-        case (.idea, .en): return "Idea"
-        case (.bug, .srLatn): return "Greška"
-        case (.bug, .en): return "Bug"
-        case (.calmAndClear, .srLatn): return "Mirno i jasno"
-        case (.calmAndClear, .en): return "Calm & clear"
+        switch topic {
+        case .confusing:
+            return locale == .srLatn ? "Nejasno" : "Confusing"
+        case .idea:
+            return locale == .srLatn ? "Ideja" : "Idea"
+        case .bug:
+            return locale == .srLatn ? "Greška" : "Bug"
+        case .calmAndClear:
+            return locale == .srLatn ? "Mirno i jasno" : "Calm & clear"
         }
     }
 
     public static func themeModeTitle(_ theme: ThemePreference, locale: AppLocale) -> String {
-        switch (theme, locale) {
-        case (.system, .srLatn): return "Sistem"
-        case (.system, .en): return "System"
-        case (.day, .srLatn): return "Jutarnji lan"
-        case (.day, .en): return "Morning Linen"
-        case (.night, .srLatn): return "Noćni mir"
-        case (.night, .en): return "Night Calm"
+        switch theme {
+        case .system:
+            return locale == .srLatn ? "Sistem" : "System"
+        case .day:
+            return locale == .srLatn ? "Jutarnji lan" : "Morning Linen"
+        case .night:
+            return locale == .srLatn ? "Noćni mir" : "Night Calm"
         }
     }
 
@@ -32,60 +32,21 @@ public enum FeedbackMessageBuilder {
         _ summary: AnonymousFeatureSummary,
         locale: AppLocale
     ) -> String {
-        let yes = locale == .srLatn ? "da" : "yes"
-        let no = locale == .srLatn ? "ne" : "no"
-        func flag(_ value: Bool) -> String { value ? yes : no }
-
-        let header =
-            locale == .srLatn
-            ? "Anonimni pregled funkcija (bez ličnih podataka):"
-            : "Anonymous feature summary (no personal data):"
-        let versionLine =
-            locale == .srLatn
-            ? "- Verzija: \(summary.appVersion)"
-            : "- Version: \(summary.appVersion)"
-        let localeLine =
-            locale == .srLatn
-            ? "- Jezik: \(summary.locale.rawValue)"
-            : "- Language: \(summary.locale.rawValue)"
-        let themeLine =
-            locale == .srLatn
-            ? "- Tema: \(themeModeTitle(summary.themeMode, locale: locale))"
-            : "- Theme: \(themeModeTitle(summary.themeMode, locale: locale))"
-        let daysLine =
-            locale == .srLatn
-            ? "- Aktivni dani: \(summary.activeDaysBucket.rawValue)"
-            : "- Active days: \(summary.activeDaysBucket.rawValue)"
-
-        let featureLines: [String]
-        if locale == .srLatn {
-            featureLines = [
-                "- Tajmer dojenja: \(flag(summary.usedNursingTimer))",
-                "- Tajmer spavanja: \(flag(summary.usedSleepTimer))",
-                "- Aktivnost uživo: \(flag(summary.usedLiveActivity))",
-                "- Vidžet na početnom ekranu: \(flag(summary.usedHomeWidget))",
-                "- Ritam: \(flag(summary.usedRitam))",
-                "- Nauka: \(flag(summary.usedNauka))",
-                "- Za smenu: \(flag(summary.usedHandoff))",
-                "- Za pregled: \(flag(summary.usedCheckup))",
-                "- Rezervna kopija: \(flag(summary.usedBackup))",
-            ]
-        } else {
-            featureLines = [
-                "- Nursing timer: \(flag(summary.usedNursingTimer))",
-                "- Sleep timer: \(flag(summary.usedSleepTimer))",
-                "- Live Activity: \(flag(summary.usedLiveActivity))",
-                "- Home widget: \(flag(summary.usedHomeWidget))",
-                "- Rhythm: \(flag(summary.usedRitam))",
-                "- Science: \(flag(summary.usedNauka))",
-                "- Shift Handoff: \(flag(summary.usedHandoff))",
-                "- For Checkup: \(flag(summary.usedCheckup))",
-                "- Backup: \(flag(summary.usedBackup))",
-            ]
-        }
-
-        return ([header, versionLine, localeLine, themeLine, daysLine] + featureLines)
-            .joined(separator: "\n")
+        let isSerbian = locale == .srLatn
+        let headerLines = [
+            isSerbian
+                ? "Anonimni pregled funkcija (bez ličnih podataka):"
+                : "Anonymous feature summary (no personal data):",
+            isSerbian ? "- Verzija: \(summary.appVersion)" : "- Version: \(summary.appVersion)",
+            isSerbian ? "- Jezik: \(summary.locale.rawValue)" : "- Language: \(summary.locale.rawValue)",
+            isSerbian
+                ? "- Tema: \(themeModeTitle(summary.themeMode, locale: locale))"
+                : "- Theme: \(themeModeTitle(summary.themeMode, locale: locale))",
+            isSerbian
+                ? "- Aktivni dani: \(summary.activeDaysBucket.rawValue)"
+                : "- Active days: \(summary.activeDaysBucket.rawValue)",
+        ]
+        return (headerLines + featureFlagLines(summary, locale: locale)).joined(separator: "\n")
     }
 
     public static func buildMessage(
@@ -118,5 +79,42 @@ public enum FeedbackMessageBuilder {
         }
 
         return lines.joined(separator: "\n")
+    }
+
+    private static func featureFlagLines(
+        _ summary: AnonymousFeatureSummary,
+        locale: AppLocale
+    ) -> [String] {
+        let isSerbian = locale == .srLatn
+        let yesLabel = isSerbian ? "da" : "yes"
+        let noLabel = isSerbian ? "ne" : "no"
+        func label(_ value: Bool) -> String { value ? yesLabel : noLabel }
+
+        let entries: [(String, Bool)] =
+            isSerbian
+            ? [
+                ("Tajmer dojenja", summary.usedNursingTimer),
+                ("Tajmer spavanja", summary.usedSleepTimer),
+                ("Aktivnost uživo", summary.usedLiveActivity),
+                ("Vidžet na početnom ekranu", summary.usedHomeWidget),
+                ("Ritam", summary.usedRitam),
+                ("Nauka", summary.usedNauka),
+                ("Za smenu", summary.usedHandoff),
+                ("Za pregled", summary.usedCheckup),
+                ("Rezervna kopija", summary.usedBackup),
+            ]
+            : [
+                ("Nursing timer", summary.usedNursingTimer),
+                ("Sleep timer", summary.usedSleepTimer),
+                ("Live Activity", summary.usedLiveActivity),
+                ("Home widget", summary.usedHomeWidget),
+                ("Rhythm", summary.usedRitam),
+                ("Science", summary.usedNauka),
+                ("Shift Handoff", summary.usedHandoff),
+                ("For Checkup", summary.usedCheckup),
+                ("Backup", summary.usedBackup),
+            ]
+
+        return entries.map { "- \($0.0): \(label($0.1))" }
     }
 }

@@ -23,34 +23,67 @@ extension AppStore {
         return URL(string: Self.defaultFeedbackBoardURLString)
     }
 
-    /// True only when `>= 3` active logged days, `09:00..<20:00` local daytime, and never dismissed/opened.
+    /// Strictly O(1) check: true only when `>= 3` cached active logged days, `09:00..<20:00` daytime,
+    /// and never dismissed or opened before.
     public func shouldShowHomeFeedbackCard(at now: Date) -> Bool {
         FeedbackPromptEligibility.isEligible(
-            events: history,
-            preferences: preferences,
+            activeLoggedDays: activeLoggedDaysCount,
             now: now,
-            timeZone: currentTimeZone
+            timeZone: currentTimeZone,
+            hasDismissedOrOpened: preferences.hasDismissedHomeFeedbackPrompt
         )
     }
 
-    /// Permanently dismisses the gentle one-time Home feedback card.
+    /// Permanently dismisses the gentle one-time Home feedback card without duplicate SQLite writes.
     public func dismissHomeFeedbackPrompt() async {
         guard !preferences.hasDismissedHomeFeedbackPrompt else { return }
-        _ = await updatePreferences { prefs in
-            prefs.hasDismissedHomeFeedbackPrompt = true
+        mutatePreferencesInMemory { $0.hasDismissedHomeFeedbackPrompt = true }
+        do {
+            var persisted = try await service.loadPreferences()
+            guard !persisted.hasDismissedHomeFeedbackPrompt else { return }
+            persisted.hasDismissedHomeFeedbackPrompt = true
+            try await service.savePreferences(persisted)
+        } catch {
+            DiagnosticsManager.shared.logError(.storage, operation: "dismissHomeFeedbackPrompt", error: error)
         }
     }
 
-    /// Records a single boolean feature-usage flag locally with zero timestamps or PII.
-    /// No-ops immediately once already `true` to avoid redundant SQLite writes.
+    /// Records a single boolean feature-usage flag locally with zero timestamps, zero PII,
+    /// and atomic read-merge-write against SQLite to prevent concurrent preference races.
     public func recordFeedbackFeatureUsed(_ flag: FeedbackFeatureFlag) async {
-        var next = preferences
-        guard next.feedbackFeatureUsage.markUsed(flag) else { return }
+        var didChangeInMemory = false
+        mutatePreferencesInMemory { prefs in
+            didChangeInMemory = prefs.feedbackFeatureUsage.markUsed(flag)
+        }
+        guard didChangeInMemory else { return }
         do {
-            try await service.savePreferences(next)
-            setPreferencesSnapshot(next)
+            var persisted = try await service.loadPreferences()
+            guard persisted.feedbackFeatureUsage.markUsed(flag) else { return }
+            try await service.savePreferences(persisted)
         } catch {
             DiagnosticsManager.shared.logError(.storage, operation: "recordFeedbackFeatureUsed", error: error)
+        }
+    }
+
+    public func recordTabVisit(_ tab: MainTab) {
+        switch tab {
+        case .rhythm:
+            Task { await recordFeedbackFeatureUsed(.ritam) }
+        case .science:
+            Task { await recordFeedbackFeatureUsed(.nauka) }
+        case .home, .history:
+            break
+        }
+    }
+
+    public func recordUtilitySheetVisit(_ sheet: UtilitySheetKind?) {
+        switch sheet {
+        case .handoff:
+            Task { await recordFeedbackFeatureUsed(.handoff) }
+        case .checkup:
+            Task { await recordFeedbackFeatureUsed(.checkup) }
+        case .postcard, .settings, .careManagement, .backupImport, .feedback, nil:
+            break
         }
     }
 
@@ -62,8 +95,10 @@ extension AppStore {
             appVersion: "\(version) (\(build))",
             preferences: preferences,
             events: history,
-            hasActiveSleepDraft: home.activeSleep != nil,
-            hasActiveFeedDraft: home.activeFeed != nil,
+            activeTimers: FeedbackActiveTimers(
+                hasActiveSleep: home.activeSleep != nil,
+                hasActiveFeed: home.activeFeed != nil
+            ),
             timeZone: currentTimeZone
         )
     }

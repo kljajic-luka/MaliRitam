@@ -79,13 +79,12 @@ public enum FeedbackPromptEligibility {
         now: Date,
         timeZone: TimeZone
     ) -> Bool {
-        guard !preferences.hasDismissedHomeFeedbackPrompt else { return false }
+        guard !preferences.hasDismissedHomeFeedbackPrompt,
+            isDaytimeWindow(now: now, timeZone: timeZone)
+        else {
+            return false
+        }
         let activeDays = countActiveLoggedDays(events: events, timeZone: timeZone)
-        return isEligible(
-            activeLoggedDays: activeDays,
-            now: now,
-            timeZone: timeZone,
-            hasDismissedOrOpened: preferences.hasDismissedHomeFeedbackPrompt
-        )
+        return activeDays >= minimumActiveDays
     }
 }
