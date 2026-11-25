@@ -3631,6 +3631,159 @@
         }
       }
     },
+    "home.danas.bottleLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottle"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bočica"
+          }
+        }
+      }
+    },
+    "home.danas.emptyHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entries logged yet today."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema unosa za danas."
+          }
+        }
+      }
+    },
+    "home.danas.lastFeedPrefix": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last feed"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslednji podoj"
+          }
+        }
+      }
+    },
+    "home.danas.sideBoth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "both sides"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "obe strane"
+          }
+        }
+      }
+    },
+    "home.danas.sideLeft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "left side"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "leva strana"
+          }
+        }
+      }
+    },
+    "home.danas.sideRight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "right side"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "desna strana"
+          }
+        }
+      }
+    },
+    "home.danas.sleepActive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In progress"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U toku"
+          }
+        }
+      }
+    },
+    "home.danas.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danas"
+          }
+        }
+      }
+    },
+    "home.danas.todaySuffix": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "today"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "danas"
+          }
+        }
+      }
+    },
     "home.empty.diaper": {
       "extractionState": "manual",
       "localizations": {
@@ -3678,6 +3831,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Još nema zapisa za spavanje."
+          }
+        }
+      }
+    },
+    "home.emptyLedger.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap an action above whenever you want to log your first entry."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodirni dugme iznad kada poželiš da zabeležiš prvi unos."
+          }
+        }
+      }
+    },
+    "home.emptyLedger.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entries recorded yet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema zabeleženih unosa."
           }
         }
       }
@@ -4617,23 +4804,6 @@
         }
       }
     },
-    "settings.nightHelpers.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3 a.m. helpers (Widget & Siri)"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pomoćnici u 3 ujutru (vidžet i Siri)"
-          }
-        }
-      }
-    },
     "settings.nickname": {
       "extractionState": "manual",
       "localizations": {
@@ -4667,6 +4837,23 @@
         }
       },
       "extractionState": "manual"
+    },
+    "settings.nightHelpers.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 a.m. helpers (Widget & Siri)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomoćnici u 3 ujutru (vidžet i Siri)"
+          }
+        }
+      }
     },
     "settings.theme.label": {
       "localizations": {

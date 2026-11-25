@@ -1,6 +1,8 @@
 import LittleRhythmCore
 import SwiftUI
 
+/// Calm "Poslednji zapisi" chronological ledger showing the 3 most recent entries
+/// on one shared `20 pt` surface with `1 pt` hairline dividers and `appear` insertion motion.
 struct HomeRecentEntriesSection: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -8,108 +10,83 @@ struct HomeRecentEntriesSection: View {
     let timeZone: TimeZone
     let locale: AppLocale
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private var l10n: L10n { store.l10n }
 
+    private var recentEvents: [BabyEvent] {
+        Array(store.history.filter { !$0.isDeleted }.prefix(3))
+    }
+
     var body: some View {
+        let entries = recentEvents
+        let entryIDs = entries.map(\.id)
+
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(l10n.homeLedgerTitle)
-                .font(.headline.weight(.semibold))
+                .titleRounded(.headline, weight: .semibold)
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 0) {
-                HomeLedgerRow(
-                    categoryTitle: l10n.actionFeed,
-                    icon: "drop",
-                    emptyText: l10n.homeEmptyFeed,
-                    event: store.home.lastFeed,
-                    now: now,
-                    timeZone: timeZone,
-                    locale: locale,
-                    volumeUnit: store.babyProfile.volumeUnit,
-                    palette: palette,
-                    extraFooter: store.home.lastBreastSideMemory.map { mem in
-                        "\(l10n.feedLastSideMemory) \(l10n.sideName(mem.side))"
+                if entries.isEmpty {
+                    emptyLedgerRow
+                } else {
+                    ForEach(Array(entries.enumerated()), id: \.element.id) { index, event in
+                        if index > 0 {
+                            NotebookHairlineDivider(palette: palette)
+                        }
+                        HomeRecentLedgerRow(
+                            event: event,
+                            now: now,
+                            timeZone: timeZone,
+                            locale: locale,
+                            volumeUnit: store.babyProfile.volumeUnit,
+                            palette: palette
+                        )
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                     }
-                )
-
-                NotebookHairlineDivider(palette: palette)
-
-                HomeLedgerRow(
-                    categoryTitle: l10n.actionDiaper,
-                    icon: "leaf",
-                    emptyText: l10n.homeEmptyDiaper,
-                    event: store.home.lastDiaper,
-                    now: now,
-                    timeZone: timeZone,
-                    locale: locale,
-                    volumeUnit: store.babyProfile.volumeUnit,
-                    palette: palette,
-                    extraFooter: nil
-                )
-
-                NotebookHairlineDivider(palette: palette)
-
-                HomeLedgerRow(
-                    categoryTitle: l10n.actionSleep,
-                    icon: "moon.zzz",
-                    emptyText: l10n.homeEmptySleep,
-                    event: store.home.lastCompletedSleep,
-                    now: now,
-                    timeZone: timeZone,
-                    locale: locale,
-                    volumeUnit: store.babyProfile.volumeUnit,
-                    palette: palette,
-                    extraFooter: nil
-                )
+                }
             }
             .notebookLedgerSurface(palette: palette)
+            .motion(.appear, value: entryIDs)
         }
     }
-}
 
-private struct HomeLedgerRow: View {
-    let categoryTitle: String
-    let icon: String
-    let emptyText: String
-    let event: BabyEvent?
-    let now: Date
-    let timeZone: TimeZone
-    let locale: AppLocale
-    let volumeUnit: VolumeUnit
-    let palette: NurseryPalette
-    let extraFooter: String?
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
+    private var emptyLedgerRow: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-            HStack(spacing: NotebookSpacing.xs) {
-                Image(systemName: icon)
-                    .font(.subheadline)
-                    .foregroundStyle(palette.secondaryText)
-                    .accessibilityHidden(true)
-                Text(categoryTitle)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(palette.secondaryText)
-            }
-
-            if let event {
-                eventContent(event)
-            } else {
-                Text(emptyText)
-                    .font(.body)
-                    .foregroundStyle(palette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(l10n.homeEmptyLedgerTitle)
+                .font(.body)
+                .foregroundStyle(palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(l10n.homeEmptyLedgerHint)
+                .font(.subheadline)
+                .foregroundStyle(palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(NotebookSpacing.md)
         .accessibilityElement(children: .combine)
     }
+}
 
-    @ViewBuilder
-    private func eventContent(_ event: BabyEvent) -> some View {
+private struct HomeRecentLedgerRow: View {
+    let event: BabyEvent
+    let now: Date
+    let timeZone: TimeZone
+    let locale: AppLocale
+    let volumeUnit: VolumeUnit
+    let palette: NurseryPalette
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
+
+    private var allowsNumericTransition: Bool {
+        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
+    }
+
+    var body: some View {
         let recordedTimestamp = SerbianFormatter.formatObservationTime(
             event,
             now: now,
@@ -121,26 +98,41 @@ private struct HomeLedgerRow: View {
             now: now,
             locale: locale
         )
-
-        timestampRow(recordedTimestamp: recordedTimestamp, freshness: freshness)
-
-        Text(
-            SerbianFormatter.formatEventSummary(
-                event,
-                locale: locale,
-                volumeUnit: volumeUnit
-            )
+        let summary = SerbianFormatter.formatEventSummary(
+            event,
+            locale: locale,
+            volumeUnit: volumeUnit
         )
-        .font(.subheadline)
-        .foregroundStyle(palette.secondaryText)
-        .fixedSize(horizontal: false, vertical: true)
 
-        if let extraFooter {
-            Text(extraFooter)
-                .font(.footnote)
-                .foregroundStyle(palette.secondaryText)
-                .padding(.top, NotebookSpacing.xxs)
+        HStack(alignment: .top, spacing: NotebookSpacing.sm) {
+            categoryBadge
+            VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                timestampRow(recordedTimestamp: recordedTimestamp, freshness: freshness)
+                Text(summary)
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(NotebookSpacing.md)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var categoryBadge: some View {
+        let size: CGFloat = dynamicTypeSize.isAccessibilitySize ? 40 : 32
+        return ZStack {
+            Circle()
+                .fill(palette.tint(for: event.kind))
+            Image(systemName: symbolName(for: event.kind))
+                .font(.subheadline.weight(.regular))
+                .symbolRenderingMode(.hierarchical)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .foregroundStyle(palette.tintInk(for: event.kind))
+                .accessibilityHidden(true)
+        }
+        .frame(width: size, height: size)
     }
 
     @ViewBuilder
@@ -148,31 +140,40 @@ private struct HomeLedgerRow: View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 Text(recordedTimestamp)
-                    .font(.title3.weight(.semibold))
-                    .monospacedDigit()
+                    .number(.headline, weight: .semibold)
                     .foregroundStyle(palette.primaryText)
-
                 if let freshness {
                     Text(freshness)
                         .font(.subheadline)
                         .monospacedDigit()
                         .foregroundStyle(palette.secondaryText)
+                        .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+                        .motion(.number, value: freshness)
                 }
             }
         } else {
             HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
                 Text(recordedTimestamp)
-                    .font(.title3.weight(.semibold))
-                    .monospacedDigit()
+                    .number(.headline, weight: .semibold)
                     .foregroundStyle(palette.primaryText)
-
                 if let freshness {
                     Text("· \(freshness)")
                         .font(.subheadline)
                         .monospacedDigit()
                         .foregroundStyle(palette.secondaryText)
+                        .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+                        .motion(.number, value: freshness)
                 }
             }
+        }
+    }
+
+    private func symbolName(for kind: EventKind) -> String {
+        switch kind {
+        case .feed: return "drop.fill"
+        case .diaper: return "leaf.fill"
+        case .sleep: return "moon.zzz.fill"
+        case .tummyTime: return "figure.play"
         }
     }
 }

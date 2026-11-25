@@ -1,15 +1,23 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Quiet Bedside Notebook home screen with active sleep/feed strips,
-/// the shared `Poslednji zapisi` ledger, 52pt capture actions, and optional
-/// below-the-fold companions (`Dnevna nega`, `Vreme na stomaku`, Brain micro-insight).
+/// Tracks first-appear-per-launch state so Home `appear` stagger runs once per launch
+/// and never replays on tab switches (`ADR-024`).
+@MainActor
+private enum HomeLaunchAppearanceState {
+    static var hasAnimatedFirstAppear = false
+}
+
+/// Calm Premium (v3, ADR-024) home screen with prominent active timers, the observational
+/// `"Danas"` block, 3 category-tinted quick-capture tiles, shared `"Poslednji zapisi"` ledger,
+/// and below-the-fold companions (`Dnevna nega`, `Vreme na stomaku`, Brain micro-insight).
 public struct HomeView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
     let onOpenCapture: (CaptureSheetKind) -> Void
     let onOpenUtility: (UtilitySheetKind) -> Void
 
+    @State private var hasAppeared = HomeLaunchAppearanceState.hasAnimatedFirstAppear
     @State private var insightIndex = 0
     @State private var isBrainInsightExpanded = true
     @State private var duplicateConfirmItem: CareItem?
@@ -37,6 +45,11 @@ public struct HomeView: View {
 
         TimelineView(.periodic(from: .now, by: needsOneSecondTick ? 1.0 : 20.0)) { context in
             scrollContent(now: context.date)
+        }
+        .onAppear {
+            guard !hasAppeared else { return }
+            HomeLaunchAppearanceState.hasAnimatedFirstAppear = true
+            hasAppeared = true
         }
         .confirmationDialog(
             l10n.careDuplicateConfirmTitle,
@@ -88,14 +101,24 @@ public struct HomeView: View {
     private func scrollContent(now: Date) -> some View {
         let timeZone = store.currentTimeZone
         let locale = store.preferences.preferredLocale
+        let summary = store.homeDanasSummary
+        let hasActiveTimer = store.home.activeSleep != nil || store.home.activeFeed != nil
 
         return ScrollView {
             VStack(alignment: .leading, spacing: NotebookSpacing.screenInset) {
-                topSections(now: now, timeZone: timeZone, locale: locale)
+                topSections(
+                    summary: summary,
+                    hasActiveTimer: hasActiveTimer,
+                    now: now,
+                    timeZone: timeZone,
+                    locale: locale
+                )
 
                 NotebookHairlineDivider(palette: palette)
+                    .homeAppearStagger(index: 3, isVisible: hasAppeared)
 
                 companionSections(now: now, timeZone: timeZone, locale: locale)
+                    .homeAppearStagger(index: 4, isVisible: hasAppeared)
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.vertical, NotebookSpacing.md)
@@ -104,45 +127,46 @@ public struct HomeView: View {
     }
 
     @ViewBuilder
-    private func topSections(now: Date, timeZone: TimeZone, locale: AppLocale) -> some View {
+    private func topSections(
+        summary: HomeDanasSummary,
+        hasActiveTimer: Bool,
+        now: Date,
+        timeZone: TimeZone,
+        locale: AppLocale
+    ) -> some View {
         if let headerMeta = optionalHeaderSubtitle(now: now, timeZone: timeZone, locale: locale) {
-            Text(headerMeta)
-                .font(.subheadline)
-                .foregroundStyle(palette.secondaryText)
+            Text(headerMeta).font(.subheadline).foregroundStyle(palette.secondaryText)
         }
+        activeTimerStrips(now: now, timeZone: timeZone, locale: locale)
+        HomeDanasBlock(
+            summary: summary, volumeUnit: store.babyProfile.volumeUnit,
+            l10n: l10n, palette: palette, hasActiveTimer: hasActiveTimer
+        )
+        .homeAppearStagger(index: 0, isVisible: hasAppeared)
+        HomeQuickCaptureActions(
+            hasActiveSleep: store.home.activeSleep != nil, l10n: l10n, palette: palette, onOpenCapture: onOpenCapture
+        )
+        .homeAppearStagger(index: 1, isVisible: hasAppeared)
+        HomeRecentEntriesSection(store: store, palette: palette, now: now, timeZone: timeZone, locale: locale)
+            .homeAppearStagger(index: 2, isVisible: hasAppeared)
+    }
 
+    @ViewBuilder
+    private func activeTimerStrips(now: Date, timeZone: TimeZone, locale: AppLocale) -> some View {
         if let sleepDraft = store.home.activeSleep {
             HomeActiveSleepStrip(
-                draft: sleepDraft,
-                store: store,
-                palette: palette,
-                now: now,
-                timeZone: timeZone,
-                locale: locale
-            ) {
-                onOpenCapture(.editActiveSleep)
-            }
+                draft: sleepDraft, store: store, palette: palette, now: now,
+                timeZone: timeZone, locale: locale, allowPulse: true
+            ) { onOpenCapture(.editActiveSleep) }
+            .homeAppearStagger(index: 0, isVisible: hasAppeared)
         }
-
         if let feedDraft = store.home.activeFeed {
             HomeActiveFeedStrip(
-                draft: feedDraft,
-                store: store,
-                palette: palette,
-                now: now,
-                timeZone: timeZone,
-                locale: locale
+                draft: feedDraft, store: store, palette: palette, now: now,
+                timeZone: timeZone, locale: locale, allowPulse: store.home.activeSleep == nil
             )
+            .homeAppearStagger(index: 0, isVisible: hasAppeared)
         }
-
-        HomeRecentEntriesSection(store: store, palette: palette, now: now, timeZone: timeZone, locale: locale)
-
-        HomeQuickCaptureActions(
-            hasActiveSleep: store.home.activeSleep != nil,
-            l10n: l10n,
-            palette: palette,
-            onOpenCapture: onOpenCapture
-        )
     }
 
     @ViewBuilder
@@ -218,5 +242,30 @@ public struct HomeView: View {
         case (nil, nil):
             return nil
         }
+    }
+}
+
+private struct HomeAppearStaggerModifier: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
+
+    let index: Int
+    let isVisible: Bool
+
+    func body(content: Content) -> some View {
+        let resolved = MotionResolver.resolve(.appear, reduceMotion: reduceMotion, clock: clock)
+        let delay = resolved.staggerDelay(forIndex: index)
+        let animation = resolved.animation.map { delay > 0 ? $0.delay(delay) : $0 }
+
+        content
+            .opacity(isVisible ? 1 : 0)
+            .offset(y: isVisible || reduceMotion ? 0 : 10)
+            .animation(animation, value: isVisible)
+    }
+}
+
+extension View {
+    fileprivate func homeAppearStagger(index: Int, isVisible: Bool) -> some View {
+        modifier(HomeAppearStaggerModifier(index: index, isVisible: isVisible))
     }
 }

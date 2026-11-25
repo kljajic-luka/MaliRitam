@@ -17,9 +17,18 @@ final class MotionTourUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", "home-populated-light"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Poslednji zapisi"].waitForExistence(timeout: 12))
+        let danasBlock = app.descendants(matching: .any)["home.danas"].firstMatch
+        XCTAssertTrue(danasBlock.waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["Poslednji zapisi"].waitForExistence(timeout: 5))
         pauseForVideo()
         try auditTab(app, screen: "motionTour.home")
+
+        // Exercise Calm Premium Home quick-capture press, save, and ledger appear/undo
+        tapAndPause(app.buttons["home.action.feed"])
+        tapAndPause(app.buttons["Zabeleži sada"])
+        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(danasBlock.exists)
+        tapAndPause(app.buttons["Poništi"])
 
         for (label, screen) in [
             ("Ritam", "motionTour.ritam"), ("Nauka", "motionTour.nauka"),
@@ -31,11 +40,6 @@ final class MotionTourUITests: XCTestCase {
             pauseForVideo()
             try auditTab(app, screen: screen)
         }
-
-        tapAndPause(app.buttons["home.action.feed"])
-        tapAndPause(app.buttons["Zabeleži sada"])
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
-        tapAndPause(app.buttons["Poništi"])
 
         app.tabBars.buttons["Ritam"].tap()
         tapAndPause(app.buttons["Juče"], required: false)
