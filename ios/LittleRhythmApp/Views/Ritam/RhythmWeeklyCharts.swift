@@ -58,7 +58,7 @@ private struct RhythmSleepChartCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(pick("San po danima", "Sleep by day"))
-                .font(.headline.weight(.semibold))
+                .titleRounded(.headline, weight: .semibold)
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
 
@@ -94,7 +94,7 @@ private struct RhythmSleepChartCard: View {
                 AxisValueLabel {
                     if let num = value.as(Double.self) {
                         Text("\(Int(num)) h")
-                            .font(.caption.monospacedDigit())
+                            .font(.number(.caption, weight: .regular))
                             .foregroundStyle(palette.secondaryText)
                     }
                 }

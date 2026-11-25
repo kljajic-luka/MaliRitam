@@ -21,7 +21,7 @@ struct RhythmFeedChartCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(pick("Hranjenja po danima", "Feeds by day"))
-                .font(.headline.weight(.semibold))
+                .titleRounded(.headline, weight: .semibold)
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
 
@@ -68,7 +68,7 @@ struct RhythmFeedChartCard: View {
                 AxisValueLabel {
                     if let num = value.as(Int.self) {
                         Text("\(num)")
-                            .font(.caption.monospacedDigit())
+                            .font(.number(.caption, weight: .regular))
                             .foregroundStyle(palette.secondaryText)
                     }
                 }
@@ -163,7 +163,7 @@ struct RhythmDiaperChartCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(pick("Pelene po danima", "Diapers by day"))
-                .font(.headline.weight(.semibold))
+                .titleRounded(.headline, weight: .semibold)
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
 
@@ -193,7 +193,7 @@ struct RhythmDiaperChartCard: View {
                 AxisValueLabel {
                     if let num = value.as(Int.self) {
                         Text("\(num)")
-                            .font(.caption.monospacedDigit())
+                            .font(.number(.caption, weight: .regular))
                             .foregroundStyle(palette.secondaryText)
                     }
                 }

@@ -13,7 +13,7 @@ struct RhythmStageTimeline: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(pick("Razvojne faze spavanja (0–12 meseci)", "Developmental sleep stages (0–12 months)"))
-                .font(.headline.weight(.semibold))
+                .titleRounded(.headline, weight: .semibold)
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
 

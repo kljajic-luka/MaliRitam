@@ -50,8 +50,18 @@ final class MotionTourUITests: XCTestCase {
             try auditTab(app, screen: screen)
         }
 
+        // Exercise Ritam hero clock draw-in, custom sliding day strip, and center-summary segments sheet
         app.tabBars.buttons["Ritam"].tap()
-        tapAndPause(app.buttons["Juče"], required: false)
+        pauseForVideo()
+        tapAndPause(app.buttons["ritam.day.1"])
+        tapAndPause(app.buttons["ritam.day.0"])
+        let centerSummary = app.buttons["ritam.clock.centerSummary"]
+        XCTAssertTrue(centerSummary.waitForExistence(timeout: 5))
+        tapAndPause(centerSummary)
+        let sheet = app.descendants(matching: .any)["ritam.segments.sheet"].firstMatch
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5))
+        try auditTab(app, screen: "motionTour.ritamSegments")
+        tapAndPause(app.buttons["Zatvori"].firstMatch)
         app.tabBars.buttons["Zapisi"].tap()
         tapAndPause(app.buttons["San"], required: false)
         let summary = "MotionTour accessibility issues:\n" + recordedAuditFailures.joined(separator: "\n")

@@ -10,6 +10,13 @@ struct RhythmSelectedDayBreakdown: View {
     let now: Date
     let timeZone: TimeZone
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
+
+    private var allowsNumericTransition: Bool {
+        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
+    }
+
     private func pick(_ serbian: String, _ english: String) -> String {
         locale == .srLatn ? serbian : english
     }
@@ -30,7 +37,7 @@ struct RhythmSelectedDayBreakdown: View {
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(heading)
-                .font(.headline.weight(.semibold))
+                .titleRounded(.headline, weight: .semibold)
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
 
@@ -50,42 +57,36 @@ struct RhythmSelectedDayBreakdown: View {
     private func breakdownCard(for day: RhythmDaySummary) -> some View {
         VStack(spacing: 0) {
             RhythmBreakdownRow(
-                icon: "moon.zzz",
-                title: pick("San", "Sleep"),
-                value: RhythmDayFormatters.sleepSummaryText(for: day, locale: locale),
+                icon: "moon.zzz.fill", chipFill: palette.tintSleep, chipInk: palette.tintSleepInk,
+                title: pick("San", "Sleep"), value: RhythmDayFormatters.sleepSummaryText(for: day, locale: locale),
+                isNumericValue: !day.sleepArcs.isEmpty,
                 detail: RhythmDayFormatters.sleepBreakdownDetail(for: day, locale: locale),
-                palette: palette
+                allowsNumericTransition: allowsNumericTransition, palette: palette
             )
-
             NotebookHairlineDivider(palette: palette)
-
             RhythmBreakdownRow(
-                icon: "drop",
+                icon: "drop.fill", chipFill: palette.tintFeed, chipInk: palette.tintFeedInk,
                 title: pick("Hranjenje", "Feeds"),
                 value: RhythmDayFormatters.feedSummaryText(for: day, locale: locale),
+                isNumericValue: day.feedCount > 0,
                 detail: RhythmDayFormatters.feedVolumeDetail(for: day, volumeUnit: volumeUnit, locale: locale),
-                palette: palette
+                allowsNumericTransition: allowsNumericTransition, palette: palette
             )
-
             NotebookHairlineDivider(palette: palette)
-
             RhythmBreakdownRow(
-                icon: "leaf",
+                icon: "leaf.fill", chipFill: palette.tintDiaper, chipInk: palette.tintDiaperInk,
                 title: pick("Pelene", "Diapers"),
                 value: RhythmDayFormatters.diaperSummaryText(for: day, locale: locale),
+                isNumericValue: day.totalDiapers > 0,
                 detail: RhythmDayFormatters.diaperBreakdownDetail(for: day, locale: locale),
-                palette: palette
+                allowsNumericTransition: allowsNumericTransition, palette: palette
             )
-
             if day.tummyTimeCount > 0 {
                 NotebookHairlineDivider(palette: palette)
-
                 RhythmBreakdownRow(
-                    icon: "figure.play",
-                    title: tummyTimeTitle,
-                    value: "\(day.tummyTimeMinutes) min",
-                    detail: nil,
-                    palette: palette
+                    icon: "figure.play", chipFill: palette.elevatedSurface, chipInk: palette.accent,
+                    title: tummyTimeTitle, value: "\(day.tummyTimeMinutes) min", isNumericValue: true,
+                    detail: nil, allowsNumericTransition: allowsNumericTransition, palette: palette
                 )
             }
         }
@@ -95,9 +96,13 @@ struct RhythmSelectedDayBreakdown: View {
 
 private struct RhythmBreakdownRow: View {
     let icon: String
+    let chipFill: Color
+    let chipInk: Color
     let title: String
     let value: String
+    let isNumericValue: Bool
     let detail: String?
+    let allowsNumericTransition: Bool
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -106,32 +111,22 @@ private struct RhythmBreakdownRow: View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
             if dynamicTypeSize.isAccessibilitySize {
                 HStack(spacing: NotebookSpacing.xs) {
-                    Image(systemName: icon)
-                        .foregroundStyle(palette.secondaryText)
-                        .accessibilityHidden(true)
+                    iconChip
                     Text(title)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(palette.secondaryText)
                 }
-                Text(value)
-                    .font(.body.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.primaryText)
+                valueText
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.sm) {
+                HStack(alignment: .center, spacing: NotebookSpacing.sm) {
                     HStack(spacing: NotebookSpacing.xs) {
-                        Image(systemName: icon)
-                            .foregroundStyle(palette.secondaryText)
-                            .accessibilityHidden(true)
+                        iconChip
                         Text(title)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(palette.secondaryText)
                     }
                     Spacer(minLength: NotebookSpacing.xs)
-                    Text(value)
-                        .font(.body.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(palette.primaryText)
+                    valueText
                         .multilineTextAlignment(.trailing)
                 }
             }
@@ -147,5 +142,28 @@ private struct RhythmBreakdownRow: View {
         .padding(NotebookSpacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    private var iconChip: some View {
+        ZStack {
+            Circle()
+                .fill(chipFill)
+            Image(systemName: icon)
+                .font(.footnote.weight(.regular))
+                .symbolRenderingMode(.hierarchical)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .foregroundStyle(chipInk)
+        }
+        .frame(width: 28, height: 28)
+        .accessibilityHidden(true)
+    }
+
+    private var valueText: some View {
+        Text(value)
+            .font(isNumericValue ? .number(.body, weight: .semibold) : .body.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(isNumericValue ? palette.primaryText : palette.secondaryText)
+            .contentTransition(allowsNumericTransition && isNumericValue ? .numericText() : .identity)
+            .motion(.number, value: value)
     }
 }

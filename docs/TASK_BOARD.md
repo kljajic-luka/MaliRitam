@@ -3,20 +3,21 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-25T21:25:00Z`
-- **Verified `main` Head:** `610463a` (`feat/premium-pocetna` #37 squash-merged; `111/111` tests on `main`, `320/320` bilingual keys, `54/54` WCAG pairs, `62/62` hook & sensor tests)
+- **Last Updated (UTC):** `2026-11-25T21:47:00Z`
+- **Verified `main` Head:** `3ec0d4a` (`feat/premium-save-moment-capture` #38 squash-merged; `111/111` tests on `main`, `320/320` bilingual keys on `main` / `329/329` on S9 branch, `54/54` WCAG pairs, `62/62` hook & sensor tests)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **S8** | `feat/premium-save-moment-capture` | **Account B** *(Session 8, originally Lane A)* | `PREMIUM-UI-008` — Calm Premium v3 durable save moment (`SaveMomentButton` `press` + post-commit `plus` -> `checkmark` + `celebrate`), extracted `UndoBannerView` (`appear` slide-up, zero tab-bar changes), Feed/Diaper/Sleep/EditActiveSleep capture sheets & live `.heroNumber` timers (`matchedGeometryEffect` nursing side pill, `.haptic(.selection)` / `.haptic(.destructiveConfirm)`), and `MotionTourUITests` nursing save step (`+385` net Swift LOC `<= 450`) | Open against `main` (do NOT merge; GitHub Actions `BLOCKED` by billing/spending limit until ~1 Dec 2026) |
+| **S9** | `feat/premium-ritam` | **Account B** *(Session 9, originally Lane A)* | `PREMIUM-UI-009` — Calm Premium v3 `Ritam` redesign: hero 24h clock (`340 pt` / `300 pt` AX5) with O(events) `Canvas` + `Shape.trim` `draw` arc motion (`0.7 s` `easeOut`, `0.03 s` stagger, Reduce Motion instant), accessible circular center summary (`ritam.clock.centerSummary`, `.heroNumber` + `number` transitions, `"—"` honest) opening `RhythmDaySegmentsSheet`, custom `>= 44 pt` horizontal day strip (`matchedGeometryEffect` + `select` + `.haptic(.selection)` + `.isSelected`), category-tinted breakdown chips, sparse empty state placeholder slot, `329/329` bilingual keys, and `MotionTourUITests` Ritam steps (`+366` net Swift LOC `<= 450`) | Open against `main` (do NOT merge; GitHub Actions `BLOCKED` by billing/spending limit until ~1 Dec 2026) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#38** | `3ec0d4a` | **Account B** *(S8, orig. Lane A)* | **MERGED** — `PREMIUM-UI-008`: Calm Premium v3 durable save moment (`SaveMomentButton` `press` + post-commit `plus` -> `checkmark` + `celebrate`), extracted `UndoBannerView` (`appear` slide-up, zero tab-bar changes), Feed/Diaper/Sleep/EditActiveSleep capture sheets & live `.heroNumber` timers (`matchedGeometryEffect` nursing side pill, `.haptic(.selection)` / `.haptic(.destructiveConfirm)`), and `MotionTourUITests` nursing save step (`+385` net Swift LOC). |
 | **#37** | `610463a` | **Account C** *(S7, orig. Lane A)* | **MERGED** — `PREMIUM-UI-007`: Calm Premium v3 `Početna` redesign (`HomeDanasBlock` + reserved empty-state sleeping-hedgehog slot, 3 full-width category-tinted quick-capture tiles, 3-entry chronological `"Poslednji zapisi"` ledger, `appear`/`number`/`timerActive` motion, `320/320` bilingual keys, `MotionTourUITests` Home step). |
 | **#36** | `c331b64` | **Account C** *(S6, orig. Lane B)* | **MERGED** — `PREMIUM-CORE-006`: Pure clock/calendar-injected `HomeDanasSummary` in `RhythmDomain` (sparse `nil` honesty, midnight/DST clipping, `Dnevna nega` excluded) + thin `AppStore+HomeSummary.swift` adapter + `7` `@Test` cases (`111/111` green). |
 | **#35** | `7aaa133` | **Account C** *(S5, orig. Lane A)* | **MERGED** — `PREMIUM-UI-005`: Calm Premium v3 foundation (`NurseryTheme` Night v3 `#101413` + category tints + `20/12` radii + lockstep `LatestLedgerWidget` Night v3 RGB parity, Core `MotionResolver` + tests, `Motion.swift`, settings-gated `HapticMap.swift`, `Typography.swift`, `PressableButtonStyle`, native iOS 26 Liquid Glass `TabView` `.fill` + `.symbolEffect(.bounce)`, and `MotionTourUITests`). |
@@ -43,7 +44,7 @@
 
 | Locked File Path | Locked By | Reason / Unlock Condition |
 |---|---|---|
-| *(none)* | — | **Session 8 lock released at closeout.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
+| *(none)* | — | **Session 9 lock released at closeout.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
 
 ## Blocked Queue & External Gates
 
@@ -62,9 +63,9 @@
    - **S5 (`Account C`, PR #35 MERGED — `7aaa133`):** Tokens (`NurseryTheme` Night v3 `#101413` + category tints + lockstep `LatestLedgerWidget` Night v3 parity + `20/12` radii), Core `MotionResolver` + SwiftUI `Motion.swift`, single settings-gated `HapticMap.swift`, rounded `Typography.swift`, `PressableButtonStyle`, native iOS 26 Liquid Glass tab bar `.fill` + single bounce, and `MotionTourUITests`.
    - **S6 (`Account C`, originally Lane B, PR #36 MERGED — `c331b64`):** Home observational `"Danas"` summary model (`HomeDanasSummary` in `RhythmDomain` + `AppStore+HomeSummary.swift`, `111/111` tests).
    - **S7 (`Account C`, originally Lane A, PR #37 MERGED — `610463a`):** `Početna` (observational `"Danas"` block, 3 full-width category-tinted quick-capture tiles, 3-entry `"Poslednji zapisi"` ledger, empty-state sleeping-hedgehog placeholder slot).
-   - **S8 (`Account B`, originally Lane A, this PR — `feat/premium-save-moment-capture`):** Durable save moment (`SaveMomentButton` `celebrate`) + extracted `UndoBannerView` + Feed/Diaper/Sleep/EditActiveSleep capture sheets & timers (`+385` net Swift LOC).
-   - **S9 (`Account A`, NEXT):** `Ritam` (`draw` motion, category tints, rounded numerics, sparse empty state).
-   - **S10 (`Account A`):** `Zapisi` (tinted row icons, rounded times) + empty states.
+   - **S8 (`Account B`, originally Lane A, PR #38 MERGED — `3ec0d4a`):** Durable save moment (`SaveMomentButton` `celebrate`) + extracted `UndoBannerView` + Feed/Diaper/Sleep/EditActiveSleep capture sheets & timers (`+385` net Swift LOC).
+   - **S9 (`Account B`, originally Lane A, this PR — `feat/premium-ritam`):** `Ritam` hero 24h clock `draw` trim motion, circular center summary + `RhythmDaySegmentsSheet`, custom sliding day strip, category-tinted breakdown chips, sparse empty state slot (`+366` net Swift LOC).
+   - **S10 (`Account A`, NEXT):** `Zapisi` (tinted row icons, rounded times) + empty states.
    - **S11 (`Account A`):** Gouache hedgehog 02 mascot assets (`design/mascot/incoming/` -> `Assets.xcassets/Mascot/*.imageset`) + SwiftUI mascot animations + onboarding + optional save-moment peek decision.
    - **S12 (`Account A`):** `Nauka` / Settings / Night v3 dark-mode sweep.
    - **S13 (`Account C`):** Premium RC audit (Tier 4 screenshots + simulator motion video after Actions quota reset).
