@@ -16,6 +16,15 @@ cd "$REPO_ROOT"
 if ! command -v swift >/dev/null 2>&1 && [[ -x "$HOME/.local/swift-6.3.2/usr/bin/swift" ]]; then
   export PATH="$HOME/.local/swift-6.3.2/usr/bin:$PATH"
 fi
+if ! command -v swiftlint >/dev/null 2>&1 && [[ -x "$HOME/.local/bin/swiftlint" ]]; then
+  export PATH="$HOME/.local/bin:$PATH"
+fi
+if [[ "$(uname -s)" == "Linux" ]] && command -v swift >/dev/null 2>&1; then
+  SWIFT_LIB_DIR="$(cd "$(dirname "$(command -v swift)")/../lib" 2>/dev/null && pwd || true)"
+  if [[ -n "$SWIFT_LIB_DIR" && -f "$SWIFT_LIB_DIR/libsourcekitdInProc.so" ]]; then
+    export LD_LIBRARY_PATH="${SWIFT_LIB_DIR}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  fi
+fi
 
 MODE="changed"
 BASE_REF=""
@@ -70,6 +79,24 @@ run_all_checks() {
         git ls-files --others --exclude-standard -- 'ios/*.swift' 'ios/**/*.swift' 2>/dev/null || true
       } | sort -u
     )
+  fi
+
+  if [[ "$MODE" == "changed" && ${#CHANGED_SWIFT[@]} -gt 0 ]]; then
+    NET_SWIFT_LOC="$(python3 - "$DIFF_TARGET" "${CHANGED_SWIFT[@]}" <<'PY'
+import subprocess, sys
+from pathlib import Path
+base, files, added, deleted, tracked = sys.argv[1], sys.argv[2:], 0, 0, set()
+out = subprocess.run(["git", "diff", "--numstat", base, "--", *files], capture_output=True, text=True, check=False).stdout
+for a, d, p in (ln.split("\t")[:3] for ln in out.splitlines() if len(ln.split("\t")) >= 3):
+    if a.isdigit() and d.isdigit():
+        added += int(a); deleted += int(d); tracked.add(p)
+added += sum(len(Path(f).read_text("utf-8", errors="ignore").splitlines()) for f in files if f not in tracked and Path(f).is_file())
+print(max(0, added - deleted))
+PY
+)"
+    if [[ "$NET_SWIFT_LOC" -gt 450 ]]; then
+      echo "WARN [loc-budget]: net changed Swift LOC is ${NET_SWIFT_LOC} (> 450 PR budget); consider splitting this PR." >&2
+    fi
   fi
 
   echo "==> [4/5] Swift format & SwiftLint strict check ($MODE mode)"

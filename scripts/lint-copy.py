@@ -145,6 +145,9 @@ def main() -> int:
     # 5. Deterministic WCAG 2.1 palette contrast & Widget parity audit (Day & Night)
     contrast_pairs_checked = check_palette_contrast(ios_root, violations)
 
+    # 6. Apple 5.1.3(ii) v1.0 CloudKit/KVS ban & Anti-Hollow-Test static sensors
+    scanned_all_swift, scanned_tests = check_cloudkit_and_hollow_tests(ios_root, repo_root, violations)
+
     if violations:
         for v in violations:
             print(f"VIOLATION: {v}", file=sys.stderr)
@@ -152,7 +155,8 @@ def main() -> int:
         return 1
 
     print(
-        f"PASS [lint-copy]: {len(strings)}/{len(strings)} bilingual keys, {len(swift_files)} Swift files, "
+        f"PASS [lint-copy]: {len(strings)}/{len(strings)} bilingual keys, {len(swift_files)} copy Swift files, "
+        f"{scanned_all_swift} 5.1.3(ii) Swift files, {scanned_tests} test functions, "
         f"{contrast_pairs_checked} WCAG Day/Night contrast pairs, "
         "PrivacyInfo.xcprivacy, Info.plist (ITSAppUsesNonExemptEncryption=NO), and secret hygiene clean."
     )
@@ -249,6 +253,93 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                             f"drifted from NurseryTheme.swift {palettes[theme][key]}"
                         )
     return checked
+
+
+SWIFT_STR_COMMENT_RE = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|/\*[\s\S]*?\*/|//[^\n]*')
+CLOUDKIT_IMPORT_RE = re.compile(
+    r"^\s*(?:@\w+\s+)*(?:(?:public|package|internal|fileprivate|private)\s+)?import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?CloudKit\b",
+    re.M,
+)
+KVS_SYMBOL_RE = re.compile(r"\bNSUbiquitousKeyValueStore\b")
+ASSERTION_RE = re.compile(r"#expect\b|#require\b|\bXCTAssert\w*\b|\bXCTFail\b|\bIssue\.record\b|\bperformAccessibilityAudit\b")
+TAUTOLOGY_RE = re.compile(r"#expect\s*\(\s*true\s*\)|\bXCTAssertTrue\s*\(\s*true\s*\)")
+EMPTY_CATCH_RE = re.compile(r"\bcatch\b[^{\n]*\{\s*\}")
+FUNC_DECL_RE = re.compile(
+    r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|internal|private|fileprivate|open|static|class|final|override|mutating|nonisolated)\s+)*func\s+([A-Za-z_]\w*)\s*\("
+)
+GRANDFATHERED_THROWING_TESTS = {("EventValidatorTests.swift", "sparseFeedAndDiaperAreValid")}
+
+
+def _strip_swift(src: str, keep_strings: bool) -> str:
+    return SWIFT_STR_COMMENT_RE.sub(
+        lambda m: m.group(0) if keep_strings and not m.group(0).startswith(("//", "/*")) else "\n" * m.group(0).count("\n"),
+        src,
+    )
+
+
+def check_cloudkit_v1_source(src: str, rel_path: str) -> list[str]:
+    cleaned = _strip_swift(src, keep_strings=True)
+    found: list[str] = []
+    if CLOUDKIT_IMPORT_RE.search(cleaned):
+        found.append(f"{rel_path}: forbidden v1.0 'import CloudKit' (Apple Guideline 5.1.3(ii) gate)")
+    if KVS_SYMBOL_RE.search(cleaned):
+        found.append(f"{rel_path}: forbidden v1.0 'NSUbiquitousKeyValueStore' (Apple Guideline 5.1.3(ii) gate)")
+    return found
+
+
+def check_hollow_tests_source(src: str, rel_path: str) -> tuple[int, list[str]]:
+    code_lines = _strip_swift(src, keep_strings=False).splitlines()
+    funcs: list[tuple[str, int, bool, str]] = []
+    for idx, line in enumerate(code_lines):
+        m = FUNC_DECL_RE.match(line)
+        if not m:
+            continue
+        name = m.group(1)
+        is_test = name.startswith("test") or any("@Test" in code_lines[j] for j in range(max(0, idx - 4), idx + 1))
+        depth, started, body = 0, False, []
+        for cl in code_lines[idx:]:
+            for ch in cl:
+                if ch == "{":
+                    depth += 1
+                    started = True
+                elif ch == "}":
+                    depth -= 1
+            body.append(cl)
+            if started and depth == 0:
+                break
+        if started:
+            funcs.append((name, idx + 1, is_test, "\n".join(body)))
+
+    helpers = {n for n, _, is_t, b in funcs if not is_t and ASSERTION_RE.search(b)}
+    fname, errors, test_count = Path(rel_path).name, [], 0
+    for name, line_no, is_test, body in funcs:
+        if not is_test:
+            continue
+        test_count += 1
+        if TAUTOLOGY_RE.search(body):
+            errors.append(f"{rel_path}:{line_no} ({name}): tautological assertion (#expect(true)/XCTAssertTrue(true))")
+        if EMPTY_CATCH_RE.search(body):
+            errors.append(f"{rel_path}:{line_no} ({name}): empty catch {{}} block swallows errors")
+        if not (
+            ASSERTION_RE.search(body)
+            or any(re.search(rf"\b{re.escape(h)}\s*\(", body) for h in helpers)
+            or (fname, name) in GRANDFATHERED_THROWING_TESTS
+        ):
+            errors.append(f"{rel_path}:{line_no} ({name}): hollow test contains zero #expect/XCTAssert assertions")
+    return test_count, errors
+
+
+def check_cloudkit_and_hollow_tests(ios_root: Path, repo_root: Path, violations: list[str]) -> tuple[int, int]:
+    all_swift = [p for p in sorted(ios_root.rglob("*.swift")) if ".build" not in p.parts]
+    total_tests = 0
+    for path in all_swift:
+        rel, src = str(path.relative_to(repo_root)), path.read_text(encoding="utf-8")
+        violations.extend(check_cloudkit_v1_source(src, rel))
+        if any("Tests" in part for part in path.parts):
+            t_count, t_errs = check_hollow_tests_source(src, rel)
+            total_tests += t_count
+            violations.extend(t_errs)
+    return len(all_swift), total_tests
 
 
 if __name__ == "__main__":

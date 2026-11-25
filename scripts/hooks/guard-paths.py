@@ -5,9 +5,9 @@ and sensitive project/compliance/hook configuration files.
 Decisions:
 - deny: secret/signing files, quarantined legacy-web/ access across ALL tools (case-insensitive for APFS),
         and destructive shell/git operations (force-push, --no-verify, git reset --hard, recursive-force rm).
-- ask:  plain `git push` and edits to project.yml, Package.swift, PrivacyInfo.xcprivacy,
-        Info.plist, .agents/hooks.json, or scripts/hooks/*.
-- allow: everything else (fails open on malformed input with a stderr note so the IDE never deadlocks).
+- ask:  plain `git push`, `gh pr merge --admin`, and edits to project.yml, Package.swift,
+        PrivacyInfo.xcprivacy, Info.plist, .agents/hooks.json, or scripts/hooks/*.
+- allow: everything else (fails CLOSED with `deny` on malformed input or unexpected exceptions).
 """
 
 from __future__ import annotations
@@ -228,6 +228,60 @@ def inspect_git_segment(tokens: list[str]) -> tuple[str, str] | None:
     return None
 
 
+def candidate_path_forms(raw_text: str, base_dir: str | None = None) -> list[str]:
+    """Return raw, normalized (.. collapsed), and symlink-resolved (realpath) forms for path checks."""
+    forms = [raw_text]
+    stripped = raw_text.strip().strip("\"'")
+    if not stripped:
+        return forms
+    # Handle flag=path forms such as --file=../legacy-web/a.txt
+    if "=" in stripped and not stripped.startswith("/"):
+        _, rhs = stripped.split("=", 1)
+        if rhs:
+            forms.extend(candidate_path_forms(rhs, base_dir))
+
+    norm = os.path.normpath(stripped)
+    if norm not in forms:
+        forms.append(norm)
+
+    try:
+        target = stripped
+        if base_dir and not os.path.isabs(target):
+            target = os.path.join(base_dir, target)
+        real = os.path.realpath(target)
+        if real not in forms:
+            forms.append(real)
+    except OSError:
+        pass
+    return forms
+
+
+def matches_blocked_path(raw_text: str, base_dir: str | None = None) -> bool:
+    return any(BLOCKED_PATH_PATTERN.search(form) for form in candidate_path_forms(raw_text, base_dir))
+
+
+def matches_sensitive_config(raw_text: str, base_dir: str | None = None) -> str | None:
+    for form in candidate_path_forms(raw_text, base_dir):
+        normalized = form.replace("\\", "/")
+        if SENSITIVE_CONFIG_EDIT_PATTERN.search(normalized):
+            return normalized
+    return None
+
+
+def inspect_gh_segment(tokens: list[str]) -> tuple[str, str] | None:
+    if not tokens or os.path.basename(tokens[0]).lower() != "gh":
+        return None
+    positional = [t for t in tokens[1:] if not t.startswith("-")]
+    if len(positional) >= 2 and positional[0] == "pr" and positional[1] == "merge":
+        for tok in tokens[1:]:
+            if tok == "--admin" or tok.startswith("--admin="):
+                return (
+                    "ask",
+                    "Confirm gh pr merge --admin (requires explicit Product Owner authorization in chat).",
+                )
+    return None
+
+
 def collect_non_shell_paths(args: dict[str, Any]) -> list[str]:
     values: list[str] = []
     for key, val in args.items():
@@ -259,7 +313,8 @@ def emit(decision: str, reason: str | None = None) -> int:
 
 def evaluate_shell_tool(args: dict[str, Any]) -> tuple[str, str | None]:
     cwd = args.get("Cwd") or args.get("cwd") or ""
-    if isinstance(cwd, str) and BLOCKED_PATH_PATTERN.search(cwd):
+    base_dir = cwd if isinstance(cwd, str) and cwd else None
+    if base_dir and matches_blocked_path(base_dir):
         return (
             "deny",
             "Blocked by Mali Ritam policy: working directory targets secret or quarantined legacy-web/ path.",
@@ -274,9 +329,9 @@ def evaluate_shell_tool(args: dict[str, Any]) -> tuple[str, str | None]:
         segment = strip_wrappers(raw_segment)
         filtered = strip_prose_flag_values(segment)
 
-        # 1. Path/secret quarantine check across non-prose arguments
+        # 1. Path/secret quarantine check across non-prose arguments (canonicalized for .. and symlinks)
         for tok in filtered:
-            if BLOCKED_PATH_PATTERN.search(tok):
+            if matches_blocked_path(tok, base_dir):
                 return (
                     "deny",
                     (
@@ -291,53 +346,54 @@ def evaluate_shell_tool(args: dict[str, Any]) -> tuple[str, str | None]:
         if rm_deny:
             return ("deny", rm_deny)
 
-        # 3. Git safety checks (deny takes precedence over ask across chained commands)
-        git_result = inspect_git_segment(filtered)
-        if git_result:
-            decision, reason = git_result
-            if decision == "deny":
-                return ("deny", reason)
-            if decision == "ask" and ask_reason is None:
-                ask_reason = reason
+        # 3. Git & GitHub CLI safety checks (deny takes precedence over ask across chained commands)
+        for checker in (inspect_git_segment, inspect_gh_segment):
+            result = checker(filtered)
+            if result:
+                decision, reason = result
+                if decision == "deny":
+                    return ("deny", reason)
+                if decision == "ask" and ask_reason is None:
+                    ask_reason = reason
 
     if ask_reason:
         return ("ask", ask_reason)
     return ("allow", None)
 
 
-def main() -> int:
-    raw = sys.stdin.read().strip()
+def _evaluate_payload(raw: str) -> tuple[str, str | None]:
     if not raw:
-        return emit("allow")
+        return ("deny", "Blocked by Mali Ritam policy: empty hook payload (fail-closed).")
 
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError as exc:
-        print(f"WARN [guard-paths.py]: malformed JSON payload ({exc}); failing open.", file=sys.stderr)
-        return emit("allow")
+        print(f"ERROR [guard-paths.py]: malformed JSON payload ({exc}); failing CLOSED.", file=sys.stderr)
+        return ("deny", "Blocked by Mali Ritam policy: malformed hook payload (fail-closed).")
 
-    tool_call = payload.get("toolCall") if isinstance(payload, dict) else None
+    if not isinstance(payload, dict):
+        return ("deny", "Blocked by Mali Ritam policy: non-object hook payload (fail-closed).")
+
+    tool_call = payload.get("toolCall")
     if isinstance(tool_call, dict):
         tool_name = str(tool_call.get("name", "")).lower()
         args = tool_call.get("args", {})
-    elif isinstance(payload, dict):
+    else:
         tool_name = str(payload.get("tool_name", "")).lower()
         args = payload.get("tool_input", {})
-    else:
-        tool_name = ""
-        args = {}
 
     if not isinstance(args, dict):
-        args = {}
+        return ("deny", "Blocked by Mali Ritam policy: invalid tool arguments structure (fail-closed).")
 
     if tool_name in SHELL_TOOLS:
-        decision, reason = evaluate_shell_tool(args)
-        return emit(decision, reason)
+        return evaluate_shell_tool(args)
 
+    cwd = args.get("Cwd") or args.get("cwd")
+    base_dir = cwd if isinstance(cwd, str) and cwd else None
     inspected = collect_non_shell_paths(args)
     for text in inspected:
-        if BLOCKED_PATH_PATTERN.search(text):
-            return emit(
+        if matches_blocked_path(text, base_dir):
+            return (
                 "deny",
                 (
                     "Blocked by Mali Ritam policy: secret/signing files "
@@ -348,14 +404,24 @@ def main() -> int:
 
     if tool_name in WRITE_TOOLS:
         for text in inspected:
-            normalized = text.replace("\\", "/")
-            if SENSITIVE_CONFIG_EDIT_PATTERN.search(normalized):
-                return emit(
+            matched = matches_sensitive_config(text, base_dir)
+            if matched:
+                return (
                     "ask",
-                    f"Confirm edit to sensitive build/compliance/hook config: {normalized}",
+                    f"Confirm edit to sensitive build/compliance/hook config: {matched}",
                 )
 
-    return emit("allow")
+    return ("allow", None)
+
+
+def main() -> int:
+    try:
+        raw = sys.stdin.read().strip()
+        decision, reason = _evaluate_payload(raw)
+        return emit(decision, reason)
+    except Exception as exc:  # noqa: BLE001 — security hook must always fail closed
+        print(f"ERROR [guard-paths.py]: unexpected exception ({exc}); failing CLOSED.", file=sys.stderr)
+        return emit("deny", "Blocked by Mali Ritam policy: unexpected hook error (fail-closed).")
 
 
 if __name__ == "__main__":
