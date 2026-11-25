@@ -10,83 +10,59 @@ struct HistoryEventRow: View {
     let l10n: L10n
     let palette: NurseryPalette
     let onEdit: () -> Void
-    let onDelete: () -> Void
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let onRequestDelete: () -> Void
 
     var body: some View {
-        let timeLabel = formattedEventTimeLabel
         let freshness = NotebookFormatting.recentRelativeFreshness(for: event, now: now, locale: locale)
         let summary = SerbianFormatter.formatEventSummary(event, locale: locale, volumeUnit: volumeUnit)
 
-        VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            headerView(timeLabel: timeLabel, freshness: freshness)
-
-            Text(summary)
-                .font(.subheadline)
-                .foregroundStyle(palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if let noteText = eventNote {
-                Text(noteText)
-                    .font(.footnote)
-                    .foregroundStyle(palette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            HistoryRowActionButtons(
-                palette: palette,
-                editTitle: l10n.editAction,
-                deleteTitle: l10n.deleteAction,
-                onEdit: onEdit,
-                onDelete: onDelete
-            )
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(NotebookSpacing.md)
-    }
-
-    @ViewBuilder
-    private func headerView(timeLabel: String, freshness: String?) -> some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                Text(timeLabel)
-                    .font(.headline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.primaryText)
-
-                if let freshness {
-                    Text(freshness)
-                        .font(.subheadline)
-                        .monospacedDigit()
-                        .foregroundStyle(palette.secondaryText)
+        HStack(alignment: .top, spacing: NotebookSpacing.xs) {
+            Button(action: onEdit) {
+                HStack(alignment: .top, spacing: NotebookSpacing.sm) {
+                    HistoryCategoryIconChip(
+                        symbolName: symbolName(for: event.kind),
+                        background: palette.tint(for: event.kind),
+                        ink: palette.tintInk(for: event.kind)
+                    )
+                    VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                        HistoryRowTimestampHeader(
+                            timeLabel: formattedEventTimeLabel,
+                            freshness: freshness,
+                            palette: palette
+                        )
+                        Text(summary)
+                            .font(.subheadline).monospacedDigit()
+                            .foregroundStyle(palette.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let noteText = eventNote {
+                            Text(noteText)
+                                .font(.footnote)
+                                .foregroundStyle(palette.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+                .contentShape(Rectangle())
             }
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
-                Text(timeLabel)
-                    .font(.headline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.primaryText)
+            .buttonStyle(.plain)
+            .accessibilityHint(l10n.editAction)
 
-                if let freshness {
-                    Text("· \(freshness)")
-                        .font(.subheadline)
-                        .monospacedDigit()
-                        .foregroundStyle(palette.secondaryText)
-                }
-            }
+            HistoryRowOverflowMenu(l10n: l10n, palette: palette, onEdit: onEdit, onRequestDelete: onRequestDelete)
         }
+        .padding(.leading, NotebookSpacing.md)
+        .padding(.trailing, NotebookSpacing.xs)
+        .padding(.vertical, NotebookSpacing.sm)
     }
 
     private var formattedEventTimeLabel: String {
         let startClock = SerbianFormatter.formatClock24(event.occurredAtUtc, in: timeZone)
-        let currentOffset = timeZone.secondsFromGMT(for: event.occurredAtUtc)
-        let offsetSuffix =
-            event.enteredUtcOffsetSeconds != currentOffset
-            ? " (\(SerbianFormatter.formatUtcOffset(event.enteredUtcOffsetSeconds)))"
-            : ""
-
+        let offsetSuffix = HistoryRowTimestampHeader.offsetSuffix(
+            for: event.occurredAtUtc,
+            enteredOffset: event.enteredUtcOffsetSeconds,
+            in: timeZone
+        )
         if case .sleep(let details) = event.payload {
             let endClock = SerbianFormatter.formatClock24(details.endedAtUtc, in: timeZone)
             return "\(startClock)–\(endClock)\(offsetSuffix)"
@@ -102,10 +78,17 @@ struct HistoryEventRow: View {
         case .sleep(let details): raw = details.note
         case .tummyTime(let details): raw = details.note
         }
-        guard let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
-            return nil
-        }
+        guard let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
         return trimmed
+    }
+
+    private func symbolName(for kind: EventKind) -> String {
+        switch kind {
+        case .feed: return "drop.fill"
+        case .diaper: return "leaf.fill"
+        case .sleep: return "moon.zzz.fill"
+        case .tummyTime: return "figure.play"
+        }
     }
 }
 
@@ -118,50 +101,58 @@ struct HistoryCareRow: View {
     let l10n: L10n
     let palette: NurseryPalette
     let onEdit: () -> Void
-    let onDelete: () -> Void
+    let onRequestDelete: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    private func pick(_ sr: String, _ en: String) -> String {
-        locale == .srLatn ? sr : en
+    private func pick(_ serbian: String, _ english: String) -> String {
+        locale == .srLatn ? serbian : english
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            headerView
-
-            Text(summaryText)
-                .font(.subheadline)
-                .foregroundStyle(palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if let note = entry.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty {
-                Text(note)
-                    .font(.footnote)
-                    .foregroundStyle(palette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+        HStack(alignment: .top, spacing: NotebookSpacing.xs) {
+            Button(action: onEdit) {
+                HStack(alignment: .top, spacing: NotebookSpacing.sm) {
+                    HistoryCategoryIconChip(
+                        symbolName: "lock.shield.fill",
+                        background: palette.elevatedSurface,
+                        ink: palette.accent
+                    )
+                    VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                        HistoryRowTimestampHeader(timeLabel: timeLabel, freshness: freshness, palette: palette)
+                        Text(summaryText)
+                            .font(.subheadline)
+                            .foregroundStyle(palette.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let note = entry.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty {
+                            Text(note)
+                                .font(.footnote)
+                                .foregroundStyle(palette.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        careBadges
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint(l10n.editAction)
 
-            HistoryRowActionButtons(
-                palette: palette,
-                editTitle: l10n.editAction,
-                deleteTitle: l10n.deleteAction,
-                onEdit: onEdit,
-                onDelete: onDelete
-            )
+            HistoryRowOverflowMenu(l10n: l10n, palette: palette, onEdit: onEdit, onRequestDelete: onRequestDelete)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(NotebookSpacing.md)
+        .padding(.leading, NotebookSpacing.md)
+        .padding(.trailing, NotebookSpacing.xs)
+        .padding(.vertical, NotebookSpacing.sm)
     }
 
     private var timeLabel: String {
         let clock = SerbianFormatter.formatClock24(entry.recordedAtUtc, in: timeZone)
-        let currentOffset = timeZone.secondsFromGMT(for: entry.recordedAtUtc)
-        let offsetSuffix =
-            entry.enteredUtcOffsetSeconds != currentOffset
-            ? " (\(SerbianFormatter.formatUtcOffset(entry.enteredUtcOffsetSeconds)))"
-            : ""
-        return "\(clock)\(offsetSuffix)"
+        let suffix = HistoryRowTimestampHeader.offsetSuffix(
+            for: entry.recordedAtUtc,
+            enteredOffset: entry.enteredUtcOffsetSeconds,
+            in: timeZone
+        )
+        return "\(clock)\(suffix)"
     }
 
     private var freshness: String? {
@@ -179,68 +170,113 @@ struct HistoryCareRow: View {
         return detailParts.joined(separator: " · ")
     }
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var careBadges: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                    careBadgeItems
+                }
+            } else {
+                HStack(spacing: NotebookSpacing.xs) {
+                    careBadgeItems
+                }
+            }
+        }
+        .padding(.top, 2)
+    }
+
     @ViewBuilder
-    private var headerView: some View {
+    private var careBadgeItems: some View {
+        Label(pick("Privatno", "Private"), systemImage: "lock.fill")
+            .font(.caption.weight(.medium))
+            .foregroundStyle(palette.accent)
+            .padding(.horizontal, NotebookSpacing.xs)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(palette.elevatedSurface))
+        if isArchivedItem {
+            Text(pick("Arhivirano", "Archived"))
+                .font(.caption.weight(.medium))
+                .foregroundStyle(palette.secondaryText)
+                .padding(.horizontal, NotebookSpacing.xs)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(palette.elevatedSurface))
+        }
+    }
+}
+
+private struct HistoryRowTimestampHeader: View {
+    let timeLabel: String
+    let freshness: String?
+    let palette: NurseryPalette
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    static func offsetSuffix(for date: Date, enteredOffset: Int, in timeZone: TimeZone) -> String {
+        let currentOffset = timeZone.secondsFromGMT(for: date)
+        return enteredOffset != currentOffset ? " (\(SerbianFormatter.formatUtcOffset(enteredOffset)))" : ""
+    }
+
+    var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                Text(timeLabel)
-                    .font(.headline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.primaryText)
-
+                Text(timeLabel).number(.headline, weight: .semibold).foregroundStyle(palette.primaryText)
                 if let freshness {
-                    Text(freshness)
-                        .font(.subheadline)
-                        .monospacedDigit()
-                        .foregroundStyle(palette.secondaryText)
+                    Text(freshness).font(.subheadline).monospacedDigit().foregroundStyle(palette.secondaryText)
                 }
-
-                careBadges
             }
         } else {
             HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
-                Text(timeLabel)
-                    .font(.headline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.primaryText)
-
+                Text(timeLabel).number(.headline, weight: .semibold).foregroundStyle(palette.primaryText)
                 if let freshness {
-                    Text("· \(freshness)")
-                        .font(.subheadline)
-                        .monospacedDigit()
-                        .foregroundStyle(palette.secondaryText)
+                    Text("· \(freshness)").font(.subheadline).monospacedDigit().foregroundStyle(palette.secondaryText)
                 }
-
-                Spacer(minLength: NotebookSpacing.xs)
-
-                careBadges
             }
         }
     }
+}
 
-    private var careBadges: some View {
-        HStack(spacing: NotebookSpacing.xs) {
-            Label(pick("Privatno", "Private"), systemImage: "lock.fill")
-                .font(.caption.weight(.medium))
-                .foregroundStyle(palette.accent)
-                .padding(.horizontal, NotebookSpacing.xs)
-                .padding(.vertical, 3)
-                .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(palette.elevatedSurface)
-                )
+private struct HistoryCategoryIconChip: View {
+    let symbolName: String
+    let background: Color
+    let ink: Color
 
-            if isArchivedItem {
-                Text(pick("Arhivirano", "Archived"))
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(palette.secondaryText)
-                    .padding(.horizontal, NotebookSpacing.xs)
-                    .padding(.vertical, 3)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(palette.elevatedSurface)
-                    )
-            }
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let size: CGFloat = dynamicTypeSize.isAccessibilitySize ? 40 : 32
+        ZStack {
+            Circle().fill(background)
+            Image(systemName: symbolName)
+                .font(.subheadline.weight(.regular))
+                .symbolRenderingMode(.hierarchical)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .foregroundStyle(ink)
         }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct HistoryRowOverflowMenu: View {
+    let l10n: L10n
+    let palette: NurseryPalette
+    let onEdit: () -> Void
+    let onRequestDelete: () -> Void
+
+    var body: some View {
+        Menu {
+            Button(action: onEdit) { Label(l10n.editAction, systemImage: "pencil") }
+            Button(role: .destructive, action: onRequestDelete) { Label(l10n.deleteAction, systemImage: "trash") }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.regular))
+                .foregroundStyle(palette.secondaryText)
+                .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(l10n.historyRowActionsLabel)
+        .accessibilityIdentifier("zapisi.row.menu")
     }
 }

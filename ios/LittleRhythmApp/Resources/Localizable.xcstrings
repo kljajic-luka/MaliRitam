@@ -3691,6 +3691,57 @@
         }
       }
     },
+    "history.care.manageAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage care"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upravljaj negom"
+          }
+        }
+      }
+    },
+    "history.delete.confirmMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can undo this immediately with one tap after deleting."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapis možeš odmah da vratiš jednim dodirom posle brisanja."
+          }
+        }
+      }
+    },
+    "history.delete.confirmTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete entry?"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrisati zapis?"
+          }
+        }
+      }
+    },
     "history.editTitle": {
       "localizations": {
         "en": {
@@ -3725,6 +3776,40 @@
         }
       }
     },
+    "history.empty.careBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entries recorded in your private care log yet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema zabeleženih stavki u ličnoj evidenciji."
+          }
+        }
+      }
+    },
+    "history.empty.careTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private care log is empty"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lična evidencija je prazna"
+          }
+        }
+      }
+    },
     "history.empty.filtered": {
       "extractionState": "manual",
       "localizations": {
@@ -3742,6 +3827,40 @@
         }
       }
     },
+    "history.empty.filteredTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entries for this filter"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nema zapisa za ovaj filter"
+          }
+        }
+      }
+    },
+    "history.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No entries yet"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema zapisa"
+          }
+        }
+      }
+    },
     "history.filter.all": {
       "extractionState": "manual",
       "localizations": {
@@ -3755,6 +3874,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sve"
+          }
+        }
+      }
+    },
+    "history.filter.diapers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diapers"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelene"
+          }
+        }
+      }
+    },
+    "history.filter.showAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show all"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikaži sve"
+          }
+        }
+      }
+    },
+    "history.filter.sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "San"
+          }
+        }
+      }
+    },
+    "history.row.actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entry actions"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opcije zapisa"
           }
         }
       }

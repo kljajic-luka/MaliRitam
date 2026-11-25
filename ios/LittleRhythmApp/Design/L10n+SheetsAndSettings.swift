@@ -5,15 +5,40 @@ extension L10n {
     // MARK: - History
 
     public var filterAll: String { pick("Sve", "All") }
+    public var historyFilterSleep: String { pick("San", "Sleep") }
+    public var historyFilterDiapers: String { pick("Pelene", "Diapers") }
+    public var historyEmptyTitle: String { pick("Još nema zapisa", "No entries yet") }
     public var historyEmpty: String {
         pick(
             "Još nema sačuvanih zapisa. Dodaj prvi kada ti zatreba.",
             "No saved records yet. Add one whenever it helps."
         )
     }
+    public var historyEmptyFilteredTitle: String {
+        pick("Nema zapisa za ovaj filter", "No entries for this filter")
+    }
     public var historyEmptyFiltered: String {
         pick("Nema zapisa u ovoj kategoriji.", "No records in this category.")
     }
+    public var historyEmptyCareTitle: String {
+        pick("Lična evidencija je prazna", "Private care log is empty")
+    }
+    public var historyEmptyCareBody: String {
+        pick(
+            "Još nema zabeleženih stavki u ličnoj evidenciji.",
+            "No entries recorded in your private care log yet."
+        )
+    }
+    public var historyShowAllFilterAction: String { pick("Prikaži sve", "Show all") }
+    public var historyRowActionsLabel: String { pick("Opcije zapisa", "Entry actions") }
+    public var historyDeleteConfirmTitle: String { pick("Obrisati zapis?", "Delete entry?") }
+    public var historyDeleteConfirmMessage: String {
+        pick(
+            "Zapis možeš odmah da vratiš jednim dodirom posle brisanja.",
+            "You can undo this immediately with one tap after deleting."
+        )
+    }
+    public var historyManageCareAction: String { pick("Upravljaj negom", "Manage care") }
 
     // MARK: - Shift Handoff ("Za smenu")
 

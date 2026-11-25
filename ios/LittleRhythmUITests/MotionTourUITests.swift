@@ -63,7 +63,10 @@ final class MotionTourUITests: XCTestCase {
         try auditTab(app, screen: "motionTour.ritamSegments")
         tapAndPause(app.buttons["Zatvori"].firstMatch)
         app.tabBars.buttons["Zapisi"].tap()
-        tapAndPause(app.buttons["San"], required: false)
+        pauseForVideo()
+        XCTAssertTrue(app.buttons["zapisi.row.menu"].firstMatch.waitForExistence(timeout: 5))
+        tapAndPause(app.buttons["zapisi.filter.sleep"])
+        tapAndPause(app.buttons["zapisi.filter.all"])
         let summary = "MotionTour accessibility issues:\n" + recordedAuditFailures.joined(separator: "\n")
         XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
     }

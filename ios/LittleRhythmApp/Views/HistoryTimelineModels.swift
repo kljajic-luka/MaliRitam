@@ -80,68 +80,75 @@ enum HistoryTimelineBuilder {
     }
 }
 
-struct HistoryRowActionButtons: View {
-    let palette: NurseryPalette
-    let editTitle: String
-    let deleteTitle: String
-    let onEdit: () -> Void
-    let onDelete: () -> Void
+extension HistoryFilter {
+    static let allOrderedCases: [HistoryFilter] = [.all, .sleep, .feed, .diaper, .tummyTime, .care]
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                    editButton
-                    deleteButton
-                }
-            } else {
-                HStack(spacing: NotebookSpacing.sm) {
-                    editButton
-                    deleteButton
-                }
-            }
+    var identifierSlug: String {
+        switch self {
+        case .all: return "all"
+        case .sleep: return "sleep"
+        case .feed: return "feed"
+        case .diaper: return "diaper"
+        case .tummyTime: return "tummyTime"
+        case .care: return "care"
         }
-        .padding(.top, NotebookSpacing.xxs)
     }
 
-    private var editButton: some View {
-        Button(action: onEdit) {
-            Text(editTitle)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.accent)
-                .padding(.horizontal, NotebookSpacing.sm)
-                .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(palette.elevatedSurface)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(palette.border, lineWidth: 1)
-                )
+    func title(using l10n: L10n) -> String {
+        switch self {
+        case .all: return l10n.filterAll
+        case .sleep: return l10n.historyFilterSleep
+        case .feed: return l10n.actionFeed
+        case .diaper: return l10n.historyFilterDiapers
+        case .tummyTime: return l10n.tummyTimeTitle
+        case .care: return l10n.careSectionTitle
         }
-        .buttonStyle(.plain)
+    }
+}
+
+enum HistoryRowPosition {
+    case single
+    case first
+    case middle
+    case last
+
+    static func resolve(isFirst: Bool, isLast: Bool) -> HistoryRowPosition {
+        if isFirst && isLast { return .single }
+        if isFirst { return .first }
+        if isLast { return .last }
+        return .middle
     }
 
-    private var deleteButton: some View {
-        Button(action: onDelete) {
-            Text(deleteTitle)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.warningAccent)
-                .padding(.horizontal, NotebookSpacing.sm)
-                .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(palette.elevatedSurface)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(palette.border, lineWidth: 1)
-                )
+    var cornerRadii: RectangleCornerRadii {
+        let radius = NotebookSpacing.surfaceCornerRadius
+        switch self {
+        case .single:
+            return RectangleCornerRadii(
+                topLeading: radius,
+                bottomLeading: radius,
+                bottomTrailing: radius,
+                topTrailing: radius
+            )
+        case .first:
+            return RectangleCornerRadii(topLeading: radius, bottomLeading: 0, bottomTrailing: 0, topTrailing: radius)
+        case .middle:
+            return RectangleCornerRadii(topLeading: 0, bottomLeading: 0, bottomTrailing: 0, topTrailing: 0)
+        case .last:
+            return RectangleCornerRadii(topLeading: 0, bottomLeading: radius, bottomTrailing: radius, topTrailing: 0)
         }
-        .buttonStyle(.plain)
+    }
+
+    var showsTopDivider: Bool {
+        self == .middle || self == .last
+    }
+
+    var borderPadding: EdgeInsets {
+        switch self {
+        case .single: return EdgeInsets()
+        case .first: return EdgeInsets(top: 0, leading: 0, bottom: -1, trailing: 0)
+        case .middle: return EdgeInsets(top: -1, leading: 0, bottom: -1, trailing: 0)
+        case .last: return EdgeInsets(top: -1, leading: 0, bottom: 0, trailing: 0)
+        }
     }
 }
 
@@ -192,6 +199,6 @@ struct HistoryCareManagementRow: View {
             )
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
     }
 }

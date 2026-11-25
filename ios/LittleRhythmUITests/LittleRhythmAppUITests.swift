@@ -148,9 +148,13 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(zapisiTab.waitForExistence(timeout: 5))
         zapisiTab.tap()
 
+        let rowMenu = app.buttons["zapisi.row.menu"].firstMatch
+        XCTAssertTrue(rowMenu.waitForExistence(timeout: 5))
+        try auditAccessibility(app, screen: "zapisi")
+        rowMenu.tap()
         XCTAssertTrue(app.buttons["Izmeni"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Obriši"].firstMatch.exists)
-        try auditAccessibility(app, screen: "zapisi")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.1)).tap()
 
         let manageCareButton = elementContaining(in: app, text: "Upravljaj negom")
         XCTAssertTrue(manageCareButton.waitForExistence(timeout: 5))
