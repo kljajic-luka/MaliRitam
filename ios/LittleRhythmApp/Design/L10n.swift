@@ -68,6 +68,62 @@ public struct L10n: Sendable {
 
     // MARK: - Home & Active Timers
 
+    public var homeDanasTitle: String { pick("Danas", "Today") }
+    public var homeDanasLastFeedPrefix: String { pick("Poslednji podoj", "Last feed") }
+    public var homeDanasBottleLabel: String { pick("Bočica", "Bottle") }
+    public var homeDanasSleepActive: String { pick("U toku", "In progress") }
+    public var homeDanasTodaySuffix: String { pick("danas", "today") }
+    public var homeDanasEmptyHint: String { pick("Još nema unosa za danas.", "No entries logged yet today.") }
+    public var homeEmptyLedgerTitle: String { pick("Još nema zabeleženih unosa.", "No entries recorded yet.") }
+    public var homeEmptyLedgerHint: String {
+        pick(
+            "Dodirni dugme iznad kada poželiš da zabeležiš prvi unos.",
+            "Tap an action above whenever you want to log your first entry."
+        )
+    }
+
+    public func homeDanasSideDetail(_ side: BreastSide) -> String {
+        switch side {
+        case .left: return pick("leva strana", "left side")
+        case .right: return pick("desna strana", "right side")
+        case .both: return pick("obe strane", "both sides")
+        }
+    }
+
+    public func homeDanasDiaperTypeLabel(_ type: DiaperType) -> String {
+        switch type {
+        case .wet: return diaperWet
+        case .dirty: return diaperDirty
+        case .both: return diaperBoth
+        }
+    }
+
+    public func homeDanasRelativeTime(seconds: TimeInterval) -> String {
+        let totalMinutes = Int((max(0, seconds) / 60.0).rounded(.down))
+        if totalMinutes < 1 { return pick("upravo sada", "just now") }
+        if totalMinutes < 60 { return pick("pre \(totalMinutes) min", "\(totalMinutes) min ago") }
+        if totalMinutes < 48 * 60 {
+            let hours = totalMinutes / 60
+            let minutes = totalMinutes % 60
+            if minutes == 0 { return pick("pre \(hours) h", "\(hours) h ago") }
+            return pick("pre \(hours) h \(minutes) min", "\(hours) h \(minutes) min ago")
+        }
+        let days = totalMinutes / (24 * 60)
+        return locale == .srLatn
+            ? "pre \(SerbianFormatter.formatPlural(count: days, one: "dan", few: "dana", many: "dana"))"
+            : (days == 1 ? "1 day ago" : "\(days) days ago")
+    }
+
+    public func homeDanasCompactDuration(seconds: TimeInterval) -> String {
+        let clamped = max(0, seconds)
+        if clamped < 60 { return "< 1 min" }
+        let totalMinutes = Int((clamped / 60.0).rounded())
+        let hours = totalMinutes / 60
+        let minutes = totalMinutes % 60
+        if hours == 0 { return "\(minutes) min" }
+        return minutes == 0 ? "\(hours) h" : "\(hours) h \(minutes) min"
+    }
+
     public var homeLedgerTitle: String { pick("Poslednji zapisi", "Latest records") }
     public var homeLastFeedPrefix: String { pick("Poslednje zabeleženo hranjenje", "Last recorded feed") }
     public var homeLastDiaperPrefix: String { pick("Poslednja zabeležena pelena", "Last recorded diaper") }

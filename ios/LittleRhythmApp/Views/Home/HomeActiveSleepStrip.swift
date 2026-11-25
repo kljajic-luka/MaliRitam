@@ -8,11 +8,17 @@ struct HomeActiveSleepStrip: View {
     let now: Date
     let timeZone: TimeZone
     let locale: AppLocale
+    var allowPulse: Bool = true
     let onOpenEditActiveSleep: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
 
     private var l10n: L10n { store.l10n }
+    private var allowsNumericTransition: Bool {
+        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
+    }
 
     var body: some View {
         let monotonic = store.currentMonotonicSample()
@@ -39,7 +45,7 @@ struct HomeActiveSleepStrip: View {
 
             secondaryActions
         }
-        .nurseryCard(palette: palette, strokeColor: palette.accent)
+        .nurseryCard(palette: palette, strokeColor: palette.tintSleepInk)
     }
 
     @ViewBuilder
@@ -48,24 +54,23 @@ struct HomeActiveSleepStrip: View {
         elapsedText: String,
         spokenDuration: String
     ) -> some View {
+        let readout = Text(elapsedText)
+            .heroNumber(.title2, weight: .bold)
+            .foregroundStyle(palette.primaryText)
+            .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+            .motion(.number, value: elapsedText)
+            .accessibilityValue(spokenDuration)
+
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                 activeSleepHeaderMeta(clockText: clockText)
-                Text(elapsedText)
-                    .font(.title2.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.primaryText)
-                    .accessibilityValue(spokenDuration)
+                readout
             }
         } else {
             HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.sm) {
                 activeSleepHeaderMeta(clockText: clockText)
                 Spacer(minLength: NotebookSpacing.xs)
-                Text(elapsedText)
-                    .font(.title2.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.primaryText)
-                    .accessibilityValue(spokenDuration)
+                readout
             }
         }
     }
@@ -146,9 +151,17 @@ struct HomeActiveSleepStrip: View {
 
     private func activeSleepHeaderMeta(clockText: String) -> some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-            Label(l10n.sleepInProgressTitle, systemImage: "moon.stars")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(palette.accent)
+            HStack(spacing: NotebookSpacing.xs) {
+                HomeActivePulseDot(color: palette.tintSleepInk, isActive: allowPulse)
+                Image(systemName: "moon.stars.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(palette.tintSleepInk)
+                    .accessibilityHidden(true)
+                Text(l10n.sleepInProgressTitle)
+                    .titleRounded(.subheadline, weight: .semibold)
+                    .foregroundStyle(palette.tintSleepInk)
+            }
 
             Text("\(l10n.sleepStartedAtPrefix) \(clockText)")
                 .font(.subheadline)
@@ -185,15 +198,15 @@ struct HomeActiveSleepStrip: View {
                 .padding(.horizontal, NotebookSpacing.sm)
                 .padding(.vertical, NotebookSpacing.xs)
                 .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                         .fill(palette.elevatedSurface)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                         .stroke(palette.border, lineWidth: 1)
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)
     }
 
@@ -203,6 +216,35 @@ struct HomeActiveSleepStrip: View {
         let minutes = (total % 3600) / 60
         let remainingSeconds = total % 60
         return String(format: "%02d:%02d:%02d", hours, minutes, remainingSeconds)
+    }
+}
+
+/// Calm ADR-024 `timerActive` indicator (`opacity 1.0 <-> 0.75` over `2.4 s`, static under Reduce Motion).
+struct HomeActivePulseDot: View {
+    let color: Color
+    let isActive: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
+
+    var body: some View {
+        let resolved = MotionResolver.resolve(.timerActive, reduceMotion: reduceMotion, clock: clock)
+        Group {
+            if isActive && !reduceMotion {
+                Circle()
+                    .fill(color)
+                    .phaseAnimator([false, true]) { content, dimmed in
+                        content.opacity(dimmed ? resolved.timerActiveMinOpacity : 1.0)
+                    } animation: { _ in
+                        resolved.animation
+                    }
+            } else {
+                Circle()
+                    .fill(color)
+            }
+        }
+        .frame(width: 8, height: 8)
+        .accessibilityHidden(true)
     }
 }
 

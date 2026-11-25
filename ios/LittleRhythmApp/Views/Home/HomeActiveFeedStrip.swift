@@ -8,10 +8,16 @@ struct HomeActiveFeedStrip: View {
     let now: Date
     let timeZone: TimeZone
     let locale: AppLocale
+    var allowPulse: Bool = true
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
 
     private var l10n: L10n { store.l10n }
+    private var allowsNumericTransition: Bool {
+        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
+    }
 
     var body: some View {
         let monotonic = store.currentMonotonicSample()
@@ -40,7 +46,7 @@ struct HomeActiveFeedStrip: View {
 
             secondaryActions(otherSide: otherSide, otherSideTitle: otherSideTitle)
         }
-        .nurseryCard(palette: palette, strokeColor: palette.accent)
+        .nurseryCard(palette: palette, strokeColor: palette.tintFeedInk)
     }
 
     @ViewBuilder
@@ -131,12 +137,21 @@ struct HomeActiveFeedStrip: View {
         isPaused: Bool
     ) -> some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-            Label(
-                isPaused ? "\(l10n.feedInProgressTitle) · \(l10n.feedPausedBadge)" : l10n.feedInProgressTitle,
-                systemImage: "drop.fill"
-            )
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(palette.accent)
+            HStack(spacing: NotebookSpacing.xs) {
+                HomeActivePulseDot(color: palette.tintFeedInk, isActive: allowPulse && !isPaused)
+                Image(systemName: "drop.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(palette.tintFeedInk)
+                    .accessibilityHidden(true)
+                Text(
+                    isPaused
+                        ? "\(l10n.feedInProgressTitle) · \(l10n.feedPausedBadge)"
+                        : l10n.feedInProgressTitle
+                )
+                .titleRounded(.subheadline, weight: .semibold)
+                .foregroundStyle(palette.tintFeedInk)
+            }
 
             Text("\(l10n.sleepStartedAtPrefix) \(startedClock) · \(activeSideTitle)")
                 .font(.subheadline)
@@ -153,13 +168,16 @@ struct HomeActiveFeedStrip: View {
     ) -> some View {
         VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: NotebookSpacing.xxs) {
             Text("\(activeSideTitle): \(activeClockText)")
-                .font(.title3.weight(.semibold))
-                .monospacedDigit()
+                .number(.title3, weight: .semibold)
                 .foregroundStyle(palette.primaryText)
+                .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+                .motion(.number, value: activeClockText)
             Text("\(l10n.feedTotalLabel): \(totalClockText)")
                 .font(.footnote)
                 .monospacedDigit()
                 .foregroundStyle(palette.secondaryText)
+                .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+                .motion(.number, value: totalClockText)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(activeSideTitle): \(activeClockText), \(l10n.feedTotalLabel): \(totalClockText)")
@@ -212,15 +230,15 @@ struct HomeActiveFeedStrip: View {
                 .padding(.horizontal, NotebookSpacing.sm)
                 .padding(.vertical, NotebookSpacing.xs)
                 .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                         .fill(palette.elevatedSurface)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                         .stroke(palette.border, lineWidth: 1)
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)
     }
 
