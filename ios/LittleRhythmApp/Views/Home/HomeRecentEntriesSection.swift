@@ -54,19 +54,14 @@ struct HomeRecentEntriesSection: View {
     }
 
     private var emptyLedgerRow: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-            Text(l10n.homeEmptyLedgerTitle)
-                .font(.body)
-                .foregroundStyle(palette.primaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(l10n.homeEmptyLedgerHint)
-                .font(.subheadline)
-                .foregroundStyle(palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(NotebookSpacing.md)
-        .accessibilityElement(children: .combine)
+        EmptyStateView(
+            state: .none,
+            title: l10n.homeEmptyLedgerTitle,
+            message: l10n.homeEmptyLedgerHint,
+            palette: palette,
+            compact: true,
+            embedInCard: false
+        )
     }
 }
 

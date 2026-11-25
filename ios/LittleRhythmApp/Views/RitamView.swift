@@ -1,10 +1,6 @@
 import LittleRhythmCore
 import SwiftUI
 
-#if canImport(UIKit)
-import UIKit
-#endif
-
 /// Tab 2 (`Ritam` / `Rhythm`):
 /// - Hero 24-hour concentric 7-day radial clock (`RhythmRadialClockView`) with ADR-024 `draw` arc motion
 /// - Custom horizontal `>= 44 pt` day strip with sliding `matchedGeometryEffect` pill + selection haptic
@@ -49,7 +45,13 @@ public struct RitamView: View {
             VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
                 clockSection
                 if !hasAnyRecordedData {
-                    RhythmSparseEmptyBanner(l10n: store.l10n, palette: palette)
+                    EmptyStateView(
+                        state: .sleeping,
+                        title: store.l10n.rhythmEmptyTitle,
+                        message: store.l10n.rhythmEmptyBody,
+                        palette: palette,
+                        compact: true
+                    )
                 }
                 RhythmDaySelectorStrip(
                     days: days, selectedDayIndex: $selectedDayIndex, clampedSelectedIndex: clampedSelectedIndex,
@@ -134,59 +136,5 @@ public struct RitamView: View {
             .lineSpacing(3)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, NotebookSpacing.xs)
-    }
-}
-
-/// Calm sparse-data notice shown only when all 7 days have zero recorded entries.
-/// Reserves an accessibility-hidden sleeping-hedgehog slot (assets land in Session 11).
-private struct RhythmSparseEmptyBanner: View {
-    let l10n: L10n
-    let palette: NurseryPalette
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    private var assetName: String {
-        palette.resolvedTheme == .night ? "mascot_sleeping_night" : "mascot_sleeping_day"
-    }
-
-    private var hasMascotAsset: Bool {
-        #if canImport(UIKit)
-        return UIImage(named: assetName) != nil
-        #else
-        return false
-        #endif
-    }
-
-    var body: some View {
-        HStack(alignment: .center, spacing: NotebookSpacing.md) {
-            if !dynamicTypeSize.isAccessibilitySize {
-                Group {
-                    if hasMascotAsset {
-                        Image(assetName).resizable().scaledToFit()
-                    } else {
-                        ZStack {
-                            Circle().fill(palette.tintSleep)
-                            Image(systemName: "moon.zzz.fill")
-                                .font(.title3.weight(.regular)).symbolRenderingMode(.hierarchical)
-                                .foregroundStyle(palette.tintSleepInk)
-                        }
-                    }
-                }
-                .frame(width: 52, height: 52).allowsHitTesting(false).accessibilityHidden(true)
-            }
-
-            VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                Text(l10n.rhythmEmptyTitle)
-                    .titleRounded(.subheadline, weight: .semibold).foregroundStyle(palette.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(l10n.rhythmEmptyBody)
-                    .font(.footnote).foregroundStyle(palette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(NotebookSpacing.md)
-        .notebookLedgerSurface(palette: palette)
-        .accessibilityElement(children: .combine)
     }
 }
