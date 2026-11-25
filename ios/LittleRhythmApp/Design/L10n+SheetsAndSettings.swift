@@ -64,7 +64,10 @@ extension L10n {
     public var settingsLanguageSection: String { pick("Jezik", "Language") }
     public var settingsLanguageLabel: String { pick("Jezik prikaza", "Display language") }
     public var settingsComfortSection: String { pick("Udobnost i privatnost", "Comfort & privacy") }
-    public var settingsHapticsToggle: String { pick("Taktilni odziv (CoreHaptics)", "Tactile feedback (CoreHaptics)") }
+    public var settingsHapticsToggle: String { pick("Taktilni odziv", "Tactile feedback") }
+    public var settingsNightHelpersTitle: String {
+        pick("Pomoćnici u 3 ujutru (vidžet i Siri)", "3 a.m. helpers (Widget & Siri)")
+    }
     public var settingsMomNotesToggle: String { pick("Nežne poruke podrške za mamu", "Gentle support notes for mom") }
     public var settingsLiveActivityToggle: String {
         pick("Tajmer spavanja na zaključanom ekranu", "Lock Screen sleep timer")

@@ -3,8 +3,8 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-25T12:28:00Z`
-- **Verified `main` Head:** `chore/governance-sensors-v2` (Wave A hard local deterministic sensors, Linux SwiftLint `0.65.1`, fail-closed hooks & `/kickoff-spec`; `96/96` tests, `305/305` bilingual keys, `57/57` hook & sensor tests)
+- **Last Updated (UTC):** `2026-11-25T13:16:00Z`
+- **Verified `main` Head:** `polish/settings-haptics-and-3am-helpers` (#29 squash-merged; `98/98` tests, `306/306` bilingual keys, `57/57` hook & sensor tests)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
@@ -17,6 +17,7 @@
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#29** | *(squash)* | **Account A** (UI / Core Content) | **MERGED** — `CANARY-UI-001` (`polish/settings-haptics-and-3am-helpers`): Scrubbed `(CoreHaptics)` developer jargon from `Settings` (`"Taktilni odziv"` / `"Tactile feedback"`, `306/306` keys) and added collapsed-by-default `"Pomoćnici u 3 ujutru (vidžet i Siri)"` / `"3 a.m. helpers (Widget & Siri)"` `DisclosureGroup` (`NightHelperTipsCatalog`, `SettingsNightHelpersSection`, `+2` `@Test` cases in `NightHelperTipsTests`, `98/98` passing; `/independent-review` `APPROVE WITH MINOR NOTES`). |
 | **gov-wave-a** | *(pending merge)* | **Account C** (Governance / Sensors / Hooks) | **IN REVIEW** — Wave A Hard Local Deterministic Sensors (`chore/governance-sensors-v2`): Linux SwiftLint `0.65.1` (`$0`) + `LD_LIBRARY_PATH`, Apple 5.1.3(ii) CloudKit/KVS v1.0 ban & anti-hollow-test sensor in `lint-copy.py`, `AGENTS.md <= 100` & strict YAML trigger/skill checks in `check-docs-drift.py`, `>450` net Swift LOC budget warning in `check.sh`, fail-closed `guard-paths.py` (symlink/`..` canonicalization + `gh pr merge --admin`), committed-diff `stop-handoff.py`, `trigger: glob` iOS guardrails, `.agents/skills/kickoff-spec/SKILL.md`, and `57/57` hook & sensor tests. |
 | **feedback** | *(squash)* | **Account A** (UI / Core / A11y) | **MERGED** — Pre-Build-#1 Seamless Zero-SDK 15-Second Feedback Loop (`feat/seamless-zero-sdk-feedback`): pure `FeedbackPromptEligibility` (`>= 3` active days, `09:00..<20:00` daytime-only, permanent SQLite dismiss), zero-PII `AnonymousFeatureSummary` (`ActiveDaysBucket` + 9 booleans only), bilingual `FeedbackMessageBuilder` (`+6` `@Test` cases, `96/96` passing), dedicated `FeedbackSheet.swift` + `HomeFeedbackPromptCard.swift` + top row in `SettingsSheet`, and `305/305` `Localizable.xcstrings` bilingual parity. |
 | **#25** | *(squash)* | **Account C** (Governance / Skills) | **MERGED** — Vendored MIT-licensed `twostraws/SwiftUI-Agent-Skill` (`swiftui-pro` @ `f2920b6`) + `references/mali-ritam-overrides.md` under `.agents/skills/swiftui-pro/` locking `iOS 17.0+` / `Swift 6.0` / `Xcode 26.6`, Quiet Bedside Notebook tokens, calm 3 a.m. motion, `L10n`, and privacy invariants (zero `ios/` changes). |
