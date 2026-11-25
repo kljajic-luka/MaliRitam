@@ -4,7 +4,7 @@
 > Whenever an upstream rule in `references/*.md` conflicts with a rule below or with `AGENTS.md` / `.agents/rules/little-rhythm-ios-guardrails.md`, **Mali Ritam project rules win.**
 
 - **Upstream Source:** `twostraws/SwiftUI-Agent-Skill` (`MIT License`, Copyright © 2026 Paul Hudson — preserved in `LICENSE`).
-- **Pinned Upstream Commit:** `f2920b63995263f57b3e198674e89a602efba6d2` (`2026-11-25`).
+- **Pinned Upstream Commit:** `f2920b63995263f57b3e198674e89a602efba6d2` (upstream `2026-10-26`, vendored `2026-11-25`).
 
 ## 1. Platform, SDK & Swift Language Floor
 

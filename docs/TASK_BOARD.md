@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(next)* | `docs/add-swiftui-pro-skill` | **Account C** (Governance / Skills) | Install MIT-licensed `twostraws/SwiftUI-Agent-Skill` (`swiftui-pro`) + `mali-ritam-overrides.md` under `.agents/skills/swiftui-pro/` (zero `ios/` code changes). | Local checks + independent review |
+| **#25** | `docs/add-swiftui-pro-skill` | **Account C** (Governance / Skills) | Install MIT-licensed `twostraws/SwiftUI-Agent-Skill` (`swiftui-pro`) + `mali-ritam-overrides.md` under `.agents/skills/swiftui-pro/` (zero `ios/` code changes). | Local checks green + independent review `APPROVE` |
 
 ## Recently Merged PRs
 
