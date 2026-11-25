@@ -2,16 +2,16 @@
 
 > **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Task Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) | **Debt:** [`docs/TECH_DEBT.md`](TECH_DEBT.md)
 
-- **Handoff Timestamp (UTC):** `2026-11-25T09:05:00Z`
+- **Handoff Timestamp (UTC):** `2026-11-25T09:14:00Z`
 - **Outgoing Account / Environment:** `Account: C` (Governance / Skills) · Linux Devbox (Antigravity)
 - **Active Founder Hardware Mode:** **`iPad + iPhone Only` (MacBook is broken / unavailable — NEVER ask the Product Owner for local Mac/Xcode commands or cable installs)**
-- **Latest Verified `main` Baseline:** `52ee6d3` (`PRs #21`–`#24` merged; `docs/add-swiftui-pro-skill` adding `.agents/skills/swiftui-pro/` with zero `ios/` changes)
+- **Latest Verified `main` Baseline:** `PRs #21`–`#25` merged on `main` (**`0` open PRs remaining**; `.agents/skills/swiftui-pro/` active, `ios/` 100% Pre-TestFlight Ready)
 
 ## Completed in Recent Sessions (Pre-TestFlight Baseline + `swiftui-pro` Skill)
 
-1. **`docs/add-swiftui-pro-skill` (`Account: C`) — Install `twostraws/SwiftUI-Agent-Skill` (`swiftui-pro`) + Mali Ritam Overrides:**
+1. **PR #25 (`Account: C`) — `docs/add-swiftui-pro-skill` (Install `twostraws/SwiftUI-Agent-Skill` + Mali Ritam Overrides):**
    - Vendored Paul Hudson's MIT-licensed `swiftui-pro` skill (`twostraws/SwiftUI-Agent-Skill` @ `f2920b63995263f57b3e198674e89a602efba6d2`) with full `LICENSE` and all 12 reference guides under `.agents/skills/swiftui-pro/`.
-   - Added `.agents/skills/swiftui-pro/references/mali-ritam-overrides.md` (loaded first from `SKILL.md`) locking Mali Ritam's `iOS 17.0+` / `Swift 6.0` / `Xcode 26.6` floor, Quiet Bedside Notebook tokens (`NurseryTheme.swift`, `NotebookSpacing`), calm 3 a.m. micro-animation guardrails, bilingual `L10n` contract, and privacy/storage invariants.
+   - Added `.agents/skills/swiftui-pro/references/mali-ritam-overrides.md` (loaded first from `SKILL.md`) locking Mali Ritam's `iOS 17.0+` / `Swift 6.0` / `Xcode 26.6` floor, Quiet Bedside Notebook tokens (`NurseryTheme.swift`, `NotebookSpacing`), calm 3 a.m. micro-animation guardrails, bilingual `L10n` contract, and privacy/storage invariants (independently reviewed -> `APPROVE`).
 2. **PR #21 (`e129c14`, `Account: B`) — `fix/live-activity-locked-spool` (3 a.m. Lock-Screen & Watch Smart Stack Durability):**
    - Built atomic, `fsync` + POSIX `flock`-serialized Class C (`FileProtectionType.completeUntilFirstUserAuthentication`, `isExcludedFromBackup = true`) `PendingIntentOps.jsonl` spool (`PendingIntentSpool`, `PendingIntentDispatcher`, `EventService+IntentSpool`) inside private `0o700` App Support while keeping primary SQLite strictly Class A (`ADR-004`).
    - Added pure `FeedLiveActivityTimerState` math in `RhythmSharedBridge`; updated `StopSleepLiveActivityIntent`, `FeedLiveActivityIntents`, and `LittleRhythmShortcuts` to adopt iOS 26 `supportedModes = .background` and only end/update Live Activities after durable SQLite commit OR durable spool `fsync`.
