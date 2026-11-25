@@ -3,20 +3,22 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-25T07:55:00Z`
-- **Verified `main` Head:** `3d01e0b` + Phase 4 Pre-TestFlight Readiness & Docs Sync PR merging onto `main` (**0 open PRs remaining once merged**)
+- **Last Updated (UTC):** `2026-11-25T09:14:00Z`
+- **Verified `main` Head:** `PR #25` merging onto `main` (**0 open PRs / zero Swift file locks**)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none once Phase 4 docs-sync merges)* | — | — | **All PRs #1–#23 + Phase 4 Pre-TestFlight Readiness reconciled on `main`! Run 1 session at a time (`1 Goal = Hard Stop`).** | Clean |
+| *(none)* | — | — | **All PRs #1–#25 reconciled on `main`. Run 1 session at a time (`1 Goal = Hard Stop`).** | Clean |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#25** | *(squash)* | **Account C** (Governance / Skills) | **MERGED** — Vendored MIT-licensed `twostraws/SwiftUI-Agent-Skill` (`swiftui-pro` @ `f2920b6`) + `references/mali-ritam-overrides.md` under `.agents/skills/swiftui-pro/` locking `iOS 17.0+` / `Swift 6.0` / `Xcode 26.6`, Quiet Bedside Notebook tokens, calm 3 a.m. motion, `L10n`, and privacy invariants (zero `ios/` changes). |
+| **#24** | `52ee6d3` | **Account C** (Readiness / Privacy / Docs) | **MERGED** — Phase 4 Pre-TestFlight Readiness Audit: redacted remaining 5 dynamic numeric `os.Logger` counts (`AppStore.swift`, `DiagnosticsManager.swift`) to `privacy: .private`, verified `63/63` Swift 6 parse + `48/48` XCUITest selectors, and synced living docs. |
 | **#23** | `3d01e0b` | **Account C** (CI / Docs / Release) | **MERGED** — Milestone 2 Mac-free iPad -> TestFlight pipeline: manual `.github/workflows/testflight-upload.yml` (`macos-26`, Xcode `26.6`, dual Xcode 26 + legacy profile dirs, `plistlib` profile validation, `sips -g hasAlpha`, `ZERO_LEAKS`, strict `codesign` + hex/quoted `ITMS-90035`/`FB25351765` NFC `csreq` guard, Admin ASC API Key upload + `xcrun altool` fallback), opaque `1024×1024` RGB Day/Dark App Icons in `Assets.xcassets`, `ios/project.yml` signing vars, and rewritten iPad Safari + offline `a-Shell` Section 1 in `ios/QA_DEVICE_RUNBOOK.md`. |
 | **#22** | `b3a9320` | **Account A** (Copy / UI / Lint) | **MERGED** — App Review Guideline `1.4.1` lexical scrub (`ADR-022`): `"Nega i terapija"` / `"Care & therapy"` -> `"Dnevna nega"` / `"Daily care notes"`, `"Lek"` / `"Medication"` -> `"Lična beleška"` / `"Custom note"` (keeping SQLite `'medication'` raw enum intact), calm double-tap debounce copy, synced clinical pack/glossary/threat model/runbook/`CoreTestRunner`, hardened `lint-copy.py` & `audit_copy_and_release.sh`, `+1` `@Test` (`90/90` green). |
 | **#21** | `e129c14` | **Account B** (Storage / Timers / Intents) | **MERGED** — 3 a.m. Lock-Screen & Watch Smart Stack durability (`ADR-022`): Class C `PendingIntentOps.jsonl` atomic `fsync`+`flock` spool in private `0o700` App Support (keeping primary SQLite Class A), pure `FeedLiveActivityTimerState`, iOS 26 `supportedModes = .background`, monotonic unlock replay, `eraseAllData()` purge, and `+8` `@Test` cases (`89/89` green). |
