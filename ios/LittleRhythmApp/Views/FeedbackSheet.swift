@@ -87,9 +87,11 @@ public struct FeedbackSheet: View {
         }
         .preferredColorScheme(palette.colorScheme)
     }
+}
 
-    // MARK: - Sections
+// MARK: - Sections
 
+extension FeedbackSheet {
     private var makerReassuranceCard: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(l10n.feedbackMakerHeaderTitle)
