@@ -302,7 +302,7 @@ jobs:
           echo "ARCHIVE_PATH=$ARCHIVE_PATH" >> "$GITHUB_ENV"
 
           # Pass per-target custom signing vars directly on CLI (highest Xcode build-setting precedence,
-          # scoped to [sdk=iphoneos*] in ios/project.yml without bleeding Manual signing onto SwiftPM targets).
+          # scoped to the App & Widget Release targets in ios/project.yml without bleeding onto SwiftPM targets).
           xcodebuild archive \
             -project ios/LittleRhythm.xcodeproj \
             -scheme LittleRhythmApp \
