@@ -209,7 +209,7 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
 #if canImport(MetricKit) && os(iOS)
 extension DiagnosticsManager: MXMetricManagerSubscriber {
     public nonisolated func didReceive(_ payloads: [MXMetricPayload]) {
-        lifecycle.info("MetricKit metric payloads received count=\(payloads.count, privacy: .public)")
+        lifecycle.info("MetricKit metric payloads received count=\(payloads.count, privacy: .private)")
     }
 
     public nonisolated func didReceive(_ payloads: [MXDiagnosticPayload]) {
@@ -224,7 +224,7 @@ extension DiagnosticsManager: MXMetricManagerSubscriber {
             diskCount += payload.diskWriteExceptionDiagnostics?.count ?? 0
         }
         lifecycle.info(
-            "MetricKit diagnostic payloads received count=\(payloads.count, privacy: .public) crash=\(crashCount, privacy: .public) hang=\(hangCount, privacy: .public) cpu=\(cpuCount, privacy: .public) disk=\(diskCount, privacy: .public)"
+            "MetricKit diagnostic payloads received count=\(payloads.count, privacy: .private) crash=\(crashCount, privacy: .private) hang=\(hangCount, privacy: .private) cpu=\(cpuCount, privacy: .private) disk=\(diskCount, privacy: .private)"
         )
     }
 }

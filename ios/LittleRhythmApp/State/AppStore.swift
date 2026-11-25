@@ -1143,7 +1143,7 @@ public final class AppStore {
                 widgetProjectionStore: WidgetProjectionStore()
             )
             DiagnosticsManager.shared.backup.info(
-                "JSON backup restored events=\(result.restoredEvents, privacy: .public) careItems=\(result.restoredCareItems, privacy: .public) careEntries=\(result.restoredCareEntries, privacy: .public)"
+                "JSON backup restored events=\(result.restoredEvents, privacy: .private) careItems=\(result.restoredCareItems, privacy: .private) careEntries=\(result.restoredCareEntries, privacy: .private)"
             )
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             await reloadAll()
@@ -1189,7 +1189,7 @@ public final class AppStore {
             )
             try? await service.syncWidgetProjection()
             DiagnosticsManager.shared.importer.info(
-                "Legacy web import committed insertedEvents=\(result.insertedEvents, privacy: .public) insertedCare=\(result.insertedCareEntries, privacy: .public)"
+                "Legacy web import committed insertedEvents=\(result.insertedEvents, privacy: .private) insertedCare=\(result.insertedCareEntries, privacy: .private)"
             )
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             await reloadAll()
@@ -1225,7 +1225,7 @@ public final class AppStore {
             let result = try await NaraHuckleberryCSVImporter.commitImport(preview, into: repository)
             try? await service.syncWidgetProjection()
             DiagnosticsManager.shared.importer.info(
-                "External CSV import committed insertedEvents=\(result.insertedEvents, privacy: .public)"
+                "External CSV import committed insertedEvents=\(result.insertedEvents, privacy: .private)"
             )
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             await reloadAll()

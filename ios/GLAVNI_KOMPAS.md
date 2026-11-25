@@ -2,8 +2,8 @@
 
 > **Čemu služi ovaj dokument:** Ovo je jedina stranica koju treba da otvoriš na početku svake radne nedelje. Za 60 sekundi pokazuje šta je stvarno gotovo, šta radimo tačno sada (1–3 mala koraka), šta čeka ljudsku proveru i koja pravila nas čuvaju od gubljenja kontrole.
 
-**Poslednje ažuriranje:** 24. novembar 2026.  
-**Trenutna faza:** Aplikacija 1.0 je 100% izgrađena i proverena na `main` (`PR #1–#19` spojeni, **0 otvorenih PR-ova**); pošto je MacBook trenutno u kvaru (**samo iPad + iPhone**), test na tvom iPhone-u ide **bez Mac-a preko GitHub oblaka i TestFlight-a** kada budeš spreman  
+**Poslednje ažuriranje:** 25. novembar 2026.  
+**Trenutna faza:** **Aplikacija 1.0 je 100% spremna za TestFlight na `main`** (`PR #1–#23` + završna provera spojeni, **0 otvorenih PR-ova**); čim Apple odobri Developer nalog, šalješ **Build #1** jednim klikom sa **iPad Safari-ja** pravo na **TestFlight** na tvom iPhone-u (bez MacBook-a)  
 **Ritam rada:** Jedan kratak razgovor = jedan mali zadatak = čisto zatvaranje četa (`1 Goal = Hard Stop`)  
 **Prvi veliki prag:** Lični test na tvom iPhone-u preko TestFlight-a (3–5 noći), zatim zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji**, pa javna objava u Apple prodavnici.
 
@@ -13,21 +13,20 @@
 
 | Oblast | Trenutni status | Šta to tačno znači u praksi |
 |---|---|---|
-| **Srce aplikacije i tajmeri (`ADR-020`, `ADR-021`)** | **GOTOVO I PROVERENO (`main`)** | Svih 81 Linux testova jezgra, otporni tajmeri za spavanje i dojenje, snimak baze pre nadogradnje, 41 jezičko-bezbednosna provera i 36 provera kontrasta prolaze bez greške. |
-| **Sva 4 ekrana aplikacije (`Početna`, `Ritam`, `Nauka`, `Zapisi`)** | **100% IZGRAĐENO ZA v1.0** | Svi ekrani, tajmeri, privatna `Nega i terapija`, `Za smenu`, `Za pregled`, `Dnevna razglednica`, šifrovana rezervna kopija i uvoz zapisa su završeni i provereni na iOS 26 simulatoru. |
-| **Vizuelna i pristupačna provera ekrana (iOS 26 simulator)** | **100% PROVERENO (`PR #12` spojen)** | Svih **11 slika ekrana**, sva **4 taba uživo sa proverom kontrasta** i ceo tok unosa do najkrupnijih slova (`AX5`) prolaze bez greške i odsecanja. |
-| **Koordinacija sesija i zaštita od vrtenja u krug** | **SREĐENO (`PR #16` spojen, `0` otvorenih PR-ova)** | Uvedeno pravilo **„1 zadatak = kraj četa“** i zapisano da trenutno koristiš **samo iPad i iPhone (bez MacBook-a)** — agenti više ne traže Mac komande niti ponavljaju već donete odluke. |
-| **Lični test na tvom iPhone-u (bez MacBook-a)** | **ARHITEKTURA ZAKLJUČANA (`ADR-022`)** | Sa **iPad-a (Safari)** otvaraš Apple Developer nalog (`$99`/god), registruješ App Group i trajni `.p12` sertifikat (zaštita od Apple `ITMS-90035` greške sa slovom `ć`), a GitHub oblak šalje aplikaciju pravo na **TestFlight**. |
-| **Pravni, poreski i komercijalni plan (`ADR-022`)** | **100% ZAKLJUČANO (`#1, #2, #3, #5, #6`)** | Zaključani su uzrast `9+`, isključenje Francuske dok se ne prijavi ANSSI, **Cloudflare Pages** + dopunski uslovi uz Apple EULA, **javni TestFlight link (30 mesta)** bez slanja mejlova, prelazak na naziv *„Dnevna nega“*, kao i `v1.1` Pro (`$9.99` za Srbiju, bez `watchOS`-a, uz rutinski iCloud `CKShare` i pumpanje). |
-| **Potpisi pedijatra, patronažne sestre i lektora** | **NIJE URAĐENO (Faza 2–4)** | Gotov paket za pregled je spreman; šaljemo ga paralelno sa pilotom za mame, a sva tri potpisa + kratku proveru advokata tražimo pre javne objave. |
+| **Srce aplikacije, tajmeri i zaključani ekran (`PR #18`, `#21`)** | **GOTOVO I PROVERENO (`main`)** | Svih **90/90 Linux testova jezgra**, otporni tajmeri za spavanje i dojenje, zaštitni red (`PendingIntentOps.jsonl`) koji čuva 3 ujutru klikove čak i kad je telefon zaključan ili sa Apple Watch-a, i 36 provera kontrasta prolaze bez greške. |
+| **Sva 4 ekrana aplikacije i čist neklinički tekst (`PR #22`)** | **100% SPREMNO ZA APPLE PREGLED** | Svi ekrani, tajmeri, privatna **`Dnevna nega`** (ranije *Nega i terapija*, uz kategoriju *Lična beleška* i mirnu proveru duplog dodira), `Za smenu`, `Za pregled`, `Dnevna razglednica`, šifrovana rezervna kopija i uvoz zapisa su završeni, sa 282/282 čista dvojezična ključa. |
+| **Vizuelna i pristupačna provera ekrana (iOS 26 simulator)** | **100% PROVERENO (`PR #12` spojen)** | Svih **11 slika ekrana**, sva **4 taba uživo sa proverom kontrasta**, sve ikone aplikacije (`1024×1024` bez providnosti) i ceo tok unosa do najkrupnijih slova (`AX5`) prolaze bez greške. |
+| **Slanje na tvoj iPhone bez MacBook-a (`PR #23` spojen)** | **100% SPREMNO ZA 1 KLIK** | Gotov je ručni GitHub oblak tok (`.github/workflows/testflight-upload.yml`) + korak-po-korak uputstvo za **iPad Safari + besplatni oflajn `a-Shell`** u [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (sa automatskom proverom slova `ć` / `ITMS-90035` i ikonica pre slanja). |
+| **Pravni, poreski i komercijalni plan (`ADR-022`, `ADR-023`)** | **100% ZAKLJUČANO (`#1, #2, #3, #5, #6`)** | Zaključani su uzrast `9+`, isključenje Francuske dok se ne prijavi ANSSI, **Cloudflare Pages** + dopunski uslovi uz Apple EULA, **javni TestFlight link (30 mesta)** bez slanja mejlova, kao i raspored budućih verzija `v1.1`–`v2.0` (`v1.0.0` ostaje zamrznut). |
+| **Potpisi pedijatra, patronažne sestre i lektora** | **SPREMNO ZA SLANJE (Faza 2–4)** | Osveženi [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) (sa nazivom `Dnevna nega` i `Lična beleška`) spreman je za slanje paralelno sa pilotom za mame; sva 3 potpisa tražimo pre javne objave. |
 
 ---
 
-## 2. Šta radimo tačno sada (Jedan po jedan kratak čet — bez preklapanja)
+## 2. Šta radimo tačno sada (Tvoj sledeći korak sa iPad-a)
 
-1. **[Sledeći glavni korak — Milestone 2 (`ci/testflight-cloud-upload`, Nalog C, `$0` izrada)]** Pravimo potpuno spreman GitHub Actions tok za slanje na TestFlight bez Mac-a (trajni `-legacy` `.p12` + provera slova `ć` i ikonica) i kratko uputstvo korak-po-korak za iPad Safari.
-2. **[Pre javne objave u prodavnici — 2 male zaštitne dorade u kodu (`$0` na Linux-u)]** (a) Dodajemo zaštitni red (`PendingIntentOps.jsonl`) za tajmere na zaključanom ekranu kada se klikne sa Apple Watch-a u mraku; (b) menjamo natpis *„Nega i terapija“* u mirnije *„Dnevna nega“* kako Apple pregled ne bi pomislio da je u pitanju medicinska aplikacija.
-3. **[Paralelno kad god ti odgovara]** Možeš poslati gotov [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru.
+1. **[Glavni korak čim Apple potvrdi nalog — bez Mac-a, sa iPad-a]** Otvori [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (Odeljak 1): registruj App Group i 2 App ID-a u iPad Safari-ju, napravi trajni `.p12` oflajn u aplikaciji `a-Shell`, sačuvaj 7 GitHub tajni, dodaj mali limit na GitHub Actions (`~$5`/mes) i klikni **Run workflow** na **`TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** da instaliraš **Build #1** na svoj iPhone.
+2. **[Odmah čim instaliraš Build #1 na iPhone]** Testiraj aplikaciju 3–5 noći po Odeljcima 2–5 u [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (2 dodira u mraku, zaključani ekran, vidžet, `.mrbak` rezervna kopija, iPad prikaz).
+3. **[Paralelno kad god ti odgovara]** Pošalji sveže očišćeni [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru za srpski jezik.
 
 ---
 
@@ -116,7 +115,7 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ### Aktivni dokumenti (ono što stvarno otvaraš)
 1. **`GLAVNI_KOMPAS.md`** *(ovaj fajl)* — Tvoje jedino glavno mesto: gde smo danas, šta radimo ove nedelje i plan od 8 nedelja.
-2. **[Tabla aktivnih zadataka (`TASK_BOARD.md`)](../docs/TASK_BOARD.md)** — Pregled aktivnih i nedavno spojenih PR-ova (`#1–#19` spojeni), zaključanih fajlova i sledećeg pojedinačnog zadatka.
+2. **[Tabla aktivnih zadataka (`TASK_BOARD.md`)](../docs/TASK_BOARD.md)** — Pregled aktivnih i nedavno spojenih PR-ova (`#1–#23` spojeni), zaključanih fajlova i sledećeg pojedinačnog zadatka.
 3. **[Odluke osnivača (`FOUNDER_DECISIONS.md`)](../docs/FOUNDER_DECISIONS.md)** — Sažetak ljudskih odluka pre Apple prodavnice (kategorija, uzrast `9+`, Francuska ANSSI, EU DSA poštanski fah, pravni i poreski okvir).
 4. **[GITHUB_STANDARD.md](GITHUB_STANDARD.md)** — Kratak vodič za čisto čuvanje verzija, prijave grešaka, utiske mama i besplatne GitHub provere.
 5. **[QA_DEVICE_RUNBOOK.md](QA_DEVICE_RUNBOOK.md)** — Korak-po-korak vodič za lični test na tvom iPhone-u u mračnoj sobi (Faza 1).
