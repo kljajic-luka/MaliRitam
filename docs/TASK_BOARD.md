@@ -3,20 +3,21 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-25T20:40:00Z`
-- **Verified `main` Head:** `4d4da65` (`refactor/split-home-view` #33 squash-merged; `100/100` tests, `309/309` bilingual keys, `62/62` hook & sensor tests)
+- **Last Updated (UTC):** `2026-11-25T21:05:00Z`
+- **Verified `main` Head:** `d122523` (`refactor/split-ritam-views` #34 squash-merged; `100/100` tests on `main`, `104/104` on S5 branch; `309/309` bilingual keys, `54/54` WCAG pairs on S5, `62/62` hook & sensor tests)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **S4** | `refactor/split-ritam-views` | **Account C** *(Session 4, originally Lane A)* | `PREMIUM-REFACTOR-004` — Split `RitamView.swift` (`815` lines) & `RhythmRadialClockView.swift` (`405` lines) into 9 cohesive `<= 265`-line files under `Views/` + `Views/Ritam/` (zero visual/copy/motion/behavior change) | Open against `main` (do NOT auto-merge; GitHub Actions `BLOCKED` by billing/spending limit until ~1 Dec 2026) |
+| **S5** | `feat/calm-premium-foundation` | **Account C** *(Session 5, originally Lane A)* | `PREMIUM-UI-005` — Calm Premium v3 foundation (`NurseryTheme` Night v3 `#101413` + category tints + `20/12` radii + lockstep `LatestLedgerWidget` Night v3 RGB parity, Core `MotionResolver` + tests, `Motion.swift`, settings-gated `HapticMap.swift`, `Typography.swift`, `PressableButtonStyle`, native iOS 26 Liquid Glass `TabView` `.fill` + `.symbolEffect(.bounce)`, and `MotionTourUITests`) | Open against `main` (do NOT auto-merge; GitHub Actions `BLOCKED` by billing/spending limit until ~1 Dec 2026) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#34** | `d122523` | **Account C** *(S4, orig. Lane A)* | **MERGED** — `PREMIUM-REFACTOR-004`: Split `RitamView.swift` (`815` lines) & `RhythmRadialClockView.swift` (`405` lines) into 9 cohesive `<= 265`-line files under `Views/` + `Views/Ritam/` (zero visual/copy/motion/behavior change). |
 | **#33** | `4d4da65` | **Account C** *(S3, orig. Lane A)* | **MERGED** — `PREMIUM-REFACTOR-003`: Split `HomeView.swift` (`1,460` lines) into 10 cohesive `<= 233`-line files under `Views/Home/` (zero visual/copy/motion/behavior change). |
 | **#32** | `492c8bf` | **Account C** (CI / Docs) | **MERGED** — `PREMIUM-CI-002`: `$0` CI budget (macOS Tiers 3/4 `workflow_dispatch`-only), Tier 1 docs-only short-circuit, and Tier 4 Simulator motion video recording (`retention-days: 7`; no `release/build-1` freeze). |
 | **#31** | `8d28fda` | **Account C** (Governance / Docs / Sensors) | **MERGED** — `PREMIUM-GOV-001`: Phase 0 Calm Premium (`ADR-024`), Founder Decisions #1–11 (Build #1 includes Calm Premium, no freeze branch; native iOS 26 Liquid Glass tab bar), `premium-ui` skill, `design/mascot/README.md`, optional tint contrast sensor (`62/62` hook & sensor tests; `/independent-review` `APPROVE WITH MINOR NOTES`). |
@@ -39,12 +40,12 @@
 
 | Locked File Path | Locked By | Reason / Unlock Condition |
 |---|---|---|
-| *(none)* | — | **Session 4 lock released at closeout.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
+| *(none)* | — | **Session 5 lock released at closeout.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
 
 ## Blocked Queue & External Gates
 
 - **`BLOCKED (billing / $0 spending limit until ~1 December 2026, Europe/Belgrade):` GitHub Actions Runners** — Monthly Actions spending limit is exhausted; PR checks may fail to start with a spending-limit error until ~1 Dec 2026 (not a PR/test failure). Do not retry or dispatch workflows; rely on local Linux `./scripts/check.sh`.
-- **`BLOCKED (Calm Premium S4–S13 + Apple Developer Enrollment + Actions Quota Reset):` First TestFlight Build #1 Upload** — Per Founder Decision #1 (`2026-11-25`, `ADR-024`), **Build #1 (first TestFlight) includes the Calm Premium redesign** (no separate as-is build and no `release/build-1` freeze; Build #1 is cut from `main` when approved). CI runs on a `$0` budget until monthly Actions quota resets (macOS tiers manual-only; Tier 4 produces simulator screenshots + motion video).
+- **`BLOCKED (Calm Premium S5–S13 + Apple Developer Enrollment + Actions Quota Reset):` First TestFlight Build #1 Upload** — Per Founder Decision #1 (`2026-11-25`, `ADR-024`), **Build #1 (first TestFlight) includes the Calm Premium redesign** (no separate as-is build and no `release/build-1` freeze; Build #1 is cut from `main` when approved). CI runs on a `$0` budget until monthly Actions quota resets (macOS tiers manual-only; Tier 4 produces simulator screenshots + motion video).
 - **`BLOCKED (no Mac — iPad/iPhone only):` Local Xcode / cable installs unavailable while MacBook is broken** — Never ask the Product Owner to use a Mac. All macOS `xcodebuild`, `swiftlint`, `RhythmBackup`, `sips`, `codesign`, Tier 4 screenshots, and simulator motion video run inside manual cloud `macos-26` CI.
 - **`BLOCKED (Pre-App-Store Stage B):` Human sign-offs & legal review** — 3 human sign-offs (pediatrician, *patronažna sestra*, Serbian proofreader using the scrubbed [`ios/CLINICAL_AND_COPY_REVIEW_PACK.md`](../ios/CLINICAL_AND_COPY_REVIEW_PACK.md)) + ZZPL/GDPR lawyer check + EU PLD QA register before public App Store launch.
 
@@ -54,9 +55,9 @@
    - **S1 (`Account C`, PR #31 MERGED — `8d28fda`):** Governance (`ADR-024`, Founder Decisions #1–11, `premium-ui` skill, `design/mascot/README.md`, optional tint contrast sensor).
    - **S2 (`Account C`, PR #32 MERGED — `492c8bf`):** CI `$0` budget (macOS tiers `workflow_dispatch`-only), Tier 1 docs-only short-circuit, and Tier 4 simulator motion video recording.
    - **S3 (`Account C`, originally Lane A, PR #33 MERGED — `4d4da65`):** Split `HomeView.swift` (`1,460` lines) into 10 cohesive `<= 233`-line files (zero visual change).
-   - **S4 (`Account C`, originally Lane A, this PR — `refactor/split-ritam-views`):** Split `Ritam` files (`RitamView.swift` `815` lines, `RhythmRadialClockView.swift` `405` lines) into 9 cohesive `<= 265`-line files (zero visual change).
-   - **S5 (`Account A`, NEXT):** Tokens (`NurseryTheme` Night v3 + category tints + Widget parity), `ADR-024` motion tokens, settings-gated haptics wrapper, and native iOS 26 Liquid Glass tab bar icon `.fill` + single bounce.
-   - **S6 (`Account B`):** Home observational `"Danas"` summary model (`LittleRhythmCore`).
+   - **S4 (`Account C`, originally Lane A, PR #34 MERGED — `d122523`):** Split `Ritam` files (`RitamView.swift` `815` lines, `RhythmRadialClockView.swift` `405` lines) into 9 cohesive `<= 265`-line files (zero visual change).
+   - **S5 (`Account C`, originally Lane A, this PR — `feat/calm-premium-foundation`):** Tokens (`NurseryTheme` Night v3 `#101413` + category tints + lockstep `LatestLedgerWidget` Night v3 parity + `20/12` radii), Core `MotionResolver` + SwiftUI `Motion.swift`, single settings-gated `HapticMap.swift`, rounded `Typography.swift`, `PressableButtonStyle`, native iOS 26 Liquid Glass tab bar `.fill` + single bounce, and `MotionTourUITests`.
+   - **S6 (`Account B`, NEXT):** Home observational `"Danas"` summary model (`LittleRhythmCore`).
    - **S7 (`Account A`):** `Početna` (observational `"Danas"` block, category-tinted quick-capture tiles, empty-state mascot hook).
    - **S8 (`Account A`):** Durable save moment (`celebrate`) + capture sheets.
    - **S9 (`Account A`):** `Ritam` (`draw` motion, category tints, rounded numerics, sparse empty state).
