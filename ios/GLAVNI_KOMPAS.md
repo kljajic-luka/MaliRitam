@@ -3,7 +3,7 @@
 > **Čemu služi ovaj dokument:** Ovo je jedina stranica koju treba da otvoriš na početku svake radne nedelje. Za 60 sekundi pokazuje šta je stvarno gotovo, šta radimo tačno sada (1–3 mala koraka), šta čeka ljudsku proveru i koja pravila nas čuvaju od gubljenja kontrole.
 
 **Poslednje ažuriranje:** 25. novembar 2026.  
-**Trenutna faza:** **Aplikacija 1.0 je 100% spremna za TestFlight na `main`** (`PR #1–#23` + završna provera spojeni, **0 otvorenih PR-ova**); čim Apple odobri Developer nalog, šalješ **Build #1** jednim klikom sa **iPad Safari-ja** pravo na **TestFlight** na tvom iPhone-u (bez MacBook-a)  
+**Trenutna faza:** **Aplikacija 1.0 je 100% spremna za TestFlight na `main`** (`PR #1–#25` spojeni, **0 otvorenih PR-ova**); čim Apple odobri Developer nalog, šalješ **Build #1** jednim klikom sa **iPad Safari-ja** pravo na **TestFlight** na tvom iPhone-u (bez MacBook-a)  
 **Ritam rada:** Jedan kratak razgovor = jedan mali zadatak = čisto zatvaranje četa (`1 Goal = Hard Stop`)  
 **Prvi veliki prag:** Lični test na tvom iPhone-u preko TestFlight-a (3–5 noći), zatim zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji**, pa javna objava u Apple prodavnici.
 
@@ -24,22 +24,22 @@
 
 ## 2. Šta radimo tačno sada (Tvoj sledeći korak sa iPad-a)
 
-1. **[Glavni korak čim Apple potvrdi nalog — bez Mac-a, sa iPad-a]** Otvori [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (Odeljak 1): registruj App Group i 2 App ID-a u iPad Safari-ju, napravi trajni `.p12` oflajn u aplikaciji `a-Shell`, sačuvaj 7 GitHub tajni, dodaj mali limit na GitHub Actions (`~$5`/mes) i klikni **Run workflow** na **`TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** da instaliraš **Build #1** na svoj iPhone.
-2. **[Odmah čim instaliraš Build #1 na iPhone]** Testiraj aplikaciju 3–5 noći po Odeljcima 2–5 u [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (2 dodira u mraku, zaključani ekran, vidžet, `.mrbak` rezervna kopija, iPad prikaz).
+1. **[Korak 1 — Build #1 ODMAH sa trenutnog `main` (bez daljeg menjanja koda pre prvog testa)]** Čim Apple potvrdi nalog, otvori [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (Odeljak 1): registruj App Group i 2 App ID-a u iPad Safari-ju, napravi trajni `.p12` oflajn u aplikaciji `a-Shell`, sačuvaj 7 GitHub tajni, dodaj mali limit na GitHub Actions (`~$5`/mes) i klikni **Run workflow** na **`TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** da instaliraš **Build #1** na svoj iPhone.
+2. **[Korak 2 — 3–5 noći ličnog testa u mraku -> Build #2 („Poslednjih 40%” + mirno otkrivanje funkcija)]** Testiraj Build #1 po Odeljcima 2–5 u [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (doseg palca jednom rukom, odsjaj u mraku, zaključani ekran, vidžet, `.mrbak`, iPad prikaz). Zatim u **jednom** fokusiranom PR-u za **Build #2** spajamo: (a) sve ergonomske sitnice koje osetiš pod palcem, (b) mirno, 100% lokalno otkrivanje **vidžeta na početnom ekranu**, **6 Siri / Action Button prečica** i **`Za smenu`**, i (c) čišćenje tehničkog izraza `(CoreHaptics)` iz podešavanja u čist **`Taktilni odziv`**. *(Interno cepanje fajla `UtilitySheets.swift` ostaje parkirano dok ne prođe pilot sa mamama.)*
 3. **[Paralelno kad god ti odgovara]** Pošalji sveže očišćeni [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru za srpski jezik.
 
 ---
 
 ## 3. Plan od kraja do kraja (4 faze · 8 nedelja · par sati nedeljno)
 
-### Faza 1 (Nedelje 1–2): Zaključavanje osnove i lični test u 3 ujutru
+### Faza 1 (Nedelje 1–2): Build #1 na pravom iPhone-u u 3 ujutru -> Build #2
 **Šta radimo:**
-- Pregledamo svih 11 slika ekrana (mali i standardni iPhone, dan i noć, krupan tekst) i ispravimo svaku vizuelnu sitnicu ako se pojavi.
-- Zaključamo početnu čistu verziju iPhone projekta i sačuvamo je na privatnom GitHub-u (stari veb prototip ostavljamo potpuno po strani).
-- Pošaljemo aplikaciju iz GitHub oblaka pravo na **TestFlight** na tvoj iPhone (dok je MacBook u kvaru — bez potrebe za kablom) i ti je testiraš 3–5 dana po [Vodiču za testiranje na telefonu](QA_DEVICE_RUNBOOK.md): unos u 2 dodira jednom rukom, noćni izgled u mraku, tajmeri na zaključanom ekranu, vidžet, rezervna kopija i brisanje.
+- Ne radimo dalja interna prepakivanja koda dok **Build #1** ne stigne na tvoj pravi iPhone.
+- Šaljemo **Build #1** direktno iz GitHub oblaka na **TestFlight** (sa iPad-a, bez MacBook-a) i testiraš ga 3–5 noći po [Vodiču za testiranje na telefonu](QA_DEVICE_RUNBOOK.md): unos u 2 dodira jednom rukom, noćni izgled u potpunom mraku, osećaj vibracije, tajmeri na zaključanom ekranu, vidžet, rezervna kopija i brisanje.
+- Posle tih 3–5 noći radimo **jedan** mali PR za **Build #2** („Poslednjih 40% osećaja + mirno otkrivanje vidžeta/Siri prečica/`Za smenu` + uklanjanje tehničke reči `CoreHaptics`”) i tek onda zovemo prve mame.
 
 **Tačka provere za prelazak u Fazu 2:**
-- Ti lično potvrđuješ: *„Aplikacija je mirna, brza, ne bode oči noću i nemam stid da je pošaljem bliskim mamama.“*
+- Ti lično potvrđuješ na svom telefonu: *„Aplikacija je mirna, brza pod jednim palcem, ne bode oči noću i jasno se vidi kako se koriste vidžet i prečice.”*
 
 ---
 
@@ -50,7 +50,7 @@
 - **Stručni pregled paralelno:** Pošaljemo gotov [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru za srpski jezik, kako bi njihov pregled tekao dok mame testiraju.
 
 **Tačka provere za prelazak u Fazu 3:**
-- TestFlight instalacija radi bez greške na tvom telefonu (i na iPad-u), stranica privatnosti i uslova se otvara javno, a stručni paket je poslat.
+- TestFlight instalacija (**Build #2**) radi bez greške na tvom telefonu (i na iPad-u), stranica privatnosti i uslova se otvara javno, a stručni paket je poslat.
 
 ---
 
@@ -59,23 +59,27 @@
 - **Dva mirna talasa poziva:**
   - *Talas 1 (Nedelja 5):* 5–8 najbližih mama/porodica na 5–7 dana — da brzo primetimo eventualne sitne nejasnoće.
   - *Talas 2 (Nedelje 6–7):* Proširujemo na ukupno 10–30 mama i porodica.
+- **3–5 kratkih sesija tihog posmatranja („gledaj dok dodiruju — bez prekidanja”, 10 min):** Pošto aplikacija namerno ima **nula analitike i nula mejlova** (`Data Not Collected`), ankete nisu dovoljne da otkriju *gde* roditelj zastane prvog dana. Sa 3–5 novih mama iz Talasa 1 uradi 10-minutnu sesiju uživo (preko ramena ili uz deljenje ekrana):
+  - *Pravilo privatnosti:* Koristite probne unose bez snimanja ekrana sa pravim imenom bebe ili beleškama iz `Dnevne nege`.
+  - *Zlatno pravilo tišine:* Zamoli roditelja da razmišlja naglas i **nemoj uskakati da objašnjavaš** ako zastane — svako oklevanje duže od 5 sekundi je tačna sitnica koju popravljamo u `Build #3`.
+  - *5 konkretnih zadataka (ukupno ~10 min):* (1) Prvo otvaranje i prolazak kroz početni ekran bez uputstva; (2) Beleženje hranjenja ili pelene jednom rukom + testiranje dugmeta `Poništi`; (3) Pokretanje tajmera spavanja ili dojenja i provera na zaključanom ekranu; (4) Pronalaženje pregleda `Za smenu` i provera da li primećuje gde su noćni režim, vidžet i Siri prečice; (5) Kratak pogled na `Ritam` i `Nauka` (da li je prazna crtica `"—"` jasna i mirna).
 - **Ljudska povratna sprega (uz potpunu privatnost):** Mala zatvorena Viber ili WhatsApp grupa (ili direktne poruke po želji mame) + dva kratka upitnika (7. dan i 21. dan).
-- **Disciplina tokom testa:** Popravljamo samo stvarne bagove i nejasnoće koje prijave mame. Nove velike ideje zapisujemo u „Parking za kasnije“, ne ubacujemo ih usred testa.
+- **Disciplina tokom testa:** U `Build #3` popravljamo samo stvarne bagove i nejasnoće koje smo videli na sesijama ili koje su prijavile mame. Nove velike ideje zapisujemo u „Parking za kasnije“, ne ubacujemo ih usred testa.
 
 **Tačka provere za prelazak u Fazu 4:**
-- Bar 10 mama je koristilo aplikaciju više dana (uključujući noćne unose), nema ozbiljnih grešaka ni rušenja aplikacije, i imamo jasnu sliku šta mamama najviše pomaže.
+- Bar 3–5 tihih sesija odrađeno i bar 10 mama je koristilo aplikaciju više dana (uključujući noćne unose), nema ozbiljnih grešaka ni rušenja aplikacije, i imamo jasnu sliku šta mamama najviše pomaže.
 
 ---
 
-### Faza 4 (Nedelja 8+): Javna objava verzije 1.0 u Apple prodavnici
+### Faza 4 (Nedelja 8+): Tiha besplatna objava `v1.0` (Balkan + prve ocene) -> Veliki globalni zamah sa `v1.1`
 **Šta radimo:**
 - Prikupljamo sva **3 ljudska potpisa** (pedijatar, patronažna sestra, lektor) i unosimo eventualne jezičke ili stručne finese.
 - Kupujemo sopstveni domen (npr. `maliritam.rs` / `littlerhythm.app`) i prebacujemo stranicu privatnosti i e-mail podrške na zvaničnu adresu.
-- Spremamo zvaničan opis, slike i podešavanja za Apple prodavnicu uz oznaku **„Ne prikuplja podatke“ (*Data Not Collected*)**, potpuno besplatnu verziju 1.0 i čistu listu provera iz [Paketa za privatnost i Apple prodavnicu](PRIVACY_AND_APP_STORE_PACK.md).
-- Predajemo aplikaciju na Apple pregled i objavljujemo je.
+- **Tiha objava `v1.0` (Srbija/Balkan + pilot ocene):** Objavljujemo potpuno besplatnu verziju `1.0` uz oznaku **„Ne prikuplja podatke“ (*Data Not Collected*)** i čistu listu provera iz [Paketa za privatnost i Apple prodavnicu](PRIVACY_AND_APP_STORE_PACK.md) da mirno potvrdimo dugoročno zadržavanje i prikupimo prvih 30–50 stvarnih ocena bez trošenja velikog globalnog talasa pre nego što stigne sinhronizacija partnera.
+- **Veliki globalni ASO/SEO zamah čuvamo za `v1.1` (`Mali Ritam Pro` + rutinska iCloud `CKShare` sinhronizacija):** Pre izlaska `v1.1` ulažemo punih 3–4 dana u vrhunske noćne App Store slike i posvećenu Cloudflare stranicu sa vodičima za prelazak sa Nara/Huckleberry aplikacija.
 
 **Tačka provere:**
-- **Mali Ritam 1.0** je javno dostupan u Apple prodavnici, bezbedan, miran, pravno i stručno čist.
+- **Mali Ritam 1.0** je javno dostupan u Apple prodavnici, bezbedan, miran, pravno i stručno čist, sa stvarnim pilot ocenama i jasnim signalom za `v1.1`.
 
 ---
 
