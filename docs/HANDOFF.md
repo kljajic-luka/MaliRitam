@@ -2,47 +2,45 @@
 
 > **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Task Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) | **Debt:** [`docs/TECH_DEBT.md`](TECH_DEBT.md)
 
-- **Handoff Timestamp (UTC):** `2026-11-25T20:16:00Z`
-- **Outgoing Account / Environment:** `Account: C` *(Session 3 HomeView split — originally Lane A, executed on C per operator override)* · Branch `refactor/split-home-view` (`PREMIUM-REFACTOR-003`, Session 3 of 14) · Linux Devbox (Antigravity)
+- **Handoff Timestamp (UTC):** `2026-11-25T20:40:00Z`
+- **Outgoing Account / Environment:** `Account: C` *(Session 4 Ritam split — originally Lane A, executed on C per operator override)* · Branch `refactor/split-ritam-views` (`PREMIUM-REFACTOR-004`, Session 4 of 14) · Linux Devbox (Antigravity)
 - **Active Founder Hardware Mode:** **`iPad + iPhone Only` (MacBook is broken / unavailable — NEVER ask the Product Owner for local Mac/Xcode commands or cable installs)**
-- **Latest Verified `main` Baseline:** `492c8bf` (`PR #32` merged; Session 3 PR open against `main`, **not** merged per operator instructions)
+- **Latest Verified `main` Baseline:** `4d4da65` (`PR #33` merged; Session 4 PR open against `main`, **not** merged per operator instructions)
 
-## Completed in Current Session (`PREMIUM-REFACTOR-003`, Session 3 of 14, `Account: C`)
+## Completed in Current Session (`PREMIUM-REFACTOR-004`, Session 4 of 14, `Account: C`)
 
-1. **Feature-Region Split of `HomeView.swift` (`1,460` lines -> 10 cohesive `<= 233`-line files, `REQ-1`):**
-   - [`ios/LittleRhythmApp/Views/HomeView.swift`](../ios/LittleRhythmApp/Views/HomeView.swift) (`222` lines) — `public struct HomeView` (unchanged `public init` signature), `TimelineView`, optional header subtitle (future `"Danas"` slot), `ScrollView` section assembly, duplicate-care confirmation dialog, and sheet routing (`CareQuickCustomLogSheet`, `TummyTimeCustomLogSheet`). Undo banner remains untouched in `RootView.swift`.
-   - [`ios/LittleRhythmApp/Views/Home/HomeActiveSleepStrip.swift`](../ios/LittleRhythmApp/Views/Home/HomeActiveSleepStrip.swift) (`230` lines) — Active sleep timer strip, live `SleepTag` grid, `formatHMS`, and shared `HomeTimerNoticeStrip`.
-   - [`ios/LittleRhythmApp/Views/Home/HomeActiveFeedStrip.swift`](../ios/LittleRhythmApp/Views/Home/HomeActiveFeedStrip.swift) (`233` lines) — Active dual-side nursing timer strip, side switch/pause/discard actions, and `formatMS`.
-   - [`ios/LittleRhythmApp/Views/Home/HomeRecentEntriesSection.swift`](../ios/LittleRhythmApp/Views/Home/HomeRecentEntriesSection.swift) (`178` lines) — Shared `Poslednji zapisi` 3-row ledger (`HomeLedgerRow`).
-   - [`ios/LittleRhythmApp/Views/Home/HomeQuickCaptureActions.swift`](../ios/LittleRhythmApp/Views/Home/HomeQuickCaptureActions.swift) (`106` lines) — Core `52 pt` Feed/Diaper/Sleep capture action stack (`home.action.feed`, `home.action.diaper`, `home.action.sleep`).
-   - [`ios/LittleRhythmApp/Views/Home/HomeOptionalCareSection.swift`](../ios/LittleRhythmApp/Views/Home/HomeOptionalCareSection.swift) (`230` lines) — Below-the-fold `Dnevna nega` companion and `HomePinnedCareRow`.
-   - [`ios/LittleRhythmApp/Views/Home/HomeTummyTimeRow.swift`](../ios/LittleRhythmApp/Views/Home/HomeTummyTimeRow.swift) (`95` lines) — `Vreme na stomaku` inline quick-add & custom-log row.
-   - [`ios/LittleRhythmApp/Views/Home/HomeBrainInsightCard.swift`](../ios/LittleRhythmApp/Views/Home/HomeBrainInsightCard.swift) (`166` lines) — Collapsible Brain micro-insight card (`HomeBrainInsightCard`, with defensive non-empty guard) and `HomeMomSupportStrip`.
-   - [`ios/LittleRhythmApp/Views/Home/CareQuickCustomLogSheet.swift`](../ios/LittleRhythmApp/Views/Home/CareQuickCustomLogSheet.swift) (`184` lines) — Promoted from `private` to `internal` for cross-file sheet routing from `HomeView`.
-   - [`ios/LittleRhythmApp/Views/Home/TummyTimeCustomLogSheet.swift`](../ios/LittleRhythmApp/Views/Home/TummyTimeCustomLogSheet.swift) (`162` lines) — Promoted from `private` to `internal` for cross-file sheet routing from `HomeView`.
+1. **Feature-Region Split of `RitamView.swift` (`815` lines) & `RhythmRadialClockView.swift` (`405` lines) -> 9 cohesive `<= 265`-line files (`REQ-1`):**
+   - [`ios/LittleRhythmApp/Views/RitamView.swift`](../ios/LittleRhythmApp/Views/RitamView.swift) (`136` lines) — `public struct RitamView` (unchanged `public init(store:palette:)`), `ScrollView` section assembly, clock container card + legend, `onChange(of: days.count)` index clamping, and footer disclaimer.
+   - [`ios/LittleRhythmApp/Views/RhythmRadialClockView.swift`](../ios/LittleRhythmApp/Views/RhythmRadialClockView.swift) (`211` lines) — `public struct RhythmRadialClockView` (unchanged `public init` and public stored properties; preserves `"Canvas"` token required by `CoreTestRunner/main.swift:1193`), `GeometryReader` sizing, `SpatialTapGesture` ring hit-testing, and `.accessibilityRepresentation` VoiceOver ring list + spoken summary.
+   - [`ios/LittleRhythmApp/Views/Ritam/RhythmClockCanvas.swift`](../ios/LittleRhythmApp/Views/Ritam/RhythmClockCanvas.swift) (`263` lines) — Pure SwiftUI `Canvas` 4-layer drawing pass in exact original draw order (night band -> 3h dial ticks/labels -> 7-day tracks, sleep arcs, feed dots -> current-time dashed needle + tip dot).
+   - [`ios/LittleRhythmApp/Views/Ritam/RhythmClockLegendAndCenter.swift`](../ios/LittleRhythmApp/Views/Ritam/RhythmClockLegendAndCenter.swift) (`105` lines) — `RhythmClockCenterSummary`, `RhythmLegendItem`, and `RhythmLegendRow` (with `AX` vertical reflow).
+   - [`ios/LittleRhythmApp/Views/Ritam/RhythmDaySelector.swift`](../ios/LittleRhythmApp/Views/Ritam/RhythmDaySelector.swift) (`165` lines) — `RhythmDaySelectorStrip` (`>= 44 pt` `NurseryChipButtonStyle` chips + `accessibilityReduceMotion` gating) and shared `RhythmDayFormatters`.
+   - [`ios/LittleRhythmApp/Views/Ritam/RhythmSelectedDayBreakdown.swift`](../ios/LittleRhythmApp/Views/Ritam/RhythmSelectedDayBreakdown.swift) (`151` lines) — `RhythmSelectedDayBreakdown` ledger and `private struct RhythmBreakdownRow` (`AX` reflow, `.accessibilityHidden(true)` on decorative SF Symbols).
+   - [`ios/LittleRhythmApp/Views/Ritam/RhythmStageTimeline.swift`](../ios/LittleRhythmApp/Views/Ritam/RhythmStageTimeline.swift) (`117` lines) — `RhythmStageTimeline` (0–12m developmental sleep stages) and `private struct RhythmStageRow`.
+   - [`ios/LittleRhythmApp/Views/Ritam/RhythmWeeklyCharts.swift`](../ios/LittleRhythmApp/Views/Ritam/RhythmWeeklyCharts.swift) (`163` lines) — `RhythmWeeklyChartsSection` and `private struct RhythmSleepChartCard` (stacked day/night sleep hours Swift `Charts`).
+   - [`ios/LittleRhythmApp/Views/Ritam/RhythmFeedAndDiaperCharts.swift`](../ios/LittleRhythmApp/Views/Ritam/RhythmFeedAndDiaperCharts.swift) (`265` lines) — `RhythmFeedChartCard` (with optional selected-day bottle volume caption) and `RhythmDiaperChartCard` (wet/dirty/unspecified stacks).
 2. **Zero Visual / Copy / Motion / Behavior Change (`REQ-2`, `REQ-3`):**
-   - Confirmed `ios/project.yml` already includes `LittleRhythmApp` by path (not edited).
-   - Zero renames of public/internal types used outside `HomeView`; `RootView.swift`, `HomeFeedbackPromptCard.swift`, `LittleRhythmCore`, `State`, `.xcstrings`, and `ios/CHANGELOG.md` left untouched.
-   - Added `.accessibilityHidden(true)` on 9 decorative SF Symbol icons next to explicit `Text` labels and renamed 1–2 char locals (`tz` -> `timeZone`, etc.) so all 10 files pass strict SwiftLint `0.65.1 --strict` (`0` violations) and `swift-format --strict`.
-   - All 6 filename-independent REQ-2 MD5 hashes (`accessibilityIdentifier`, `l10n.*`, `L10n.*`, `NurseryHaptics`/`haptics.*`, app-wide & Home-scoped) match 100% before vs. after.
+   - Confirmed `ios/project.yml` already includes `LittleRhythmApp` recursively by path (not edited); no `ios/CHANGELOG.md` entry added (pure internal refactor).
+   - Zero renames of public/internal types used outside Ritam; `RootView.swift`, `Views/Home/**`, `UtilitySheets.swift`, `LittleRhythmCore`, `State`, and `.xcstrings` left untouched.
+   - All 12 filename-independent REQ-2 MD5 hashes (`accessibilityIdentifier`, `l10n.*`, `L10n.*`, `accessibilityLabel`, `.accessibilityLabel(` calls, `NurseryHaptics`/`haptics.*` — both app-wide and Ritam-scoped) match 100% before vs. after.
 3. **Docs & Task Board Sync:**
-   - Updated [`docs/TASK_BOARD.md`](TASK_BOARD.md) (recorded merged `#32` `492c8bf`, added S3 open PR, released S3 lock) and [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) (`162` Swift files; `16` legacy `>400`-line files remaining).
+   - Updated [`docs/TASK_BOARD.md`](TASK_BOARD.md) (recorded merged `#33` `4d4da65`, listed S4 open PR, released S4 lock) and [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) (`169` Swift files; `14` legacy `>400`-line files remaining).
    - Preserved Founder Decision #1: Build #1 (first TestFlight) includes Calm Premium and is cut from `main` (no freeze branch; native iOS 26 Liquid Glass tab bar stays).
 
 ## Latest Verification Evidence
 
-- **File-Length Budget (`REQ-1`):** **PASS** — All 10 files `95`–`233` lines (`<= 300` soft cap, `<= 400` hard cap); net Swift LOC `+346` (`<= 450` max net LOC).
-- **REQ-2 Identifier / L10n / Haptic Hashes:** **PASS (100% MATCH)** — `accessibilityIdentifier` app-wide `c10e6a10baa4eaa1f1665e07409d2666` (`5`), Home-scoped `34647128c6c118dbb4fe2699089ab2d5` (`3`); `l10n.*` app-wide `84a9894c5d12a8b92260d5790edef6ec` (`437`), Home-scoped `1bcc1e15dd396a12b66d11fb7b8ec43b` (`96`); `L10n.*` `d41d8cd98f00b204e9800998ecf8427e` (`0`); `NurseryHaptics`/`haptics.*` `03224f7426417a9ce8929a2aecc2524f` (`34`).
-- **Swift 6 Parse (`REQ-3`):** **PASS** — `swiftc -parse -swift-version 6` clean on all 10/10 changed/new Swift files.
-- **Local Linux `./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main`:** **PASS (exit `0`)** — `lint-copy.py` (`309/309` bilingual keys, `78` copy Swift files, `162` 5.1.3(ii) Swift files, `122` test functions, `36` WCAG contrast pairs, `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption=NO`), `check-docs-drift.py --base origin/main` clean, `test-hooks.py` (`62/62`), `swift format lint --strict` (`10/10` clean), `swiftlint lint --strict` (`0` violations across `10/10` files), and `LittleRhythmCore` Swift tests (`100/100` in 18 suites).
-- **Fresh Read-Only `/independent-review`:** **PASS (`APPROVE WITH MINOR NOTES`)** — Zero blocking findings; both minor notes (`docs/PROJECT_STATE.md` `153` -> `162` file count and defensive `!insights.isEmpty` guard in `HomeBrainInsightCard.swift`) resolved and re-verified.
+- **File-Length Budget (`REQ-1`):** **PASS** — All 9 files `105`–`265` lines (`<= 300` soft cap, `<= 400` hard cap); net Swift LOC `+356` (`1,220` -> `1,576`, within `<= 450` max net LOC).
+- **REQ-2 Identifier / `l10n` / `accessibilityLabel` / Haptic Hashes:** **PASS (100% MATCH)** — `accessibilityIdentifier` app-wide `628c2d11ec67528e1b18dd569334a1f5` (`5`), Ritam `d41d8cd98f00b204e9800998ecf8427e` (`0`); `l10n.*` app-wide `2cc3df125fb55f0347c51746bea7b2fd` (`437`), Ritam `e3b0ce4d9d0dca5b254e987ddbacb413` (`3`); `L10n.*` `d41d8cd98f00b204e9800998ecf8427e` (`0`); `accessibilityLabel` single-line args app-wide `33f863d9f66b1ab1518ca1b96d1d8b29` (`9`), Ritam `d6c5e09646d57662c10cc28ad731f2e3` (`4`); `.accessibilityLabel(` calls app-wide `0f3d3a167ce95647ba304aadea667687` (`10`), Ritam `ceadb9b106b7402dd96178790642ae8d` (`5`); `NurseryHaptics`/`haptics.*` app-wide `c1a9aaeb1830f1eff88e98bac47eecf9` (`34`), Ritam `d41d8cd98f00b204e9800998ecf8427e` (`0`).
+- **Swift 6 Parse (`REQ-3`):** **PASS** — `swiftc -parse -swift-version 6` clean on all 9/9 changed/new Swift files.
+- **Local Linux `./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main`:** **PASS (exit `0`)** — `lint-copy.py` (`309/309` bilingual keys, `85` copy Swift files, `169` 5.1.3(ii) Swift files, `122` test functions, `36` WCAG contrast pairs, `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption=NO`), `check-docs-drift.py --base origin/main` clean, `test-hooks.py` (`62/62`), `swift format lint --strict` (`9/9` clean), `swiftlint lint --strict` (`0` violations across `9/9` files), and `LittleRhythmCore` Swift tests (`100/100` in 18 suites).
+- **Fresh Read-Only `/independent-review`:** **PASS (`APPROVE WITH MINOR NOTES`)** — Zero blocking findings; 100% Canvas draw-order & math parity, exact `LittleRhythmCore` type/initializer verification, `CoreTestRunner` contract intact, and both doc minor notes (`TASK_BOARD.md` `S3–S13` -> `S4–S13` and review verdict sync) resolved.
 - **`BLOCKED (billing / $0 spending limit until ~1 December 2026, Europe/Belgrade)`:** Remote GitHub Actions runs (do NOT retry, re-run, or dispatch workflows; never push a `v*` tag).
 - **`BLOCKED (no Mac — iPad/iPhone only)`:** Full Xcode `LittleRhythmApp` type-checked build, `RhythmBackup` tests, iOS Simulator `XCUITest`, `performAccessibilityAudit()`, Tier 4 screenshots, and Tier 4 simulator motion video.
 - **`BLOCKED (needs TestFlight on iPhone)`:** CoreHaptics tactile feel, 3 a.m. dark-room OLED glare comfort, and one-thumb reach on physical iPhone.
 
 ## Single Recommended Next Action
 
-- **Session 4 (`Account: A`) — Split `Ritam` files (`RitamView.swift` 815 lines, `RhythmRadialClockView.swift` 405 lines) — zero visual change:** Open a fresh Account A chat on `main` (after Session 3 PR is merged) to split `Ritam` into modular `<= 300`-line files with zero visual, behavioral, or accessibility changes.
+- **Session 5 (`Account: A`) — Tokens / motion / haptics / tabs foundation (`ADR-024`):** Open a fresh Account A chat on `main` (after Session 4 PR is merged) to implement `NurseryTheme` Night v3 + category tints + Widget parity, the 9 `ADR-024` numeric motion tokens, the single settings-gated haptics wrapper, and native iOS 26 Liquid Glass tab bar `.fill` + single bounce.
 
 ## Do-Not-Touch / Warnings for Next Agent
 
