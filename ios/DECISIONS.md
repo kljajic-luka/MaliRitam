@@ -39,7 +39,7 @@
 - **Decision:** Preserve 1–2 tap instant feed/diaper saves as the default fast path at 3 a.m. alongside persisted sleep timers, extended in `ADR-011` with an opt-in live dual-side breastfeeding timer and richer optional details.
 
 ### ADR-008: System-First Theme with 1-Tap Override & Optional Auto Night Hours
-- **Status:** Accepted (Active — palette reconciled to Quiet Bedside Notebook Day `#F7F4EF` / Night `#121817`)
+- **Status:** Accepted (Active — Night palette values and category tints superseded by `ADR-024`)
 - **Decision:** Resolve theme from `UserPreferences.themePreference` (`.system` default), honoring explicit `.day` (`Jutarnji lan`) or `.night` (`Noćni mir`) overrides and an optional `autoNightHoursEnabled` schedule (`21:00–06:29` local time).
 
 ---
@@ -47,7 +47,7 @@
 ## Approved v2 Full-Companion Decisions (`ADR-009` .. `ADR-015`)
 
 ### ADR-009: 4-Tab Companion Architecture in Quiet Bedside Notebook Aesthetic
-- **Status:** Accepted
+- **Status:** Accepted (Visual, typography, motion, Night palette, and Home summary clauses superseded by `ADR-024`)
 - **Decision:** Expand navigation from 2 tabs to **4 native tabs** (`Početna`, `Ritam`, `Nauka`, `Zapisi`) styled strictly under the **Quiet Bedside Notebook** visual contract (`#F7F4EF`/`#216052` Day; `#121817`/`#9FD9C2` Night; alignment & hairline dividers over card walls; `52 pt` action rows; `>= 44 pt` targets; `AX5` reflow). Use a **Layered Bedside Hierarchy** on `Početna` (active timers + 3-row ledger + 3 primary actions above a hairline divider; quiet opt-in `Nega i terapija` / Tummy Time strip + 1 collapsible contextual Brain Micro-Insight below).
 - **Consequences:** Delivers full Web App companion depth without sacrificing 3 a.m. two-tap serenity or Quiet Bedside Notebook craft.
 
@@ -186,3 +186,84 @@
      - **`v1.4.0` -> Hard-Gated `v2.0.0`:** `B10` on-device printable *Boshi Techo* Year-One Keepsake PDF (`Pro`, transient `PhotosPicker` only — **zero photos stored in SQLite/backups**), followed by `P10c` `PiyoSup` zero-email scoped sync **only** if all `ADR-022` `Stage D` gates (`>= 12k–15k MAU` + priced smoke test + Serbian `d.o.o.`) pass.
   3. **Enforce 8-Surface Privacy Vault Isolation, Expand-Only Migrations & Zero-PII Logging:** Isolate `B4` (*Mamin mirni kutak*), `P3` questions, `B8` temperature logs, and `B7` reaction notes alongside `Dnevna nega` — **physically excluding all five from `v1.1` CloudKit `CKShare` (`Guideline 5.1.3(ii)`), `Za smenu`, `Razglednica`, Widgets, and Live Activities**; mandate `ADR-020` `pre-v<N>.bak` snapshots on every `v3 -> v6` bump; and forbid logging search queries, questions, comfort chips, allergens, temperatures, volumes, or notes in `DiagnosticsManager` (`OSLog`).
 - **Consequences:** Gives Accounts A, B, and C a single unambiguous engineering blueprint (`ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`) from `v1.1` through `v2.0` without risking `v1.0.0` launch velocity, Quiet Bedside Notebook simplicity, WCAG contrast, or `"Data Not Collected"` compliance.
+
+### ADR-024: Calm Premium Design Direction (v3 — Motion, Haptics, Rounded Type, Category Tints, Warmer Night & Animated Mascot)
+- **Status:** Accepted (Active — 2026-11-25; builds on and supersedes the visual/motion/palette/illustration clauses of `ADR-008` and `ADR-009`; canonical design spec in [docs/03-DESIGN-SYSTEM-QUIET-NOTEBOOK.md](docs/03-DESIGN-SYSTEM-QUIET-NOTEBOOK.md); mascot spec in [../design/mascot/README.md](../design/mascot/README.md))
+- **Context:** Mali Ritam's v2 "Quiet Bedside Notebook" UI is fast, legible, and calm at 3 a.m., but visually too plain to spark warmth and everyday delight for tired mothers. At the same time, prior repo rules explicitly banned bouncy springs (`<= 0.28 s` low-overshoot only, *"Never bounce, pulse, or flash"*), rounded display type, category tints on Home, and all illustrations — so implementing a richer feel without rewriting governance first would cause every UI agent to refuse or drift inconsistently. The Product Owner (Luka) therefore adopted **"Calm Premium"** (v3): preserve the quiet bedside notebook base (warm linen, botanical green, hairline ledgers, 2-tap logging, WCAG/AX5/Reduce Motion floor, zero third-party SDKs) while layering disciplined indie craft (playful spring motion, mapped CoreHaptics + sensory feedback, SF Pro Rounded titles & numbers, soft category tints, a warmer/dimmer 3 a.m. Night v3 palette, and an animated gender-neutral hedgehog mascot on empty/waiting/onboarding surfaces). **Build #1 (first TestFlight) includes the Calm Premium redesign** — there is no separate as-is Build #1 and no `release/build-1` freeze.
+- **Recorded Founder Decisions (2026-11-25, verbatim from [`docs/FOUNDER_DECISIONS.md`](../docs/FOUNDER_DECISIONS.md) Row 7):**
+  1. Scope: Build #1 (first TestFlight) includes the Calm Premium redesign; no separate as-is build.
+  2. Direction: Calm Premium — keep the notebook base, add delight with motion, haptics, mascot and type.
+  3. Mascot: AI-generated mascot with 30+ prompts and a style mix (Raroque method: many prompts, style mixing, curate; gender-neutral, not a baby). Chosen character: gouache hedgehog 02 (cream-faced sitting hedgehog, sage/slate spines, terracotta belly; sleeping is the signature pose). Animation is SwiftUI-layer only. Note: agents can't run image generation in-repo; Phase 0 must define a mascot spec + prompt pack + asset pipeline (vector/PDF or PNG frames in Assets.xcassets, SwiftUI-layer animation). Source JPEGs already exist off-repo at `/workspace/mascot-candidates/hedgehog02-states/`; do not commit them in Session 1. Session 11 converts founder deliveries from `design/mascot/incoming/` into Assets.xcassets.
+  4. Motion: Playful, bouncy like Raroque's Luna (animated tabs, bouncy springs, symbol effects) — but MUST honor Reduce Motion, ADHD-calm/no flashing, a11y audit, and the 2-tap save rule. Define numbers (spring response/bounce per interaction class, durations, haptic map).
+  5. Type: SF Pro Rounded for titles and numbers, SF Pro body (Dynamic Type only, monospacedDigit on numbers).
+  6. Colors: Evolve current linen/green/terracotta with soft category tints (keep contrast verification).
+  7. CI: $0, wait for quota reset (so apply the CI budget change: macOS tiers manual-only; Tier 4 should also produce a simulator screen recording for motion review). Visual checks are BLOCKED until reset/TestFlight.
+  8. France: keep excluded as recorded.
+  Defaults (not asked, use recommended): SF Symbols with one disciplined weight + filled-when-selected tabs on the native iOS 26 Liquid Glass tab bar; dark mode kept and tuned warmer/dimmer for 3am; no sounds; haptic map on existing NurseryHaptics + toggle; one session at a time, A-heavy, C reviews each A PR.
+  9. Gate (adopted Recommended, 2026-11-25): Night calm window `21:00–07:00` (bounce × 0.5, no mascot idle) = Yes. Mascot save-moment peek = allowed but optional, decided in Session 11. Radii = 20 pt containers / 12 pt controls. Night v3 palette = slightly warmer/dimmer values with contrast proof.
+  10. Tab bar (2026-11-25): Keep the native iOS 26 Liquid Glass tab bar; add the filled icon and a single bounce when switching tabs.
+  11. Mascot placement (Luka, 2026-11-25): "I love the hedgehogs, especially the sleeping one. Use them as much as possible and animate them. Follow Raroque's guide: waiting screens and empty data must never be boring, use our animated mascot." Concretely: the mascot (gouache hedgehog 02) is a core brand element. Show it animated (SwiftUI-layer breathe, blink via eyelid overlay on idle, gentle wave, sleeping breathing with drifting dots) on EVERY empty state, loading/waiting state, onboarding, first-run, backup/export progress, the Ritam "not enough data yet" state, and Nauka empty states. Sleeping is its signature pose, used at night and on sleep-related empties. Keep the same a11y rules (accessibilityHidden, static under Reduce Motion, max one continuously animated element per screen, night-calm damping). Home: keep the mascot off the main logging surface so the 2-tap logging stays clean, but allow it on Home's empty/first-day state (no entries yet). Widgets, Live Activities, exports, and `Dnevna razglednica` stay mascot-free in this redesign. Future: the mascot should later appear in widgets (and possibly Live Activities) as a planned future item, with its own ADR when we get there; that work is not in this redesign's scope.
+- **Decision (Normative Numeric Specification):**
+  - **(a) Motion Tokens (SwiftUI iOS 17+ APIs):**
+
+    | Token | Use | Curve / Parameters | Reduce Motion Fallback |
+    |---|---|---|---|
+    | `press` | Any button press | `spring(duration: 0.22, bounce: 0)`, scale `0.96` | opacity `0.85`, no scale |
+    | `select` | Chips, segmented controls, nursing side switch, day strip, filters | `spring(duration: 0.32, bounce: 0.18)` | crossfade `0.15 s` |
+    | `tab` | Luna-style tab page change | `spring(duration: 0.42, bounce: 0.22)`, content offset `28 pt` toward the new tab index + opacity `0 -> 1`; tab icon outline -> `.fill` + `.symbolEffect(.bounce, value:)` | crossfade `0.2 s`, no symbol bounce |
+    | `appear` | Cards, list inserts, sheet content | `spring(duration: 0.45, bounce: 0.25)`, stagger `0.04 s`/item, max `5` staggered items, only on first appear per launch (never on every tab switch) | opacity only or none |
+    | `celebrate` | Durable save signature moment | Keyframes, total `<= 0.7 s`: scale `1 -> 1.12 -> 0.98 -> 1`, `spring(duration: 0.5, bounce: 0.35)`; symbol replace (e.g., `plus` -> `checkmark`) via `.contentTransition(.symbolEffect(.replace))` | checkmark crossfade `0.2 s` |
+    | `number` | Every changing number / timer | `.contentTransition(.numericText())` + `spring(duration: 0.35, bounce: 0.1)` + `.monospacedDigit()` | no transition |
+    | `draw` | `Ritam` arcs & charts | `easeOut(duration: 0.7)`, stagger `0.03 s`/arc, once per day selection | instant |
+    | `idle` | Mascot only (onboarding / empty / waiting states) | Breathe scale `1.0 <-> 1.02` over `3.2 s` `easeInOut` repeat; blink every `4–7 s` (eyelid overlay crossfade `0.12 s`) | static |
+    | `timerActive` | Active timer indicator only | Opacity `1.0 <-> 0.75` over `2.4 s` | static |
+
+    - **Global Motion Caps:** `bounce <= 0.35`; zero luminance change faster than `3x/s` (no flashing / strobe); zero repeating animations with period `< 2.0 s`; at most **one** continuously animated element visible on screen at any time; zero motion that delays or blocks the 2-tap save path (save never awaits an animation; input stays immediately responsive); explicit `.animation(_:value:)` only (never bare `.animation(_:)`).
+    - **Night Calm Window (`21:00–07:00` local time — Adopted):** Multiply spring `bounce` by `0.5`, disable mascot `idle` breathe/drift loops (keep gentle `4–7 s` blink only), and disable `appear` stagger (`0 s`).
+  - **(b) Haptic Map (`NurseryHaptics` + Single Settings-Gated Wrapper):**
+    - Every haptic trigger — including SwiftUI `.sensoryFeedback(...)` — MUST pass through one wrapper modifier/helper gated by the existing `"Taktilni odziv"` / `"Tactile feedback"` Settings toggle (`hapticsEnabled`). When disabled, zero haptics fire.
+    - **Mapping:** selection (chips, steppers, side switch, day strip, filters) -> `.sensoryFeedback(.selection)`; tab change -> `.impact(weight: .light)`; timer start/stop -> `NurseryHaptics.playSleepStarted` / `playSleepStopped` (and equivalent breastfeeding timer start/stop calls); durable save -> `NurseryHaptics.playFeedSaved` / `playDiaperSaved` fired **exclusively** after durable SQLite commit; undo -> `NurseryHaptics.playSoftTick`; destructive confirm -> `.sensoryFeedback(.warning)`; error -> `.sensoryFeedback(.error)`.
+    - **Forbidden Haptics:** NEVER fire haptics on scroll, 1-second timer ticks, `appear` animations, or mascot `idle` loops.
+  - **(c) Typography:**
+    - Titles (`.largeTitle`, `.title2`, `.title3`, and `.headline` when used as a title) and **all numbers** use `.fontDesign(.rounded)` (SF Pro Rounded, `.semibold` / `.bold`).
+    - Body copy, labels, and secondary metadata remain default SF Pro.
+    - All numbers, timestamps, durations, volumes, and axis readouts MUST carry `.monospacedDigit()`.
+    - Dynamic Type text styles only (zero fixed pixel font sizes); maximum `2` font weights per screen aside from `1` hero number; zero ALL CAPS badges or headings; verify Serbian diacritics `č ć š ž đ` at every weight through `AX5`.
+  - **(d) Color Palette (Day Unchanged + Warmer/Dimmer Night v3 + Soft Category Tints with WCAG 2.1 Proofs):**
+    - Keep Day (`Jutarnji lan`) base tokens unchanged (`background #F7F4EF`, `surface #FCFBF8`, `elevatedSurface #EFEAE1`, `border #DDD5C7`, `primaryText #212B2A`, `secondaryText #3B4D49`, `accent #216052`, `onAccentText #FFFFFF`, `warningAccent #9E3B2B`).
+    - Adopt **Night v3 (`Noćni mir` — warmer/dimmer for 3 a.m.)** in Session 5 (and update `LatestLedgerWidget.swift` `WidgetNotebookPalette` in lockstep so `scripts/lint-copy.py` widget parity stays green):
+      `background #101413`, `surface #161B1A`, `elevatedSurface #1D2422`, `border #2C3532`, `primaryText #E4E6E1`, `secondaryText #A3AEA7`, `accent #98D1BA`, `onAccentText #101413`, `warningAccent #E08A79`, `chartDaySleep / chartDiaperWet #98D1BA`, `chartNightSleep #8BA9BC`, `chartFeedMarker / chartDiaperDirty #E29E78`.
+    - **Night v3 Base Contrast Proofs** (computed via WCAG 2.1 `_contrast_ratio` in `scripts/lint-copy.py`):
+      - `primaryText` (`#E4E6E1`) on `background` (`#101413`) = **`14.76:1`**, on `surface` (`#161B1A`) = **`13.85:1`**, on `elevatedSurface` (`#1D2422`) = **`12.58:1`** (all `>= 4.5:1`).
+      - `secondaryText` (`#A3AEA7`) on `background` = **`8.10:1`**, on `surface` = **`7.60:1`**, on `elevatedSurface` = **`6.91:1`** (all `>= 4.5:1`).
+      - `accent` (`#98D1BA`) on `background` = **`10.75:1`**, on `surface` = **`10.09:1`**, on `elevatedSurface` = **`9.16:1`** (all `>= 4.5:1`); `onAccentText` (`#101413`) on `accent` = **`10.75:1`** (`>= 4.5:1`).
+      - `warningAccent` (`#E08A79`) on `background` = **`7.14:1`**, on `surface` = **`6.70:1`**, on `elevatedSurface` = **`6.09:1`** (all `>= 4.5:1`).
+      - Chart tones on Night v3 `surface`: `chartDaySleep`/`chartDiaperWet` = **`10.09:1`**, `chartNightSleep` = **`7.05:1`**, `chartFeedMarker`/`chartDiaperDirty` = **`7.79:1`** (all `>= 3.0:1`).
+    - **Soft Category Tints (~12% solid hex blends derived from `chartFeedMarker`, `chartDaySleep`/`chartDiaperWet`, `chartNightSleep` toward `surface`):**
+
+      | Category | Day `tint*` | Day `tint*Ink` | Day `primaryText` / `tint` (`>=4.5`) | Day `ink` / `tint` (`>=3.0`) | Day `ink` / `surface` (`>=3.0`) | Night v3 `tint*` | Night v3 `tint*Ink` | Night `primaryText` / `tint` (`>=4.5`) | Night `ink` / `tint` (`>=3.0`) | Night `ink` / `surface` (`>=3.0`) |
+      |---|---|---|---|---|---|---|---|---|---|---|
+      | Feed (`tintFeed`) | `#F2E7E0` | `#944926` | `11.97:1` | `5.33:1` | `6.26:1` | `#2E2B25` | `#E29E78` | `11.22:1` | `6.31:1` | `7.79:1` |
+      | Diaper (`tintDiaper`) | `#E2ECE7` | `#216052` | `12.04:1` | `6.08:1` | `7.10:1` | `#26312D` | `#98D1BA` | `10.71:1` | `7.80:1` | `10.09:1` |
+      | Sleep (`tintSleep`) | `#E4E9EE` | `#3B505C` | `11.91:1` | `6.91:1` | `8.16:1` | `#232B30` | `#8BA9BC` | `11.44:1` | `5.82:1` | `7.05:1` |
+
+    - **Allowed Tint Surfaces:** Icon chips, quick-capture tiles, `Zapisi` row category icons, and `Ritam` summaries/charts. **Forbidden:** Full-screen tinted backgrounds, gradients, neon accents, or gendered pink/blue themes.
+  - **(e) Shape & Layout:**
+    - Exactly **two** corner radii: **`20 pt`** for containers (cards, ledger surfaces, summary blocks) and **`12 pt`** for controls (buttons, segmented controls, input fields); chips remain `.capsule`. Inner corner radius MUST always be strictly less than outer container radius.
+    - Spacing scale unchanged: `4 / 8 / 12 / 16 / 20 (screenInset) / 24 / 32 pt`.
+    - Shared surface + `1 pt` hairline dividers remains the default for ledgers; at most **one** elevated (shadowed) element per screen; **one** dominant focal element per screen.
+  - **(f) Icons & Tab Bar:**
+    - SF Symbols only; one disciplined weight per context (`.regular` in lists/rows, `.semibold` in primary actions); `.symbolRenderingMode(.hierarchical)` for category icons.
+    - Keep the native **iOS 26 Liquid Glass tab bar** as-is (Founder Decision #10); render tab icons as outline when unselected -> `.fill` when selected, with a single `.symbolEffect(.bounce, value:)` on tab switch (suppressed under Reduce Motion).
+  - **(g) Home (`Početna`) Amendment:**
+    - **Allowed:** One observational `"Danas"` summary block whose dominant element is a large SF Pro Rounded relative time (e.g., `"Poslednji podoj · pre 1 h 20 min"`), secondary diaper/sleep observational lines, and `"—"` when sparse; category-tinted quick-capture tiles; motion per ADR-024 tokens; animated mascot ONLY on Home's empty/first-day state (zero entries yet).
+    - **Still Banned on Home:** Mascot/illustrations on the main logging surface once entries exist, greetings or motivational hero banners, progress rings/gauges, gradients, confetti, streaks, daily targets, and grading badges.
+  - **(h) Mascot Rules (`design/mascot/README.md`):**
+    - Locked character: **gouache hedgehog 02** (gender-neutral, not a baby, sleeping is signature pose).
+    - Core brand element shown animated (SwiftUI-layer breathe, eyelid-overlay blink on idle, gentle wave, sleeping breathe with drifting dots) on **every** empty state, loading/waiting state, onboarding, first-run, backup/export progress, `Ritam` "not enough data yet" state, `Nauka` empty states, and Home's empty/first-day state (no entries yet).
+    - Keep off Home's main logging surface so 2-tap logging stays clean. Excluded from Widgets, Live Activities, exports, and `Dnevna razglednica` in this redesign (**Future:** widgets and possibly Live Activities are a planned later item with its own ADR, out of this redesign's scope).
+    - Optional small "save-moment peek" inside capture sheets is allowed but deferred to Session 11.
+    - Accessibility & hygiene: always `.accessibilityHidden(true)`, static under Reduce Motion, max `1` continuously animated element per screen, Night Calm (`21:00–07:00`) damping applied, day + night variants, Apple-native SwiftUI rendering only (zero Lottie/Rive/GIF decoders or third-party SDKs).
+  - **(i) Sound:** Zero UI sounds in v1 (nothing that could wake a baby at 3 a.m.).
+  - **(j) Unchanged Non-Negotiable Invariants:** 2-tap feed/diaper save, `>= 52 pt` primary action rows & `>= 44 × 44 pt` minimum hit targets, `AX5` Dynamic Type reflow, WCAG `>= 4.5:1` / `>= 3.0:1` contrast, `@Environment(\.accessibilityReduceMotion)` honoring, edit/delete never hidden solely behind swipe or long-press, zero third-party SDKs / zero outbound network calls, strict bilingual `sr-Latn` (Ekavica) + `en` parity, 3-layer pediatric trust separation (zero clinical verdicts/streaks/guilt), Class A primary SQLite (`ADR-004`/`ADR-017`/`ADR-021`), private `Dnevna nega` isolation, and `ITSAppUsesNonExemptEncryption = NO`.
+- **Consequences:** Accounts A, B, and C have one unambiguous numeric contract for Sessions 2–14 before Build #1 ships to TestFlight; deterministic contrast enforcement (`scripts/lint-copy.py`) scales automatically to the new category tints and Night v3 palette in Session 5; and zero existing privacy, accessibility, or clinical invariants are weakened.

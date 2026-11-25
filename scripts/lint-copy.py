@@ -233,6 +233,43 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                         f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
                         f"{chart_token} on surface is {ratio:.2f}:1 (< 3.00:1)"
                     )
+        # ADR-024 soft category tints (skipped silently while both halves are absent before Session 5)
+        for tint_bg, tint_ink in (
+            ("tintFeed", "tintFeedInk"),
+            ("tintDiaper", "tintDiaperInk"),
+            ("tintSleep", "tintSleepInk"),
+        ):
+            has_bg, has_ink = tint_bg in tokens, tint_ink in tokens
+            if has_bg != has_ink:
+                missing = tint_ink if has_bg else tint_bg
+                present = tint_bg if has_bg else tint_ink
+                violations.append(
+                    f"NurseryTheme.{theme}: incomplete category tint pair ('{present}' defined without '{missing}')"
+                )
+            if has_bg and "primaryText" in tokens:
+                ratio = _contrast_ratio(tokens["primaryText"], tokens[tint_bg])
+                checked += 1
+                if ratio < 4.5:
+                    violations.append(
+                        f"WCAG AA contrast failure in NurseryPalette.{theme}: "
+                        f"primaryText on {tint_bg} is {ratio:.2f}:1 (< 4.50:1)"
+                    )
+            if has_ink and has_bg:
+                ratio = _contrast_ratio(tokens[tint_ink], tokens[tint_bg])
+                checked += 1
+                if ratio < 3.0:
+                    violations.append(
+                        f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
+                        f"{tint_ink} on {tint_bg} is {ratio:.2f}:1 (< 3.00:1)"
+                    )
+            if has_ink and "surface" in tokens:
+                ratio = _contrast_ratio(tokens[tint_ink], tokens["surface"])
+                checked += 1
+                if ratio < 3.0:
+                    violations.append(
+                        f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
+                        f"{tint_ink} on surface is {ratio:.2f}:1 (< 3.00:1)"
+                    )
 
     if widget_path.exists() and "day" in palettes and "night" in palettes:
         widget_src = widget_path.read_text(encoding="utf-8")

@@ -3,15 +3,15 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-25T17:22:00Z`
-- **Verified `main` Head:** `feat/domain-maliritam-com-and-settings-links` (#30 squash-merged; `100/100` tests, `309/309` bilingual keys, `57/57` hook & sensor tests)
+- **Last Updated (UTC):** `2026-11-25T18:30:00Z`
+- **Verified `main` Head:** `c5ecf14` (`feat/domain-maliritam-com-and-settings-links` #30 squash-merged; `100/100` tests, `309/309` bilingual keys, `62/62` hook & sensor tests after S1)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none)* | — | — | **All PRs reconciled on `main`. Run 1 session at a time (`1 Goal = Hard Stop`).** | Clean |
+| **S1** | `chore/adr-024-calm-premium-direction` | **Account C** (Governance / Docs / Sensors) | `PREMIUM-GOV-001` — Phase 0 Calm Premium (`ADR-024`), Founder Decisions #1–11, `premium-ui` skill, `design/mascot/README.md`, and optional tint contrast sensor | Pending Founder review / merge (do NOT auto-merge) |
 
 ## Recently Merged PRs
 
@@ -36,20 +36,33 @@
 
 | Locked File Path | Locked By | Reason / Unlock Condition |
 |---|---|---|
-| *(none)* | — | **Zero open PRs / zero file locks.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
+| *(none)* | — | **Session 1 lock released at closeout.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
 
 ## Blocked Queue & External Gates
 
-- **`BLOCKED (Founder Apple Developer Enrollment + Actions Spending Cap):` First TestFlight Build #1 Upload** — Code & `.github/workflows/testflight-upload.yml` are 100% ready on `main`. Once Apple Developer enrollment completes on iPad and the 7 GitHub Secrets + modest Actions cap (`~$5/mo`) are set per [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) Section 1, tap **Run workflow** to ship Build #1 to iPhone.
-- **`BLOCKED (no Mac — iPad/iPhone only):` Local Xcode / cable installs unavailable while MacBook is broken** — Never ask the Product Owner to use a Mac. All macOS `xcodebuild`, `swiftlint`, `RhythmBackup`, `sips`, and `codesign` checks run inside cloud `macos-26` CI.
+- **`BLOCKED (Calm Premium S2–S13 + Apple Developer Enrollment + Actions Quota Reset):` First TestFlight Build #1 Upload** — Per Founder Decision #1 (`2026-11-25`, `ADR-024`), **Build #1 (first TestFlight) includes the Calm Premium redesign** (no separate as-is build and no `release/build-1` freeze). CI runs on a `$0` budget until monthly Actions quota resets (macOS tiers manual-only; Tier 4 produces simulator screenshots + motion video).
+- **`BLOCKED (no Mac — iPad/iPhone only):` Local Xcode / cable installs unavailable while MacBook is broken** — Never ask the Product Owner to use a Mac. All macOS `xcodebuild`, `swiftlint`, `RhythmBackup`, `sips`, `codesign`, Tier 4 screenshots, and simulator motion video run inside manual cloud `macos-26` CI.
 - **`BLOCKED (Pre-App-Store Stage B):` Human sign-offs & legal review** — 3 human sign-offs (pediatrician, *patronažna sestra*, Serbian proofreader using the scrubbed [`ios/CLINICAL_AND_COPY_REVIEW_PACK.md`](../ios/CLINICAL_AND_COPY_REVIEW_PACK.md)) + ZZPL/GDPR lawyer check + EU PLD QA register before public App Store launch.
 
-## Single-Mission Next Queue (Pick ONE Chat at a Time)
+## Single-Mission Next Queue (Pick ONE Chat at a Time — Calm Premium S1–S14 -> Build #1)
 
-1. **Stage 1 — Founder Action (Ship Build #1 AS-IS From `main` — Zero New Code First):** Once Apple Developer approval completes, follow [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) Section 1 from iPad Safari + offline `a-Shell` and trigger **Actions -> `TestFlight Cloud Upload (Mac-Free iPad Pipeline)`** (`build_number` blank, `run_ui_smoke: false`) -> test Build #1 on physical iPhone for 3–5 nights in a dark room.
-2. **Stage 2 — Build #2 "Last 40% + Discovery" Polish PR (`Account A`, After 3–5 Nights on iPhone):** Single focused PR bundling (a) calm, zero-telemetry in-app discovery cues for the opt-in **Home Screen Widget**, **6 Siri / Action Button shortcuts**, and **`Za smenu`**, (b) scrubbing developer jargon `(CoreHaptics)` in `L10n+SheetsAndSettings.swift` + `Localizable.xcstrings` -> `Taktilni odziv` / `Tactile feedback`, and (c) every real one-handed thumb/glare tweak discovered during Stage 1 -> upload Build #2.
-3. **Stage 3 — Serbia Pilot & Post-Pilot Triage (`Account A/B`, Build #3):** Run the 10–30 family TestFlight pilot including **3–5 ten-minute silent "watch-them-tap" sessions** (per [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) Phase 3) + parallel human sign-offs; open a single focused fix PR only for observed pilot friction, then soft-launch free `v1.0` quietly (Serbia/Balkans + pilot reviews) and reserve the 3–4 day global screenshot + Cloudflare switcher SEO push for `v1.1` (Routine CloudKit `CKShare` + `Mali Ritam Pro`).
-4. **Explicitly Parked (Do NOT Pull Ahead of TestFlight & Pilot Validation):** `refactor/split-utility-sheets` (Phase 3F, `UtilitySheets.swift` `1,521` lines) and all `v1.1`–`v2.0` feature builds.
+1. **Calm Premium Redesign Sequence (S1–S14 -> Build #1 TestFlight; every Account A PR gets a fresh Account C review chat before merge):**
+   - **S1 (`Account C`, this PR — `chore/adr-024-calm-premium-direction`):** Governance (`ADR-024`, Founder Decisions #1–11, `premium-ui` skill, `design/mascot/README.md`, optional tint contrast sensor).
+   - **S2 (`Account C`, NEXT):** CI `$0` budget (macOS tiers manual-only) + Tier 4 simulator motion video recording (no `release/build-1` freeze).
+   - **S3 (`Account A`):** Split `HomeView`.
+   - **S4 (`Account A`):** Split `Ritam` files.
+   - **S5 (`Account A`):** Tokens (`NurseryTheme` Night v3 + category tints + Widget parity), `ADR-024` motion tokens, settings-gated haptics wrapper, and native iOS 26 Liquid Glass tab bar icon `.fill` + single bounce.
+   - **S6 (`Account B`):** Home observational `"Danas"` summary model (`LittleRhythmCore`).
+   - **S7 (`Account A`):** `Početna` (observational `"Danas"` block, category-tinted quick-capture tiles, empty-state mascot hook).
+   - **S8 (`Account A`):** Durable save moment (`celebrate`) + capture sheets.
+   - **S9 (`Account A`):** `Ritam` (`draw` motion, category tints, rounded numerics, sparse empty state).
+   - **S10 (`Account A`):** `Zapisi` (tinted row icons, rounded times) + empty states.
+   - **S11 (`Account A`):** Gouache hedgehog 02 mascot assets (`design/mascot/incoming/` -> `Assets.xcassets/Mascot/*.imageset`) + SwiftUI mascot animations + onboarding + optional save-moment peek decision.
+   - **S12 (`Account A`):** `Nauka` / Settings / Night v3 dark-mode sweep.
+   - **S13 (`Account C`):** Premium RC audit (Tier 4 screenshots + simulator motion video after Actions quota reset).
+   - **S14 (`Account A`):** Last-40% polish from physical iPhone TestFlight Build #1 notes (3–5 nights in a dark room).
+2. **Post-Build-#1 Pilot (`Account A/B`):** Run the 10–30 family Serbia TestFlight pilot including **3–5 ten-minute silent "watch-them-tap" sessions** (per [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) Phase 3) + parallel human sign-offs; soft-launch free `v1.0` quietly (Serbia/Balkans + pilot reviews) and reserve the global screenshot + Cloudflare switcher SEO push for `v1.1` (Routine CloudKit `CKShare` + `Mali Ritam Pro`).
+3. **Explicitly Parked (Do NOT Pull Ahead of Calm Premium & Pilot Validation):** `refactor/split-utility-sheets` (Phase 3F, `UtilitySheets.swift` `1,521` lines) and all `v1.1`–`v2.0` feature builds.
 
 ## Account Lane Ownership
 

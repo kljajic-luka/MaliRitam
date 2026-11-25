@@ -1,71 +1,82 @@
-# 03 — Quiet Bedside Notebook Design System & UI/UX Specification (v2)
+# 03 — Calm Premium Design System & UI/UX Specification (v3, builds on Quiet Bedside Notebook)
 
-This specification translates the Downloads UI/UX handoff (*"a quiet bedside notebook for tired adults at 3 a.m., not a baby analytics dashboard"*) across all 4 tabs, rich logging sheets, visual rhythm charts, science views, Live Activities, and Home Screen Widgets.
+This specification evolves our *"quiet bedside notebook for tired adults at 3 a.m., not a baby analytics dashboard"* foundation into **Calm Premium (v3)** per [`ADR-024`](../DECISIONS.md): keep the warm linen, deep ink, botanical green, hairline ledgers, 2-tap logging, and accessibility floor while adding warmth and craft through disciplined spring motion, mapped haptics, SF Pro Rounded titles/numbers, soft category tints, a warmer/dimmer Night v3 palette, and our animated hedgehog mascot on empty/waiting/onboarding states.
 
 **Taste References (study qualities only — never copy assets/layouts):**
 - **Things (Cultured Code):** Crisp typographic hierarchy, calm alignment, lists that feel intentionally typeset without decoration.
 - **Gentler Streak:** Human warmth and tone that supports without nagging or grading.
-- **Apple Human Interface Guidelines:** Native sheets, navigation, semantic colors, Dynamic Type, SF Symbols, VoiceOver, Dark Mode.
+- **Luna / Amy / Ellie (Chris Raroque):** Tactile spring physics, expressive tab transitions, warm rounded numerics, and charming animated mascot empty/waiting states.
+- **Apple Human Interface Guidelines:** Native sheets, iOS 26 Liquid Glass tab bar, semantic colors, Dynamic Type, SF Symbols, VoiceOver, Dark Mode.
 
 ---
 
-## 1. Visual Tokens & Contrast Contract
+## 1. Visual Tokens & Contrast Contract (`ADR-024`)
 
-All foreground/background pairs MUST verify `>= 4.5:1` for ordinary text and `>= 3.0:1` for large text (`>= 18 pt` regular / `>= 14 pt` bold) and meaningful control boundaries/chart marks in Light, Dark, and **Increase Contrast** modes.
+All foreground/background pairs MUST verify `>= 4.5:1` for ordinary text and `>= 3.0:1` for large text (`>= 18 pt` regular / `>= 14 pt` bold) and meaningful control boundaries/chart marks in Light, Dark, and **Increase Contrast** modes (enforced deterministically by `scripts/lint-copy.py`).
 
-### 1.1 Semantic Color Palette (Reconciled Across App, Charts & Widgets)
+### 1.1 Semantic Color Palette (Day Unchanged + Warmer/Dimmer Night v3, Reconciled Across App, Charts & Widgets)
 
-| Token | Day (`Jutarnji lan`) | Night (`Noćni mir`) | Role |
+| Token | Day (`Jutarnji lan`) | Night v3 (`Noćni mir`, `ADR-024`) | Role |
 |---|---|---|---|
-| `background` | `#F7F4EF` | `#121817` | Warm paper / deep ink canvas |
-| `surface` | `#FCFBF8` | `#171F1D` | Shared ledger / sheet containers |
-| `elevatedSurface` | `#EFEAE1` | `#1E2826` | Chips, subtle callouts, secondary strips |
-| `border` | `#DDD5C7` | `#2B3835` | `1 pt` hairline dividers & quiet control borders |
-| `primaryText` | `#212B2A` | `#E6EEE9` | Primary timestamps, headings, body ink |
-| `secondaryText` | `#3B4D49` | `#A1B3AA` | Labels, metadata, attributions |
-| `accent` | `#216052` | `#9FD9C2` | Restrained botanical green primary CTA & active focus |
-| `onAccentText` | `#FFFFFF` | `#121817` | Text/icons rendered on `accent` fills |
+| `background` | `#F7F4EF` | `#101413` | Warm paper / dimmer 3 a.m. warm ink canvas |
+| `surface` | `#FCFBF8` | `#161B1A` | Shared ledger / sheet containers |
+| `elevatedSurface` | `#EFEAE1` | `#1D2422` | Chips, subtle callouts, secondary strips |
+| `border` | `#DDD5C7` | `#2C3532` | `1 pt` hairline dividers & quiet control borders |
+| `primaryText` | `#212B2A` | `#E4E6E1` | Primary timestamps, headings, body ink (warm off-white at night) |
+| `secondaryText` | `#3B4D49` | `#A3AEA7` | Labels, metadata, attributions |
+| `accent` | `#216052` | `#98D1BA` | Restrained botanical green primary CTA & active focus |
+| `onAccentText` | `#FFFFFF` | `#101413` | Text/icons rendered on `accent` fills |
 | `warningAccent` | `#9E3B2B` | `#E08A79` | Validation errors, destructive delete/discard only |
 
-### 1.2 Disciplined Data-Visualization Tones (`Ritam` Charts Only)
-Used **exclusively** inside the 24-hour Rhythm Clock and 7-day Swift Charts — NEVER as decorative dashboard tile backgrounds on Home:
+### 1.2 Soft Category Tints & Disciplined Data-Visualization Tones (`ADR-024`)
+Category tints (~12% solid hex blends toward `surface`) are allowed on **icon chips, quick-capture tiles, `Zapisi` row category icons, and `Ritam` summaries/charts** — NEVER as full-screen backgrounds or gradients. All contrast ratios are verified in `ADR-024` (`primaryText / tint >= 4.5:1`; `tint*Ink / tint >= 3.0:1`; `tint*Ink / surface >= 3.0:1`):
 
-| Chart Role | Day (`Jutarnji lan`) | Night (`Noćni mir`) | Usage |
+| Token / Role | Day (`Jutarnji lan`) | Night v3 (`Noćni mir`) | Usage |
 |---|---|---|---|
-| `chartDaySleep` | `#216052` (botanical green) | `#9FD9C2` (botanical mint) | Daytime sleep arcs & stacked bars (`06:30–20:00`) |
+| `tintFeed` / `tintFeedInk` | `#F2E7E0` / `#944926` | `#2E2B25` / `#E29E78` | Terracotta family: feed icon chips, quick-capture tile, `Zapisi` feed icon |
+| `tintDiaper` / `tintDiaperInk` | `#E2ECE7` / `#216052` | `#26312D` / `#98D1BA` | Botanical family: diaper icon chips, quick-capture tile, `Zapisi` diaper icon |
+| `tintSleep` / `tintSleepInk` | `#E4E9EE` / `#3B505C` | `#232B30` / `#8BA9BC` | Slate family: sleep icon chips, quick-capture tile, `Zapisi` sleep icon |
+| `chartDaySleep` | `#216052` (botanical green) | `#98D1BA` (botanical mint) | Daytime sleep arcs & stacked bars (`06:30–20:00`) |
 | `chartNightSleep` | `#3B505C` (muted deep slate) | `#8BA9BC` (calm moonlit slate) | Nighttime sleep arcs & stacked bars (`20:00–06:30`) |
 | `chartFeedMarker` | `#A85832` (warm terracotta clay) | `#E29E78` (soft warm clay) | Feeding dots on radial clock & feed bars |
 | `chartNightBand` | `#3B505C` @ `10%` | `#8BA9BC` @ `12%` | Subtle `20:00–06:30` night wedge on 24h clock |
-| `chartDiaperWet` | `#216052` | `#9FD9C2` | Wet diaper segments |
+| `chartDiaperWet` | `#216052` | `#98D1BA` | Wet diaper segments |
 | `chartDiaperDirty` | `#A85832` | `#E29E78` | Dirty diaper segments |
 
-*Accessibility Rule:* Charts must NEVER rely on color alone — every legend, selected-day readout, and VoiceOver description pairs color with explicit text labels (`Dan`, `Noć`, `Hranjenje`, `Mokre`, `Prljave`).
+*Accessibility Rule:* Charts and category tints must NEVER rely on color alone — every legend, quick-capture tile, selected-day readout, and VoiceOver description pairs color with explicit text labels (`Dan`, `Noć`, `Hranjenje`, `Pelena`, `Spavanje`, `Mokre`, `Prljave`).
 
-### 1.3 Typography, Spacing & Hit Targets
-- **Typography:** Native San Francisco Dynamic Type styles (`.largeTitle`, `.title2`, `.title3`, `.headline`, `.body`, `.subheadline`, `.footnote`). Zero fixed pixel sizes. Apply `.monospacedDigit()` to all timestamps, live timers, chart axis numbers, and volumes. Verify Serbian diacritics `č ć š ž đ` at every weight and Dynamic Type size. Never use ALL CAPS section badges or tiny illegible gray helper text (`< .footnote`).
+### 1.3 Typography, Shape, Spacing, Motion & Hit Targets (`ADR-024`)
+- **Typography:** Titles (`.largeTitle`, `.title2`, `.title3`, and `.headline` used as titles) and **all numbers** use `.fontDesign(.rounded)` (SF Pro Rounded, `.semibold`/`.bold`); body copy, labels, and secondary text stay default SF Pro. Use Dynamic Type text styles only (zero fixed pixel sizes), apply `.monospacedDigit()` to all timestamps, live timers, chart axis numbers, and volumes, limit each screen to `<= 2` weights besides `1` hero number, verify Serbian diacritics `č ć š ž đ` through `AX5`, and never use ALL CAPS section badges or illegible `< .footnote` helper text.
+- **Shape & Layout:** Exactly two corner radii — **`20 pt`** containers and **`12 pt`** controls (chips = `.capsule`; inner radius `<` outer radius). Shared surface + `1 pt` hairline dividers stays the ledger default; max `1` elevated (shadowed) element and `1` dominant focal element per screen.
 - **Spacing Scale (`NotebookSpacing`):** `4 / 8 / 12 / 16 / 20 (screenInset) / 24 / 32 pt`.
+- **Icons:** SF Symbols only — `.regular` in list rows, `.semibold` in primary actions, `.symbolRenderingMode(.hierarchical)` for category icons, outline -> `.fill` on active tabs.
+- **Motion & Haptics (Canonical source: [`ADR-024`](../DECISIONS.md)):**
+  - Use the 9 named `ADR-024` motion tokens (`press`, `select`, `tab`, `appear`, `celebrate`, `number`, `draw`, `idle`, `timerActive`) with global caps: `bounce <= 0.35`, no luminance change `> 3x/s` (no flashing), no repeating period `< 2.0 s`, max `1` continuously animated element per screen, zero delay on the 2-tap save path, explicit `.animation(_:value:)` only, and full `@Environment(\.accessibilityReduceMotion)` fallbacks.
+  - **Night Calm (`21:00–07:00` local):** spring `bounce × 0.5`, mascot `idle` disabled except blink, `appear` stagger off.
+  - **Haptics & Sound:** Route all `NurseryHaptics` and `.sensoryFeedback` triggers through one wrapper gated by the `"Taktilni odziv"` Settings toggle; fire save haptics only after durable SQLite commit; zero UI sounds in v1.
 - **Hit Targets:**
   - Primary logging rows (`Hranjenje`, `Pelena`, `Spavanje`, primary sheet CTAs): **`>= 52 pt` height**, full width.
   - All other interactive controls (chips, edit/delete buttons, toolbar items, disclosure headers, day selectors): **`>= 44 × 44 pt`** minimum.
 
-### 1.4 Strict Anti-Template-Tell Rules
+### 1.4 Calm Premium Guardrails (Anti-AI & Anti-Template Rules)
 Never introduce:
-- Purple/pastel gradient backgrounds, decorative floating blobs, stock baby illustrations, or celebratory confetti.
-- Hand-built glassmorphism cards or translucency stacked behind text.
-- Separate boxed cards around every ledger row (use one shared surface + `1 pt` hairline dividers).
-- Glowing progress rings, score gauges, streak counters, or greetings/inspirational headlines on Home.
+- Purple/pastel/indigo gradient backgrounds, gradient text, decorative floating blobs, stock baby clip art, or celebratory confetti.
+- Hand-built glassmorphism cards or translucency stacked behind text (only the native iOS 26 Liquid Glass tab bar is used).
+- Separate boxed/shadowed cards around every ledger row (use one shared `20 pt` surface + `1 pt` hairline dividers; max `1` elevated element per screen).
+- Glowing progress rings, score gauges, streak counters, daily targets, or greetings/inspirational headlines on Home.
 - Red/green grading badges evaluating the baby.
+- Mascot/illustrations on Home's main logging surface once entries exist, or in Widgets, Live Activities, exports, or `Dnevna razglednica` during this redesign (see [`design/mascot/README.md`](../../design/mascot/README.md) for approved empty/waiting/onboarding mascot placement).
 
 ---
 
 ## 2. Screen-by-Screen Layout & Interaction Blueprint
 
 ### 2.1 Tab Bar (`RootView`)
-4 native `TabView` tabs with clear Serbian/English labels and standard SF Symbols:
-1. **`Početna`** (`house`) — Home bedside ledger & fast capture
-2. **`Ritam`** (`clock`) — 24h radial clock, developmental stage timeline & 7-day charts
-3. **`Nauka`** (`book`) — Peer-reviewed science library & interactive sleep decoder
-4. **`Zapisi`** (`list.bullet.rectangle.portrait`) — Day-grouped chronological log, filters & `Nega i terapija` management
+4 native `TabView` tabs on the native **iOS 26 Liquid Glass tab bar** (kept as-is per `ADR-024`), with clear Serbian/English labels, outline -> `.fill` SF Symbols when selected, and a single `.symbolEffect(.bounce, value:)` + `tab` spring (`duration: 0.42, bounce: 0.22`, `28 pt` directional offset; Reduce Motion crossfade `0.2 s`):
+1. **`Početna`** (`house` -> `house.fill`) — Home bedside ledger, observational `"Danas"` summary & fast capture
+2. **`Ritam`** (`clock` -> `clock.fill`) — 24h radial clock, developmental stage timeline & 7-day charts
+3. **`Nauka`** (`book` -> `book.fill`) — Peer-reviewed science library & interactive sleep decoder
+4. **`Zapisi`** (`list.bullet.rectangle.portrait` -> `list.bullet.rectangle.portrait.fill`) — Day-grouped chronological log, filters & `Dnevna nega` management
 
 **Top Navigation Toolbar (compact for 375 pt screens & AX5):**
 - Leading/Title: Screen title (`.navigationBarTitleDisplayMode(.large)` on tabs; `.inline` in sheets).
@@ -124,8 +135,9 @@ Never introduce:
 │ └──────────────────────────────────────────┘ │
 └──────────────────────────────────────────────┘
 ```
+- **Home (`Početna`) Calm Premium Amendment (`ADR-024`):** Allowed: one observational `"Danas"` summary block whose dominant focal element is a large SF Pro Rounded relative time (e.g., `"Poslednji podoj · pre 1 h 20 min"`), secondary diaper/sleep lines, `"—"` when sparse, category-tinted quick-capture tiles (`tintFeed`, `tintDiaper`, `tintSleep`), and the animated hedgehog mascot ONLY on Home's empty/first-day state (zero entries yet). Still banned on Home: mascot on the main logging surface once entries exist, greetings/hero banners, rings/gauges, gradients, confetti, streaks, targets, and grading.
 - **Scroll & Reflow Rule:** Never pin a fixed bottom panel over content; the entire stack scrolls smoothly so `AX5` Dynamic Type never clips or collides.
-- **Feedback:** Confirm ONLY after durable SQLite commit via the 8-second bottom Undo banner (`Sačuvano` · `Poništi`), optional gentle `CoreHaptics` tick, and a single VoiceOver announcement. Never bounce, pulse, or flash.
+- **Feedback:** Confirm ONLY after durable SQLite commit via the `celebrate` save signature (`<= 0.7 s` keyframe scale + symbol replace, crossfade under Reduce Motion), the 8-second bottom Undo banner (`Sačuvano` · `Poništi`), settings-gated `NurseryHaptics` (`playFeedSaved` / `playDiaperSaved` / `playSleepStarted` / `playSleepStopped`), and a single VoiceOver announcement. Honor `ADR-024` motion caps (bounce `<= 0.35`, zero flashing `> 3x/s`, Night Calm damping `21:00–07:00`, never blocking 2-tap input).
 
 ### 2.3 `FeedCaptureSheet` (2-Tap Fast Path + Live Dual-Side Timer)
 - Opens as `.presentationDetents([.medium, .large])` with `.presentationBackground(palette.background)`.

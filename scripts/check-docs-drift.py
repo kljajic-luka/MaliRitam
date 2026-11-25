@@ -197,7 +197,11 @@ def main() -> int:
         "docs/PROJECT_STATE.md",
         "docs/HANDOFF.md",
         "docs/FOUNDER_DECISIONS.md",
+        "docs/TASK_BOARD.md",
         "ios/ARCHITECTURE.md",
+        "design/README.md",
+        "design/mascot/README.md",
+        ".agents/skills/premium-ui/SKILL.md",
     ]:
         p = repo_root / rel
         if p.exists():

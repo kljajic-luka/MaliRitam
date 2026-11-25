@@ -15,20 +15,21 @@
   - Do **not** introduce iOS 26/27-only APIs (`ToolbarOverflowMenu`, `reorderable()`, `ConcentricRectangle()`, `WebView`, `.tabBarMinimizeBehavior`, ungated `ForEach(items.enumerated())`) unless explicitly requested and wrapped in `#available(iOS 26, *)` / `#available(iOS 27, *)` with an iOS 17 fallback.
   - Keep **iPhone Duo / resizability** best practices (`ViewThatFits`, no `UIScreen.main`, flexible frames, no regular-size-class feature gating) active for forward readiness (April 2027 compliance).
 
-## 2. Quiet Bedside Notebook Design System (`03-DESIGN-SYSTEM-QUIET-NOTEBOOK.md`)
+## 2. Calm Premium Design System (`ADR-024`, `03-DESIGN-SYSTEM-QUIET-NOTEBOOK.md`)
 
-- **Palette & Contrast:** Always use semantic tokens from `ios/LittleRhythmApp/Design/NurseryTheme.swift` (`NurseryPalette.day` warm linen `#F7F4EF`, `NurseryPalette.night` deep ink `#121817`, botanical accent `#216052` / `#9FD9C2`). Every foreground/background pair must keep `>= 4.5:1` text and `>= 3.0:1` UI/chart contrast (verified by `python3 scripts/lint-copy.py`).
-- **Spacing & Targets:** Use `NotebookSpacing` (`4 / 8 / 12 / 16 / 20 / 24 / 32 pt`). Primary logging rows (`Hranjenje`, `Pelena`, `Spavanje`, primary sheet CTAs) MUST be **`>= 52 pt`** tall; all other interactive controls MUST be **`>= 44 × 44 pt`**.
-- **Composition:** Single column (`20 pt` inset), shared surface + `1 pt` hairline dividers. Do **not** replace calm sparse-first empty states (`Još nema zapisa`, `"—"`) with noisy illustrations or generic badges; only use `ContentUnavailableView` where it fits the quiet bedside aesthetic without visual clutter.
-- **Strictly Forbidden UI Patterns:** No purple/pastel gradients, custom glassmorphism behind text, floating blobs, hero greeting banners, confetti, glowing progress rings, streaks, grading badges, or gendered pink/blue ("girl/boy") themes.
+- **Source of Truth:** Follow `ios/DECISIONS.md` (`ADR-024`) and `.agents/skills/premium-ui/SKILL.md` alongside this file.
+- **Palette & Contrast:** Always use semantic tokens from `ios/LittleRhythmApp/Design/NurseryTheme.swift` (`NurseryPalette.day` warm linen `#F7F4EF`, `NurseryPalette.night` Night v3 warm deep ink `#101413`, botanical accent `#216052` / `#98D1BA`, plus soft category tints `tintFeed` / `tintDiaper` / `tintSleep` and `*Ink` on icon chips, quick-capture tiles, `Zapisi` icons, and `Ritam`). Every foreground/background pair must keep `>= 4.5:1` text (including `primaryText` on tints) and `>= 3.0:1` UI/icon/chart contrast (verified by `python3 scripts/lint-copy.py`).
+- **Typography, Shape & Targets:** Titles and all numbers use `.fontDesign(.rounded)` (SF Pro Rounded) with `.monospacedDigit()` on numbers; body/labels stay default SF Pro; Dynamic Type only; max `2` weights besides `1` hero number; no ALL CAPS. Use `NotebookSpacing` (`4 / 8 / 12 / 16 / 20 / 24 / 32 pt`) and two radii only (`20 pt` containers / `12 pt` controls; chips = `.capsule`). Primary logging rows (`Hranjenje`, `Pelena`, `Spavanje`, primary sheet CTAs) MUST be **`>= 52 pt`** tall; all other interactive controls MUST be **`>= 44 × 44 pt`**.
+- **Composition & Mascot:** Single column (`20 pt` inset), shared surface + `1 pt` hairline dividers (max `1` elevated shadowed element and `1` dominant element per screen). Keep the native iOS 26 Liquid Glass tab bar with outline -> `.fill` SF Symbols. Use our animated gouache hedgehog mascot (`design/mascot/README.md`) on empty, loading/waiting, onboarding, backup/export progress, `Ritam` sparse, `Nauka` empty, and Home's empty/first-day states (always `.accessibilityHidden(true)`, static under Reduce Motion, Apple-native SwiftUI animation only); keep the mascot off Home's main logging surface once entries exist, and out of Widgets/Live Activities/exports/`Dnevna razglednica` in this redesign.
+- **Strictly Forbidden UI Patterns:** No purple/indigo/pastel gradients, gradient text, custom glassmorphism behind text, floating blobs, hero greeting banners, confetti, glowing progress rings, streaks, daily targets, grading badges, emoji icons, or gendered pink/blue themes.
 
-## 3. Calm 3 a.m. Micro-Animations
+## 3. Calm Premium Motion, Haptics & 3 a.m. Safety (`ADR-024`)
 
-- Prefer subtle, zero-SDK native SwiftUI motion that confirms an action without delaying rapid one-thumb taps:
-  - `.contentTransition(.numericText())` paired with `.monospacedDigit()` for timers and counts.
-  - Subtle iOS 17+ `.symbolEffect` only on deliberate save confirmations or active timer indicators.
-  - Short, low-overshoot transitions (`<= 0.28s`) with explicit `.animation(..., value:)` (never bare `.animation(_:)`).
-- Always respect `@Environment(\.accessibilityReduceMotion)` (disable decorative transitions/symbol effects when enabled).
+- Use ONLY the 9 numeric `ADR-024` motion tokens (`press`, `select`, `tab`, `appear`, `celebrate`, `number`, `draw`, `idle`, `timerActive`) with iOS 17+ native SwiftUI APIs (`spring(duration:bounce:)`, `keyframeAnimator`, `phaseAnimator`, `.contentTransition(.numericText())`, `.contentTransition(.symbolEffect(.replace))`, `.symbolEffect(.bounce, value:)`):
+  - Global caps: `bounce <= 0.35`; zero luminance flashing (`> 3x/s`); zero repeating period `< 2.0 s`; max `1` continuously animated element on screen; explicit `.animation(_:value:)` only (never bare `.animation(_:)`).
+  - Never block or delay the 2-tap save path; apply Night Calm (`21:00–07:00` local) damping (`bounce × 0.5`, mascot `idle` disabled except blink, `appear` stagger off).
+- Always respect `@Environment(\.accessibilityReduceMotion)` using each token's exact `ADR-024` fallback (crossfade/opacity/static).
+- Gate every haptic (`NurseryHaptics` and `.sensoryFeedback`) through one wrapper bound to the `"Taktilni odziv"` Settings toggle; fire save haptics only after durable SQLite commit; zero UI sounds in v1.
 - Never chatter VoiceOver on 1-second timer ticks; emit a single calm announcement only after durable SQLite commit.
 
 ## 4. Bilingual `L10n` & Pediatric Trust Copy Contract
