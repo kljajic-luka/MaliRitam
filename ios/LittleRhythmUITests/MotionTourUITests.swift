@@ -23,11 +23,20 @@ final class MotionTourUITests: XCTestCase {
         pauseForVideo()
         try auditTab(app, screen: "motionTour.home")
 
-        // Exercise Calm Premium Home quick-capture press, save, and ledger appear/undo
+        // Exercise Calm Premium Home quick-capture press, save celebrate morph, and ledger appear/undo
         tapAndPause(app.buttons["home.action.feed"])
         tapAndPause(app.buttons["Zabeleži sada"])
         XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
         XCTAssertTrue(danasBlock.exists)
+        tapAndPause(app.buttons["Poništi"])
+
+        // Exercise nursing timer hero digits, matchedGeometryEffect side switch, and save moment
+        tapAndPause(app.buttons["home.action.feed"])
+        tapAndPause(app.buttons["Tajmer dojenja"])
+        tapAndPause(elementContaining(in: app, text: "Leva strana"))
+        tapAndPause(elementContaining(in: app, text: "Desna strana"))
+        tapAndPause(app.buttons["feed.sheet.saveNursing"])
+        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
         tapAndPause(app.buttons["Poništi"])
 
         for (label, screen) in [
@@ -66,6 +75,10 @@ final class MotionTourUITests: XCTestCase {
         let timer = expectation(description: "MotionTour pause")
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { timer.fulfill() }
         wait(for: [timer], timeout: seconds + 1.0)
+    }
+
+    private func elementContaining(in app: XCUIApplication, text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 }
 #endif

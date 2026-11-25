@@ -9,21 +9,28 @@ struct FeedActiveSideButtons: View {
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Namespace private var sideSelectionNamespace
 
     private var l10n: L10n { store.l10n }
 
     var body: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(spacing: NotebookSpacing.sm) {
-                leftButton
-                rightButton
-            }
-        } else {
-            HStack(spacing: NotebookSpacing.sm) {
-                leftButton
-                rightButton
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: NotebookSpacing.xs) {
+                    leftButton
+                    rightButton
+                }
+            } else {
+                HStack(spacing: NotebookSpacing.xs) {
+                    leftButton
+                    rightButton
+                }
             }
         }
+        .padding(NotebookSpacing.xxs)
+        .notebookLedgerSurface(palette: palette)
+        .haptic(.selection, trigger: draft.activeSide)
+        .motion(.select, value: draft.activeSide)
     }
 
     private var leftButton: some View {
@@ -33,7 +40,8 @@ struct FeedActiveSideButtons: View {
             title: l10n.feedLeftSideButton,
             seconds: leftSeconds,
             draft: draft,
-            palette: palette
+            palette: palette,
+            selectionNamespace: sideSelectionNamespace
         )
     }
 
@@ -44,7 +52,8 @@ struct FeedActiveSideButtons: View {
             title: l10n.feedRightSideButton,
             seconds: rightSeconds,
             draft: draft,
-            palette: palette
+            palette: palette,
+            selectionNamespace: sideSelectionNamespace
         )
     }
 }
@@ -56,10 +65,17 @@ struct FeedLiveSideButton: View {
     let seconds: Int
     let draft: ActiveFeedDraft
     let palette: NurseryPalette
+    let selectionNamespace: Namespace.ID
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
 
     private var isActive: Bool { draft.activeSide == side }
     private var isRunning: Bool { isActive && !draft.isPaused }
     private var locale: AppLocale { store.preferences.preferredLocale }
+    private var allowsNumericTransition: Bool {
+        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
+    }
 
     private var accessibilityValueText: String {
         let spokenDuration = SerbianFormatter.formatDuration(seconds: TimeInterval(seconds), locale: locale)
@@ -70,42 +86,54 @@ struct FeedLiveSideButton: View {
     }
 
     var body: some View {
-        let backgroundColor = isActive ? palette.accent : palette.surface
         let foregroundColor = isActive ? palette.onAccentText : palette.primaryText
-        let borderColor = isActive ? palette.accent : palette.border
         let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+        let formattedSeconds = formatMinutesSeconds(seconds)
 
         Button {
             toggleOrSwitchSide()
         } label: {
-            sideButtonLabel
+            sideButtonLabel(formattedSeconds: formattedSeconds)
                 .foregroundStyle(foregroundColor)
                 .padding(NotebookSpacing.sm)
                 .frame(maxWidth: .infinity, minHeight: 64)
-                .background(shape.fill(backgroundColor))
-                .overlay(shape.stroke(borderColor, lineWidth: 1))
+                .background {
+                    if isActive {
+                        shape
+                            .fill(palette.accent)
+                            .matchedGeometryEffect(
+                                id: reduceMotion ? side.rawValue : "nursingActiveSidePill",
+                                in: selectionNamespace
+                            )
+                    } else {
+                        shape.fill(Color.clear)
+                    }
+                }
+                .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title), \(formatMinutesSeconds(seconds))")
+        .accessibilityLabel(title)
         .accessibilityValue(accessibilityValueText)
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
-    private var sideButtonLabel: some View {
+    private func sideButtonLabel(formattedSeconds: String) -> some View {
         VStack(spacing: NotebookSpacing.xxs) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .multilineTextAlignment(.center)
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(formatMinutesSeconds(seconds))
-                .font(.title3.weight(.semibold))
-                .monospacedDigit()
+            Text(formattedSeconds)
+                .heroNumber(.title2, weight: .bold)
+                .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+                .motion(.number, value: formattedSeconds)
             if isRunning {
-                Text("●")
-                    .font(.caption2)
+                Circle()
+                    .fill(palette.onAccentText)
+                    .frame(width: 6, height: 6)
                     .accessibilityHidden(true)
             }
         }
@@ -130,6 +158,7 @@ struct FeedStartSideButton: View {
     let palette: NurseryPalette
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
         Button {
             Task {
                 let startedAt = startOffset.resolve(relativeTo: store.currentNow)
@@ -138,7 +167,7 @@ struct FeedStartSideButton: View {
         } label: {
             VStack(spacing: NotebookSpacing.xxs) {
                 Text(title)
-                    .font(.headline.weight(.semibold))
+                    .titleRounded(.headline, weight: .semibold)
                     .multilineTextAlignment(.center)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
@@ -148,15 +177,14 @@ struct FeedStartSideButton: View {
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity)
+            .foregroundStyle(palette.onAccentText)
+            .padding(.horizontal, NotebookSpacing.md)
+            .padding(.vertical, NotebookSpacing.sm)
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background(shape.fill(palette.accent))
+            .contentShape(shape)
         }
-        .buttonStyle(
-            NurseryPrimaryButtonStyle(
-                backgroundColor: palette.accent,
-                foregroundColor: palette.onAccentText,
-                minHeight: 64
-            )
-        )
+        .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)
     }
 }

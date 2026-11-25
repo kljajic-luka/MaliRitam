@@ -124,10 +124,9 @@ struct EarlierTimeDisclosureSection: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var gridColumns: [GridItem] {
-        if dynamicTypeSize.isAccessibilitySize {
-            return [GridItem(.flexible())]
-        }
-        return [GridItem(.adaptive(minimum: 98), spacing: NotebookSpacing.xs)]
+        dynamicTypeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.adaptive(minimum: 98), spacing: NotebookSpacing.xs)]
     }
 
     var body: some View {
@@ -170,8 +169,17 @@ struct EarlierTimeDisclosureSection: View {
                 .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
         }
         .tint(palette.accent)
-        .padding(NotebookSpacing.md)
-        .notebookLedgerSurface(palette: palette)
+        .padding(.horizontal, NotebookSpacing.sm)
+        .padding(.vertical, NotebookSpacing.xs)
+        .background(controlShape.fill(palette.surface))
+        .overlay(controlShape.stroke(palette.border, lineWidth: 1))
+        .haptic(.selection, trigger: choice)
+        .motion(.select, value: isExpanded)
+        .motion(.select, value: choice)
+    }
+
+    private var controlShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
     }
 
     @ViewBuilder
@@ -195,21 +203,24 @@ struct EarlierTimeDisclosureSection: View {
     }
 
     private var headerTitleText: some View {
-        Text(l10n.enterEarlierTimeAction)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(palette.primaryText)
-            .multilineTextAlignment(.leading)
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: NotebookSpacing.xs) {
+            Image(systemName: "clock")
+                .font(.subheadline.weight(.regular))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .foregroundStyle(palette.secondaryText)
+                .accessibilityHidden(true)
+            Text(l10n.enterEarlierTimeAction)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(palette.secondaryText)
+                .multilineTextAlignment(.leading).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var headerChoiceText: some View {
         Text(choice.title(l10n))
-            .font(.subheadline)
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(palette.accent)
-            .multilineTextAlignment(.leading)
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -221,10 +232,9 @@ struct SleepTagSelector: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var gridColumns: [GridItem] {
-        if dynamicTypeSize.isAccessibilitySize {
-            return [GridItem(.flexible())]
-        }
-        return [GridItem(.adaptive(minimum: 112), spacing: NotebookSpacing.xs)]
+        dynamicTypeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.adaptive(minimum: 112), spacing: NotebookSpacing.xs)]
     }
 
     var body: some View {
@@ -254,6 +264,8 @@ struct SleepTagSelector: View {
                 }
             }
         }
+        .haptic(.selection, trigger: selectedTags)
+        .motion(.select, value: selectedTags)
     }
 }
 
@@ -271,8 +283,7 @@ struct CaptureNoteInputSection: View {
             if !text.isEmpty {
                 let isOverLimit = text.count > EventValidator.maxNoteLength
                 Text("\(text.count)/\(EventValidator.maxNoteLength)")
-                    .font(.caption)
-                    .monospacedDigit()
+                    .number(.caption, weight: .semibold)
                     .foregroundStyle(isOverLimit ? palette.warningAccent : palette.secondaryText)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)

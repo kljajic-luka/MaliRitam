@@ -26,6 +26,7 @@ public struct FeedCaptureSheet: View {
     @State private var bottleContent: BottleContent?
     @State private var volumeMl: Int?
     @State private var noteText = ""
+    @State private var isFinishingSave = false
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -56,12 +57,16 @@ public struct FeedCaptureSheet: View {
                 Text(l10n.feedModeTimer).tag(CaptureMode.timer)
             }
             .pickerStyle(.segmented)
+            .haptic(.selection, trigger: mode)
 
-            if mode == .quick {
-                quickLogContent
-            } else {
-                FeedNursingTimerSection(store: store, palette: palette)
+            Group {
+                if mode == .quick {
+                    quickLogContent
+                } else {
+                    FeedNursingTimerSection(store: store, palette: palette)
+                }
             }
+            .motion(.select, value: mode)
         }
     }
 
@@ -70,12 +75,20 @@ public struct FeedCaptureSheet: View {
     private var quickLogContent: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.md) {
             if let memory = store.home.lastBreastSideMemory {
-                Text("\(l10n.feedLastSideMemory) \(l10n.sideName(memory.side))")
-                    .font(.subheadline)
-                    .foregroundStyle(palette.secondaryText)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(nil)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: NotebookSpacing.xs) {
+                    Image(systemName: "drop.fill")
+                        .font(.footnote.weight(.semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .foregroundStyle(palette.tintFeedInk)
+                        .accessibilityHidden(true)
+                    Text("\(l10n.feedLastSideMemory) \(l10n.sideName(memory.side))")
+                        .font(.subheadline)
+                        .foregroundStyle(palette.secondaryText)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             primarySaveButton(title: hasModifiedOptions ? l10n.saveAction : l10n.recordNowAction)
@@ -126,6 +139,8 @@ public struct FeedCaptureSheet: View {
                 }
             }
         }
+        .haptic(.selection, trigger: method)
+        .motion(.select, value: method)
     }
 
     @ViewBuilder
@@ -154,42 +169,36 @@ public struct FeedCaptureSheet: View {
     }
 
     private func primarySaveButton(title: String) -> some View {
-        Button {
-            saveQuickFeed()
-        } label: {
-            Text(title)
-        }
-        .buttonStyle(
-            NurseryPrimaryButtonStyle(
-                backgroundColor: palette.accent,
-                foregroundColor: palette.onAccentText,
-                minHeight: 52
-            )
+        SaveMomentButton(
+            title: title,
+            palette: palette,
+            isDisabled: store.isSubmitting || isFinishingSave,
+            onCommit: { await commitQuickFeed() },
+            onCommittedDismiss: { dismiss() }
         )
-        .disabled(store.isSubmitting)
     }
 
-    private func saveQuickFeed() {
-        Task {
-            let cleanNote = sanitizeCaptureNote(noteText)
-            let leftSeconds = (method == .breast && leftDurationMinutes > 0) ? leftDurationMinutes * 60 : nil
-            let rightSeconds = (method == .breast && rightDurationMinutes > 0) ? rightDurationMinutes * 60 : nil
-            let details = FeedDetails(
-                method: method,
-                breastSide: method == .breast ? breastSide : nil,
-                leftDurationSeconds: leftSeconds,
-                rightDurationSeconds: rightSeconds,
-                endedAtUtc: nil,
-                bottleContent: method == .bottle ? bottleContent : nil,
-                volumeMl: method == .bottle ? volumeMl : nil,
-                note: cleanNote
-            )
-            let didSave = await store.logFeed(
-                offset: offsetChoice.toQuickTimeOffset(customDate: customDate),
-                details: details
-            )
-            if didSave { dismiss() }
-        }
+    @MainActor
+    private func commitQuickFeed() async -> Bool {
+        let cleanNote = sanitizeCaptureNote(noteText)
+        let leftSeconds = (method == .breast && leftDurationMinutes > 0) ? leftDurationMinutes * 60 : nil
+        let rightSeconds = (method == .breast && rightDurationMinutes > 0) ? rightDurationMinutes * 60 : nil
+        let details = FeedDetails(
+            method: method,
+            breastSide: method == .breast ? breastSide : nil,
+            leftDurationSeconds: leftSeconds,
+            rightDurationSeconds: rightSeconds,
+            endedAtUtc: nil,
+            bottleContent: method == .bottle ? bottleContent : nil,
+            volumeMl: method == .bottle ? volumeMl : nil,
+            note: cleanNote
+        )
+        let didSave = await store.logFeed(
+            offset: offsetChoice.toQuickTimeOffset(customDate: customDate),
+            details: details
+        )
+        if didSave { isFinishingSave = true }
+        return didSave
     }
 
     private func methodChip(_ value: FeedMethod, title: String) -> some View {

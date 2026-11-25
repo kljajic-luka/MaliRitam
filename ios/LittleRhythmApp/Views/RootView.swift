@@ -261,48 +261,29 @@ extension RootView {
         }
     }
 
-    @ViewBuilder
     private var statusBanners: some View {
-        if store.lastErrorMessage != nil || store.undoBanner != nil {
-            VStack(spacing: NotebookSpacing.xs) {
-                if let errorMessage = store.lastErrorMessage {
-                    InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
-                        store.dismissError()
+        VStack(spacing: 0) {
+            if store.lastErrorMessage != nil || store.undoBanner != nil {
+                VStack(spacing: NotebookSpacing.xs) {
+                    if let errorMessage = store.lastErrorMessage {
+                        InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
+                            store.dismissError()
+                        }
+                        .padding(.horizontal, NotebookSpacing.screenInset)
                     }
-                    .padding(.horizontal, NotebookSpacing.screenInset)
+                    if let undoBanner = store.undoBanner {
+                        UndoBannerView(undoBanner: undoBanner, l10n: l10n, palette: palette) {
+                            Task { await store.performUndo() }
+                        }
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
-                if let undoBanner = store.undoBanner { undoBannerRow(undoBanner) }
+                .padding(.top, NotebookSpacing.xs)
+                .padding(.bottom, NotebookSpacing.xxs)
+                .background(palette.background)
             }
-            .padding(.top, NotebookSpacing.xs)
-            .padding(.bottom, NotebookSpacing.xxs)
-            .background(palette.background)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: store.undoBanner?.id)
         }
-    }
-
-    private func undoBannerRow(_ undoBanner: UndoBannerState) -> some View {
-        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
-        return HStack(spacing: NotebookSpacing.sm) {
-            Text(l10n.undoBannerTitle(for: undoBanner))
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.primaryText)
-            Spacer()
-            Button {
-                Task { await store.performUndo() }
-            } label: {
-                Text(l10n.undoBannerActionTitle(for: undoBanner))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(palette.accent)
-                    .frame(minWidth: 48, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.horizontal, NotebookSpacing.md)
-        .padding(.vertical, NotebookSpacing.xxs)
-        .background(shape.fill(palette.elevatedSurface))
-        .overlay(shape.stroke(palette.border, lineWidth: 1))
-        .padding(.horizontal, NotebookSpacing.screenInset)
+        .motion(.appear, value: store.undoBanner?.id)
     }
 
     private var privacyShieldOverlay: some View {

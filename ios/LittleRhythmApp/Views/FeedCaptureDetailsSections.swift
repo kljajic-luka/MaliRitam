@@ -10,12 +10,20 @@ struct FeedBreastDetailsSection: View {
     let l10n: L10n
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
+
+    private var allowsNumericTransition: Bool {
+        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
             CaptureSectionLabel(text: l10n.feedSideTitle, palette: palette)
 
             sideChipGroup
+                .haptic(.selection, trigger: breastSide)
+                .motion(.select, value: breastSide)
 
             manualDurationsDisclosure
         }
@@ -42,11 +50,13 @@ struct FeedBreastDetailsSection: View {
         DisclosureGroup(isExpanded: $showManualSideDurations) {
             VStack(spacing: NotebookSpacing.xs) {
                 Stepper(value: $leftDurationMinutes, in: 0...120, step: 1) {
-                    stepperLabel("\(l10n.sideLeft): \(leftDurationMinutes) min")
+                    stepperLabel("\(l10n.sideLeft): \(leftDurationMinutes) min", value: leftDurationMinutes)
                 }
+                .haptic(.selection, trigger: leftDurationMinutes)
                 Stepper(value: $rightDurationMinutes, in: 0...120, step: 1) {
-                    stepperLabel("\(l10n.sideRight): \(rightDurationMinutes) min")
+                    stepperLabel("\(l10n.sideRight): \(rightDurationMinutes) min", value: rightDurationMinutes)
                 }
+                .haptic(.selection, trigger: rightDurationMinutes)
             }
             .padding(.top, NotebookSpacing.xs)
         } label: {
@@ -63,11 +73,12 @@ struct FeedBreastDetailsSection: View {
         .notebookLedgerSurface(palette: palette)
     }
 
-    private func stepperLabel(_ text: String) -> some View {
+    private func stepperLabel(_ text: String, value: Int) -> some View {
         Text(text)
-            .font(.subheadline)
-            .monospacedDigit()
+            .number(.subheadline, weight: .semibold)
             .foregroundStyle(palette.primaryText)
+            .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+            .motion(.number, value: value)
             .multilineTextAlignment(.leading)
             .lineLimit(nil)
             .fixedSize(horizontal: false, vertical: true)
@@ -99,9 +110,15 @@ struct FeedBottleDetailsSection: View {
     let l10n: L10n
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
 
     private let mlPresets = [30, 60, 90, 120, 150, 180]
     private let ozPresets = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+
+    private var allowsNumericTransition: Bool {
+        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
+    }
 
     private var presetColumns: [GridItem] {
         if dynamicTypeSize.isAccessibilitySize {
@@ -133,6 +150,8 @@ struct FeedBottleDetailsSection: View {
                 }
             }
         }
+        .haptic(.selection, trigger: bottleContent)
+        .motion(.select, value: bottleContent)
     }
 
     private var volumeSection: some View {
@@ -156,6 +175,7 @@ struct FeedBottleDetailsSection: View {
 
             volumeStepper
         }
+        .haptic(.selection, trigger: volumeMl)
     }
 
     @ViewBuilder
@@ -234,9 +254,10 @@ struct FeedBottleDetailsSection: View {
 
     private func volumeStepperLabel(_ text: String) -> some View {
         Text(text)
-            .font(.headline)
-            .monospacedDigit()
+            .number(.headline, weight: .semibold)
             .foregroundStyle(palette.primaryText)
+            .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+            .motion(.number, value: volumeMl)
             .multilineTextAlignment(.leading)
             .lineLimit(nil)
             .fixedSize(horizontal: false, vertical: true)

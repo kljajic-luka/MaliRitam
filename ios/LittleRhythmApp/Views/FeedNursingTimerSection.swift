@@ -7,12 +7,19 @@ struct FeedNursingTimerSection: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
 
     @State private var timerStartOffset: FeedTimerStartOffset = .now
     @State private var timerNoteText = ""
+    @State private var discardHapticCount = 0
+    @State private var finishingDraft: ActiveFeedDraft?
 
     private var l10n: L10n { store.l10n }
     private var locale: AppLocale { store.preferences.preferredLocale }
+    private var allowsNumericTransition: Bool {
+        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
+    }
 
     private var offsetGridColumns: [GridItem] {
         if dynamicTypeSize.isAccessibilitySize {
@@ -22,7 +29,7 @@ struct FeedNursingTimerSection: View {
     }
 
     var body: some View {
-        if let draft = store.home.activeFeed {
+        if let draft = store.home.activeFeed ?? finishingDraft {
             activeTimerView(draft: draft)
         } else {
             idleTimerView
@@ -75,26 +82,44 @@ struct FeedNursingTimerSection: View {
             draft.isPaused
             ? "\(l10n.feedInProgressTitle) · \(l10n.feedPausedBadge)"
             : l10n.feedInProgressTitle
-        let summaryText =
-            "\(l10n.sleepStartedAtPrefix) \(startedClock) · "
-            + "\(l10n.feedTotalLabel): \(formatMinutesSeconds(totalSeconds))"
-        return VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            Text(titleText)
-                .font(.headline.weight(.semibold))
-                .foregroundStyle(palette.accent)
-                .multilineTextAlignment(.leading)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
+        let formattedTotal = formatMinutesSeconds(totalSeconds)
 
-            Text(summaryText)
+        return VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
+            HStack(spacing: NotebookSpacing.xs) {
+                HomeActivePulseDot(color: palette.tintFeedInk, isActive: !draft.isPaused)
+                Image(systemName: "drop.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .foregroundStyle(palette.tintFeedInk)
+                    .accessibilityHidden(true)
+                Text(titleText)
+                    .titleRounded(.subheadline, weight: .semibold)
+                    .foregroundStyle(palette.tintFeedInk)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Text(formattedTotal)
+                .heroNumber(.largeTitle, weight: .bold)
+                .foregroundStyle(palette.primaryText)
+                .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+                .motion(.number, value: formattedTotal)
+
+            Text("\(l10n.sleepStartedAtPrefix) \(startedClock) · \(l10n.feedTotalLabel)")
                 .font(.subheadline)
                 .monospacedDigit()
                 .foregroundStyle(palette.secondaryText)
                 .multilineTextAlignment(.leading)
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityValue(spokenTotal)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .nurseryCard(palette: palette, strokeColor: palette.tintFeedInk)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(titleText), \(l10n.sleepStartedAtPrefix) \(startedClock)")
+        .accessibilityValue(spokenTotal)
     }
 
     @ViewBuilder
@@ -119,27 +144,26 @@ struct FeedNursingTimerSection: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(NotebookSpacing.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(palette.elevatedSurface))
+            .background(
+                RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                    .fill(palette.elevatedSurface)
+            )
     }
 
     private var saveNursingButton: some View {
-        Button {
-            Task {
+        SaveMomentButton(
+            title: l10n.feedSaveNursingAction,
+            palette: palette,
+            isDisabled: store.isSubmitting || finishingDraft != nil,
+            onCommit: {
+                finishingDraft = store.home.activeFeed
                 let cleanNote = sanitizeCaptureNote(timerNoteText)
                 let didStop = await store.stopFeedTimer(note: cleanNote)
-                if didStop { dismiss() }
-            }
-        } label: {
-            Text(l10n.feedSaveNursingAction)
-        }
-        .buttonStyle(
-            NurseryPrimaryButtonStyle(
-                backgroundColor: palette.accent,
-                foregroundColor: palette.onAccentText,
-                minHeight: 52
-            )
+                if !didStop { finishingDraft = nil }
+                return didStop
+            },
+            onCommittedDismiss: { dismiss() }
         )
-        .disabled(store.isSubmitting)
         .accessibilityIdentifier("feed.sheet.saveNursing")
     }
 
@@ -159,22 +183,30 @@ struct FeedNursingTimerSection: View {
     }
 
     private var discardTimerButton: some View {
-        Button {
+        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+        return Button(role: .destructive) {
+            discardHapticCount += 1
             Task {
                 await store.discardFeedTimer()
                 dismiss()
             }
         } label: {
             Text(l10n.feedDiscardTimerAction)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(palette.warningAccent)
+                .multilineTextAlignment(.center)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, NotebookSpacing.md)
+                .padding(.vertical, NotebookSpacing.xs)
+                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
+                .background(shape.fill(palette.elevatedSurface))
+                .overlay(shape.stroke(palette.border, lineWidth: 1))
+                .contentShape(shape)
         }
-        .buttonStyle(
-            NotebookSecondaryActionRowStyle(
-                palette: palette,
-                minHeight: NotebookSpacing.minHitTarget,
-                foregroundColor: palette.warningAccent
-            )
-        )
+        .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)
+        .haptic(.destructiveConfirm, trigger: discardHapticCount)
     }
 
     // MARK: - Idle Timer
@@ -197,6 +229,8 @@ struct FeedNursingTimerSection: View {
                     )
                 }
             }
+            .haptic(.selection, trigger: timerStartOffset)
+            .motion(.select, value: timerStartOffset)
 
             startSideButtons
         }
