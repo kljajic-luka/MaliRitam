@@ -1,4 +1,5 @@
 name: Little Rhythm iOS CI (2026 Cost-Optimized Tiered Pipeline)
+# BUDGET RULE: macOS jobs are manual-only (10× minutes on private repos).
 
 on:
   push:
@@ -10,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       run_simulator_qa:
-        description: "Run full Simulator XCUITest, accessibility audit & 11-screen visual QA (uses macOS budget)"
+        description: "Run Tier 4 Simulator XCUITest, accessibility audit, 11-screen QA & motion video (uses macOS budget)"
         required: false
         default: true
         type: boolean
@@ -25,7 +26,8 @@ concurrency:
 jobs:
   # =========================================================================
   # TIER 1: Ultra-cheap guardrails on every push & PR ($0.002/min ubuntu-slim)
-  # Always runs on PRs (no top-level paths filter) so required checks never hang.
+  # Always runs on PRs (no top-level paths filter) so required checks never hang;
+  # short-circuits lint-copy & hook tests on docs-only diffs.
   # =========================================================================
   fast-guardrails:
     name: "Tier 1: Fast Guardrails (Copy, Docs, Privacy · ubuntu-slim)"
@@ -34,6 +36,7 @@ jobs:
     outputs:
       ios_changed: ${{ steps.scope.outputs.ios_changed }}
       swift_changed: ${{ steps.scope.outputs.swift_changed }}
+      docs_only: ${{ steps.scope.outputs.docs_only }}
       run_simulator: ${{ steps.scope.outputs.run_simulator }}
       base_sha: ${{ steps.scope.outputs.base_sha }}
     steps:
@@ -43,7 +46,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Detect iOS, Swift & release-tag scope
+      - name: Detect iOS, Swift, docs-only & manual simulator scope
         id: scope
         run: |
           IS_RELEASE_TAG="false"
@@ -65,14 +68,18 @@ jobs:
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
             echo "ios_changed=true" >> "$GITHUB_OUTPUT"
             echo "swift_changed=false" >> "$GITHUB_OUTPUT"
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
             echo "run_simulator=${{ inputs.run_simulator_qa }}" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
+          # BUDGET RULE: macOS tiers (Tier 3/4) are strictly workflow_dispatch-only;
+          # release tags and pushes never set run_simulator=true automatically.
           if [[ "$IS_RELEASE_TAG" == "true" ]]; then
             echo "ios_changed=true" >> "$GITHUB_OUTPUT"
             echo "swift_changed=false" >> "$GITHUB_OUTPUT"
-            echo "run_simulator=true" >> "$GITHUB_OUTPUT"
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            echo "run_simulator=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -80,6 +87,12 @@ jobs:
             CHANGED="$(git diff --name-only "$BASE" HEAD || true)"
           else
             CHANGED="ios/LittleRhythmApp"
+          fi
+
+          if [[ -n "$CHANGED" ]] && ! grep -qvE '(^docs/|^legacy-web/|\.md$)' <<<"$CHANGED"; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
           fi
 
           if echo "$CHANGED" | grep -qE '^(ios/(LittleRhythmCore|LittleRhythmApp|LittleRhythmWidgets|LittleRhythmUITests|LittleRhythm\.xcodeproj|Config|scripts|project\.yml|PrivacyInfo\.xcprivacy|\.swiftlint\.yml|\.outskirts\.yml)|\.swift-format|scripts/|\.github/workflows/ios-ci\.yml)'; then
@@ -97,6 +110,7 @@ jobs:
           echo "run_simulator=false" >> "$GITHUB_OUTPUT"
 
       - name: Run bilingual copy, PrivacyInfo.xcprivacy, Info.plist & secret hygiene linter
+        if: steps.scope.outputs.docs_only != 'true'
         run: python3 scripts/lint-copy.py
 
       - name: Run documentation, rules & quarantine drift check
@@ -108,16 +122,22 @@ jobs:
           fi
 
       - name: Verify Antigravity PreToolUse & Stop hooks
+        if: steps.scope.outputs.docs_only != 'true'
         run: python3 scripts/hooks/test-hooks.py
 
       - name: Tier 1 Summary
         if: always()
         run: |
           {
-            echo "### Tier 1: Fast Guardrails (`ubuntu-slim`)"
-            echo "- Bilingual copy (`sr-Latn` + `en`), `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption=NO`: **CHECKED**"
-            echo "- Docs, rules & `legacy-web/` quarantine drift: **CHECKED**"
-            echo "- `ios_changed`: **${{ steps.scope.outputs.ios_changed }}** | `swift_changed`: **${{ steps.scope.outputs.swift_changed }}** | `run_simulator`: **${{ steps.scope.outputs.run_simulator }}**"
+            printf '%s\n' '### Tier 1: Fast Guardrails (`ubuntu-slim`)'
+            if [[ "${{ steps.scope.outputs.docs_only }}" == "true" ]]; then
+              printf '%s\n' '- Docs-only short-circuit: **ACTIVE** (`lint-copy.py` & hook tests skipped; `check-docs-drift.py` checked)'
+            else
+              printf '%s\n' '- Bilingual copy (`sr-Latn` + `en`), `PrivacyInfo.xcprivacy`, `ITSAppUsesNonExemptEncryption=NO`: **CHECKED**'
+              printf '%s\n' '- Antigravity hooks & static sensors: **CHECKED**'
+            fi
+            printf '%s\n' '- Docs, rules & `legacy-web/` quarantine drift: **CHECKED**'
+            printf '%s\n' "- \`ios_changed\`: **${{ steps.scope.outputs.ios_changed }}** | \`swift_changed\`: **${{ steps.scope.outputs.swift_changed }}** | \`docs_only\`: **${{ steps.scope.outputs.docs_only }}** | \`run_simulator\`: **${{ steps.scope.outputs.run_simulator }}**"
           } >> "$GITHUB_STEP_SUMMARY"
 
   # =========================================================================
@@ -190,16 +210,13 @@ jobs:
 
   # =========================================================================
   # TIER 3: Core tests (incl. CryptoKit Backup), SwiftLint, unsigned iOS builds & Release isolation
-  # Runs ONLY on ready-for-review PRs to main, main pushes, release tags, or manual dispatch ($0.062/min).
+  # BUDGET RULE: macOS jobs are manual-only (10× minutes on private repos).
+  # Runs strictly on manual workflow_dispatch ($0.062/min).
   # =========================================================================
   ios-pr-verification:
     name: "Tier 3: Core Tests, SwiftLint & Release Isolation (macOS-26)"
     needs: [fast-guardrails, security-and-format]
-    if: |
-      (github.event_name == 'pull_request' && github.event.pull_request.draft == false && needs.fast-guardrails.outputs.ios_changed == 'true') ||
-      (github.ref == 'refs/heads/main' && needs.fast-guardrails.outputs.ios_changed == 'true') ||
-      needs.fast-guardrails.outputs.run_simulator == 'true' ||
-      github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 25
     env:
@@ -306,13 +323,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # =========================================================================
-  # TIER 4: Full Simulator XCUITest, Accessibility Audit, Screenshots & Dead Code
-  # Runs strictly on release tags (v*) or manual workflow_dispatch.
+  # TIER 4: Full Simulator XCUITest, Accessibility Audit, Screenshots & Motion Video
+  # BUDGET RULE: macOS jobs are manual-only (10× minutes on private repos).
+  # Runs strictly on manual workflow_dispatch with run_simulator_qa=true.
   # =========================================================================
   ios-release-ui-and-deadcode:
-    name: "Tier 4: XCUITest A11y Audit, 11 Screenshots & Dead Code (Release)"
+    name: "Tier 4: XCUITest A11y Audit, 11 Screenshots, Motion Video & Dead Code (Release)"
     needs: [fast-guardrails, ios-pr-verification]
-    if: needs.fast-guardrails.outputs.run_simulator == 'true'
+    if: github.event_name == 'workflow_dispatch' && needs.fast-guardrails.outputs.run_simulator == 'true'
     runs-on: macos-26
     timeout-minutes: 40
     env:
@@ -335,10 +353,10 @@ jobs:
           brew install xcodegen
           ./scripts/gen-xcodeproj.sh
 
-      - name: Run XCUITest, performAccessibilityAudit() & 11-scenario visual QA
+      - name: Run XCUITest, performAccessibilityAudit(), 11-scenario visual QA & motion video
         working-directory: ios
         run: |
-          mkdir -p qa-artifacts/screenshots /tmp/lr-attachments
+          mkdir -p qa-artifacts/screenshots qa-artifacts/motion /tmp/lr-attachments
           SE_DEST="$(xcrun simctl list devices available | grep -E 'iPhone SE \(3rd generation\)' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
           STD_DEST="$(xcrun simctl list devices available | grep -E 'iPhone 16[^P]|iPhone 15[^P]|iPhone 17[^P]' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
 
@@ -351,16 +369,48 @@ jobs:
               -only-testing:LittleRhythmUITests/LittleRhythmAppUITests \
               -resultBundlePath /tmp/LittleRhythm-SE3.xcresult \
               CODE_SIGNING_ALLOWED=NO
+            xcrun simctl shutdown "$SE_DEST" || true
           fi
 
           if [[ -n "$STD_DEST" ]]; then
             xcrun simctl bootstatus "$STD_DEST" -b
+            MOTION_VIDEO="qa-artifacts/motion/tier4-${GITHUB_SHA}.mp4"
+            RECORD_PID=""
+            stop_motion_recording() {
+              if [[ -n "${RECORD_PID:-}" ]] && kill -0 "$RECORD_PID" 2>/dev/null; then
+                kill -INT "$RECORD_PID" 2>/dev/null || true
+                for _ in 1 2 3 4 5 6 7 8 9 10; do
+                  kill -0 "$RECORD_PID" 2>/dev/null || break
+                  sleep 1
+                done
+                if kill -0 "$RECORD_PID" 2>/dev/null; then
+                  kill -TERM "$RECORD_PID" 2>/dev/null || true
+                fi
+                wait "$RECORD_PID" 2>/dev/null || true
+              fi
+              RECORD_PID=""
+            }
+            trap stop_motion_recording EXIT
+
+            # Record the whole Tier 4 UI run on the booted simulator; switch to MotionTour once Session 5 adds it.
+            # Reset SIGINT to default before exec because POSIX non-interactive '&' jobs inherit SIG_IGN.
+            ( trap - INT; exec xcrun simctl io booted recordVideo --codec=h264 --force "$MOTION_VIDEO" ) >/tmp/lr-motion-video.log 2>&1 &
+            RECORD_PID=$!
+            sleep 2
+
             xcodebuild test \
               -project LittleRhythm.xcodeproj \
               -scheme LittleRhythmApp \
               -destination "platform=iOS Simulator,id=$STD_DEST" \
               -resultBundlePath /tmp/LittleRhythm-Standard.xcresult \
               CODE_SIGNING_ALLOWED=NO
+
+            stop_motion_recording
+            if [[ ! -s "$MOTION_VIDEO" ]]; then
+              echo "WARN: Simulator motion video was not produced at $MOTION_VIDEO (non-fatal)." >&2
+              cat /tmp/lr-motion-video.log >&2 || true
+            fi
+
             xcrun xcresulttool export attachments --path /tmp/LittleRhythm-Standard.xcresult --output-path /tmp/lr-attachments || true
             python3 - <<'PY'
           import json, shutil
@@ -382,13 +432,14 @@ jobs:
           PY
           fi
 
-      - name: Upload Visual QA Screenshots & Test Results
+      - name: Upload Visual QA Screenshots, Motion Video & Test Results
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: little-rhythm-visual-qa-screenshots
           path: |
             ios/qa-artifacts/screenshots/*.png
+            ios/qa-artifacts/motion/*.mp4
             /tmp/LittleRhythm-*.xcresult
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
