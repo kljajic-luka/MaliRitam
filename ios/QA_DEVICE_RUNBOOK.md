@@ -114,13 +114,13 @@ Open your GitHub repository in iPad Safari -> **Settings -> Secrets and variable
 
 ---
 
-## 2. Dark-Room Quiet Bedside Notebook (`#F7F4EF` Day / `#121817` Night) & 3 A.M. Ergonomics
+## 2. Dark-Room Quiet Bedside Notebook (`#F7F4EF` Day / `#101413` Night v3) & 3 A.M. Ergonomics
 
 Perform this checklist in a **dark room** after 2 minutes of dark adaptation, holding the iPhone in **one hand** (left or right thumb only) at ~25–30% screen brightness:
 
-- [ ] **Quiet Bedside Notebook Palette Check (`Jutarnji lan` `#F7F4EF` / `Noćni mir` `#121817`):**
+- [ ] **Quiet Bedside Notebook / Calm Premium Palette Check (`Jutarnji lan` `#F7F4EF` / `Noćni mir` v3 `#101413`):**
   - Tap the top toolbar moon/sun button (or test between `21:00–06:29` with Auto Night Calm enabled) so **`Noćni mir`** is active.
-  - **Pass Criteria:** Deep warm ink background (`#121817`), elevated surface (`#171F1D` / `#1E2826`), soft border hairlines (`#2B3835`), warm off-white primary text (`#E6EEE9`), muted sage secondary text (`#A1B3AA`), and soft mint accent (`#9FD9C2`) produce zero harsh glare and zero white flash when opening or dismissing sheets.
+  - **Pass Criteria:** Deep warm ink background (`#101413`), surface (`#161B1A`), elevated surface (`#1D2422`), soft border hairlines (`#2C3532`), warm off-white primary text (`#E4E6E1`), muted sage secondary text (`#A3AEA7`), and soft mint accent (`#98D1BA`) produce zero harsh glare and zero white flash when opening or dismissing sheets.
   - Switch to **`Jutarnji lan`** in daylight and confirm warm linen paper (`#F7F4EF`), surface (`#FCFBF8`), deep pine ink (`#212B2A`), and botanical green accent (`#216052`).
 - [ ] **Layered 3 A.M. Home Hierarchy & 2-Tap Fast Paths:**
   - Verify `Početna` keeps active timer strips (`Spavanje je u toku`, `Dojenje u toku`), the shared 3-row `Poslednji zapisi` ledger, and the three `>= 52 pt` primary action rows (`Hranjenje`, `Pelena`, `Spavanje`) above the hairline divider.
@@ -141,7 +141,7 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
 ## 3. 4-Tab Companion Verification (`Početna`, `Ritam`, `Nauka`, `Zapisi`)
 
 - [ ] **Tab 2 — `Ritam` (24-Hour Concentric Radial Clock & 7-Day Factual Charts):**
-  - Inspect the native SwiftUI `Canvas` 24-hour radial clock (`00`, `06`, `12`, `18` markers, `20:00–06:30` night shading, concentric 7-day rings, day sleep `#216052`/`#9FD9C2`, night sleep `#3B505C`/`#8BA9BC`, feed markers `#A85832`/`#E29E78`).
+  - Inspect the native SwiftUI `Canvas` 24-hour radial clock (`00`, `06`, `12`, `18` markers, `20:00–06:30` night shading, concentric 7-day rings, day sleep `#216052`/`#98D1BA`, night sleep `#3B505C`/`#8BA9BC`, feed markers `#A85832`/`#E29E78`).
   - Tap through the horizontal day-selector chips (`Danas`, `Juče`, dates) and verify the factual breakdown card updates immediately.
   - Inspect the three 7-day Swift `Charts` (`San po danima`, `Hranjenja po danima`, `Pelene po danima`) and confirm sparse days display `"—"` with **zero** target lines, goal bands, or adequacy scores.
 - [ ] **Tab 3 — `Nauka` (Blumberg Interactive Decoder & Peer-Reviewed Cards):**
@@ -192,6 +192,50 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
 
 ### TestFlight Beta Privacy Reminder (Before Inviting External Families)
 - TestFlight's built-in screenshot feedback tool sends tester screenshots directly to App Store Connect. Before inviting Wave 1/Wave 2 beta families, explicitly remind testers **never to attach screenshots containing real baby names or private `Dnevna nega` notes** in TestFlight feedback or support emails.
+
+---
+
+## 6. Calm Premium 3–5 Night Physical-iPhone Test Sheet (`ADR-024` · Build #1 -> Session 14 -> Build #2 Pilot)
+
+> **Status:** `BLOCKED (needs TestFlight on iPhone)` — Complete over **3–5 real nights** on Luka's physical iPhone after uploading the first Calm Premium TestFlight build (**Build #1** per `ADR-024` / `FOUNDER_DECISIONS.md` Row 7; notes feed directly into **Session 14** last-40% polish before inviting moms to **Build #2**).
+> **Privacy Rule:** Use synthetic baby names/entries only if you copy notes back into an AI session; never share real baby names, birth dates, or `Dnevna nega` notes.
+
+### 6.1 Haptics Feel (`Taktilni odziv` — `NurseryHaptics` + `.sensoryFeedback`)
+- [ ] **Settings gate check:** Turn **`Taktilni odziv`** OFF in `Podešavanja`, then tap tabs, chips, quick-save, undo, and delete confirmation -> confirm **zero** vibrations fire anywhere. Turn it back ON.
+- [ ] **Quiet 3 a.m. tactile character:** Log a quick feed, a diaper, a sleep start/stop, and an undo while holding the iPhone lightly in bed -> confirm haptics feel soft and reassuring (never sharp, rattling, or audible on a wooden nightstand).
+- [ ] **Double-tick watch (known S14 candidate):** Inside `Hranjenje -> Tajmer dojenja`, switch `Leva strana` <-> `Desna strana` and tap `Pauziraj` -> note whether you feel a crisp single tick or an overlapping double buzz (`AppStore.swift` legacy `playSoftTick` + view `.haptic(.selection)`).
+- [ ] **Zero nuisance buzz:** Scroll `Zapisi` and `Nauka`, watch a live timer tick for 15 seconds, and let the mascot breathe on an empty state -> confirm **zero** haptics fire on scroll, 1-second timer ticks, `appear`, or `idle`.
+
+### 6.2 Motion Comfort at 3 A.M. (Night Calm `21:00–07:00` & Reduce Motion)
+- [ ] **Night Calm damping (`21:00–07:00`):** After `21:00`, switch tabs, select filter/decoder chips, and trigger a quick-save `celebrate` checkmark -> confirm springs feel gently damped (`0.5×` bounce), `appear` stagger is off, and the sleeping/resting hedgehog stops breathing (only gentle `4–7 s` blink on `idle`).
+- [ ] **OLED glare & sheet transitions:** In a pitch-dark room at ~25% brightness, open and dismiss `Hranjenje`, `Pelena`, `Spavanje`, `Ritam` center segments sheet, `Podešavanja`, and `FeedbackSheet` -> confirm `#101413` Night v3 has **zero** white flash, **zero** harsh borders, and note if the Lock Screen Live Activities (`#121817` Night v2) look visibly cooler/brighter than the app.
+- [ ] **2-tap speed vs. `celebrate` hold (`420 ms`):** Log 3 entries back-to-back in 15 seconds -> confirm the `plus -> checkmark` `celebrate` morph feels rewarding rather than sluggish (if `420 ms` feels even slightly slow at 3 a.m., note the target hold e.g. `250–300 ms` for Session 14).
+- [ ] **Reduce Motion (`Settings -> Accessibility -> Motion -> Reduce Motion = ON`):** Re-walk onboarding, tabs, quick-save, `Ritam` day switching, and empty states -> confirm zero bounce, zero horizontal slides, static mascot, instant `Ritam` arcs, and crisp `0.2 s` crossfade on save.
+
+### 6.3 One-Thumb Reach (Left & Right Hand, Tired Eyes)
+- [ ] **Left-thumb & right-thumb 2-tap test:** Lying on your side, tap **`Hranjenje`** -> **`Zabeleži sada`** and **`Pelena`** -> **`Mokra`** without shifting your grip or using a second hand.
+- [ ] **Undo reach (`Sačuvano · Poništi`):** Immediately after saving, check whether the top-anchored `UndoBannerView` is reachable with one thumb or feels too far up on a tall screen (note if bottom/floating placement would feel easier in Session 14).
+- [ ] **Tab bar & toolbar comfort:** Switch across `Početna`, `Ritam`, `Nauka`, `Zapisi` on the native iOS 26 Liquid Glass tab bar; confirm outline -> `.fill` + single bounce feels crisp and `Za smenu` / `Pregledi` / `Podešavanja` in the top-right toolbar never cause accidental mis-taps.
+- [ ] **Sheet dismiss & `Ritam` center tap:** Drag capture sheets down with one thumb and tap the center circle of the 24h `Ritam` clock -> confirm the center target feels roomy and never accidentally selects an adjacent day ring.
+
+### 6.4 Gouache Hedgehog 02 Mascot: Charm vs. Visual Noise
+- [ ] **Day vs. Night blend:** Inspect the gouache hedgehog on Onboarding (Steps 1–3), empty `Početna` (before first entry), empty `Ritam`, and empty `Zapisi` (`Sve` / filtered / `Dnevna nega`) in both **`Jutarnji lan`** and **`Noćni mir`** -> confirm clean transparent edges (zero white halo/box artifacts on `#101413` dark background).
+- [ ] **Home stays clean:** Log 1 entry on `Početna` -> confirm the hedgehog disappears completely from the active Home logging surface so 2-tap capture stays clutter-free.
+- [ ] **Charm vs. clutter verdict:** Does the sleeping hedgehog feel warm and comforting at 3 a.m., or does any placement feel cramped, oversized, or repetitive (e.g., empty `Početna` showing both the `"Danas"` empty hint and `"Još nema zapisa"` below it)?
+
+### 6.5 "Anything That Feels AI-Made or Template-Like" (3–5 Night Scratch Log for Session 14)
+After each night, jot down **raw, unfiltered reactions** — any awkward spacing, stiff Serbian phrasing, generic system spinner, mismatched corner radius, or moment that felt *"fine, not special"*. Bring this table straight into **Session 14**:
+
+| Night | Time & Lighting | Screen / Flow | What felt off, slow, harsh, or "AI-made"? | Keep / Tweak / Cut for S14 |
+|---|---|---|---|---|
+| **Night 1** | *(e.g. 03:15, dark room)* | | | |
+| **Night 2** | | | | |
+| **Night 3** | | | | |
+| **Night 4** | | | | |
+| **Night 5** | | | | |
+
+**Build #2 Pilot Go/No-Go Sign-Off (Owner):**
+- [ ] Zero harsh glare at 3 a.m. · 2-tap save feels effortless with one thumb · Haptics & motion feel calm · No embarrassing copy or visual seams left -> **Ready to hand Build #2 to the first 5–8 moms (Wave 1).**
 
 ---
 
