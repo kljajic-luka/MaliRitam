@@ -1,0 +1,59 @@
+workflows:
+  ios-screenshots:
+    name: Mali Ritam — Simulator Screenshots & Video
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Generate Xcode project
+        script: |
+          brew install xcodegen
+          ./scripts/gen-xcodeproj.sh
+      - name: Run Simulator UI tests, capture screenshots & video
+        script: |
+          set -euo pipefail
+          cd ios
+          mkdir -p qa-artifacts/screenshots qa-artifacts/motion /tmp/lr-attachments
+          STD_DEST="$(xcrun simctl list devices available | grep -E 'iPhone 17[^P]|iPhone 16[^P]|iPhone 15[^P]|iPhone ' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
+          echo "Using simulator: $STD_DEST"
+          xcrun simctl bootstatus "$STD_DEST" -b
+          MOTION_VIDEO="qa-artifacts/motion/preview-${CM_COMMIT:0:7}.mp4"
+          ( trap - INT; exec xcrun simctl io booted recordVideo --codec=h264 --force "$MOTION_VIDEO" ) >/tmp/lr-motion-video.log 2>&1 &
+          RECORD_PID=$!
+          sleep 2
+          set +e
+          xcodebuild test \
+            -project LittleRhythm.xcodeproj \
+            -scheme LittleRhythmApp \
+            -destination "platform=iOS Simulator,id=$STD_DEST" \
+            -resultBundlePath /tmp/LittleRhythm-Standard.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+          TEST_EXIT=$?
+          set -e
+          kill -INT "$RECORD_PID" 2>/dev/null || true
+          wait "$RECORD_PID" 2>/dev/null || true
+          xcrun xcresulttool export attachments --path /tmp/LittleRhythm-Standard.xcresult --output-path /tmp/lr-attachments || true
+          python3 - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          att_dir = Path("/tmp/lr-attachments")
+          out_dir = Path("qa-artifacts/screenshots")
+          manifest = att_dir / "manifest.json"
+          if manifest.exists():
+              for item in json.loads(manifest.read_text(encoding="utf-8")):
+                  for att in item.get("attachments", []):
+                      exp = att.get("exportedFileName", "")
+                      human = att.get("suggestedHumanReadableName", "")
+                      src = att_dir / exp
+                      if src.exists() and exp.endswith(".png"):
+                          name = human.split("_0_")[0] if "_0_" in human else human
+                          if not name.endswith(".png"):
+                              name = exp
+                          shutil.copy2(src, out_dir / name)
+          PY
+          ls -la qa-artifacts/screenshots qa-artifacts/motion
+          exit "$TEST_EXIT"
+    artifacts:
+      - ios/qa-artifacts/screenshots/*.png
+      - ios/qa-artifacts/motion/*.mp4
