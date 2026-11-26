@@ -228,7 +228,7 @@ extension RootView {
 
     private func toolbarIcon(_ systemName: String) -> some View {
         Image(systemName: systemName)
-            .font(.body.weight(.medium))
+            .font(.body.weight(.regular))
             .foregroundStyle(palette.primaryText)
             .frame(width: 44, height: 44)
             .accessibilityHidden(true)
@@ -291,8 +291,12 @@ extension RootView {
             palette.background.ignoresSafeArea()
             VStack(spacing: NotebookSpacing.sm) {
                 Image(systemName: "moon.stars")
-                    .font(.title2).imageScale(.large).foregroundStyle(palette.accent).accessibilityHidden(true)
-                Text(l10n.appName).font(.title2.weight(.semibold)).foregroundStyle(palette.primaryText)
+                    .font(.title2.weight(.regular))
+                    .symbolRenderingMode(.hierarchical)
+                    .imageScale(.large)
+                    .foregroundStyle(palette.accent)
+                    .accessibilityHidden(true)
+                Text(l10n.appName).titleRounded(.title2).foregroundStyle(palette.primaryText)
                 Text(l10n.privacyShieldSubtitle).font(.subheadline).foregroundStyle(palette.secondaryText)
             }
             .padding(NotebookSpacing.lg)

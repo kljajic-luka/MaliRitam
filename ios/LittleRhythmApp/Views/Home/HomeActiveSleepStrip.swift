@@ -255,6 +255,8 @@ struct HomeTimerNoticeStrip: View {
     var body: some View {
         HStack(alignment: .top, spacing: NotebookSpacing.xs) {
             Image(systemName: "clock.badge.exclamationmark")
+                .font(.subheadline.weight(.regular))
+                .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(palette.warningAccent)
                 .accessibilityHidden(true)
             Text(text)
@@ -265,7 +267,7 @@ struct HomeTimerNoticeStrip: View {
         .padding(NotebookSpacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                 .fill(palette.elevatedSurface)
         )
     }

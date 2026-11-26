@@ -14,12 +14,14 @@ public struct FeedbackSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
 
     @State private var selectedTopic: FeedbackTopic?
     @State private var optionalNote: String = ""
     @State private var includeAnonymousSummary: Bool = false
     @State private var isPreviewExpanded: Bool = false
     @State private var copiedConfirmation: Bool = false
+    @State private var copyHapticCount: Int = 0
     @State private var copyResetTask: Task<Void, Never>?
     @State private var cachedSummary: AnonymousFeatureSummary?
 
@@ -69,6 +71,7 @@ public struct FeedbackSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(l10n.closeAction) { dismiss() }
+                        .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
                 }
             }
             .task {
@@ -95,7 +98,7 @@ extension FeedbackSheet {
     private var makerReassuranceCard: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(l10n.feedbackMakerHeaderTitle)
-                .font(.headline)
+                .titleRounded(.headline)
                 .foregroundStyle(palette.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -112,7 +115,7 @@ extension FeedbackSheet {
     private var topicPickerSection: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(l10n.feedbackTopicSectionTitle)
-                .font(.subheadline.weight(.medium))
+                .titleRounded(.subheadline)
                 .foregroundStyle(palette.secondaryText)
 
             if dynamicTypeSize.isAccessibilitySize {
@@ -135,12 +138,16 @@ extension FeedbackSheet {
                 }
             }
         }
+        .haptic(.selection, trigger: selectedTopic)
     }
 
     private func topicChip(_ topic: FeedbackTopic) -> some View {
         let isSelected = selectedTopic == topic
         return Button {
-            selectedTopic = isSelected ? nil : topic
+            let resolved = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
+            withAnimation(resolved.animation) {
+                selectedTopic = isSelected ? nil : topic
+            }
         } label: {
             Text(l10n.feedbackTopicTitle(topic))
                 .frame(maxWidth: .infinity)
@@ -158,7 +165,7 @@ extension FeedbackSheet {
     private var optionalNoteSection: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(l10n.feedbackNoteSectionTitle)
-                .font(.subheadline.weight(.medium))
+                .titleRounded(.subheadline)
                 .foregroundStyle(palette.secondaryText)
 
             notebookTextField(
@@ -193,18 +200,18 @@ extension FeedbackSheet {
                     .textSelection(.enabled)
                     .padding(NotebookSpacing.sm)
                     .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
                     .padding(.top, NotebookSpacing.xs)
             } label: {
                 Text(l10n.feedbackPreviewToggleTitle)
-                    .font(.subheadline.weight(.medium))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(palette.accent)
                     .frame(minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
             }
             .tint(palette.accent)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isPreviewExpanded)
+            .motion(.appear, value: isPreviewExpanded)
         }
         .nurseryCard(palette: palette)
     }
@@ -212,28 +219,37 @@ extension FeedbackSheet {
     private func actionButtonsSection(messageText: String) -> some View {
         VStack(spacing: NotebookSpacing.sm) {
             ShareLink(item: messageText) {
-                Label(l10n.feedbackShareAction, systemImage: "square.and.arrow.up")
-                    .font(.headline.weight(.semibold))
-                    .foregroundStyle(palette.onAccentText)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(nil)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
-                    .padding(.horizontal, NotebookSpacing.md)
-                    .padding(.vertical, NotebookSpacing.sm)
-                    .background(
-                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                            .fill(palette.accent)
-                    )
+                Label {
+                    Text(l10n.feedbackShareAction)
+                } icon: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.headline.weight(.semibold))
+                }
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(palette.onAccentText)
+                .multilineTextAlignment(.center)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
+                .padding(.horizontal, NotebookSpacing.md)
+                .padding(.vertical, NotebookSpacing.sm)
+                .background(
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                        .fill(palette.accent)
+                )
             }
+            .buttonStyle(PressableButtonStyle())
 
             Button {
                 copyFeedbackMessage(messageText)
             } label: {
-                Label(
-                    copiedConfirmation ? l10n.feedbackCopiedConfirmation : l10n.feedbackCopyAction,
-                    systemImage: copiedConfirmation ? "checkmark" : "doc.on.doc"
-                )
+                Label {
+                    Text(copiedConfirmation ? l10n.feedbackCopiedConfirmation : l10n.feedbackCopyAction)
+                } icon: {
+                    Image(systemName: copiedConfirmation ? "checkmark" : "doc.on.doc")
+                        .font(.headline.weight(.semibold))
+                        .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
+                }
                 .frame(maxWidth: .infinity, alignment: .center)
             }
             .buttonStyle(
@@ -243,7 +259,8 @@ extension FeedbackSheet {
                     foregroundColor: palette.accent
                 )
             )
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: copiedConfirmation)
+            .motion(.select, value: copiedConfirmation)
+            .haptic(.selection, trigger: copyHapticCount)
         }
     }
 
@@ -253,13 +270,13 @@ extension FeedbackSheet {
             Link(destination: boardURL) {
                 HStack(spacing: NotebookSpacing.xs) {
                     Text(l10n.feedbackBoardLinkTitle)
-                        .font(.footnote.weight(.medium))
+                        .font(.footnote)
                         .foregroundStyle(palette.secondaryText)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: NotebookSpacing.xs)
                     Image(systemName: "arrow.up.right")
-                        .font(.footnote.weight(.medium))
+                        .font(.footnote.weight(.regular))
                         .foregroundStyle(palette.accent)
                         .accessibilityHidden(true)
                 }
@@ -274,6 +291,7 @@ extension FeedbackSheet {
         UIPasteboard.general.string = text
         #endif
         copiedConfirmation = true
+        copyHapticCount += 1
         store.announceFeedbackCopied()
         copyResetTask?.cancel()
         copyResetTask = Task { @MainActor in

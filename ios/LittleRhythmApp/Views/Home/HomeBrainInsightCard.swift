@@ -9,7 +9,6 @@ struct HomeBrainInsightCard: View {
     @Binding var isExpanded: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var l10n: L10n { store.l10n }
 
@@ -32,7 +31,7 @@ struct HomeBrainInsightCard: View {
             .tint(palette.accent)
             .padding(NotebookSpacing.md)
             .notebookLedgerSurface(palette: palette)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isExpanded)
+            .motion(.appear, value: isExpanded)
         }
     }
 
@@ -43,7 +42,7 @@ struct HomeBrainInsightCard: View {
                 .foregroundStyle(palette.accent)
 
             Text(insight.title(for: locale))
-                .font(.headline.weight(.semibold))
+                .titleRounded(.headline)
                 .foregroundStyle(palette.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
 

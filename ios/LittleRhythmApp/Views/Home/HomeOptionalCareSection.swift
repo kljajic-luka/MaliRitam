@@ -30,7 +30,7 @@ struct HomeOptionalCareSection: View {
     private func pinnedCareSection(pinned: [CareItem]) -> some View {
         HStack(alignment: .center, spacing: NotebookSpacing.xs) {
             Text(l10n.careSectionTitle)
-                .font(.headline.weight(.semibold))
+                .titleRounded(.headline)
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
 
@@ -92,6 +92,8 @@ struct HomeOptionalCareSection: View {
             } label: {
                 HStack(spacing: NotebookSpacing.xs) {
                     Image(systemName: "cross.case")
+                        .font(.subheadline.weight(.regular))
+                        .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(palette.secondaryText)
                         .accessibilityHidden(true)
                     Text(
@@ -104,7 +106,7 @@ struct HomeOptionalCareSection: View {
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: NotebookSpacing.xs)
                     Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.regular))
                         .foregroundStyle(palette.secondaryText)
                         .accessibilityHidden(true)
                 }

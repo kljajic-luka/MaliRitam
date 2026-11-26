@@ -25,7 +25,7 @@ public struct HomeFeedbackPromptCard: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
             Text(l10n.homeFeedbackCardTitle)
-                .font(.subheadline.weight(.semibold))
+                .titleRounded(.subheadline)
                 .foregroundStyle(palette.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
 

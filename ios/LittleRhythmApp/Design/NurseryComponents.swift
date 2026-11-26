@@ -72,6 +72,8 @@ public struct InlineErrorBanner: View {
         )
         HStack(spacing: NotebookSpacing.sm) {
             Image(systemName: "exclamationmark.triangle.fill")
+                .font(.subheadline.weight(.regular))
+                .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(palette.warningAccent)
                 .accessibilityHidden(true)
             Text(message)

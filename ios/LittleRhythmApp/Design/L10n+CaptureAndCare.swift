@@ -85,6 +85,15 @@ extension L10n {
             "General developmental science — not a substitute for pediatric advice."
         )
     }
+    public var scienceArticlesSectionTitle: String {
+        pick("Istraživanja o ranom razvoju", "Early development research")
+    }
+    public var scienceCitationSourceLabel: String { pick("Izvor", "Source") }
+    public var scienceOfficialReferencesTitle: String { pick("Zvanični izvori", "Official references") }
+    public var scienceTakeawayTitle: String { pick("Ukratko", "Key takeaway") }
+    public func scienceReadingMinutes(_ minutes: Int) -> String {
+        pick("~\(minutes) min čitanja", "~\(minutes) min read")
+    }
 
     // MARK: - Universal 1-Tap Undo
 

@@ -78,7 +78,7 @@ struct CareQuickCustomLogSheet: View {
             }
 
             Text(item.name)
-                .font(.title3.weight(.semibold))
+                .titleRounded(.title3)
                 .foregroundStyle(palette.primaryText)
 
             offsetChipsGrid
