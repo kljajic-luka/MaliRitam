@@ -48,13 +48,20 @@ extension L10n {
     public var feedbackAttachSummaryCaption: String {
         pick(
             """
-            Samo verzija aplikacije, jezik, tema, grubi opseg aktivnih dana i oznake funkcija — \
-            bez imena, datuma, beleški i Dnevne nege.
+            Samo verzija aplikacije, jezik, tema, grubi opseg aktivnih dana, oznake funkcija \
+            i zbirni 14-dnevni brojači lakoće korišćenja — bez imena, datuma, beleški i Dnevne nege.
             """,
             """
-            Only app version, language, theme, coarse active-days range, and feature flags — \
-            zero names, dates, notes, or daily care items.
+            Only app version, language, theme, coarse active-days range, feature flags, and \
+            aggregate 14-day UX health counters — zero names, dates, notes, or daily care items.
             """
+        )
+    }
+
+    public var feedbackUxHealthPreviewTitle: String {
+        pick(
+            "14-dnevni pregled lakoće korišćenja (uključen u poruku)",
+            "14-day UX health snapshot (included in note)"
         )
     }
 
@@ -86,6 +93,17 @@ extension L10n {
         pick(
             "15 sekundi, bez naloga — Viber, WhatsApp ili Mail",
             "15 seconds, no account — Viber, WhatsApp, or Mail"
+        )
+    }
+
+    public var settingsRateAppStoreTitle: String {
+        pick("Oceni aplikaciju u App Store-u", "Rate on the App Store")
+    }
+
+    public var settingsRateAppStoreSubtitle: String {
+        pick(
+            "Kratka ocena pomaže drugim porodicama da pronađu aplikaciju",
+            "A short review helps other families discover the app"
         )
     }
 

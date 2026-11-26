@@ -21,7 +21,7 @@ public enum UtilitySheetKind: String, Identifiable {
 }
 
 /// Top-level app container resolving theme, onboarding gate, 4 native navigation tabs,
-/// Undo banner, and the App Switcher privacy shield.
+/// floating Undo capsule, calm daytime StoreKit review trigger, and the App Switcher privacy shield.
 public struct RootView: View {
     @Bindable var store: AppStore
     @Environment(\.colorScheme) private var systemColorScheme
@@ -33,6 +33,7 @@ public struct RootView: View {
     @State private var captureSheetDetent: PresentationDetent = .large
     @State private var activeUtilitySheet: UtilitySheetKind?
     @State private var pendingUtilitySheet: UtilitySheetKind?
+    @State private var isRhythmSegmentsSheetPresented: Bool = false
     @State private var tabBounceCounts: [MainTab: Int] = [:]
 
     public init(store: AppStore) { self.store = store }
@@ -40,6 +41,9 @@ public struct RootView: View {
     private var resolvedTheme: ResolvedTheme { store.resolvedTheme(systemIsDark: systemColorScheme == .dark) }
     private var palette: NurseryPalette { NurseryPalette.palette(for: resolvedTheme) }
     private var l10n: L10n { store.l10n }
+    private var hasOpenSheet: Bool {
+        activeCaptureSheet != nil || activeUtilitySheet != nil || isRhythmSegmentsSheetPresented
+    }
     private var trailingToolbarPlacement: ToolbarItemPlacement {
         #if os(iOS)
         return .topBarTrailing
@@ -104,6 +108,7 @@ public struct RootView: View {
         .sheet(item: $activeUtilitySheet, onDismiss: handleUtilitySheetDismiss) { sheet in
             styledSheet(utilitySheetContent(for: sheet))
         }
+        .calmDaytimeReviewPrompt(store: store, hasOpenSheet: hasOpenSheet)
         .hapticsEnabled(store.preferences.hapticsEnabled)
         .motionClock(store.clock)
     }
@@ -114,7 +119,7 @@ public struct RootView: View {
                 HomeView(store: store, palette: palette, onOpenCapture: openCapture, onOpenUtility: openUtility)
             }
             notebookTab(.rhythm, title: l10n.tabRhythm, symbol: "clock") {
-                RitamView(store: store, palette: palette)
+                RitamView(store: store, palette: palette) { isRhythmSegmentsSheetPresented = $0 }
             }
             notebookTab(.science, title: l10n.tabScience, symbol: "book") {
                 NaukaView(store: store, palette: palette)

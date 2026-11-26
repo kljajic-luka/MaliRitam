@@ -3221,13 +3221,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only app version, language, theme, coarse active-days range, and feature flags — zero names, dates, notes, or daily care items."
+            "value": "Only app version, language, theme, coarse active-days range, feature flags, and aggregate 14-day UX health counters — zero names, dates, notes, or daily care items."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Samo verzija aplikacije, jezik, tema, grubi opseg aktivnih dana i oznake funkcija — bez imena, datuma, beleški i Dnevne nege."
+            "value": "Samo verzija aplikacije, jezik, tema, grubi opseg aktivnih dana, oznake funkcija i zbirni 14-dnevni brojači lakoće korišćenja — bez imena, datuma, beleški i Dnevne nege."
           }
         }
       }
@@ -3453,6 +3453,40 @@
         }
       }
     },
+    "feedback.settingsRateAppStoreSubtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A short review helps other families discover the app"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kratka ocena pomaže drugim porodicama da pronađu aplikaciju"
+          }
+        }
+      }
+    },
+    "feedback.settingsRateAppStoreTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate on the App Store"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oceni aplikaciju u App Store-u"
+          }
+        }
+      }
+    },
     "feedback.settingsRowSubtitle": {
       "extractionState": "manual",
       "localizations": {
@@ -3602,6 +3636,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Izaberi temu (dovoljan je jedan dodir)"
+          }
+        }
+      }
+    },
+    "feedback.uxHealthPreviewTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14-day UX health snapshot (included in note)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14-dnevni pregled lakoće korišćenja (uključen u poruku)"
           }
         }
       }

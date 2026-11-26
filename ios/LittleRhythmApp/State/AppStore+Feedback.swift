@@ -13,6 +13,14 @@ extension AppStore {
         )
     }
 
+    /// Resolves the App Store `?action=write-review` URL from `Info.plist` (`LittleRhythmAppStoreID`).
+    /// Returns `nil` until a numeric App Store ID is configured so TestFlight never shows a dead link.
+    public var appStoreWriteReviewURL: URL? {
+        LittleRhythmPublicLinks.appStoreWriteReviewURL(
+            rawAppStoreID: Bundle.main.object(forInfoDictionaryKey: "LittleRhythmAppStoreID") as? String
+        )
+    }
+
     /// Strictly O(1) check: true only when `>= 3` cached active logged days, `09:00..<20:00` daytime,
     /// and never dismissed or opened before.
     public func shouldShowHomeFeedbackCard(at now: Date) -> Bool {
