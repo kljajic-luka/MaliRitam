@@ -715,6 +715,23 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var lastBackupExportedAtUtc: Date?
     public var hasDismissedHomeFeedbackPrompt: Bool
     public var feedbackFeatureUsage: FeedbackFeatureUsage
+    public var lastBottleVolumeMl: Double?
+    public var uxFrictionTracker: UXFrictionTracker
+    public var lastReviewPromptedDayEpoch: Int?
+    public var lastReviewPromptedVersion: String?
+
+    public static let defaultBottleVolumeMl: Double = 90
+    public static let minBottleVolumeMl: Double = 10
+    public static let maxBottleVolumeMl: Double = 350
+
+    public static func clampedBottleVolumeMl(_ raw: Double) -> Double {
+        min(max(raw, minBottleVolumeMl), maxBottleVolumeMl)
+    }
+
+    public var effectiveDefaultBottleVolumeMl: Double {
+        guard let lastBottleVolumeMl else { return Self.defaultBottleVolumeMl }
+        return Self.clampedBottleVolumeMl(lastBottleVolumeMl)
+    }
 
     public init(
         hasCompletedOnboarding: Bool = false,
@@ -735,7 +752,11 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         installDeviceId: String? = nil,
         lastBackupExportedAtUtc: Date? = nil,
         hasDismissedHomeFeedbackPrompt: Bool = false,
-        feedbackFeatureUsage: FeedbackFeatureUsage = FeedbackFeatureUsage()
+        feedbackFeatureUsage: FeedbackFeatureUsage = FeedbackFeatureUsage(),
+        lastBottleVolumeMl: Double? = nil,
+        uxFrictionTracker: UXFrictionTracker = UXFrictionTracker(),
+        lastReviewPromptedDayEpoch: Int? = nil,
+        lastReviewPromptedVersion: String? = nil
     ) {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.themePreference = themePreference
@@ -756,6 +777,10 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.lastBackupExportedAtUtc = lastBackupExportedAtUtc
         self.hasDismissedHomeFeedbackPrompt = hasDismissedHomeFeedbackPrompt
         self.feedbackFeatureUsage = feedbackFeatureUsage
+        self.lastBottleVolumeMl = lastBottleVolumeMl.map(Self.clampedBottleVolumeMl)
+        self.uxFrictionTracker = uxFrictionTracker
+        self.lastReviewPromptedDayEpoch = lastReviewPromptedDayEpoch
+        self.lastReviewPromptedVersion = lastReviewPromptedVersion
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -778,6 +803,10 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         case lastBackupExportedAtUtc
         case hasDismissedHomeFeedbackPrompt
         case feedbackFeatureUsage
+        case lastBottleVolumeMl
+        case uxFrictionTracker
+        case lastReviewPromptedDayEpoch
+        case lastReviewPromptedVersion
     }
 
     public init(from decoder: Decoder) throws {
@@ -804,6 +833,13 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.feedbackFeatureUsage =
             try c.decodeIfPresent(FeedbackFeatureUsage.self, forKey: .feedbackFeatureUsage)
             ?? FeedbackFeatureUsage()
+        self.lastBottleVolumeMl = (try c.decodeIfPresent(Double.self, forKey: .lastBottleVolumeMl))
+            .map(Self.clampedBottleVolumeMl)
+        self.uxFrictionTracker =
+            try c.decodeIfPresent(UXFrictionTracker.self, forKey: .uxFrictionTracker)
+            ?? UXFrictionTracker()
+        self.lastReviewPromptedDayEpoch = try c.decodeIfPresent(Int.self, forKey: .lastReviewPromptedDayEpoch)
+        self.lastReviewPromptedVersion = try c.decodeIfPresent(String.self, forKey: .lastReviewPromptedVersion)
     }
 }
 

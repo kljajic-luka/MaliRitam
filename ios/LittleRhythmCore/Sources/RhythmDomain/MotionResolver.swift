@@ -37,7 +37,7 @@ public struct ResolvedMotion: Equatable, Sendable {
         return bounce
     }
 
-    public var scaleOnPress: Double { (token == .press && !reduceMotion) ? 0.96 : 1.0 }
+    public var scaleOnPress: Double { (token == .press && !reduceMotion) ? 0.97 : 1.0 }
     public var opacityOnPress: Double { (token == .press && reduceMotion) ? 0.85 : 1.0 }
     public var contentOffsetPoints: Double { (token == .tab && !reduceMotion) ? 28.0 : 0.0 }
     public var maxStaggeredItems: Int { token == .appear ? 5 : 0 }
@@ -59,8 +59,32 @@ public struct ResolvedMotion: Equatable, Sendable {
     }
 }
 
-/// Pure ADR-024 motion policy resolver enforcing bounce caps, Night Calm damping,
-/// and Reduce Motion fallbacks across Linux tests and iOS SwiftUI views.
+/// Resolved ADR-025 floating Undo toast motion & drag physics contract.
+public struct ToastMotionSpec: Equatable, Sendable {
+    public let entryDelaySeconds: Double
+    public let enterCurve: ResolvedMotionCurve
+    public let exitCurve: ResolvedMotionCurve
+    public let flickExitCurve: ResolvedMotionCurve
+    public let snapBackCurve: ResolvedMotionCurve
+    public let enterOffsetY: Double
+    public let enterScale: Double
+    public let dismissDragThresholdPoints: Double
+    public let dismissVelocityThresholdPointsPerSecond: Double
+    public let rubberBandCoefficient: Double
+    public let rubberBandMaxPoints: Double
+
+    public func rubberBandOffset(forRawDragY rawY: Double) -> Double {
+        guard rawY < 0 else { return rawY }
+        return -(rubberBandMaxPoints * (1.0 - exp(-abs(rawY) * rubberBandCoefficient / rubberBandMaxPoints)))
+    }
+
+    public func shouldDismissOnDragEnd(translationY: Double, velocityY: Double) -> Bool {
+        translationY >= dismissDragThresholdPoints || velocityY > dismissVelocityThresholdPointsPerSecond
+    }
+}
+
+/// Pure ADR-024 / ADR-025 motion policy resolver enforcing Kowalski frequency-gated curves,
+/// bounce caps, Night Calm damping, and Reduce Motion fallbacks across Linux tests and iOS SwiftUI views.
 public enum MotionResolver {
     public static let maxAllowedBounce: Double = 0.35
     public static let minRepeatingPeriodSeconds: Double = 2.0
@@ -87,6 +111,30 @@ public enum MotionResolver {
         -> ResolvedMotion
     {
         resolve(token, reduceMotion: reduceMotion, hour: localHour(date, in: timeZone))
+    }
+
+    public static func resolveToast(reduceMotion: Bool, clock: any Clock) -> ToastMotionSpec {
+        resolveToast(reduceMotion: reduceMotion, hour: localHour(clock.now, in: clock.timeZone))
+    }
+
+    public static func resolveToast(reduceMotion: Bool, hour: Int) -> ToastMotionSpec {
+        let nightCalm = isNightCalm(hour: hour)
+        let crossfade = ResolvedMotionCurve.crossfade(duration: 0.16)
+        return ToastMotionSpec(
+            entryDelaySeconds: reduceMotion ? 0 : 0.11,
+            enterCurve: reduceMotion
+                ? crossfade : .spring(duration: 0.35, bounce: dampedBounce(0.16, nightCalm: nightCalm)),
+            exitCurve: reduceMotion ? crossfade : .easeOut(duration: 0.18),
+            flickExitCurve: reduceMotion ? crossfade : .spring(duration: 0.22, bounce: 0.0),
+            snapBackCurve: reduceMotion
+                ? crossfade : .spring(duration: 0.25, bounce: dampedBounce(0.15, nightCalm: nightCalm)),
+            enterOffsetY: reduceMotion ? 0 : 28.0,
+            enterScale: reduceMotion ? 1.0 : 0.94,
+            dismissDragThresholdPoints: 24.0,
+            dismissVelocityThresholdPointsPerSecond: 110.0,
+            rubberBandCoefficient: 0.55,
+            rubberBandMaxPoints: 60.0
+        )
     }
 
     private static func localHour(_ date: Date, in timeZone: TimeZone) -> Int {
@@ -120,20 +168,19 @@ public enum MotionResolver {
 
     private static func reduceMotionCurve(for token: MotionToken) -> ResolvedMotionCurve {
         switch token {
-        case .select, .appear: return .crossfade(duration: 0.15)
-        case .tab, .celebrate: return .crossfade(duration: 0.2)
+        case .select, .appear, .tab, .celebrate: return .crossfade(duration: 0.16)
         case .press, .number, .draw, .idle, .timerActive: return .none
         }
     }
 
     private static func standardCurve(for token: MotionToken, nightCalm: Bool) -> ResolvedMotionCurve {
         switch token {
-        case .press: return .spring(duration: 0.22, bounce: dampedBounce(0, nightCalm: nightCalm))
-        case .select: return .spring(duration: 0.32, bounce: dampedBounce(0.18, nightCalm: nightCalm))
+        case .press: return .easeOut(duration: 0.08)
+        case .select: return .spring(duration: 0.22, bounce: 0.0)
         case .tab: return .spring(duration: 0.42, bounce: dampedBounce(0.22, nightCalm: nightCalm))
-        case .appear: return .spring(duration: 0.45, bounce: dampedBounce(0.25, nightCalm: nightCalm))
-        case .celebrate: return .spring(duration: 0.5, bounce: dampedBounce(0.35, nightCalm: nightCalm))
-        case .number: return .spring(duration: 0.35, bounce: dampedBounce(0.1, nightCalm: nightCalm))
+        case .appear: return .spring(duration: 0.42, bounce: dampedBounce(0.18, nightCalm: nightCalm))
+        case .celebrate: return .spring(duration: 0.35, bounce: dampedBounce(0.22, nightCalm: nightCalm))
+        case .number: return .spring(duration: 0.28, bounce: 0.0)
         case .draw: return .easeOut(duration: 0.7)
         case .idle: return nightCalm ? .none : .easeInOut(duration: 3.2)
         case .timerActive: return .easeInOut(duration: 2.4)

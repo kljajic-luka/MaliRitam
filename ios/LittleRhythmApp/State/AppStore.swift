@@ -100,6 +100,7 @@ public final class AppStore {
     public var historyFilter: HistoryFilter = .all
     public private(set) var isSubmitting: Bool = false
     public private(set) var undoBanner: UndoBannerState? = nil
+    public private(set) var undoToastState: UndoToastState? = nil
     public var undoBannerEvent: BabyEvent? { undoBanner?.event }
     public private(set) var currentMomNote: MomSupportNote? = nil
     public var lastErrorMessage: String? = nil
@@ -111,6 +112,7 @@ public final class AppStore {
 
     private var momNoteIndex: Int = 0
     private var undoDismissTask: Task<Void, Never>?
+    private var announcementTask: Task<Void, Never>?
 
     public init(
         service: EventService,
@@ -461,9 +463,12 @@ public final class AppStore {
 
         do {
             let savedEvent = try await service.logFeed(offset: offset, details: details)
+            if details.method == .bottle, let volumeMl = details.volumeMl {
+                await recordLastBottleVolumeMl(volumeMl)
+            }
             haptics.playFeedSaved(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText)
+            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
             return true
@@ -484,7 +489,7 @@ public final class AppStore {
             let savedEvent = try await service.logDiaper(offset: offset, details: details)
             haptics.playDiaperSaved(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText)
+            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
             return true
@@ -512,7 +517,7 @@ public final class AppStore {
             )
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText)
+            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
             return true
@@ -580,7 +585,7 @@ public final class AppStore {
             DiagnosticsManager.shared.timers.info("Sleep timer stopped")
             haptics.playSleepStopped(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText)
+            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
             return true
@@ -628,7 +633,7 @@ public final class AppStore {
             )
             haptics.playSleepStopped(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText)
+            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
             return true
@@ -650,7 +655,7 @@ public final class AppStore {
         do {
             _ = try await service.startFeedTimer(side: side, startedAtUtc: startedAtUtc)
             DiagnosticsManager.shared.timers.info("Feed timer started")
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            haptics.playSleepStarted(enabled: preferences.hapticsEnabled)
             await recordFeedbackFeatureUsed(.nursingTimer)
             await reloadAll()
             return true
@@ -669,7 +674,6 @@ public final class AppStore {
 
         do {
             _ = try await service.switchFeedTimerSide(to: side)
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             await reloadAll()
             return true
         } catch {
@@ -687,7 +691,6 @@ public final class AppStore {
 
         do {
             _ = try await service.togglePauseFeedTimer()
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             await reloadAll()
             return true
         } catch {
@@ -708,7 +711,7 @@ public final class AppStore {
             DiagnosticsManager.shared.timers.info("Feed timer stopped")
             haptics.playFeedSaved(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText)
+            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
             return true
@@ -747,12 +750,21 @@ public final class AppStore {
         lastErrorMessage = nil
         defer { isSubmitting = false }
 
+        let isImmediateEdit: Bool = {
+            guard let existing = history.first(where: { $0.id == id }) else { return false }
+            let elapsed = clock.now.timeIntervalSince(existing.createdAtUtc)
+            return elapsed >= 0 && elapsed < 60
+        }()
+
         do {
             _ = try await service.editEvent(
                 id: id,
                 occurredAtUtc: occurredAtUtc,
                 payload: payload
             )
+            if isImmediateEdit {
+                await recordUXFriction(.immediateEdit)
+            }
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             await reloadAll()
             return true
@@ -768,7 +780,7 @@ public final class AppStore {
             let deleted = try await service.deleteEvent(id: id)
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             showUndoBanner(.deleted(deleted))
-            postAccessibilityAnnouncement(l10n.undoDeletedBannerText)
+            postAccessibilityAnnouncement(l10n.undoDeletedBannerText, delayMilliseconds: 150)
             await reloadAll()
         } catch {
             lastErrorMessage = l10n.errorMessage(for: error)
@@ -777,35 +789,41 @@ public final class AppStore {
 
     public func performUndo() async {
         guard let currentBanner = undoBanner else { return }
+        let wasRapidUndo = undoToastState?.isRapidUndo(at: clock.now) ?? false
         undoDismissTask?.cancel()
         undoDismissTask = nil
         undoBanner = nil
+        undoToastState = nil
         lastErrorMessage = nil
 
         do {
             switch currentBanner {
             case .created(let event):
                 _ = try await service.deleteEvent(id: event.id)
-                haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+                playUndoRewindHaptic()
+                if wasRapidUndo { await recordUXFriction(.rapidUndo) }
                 postAccessibilityAnnouncement(l10n.undoCreatedVoiceOverAnnouncement)
                 await reloadAll()
             case .deleted(let event):
                 _ = try await service.undoDeleteEvent(id: event.id)
-                haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+                playUndoRewindHaptic()
+                if wasRapidUndo { await recordUXFriction(.rapidUndo) }
                 postAccessibilityAnnouncement(l10n.undoDeletedVoiceOverAnnouncement)
                 await reloadAll()
             case .careCreated(let entry):
                 if let careService {
                     _ = try await careService.softDeleteEntry(id: entry.id)
                 }
-                haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+                playUndoRewindHaptic()
+                if wasRapidUndo { await recordUXFriction(.rapidUndo) }
                 postAccessibilityAnnouncement(l10n.undoCreatedVoiceOverAnnouncement)
                 await reloadAll()
             case .careDeleted(let entry):
                 if let careService {
                     _ = try await careService.restoreEntry(id: entry.id)
                 }
-                haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+                playUndoRewindHaptic()
+                if wasRapidUndo { await recordUXFriction(.rapidUndo) }
                 postAccessibilityAnnouncement(l10n.undoDeletedVoiceOverAnnouncement)
                 await reloadAll()
             }
@@ -822,6 +840,22 @@ public final class AppStore {
         undoDismissTask?.cancel()
         undoDismissTask = nil
         undoBanner = nil
+        undoToastState = nil
+    }
+
+    public func pauseUndoTimer() {
+        guard var state = undoToastState, !state.isPaused else { return }
+        undoDismissTask?.cancel()
+        undoDismissTask = nil
+        state.pause(at: clock.now)
+        undoToastState = state
+    }
+
+    public func resumeUndoTimer() {
+        guard var state = undoToastState, state.isPaused, let banner = undoBanner else { return }
+        let remaining = state.resume(at: clock.now)
+        undoToastState = state
+        scheduleUndoAutoDismiss(targetId: banner.id, seconds: remaining)
     }
 
     public func dismissMomNote() {
@@ -974,7 +1008,7 @@ public final class AppStore {
             )
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             showUndoBanner(.careCreated(entry))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText)
+            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             await reloadAll()
             return .success(entry)
         } catch let careError as CareValidationError {
@@ -1283,6 +1317,7 @@ public final class AppStore {
             selectedTab = .home
             focusedScienceArticleId = nil
             historyFilter = .all
+            dismissUndoBanner()
             await reloadAll()
         } catch {
             DiagnosticsManager.shared.logError(.storage, operation: "eraseAllLocalData", error: error)
@@ -1295,6 +1330,12 @@ public final class AppStore {
     private func recordError(_ error: Error, category: DiagnosticCategory, operation: String) {
         DiagnosticsManager.shared.logError(category, operation: operation, error: error)
         lastErrorMessage = l10n.errorMessage(for: error)
+        Task { await recordUXFriction(.appError) }
+    }
+
+    private func playUndoRewindHaptic() {
+        // CRAFT-002 (Account A): switch to `haptics.playUndoRewind(enabled: preferences.hapticsEnabled)`.
+        haptics.playSoftTick(enabled: preferences.hapticsEnabled)
     }
 
     private func advanceMomNoteIfEnabled() {
@@ -1306,15 +1347,37 @@ public final class AppStore {
         momNoteIndex += 1
     }
 
+    private var isVoiceOverOrAccessibilityContentSize: Bool {
+        #if canImport(UIKit)
+        return UIAccessibility.isVoiceOverRunning
+            || UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory
+        #else
+        return false
+        #endif
+    }
+
     private func showUndoBanner(_ state: UndoBannerState) {
-        undoDismissTask?.cancel()
         undoBanner = state
-        let targetId = state.id
+        let nextToast = UndoToastState.present(
+            existing: undoToastState,
+            targetId: state.id,
+            now: clock.now,
+            isVoiceOverOrAX: isVoiceOverOrAccessibilityContentSize
+        )
+        undoToastState = nextToast
+        scheduleUndoAutoDismiss(targetId: state.id, seconds: nextToast.remainingSeconds)
+    }
+
+    private func scheduleUndoAutoDismiss(targetId: UUID, seconds: Double) {
+        undoDismissTask?.cancel()
         undoDismissTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(8))
+            if seconds > 0 {
+                try? await Task.sleep(for: .seconds(seconds))
+            }
             guard !Task.isCancelled else { return }
             if self?.undoBanner?.id == targetId {
                 self?.undoBanner = nil
+                self?.undoToastState = nil
             }
         }
     }
@@ -1323,12 +1386,23 @@ public final class AppStore {
         mutate(&preferences)
     }
 
-    func postAccessibilityAnnouncement(_ text: String) {
-        #if canImport(UIKit)
-        UIAccessibility.post(notification: .announcement, argument: text)
-        #else
-        AccessibilityNotification.Announcement(text).post()
-        #endif
+    func postAccessibilityAnnouncement(_ text: String, delayMilliseconds: UInt64 = 0) {
+        announcementTask?.cancel()
+        if delayMilliseconds == 0 {
+            postHighPriorityAnnouncement(text)
+            return
+        }
+        announcementTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(delayMilliseconds))
+            guard !Task.isCancelled else { return }
+            self?.postHighPriorityAnnouncement(text)
+        }
+    }
+
+    private func postHighPriorityAnnouncement(_ text: String) {
+        var attributed = AttributedString(text)
+        attributed.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(attributed).post()
     }
 }
 

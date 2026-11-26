@@ -89,11 +89,90 @@ extension AppStore {
                 hasActiveSleep: home.activeSleep != nil,
                 hasActiveFeed: home.activeFeed != nil
             ),
-            timeZone: currentTimeZone
+            timeZone: currentTimeZone,
+            now: clock.now
         )
     }
 
     public func announceFeedbackCopied() {
         postAccessibilityAnnouncement(l10n.feedbackCopiedConfirmation)
+    }
+
+    private func persistPreferencesMutation(
+        operation: String,
+        _ mutate: (inout UserPreferences) -> Void
+    ) async {
+        mutatePreferencesInMemory(mutate)
+        do {
+            var persisted = try await service.loadPreferences()
+            mutate(&persisted)
+            try await service.savePreferences(persisted)
+        } catch {
+            DiagnosticsManager.shared.logError(.storage, operation: operation, error: error)
+        }
+    }
+
+    public func recordLastBottleVolumeMl(_ rawVolumeMl: Double) async {
+        let clamped = UserPreferences.clampedBottleVolumeMl(rawVolumeMl)
+        guard preferences.lastBottleVolumeMl != clamped else { return }
+        await persistPreferencesMutation(operation: "recordLastBottleVolumeMl") { $0.lastBottleVolumeMl = clamped }
+    }
+
+    public func recordUXFriction(_ kind: UXFrictionKind, at now: Date? = nil) async {
+        let timestamp = now ?? clock.now
+        let timeZone = currentTimeZone
+        await persistPreferencesMutation(operation: "recordUXFriction") {
+            $0.uxFrictionTracker.record(kind, at: timestamp, timeZone: timeZone)
+        }
+    }
+
+    public func recordSheetAbandonment(dwellSeconds: Double) {
+        guard dwellSeconds > 2.5 else { return }
+        Task { await recordUXFriction(.sheetAbandon) }
+    }
+
+    public func recordDoubleTapDebounce() {
+        Task { await recordUXFriction(.doubleTapDebounce) }
+    }
+
+    public static var isTestFlightOrDebugBuild: Bool {
+        #if DEBUG
+        return true
+        #else
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        #endif
+    }
+
+    public func shouldRequestAppStoreReview(
+        at now: Date,
+        isTestFlightOrDebug: Bool = AppStore.isTestFlightOrDebugBuild
+    ) -> Bool {
+        let totalActiveEvents = history.reduce(into: 0) { if !$1.isDeleted { $0 += 1 } }
+        let totals = preferences.uxFrictionTracker.totals(asOf: now, timeZone: currentTimeZone)
+        let daysSinceLastPrompt = preferences.lastReviewPromptedDayEpoch.map {
+            max(0, UXFrictionTracker.localDayEpoch(for: now, timeZone: currentTimeZone) - $0)
+        }
+        let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        return ReviewPromptEligibility.isEligible(
+            ReviewPromptInput(
+                activeLoggedDays: activeLoggedDaysCount, totalActiveEvents: totalActiveEvents,
+                now: now, timeZone: currentTimeZone,
+                hasActiveTimers: home.activeSleep != nil || home.activeFeed != nil,
+                hoursSinceLastFrictionOrError: totals.hoursSinceLastFriction(at: now),
+                daysSinceLastPrompt: daysSinceLastPrompt,
+                lastPromptedVersion: preferences.lastReviewPromptedVersion,
+                currentVersion: currentVersion, isTestFlightOrDebug: isTestFlightOrDebug
+            )
+        )
+    }
+
+    public func recordAppStoreReviewPrompted(at now: Date? = nil) async {
+        let timestamp = now ?? clock.now
+        let dayEpoch = UXFrictionTracker.localDayEpoch(for: timestamp, timeZone: currentTimeZone)
+        let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        await persistPreferencesMutation(operation: "recordAppStoreReviewPrompted") {
+            $0.lastReviewPromptedDayEpoch = dayEpoch
+            $0.lastReviewPromptedVersion = currentVersion
+        }
     }
 }
