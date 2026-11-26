@@ -2,33 +2,31 @@
 
 > **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Task Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) | **Craft v4 Roadmap:** [`docs/design/TACTILE_CRAFT_V4_ROADMAP.md`](design/TACTILE_CRAFT_V4_ROADMAP.md)
 
-- **Handoff Timestamp (UTC):** `2026-11-26T18:47:00Z`
-- **Outgoing Account / Environment:** `Account: A` · Branch `feat/craft-002-sculpted-bedside-haptics` · Linux Devbox (Antigravity)
+- **Handoff Timestamp (UTC):** `2026-11-26T19:08:00Z`
+- **Outgoing Account / Environment:** `Account: C` · Branch `chore/vendor-brainstorm-skill` · Linux Devbox (Antigravity)
 - **Active Founder Hardware Mode:** **`iPad + iPhone Only` (MacBook is broken / unavailable — NEVER ask the Product Owner for local Mac/Xcode commands or cable installs)**
-- **Prior Verified `main` Baseline:** `9a9c816` (`#50` `CRAFT-001` Core v4 motion, toast, friction & review engine merged on `main`)
+- **Prior Verified `main` Baseline:** `bdefc57` (`#51` `CRAFT-002` sculpted audio-safe `CoreHaptics` + `#50` `CRAFT-001` Core v4 engine + `#49` `ADR-025` merged on `main`)
 
-## Completed in Current Session (`Account: A` — `CRAFT-002` Sculpted Audio-Safe `CoreHaptics` & Nightstand Clamp)
+## Completed in Current Session (`Account: C` — Vendor & Adapt `/brainstorm` Skill for iPad + Antigravity)
 
-1. **Audio-Safe `CoreHaptics` Engine & 6 Sculpted Envelopes ([`NurseryHaptics.swift`](../ios/LittleRhythmApp/Design/NurseryHaptics.swift)):**
-   - Configured `created.playsHapticsOnly = true` and `created.isAutoShutdownEnabled = true` strictly before `try created.start()` inside a shared `@MainActor` `HapticEngineCore`, exposing `NurseryHaptics.shared`, `configure(clock:)`, and `prewarm(enabled:)` so both `HapticMap` and `AppStore`'s `NurseryHaptics` instance share the prewarmed engine and injected `Clock`.
-   - Implemented all 6 `ADR-025` envelopes (`<= 140 ms`, `>= 5 ms` continuous/transient clearance) using `CHHapticEvent` + `CHHapticParameterCurve`: `playFeedSaved` (*Warm Cushioned Lock*), `playDiaperSaved` (*Cat-Paw Twin Detent*), `playSleepStarted` (*Exhale Settle*), `playSleepStopped` (*Gentle Wake Lift*), `playUndoRewind` (*Reverse Pull-Back*), and daytime-only `playPrimaryPadPressIn` (*Primary Bedside Pads ONLY*).
-   - Enforced automatic `21:00–07:00` Night Calm dual-axis damping via `MotionResolver.isNightCalm(clock:)` (`sharpness <= 0.20–0.28`, `intensity = max(0.24, intensity * 0.58–0.62)`, overnight `padPressIn` suppressed, plus overnight sharpness clamp on legacy `playSoftTick`), resetting trailing curve points before subsequent transients so lock/lift peaks stay exact.
-2. **Settings-Gated `HapticMap`, `RootView` Prewarm/Clock Wiring & `AppStore` Undo Hook:**
-   - Updated [`HapticMap.swift`](../ios/LittleRhythmApp/Design/HapticMap.swift) to add `.padPressIn`, route `.undo` to `playUndoRewind`, and forward `@Environment(\.motionClock)` through the single `"Taktilni odziv"` (`hapticsEnabled`) gate.
-   - Wired `NurseryHaptics.shared.configure(clock: store.clock)` and `NurseryHaptics.shared.prewarm(enabled: store.preferences.hapticsEnabled)` in [`RootView.swift`](../ios/LittleRhythmApp/Views/RootView.swift) on bootstrap `.task` and `scenePhase == .active`.
-   - Switched the 1-line `CRAFT-001` handoff hook `AppStore.playUndoRewindHaptic()` in [`AppStore.swift`](../ios/LittleRhythmApp/State/AppStore.swift) from `playSoftTick` to `playUndoRewind`.
+1. **Vendored & Adapted `obra/superpowers/skills/brainstorming` (`22f0b463e7a5e579904dd6211a520321035526f7`, MIT License) under [`.agents/skills/brainstorm/`](../.agents/skills/brainstorm/SKILL.md) (`0` Swift changes):**
+   - Preserved upstream MIT [`LICENSE`](../.agents/skills/brainstorm/LICENSE) verbatim (Copyright © 2025 Jesse Vincent) and omitted desktop-only `scripts/server.cjs`, `scripts/start-server.sh`, and `visual-companion.md`.
+   - Adapted [`SKILL.md`](../.agents/skills/brainstorm/SKILL.md) and [`references/mali-ritam-overrides.md`](../.agents/skills/brainstorm/references/mali-ritam-overrides.md) for Mali Ritam on iPad + Antigravity: mandatory pre-Question-1 recon across [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md), [`ios/DECISIONS.md`](../ios/DECISIONS.md) (`ADR-024`/`ADR-025`), and relevant Swift files (zero repeat questions, zero Mac requests); Socratic 1-question-at-a-time discovery, ~200-word Playbacks, and 2–3 concrete Approaches + 1 `(Recommended)` pick; native Antigravity `generative_ui` inline `#101413` Night / `#F7F4EF` Day iPhone mockups in place of `localhost`; read-only `research` subagent builder check via [`references/builder-check-prompt.md`](../.agents/skills/brainstorm/references/builder-check-prompt.md); and `<HARD-GATE>` writing to `docs/design/YYYY-MM-DD-<topic>.md` (+ `ios/DECISIONS.md` when architectural) followed by [`kickoff-spec`](../.agents/skills/kickoff-spec/SKILL.md) and `1 Goal = Hard Stop`.
+2. **Documentation Drift Check & Living Docs Reconciliation:**
+   - Added `.agents/skills/brainstorm/` markdown link validation to [`scripts/check-docs-drift.py`](../scripts/check-docs-drift.py).
+   - Reconciled merged `#49` (`43c9773`), `#50` (`CRAFT-001` `9a9c816`), and `#51` (`CRAFT-002` `bdefc57`) across [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) and [`docs/TASK_BOARD.md`](TASK_BOARD.md) so the next mission points cleanly to **`CRAFT-003` (`Account: A`)**.
 
 ## Latest Verification Evidence
 
-- **Local Linux `./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main` + `swiftc -parse -swift-version 6` on all 4 modified Swift files:** **PASS (exit `0`)** — `368/368` bilingual keys, `54/54` WCAG Day/Night contrast pairs, `check-docs-drift.py` clean, `62/62` hook & static-sensor tests, `check-site.py` clean, `swift-format` + `SwiftLint 0.65.1` (`0` violations across changed Swift files), and **`116/116` `LittleRhythmCore` Swift Testing `@Test` cases in `21` suites**.
+- **Local Linux `./scripts/check.sh --base origin/main` & `python3 scripts/check-docs-drift.py --base origin/main`:** **PASS (exit `0`)** — `368/368` bilingual keys, `54/54` WCAG Day/Night contrast pairs, `check-docs-drift.py` clean (including `.agents/skills/brainstorm/` frontmatter & relative links), `62/62` hook & static-sensor tests, `check-site.py` clean, `0` changed Swift files, and **`116/116` `LittleRhythmCore` Swift Testing `@Test` cases across `21` suites**.
 - **`BLOCKED (no Mac — iPad/iPhone only)`:** Local Xcode `26.6` build, `RhythmBackup` (`CryptoKit`/`CommonCrypto`), `audit_copy_and_release.sh` Mach-O `ZERO_LEAKS` scan, and Simulator `XCUITest` / `performAccessibilityAudit()`.
-- **`BLOCKED (needs TestFlight on iPhone)`:** Physical CoreHaptics tactile envelope feel, `21:00–07:00` wooden-nightstand resonance silence, and nursery white-noise `AVAudioSession` coexistence on hardware.
+- **`BLOCKED (needs TestFlight on iPhone)`:** Physical CoreHaptics feel, wooden-nightstand silence, and 3 a.m. OLED bedside validation (scheduled on Build #1 after `CRAFT-005`).
 
 ## Single Recommended Next Mission
 
-- **`Account: C` — Independent Review & Merge of `CRAFT-002` PR (`feat/craft-002-sculpted-bedside-haptics`):** Run `/independent-review` + `/premium-ui` 8-dimension rubric on the `CRAFT-002` PR, verify `ADR-025` §1.2 parameter/curve/night-clamp exactness and `<= 250` net Swift LOC, then merge and hand off to `Account: A` for **`CRAFT-003`** (`0 ms` save choreography, floating Liquid-Glass `UndoToastHost`, `120 Hz` leaf `LiveElapsedText`).
+- **`Account: A` — `CRAFT-003` (`0 ms` Save Choreography, Floating Liquid-Glass `UndoToastHost` & `120 Hz` Leaf `LiveElapsedText`):** Execute [`docs/design/TACTILE_CRAFT_V4_ROADMAP.md`](design/TACTILE_CRAFT_V4_ROADMAP.md) §3 (`SaveMoment.swift` `0 ms` post-commit dismiss, root `.overlay(alignment: .bottom).zIndex(999)` `UndoToastHost` with `#available(iOS 26, *)` `.glassEffect(.regular, in: .capsule)` + solid Night/Day fallback + upward rubber-band + `>= 24 pt` / `> 110 pt/s` downward flick dismiss + rapid-fire coalescing, leaf `LiveElapsedText` `1.0 s` `TimelineView` isolation out of `HomeView`, and `Reduce Motion` static active badge).
 
 ## Do-Not-Touch / Warnings for Next Agent
 
-- **No MacBook Available:** Never ask the Product Owner to run macOS commands or USB installs; physical haptic feel and wooden-nightstand acoustic silence remain `BLOCKED (needs TestFlight on iPhone)` until Build #1.
+- **No MacBook Available:** Never ask the Product Owner to run macOS commands or USB installs; label Xcode/Simulator checks `BLOCKED (no Mac — iPad/iPhone only)`.
 - **Do NOT** read, index, or modify `legacy-web/` or repeat decided rows in [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md).

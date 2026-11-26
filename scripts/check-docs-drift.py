@@ -202,6 +202,9 @@ def main() -> int:
         "design/README.md",
         "design/mascot/README.md",
         ".agents/skills/premium-ui/SKILL.md",
+        ".agents/skills/brainstorm/SKILL.md",
+        ".agents/skills/brainstorm/references/mali-ritam-overrides.md",
+        ".agents/skills/brainstorm/references/builder-check-prompt.md",
     ]:
         p = repo_root / rel
         if p.exists():
