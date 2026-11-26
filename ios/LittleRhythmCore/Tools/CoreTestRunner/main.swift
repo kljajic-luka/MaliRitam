@@ -1562,6 +1562,174 @@ private enum CoreTestRunner {
             try checkEqual(crlfPreview.skippedUnsupportedCount, 1, "CRLF 1 skipped")
         }
 
+        // MARK: - 7. CRAFT-006..008 3 a.m. Forgiveness & Prompt Isolation (5 checks)
+
+        register("craft006_resume_recent_event_note_preservation_and_cancel_restore") {
+            let store = try SQLiteEventStore(inMemory: true)
+            let clock = MutableTestClock(
+                now: Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 26, hour: 3, minute: 0),
+                timeZone: Fixtures.belgrade
+            )
+            let service = EventService(repository: store, clock: clock)
+
+            _ = try await service.startFeedTimer(side: .right)
+            clock.advance(by: 600)
+            let savedFeed = try await service.stopFeedTimer(note: "mirno dojenje")
+
+            clock.advance(by: 240)
+            try check(
+                ResumableTimerResolver.isEligibleFeed(
+                    savedFeed, babyId: BabyProfile.defaultBabyId, activeFeed: nil, now: clock.now
+                ),
+                "feed eligible within 20m"
+            )
+            try check(
+                !ResumableTimerResolver.isEligibleFeed(
+                    savedFeed,
+                    babyId: BabyProfile.defaultBabyId,
+                    activeFeed: nil,
+                    now: clock.now.addingTimeInterval(1_201)
+                ),
+                "feed ineligible after 20m"
+            )
+            let resumedFeed = try await service.resumeRecentEventAsTimer(eventId: savedFeed.id)
+            if case let .feed(draft, meta) = resumedFeed {
+                try checkEqual(draft.activeSide, .right, "resumed feed side")
+                try checkEqual(meta.includeGap, false, "feed skips gap by default")
+                try checkEqual(meta.originalNote, "mirno dojenje", "feed original note stored")
+            } else {
+                throw AssertionFailure(message: "Expected resumed feed draft")
+            }
+            clock.advance(by: 120)
+            let committedFeed = try await service.stopFeedTimer(note: nil)
+            if case let .feed(details) = committedFeed.payload {
+                try checkEqual(details.note, "mirno dojenje", "feed original note preserved")
+            } else {
+                throw AssertionFailure(message: "Expected feed payload")
+            }
+            try check(try await store.loadPreferences().resumedFeedMeta == nil, "resumedFeedMeta cleared")
+
+            _ = try await service.startSleepTimer(tags: [.crib])
+            clock.advance(by: 1_800)
+            let savedSleep = try await service.stopSleepTimer(note: "dubok san")
+            clock.advance(by: 180)
+            _ = try await service.resumeRecentEventAsTimer(eventId: savedSleep.id)
+            try check(try await store.fetchEvent(id: savedSleep.id, includeDeleted: false) == nil, "original sleep hidden")
+
+            let restoredSleep = try await service.discardSleepTimer()
+            try checkEqual(restoredSleep?.id, savedSleep.id, "cancel-resume restored sleep id")
+            try check(restoredSleep?.deletedAtUtc == nil, "cancel-resume restored deletedAtUtc nil")
+            try check(try await store.fetchActiveSleepDraft() == nil, "sleep draft cleared on discard")
+            try check(try await store.loadPreferences().resumedSleepMeta == nil, "resumedSleepMeta cleared on discard")
+        }
+
+        register("craft006_cross_surface_feed_end_anchor_and_clamping") {
+            let now = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 26, hour: 10, minute: 40)
+            let manualAtNow = Fixtures.makeEvent(
+                occurredAtUtc: now,
+                payload: .feed(FeedDetails(method: .breast, breastSide: .left, leftDurationSeconds: 900, endedAtUtc: nil))
+            )
+            try checkEqual(
+                FeedTimestampAnchor.end.effectiveDate(for: manualAtNow, now: now),
+                now,
+                "manual duration clamped <= now"
+            )
+
+            let start = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 26, hour: 10, minute: 0)
+            let end = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 26, hour: 10, minute: 35)
+            let timedFeed = Fixtures.makeEvent(
+                occurredAtUtc: start,
+                payload: .feed(FeedDetails(method: .breast, breastSide: .left, leftDurationSeconds: 2_100, endedAtUtc: end))
+            )
+            let clock = FixedClock(now: now, timeZone: Fixtures.belgrade)
+            let home = HomeSnapshot.build(
+                events: [timedFeed], activeSleep: nil, activeFeed: nil, now: now, timeZone: Fixtures.belgrade
+            )
+            let danas = HomeDanasSummary.build(
+                home: home, events: [timedFeed], clock: clock, babyId: BabyProfile.defaultBabyId, feedTimestampAnchor: .end
+            )
+            let widget = WidgetProjectionStore.buildProjection(
+                from: home, babyId: BabyProfile.defaultBabyId, locale: .srLatn, now: now, feedTimestampAnchor: .end
+            )
+            let handoff = ShiftHandoffSnapshot.build(
+                events: [timedFeed], activeSleep: nil, activeFeed: nil, now: now, feedTimestampAnchor: .end
+            )
+            let handoffText = SerbianFormatter.formatShiftHandoffText(
+                handoff, displayTimeZone: Fixtures.belgrade, locale: .srLatn
+            )
+            try checkEqual(danas.lastFeed?.effectiveDateUtc, end, "HomeDanasSummary end anchor")
+            try checkEqual(danas.lastFeed?.elapsedSeconds, 300, "HomeDanasSummary elapsed 300s")
+            try checkEqual(widget.lastFeedUtc, end, "WidgetProjection end anchor")
+            try checkEqual(handoff.lastFeedEffectiveUtc, end, "ShiftHandoffSnapshot end anchor")
+            try check(handoffText.contains("10:35"), "ShiftHandoff text uses end time")
+        }
+
+        register("craft006_prompt_isolation_ignores_imported_csv_events") {
+            let now = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 26, hour: 14, minute: 0)
+            let imported: [BabyEvent] = (0..<30).map { dayOffset in
+                let ts = now.addingTimeInterval(-TimeInterval(dayOffset * 86_400 + 3_600))
+                return BabyEvent(
+                    occurredAtUtc: ts,
+                    enteredTimeZoneId: Fixtures.belgrade.identifier,
+                    enteredUtcOffsetSeconds: Fixtures.belgrade.secondsFromGMT(for: ts),
+                    payload: .feed(FeedDetails(method: .bottle, volumeMl: 120)),
+                    createdAtUtc: now,
+                    updatedAtUtc: now,
+                    legacySourceId: "nara-csv-\(dayOffset)"
+                )
+            }
+            let prefs = UserPreferences()
+            let reviewCtx = ReviewPromptInput(
+                activeLoggedDays: 0,
+                totalActiveEvents: 0,
+                now: now,
+                timeZone: Fixtures.belgrade,
+                hasActiveTimers: false,
+                hoursSinceLastFrictionOrError: nil,
+                daysSinceLastPrompt: nil,
+                lastPromptedVersion: nil,
+                currentVersion: "1.0.0",
+                isTestFlightOrDebug: false
+            )
+            try checkEqual(FeedbackPromptEligibility.countActiveLoggedDays(events: imported, timeZone: Fixtures.belgrade), 0, "imported feedback days 0")
+            try check(!FeedbackPromptEligibility.isEligible(events: imported, preferences: prefs, now: now, timeZone: Fixtures.belgrade), "imported feedback ineligible")
+            try checkEqual(ReviewPromptEligibility.countNativeActiveEvents(imported), 0, "imported native count 0")
+            try check(!ReviewPromptEligibility.isEligible(events: imported, context: reviewCtx), "imported review ineligible")
+
+            var mixed = imported
+            for dayOffset in 0..<7 {
+                for idx in 0..<3 {
+                    let ts = now.addingTimeInterval(-TimeInterval(dayOffset * 86_400 + (idx + 1) * 1_800))
+                    mixed.append(Fixtures.makeEvent(occurredAtUtc: ts, payload: .diaper(DiaperDetails(diaperType: .wet))))
+                }
+            }
+            try check(FeedbackPromptEligibility.isEligible(events: mixed, preferences: prefs, now: now, timeZone: Fixtures.belgrade), "native feedback eligible")
+            try check(ReviewPromptEligibility.isEligible(events: mixed, context: reviewCtx), "native review eligible")
+        }
+
+        register("craft006_backfill_scrubber_bounds_and_sleep_order") {
+            let now = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 26, hour: 0, minute: 12)
+            try checkEqual(BackfillScrubberMath.clampedMinutesAgo(-25), 0, "clamp min 0")
+            try checkEqual(BackfillScrubberMath.clampedMinutesAgo(900), 720, "clamp max 720")
+            try checkEqual(BackfillScrubberMath.minutesAgo(forNormalizedDistance: 0.45, stepMinutes: 5), 60, "45% split = 60m")
+            try checkEqual(BackfillScrubberMath.minutesAgo(forTrackPosition: 1.2, stepMinutes: 1), 0, "future unreachable")
+            try checkEqual(BackfillScrubberMath.date(forMinutesAgo: -10, now: now), now, "date clamped to now")
+
+            let sleepEnd = now.addingTimeInterval(-300)
+            let clampedStart = BackfillScrubberMath.clampedSleepStart(now, end: sleepEnd, now: now)
+            try check(clampedStart < sleepEnd, "sleep start < end")
+            let sleepStart = now.addingTimeInterval(-1_800)
+            let clampedEnd = BackfillScrubberMath.clampedSleepEnd(now.addingTimeInterval(600), start: sleepStart, now: now)
+            try check(clampedEnd <= now && clampedEnd > sleepStart, "sleep start < end <= now")
+        }
+
+        register("craft006_opposite_breast_resolver_alternation") {
+            try checkEqual(OppositeBreastResolver.nextSide(after: .left), .right, "left -> right")
+            try checkEqual(OppositeBreastResolver.nextSide(after: .right), .left, "right -> left")
+            try check(OppositeBreastResolver.nextSide(after: .both) == nil, "both -> nil")
+            try check(OppositeBreastResolver.nextSide(after: nil) == nil, "nil -> nil")
+        }
+
         var passed = 0
         var failed = 0
         for (name, body) in tests {

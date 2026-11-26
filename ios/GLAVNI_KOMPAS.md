@@ -3,9 +3,9 @@
 > **Čemu služi ovaj dokument:** Ovo je jedina stranica koju treba da otvoriš na početku svake radne nedelje. Za 60 sekundi pokazuje šta je stvarno gotovo, šta radimo tačno sada (1–3 mala koraka), šta čeka ljudsku proveru i koja pravila nas čuvaju od gubljenja kontrole.
 
 **Poslednje ažuriranje:** 26. novembar 2026.  
-**Trenutna faza:** **Osnova `ADR-024` + svih 5 talasa `ADR-025` (`#31–#56`) su 100% SPOJENI na `main`, a `ADR-026` zaključava finalni 5-dnevni paket oproštaja grešaka u 3 ujutru i uvoza iz Nara/Huckleberry (`CRAFT-006`–`CRAFT-009`, nula izmena SQLite šeme) pre `Build #1`!** Dok čekamo reset GitHub Actions kvote (~1. decembar 2026.), jedna autonomna sesija sa pod-agentima ugrađuje: nastavak slučajno sačuvanog tajmera (`< 20 min`, bez gubitka beleški i uz sigurno otkazivanje), magnetni klizač prošlog vremena bez AM/PM grešaka oko ponoći, pametan predlog druge dojke + zadržavanje za trenutni tajmer, izbor računanja vremena podoja (`od početka` / `od kraja` kroz celu aplikaciju) i miran CSV uvoz u 3. koraku uvoda.  
-**Ritam rada:** Jedan kratak razgovor = jedan jasan cilj (ili jedna autonomna orkestrirana sesija sa pod-agentima za `CRAFT-006`–`CRAFT-009`)  
-**Prvi veliki prag:** **`CRAFT-006`–`009` -> Build #1** na tvom iPhone-u preko TestFlight-a (3–5 noći), zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji** (`Build #2`), polirane 6.9" App Store slike + mirna `maliritam.com` stranica bez prikupljanja mejlova, pa javna objava **`v1.0` prvo u Srbiji i na Balkanu** (dok debi za SAD/UK/EU/CH čuvamo za `v1.1`).
+**Trenutna faza:** **Osnova `ADR-024`, svih 5 talasa `ADR-025` (`#31–#56`) i kompletan `ADR-026` paket oproštaja grešaka u 3 ujutru (`CRAFT-006`–`CRAFT-009`, nula izmena SQLite šeme `v3`) su 100% ZAVRŠENI — kod je potpuno spreman za TestFlight `Build #1`!** Ugrađeni su nastavak slučajno sačuvanog tajmera (`< 20 min`, bez gubitka beleški i uz sigurno otkazivanje), magnetni klizač prošlog vremena (`MagneticBackfillScrubber`) bez AM/PM grešaka oko ponoći, pametan predlog druge dojke + zadržavanje za trenutni tajmer, izbor računanja vremena podoja (`od početka` / `od kraja` kroz celu aplikaciju) i miran Nara/Huckleberry CSV uvoz u 3. koraku uvoda (`135/135` testova jezgra, `401/401` dvojezičnih ključeva).  
+**Ritam rada:** Jedan kratak razgovor = jedan jasan cilj  
+**Prvi veliki prag:** **TestFlight `Build #1`** na tvom iPhone-u (3–5 noći), zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji** (`Build #2`), polirane 6.9" App Store slike + mirna `maliritam.com` stranica bez prikupljanja mejlova, pa javna objava **`v1.0` prvo u Srbiji i na Balkanu** (dok debi za SAD/UK/EU/CH čuvamo za `v1.1`).
 
 ---
 
@@ -13,8 +13,8 @@
 
 | Oblast | Trenutni status | Šta to tačno znači u praksi |
 |---|---|---|
-| **Srce aplikacije, tajmeri i zaključani ekran (`PR #18`, `#21`, `#36`, `#50`, `#55`)** | **GOTOVO I PROVERENO (`main`)** | Svih **118/118 Linux testova jezgra**, otporni tajmeri za spavanje i dojenje, zaštitni red (`PendingIntentOps.jsonl`) koji čuva 3 ujutru klikove čak i kad je telefon zaključan ili sa Apple Watch-a, i **54 provere kontrasta** prolaze bez greške. |
-| **Mirni premijum (`ADR-024`), Taktilne finese v4 (`ADR-025`) i Plan `ADR-026`** | **`#31–#56` SPOJENO · `CRAFT-006..009` SLEDEĆI KORAK** | Svih 14 sesija osnovnog redizajna + **svih 5 `ADR-025` talasa (`371/371` ključeva, gvaš ježić 02, `maliritam.com` `#45`, Codemagic `#48`)** spojeni su na `main`, a [`ADR-026`](../docs/design/2026-11-26-next-gen-craft-and-lifecycle-roadmap.md) zaključava završni noćni paket (`CRAFT-006`–`009`) i celu mapu `v1.1`–`v2.0`. |
+| **Srce aplikacije, tajmeri i zaključani ekran (`PR #18`, `#21`, `#36`, `#50`, `CRAFT-006`–`009`)** | **GOTOVO I PROVERENO (`135/135`)** | Svih **135/135 Linux testova jezgra** (`23` skupa) i **46 provera u CLI alatu**, otporni tajmeri za spavanje i dojenje sa `< 20 min` nastavkom i sigurnim otkazivanjem, zaštitni red (`PendingIntentOps.jsonl`) za zaključan ekran/Watch, i **54 provere kontrasta** prolaze bez greške (`SQLite v3` netaknut). |
+| **Mirni premijum (`ADR-024`), Taktilne finese v4 (`ADR-025`) i 3 ujutru oproštaj (`CRAFT-006`–`009`)** | **100% ZAVRŠENO · SPREMNO ZA `Build #1`** | Svih 14 sesija osnovnog redizajna + svih 5 `ADR-025` talasa + sva 4 `ADR-026` modula (**`401/401` dvojezičnih ključeva**, gvaš ježić 02, magnetni klizač vremena, CSV uvoz u 3. koraku uvoda, `maliritam.com` `#45`, Codemagic `#48`) su završeni i provereni. |
 | **Apple Developer Program (`$99/god`, fizičko lice)** | **PLAĆEN I AKTIVAN (`26. nov 2026.`)** | Individualni Apple Developer nalog je aktivan — **odmah je otključana rezervacija imena aplikacije (`Mali Ritam` / `Little Rhythm`) i podešavanje Bundle ID-ova i App Group-a iz iPad Safari-ja** (po [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) §1), kao i 5-minutno povezivanje `maliritam.com` na Cloudflare Pages (`site/README.md`). |
 | **Slanje na tvoj iPhone bez MacBook-a (`PR #23` + `#48` spojeni)** | **100% SPREMNO ZA 1 KLIK** | Gotov je ručni GitHub oblak tok (`.github/workflows/testflight-upload.yml`), Codemagic vizuelni/video tok (`codemagic.yaml`) i korak-po-korak uputstvo za **iPad Safari + besplatni oflajn `a-Shell`** u [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md). |
 | **Pravni, komercijalni i plan izlaska (`ADR-022`–`ADR-026`, Odluke #8–#10)** | **100% ZAKLJUČANO (`#1–#10`)** | Zaključani su uzrast `9+`, isključenje Francuske dok se ne prijavi ANSSI, **namerno odbacivanje PostHog, Loops i Canny/UserJot alata**, **`ADR-025` + `CRAFT-006..009` u Build #1**, **polirane 6.9" App Store slike PRE javnog `v1.0`**, **`v1.0` prvo u Srbiji/Balkanu** (SAD/UK/EU/CH u `v1.1`), i **`maliritam.com` (`#45`)**. |
@@ -22,11 +22,11 @@
 
 ---
 
-## 2. Šta radimo tačno sada (`CRAFT-006..009` autonomna sesija -> `Build #1` na tvom iPhone-u)
+## 2. Šta radimo tačno sada (TestFlight `Build #1` na tvom iPhone-u -> 3–5 noći testiranja)
 
-1. **[Urađeno — `ADR-024`, `ADR-025` (`#31–#56`) i `ADR-026` master plan zaključani]** Spojili smo kompletan Mirni premijum i taktilne finese v4, a kroz `ADR-026` precizirali ceo noćni paket oproštaja grešaka i plan od `v1.1` do `v2.0` (provereno kroz 7 graničnih slučajeva, nula izmena SQLite šeme `v3`).
-2. **[Tačno sada — 1 autonomna sesija sa pod-agentima za `CRAFT-006`–`CRAFT-009`]** Pokrećemo pripremljeni prompt koji sekvencijalno gradi i nezavisno pregleda sva 4 modula (`Nastavi tajmer < 20 min`, `Magnetni klizač vremena`, `Sledeća dojka + zadrži za tajmer`, `Uvoz CSV-a u 3. koraku uvoda`).
-3. **[Paralelno iz iPad Safari-ja -> `Build #1`]** Po [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) §1 rezerviši naziv aplikacije (`Mali Ritam` / `Little Rhythm`), podesi Bundle ID-ove, App Group i 7 GitHub tajni (+ Cloudflare Pages po `site/README.md`), pa po resetu kvote (~1. dec 2026.) šaljemo **Build #1** na tvoj iPhone (§6) i prosleđujemo [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) stručnjacima.
+1. **[Urađeno — `ADR-024`, `ADR-025` i `ADR-026` (`CRAFT-006`–`CRAFT-009`) 100% završeni]** Kompletan kod za `Build #1` je spreman (`135/135` testova, `401/401` dvojezičnih ključeva, nula izmena SQLite šeme `v3`).
+2. **[Tačno sada iz iPad Safari-ja — priprema za `Build #1`]** Po [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) §1 rezerviši naziv aplikacije (`Mali Ritam` / `Little Rhythm`), podesi Bundle ID-ove, App Group i 7 GitHub tajni (+ 5-minutno povezivanje `maliritam.com` na Cloudflare Pages po `site/README.md`).
+3. **[Po resetu GitHub Actions kvote (~1. dec 2026.) — `Build #1` na tvoj iPhone]** Pokrećemo 1-klik `.github/workflows/testflight-upload.yml` za **Build #1**, testiraš aplikaciju 3–5 noći na svom iPhone-u (§6) i prosleđujemo [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) stručnjacima.
 
 ---
 
