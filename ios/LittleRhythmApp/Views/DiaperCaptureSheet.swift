@@ -37,7 +37,7 @@ public struct DiaperCaptureSheet: View {
     }
 
     public var body: some View {
-        CaptureSheetScaffold(store: store, palette: palette, title: l10n.actionDiaper) {
+        CaptureSheetScaffold(store: store, palette: palette, title: l10n.actionDiaper, didCommit: isFinishingSave) {
             diaperTypeSection
 
             NotebookHairlineDivider(palette: palette)

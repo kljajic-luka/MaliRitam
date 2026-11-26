@@ -165,7 +165,7 @@ public struct FamilyPostcardSheet: View {
             } icon: {
                 Image(systemName: copiedConfirmation ? "checkmark" : "doc.on.doc")
                     .font(.headline.weight(.semibold))
-                    .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
+                    .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace.downUp.byLayer))
             }
             .frame(maxWidth: .infinity, alignment: .center)
         }
