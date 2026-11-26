@@ -149,16 +149,9 @@ extension FeedbackSheet {
                 selectedTopic = isSelected ? nil : topic
             }
         } label: {
-            Text(l10n.feedbackTopicTitle(topic))
-                .frame(maxWidth: .infinity)
+            Text(l10n.feedbackTopicTitle(topic)).frame(maxWidth: .infinity)
         }
-        .buttonStyle(
-            NurseryChipButtonStyle(
-                palette: palette,
-                isSelected: isSelected,
-                accent: palette.accent
-            )
-        )
+        .buttonStyle(NurseryChipButtonStyle(palette: palette, isSelected: isSelected, accent: palette.accent))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -168,12 +161,7 @@ extension FeedbackSheet {
                 .titleRounded(.subheadline)
                 .foregroundStyle(palette.secondaryText)
 
-            notebookTextField(
-                l10n.feedbackNotePlaceholder,
-                text: $optionalNote,
-                palette: palette,
-                axis: .horizontal
-            )
+            notebookTextField(l10n.feedbackNotePlaceholder, text: $optionalNote, palette: palette, axis: .horizontal)
         }
     }
 
@@ -187,6 +175,10 @@ extension FeedbackSheet {
                 .font(.caption)
                 .foregroundStyle(palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
+
+            if includeAnonymousSummary {
+                uxHealthSnapshotBox
+            }
 
             NotebookHairlineDivider(palette: palette)
 
@@ -213,7 +205,33 @@ extension FeedbackSheet {
             .tint(palette.accent)
             .motion(.appear, value: isPreviewExpanded)
         }
+        .motion(.select, value: includeAnonymousSummary)
         .nurseryCard(palette: palette)
+    }
+
+    private var uxHealthSnapshotBox: some View {
+        let uxHealthText = FeedbackMessageBuilder.uxHealthLine(resolvedSummary.uxFriction, locale: locale)
+        return VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+            Text(l10n.feedbackUxHealthPreviewTitle)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(uxHealthText)
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(palette.primaryText)
+                .lineSpacing(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(NotebookSpacing.sm)
+        .background(
+            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                .fill(palette.elevatedSurface)
+        )
+        .accessibilityIdentifier("feedback.uxHealthLine")
+        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
     }
 
     private func actionButtonsSection(messageText: String) -> some View {

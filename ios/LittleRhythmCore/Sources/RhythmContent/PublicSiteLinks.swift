@@ -41,4 +41,19 @@ public enum LittleRhythmPublicLinks {
         }
         return URL(string: fallbackURLString)
     }
+
+    /// Resolves an optional numeric App Store Connect Apple ID (`Info.plist` `LittleRhythmAppStoreID`)
+    /// into Apple's canonical `?action=write-review` URL. Returns `nil` when empty, unexpanded, or
+    /// non-numeric so TestFlight builds hide the Settings review row instead of showing a dead link.
+    public static func appStoreWriteReviewURL(rawAppStoreID: String?) -> URL? {
+        guard let rawAppStoreID else { return nil }
+        let trimmed = rawAppStoreID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 6,
+            !trimmed.contains("$("),
+            trimmed.allSatisfy({ $0.isASCII && $0.isNumber })
+        else {
+            return nil
+        }
+        return URL(string: "https://apps.apple.com/app/id\(trimmed)?action=write-review")
+    }
 }

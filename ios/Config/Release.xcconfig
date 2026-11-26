@@ -10,6 +10,8 @@ LR_APP_GROUP_ID = group.com.kljaja.littlerhythm
 // Note: if setting an HTTPS URL later, escape '//' in xcconfig as 'https:/$()/...'
 LR_CAREGIVER_POLL_URL =
 LR_FEEDBACK_BOARD_URL = https:/$()/maliritam.com/feedback
+// Numeric App Store Connect Apple ID (e.g. 6740123456). Keep empty until reserved so TestFlight hides the review link.
+LR_APP_STORE_ID =
 
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited)
 

@@ -9,14 +9,20 @@ import SwiftUI
 public struct RitamView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
+    let onSegmentsSheetPresentationChanged: ((Bool) -> Void)?
 
     @State private var selectedDayIndex: Int = 0
     @State private var segmentsSheetDay: RhythmDaySummary?
     @State private var segmentsOpenHapticCount: Int = 0
 
-    public init(store: AppStore, palette: NurseryPalette) {
+    public init(
+        store: AppStore,
+        palette: NurseryPalette,
+        onSegmentsSheetPresentationChanged: ((Bool) -> Void)? = nil
+    ) {
         self.store = store
         self.palette = palette
+        self.onSegmentsSheetPresentationChanged = onSegmentsSheetPresentationChanged
     }
 
     private var locale: AppLocale { store.preferences.preferredLocale }
@@ -78,6 +84,9 @@ public struct RitamView: View {
             .presentationBackground(palette.background)
             .hapticsEnabled(store.preferences.hapticsEnabled)
             .motionClock(store.clock)
+        }
+        .onChange(of: segmentsSheetDay) { _, nextDay in
+            onSegmentsSheetPresentationChanged?(nextDay != nil)
         }
         .onChange(of: days.count) { _, newCount in
             if newCount > 0 && selectedDayIndex >= newCount { selectedDayIndex = 0 }

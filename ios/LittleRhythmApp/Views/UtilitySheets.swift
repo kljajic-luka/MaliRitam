@@ -751,39 +751,20 @@ public struct SettingsSheet: View {
         .preferredColorScheme(palette.colorScheme)
     }
 
-    // MARK: - Direct Maker Feedback Row
+    // MARK: - Direct Maker Feedback & App Store Review Rows
 
     private var feedbackEntryRow: some View {
-        Button {
-            if let onOpenFeedback {
-                onOpenFeedback()
-            } else {
-                showFeedbackFallback = true
-            }
-        } label: {
-            HStack(spacing: NotebookSpacing.sm) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(l10n.settingsFeedbackRowTitle)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(palette.primaryText)
-                    Text(l10n.settingsFeedbackRowSubtitle)
-                        .font(.caption)
-                        .foregroundStyle(palette.secondaryText)
+        SettingsSupportSection(
+            l10n: l10n,
+            palette: palette,
+            appStoreWriteReviewURL: store.appStoreWriteReviewURL,
+            onOpenFeedback: {
+                if let onOpenFeedback {
+                    onOpenFeedback()
+                } else {
+                    showFeedbackFallback = true
                 }
-                Spacer(minLength: NotebookSpacing.xs)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(palette.accent)
-                    .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .buttonStyle(
-            NotebookSecondaryActionRowStyle(
-                palette: palette,
-                minHeight: NotebookSpacing.actionRowMinHeight,
-                foregroundColor: palette.primaryText
-            )
         )
     }
 

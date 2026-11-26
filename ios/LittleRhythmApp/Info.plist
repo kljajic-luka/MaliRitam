@@ -10,5 +10,7 @@
 	<string>$(LR_CAREGIVER_POLL_URL)</string>
 	<key>LittleRhythmFeedbackBoardURL</key>
 	<string>$(LR_FEEDBACK_BOARD_URL)</string>
+	<key>LittleRhythmAppStoreID</key>
+	<string>$(LR_APP_STORE_ID)</string>
 </dict>
 </plist>
