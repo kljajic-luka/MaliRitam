@@ -8,7 +8,7 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
 
 ### Politika privatnosti, dopunski uslovi i podrška — Mali Ritam (`sr-Latn`)
 
-**Poslednje ažuriranje:** 24. novembar 2026.
+**Poslednje ažuriranje:** 26. novembar 2026.
 
 **Mali Ritam** (*Little Rhythm*) je lokalna iOS aplikacija za beleženje svakodnevnih zapažanja o bebi (hranjenje, dojenje po stranama, pelena, spavanje, vreme na stomaku i privatne lične beleške o dnevnoj nezi), pregled 24-časovnog ritma (`Ritam`) i opšte razvojne nauke (`Nauka`). Vaša privatnost je zaštićena samom arhitekturom aplikacije:
 
@@ -16,14 +16,14 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
    - Aplikacija ne zahteva korisnički nalog, registraciju, e-poštu niti broj telefona.
    - Aplikacija ne sadrži analitičke alate, reklamne SDK-ove, kolačiće niti udaljene servere. Nijedan podatak o vama ili vašoj bebi nikada se ne šalje autoru aplikacije niti trećim stranama, pa autor aplikacije **nije rukovalac podacima o ličnosti** za vaše lokalne zapise o bebi u smislu Zakona o zaštiti podataka o ličnosti Republike Srbije (**ZZPL**) i **EU GDPR-a**.
 2. **Isključivo lokalno čuvanje i šifrovanje na uređaju (`SQLite v3`):**
-   - Svi zapisi, opcioni profil bebe, privatna sekcija `Dnevna nega` (u test verzijama `Nega i terapija`) i podešavanja čuvaju se isključivo u lokalnoj **SQLite v3** bazi podataka (`WAL` režim, WAL-bezbedni lokalni snimci pre nadogradnje šeme i monotoni tajmeri otporni na promenu sata) u privatnom direktorijumu aplikacije (`0o700`) na vašem iPhone uređaju.
+   - Svi zapisi, opcioni profil bebe, privatna sekcija `Dnevna nega` i podešavanja čuvaju se isključivo u lokalnoj **SQLite v3** bazi podataka (`WAL` režim, WAL-bezbedni lokalni snimci pre nadogradnje šeme i monotoni tajmeri otporni na promenu sata) u privatnom direktorijumu aplikacije (`0o700`) na vašem iPhone uređaju.
    - Baza podataka i prateće `-wal` / `-shm` datoteke zaštićeni su iOS zaštitom **`FileProtectionType.complete`**, što znači da su šifrovani na nivou operativnog sistema čim se telefon zaključa.
 3. **Isključenje iz automatskih iCloud i računarskih rezervnih kopija:**
    - Radi sprečavanja neželjenog kopiranja zapisa van uređaja, lokalna baza i privremene datoteke označeni su atributom `isExcludedFromBackup = true` i ne ulaze u automatske iCloud, Finder ili iTunes kopije.
    - **Važna napomena:** Ako izgubite ili zamenite telefon bez prethodnog ručnog izvoza JSON, `.mrbak` ili CSV rezervne kopije, lokalni zapisi se ne mogu povratiti.
 4. **Šifrovane JSON rezervne kopije (`CryptoKit` AES-GCM) i lokalni uvoz (do `25 MB`):**
    - U ekranu **Podešavanja -> Rezervna kopija i uvoz** možete izvesti kompletnu JSON kopiju (`.json`) ili šifrovanu kopiju (`.mrbak`) zaštićenu vašom lozinkom pomoću `CryptoKit` 256-bitnog AES-GCM šifrovanja i PBKDF2-HMAC-SHA256 izvođenja ključa (`600.000` iteracija).
-   - Lokalni uvoz iz veb verzije Mali Ritam (`.json`) ili iz aplikacija Nara Baby / Huckleberry (`.csv`, uz bezbednosno ograničenje veličine datoteke na `25 MB`) izvršava se 100% na vašem telefonu bez slanja datoteka na internet.
+   - Lokalni uvoz iz veb verzije Mali Ritam (`.json`) ili iz drugih aplikacija za praćenje bebe (`.csv`, uz bezbednosno ograničenje veličine datoteke na `25 MB`) izvršava se 100% na vašem telefonu bez slanja datoteka na internet.
 5. **Stroga lokalna izolacija privatne dnevne nege:**
    - Lične beleške o dnevnoj nezi ostaju isključivo na vašem telefonu i automatski su isključene iz pregleda `Za smenu`, `Za pregled`, `Dnevna razglednica`, CSV izvoza, Vidžeta na početnom ekranu i aktivnosti na zaključanom ekranu.
 6. **Zaključani ekran (Live Activities), Vidžet na početnom ekranu i Siri prečice:**
@@ -33,24 +33,24 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
    - Opcioni lokalni dijagnostički sažetak u `Podešavanjima` sadrži samo tehničke metapodatke (verzija aplikacije, verzija šeme, status baze i brojače bez ličnih podataka). Ako ste u podešavanjima svog iOS uređaja uključili deljenje izveštaja o padu aplikacija sa programerima, Apple može dostaviti anonimizovane sistemske izveštaje o greškama u skladu sa sopstvenom politikom privatnosti.
 8. **Trajno brisanje svih podataka (`Obriši sve podatke`):**
    - U ekranu **Podešavanja -> Obriši sve podatke** možete uz dvostruku potvrdu trajno obrisati sve zapise, profil, stavke dnevne nege, aktivne tajmere, snimke pre migracije, projekciju vidžeta i privremene datoteke (`DELETE` + `WAL checkpoint` + `VACUUM`).
-9. **Veb-stranica podrške, anketa bez kolačića i e-pošta podrške (ZZPL čl. 64–65 i GDPR):**
-   - Statična stranica privatnosti/podrške i opciona anonimna anketa od 2 pitanja o tipu telefona u domaćinstvu isporučuju se preko **Cloudflare Pages** mreže bez kolačića i bez reklamnih skripti. Radi tehničke isporuke i zaštite od napada (*legitimni interes*, GDPR čl. 6(1)(f) / ZZPL čl. 12), mrežna infrastruktura privremeno obrađuje IP adresu posetioca (za posetioce iz Evrope prvenstveno preko EU čvorova, uz primenu **Standardnih ugovornih klauzula — SCC** u smislu ZZPL čl. 65 i GDPR čl. 46 kada saobraćaj prolazi van EEP/Srbije). Odgovori na anketu od 2 pitanja čuvaju se isključivo kao zbirni brojevi bez kolačića i bez čuvanja IP adrese.
+9. **Veb-stranica podrške i e-pošta podrške (ZZPL čl. 64–65 i GDPR):**
+   - Statična veb-stranica (`maliritam.com`) isporučuje se preko **Cloudflare Pages** mreže bez kolačića, bez analitičkih i reklamnih skripti i bez obrazaca za prikupljanje e-adresa. Radi tehničke isporuke i zaštite od napada (*legitimni interes*, GDPR čl. 6(1)(f) / ZZPL čl. 12), mrežna infrastruktura privremeno obrađuje IP adresu posetioca (za posetioce iz Evrope prvenstveno preko EU čvorova, uz primenu **Standardnih ugovornih klauzula — SCC** u smislu ZZPL čl. 65 i GDPR čl. 46 kada saobraćaj prolazi van EEP/Srbije).
    - Zatvoreno TestFlight testiranje koristi ograničeni javni TestFlight link kako autor ne bi prikupljao niti slao e-adrese testera.
    - Ako nam pišete e-poštom, obrađujemo vašu adresu i poruku isključivo radi odgovora na vaš upit (čuvanje na EU serveru u skladu sa ZZPL čl. 64) i brišemo rešene poruke u roku od **90 dana**. **Molimo vas da u porukama podršci nikada ne šaljete imena dece, datume rođenja niti stvarne zapise o bebi.**
 
 #### Dopunski uslovi korišćenja (`sr-Latn`)
 
 1. **Primena standardnog Apple EULA ugovora:** Korišćenje aplikacije Mali Ritam podleže standardnom ugovoru kompanije Apple za licencirane aplikacije (**Apple Standard EULA**: `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`), koji je sastavni deo ovih uslova. U slučaju bilo kakvog neslaganja u pogledu licencnih prava ili položaja kompanije Apple kao trećeg lica-korisnika, primenjuje se Apple Standard EULA.
-2. **Nemedicinska priroda aplikacije (isključivo lična beležnica i opšta edukacija):** Mali Ritam nije medicinsko sredstvo, ne postavlja dijagnoze, ne predlaže terapiju, ne izračunava doze niti procenjuje zdravstveno stanje deteta. Naučne kartice u sekciji `Nauka` predstavljaju opšte obrazovne sažetke javnih smernica i recenziranih studija. Pre svake odluke koja se tiče zdravlja, ishrane ili nege bebe uvek se posavetujte sa pedijatrom ili patronažnom sestrom.
-3. **Obavezna provera uputstava kod ličnih beleški o nezi:** Privatna evidencija dnevne nege služi isključivo kao lični podsetnik. Roditelj ili staratelj je dužan da uvek samostalno proveri originalno uputstvo proizvođača, pakovanje i pisani savet lekara i da se **nikada ne oslanja isključivo na vremena ili beleške u aplikaciji** prilikom davanja suplemenata ili sredstava za negu.
+2. **Nemedicinska priroda aplikacije (isključivo lična beležnica i opšta edukacija):** Mali Ritam nije medicinsko sredstvo, ne postavlja dijagnoze, ne predlaže lečenje, ne izračunava doze niti procenjuje zdravstveno stanje deteta. Naučne kartice u sekciji `Nauka` predstavljaju opšte obrazovne sažetke javnih smernica i recenziranih studija. Pre svake odluke koja se tiče zdravlja, ishrane ili nege bebe uvek se posavetujte sa pedijatrom ili patronažnom sestrom.
+3. **Obavezna provera uputstava kod ličnih beleški o nezi:** Privatna evidencija dnevne nege služi isključivo kao lični podsetnik. Roditelj ili staratelj je dužan da uvek samostalno proveri originalno uputstvo proizvođača, pakovanje i pisani savet pedijatra ili zdravstvenog radnika i da se **nikada ne oslanja isključivo na vremena ili beleške u aplikaciji** prilikom davanja suplemenata ili sredstava za negu.
 4. **Ograničenje odgovornosti uz poštovanje prinudnih propisa:** U najvećoj meri dozvoljenoj merodavnim pravom, ukupna ugovorna i vanugovorna odgovornost autora aplikacije ograničena je na veći od sledeća dva iznosa: (a) ukupan iznos koji ste platili za aplikaciju u prethodnih 12 meseci ili (b) `50 EUR` (`50 USD`). **Ništa u ovim uslovima ne isključuje niti ograničava odgovornost koja se po prinudnim propisima Republike Srbije, Evropske unije (uključujući Direktivu `(EU) 2024/2853` o odgovornosti za proizvode) ili Ujedinjenog Kraljevstva ne može zakonski isključiti ili ograničiti.**
-5. **Kontakt za podršku i privatnost:** `support@maliritam.com` *(zameniti aktivnom EU-hostovanom adresom podrške pre javne objave)*.
+5. **Kontakt za podršku i privatnost:** `support@maliritam.com`.
 
 ---
 
 ### Privacy Policy, Supplemental Terms & Support — Little Rhythm (`en`)
 
-**Last Updated:** November 24, 2026
+**Last Updated:** November 26, 2026
 
 **Little Rhythm** (*Mali Ritam*) is a local-first iOS companion for logging everyday infant observations (feeding, dual-side nursing timer, diapers, sleep, tummy time, and private daily care notes), visualizing 24-hour rhythm patterns (`Rhythm`), and reading peer-reviewed developmental science (`Science`). Privacy is enforced by architecture:
 
@@ -58,14 +58,14 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
    - Little Rhythm requires no user account, sign-in, email address, or mandatory profile.
    - The app contains zero analytics SDKs, crash-reporting trackers, advertising identifiers, or remote servers. Because zero infant records leave your device unless you explicitly share an export via the iOS Share Sheet, the developer is **not a personal-data controller** for your on-device baby logs under the **Serbian Personal Data Protection Act (ZZPL)** or **EU/UK GDPR**.
 2. **On-Device Encrypted Storage (`SQLite v3` & `FileProtectionType.complete`):**
-   - All observations, optional baby profile details, private `Daily care notes` (labeled `Care & therapy` in early builds), and preferences are stored locally in an on-device **SQLite v3** WAL database (with WAL-safe pre-migration snapshots and sleep-safe `CLOCK_MONOTONIC_RAW` active timers) inside a private directory (`0o700`).
+   - All observations, optional baby profile details, private `Daily care notes`, and preferences are stored locally in an on-device **SQLite v3** WAL database (with WAL-safe pre-migration snapshots and sleep-safe `CLOCK_MONOTONIC_RAW` active timers) inside a private directory (`0o700`).
    - The database and its `-wal` / `-shm` sidecars enforce iOS **`FileProtectionType.complete`**, keeping your records encrypted whenever your iPhone is locked.
 3. **Exclusion from Automatic Cloud & Desktop Backups (`isExcludedFromBackup = true`):**
    - Database files, pre-migration snapshots, widget projections, and temporary exports are excluded from automatic iCloud and Finder/iTunes backups.
    - **Important:** Because automatic cloud backups are disabled, records cannot be recovered if your phone is lost or replaced unless you export a manual `.json`, `.mrbak`, or `.csv` backup beforehand.
 4. **Encrypted JSON Backups (`CryptoKit` AES-GCM) & Bounded On-Device Importers (`25 MB`):**
    - In **Settings -> Backup & import**, you can export a portable JSON backup (`.json`) or a passphrase-encrypted backup (`.mrbak`) using `CryptoKit` 256-bit AES-GCM and PBKDF2-HMAC-SHA256 (`600,000` iterations).
-   - Importing from the Legacy Mali Ritam Web App (`.json`) or Nara Baby / Huckleberry (`.csv`, capped at `25 MB` for memory safety) runs 100% locally on your iPhone.
+   - Importing from the Legacy Mali Ritam Web App (`.json`) or other baby-tracking apps (`.csv`, capped at `25 MB` for memory safety) runs 100% locally on your iPhone.
 5. **Strict Local Isolation of Private `Daily care notes`:**
    - Personal daily care notes stay strictly on your phone and are never included in `Shift Handoff`, `For Checkup`, `Daily Postcard`, CSV exports, Home Screen Widgets, or Lock Screen Live Activities.
 6. **Lock Screen Live Activities, Privacy-Safe Home Widget & Siri / Action Button Shortcuts:**
@@ -75,8 +75,8 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
    - The user-copied diagnostic summary in `Settings` contains only technical metadata (app version, schema version, WAL state, feature flags, and integer counts). If you opt into *"Share With App Developers"* in iOS system settings, Apple may deliver anonymized OS crash/hang diagnostics under Apple's own Privacy Policy.
 8. **Instant Full Local Erase:**
    - Permanently wipe all local records, profile details, daily care notes, active timers, pre-migration snapshots, widget projections, and temporary files at any time via **Settings -> Erase all data** (double-confirmed SQLite `DELETE` + `WAL checkpoint` + `VACUUM`).
-9. **Support Website, Cookie-Free OS Poll & Support Email (Serbian ZZPL Arts. 64–65 & GDPR):**
-   - Our static privacy/support page and optional 2-question household-phone poll are served via **Cloudflare Pages** with zero cookies and zero tracking scripts. Cloudflare processes visitor IP addresses transiently for content delivery and DDoS security (*legitimate interest*, GDPR Art. 6(1)(f)), serving European traffic primarily from EU edge nodes and applying **Standard Contractual Clauses (SCCs)** (GDPR Art. 46 / Serbian ZZPL Art. 65) where edge routing crosses outside the EEA/Serbia. Poll submissions drop IP addresses and store aggregate counts only.
+9. **Support Website & Support Email (Serbian ZZPL Arts. 64–65 & GDPR):**
+   - Our static website (`maliritam.com`) is served via **Cloudflare Pages** with zero cookies, zero analytics or tracking scripts, and zero email-capture forms. Cloudflare processes visitor IP addresses transiently for content delivery and DDoS security (*legitimate interest*, GDPR Art. 6(1)(f)), serving European traffic primarily from EU edge nodes and applying **Standard Contractual Clauses (SCCs)** (GDPR Art. 46 / Serbian ZZPL Art. 65) where edge routing crosses outside the EEA/Serbia.
    - Closed TestFlight testing uses a seat-capped TestFlight Public Link so tester email addresses are not collected by the developer.
    - Support emails are hosted on an EU-adequate provider (`ZZPL` Art. 64), used solely to answer your inquiry, and purged within **90 days** of resolution. **Please never include baby names, birth dates, or real care logs in support emails.**
 
@@ -86,11 +86,13 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
 2. **Non-Medical Disclaimer (Personal Notebook & General Education Only):** Little Rhythm is a personal daily observation notebook and cited general developmental reference — **not** a medical device. It does not diagnose, treat, calculate doses, recommend schedules, or evaluate a child's health. Always consult your pediatrician or a qualified healthcare professional before making medical decisions.
 3. **Care-Note & Label Verification Duty:** Private daily care notes are passive personal timestamps only. Caregivers must always verify physical product labels, packaging, and written clinician instructions independently and must **never rely solely on app timestamps or notes** when administering supplements, drops, or care items.
 4. **Severable Liability Cap:** To the fullest extent permitted by applicable law, the developer's aggregate liability arising out of or relating to the app shall not exceed the greater of (a) the total amount paid by you for the app in the preceding 12 months or (b) `€50 EUR` (`$50 USD`) — **provided that nothing in these Supplemental Terms excludes or limits any liability that cannot lawfully be excluded or limited under mandatory EU (including Product Liability Directive `(EU) 2024/2853`), UK, or Serbian consumer or product-liability law**.
-5. **Support & Privacy Contact:** `support@maliritam.com` *(replace with live EU-hosted support alias prior to public release)*.
+5. **Support & Privacy Contact:** `support@maliritam.com`.
 
 ---
 
 ## 2. Static HTML Snippet (`Cloudflare Pages` · Quiet Bedside Notebook `#F7F4EF` / `#121817`)
+
+> **Superseded (2026-11-26):** The live, Calm Premium v3 site now lives in [`site/`](../site/README.md) (`/`, `/privacy/`, `/terms/`, `/feedback/`) and publishes §1 above word-for-word. The snippet below is kept for history only — do not deploy it.
 
 Deploy the zero-dependency snippet below as `index.html` on **Cloudflare Pages** (zero cookies, zero third-party scripts) to serve the **Privacy Policy URL**, **Supplemental Terms URL**, and **Support URL**:
 
