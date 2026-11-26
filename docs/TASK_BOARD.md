@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **S14** | `polish/premium-last-40` | **Account A** *(UI / A11y / Widgets / L10n)* | `PREMIUM-UI-014`: Calm Premium v3 last-40% audit polish (`#1–#3`, `#5–#16` from `docs/design/PREMIUM_RC_AUDIT.md`; `#4` `AppStore.swift` timer haptics deferred to Account B), `368/368` bilingual keys, Night v3 Live Activities & `UISegmentedControl`, `.sleeping`/`.resting`/`.reading` mascot wiring, `draw` motion on 7-day charts, nested sheet environment parity, `testReduceMotionCalmFallback()` (`+139` net Swift LOC) | Open against `main` — local `./scripts/check.sh --base origin/main` PASS + `/independent-review` `APPROVE WITH MINOR NOTES` (notes fixed); awaiting Account C review & Product Owner approval |
+| **S14** | `polish/premium-last-40` | **Account A** *(UI / A11y / Widgets / L10n)* | `PREMIUM-UI-014`: Calm Premium v3 last-40% audit polish (`#1–#3`, `#5–#16` from `docs/design/PREMIUM_RC_AUDIT.md`; `#4` `AppStore.swift` timer haptics deferred to Account B), `368/368` bilingual keys, Night v3 Live Activities & `UISegmentedControl`, `.sleeping`/`.resting`/`.reading` mascot wiring, `draw` motion on 7-day charts, nested sheet environment parity, `testReduceMotionCalmFallback()` (`+166` net Swift LOC) | Open against `main` — local `./scripts/check.sh --base origin/main` PASS + `/independent-review` `APPROVE WITH MINOR NOTES` (notes fixed); awaiting Account C review & Product Owner approval |
 
 ## Recently Merged PRs
 
