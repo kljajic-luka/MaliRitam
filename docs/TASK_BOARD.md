@@ -3,20 +3,22 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-25T22:25:00Z`
-- **Verified `main` Head:** `340fc0d` (`feat/premium-ritam` #39 squash-merged; `111/111` tests on `main`, `329/329` bilingual keys on `main` / `340/340` on S10 branch, `54/54` WCAG pairs, `62/62` hook & sensor tests)
+- **Last Updated (UTC):** `2026-11-26T10:12:00Z`
+- **Verified `main` Head:** `91a29aa` (`#40` Session 10 + `#41` mascot incoming drop squash-merged; `111/111` tests on `main`, `340/340` bilingual keys on `main` / `351/351` on S11 branch, `54/54` WCAG pairs, `62/62` hook & sensor tests)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **S10** | `feat/premium-zapisi-empty-states` | **Account A** *(Session 10)* | `PREMIUM-UI-010` — Calm Premium v3 `Zapisi` sticky day-grouped ledger, category-tinted circular icon chips, rounded monospaced timestamps, sliding `matchedGeometryEffect` filter bar (`select` + `.haptic(.selection)`), visible `>= 44 pt` `ellipsis` menu + `.swipeActions` shortcut (both with delete confirmation + 1-tap Undo), reusable `EmptyStateView` (`.resting`/`.searching`/`.privacy` on Zapisi, `.sleeping` on Ritam, symbol-free `.none` on Home), `340/340` bilingual keys, and updated XCUITests | Open against `main` (do NOT merge until Account C review + Product Owner approval; GitHub Actions `BLOCKED` by billing/spending limit until ~1 Dec 2026) |
+| **S11** | `feat/premium-mascot-onboarding` | **Account A** *(Session 11)* | `PREMIUM-UI-011` — Curated gouache hedgehog 02 `Assets.xcassets/Mascot/*.imageset` (`16` Day/Night transparent PNG sets, `46–80 KB` each, `0.93 MB` total, 1:1 `blink` twin, sleeping dots masked), zero-SDK `MascotView` (`idle` breathe + `4–7 s` blink, one-shot `<= 1.2 s` `wave`, `sleeping` drift dots, Night Calm & Reduce Motion safety, SF Symbol fallback), `EmptyStateView` mascot wiring (zero `MascotView` on Home), 3-step Ellie-style `OnboardingView` + `OnboardingStepViews` (welcome `wave` -> privacy card -> optional nickname/birth date + Skip + `>= 52 pt` `Počni`), `351/351` bilingual keys, updated XCUITests | Open against `main` (do NOT merge until Account C review + Product Owner approval; GitHub Actions `BLOCKED` by billing/spending limit until ~1 Dec 2026) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#41** | `91a29aa` | **Account C** *(Assets drop)* | **MERGED** — Added all 16 founder-curated gouache hedgehog 02 Day/Night source masters + contact sheet under `design/mascot/incoming/`. |
+| **#40** | `bc9b077` | **Account A** *(S10)* | **MERGED** — `PREMIUM-UI-010`: Calm Premium v3 `Zapisi` sticky day-grouped ledger, category-tinted circular icon chips, sliding filter bar, visible ellipsis menu + swipe shortcut, and reusable `EmptyStateView` (`340/340` bilingual keys). |
 | **#39** | `340fc0d` | **Account B** *(S9, orig. Lane A)* | **MERGED** — `PREMIUM-UI-009`: Calm Premium v3 `Ritam` hero 24h clock (`340 pt` / `300 pt` AX5) with `draw` arc trim motion, accessible circular center summary opening `RhythmDaySegmentsSheet`, custom `>= 44 pt` sliding day strip, category-tinted breakdown chips, sparse empty state slot, `329/329` bilingual keys, and `MotionTourUITests` Ritam steps. |
 | **#38** | `3ec0d4a` | **Account B** *(S8, orig. Lane A)* | **MERGED** — `PREMIUM-UI-008`: Calm Premium v3 durable save moment (`SaveMomentButton` `press` + post-commit `plus` -> `checkmark` + `celebrate`), extracted `UndoBannerView` (`appear` slide-up, zero tab-bar changes), Feed/Diaper/Sleep/EditActiveSleep capture sheets & live `.heroNumber` timers (`matchedGeometryEffect` nursing side pill, `.haptic(.selection)` / `.haptic(.destructiveConfirm)`), and `MotionTourUITests` nursing save step (`+385` net Swift LOC). |
 | **#37** | `610463a` | **Account C** *(S7, orig. Lane A)* | **MERGED** — `PREMIUM-UI-007`: Calm Premium v3 `Početna` redesign (`HomeDanasBlock` + reserved empty-state sleeping-hedgehog slot, 3 full-width category-tinted quick-capture tiles, 3-entry chronological `"Poslednji zapisi"` ledger, `appear`/`number`/`timerActive` motion, `320/320` bilingual keys, `MotionTourUITests` Home step). |
@@ -45,7 +47,7 @@
 
 | Locked File Path | Locked By | Reason / Unlock Condition |
 |---|---|---|
-| *(none)* | — | **Session 10 lock released at closeout.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
+| *(none)* | — | **Session 11 lock released at closeout.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
 
 ## Blocked Queue & External Gates
 
@@ -66,9 +68,9 @@
    - **S7 (`Account C`, originally Lane A, PR #37 MERGED — `610463a`):** `Početna` (observational `"Danas"` block, 3 full-width category-tinted quick-capture tiles, 3-entry `"Poslednji zapisi"` ledger, empty-state sleeping-hedgehog placeholder slot).
    - **S8 (`Account B`, originally Lane A, PR #38 MERGED — `3ec0d4a`):** Durable save moment (`SaveMomentButton` `celebrate`) + extracted `UndoBannerView` + Feed/Diaper/Sleep/EditActiveSleep capture sheets & timers (`+385` net Swift LOC).
    - **S9 (`Account B`, originally Lane A, PR #39 MERGED — `340fc0d`):** `Ritam` hero 24h clock `draw` trim motion, circular center summary + `RhythmDaySegmentsSheet`, custom sliding day strip, category-tinted breakdown chips, sparse empty state slot (`+366` net Swift LOC).
-   - **S10 (`Account A`, this PR — `feat/premium-zapisi-empty-states`):** `Zapisi` sticky day-grouped ledger, category icon chips, sliding filter bar, visible ellipsis menu + swipe shortcut, and reusable `EmptyStateView`.
-   - **S11 (`Account A`, NEXT):** Gouache hedgehog 02 mascot assets (`design/mascot/incoming/` -> `Assets.xcassets/Mascot/*.imageset`) + SwiftUI mascot animations + onboarding + optional save-moment peek decision.
-   - **S12 (`Account A`):** `Nauka` / Settings / Night v3 dark-mode sweep.
+   - **S10 (`Account A`, PR #40 MERGED — `bc9b077`):** `Zapisi` sticky day-grouped ledger, category icon chips, sliding filter bar, visible ellipsis menu + swipe shortcut, and reusable `EmptyStateView`.
+   - **S11 (`Account A`, this PR — `feat/premium-mascot-onboarding`):** Gouache hedgehog 02 mascot assets (`design/mascot/incoming/` -> `Assets.xcassets/Mascot/*.imageset`) + zero-SDK SwiftUI `MascotView` + `EmptyStateView` wiring + 3-step Ellie-style onboarding (save-moment peek skipped for Build #2).
+   - **S12 (`Account A`, NEXT):** `Nauka` / Settings / Night v3 dark-mode consistency sweep.
    - **S13 (`Account C`):** Premium RC audit (Tier 4 screenshots + simulator motion video after Actions quota reset).
    - **S14 (`Account A`):** Last-40% polish from physical iPhone TestFlight Build #1 notes (3–5 nights in a dark room).
 2. **Post-Build-#1 Pilot (`Account A/B`):** Run the 10–30 family Serbia TestFlight pilot including **3–5 ten-minute silent "watch-them-tap" sessions** (per [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) Phase 3) + parallel human sign-offs; soft-launch free `v1.0` quietly (Serbia/Balkans + pilot reviews) and reserve the global screenshot + Cloudflare switcher SEO push for `v1.1` (Routine CloudKit `CKShare` + `Mali Ritam Pro`).

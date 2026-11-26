@@ -1,7 +1,7 @@
 # Mali Ritam Mascot Specification & Asset Pipeline (`ADR-024`)
 
-> **Status:** Character direction **LOCKED** (Founder Decision #3 & #11, `2026-11-25`, [`ADR-024`](../../ios/DECISIONS.md)). Founder source deliveries are staged in [`incoming/`](incoming/) (see that folder's README for the file manifest, gaps, and Session 11 conversion work).
-> **Session 1 Scope Note (historical):** Documentation and pipeline contract only were committed in Session 1. Raw source JPEGs were kept off-repo at `/workspace/mascot-candidates/hedgehog02-states/` until this incoming drop.
+> **Status:** Character direction **LOCKED** (Founder Decision #3 & #11, `2026-11-25`, [`ADR-024`](../../ios/DECISIONS.md)). **Shipped in Session 11 (`PREMIUM-UI-011`):** all 16 required Day/Night transparent PNG imagesets (`mascot_<state>_<day|night>.imageset`, `@2x`/`@3x`, `46–80 KB` each, `953.9 KB` / `0.93 MB` total <= `2.0 MB` budget) are integrated under `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/` and rendered by `MascotView.swift`. Optional `peek` was skipped for Build #2 per Session 11 Founder Gate.
+> **Session 1 Scope Note (historical):** Documentation and pipeline contract only were committed in Session 1. Raw source JPEGs are preserved as staging masters in [`incoming/`](incoming/) (never bundled into the app target).
 
 ---
 
@@ -10,7 +10,7 @@
 - **Character:** **Gouache Hedgehog 02** — a warm, gender-neutral sitting hedgehog with a **cream face**, **sage and slate spines**, and a **terracotta belly**, painted in a **soft storybook gouache** style that harmonizes directly with our Calm Premium palette (linen `#F7F4EF`, botanical sage `#216052`, slate `#3B505C`, terracotta `#A85832`).
 - **Identity Rules:** Strictly **gender-neutral** and **not a baby** (zero bows, pacifiers, diapers, stethoscopes, thermometers, bottles, or gendered blue/pink accessories). Quiet, cozy, observant bedside companion — calm, never hyper or cartoonishly frantic.
 - **Signature Pose:** **Sleeping / curled-up** (`sleeping`) is the mascot's signature pose, featured prominently at night and on sleep-related or sparse rhythm empty states.
-- **Incoming Source Art:** Founder working masters now live in [`design/mascot/incoming/`](incoming/) as unprocessed 2048 × 2048 JPEGs (solid backgrounds, not yet the transparent 1024 px PNG/PDF export). Coverage: `idle` (day+night), `blink` (day only), `wave` (day only), `privacy` (day only), `sleeping` (day+night), `searching` (day only), `reading` (day only), `resting` (day+night). Five required night variants are still missing; see [`incoming/README.md`](incoming/README.md). Session 11 converts these into `Assets.xcassets` — do not bundle the JPEGs directly.
+- **Shipped Asset Catalog Coverage (`Assets.xcassets/Mascot/`):** All 8 required states × Day & Night (`16` imagesets): `idle`, `blink` (rebuilt 1:1 from `idle` so only eyelids change during the `0.12 s` crossfade), `wave`, `privacy`, `sleeping` (static painted dots masked out so SwiftUI drift dots animate cleanly without doubling), `searching`, `reading`, and `resting`. Optional `peek` is skipped for Build #2 (revisit after moms test). Staging source masters remain unbundled in [`design/mascot/incoming/`](incoming/).
 
 ---
 
@@ -87,16 +87,16 @@ Every required state ships with **both** a `day` and a `night` variant using the
 
 ## 7. Pre-Integration Curation Checklist (Every Asset Must Pass All 10 Checks)
 
-- [ ] **Character consistency:** Same hedgehog proportions, face shape, spine silhouette, and gouache brushwork across all states.
-- [ ] **Small-size legibility:** Silhouette and expression stay clearly readable when scaled down to **`48 × 48 px`**.
-- [ ] **Day & Night surface harmony:** Clean transparent edges with zero halo/fringe on both Day `#F7F4EF` / `#FCFBF8` and Night v3 `#101413` / `#161B1A` (and legacy `#121817`).
-- [ ] **Zero text or logos:** No letters, numbers, watermarks, signatures, or readable book text.
-- [ ] **Not a baby:** Zero pacifiers, cribs, diapers, or baby clothing.
-- [ ] **No gendered or medical props:** Zero pink/blue gender cues, bows, stethoscopes, thermometers, syringes, or medicine bottles.
-- [ ] **Original IP safety:** No visual resemblance to recognizable third-party characters or copyrighted storybook IP.
-- [ ] **Exact `blink` twin:** `mascot_blink_*` aligns pixel-for-pixel with `mascot_idle_*` except closed eyelids.
-- [ ] **Calm mood:** Soft, cozy, bedside expression — never hyper, startled, sad, or guilt-inducing.
-- [ ] **Size & format budget:** Transparent sRGB `1024 px` master -> `<= 150 KB` per imageset, total mascot bundle `<= 2 MB`.
+- [x] **Character consistency:** Same hedgehog proportions, face shape, spine silhouette, and gouache brushwork across all states.
+- [x] **Small-size legibility:** Silhouette and expression stay clearly readable when scaled down to **`48 × 48 px`**.
+- [x] **Day & Night surface harmony:** Clean transparent edges with zero halo/fringe on both Day `#F7F4EF` / `#FCFBF8` and Night v3 `#101413` / `#161B1A` (and legacy `#121817`).
+- [x] **Zero text or logos:** No letters, numbers, watermarks, signatures, or readable book text.
+- [x] **Not a baby:** Zero pacifiers, cribs, diapers, or baby clothing.
+- [x] **No gendered or medical props:** Zero pink/blue gender cues, bows, stethoscopes, thermometers, syringes, or medicine bottles.
+- [x] **Original IP safety:** No visual resemblance to recognizable third-party characters or copyrighted storybook IP.
+- [x] **Exact `blink` twin:** `mascot_blink_*` aligns pixel-for-pixel with `mascot_idle_*` except closed eyelids (verified via 4× amplified pixel diff).
+- [x] **Calm mood:** Soft, cozy, bedside expression — never hyper, startled, sad, or guilt-inducing.
+- [x] **Size & format budget:** Transparent sRGB cutouts sliced `@2x`/`@3x` (`360 px` / `540 px`) -> `46–80 KB` per imageset (`<= 150 KB`), total mascot bundle `953.9 KB` (`0.93 MB <= 2.0 MB`).
 
 ---
 
