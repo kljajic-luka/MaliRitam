@@ -69,10 +69,16 @@ public struct RootView: View {
         }
         .preferredColorScheme(palette.colorScheme)
         .tint(palette.accent)
-        .task { await store.bootstrap() }
+        .task {
+            NurseryHaptics.shared.configure(clock: store.clock)
+            await store.bootstrap()
+            NurseryHaptics.shared.prewarm(enabled: store.preferences.hapticsEnabled)
+        }
         .onChange(of: scenePhase) { _, newPhase in
             store.isPrivacyShieldActive = (newPhase != .active)
             if newPhase == .active {
+                NurseryHaptics.shared.configure(clock: store.clock)
+                NurseryHaptics.shared.prewarm(enabled: store.preferences.hapticsEnabled)
                 Task { await store.reloadAll() }
             } else if newPhase == .background {
                 DatabaseLocator.purgeTemporaryExportFiles()
