@@ -122,6 +122,7 @@ public struct AnonymousFeatureSummary: Equatable, Sendable {
     public let usedHandoff: Bool
     public let usedCheckup: Bool
     public let usedBackup: Bool
+    public let uxFriction: UXFrictionTotals
 
     public init(
         appVersion: String,
@@ -136,7 +137,8 @@ public struct AnonymousFeatureSummary: Equatable, Sendable {
         usedNauka: Bool,
         usedHandoff: Bool,
         usedCheckup: Bool,
-        usedBackup: Bool
+        usedBackup: Bool,
+        uxFriction: UXFrictionTotals = .empty
     ) {
         self.appVersion = appVersion
         self.locale = locale
@@ -151,6 +153,7 @@ public struct AnonymousFeatureSummary: Equatable, Sendable {
         self.usedHandoff = usedHandoff
         self.usedCheckup = usedCheckup
         self.usedBackup = usedBackup
+        self.uxFriction = uxFriction
     }
 
     /// Derives a strictly zero-PII summary from preferences and non-deleted observation events.
@@ -160,7 +163,8 @@ public struct AnonymousFeatureSummary: Equatable, Sendable {
         preferences: UserPreferences,
         events: [BabyEvent],
         activeTimers: FeedbackActiveTimers = FeedbackActiveTimers(),
-        timeZone: TimeZone
+        timeZone: TimeZone,
+        now: Date = Date()
     ) -> AnonymousFeatureSummary {
         let activeDays = FeedbackPromptEligibility.countActiveLoggedDays(events: events, timeZone: timeZone)
         let usage = preferences.feedbackFeatureUsage
@@ -186,7 +190,8 @@ public struct AnonymousFeatureSummary: Equatable, Sendable {
             usedNauka: usage.usedNauka,
             usedHandoff: usage.usedHandoff,
             usedCheckup: usage.usedCheckup,
-            usedBackup: usage.usedBackup || preferences.lastBackupExportedAtUtc != nil
+            usedBackup: usage.usedBackup || preferences.lastBackupExportedAtUtc != nil,
+            uxFriction: preferences.uxFrictionTracker.totals(asOf: now, timeZone: timeZone)
         )
     }
 }

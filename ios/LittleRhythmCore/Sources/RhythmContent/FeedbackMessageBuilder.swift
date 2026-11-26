@@ -46,7 +46,23 @@ public enum FeedbackMessageBuilder {
                 ? "- Aktivni dani: \(summary.activeDaysBucket.rawValue)"
                 : "- Active days: \(summary.activeDaysBucket.rawValue)",
         ]
-        return (headerLines + featureFlagLines(summary, locale: locale)).joined(separator: "\n")
+        let uxLine = uxHealthLine(summary.uxFriction, locale: locale)
+        return (headerLines + featureFlagLines(summary, locale: locale) + [uxLine]).joined(separator: "\n")
+    }
+
+    public static func uxHealthLine(_ totals: UXFrictionTotals, locale: AppLocale) -> String {
+        if locale == .srLatn {
+            return "- UX zdravlje (14d): poništi \(totals.rapidUndoCount)"
+                + " · napušteno \(totals.sheetAbandonCount)"
+                + " · brza izmena \(totals.immediateEditCount)"
+                + " · dupli dodir \(totals.doubleTapDebounceCount)"
+                + " · noć \(totals.nightFrictionCount)"
+        }
+        return "- UX health (14d): undo \(totals.rapidUndoCount)"
+            + " · abandon \(totals.sheetAbandonCount)"
+            + " · quick edit \(totals.immediateEditCount)"
+            + " · double-tap \(totals.doubleTapDebounceCount)"
+            + " · night \(totals.nightFrictionCount)"
     }
 
     public static func buildMessage(
