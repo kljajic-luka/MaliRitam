@@ -277,11 +277,17 @@ public actor EventService {
             explicitEndedAtUtc: endedAtUtc,
             monotonic: clock.monotonicSample()
         )
-        let cleanNote = try validator.sanitizeNote(note)
+        var prefs = try await repository.loadPreferences()
+        let matchingMeta = (prefs.resumedSleepMeta?.draftId == draft.id) ? prefs.resumedSleepMeta : nil
+        let sanitizedInputNote = try validator.sanitizeNote(note)
+        let mergedNote = ResumedTimerSessionMeta.mergeNotes(
+            originalNote: matchingMeta?.originalNote,
+            newNote: sanitizedInputNote
+        )
         try validator.validateNewEvent(
             occurredAtUtc: interval.startedAtUtc,
             enteredTimeZoneId: draft.enteredTimeZoneId,
-            payload: .sleep(SleepDetails(endedAtUtc: interval.endedAtUtc, tags: draft.tags, note: cleanNote)),
+            payload: .sleep(SleepDetails(endedAtUtc: interval.endedAtUtc, tags: draft.tags, note: mergedNote)),
             now: now
         )
 
@@ -291,19 +297,28 @@ public actor EventService {
             newEventId: UUID(),
             now: now
         )
-        if cleanNote != nil {
+        if mergedNote != nil {
             if case var .sleep(details) = saved.payload {
-                details.note = cleanNote
+                details.note = mergedNote
                 saved.payload = .sleep(details)
                 saved = try await repository.updateEvent(saved)
             }
+        }
+        if prefs.resumedSleepMeta != nil {
+            prefs.resumedSleepMeta = nil
+            try await repository.savePreferences(prefs)
         }
         try? await syncWidgetProjection()
         return saved
     }
 
-    public func discardSleepTimer() async throws {
-        try await repository.clearActiveSleepDraft()
+    @discardableResult
+    public func discardSleepTimer() async throws -> BabyEvent? {
+        let restored = try await repository.discardActiveSleepDraft(at: clock.now)
+        if restored != nil {
+            try? await syncWidgetProjection()
+        }
+        return restored
     }
 
     // MARK: - Persistent Local Dual-Side Breastfeeding Timer
@@ -379,7 +394,13 @@ public actor EventService {
         let settled = draft.pausing(at: now, monotonic: sample)
         let counts = settled.elapsedSeconds(at: now, monotonic: sample)
         let resolvedSide = settled.resolvedBreastSide()
-        let cleanNote = try validator.sanitizeNote(note)
+        var prefs = try await repository.loadPreferences()
+        let matchingMeta = (prefs.resumedFeedMeta?.draftId == draft.id) ? prefs.resumedFeedMeta : nil
+        let sanitizedInputNote = try validator.sanitizeNote(note)
+        let mergedNote = ResumedTimerSessionMeta.mergeNotes(
+            originalNote: matchingMeta?.originalNote,
+            newNote: sanitizedInputNote
+        )
         let bounds = draft.resolvedCommitBounds(at: now, totalDurationSeconds: counts.total)
 
         let details = FeedDetails(
@@ -390,7 +411,7 @@ public actor EventService {
             endedAtUtc: bounds.endedAtUtc,
             bottleContent: nil,
             volumeMl: nil,
-            note: cleanNote
+            note: mergedNote
         )
 
         try validator.validateNewEvent(
@@ -406,12 +427,47 @@ public actor EventService {
             newEventId: UUID(),
             now: now
         )
+        if prefs.resumedFeedMeta != nil {
+            prefs.resumedFeedMeta = nil
+            try await repository.savePreferences(prefs)
+        }
         try? await syncWidgetProjection()
         return event
     }
 
-    public func discardFeedTimer() async throws {
-        try await repository.clearActiveFeedDraft()
+    @discardableResult
+    public func discardFeedTimer() async throws -> BabyEvent? {
+        let restored = try await repository.discardActiveFeedDraft(at: clock.now)
+        if restored != nil {
+            try? await syncWidgetProjection()
+        }
+        return restored
+    }
+
+    @discardableResult
+    public func resumeRecentEventAsTimer(eventId: UUID) async throws -> ResumedTimerDraft {
+        let result = try await repository.resumeRecentEventAsTimer(
+            eventId: eventId,
+            now: clock.now,
+            monotonic: clock.monotonicSample()
+        )
+        try? await syncWidgetProjection()
+        return result
+    }
+
+    @discardableResult
+    public func setResumedTimerGapIncluded(
+        kind: ResumedTimerKind,
+        includeGap: Bool
+    ) async throws -> ResumedTimerDraft {
+        let result = try await repository.setResumedTimerGapIncluded(
+            kind: kind,
+            includeGap: includeGap,
+            now: clock.now,
+            monotonic: clock.monotonicSample()
+        )
+        try? await syncWidgetProjection()
+        return result
     }
 
     // MARK: - Edit / Delete / Undo
@@ -525,7 +581,8 @@ public actor EventService {
             events: events,
             activeSleep: sleepDraft,
             activeFeed: feedDraft,
-            now: clock.now
+            now: clock.now,
+            feedTimestampAnchor: prefs.feedTimestampAnchor
         )
     }
 
@@ -583,7 +640,8 @@ public actor EventService {
             from: home,
             babyId: prefs.activeBabyId,
             locale: prefs.preferredLocale,
-            now: clock.now
+            now: clock.now,
+            feedTimestampAnchor: prefs.feedTimestampAnchor
         )
         try await widgetProjectionStore.write(projection)
     }

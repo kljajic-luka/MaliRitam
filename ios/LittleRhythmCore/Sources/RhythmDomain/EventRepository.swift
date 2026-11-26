@@ -80,15 +80,15 @@ public protocol EventRepository: Sendable {
 
     func fetchActiveEvents(
         kind: EventKind?,
-        from: Date?,
-        to: Date?
+        from startDate: Date?,
+        to endDate: Date?
     ) async throws -> [BabyEvent]
 
     func fetchActiveEvents(
         babyId: UUID?,
         kind: EventKind?,
-        from: Date?,
-        to: Date?
+        from startDate: Date?,
+        to endDate: Date?
     ) async throws -> [BabyEvent]
 
     func fetchEvent(id: UUID, includeDeleted: Bool) async throws -> BabyEvent?
@@ -156,6 +156,22 @@ public protocol EventRepository: Sendable {
     func schemaVersion() async throws -> Int
     func hasAppliedIntentOp(id: UUID) async throws -> Bool
     func markIntentOpApplied(id: UUID, at appliedAtUtc: Date) async throws
+
+    func resumeRecentEventAsTimer(
+        eventId: UUID,
+        now: Date,
+        monotonic: MonotonicSample?
+    ) async throws -> ResumedTimerDraft
+
+    func setResumedTimerGapIncluded(
+        kind: ResumedTimerKind,
+        includeGap: Bool,
+        now: Date,
+        monotonic: MonotonicSample?
+    ) async throws -> ResumedTimerDraft
+
+    func discardActiveFeedDraft(at now: Date) async throws -> BabyEvent?
+    func discardActiveSleepDraft(at now: Date) async throws -> BabyEvent?
 }
 
 extension EventRepository {
@@ -180,6 +196,37 @@ extension EventRepository {
     public func markIntentOpApplied(id: UUID, at appliedAtUtc: Date) async throws {
         _ = (id, appliedAtUtc)
     }
+
+    public func resumeRecentEventAsTimer(
+        eventId: UUID,
+        now: Date,
+        monotonic: MonotonicSample?
+    ) async throws -> ResumedTimerDraft {
+        _ = (now, monotonic)
+        throw TimerResumeError.eventNotResumable(eventId)
+    }
+
+    public func setResumedTimerGapIncluded(
+        kind: ResumedTimerKind,
+        includeGap: Bool,
+        now: Date,
+        monotonic: MonotonicSample?
+    ) async throws -> ResumedTimerDraft {
+        _ = (includeGap, now, monotonic)
+        throw TimerResumeError.noResumedTimerMeta(kind)
+    }
+
+    public func discardActiveFeedDraft(at now: Date) async throws -> BabyEvent? {
+        _ = now
+        try await clearActiveFeedDraft()
+        return nil
+    }
+
+    public func discardActiveSleepDraft(at now: Date) async throws -> BabyEvent? {
+        _ = now
+        try await clearActiveSleepDraft()
+        return nil
+    }
 }
 
 /// Strictly private local-only repository contract for Nega i terapija.
@@ -192,8 +239,8 @@ public protocol CareRepository: Sendable {
     func fetchCareEntries(
         babyId: UUID,
         itemId: UUID?,
-        from: Date?,
-        to: Date?,
+        from startDate: Date?,
+        to endDate: Date?,
         includeDeleted: Bool
     ) async throws -> [CareEntry]
     func fetchCareEntry(id: UUID, includeDeleted: Bool) async throws -> CareEntry?

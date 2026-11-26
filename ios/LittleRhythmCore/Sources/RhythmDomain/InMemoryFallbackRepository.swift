@@ -3,10 +3,10 @@ import Foundation
 /// Non-throwing pure-Swift in-memory fallback repository used only if disk and in-memory SQLite both fail.
 public actor InMemoryFallbackRepository: EventRepository {
     private var babies: [UUID: BabyProfile]
-    private var events: [UUID: BabyEvent] = [:]
-    private var activeSleepDraft: ActiveSleepDraft?
-    private var activeFeedDraft: ActiveFeedDraft?
-    private var preferences = UserPreferences()
+    var events: [UUID: BabyEvent] = [:]
+    var activeSleepDraft: ActiveSleepDraft?
+    var activeFeedDraft: ActiveFeedDraft?
+    var preferences = UserPreferences()
     var careItems: [UUID: CareItem] = [:]
     var careEntries: [UUID: CareEntry] = [:]
 

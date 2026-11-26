@@ -74,7 +74,7 @@ public final class AppStore {
     var careService: CareTherapyService?
     var repository: (any EventRepository & CareRepository)?
     let clock: any Clock
-    private let haptics: NurseryHaptics
+    let haptics: NurseryHaptics
     private let liveActivity: SleepLiveActivityController
     private let feedLiveActivity: FeedLiveActivityController
 
@@ -602,9 +602,13 @@ public final class AppStore {
         defer { isSubmitting = false }
 
         do {
-            try await service.discardSleepTimer()
+            let restored = try await service.discardSleepTimer()
             DiagnosticsManager.shared.timers.info("Sleep timer discarded")
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            if restored != nil {
+                playUndoRewindHaptic()
+            } else {
+                haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            }
             await reloadAll()
         } catch {
             recordError(error, category: .timers, operation: "discardSleep")
@@ -728,9 +732,13 @@ public final class AppStore {
         defer { isSubmitting = false }
 
         do {
-            try await service.discardFeedTimer()
+            let restored = try await service.discardFeedTimer()
             DiagnosticsManager.shared.timers.info("Feed timer discarded")
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            if restored != nil {
+                playUndoRewindHaptic()
+            } else {
+                haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            }
             await reloadAll()
         } catch {
             recordError(error, category: .timers, operation: "discardFeedTimer")
@@ -1327,7 +1335,11 @@ public final class AppStore {
 
     // MARK: - Private Helpers
 
-    private func recordError(_ error: Error, category: DiagnosticCategory, operation: String) {
+    func setSubmitting(_ value: Bool) {
+        isSubmitting = value
+    }
+
+    func recordError(_ error: Error, category: DiagnosticCategory, operation: String) {
         DiagnosticsManager.shared.logError(category, operation: operation, error: error)
         lastErrorMessage = l10n.errorMessage(for: error)
         Task { await recordUXFriction(.appError) }

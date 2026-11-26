@@ -46,13 +46,13 @@ public enum FeedbackPromptEligibility {
         return hour >= daytimeStartHour && hour < daytimeEndHourExclusive
     }
 
-    /// Counts distinct local calendar days with at least one non-deleted observation event.
-    /// Intentionally excludes private `Dnevna nega` care entries.
+    /// Counts distinct local calendar days with at least one non-deleted natively logged observation event.
+    /// Intentionally excludes private `Dnevna nega` care entries and imported CSV/legacy history (`legacySourceId != nil`).
     public static func countActiveLoggedDays(events: [BabyEvent], timeZone: TimeZone) -> Int {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         var distinctDays: Set<String> = []
-        for event in events where !event.isDeleted {
+        for event in events where !event.isDeleted && event.legacySourceId == nil {
             let comps = calendar.dateComponents([.year, .month, .day], from: event.occurredAtUtc)
             if let year = comps.year, let month = comps.month, let day = comps.day {
                 distinctDays.insert("\(year)-\(month)-\(day)")

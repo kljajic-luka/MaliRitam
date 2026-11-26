@@ -123,6 +123,11 @@ public struct ShiftHandoffSnapshot: Equatable, Sendable {
     public let isLocalFeedTimerRunning: Bool
     public let recentLast24h: [BabyEvent]
     public let generatedAtUtc: Date
+    public let feedTimestampAnchor: FeedTimestampAnchor
+
+    public var lastFeedEffectiveUtc: Date? {
+        lastFeed.map { feedTimestampAnchor.effectiveDate(for: $0, now: generatedAtUtc) }
+    }
 
     public init(
         lastFeed: BabyEvent?,
@@ -131,7 +136,8 @@ public struct ShiftHandoffSnapshot: Equatable, Sendable {
         isLocalSleepTimerRunning: Bool,
         isLocalFeedTimerRunning: Bool = false,
         recentLast24h: [BabyEvent],
-        generatedAtUtc: Date
+        generatedAtUtc: Date,
+        feedTimestampAnchor: FeedTimestampAnchor = .start
     ) {
         self.lastFeed = lastFeed
         self.lastDiaper = lastDiaper
@@ -140,13 +146,15 @@ public struct ShiftHandoffSnapshot: Equatable, Sendable {
         self.isLocalFeedTimerRunning = isLocalFeedTimerRunning
         self.recentLast24h = recentLast24h
         self.generatedAtUtc = generatedAtUtc
+        self.feedTimestampAnchor = feedTimestampAnchor
     }
 
     public static func build(
         events: [BabyEvent],
         activeSleep: ActiveSleepDraft?,
         activeFeed: ActiveFeedDraft? = nil,
-        now: Date
+        now: Date,
+        feedTimestampAnchor: FeedTimestampAnchor = .start
     ) -> ShiftHandoffSnapshot {
         let sortedActive = events
             .filter { !$0.isDeleted }
@@ -171,7 +179,8 @@ public struct ShiftHandoffSnapshot: Equatable, Sendable {
             isLocalSleepTimerRunning: activeSleep != nil,
             isLocalFeedTimerRunning: activeFeed != nil,
             recentLast24h: Array(recent.prefix(3)),
-            generatedAtUtc: now
+            generatedAtUtc: now,
+            feedTimestampAnchor: feedTimestampAnchor
         )
     }
 }

@@ -3,20 +3,32 @@ import Foundation
 /// Typed Layer 1 observation of the most recently recorded feed (no copy strings).
 public struct HomeLastFeedSummary: Equatable, Sendable {
     public let occurredAtUtc: Date
+    public let effectiveDateUtc: Date
     public let elapsedSeconds: TimeInterval
     public let method: FeedMethod?
     public let breastSide: BreastSide?
     public let volumeMl: Int?
+    public let anchorUsed: FeedTimestampAnchor
+    public let hasTimedDuration: Bool
 
     public init(
-        occurredAtUtc: Date, elapsedSeconds: TimeInterval,
-        method: FeedMethod?, breastSide: BreastSide?, volumeMl: Int? = nil
+        occurredAtUtc: Date,
+        effectiveDateUtc: Date? = nil,
+        elapsedSeconds: TimeInterval,
+        method: FeedMethod?,
+        breastSide: BreastSide?,
+        volumeMl: Int? = nil,
+        anchorUsed: FeedTimestampAnchor = .start,
+        hasTimedDuration: Bool = false
     ) {
         self.occurredAtUtc = occurredAtUtc
+        self.effectiveDateUtc = effectiveDateUtc ?? occurredAtUtc
         self.elapsedSeconds = elapsedSeconds
         self.method = method
         self.breastSide = breastSide
         self.volumeMl = volumeMl
+        self.anchorUsed = anchorUsed
+        self.hasTimedDuration = hasTimedDuration
     }
 }
 
@@ -92,7 +104,8 @@ public struct HomeDanasSummary: Equatable, Sendable {
     /// Builds a `HomeDanasSummary` directly from events and optional active timer drafts.
     public static func build(
         events: [BabyEvent], activeSleep: ActiveSleepDraft? = nil, activeFeed: ActiveFeedDraft? = nil,
-        clock: any Clock, calendar: Calendar? = nil, babyId: UUID? = nil
+        clock: any Clock, calendar: Calendar? = nil, babyId: UUID? = nil,
+        feedTimestampAnchor: FeedTimestampAnchor = .start
     ) -> HomeDanasSummary {
         let resolvedCal = resolveCalendar(calendar, timeZone: clock.timeZone)
         let activeEvents = events.filter { !$0.isDeleted && (babyId == nil || $0.babyId == babyId) }
@@ -102,12 +115,16 @@ public struct HomeDanasSummary: Equatable, Sendable {
             events: activeEvents, activeSleep: scopedSleep, activeFeed: scopedFeed,
             now: clock.now, timeZone: resolvedCal.timeZone
         )
-        return build(home: home, events: activeEvents, clock: clock, calendar: resolvedCal, babyId: babyId)
+        return build(
+            home: home, events: activeEvents, clock: clock, calendar: resolvedCal,
+            babyId: babyId, feedTimestampAnchor: feedTimestampAnchor
+        )
     }
 
     /// Builds a `HomeDanasSummary` reusing `HomeSnapshot` without duplicating latest-event or side-memory logic.
     public static func build(
-        home: HomeSnapshot, events: [BabyEvent], clock: any Clock, calendar: Calendar? = nil, babyId: UUID? = nil
+        home: HomeSnapshot, events: [BabyEvent], clock: any Clock, calendar: Calendar? = nil,
+        babyId: UUID? = nil, feedTimestampAnchor: FeedTimestampAnchor = .start
     ) -> HomeDanasSummary {
         let now = clock.now
         let monotonic = clock.monotonicSample()
@@ -120,9 +137,16 @@ public struct HomeDanasSummary: Equatable, Sendable {
 
         let lastFeed: HomeLastFeedSummary? = home.lastFeed.flatMap { event in
             guard case .feed(let details) = event.payload else { return nil }
+            let effectiveDate = feedTimestampAnchor.effectiveDate(for: event, now: now)
             return HomeLastFeedSummary(
-                occurredAtUtc: event.occurredAtUtc, elapsedSeconds: max(0, now.timeIntervalSince(event.occurredAtUtc)),
-                method: details.method, breastSide: details.breastSide, volumeMl: details.volumeMl
+                occurredAtUtc: event.occurredAtUtc,
+                effectiveDateUtc: effectiveDate,
+                elapsedSeconds: max(0, now.timeIntervalSince(effectiveDate)),
+                method: details.method,
+                breastSide: details.breastSide,
+                volumeMl: details.volumeMl,
+                anchorUsed: feedTimestampAnchor,
+                hasTimedDuration: FeedTimestampAnchor.isTimedFeed(event)
             )
         }
         let lastDiaper: HomeLastDiaperSummary? = home.lastDiaper.flatMap { event in

@@ -59,12 +59,8 @@ public struct DecodedBackupPreview: Equatable, Sendable {
     public let careEntryCount: Int
 
     public init(
-        payload: LittleRhythmBackupV2,
-        wasEncrypted: Bool,
-        babyCount: Int,
-        eventCount: Int,
-        careItemCount: Int,
-        careEntryCount: Int
+        payload: LittleRhythmBackupV2, wasEncrypted: Bool,
+        babyCount: Int, eventCount: Int, careItemCount: Int, careEntryCount: Int
     ) {
         self.payload = payload
         self.wasEncrypted = wasEncrypted
@@ -83,11 +79,8 @@ public struct BackupRestoreResult: Equatable, Sendable {
     public let restoredCareEntries: Int
 
     public init(
-        mode: BackupRestoreMode,
-        restoredBabies: Int,
-        restoredEvents: Int,
-        restoredCareItems: Int,
-        restoredCareEntries: Int
+        mode: BackupRestoreMode, restoredBabies: Int, restoredEvents: Int,
+        restoredCareItems: Int, restoredCareEntries: Int
     ) {
         self.mode = mode
         self.restoredBabies = restoredBabies
@@ -112,7 +105,7 @@ public enum JSONBackupCodec {
     ) async throws -> Data {
         let babies = try await repository.fetchBabies()
         let events = try await repository.fetchAllEvents(includeDeleted: false)
-        let prefs = try await repository.loadPreferences()
+        let prefs = (try await repository.loadPreferences()).strippedForBackup()
 
         var allCareItems: [CareItem] = []
         var allCareEntries: [CareEntry] = []
@@ -161,18 +154,7 @@ public enum JSONBackupCodec {
             throw JSONBackupError.payloadTooLarge(maxBytes: maxImportBytes)
         }
         let wasEncrypted = BackupCrypto.isEncryptedBackup(data)
-        let plainData: Data
-        if wasEncrypted {
-            guard let passphrase, !passphrase.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                throw JSONBackupError.passphraseRequired
-            }
-            plainData = try BackupCrypto.decrypt(encryptedData: data, passphrase: passphrase)
-            guard plainData.count <= maxImportBytes else {
-                throw JSONBackupError.payloadTooLarge(maxBytes: maxImportBytes)
-            }
-        } else {
-            plainData = data
-        }
+        let plainData = try decryptIfNeeded(data, wasEncrypted: wasEncrypted, passphrase: passphrase)
 
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -183,80 +165,12 @@ public enum JSONBackupCodec {
             throw JSONBackupError.invalidPayload("Could not decode backup JSON: \(error.localizedDescription)")
         }
 
-        guard payload.app == appIdentifier else {
-            throw JSONBackupError.unsupportedApp(payload.app)
-        }
+        guard payload.app == appIdentifier else { throw JSONBackupError.unsupportedApp(payload.app) }
         guard payload.schemaVersion == currentSchemaVersion else {
             throw JSONBackupError.unsupportedSchemaVersion(payload.schemaVersion)
         }
 
-        let eventValidator = EventValidator()
-        let careValidator = CareValidator()
-        var sanitizedBabies: [BabyProfile] = []
-        sanitizedBabies.reserveCapacity(payload.babies.count)
-
-        do {
-            for baby in payload.babies {
-                let sanitized = try eventValidator.validateBabyProfile(baby, now: now, timeZone: timeZone)
-                sanitizedBabies.append(sanitized)
-            }
-            for event in payload.events {
-                try eventValidator.validateEvent(event, now: now)
-            }
-            for item in payload.careItems {
-                _ = try careValidator.validateItem(name: item.name, pediatricianNote: item.pediatricianNote)
-            }
-            for entry in payload.careEntries {
-                let trimmedSnapshot = entry.itemNameSnapshot.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !trimmedSnapshot.isEmpty else {
-                    throw CareValidationError.emptyItemName
-                }
-                guard trimmedSnapshot.count <= CareValidator.maxItemNameLength else {
-                    throw CareValidationError.itemNameTooLong(max: CareValidator.maxItemNameLength)
-                }
-                let trimmedIdempotencyKey = entry.idempotencyKey.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !trimmedIdempotencyKey.isEmpty else {
-                    throw JSONBackupError.validationFailed("CareEntry \(entry.id.uuidString): empty idempotencyKey")
-                }
-                _ = try careValidator.validateEntry(
-                    recordedAtUtc: entry.recordedAtUtc,
-                    enteredTimeZoneId: entry.enteredTimeZoneId,
-                    loggedByName: entry.loggedByName,
-                    note: entry.note,
-                    lastEntryForItem: nil,
-                    bypassDuplicateGuard: true,
-                    now: now
-                )
-            }
-
-            if mode != .merge {
-                // `replaceAllDataAtomically` creates `BabyProfile.defaultBabyId` when `babies` is empty.
-                let validBabyIds = sanitizedBabies.isEmpty
-                    ? Set([BabyProfile.defaultBabyId])
-                    : Set(sanitizedBabies.map(\.id))
-                let validCareItemIds = Set(payload.careItems.map(\.id))
-
-                for event in payload.events where !validBabyIds.contains(event.babyId) {
-                    throw JSONBackupError.validationFailed("Event \(event.id.uuidString): unknown babyId \(event.babyId.uuidString)")
-                }
-                for item in payload.careItems where !validBabyIds.contains(item.babyId) {
-                    throw JSONBackupError.validationFailed("CareItem \(item.id.uuidString): unknown babyId \(item.babyId.uuidString)")
-                }
-                for entry in payload.careEntries {
-                    guard validBabyIds.contains(entry.babyId) else {
-                        throw JSONBackupError.validationFailed("CareEntry \(entry.id.uuidString): unknown babyId \(entry.babyId.uuidString)")
-                    }
-                    guard validCareItemIds.contains(entry.itemId) else {
-                        throw JSONBackupError.validationFailed("CareEntry \(entry.id.uuidString): unknown itemId \(entry.itemId.uuidString)")
-                    }
-                }
-            }
-        } catch let error as JSONBackupError {
-            throw error
-        } catch {
-            throw JSONBackupError.validationFailed("\(error)")
-        }
-
+        let sanitizedBabies = try validateEntities(payload: payload, mode: mode, now: now, timeZone: timeZone)
         let sanitizedPayload = LittleRhythmBackupV2(
             app: payload.app,
             schemaVersion: payload.schemaVersion,
@@ -266,9 +180,8 @@ public enum JSONBackupCodec {
             events: payload.events,
             careItems: payload.careItems,
             careEntries: payload.careEntries,
-            preferences: payload.preferences
+            preferences: payload.preferences.strippedForBackup()
         )
-
         return DecodedBackupPreview(
             payload: sanitizedPayload,
             wasEncrypted: wasEncrypted,
@@ -277,6 +190,90 @@ public enum JSONBackupCodec {
             careItemCount: sanitizedPayload.careItems.count,
             careEntryCount: sanitizedPayload.careEntries.count
         )
+    }
+
+    private static func decryptIfNeeded(_ data: Data, wasEncrypted: Bool, passphrase: String?) throws -> Data {
+        guard wasEncrypted else { return data }
+        guard let passphrase, !passphrase.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw JSONBackupError.passphraseRequired
+        }
+        let plainData = try BackupCrypto.decrypt(encryptedData: data, passphrase: passphrase)
+        guard plainData.count <= maxImportBytes else {
+            throw JSONBackupError.payloadTooLarge(maxBytes: maxImportBytes)
+        }
+        return plainData
+    }
+
+    private static func validateEntities(
+        payload: LittleRhythmBackupV2,
+        mode: BackupRestoreMode?,
+        now: Date,
+        timeZone: TimeZone
+    ) throws -> [BabyProfile] {
+        let eventValidator = EventValidator()
+        let careValidator = CareValidator()
+        do {
+            let sanitizedBabies = try payload.babies.map {
+                try eventValidator.validateBabyProfile($0, now: now, timeZone: timeZone)
+            }
+            for event in payload.events { try eventValidator.validateEvent(event, now: now) }
+            for item in payload.careItems {
+                _ = try careValidator.validateItem(name: item.name, pediatricianNote: item.pediatricianNote)
+            }
+            for entry in payload.careEntries {
+                try validateCareEntry(entry, validator: careValidator, now: now)
+            }
+            if mode != .merge {
+                try validateReferentialIntegrity(payload: payload, sanitizedBabies: sanitizedBabies)
+            }
+            return sanitizedBabies
+        } catch let error as JSONBackupError {
+            throw error
+        } catch {
+            throw JSONBackupError.validationFailed("\(error)")
+        }
+    }
+
+    private static func validateCareEntry(_ entry: CareEntry, validator: CareValidator, now: Date) throws {
+        let trimmedSnapshot = entry.itemNameSnapshot.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedSnapshot.isEmpty else { throw CareValidationError.emptyItemName }
+        guard trimmedSnapshot.count <= CareValidator.maxItemNameLength else {
+            throw CareValidationError.itemNameTooLong(max: CareValidator.maxItemNameLength)
+        }
+        guard !entry.idempotencyKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw JSONBackupError.validationFailed("CareEntry \(entry.id.uuidString): empty idempotencyKey")
+        }
+        _ = try validator.validateEntry(
+            recordedAtUtc: entry.recordedAtUtc,
+            enteredTimeZoneId: entry.enteredTimeZoneId,
+            loggedByName: entry.loggedByName,
+            note: entry.note,
+            lastEntryForItem: nil,
+            bypassDuplicateGuard: true,
+            now: now
+        )
+    }
+
+    private static func validateReferentialIntegrity(
+        payload: LittleRhythmBackupV2,
+        sanitizedBabies: [BabyProfile]
+    ) throws {
+        let validBabyIds = sanitizedBabies.isEmpty ? Set([BabyProfile.defaultBabyId]) : Set(sanitizedBabies.map(\.id))
+        let validCareItemIds = Set(payload.careItems.map(\.id))
+        for event in payload.events where !validBabyIds.contains(event.babyId) {
+            throw JSONBackupError.validationFailed("Event \(event.id.uuidString): unknown babyId")
+        }
+        for item in payload.careItems where !validBabyIds.contains(item.babyId) {
+            throw JSONBackupError.validationFailed("CareItem \(item.id.uuidString): unknown babyId")
+        }
+        for entry in payload.careEntries {
+            guard validBabyIds.contains(entry.babyId) else {
+                throw JSONBackupError.validationFailed("CareEntry \(entry.id.uuidString): unknown babyId")
+            }
+            guard validCareItemIds.contains(entry.itemId) else {
+                throw JSONBackupError.validationFailed("CareEntry \(entry.id.uuidString): unknown itemId")
+            }
+        }
     }
 
     public static func applyRestore(

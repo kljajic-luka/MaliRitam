@@ -8,7 +8,8 @@ extension AppStore {
             home: home,
             events: history,
             clock: clock,
-            babyId: preferences.activeBabyId
+            babyId: preferences.activeBabyId,
+            feedTimestampAnchor: preferences.feedTimestampAnchor
         )
     }
 
@@ -19,7 +20,8 @@ extension AppStore {
             events: history,
             clock: clock,
             calendar: calendar,
-            babyId: preferences.activeBabyId
+            babyId: preferences.activeBabyId,
+            feedTimestampAnchor: preferences.feedTimestampAnchor
         )
     }
 }

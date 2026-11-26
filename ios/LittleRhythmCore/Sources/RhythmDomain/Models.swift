@@ -719,6 +719,10 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var uxFrictionTracker: UXFrictionTracker
     public var lastReviewPromptedDayEpoch: Int?
     public var lastReviewPromptedVersion: String?
+    public var feedTimestampAnchor: FeedTimestampAnchor
+    public var manualTimeStepMinutes: Int
+    public var resumedFeedMeta: ResumedTimerSessionMeta?
+    public var resumedSleepMeta: ResumedTimerSessionMeta?
 
     public static let defaultBottleVolumeMl: Double = 90
     public static let minBottleVolumeMl: Double = 10
@@ -728,9 +732,21 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         min(max(raw, minBottleVolumeMl), maxBottleVolumeMl)
     }
 
+    public static func clampedManualTimeStepMinutes(_ raw: Int) -> Int {
+        BackfillScrubberMath.clampedStepMinutes(raw)
+    }
+
     public var effectiveDefaultBottleVolumeMl: Double {
         guard let lastBottleVolumeMl else { return Self.defaultBottleVolumeMl }
         return Self.clampedBottleVolumeMl(lastBottleVolumeMl)
+    }
+
+    /// Returns a copy with transient resumed-timer metadata stripped for persistent backups.
+    public func strippedForBackup() -> UserPreferences {
+        var copy = self
+        copy.resumedFeedMeta = nil
+        copy.resumedSleepMeta = nil
+        return copy
     }
 
     public init(
@@ -756,7 +772,11 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         lastBottleVolumeMl: Double? = nil,
         uxFrictionTracker: UXFrictionTracker = UXFrictionTracker(),
         lastReviewPromptedDayEpoch: Int? = nil,
-        lastReviewPromptedVersion: String? = nil
+        lastReviewPromptedVersion: String? = nil,
+        feedTimestampAnchor: FeedTimestampAnchor = .start,
+        manualTimeStepMinutes: Int = 5,
+        resumedFeedMeta: ResumedTimerSessionMeta? = nil,
+        resumedSleepMeta: ResumedTimerSessionMeta? = nil
     ) {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.themePreference = themePreference
@@ -781,6 +801,10 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.uxFrictionTracker = uxFrictionTracker
         self.lastReviewPromptedDayEpoch = lastReviewPromptedDayEpoch
         self.lastReviewPromptedVersion = lastReviewPromptedVersion
+        self.feedTimestampAnchor = feedTimestampAnchor
+        self.manualTimeStepMinutes = Self.clampedManualTimeStepMinutes(manualTimeStepMinutes)
+        self.resumedFeedMeta = resumedFeedMeta
+        self.resumedSleepMeta = resumedSleepMeta
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -807,6 +831,10 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         case uxFrictionTracker
         case lastReviewPromptedDayEpoch
         case lastReviewPromptedVersion
+        case feedTimestampAnchor
+        case manualTimeStepMinutes
+        case resumedFeedMeta
+        case resumedSleepMeta
     }
 
     public init(from decoder: Decoder) throws {
@@ -840,6 +868,11 @@ public struct UserPreferences: Equatable, Codable, Sendable {
             ?? UXFrictionTracker()
         self.lastReviewPromptedDayEpoch = try c.decodeIfPresent(Int.self, forKey: .lastReviewPromptedDayEpoch)
         self.lastReviewPromptedVersion = try c.decodeIfPresent(String.self, forKey: .lastReviewPromptedVersion)
+        self.feedTimestampAnchor = try c.decodeIfPresent(FeedTimestampAnchor.self, forKey: .feedTimestampAnchor) ?? .start
+        let rawStep = try c.decodeIfPresent(Int.self, forKey: .manualTimeStepMinutes) ?? 5
+        self.manualTimeStepMinutes = Self.clampedManualTimeStepMinutes(rawStep)
+        self.resumedFeedMeta = try c.decodeIfPresent(ResumedTimerSessionMeta.self, forKey: .resumedFeedMeta)
+        self.resumedSleepMeta = try c.decodeIfPresent(ResumedTimerSessionMeta.self, forKey: .resumedSleepMeta)
     }
 }
 

@@ -393,13 +393,25 @@ public enum SerbianFormatter {
         }
     }
 
+    public static func formatFeedRelativeFreshness(
+        _ event: BabyEvent,
+        anchor: FeedTimestampAnchor,
+        now: Date,
+        locale: AppLocale = .srLatn
+    ) -> String {
+        let effectiveDate = anchor.effectiveDate(for: event, now: now)
+        return formatRelativeFreshness(from: effectiveDate, to: now, locale: locale)
+    }
+
     public static func formatShiftHandoffText(
         _ snapshot: ShiftHandoffSnapshot,
         displayTimeZone: TimeZone,
         locale: AppLocale = .srLatn,
         optionalNickname: String? = nil,
-        volumeUnit: VolumeUnit = .ml
+        volumeUnit: VolumeUnit = .ml,
+        feedTimestampAnchor: FeedTimestampAnchor? = nil
     ) -> String {
+        let resolvedFeedAnchor = feedTimestampAnchor ?? snapshot.feedTimestampAnchor
         let brand = locale == .srLatn ? "Mali Ritam" : "Little Rhythm"
         let clock = formatClock24(snapshot.generatedAtUtc, in: displayTimeZone)
 
@@ -423,7 +435,8 @@ public enum SerbianFormatter {
             now: snapshot.generatedAtUtc,
             displayTimeZone: displayTimeZone,
             locale: locale,
-            volumeUnit: volumeUnit
+            volumeUnit: volumeUnit,
+            feedTimestampAnchor: resolvedFeedAnchor
         ))
         lines.append(formatHandoffLine(
             label: locale == .srLatn ? "Pelena" : "Diaper",
@@ -552,13 +565,18 @@ public enum SerbianFormatter {
         now: Date,
         displayTimeZone: TimeZone,
         locale: AppLocale,
-        volumeUnit: VolumeUnit
+        volumeUnit: VolumeUnit,
+        feedTimestampAnchor: FeedTimestampAnchor = .start
     ) -> String {
         guard let event else {
             let none = locale == .srLatn ? "nema zapisa" : "no record yet"
             return "• \(label): \(none)"
         }
-        let timeStr = formatObservationTime(event, now: now, displayTimeZone: displayTimeZone, locale: locale)
+        var anchoredEvent = event
+        if event.kind == .feed && feedTimestampAnchor == .end {
+            anchoredEvent.occurredAtUtc = feedTimestampAnchor.effectiveDate(for: event, now: now)
+        }
+        let timeStr = formatObservationTime(anchoredEvent, now: now, displayTimeZone: displayTimeZone, locale: locale)
         let detail = formatEventSummary(event, locale: locale, volumeUnit: volumeUnit)
         return "• \(label): \(timeStr) (\(detail))"
     }

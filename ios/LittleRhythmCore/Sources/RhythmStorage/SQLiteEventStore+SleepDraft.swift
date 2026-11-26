@@ -27,26 +27,30 @@ extension SQLiteEventStore {
             guard try fetchActiveSleepDraftSync() != nil else {
                 throw StorageError.noActiveSleepDraft
             }
-            let tagsJson = try Self.encodeTagsJson(draft.tags)
-            let query = """
-                UPDATE active_sleep_draft
-                SET baby_id = ?, started_at_utc = ?, entered_tz = ?,
-                    entered_offset_sec = ?, tags_json = ?,
-                    boot_session_id = ?, started_monotonic_sec = ?
-                WHERE singleton_id = 1;
-                """
-            let statement = try prepare(query)
-            defer { sqlite3_finalize(statement) }
-            try bindText(draft.babyId.uuidString, at: 1, stmt: statement)
-            try bindDouble(draft.startedAtUtc.timeIntervalSince1970, at: 2, stmt: statement)
-            try bindText(draft.enteredTimeZoneId, at: 3, stmt: statement)
-            try bindInt(draft.enteredUtcOffsetSeconds, at: 4, stmt: statement)
-            try bindText(tagsJson, at: 5, stmt: statement)
-            try bindOptionalText(draft.bootSessionId, at: 6, stmt: statement)
-            try bindOptionalDouble(draft.startedMonotonicSeconds, at: 7, stmt: statement)
-            try stepDone(statement)
+            try updateActiveSleepDraftSync(draft)
         }
         try reapplySidecarSecurityIfFileBacked()
+    }
+
+    func updateActiveSleepDraftSync(_ draft: ActiveSleepDraft) throws {
+        let tagsJson = try Self.encodeTagsJson(draft.tags)
+        let query = """
+            UPDATE active_sleep_draft
+            SET baby_id = ?, started_at_utc = ?, entered_tz = ?,
+                entered_offset_sec = ?, tags_json = ?,
+                boot_session_id = ?, started_monotonic_sec = ?
+            WHERE singleton_id = 1;
+            """
+        let statement = try prepare(query)
+        defer { sqlite3_finalize(statement) }
+        try bindText(draft.babyId.uuidString, at: 1, stmt: statement)
+        try bindDouble(draft.startedAtUtc.timeIntervalSince1970, at: 2, stmt: statement)
+        try bindText(draft.enteredTimeZoneId, at: 3, stmt: statement)
+        try bindInt(draft.enteredUtcOffsetSeconds, at: 4, stmt: statement)
+        try bindText(tagsJson, at: 5, stmt: statement)
+        try bindOptionalText(draft.bootSessionId, at: 6, stmt: statement)
+        try bindOptionalDouble(draft.startedMonotonicSeconds, at: 7, stmt: statement)
+        try stepDone(statement)
     }
 
     public func clearActiveSleepDraft() async throws {
