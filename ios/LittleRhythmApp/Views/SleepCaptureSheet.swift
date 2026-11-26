@@ -48,7 +48,7 @@ public struct SleepCaptureSheet: View {
         if showsActiveSleepEditor {
             EditActiveSleepSheet(store: store, palette: palette)
         } else {
-            CaptureSheetScaffold(store: store, palette: palette, title: l10n.actionSleep) {
+            CaptureSheetScaffold(store: store, palette: palette, title: l10n.actionSleep, didCommit: isFinishingSave) {
                 idleSleepSection
             }
         }

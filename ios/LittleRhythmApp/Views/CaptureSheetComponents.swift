@@ -73,9 +73,11 @@ struct CaptureSheetScaffold<Content: View>: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
     let title: String
+    var didCommit: Bool = false
     @ViewBuilder let content: () -> Content
 
     @Environment(\.dismiss) private var dismiss
+    @State private var openedAt: Date?
 
     var body: some View {
         NavigationStack {
@@ -110,6 +112,15 @@ struct CaptureSheetScaffold<Content: View>: View {
             }
         }
         .preferredColorScheme(palette.colorScheme)
+        .onAppear {
+            if openedAt == nil {
+                openedAt = store.clock.now
+            }
+        }
+        .onDisappear {
+            guard !didCommit, let openedAt else { return }
+            store.recordSheetAbandonment(dwellSeconds: store.clock.now.timeIntervalSince(openedAt))
+        }
     }
 }
 

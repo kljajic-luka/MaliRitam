@@ -4,11 +4,11 @@ import SwiftUI
 struct FeedNursingTimerSection: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
+    var onTimerActionCommitted: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.motionClock) private var clock
 
     @State private var timerStartOffset: FeedTimerStartOffset = .now
     @State private var timerNoteText = ""
@@ -17,9 +17,6 @@ struct FeedNursingTimerSection: View {
 
     private var l10n: L10n { store.l10n }
     private var locale: AppLocale { store.preferences.preferredLocale }
-    private var allowsNumericTransition: Bool {
-        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
-    }
 
     private var offsetGridColumns: [GridItem] {
         if dynamicTypeSize.isAccessibilitySize {
@@ -39,23 +36,17 @@ struct FeedNursingTimerSection: View {
     // MARK: - Active Timer
 
     private func activeTimerView(draft: ActiveFeedDraft) -> some View {
-        TimelineView(.periodic(from: .now, by: draft.isPaused ? 20.0 : 1.0)) { context in
-            let now = context.date
-            let monotonic = store.currentMonotonicSample()
-            let counts = draft.elapsedSeconds(at: now, monotonic: monotonic)
-            let startedClock = SerbianFormatter.formatClock24(draft.startedAtUtc, in: store.currentTimeZone)
-            let spokenTotal = SerbianFormatter.formatDuration(seconds: TimeInterval(counts.total), locale: locale)
+        let startedClock = SerbianFormatter.formatClock24(draft.startedAtUtc, in: store.currentTimeZone)
+        let now = store.currentNow
+        let monotonic = store.currentMonotonicSample()
 
-            VStack(alignment: .leading, spacing: NotebookSpacing.md) {
-                activeTimerHeader(
-                    draft: draft,
-                    startedClock: startedClock,
-                    totalSeconds: counts.total,
-                    spokenTotal: spokenTotal
-                )
+        return VStack(alignment: .leading, spacing: NotebookSpacing.md) {
+            activeTimerHeader(draft: draft, startedClock: startedClock)
 
-                activeTimerNotice(draft: draft, now: now, monotonic: monotonic)
+            activeTimerNotice(draft: draft, now: now, monotonic: monotonic)
 
+            TimelineView(.periodic(from: .now, by: draft.isPaused ? 60.0 : 1.0)) { context in
+                let counts = draft.elapsedSeconds(at: context.date, monotonic: store.currentMonotonicSample())
                 FeedActiveSideButtons(
                     store: store,
                     draft: draft,
@@ -63,26 +54,20 @@ struct FeedNursingTimerSection: View {
                     rightSeconds: counts.right,
                     palette: palette
                 )
-
-                saveNursingButton
-                pauseResumeButton(isPaused: draft.isPaused)
-                CaptureNoteInputSection(title: l10n.noteOptionalTitle, text: $timerNoteText, palette: palette)
-                discardTimerButton
             }
+
+            saveNursingButton
+            pauseResumeButton(isPaused: draft.isPaused)
+            CaptureNoteInputSection(title: l10n.noteOptionalTitle, text: $timerNoteText, palette: palette)
+            discardTimerButton
         }
     }
 
-    private func activeTimerHeader(
-        draft: ActiveFeedDraft,
-        startedClock: String,
-        totalSeconds: Int,
-        spokenTotal: String
-    ) -> some View {
+    private func activeTimerHeader(draft: ActiveFeedDraft, startedClock: String) -> some View {
         let titleText =
             draft.isPaused
             ? "\(l10n.feedInProgressTitle) · \(l10n.feedPausedBadge)"
             : l10n.feedInProgressTitle
-        let formattedTotal = formatMinutesSeconds(totalSeconds)
 
         return VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             HStack(spacing: NotebookSpacing.xs) {
@@ -99,13 +84,16 @@ struct FeedNursingTimerSection: View {
                     .multilineTextAlignment(.leading)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
+                if !draft.isPaused {
+                    LiveActiveReduceMotionBadge(
+                        title: l10n.homeDanasSleepActive,
+                        tint: palette.tintFeedInk,
+                        palette: palette
+                    )
+                }
             }
 
-            Text(formattedTotal)
-                .heroNumber(.largeTitle, weight: .bold)
-                .foregroundStyle(palette.primaryText)
-                .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                .motion(.number, value: formattedTotal)
+            LiveFeedTotalElapsedText(draft: draft, store: store, palette: palette, locale: locale)
 
             Text("\(l10n.sleepStartedAtPrefix) \(startedClock) · \(l10n.feedTotalLabel)")
                 .font(.subheadline)
@@ -119,7 +107,6 @@ struct FeedNursingTimerSection: View {
         .nurseryCard(palette: palette, strokeColor: palette.tintFeedInk)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(titleText), \(l10n.sleepStartedAtPrefix) \(startedClock)")
-        .accessibilityValue(spokenTotal)
     }
 
     @ViewBuilder
@@ -159,7 +146,11 @@ struct FeedNursingTimerSection: View {
                 finishingDraft = store.home.activeFeed
                 let cleanNote = sanitizeCaptureNote(timerNoteText)
                 let didStop = await store.stopFeedTimer(note: cleanNote)
-                if !didStop { finishingDraft = nil }
+                if didStop {
+                    onTimerActionCommitted()
+                } else {
+                    finishingDraft = nil
+                }
                 return didStop
             },
             onCommittedDismiss: { dismiss() }
@@ -171,7 +162,12 @@ struct FeedNursingTimerSection: View {
         Button {
             Task { _ = await store.togglePauseFeedTimer() }
         } label: {
-            Text(isPaused ? l10n.feedResumeAction : l10n.feedPauseAction)
+            Label {
+                Text(isPaused ? l10n.feedResumeAction : l10n.feedPauseAction)
+            } icon: {
+                Image(systemName: isPaused ? "play.fill" : "pause.fill")
+                    .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace.downUp.byLayer))
+            }
         }
         .buttonStyle(
             NotebookSecondaryActionRowStyle(
@@ -179,6 +175,7 @@ struct FeedNursingTimerSection: View {
                 minHeight: NotebookSpacing.minHitTarget
             )
         )
+        .motion(.select, value: isPaused)
         .disabled(store.isSubmitting)
     }
 
@@ -186,6 +183,7 @@ struct FeedNursingTimerSection: View {
         let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
         return Button(role: .destructive) {
             discardHapticCount += 1
+            onTimerActionCommitted()
             Task {
                 await store.discardFeedTimer()
                 dismiss()

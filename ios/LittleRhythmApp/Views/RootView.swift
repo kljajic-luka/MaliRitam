@@ -79,9 +79,13 @@ public struct RootView: View {
             if newPhase == .active {
                 NurseryHaptics.shared.configure(clock: store.clock)
                 NurseryHaptics.shared.prewarm(enabled: store.preferences.hapticsEnabled)
+                store.resumeUndoTimer()
                 Task { await store.reloadAll() }
-            } else if newPhase == .background {
-                DatabaseLocator.purgeTemporaryExportFiles()
+            } else {
+                store.pauseUndoTimer()
+                if newPhase == .background {
+                    DatabaseLocator.purgeTemporaryExportFiles()
+                }
             }
         }
         .onChange(of: store.selectedTab) { _, nextTab in
@@ -120,6 +124,10 @@ public struct RootView: View {
             }
         }
         .haptic(.tabChange, trigger: store.selectedTab)
+        .overlay(alignment: .bottom) {
+            UndoToastHost(store: store, palette: palette)
+                .zIndex(999)
+        }
     }
 }
 
@@ -276,27 +284,16 @@ extension RootView {
 
     private var statusBanners: some View {
         VStack(spacing: 0) {
-            if store.lastErrorMessage != nil || store.undoBanner != nil {
-                VStack(spacing: NotebookSpacing.xs) {
-                    if let errorMessage = store.lastErrorMessage {
-                        InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
-                            store.dismissError()
-                        }
-                        .padding(.horizontal, NotebookSpacing.screenInset)
-                    }
-                    if let undoBanner = store.undoBanner {
-                        UndoBannerView(undoBanner: undoBanner, l10n: l10n, palette: palette) {
-                            Task { await store.performUndo() }
-                        }
-                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-                    }
+            if let errorMessage = store.lastErrorMessage {
+                InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
+                    store.dismissError()
                 }
+                .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.top, NotebookSpacing.xs)
                 .padding(.bottom, NotebookSpacing.xxs)
                 .background(palette.background)
             }
         }
-        .motion(.appear, value: store.undoBanner?.id)
     }
 
     private var privacyShieldOverlay: some View {

@@ -1,16 +1,184 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Calm slide-up Undo banner (`Sačuvano` · `Poništi`) shown after durable commits or deletes.
-/// Uses ADR-024 `appear` motion at its host container and never duplicates `AppStore`'s single
-/// VoiceOver announcement or `NurseryHaptics` feedback.
+/// Root-level ADR-025 floating thumb-zone Undo capsule host (`.overlay(alignment: .bottom).zIndex(999)`).
+/// Manages `+110 ms` delayed spring entry, `180 ms` `.easeOut` exit, upward rubber-banding (`c=0.55, d=60pt`),
+/// downward drag/flick dismiss (`>= 24pt` or `> 110 pt/s`), timer pause-on-drag, and in-place rapid-fire morphing.
+struct UndoToastHost: View {
+    @Bindable var store: AppStore
+    let palette: NurseryPalette
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.motionClock) private var clock
+
+    @State private var presentedBanner: UndoBannerState?
+    @State private var isVisible = false
+    @State private var dragOffsetY: CGFloat = 0
+    @State private var isDragging = false
+    @State private var isMorphPulsing = false
+    @State private var lifecycleTask: Task<Void, Never>?
+    @State private var pulseTask: Task<Void, Never>?
+
+    private var toastSpec: ToastMotionSpec {
+        MotionResolver.resolveToast(reduceMotion: reduceMotion, clock: clock)
+    }
+
+    private var bottomClearance: CGFloat {
+        dynamicTypeSize.isAccessibilitySize ? 68 : 62
+    }
+
+    var body: some View {
+        Group {
+            if let banner = presentedBanner {
+                UndoBannerView(
+                    undoBanner: banner,
+                    coalescedCount: store.undoToastState?.coalescedCount ?? 1,
+                    l10n: store.l10n,
+                    palette: palette,
+                    onUndo: {
+                        Task { await store.performUndo() }
+                    }
+                )
+                .scaleEffect(
+                    isVisible ? (isMorphPulsing ? 1.035 : 1.0) : toastSpec.enterScale,
+                    anchor: .bottom
+                )
+                .offset(y: (isVisible ? 0 : toastSpec.enterOffsetY) + dragOffsetY)
+                .opacity(isVisible ? 1 : 0)
+                .gesture(dismissDragGesture)
+                .padding(.horizontal, NotebookSpacing.screenInset)
+                .padding(.bottom, bottomClearance)
+            }
+        }
+        .onAppear {
+            if let existing = store.undoBanner {
+                presentedBanner = existing
+                isVisible = true
+            }
+        }
+        .onChange(of: store.undoBanner?.id) { _, _ in
+            handleBannerChange(store.undoBanner)
+        }
+        .onChange(of: store.undoToastState?.pulseRevision) { oldValue, newValue in
+            guard let oldValue, let newValue, newValue > oldValue, isVisible, !reduceMotion else { return }
+            triggerMorphPulse()
+        }
+        .onDisappear {
+            lifecycleTask?.cancel()
+            pulseTask?.cancel()
+        }
+    }
+
+    private var dismissDragGesture: some Gesture {
+        DragGesture(minimumDistance: 4)
+            .onChanged { value in
+                if !isDragging {
+                    isDragging = true
+                    store.pauseUndoTimer()
+                }
+                dragOffsetY = toastSpec.rubberBandOffset(forRawDragY: value.translation.height)
+            }
+            .onEnded { value in
+                isDragging = false
+                let shouldDismiss = toastSpec.shouldDismissOnDragEnd(
+                    translationY: value.translation.height,
+                    velocityY: value.velocity.height
+                )
+                if shouldDismiss {
+                    flickDismiss(from: value.translation.height)
+                } else {
+                    withAnimation(toastSpec.snapBackCurve.swiftUIAnimation) {
+                        dragOffsetY = 0
+                    }
+                    store.resumeUndoTimer()
+                }
+            }
+    }
+
+    private func handleBannerChange(_ nextBanner: UndoBannerState?) {
+        lifecycleTask?.cancel()
+        let spec = toastSpec
+
+        if let nextBanner {
+            if presentedBanner != nil, isVisible {
+                withAnimation(spec.enterCurve.swiftUIAnimation) {
+                    presentedBanner = nextBanner
+                    dragOffsetY = 0
+                }
+                return
+            }
+            presentedBanner = nextBanner
+            dragOffsetY = 0
+            isVisible = false
+            let delayMs = Int((spec.entryDelaySeconds * 1000).rounded())
+            lifecycleTask = Task { @MainActor in
+                if delayMs > 0 {
+                    try? await Task.sleep(for: .milliseconds(delayMs))
+                }
+                guard !Task.isCancelled, store.undoBanner?.id == nextBanner.id else { return }
+                withAnimation(spec.enterCurve.swiftUIAnimation) {
+                    isVisible = true
+                }
+            }
+        } else if presentedBanner != nil {
+            withAnimation(spec.exitCurve.swiftUIAnimation) {
+                isVisible = false
+                dragOffsetY = reduceMotion ? 0 : 12
+            }
+            lifecycleTask = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(200))
+                guard !Task.isCancelled, store.undoBanner == nil else { return }
+                presentedBanner = nil
+                dragOffsetY = 0
+            }
+        }
+    }
+
+    private func flickDismiss(from translationY: CGFloat) {
+        lifecycleTask?.cancel()
+        let spec = toastSpec
+        withAnimation(spec.flickExitCurve.swiftUIAnimation) {
+            isVisible = false
+            dragOffsetY = reduceMotion ? 0 : max(48, translationY + 36)
+        }
+        store.dismissUndoBanner()
+        lifecycleTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(240))
+            guard !Task.isCancelled, store.undoBanner == nil else { return }
+            presentedBanner = nil
+            dragOffsetY = 0
+        }
+    }
+
+    private func triggerMorphPulse() {
+        pulseTask?.cancel()
+        withAnimation(.easeOut(duration: 0.10)) {
+            isMorphPulsing = true
+        }
+        pulseTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+            withAnimation(.spring(duration: 0.20, bounce: 0.0)) {
+                isMorphPulsing = false
+            }
+        }
+    }
+}
+
+/// Calm floating thumb-zone Undo capsule (`Sačuvano` · `Poništi`) shown after durable commits or deletes.
+/// Uses `#available(iOS 26, *)` `.glassEffect(.regular, in: .capsule)` with Night v3 / Day opaque hairline
+/// capsule fallback on iOS 17–25. Preserves exact `"Sačuvano"` and `"Poništi"` / `"Undo"` selectors.
 struct UndoBannerView: View {
     let undoBanner: UndoBannerState
+    var coalescedCount: Int = 1
     let l10n: L10n
     let palette: NurseryPalette
     let onUndo: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
 
     private var isCreationState: Bool {
         switch undoBanner {
@@ -20,27 +188,50 @@ struct UndoBannerView: View {
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
-
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                    statusHeader
-                    undoButton
-                }
-            } else {
-                HStack(spacing: NotebookSpacing.sm) {
-                    statusHeader
-                    Spacer(minLength: NotebookSpacing.xs)
-                    undoButton
+        toastSurface {
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                        statusHeader
+                        undoButton
+                    }
+                    .padding(.vertical, NotebookSpacing.xs)
+                } else {
+                    HStack(spacing: NotebookSpacing.sm) {
+                        statusHeader
+                        Spacer(minLength: NotebookSpacing.xs)
+                        undoButton
+                    }
                 }
             }
+            .padding(.horizontal, NotebookSpacing.md)
+            .frame(minHeight: NotebookSpacing.minHitTarget)
         }
-        .padding(.horizontal, NotebookSpacing.md)
-        .padding(.vertical, NotebookSpacing.xxs)
-        .background(shape.fill(palette.elevatedSurface))
-        .overlay(shape.stroke(palette.border, lineWidth: 1))
-        .padding(.horizontal, NotebookSpacing.screenInset)
+    }
+
+    @ViewBuilder
+    private func toastSurface<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        let hairline = 1 / max(displayScale, 1)
+        if dynamicTypeSize.isAccessibilitySize {
+            let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+            if #available(iOS 26, *) {
+                content()
+                    .glassEffect(.regular, in: shape)
+            } else {
+                content()
+                    .background(shape.fill(palette.elevatedSurface))
+                    .overlay(shape.stroke(palette.border, lineWidth: hairline))
+            }
+        } else {
+            if #available(iOS 26, *) {
+                content()
+                    .glassEffect(.regular, in: .capsule)
+            } else {
+                content()
+                    .background(Capsule().fill(palette.elevatedSurface))
+                    .overlay(Capsule().stroke(palette.border, lineWidth: hairline))
+            }
+        }
     }
 
     private var statusHeader: some View {
@@ -50,12 +241,21 @@ struct UndoBannerView: View {
                 .symbolRenderingMode(.hierarchical)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(palette.accent)
+                .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace.downUp.byLayer))
                 .accessibilityHidden(true)
             Text(l10n.undoBannerTitle(for: undoBanner))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(palette.primaryText)
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
+            if coalescedCount > 1 {
+                Text("×\(coalescedCount)")
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(palette.secondaryText)
+                    .contentTransition(reduceMotion ? .identity : .numericText())
+                    .motion(.number, value: coalescedCount)
+            }
         }
     }
 
@@ -66,7 +266,7 @@ struct UndoBannerView: View {
                 .foregroundStyle(palette.accent)
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(minWidth: 48, minHeight: NotebookSpacing.minHitTarget)
+                .frame(minWidth: 56, minHeight: NotebookSpacing.minHitTarget)
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())

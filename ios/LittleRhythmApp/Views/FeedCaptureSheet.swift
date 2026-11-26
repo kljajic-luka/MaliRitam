@@ -51,7 +51,12 @@ public struct FeedCaptureSheet: View {
     }
 
     public var body: some View {
-        CaptureSheetScaffold(store: store, palette: palette, title: l10n.actionFeed) {
+        CaptureSheetScaffold(
+            store: store,
+            palette: palette,
+            title: l10n.actionFeed,
+            didCommit: isFinishingSave || store.home.activeFeed != nil
+        ) {
             Picker("", selection: $mode) {
                 Text(l10n.feedModeQuick).tag(CaptureMode.quick)
                 Text(l10n.feedModeTimer).tag(CaptureMode.timer)
@@ -63,7 +68,9 @@ public struct FeedCaptureSheet: View {
                 if mode == .quick {
                     quickLogContent
                 } else {
-                    FeedNursingTimerSection(store: store, palette: palette)
+                    FeedNursingTimerSection(store: store, palette: palette) {
+                        isFinishingSave = true
+                    }
                 }
             }
             .motion(.select, value: mode)
@@ -234,6 +241,9 @@ public struct FeedCaptureSheet: View {
                 breastSide = nil
                 leftDurationMinutes = 0
                 rightDurationMinutes = 0
+                if volumeMl == nil {
+                    volumeMl = Int(store.preferences.effectiveDefaultBottleVolumeMl.rounded())
+                }
             }
         }
     }

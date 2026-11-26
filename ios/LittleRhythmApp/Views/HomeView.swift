@@ -37,14 +37,18 @@ public struct HomeView: View {
     }
 
     private var l10n: L10n { store.l10n }
+    private var undoRotorActionTitle: String {
+        guard let banner = store.undoBanner else { return l10n.undoCreatedAction }
+        return l10n.undoBannerActionTitle(for: banner)
+    }
 
     public var body: some View {
-        let needsOneSecondTick =
-            store.home.activeSleep != nil
-            || (store.home.activeFeed != nil && !(store.home.activeFeed?.isPaused ?? true))
-
-        TimelineView(.periodic(from: .now, by: needsOneSecondTick ? 1.0 : 20.0)) { context in
+        TimelineView(.periodic(from: .now, by: 60.0)) { context in
             scrollContent(now: context.date)
+        }
+        .accessibilityAction(named: Text(undoRotorActionTitle)) {
+            guard store.undoBanner != nil else { return }
+            Task { await store.performUndo() }
         }
         .onAppear {
             guard !hasAppeared else { return }
