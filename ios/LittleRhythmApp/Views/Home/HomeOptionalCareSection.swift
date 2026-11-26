@@ -77,7 +77,6 @@ struct HomeOptionalCareSection: View {
                 )
             }
         }
-        .notebookLedgerSurface(palette: palette)
 
         Text("\(l10n.carePrivacyBadge) · \(l10n.careDisclaimer)")
             .font(.footnote)
@@ -110,8 +109,9 @@ struct HomeOptionalCareSection: View {
                         .foregroundStyle(palette.secondaryText)
                         .accessibilityHidden(true)
                 }
-                .padding(NotebookSpacing.md)
+                .padding(.vertical, NotebookSpacing.sm)
                 .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
@@ -127,7 +127,6 @@ struct HomeOptionalCareSection: View {
                 )
             }
         }
-        .notebookLedgerSurface(palette: palette)
     }
 }
 
@@ -169,7 +168,7 @@ private struct HomePinnedCareRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(NotebookSpacing.md)
+        .padding(.vertical, NotebookSpacing.sm)
     }
 
     private var lastEntryLabel: String {

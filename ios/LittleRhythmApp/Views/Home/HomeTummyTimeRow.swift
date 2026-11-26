@@ -33,7 +33,7 @@ struct HomeTummyTimeRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(NotebookSpacing.md)
+        .padding(.vertical, NotebookSpacing.sm)
     }
 
     private var subtitle: String? {

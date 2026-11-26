@@ -1,66 +1,153 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Three full-width Calm Premium (ADR-024) category-tinted quick-capture rows (`>= 52 pt`,
-/// AX5-safe, `PressableButtonStyle`, hierarchical SF Symbols, Hranjenje visually primary).
+/// Tactile 3-Pad Bedside Instrument Deck (ADR-025): prominent full-width `Hranjenje` pad
+/// above symmetrical 2-up `Pelena` | `Spavanje` pads (`68–72 pt`), automatic `ViewThatFits` /
+/// `AX5` vertical reflow, Night `0.5 pt` top specular highlight, `80 ms` `0.97` press-in, and
+/// daytime-only `.padPressIn` haptic.
 struct HomeQuickCaptureActions: View {
     let hasActiveSleep: Bool
     let l10n: L10n
     let palette: NurseryPalette
     let onOpenCapture: (CaptureSheetKind) -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(spacing: NotebookSpacing.sm) {
             Button {
                 onOpenCapture(.feed)
             } label: {
-                HomeCaptureTileRow(
-                    icon: "drop.fill", title: l10n.actionFeed, subtitle: l10n.feedModeQuick,
-                    background: palette.tintFeed, ink: palette.tintFeedInk, isPrimary: true, palette: palette
-                )
+                HomePrimaryFeedPad(title: l10n.actionFeed, subtitle: l10n.feedModeQuick, palette: palette)
             }
-            .buttonStyle(PressableButtonStyle())
+            .buttonStyle(BedsidePadButtonStyle())
             .accessibilityIdentifier("home.action.feed")
 
-            Button {
-                onOpenCapture(.diaper)
-            } label: {
-                HomeCaptureTileRow(
-                    icon: "leaf.fill", title: l10n.actionDiaper, subtitle: nil,
-                    background: palette.tintDiaper, ink: palette.tintDiaperInk, isPrimary: false, palette: palette
-                )
+            if dynamicTypeSize.isAccessibilitySize {
+                stackedSecondaryPads
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    twoUpSecondaryPads
+                    stackedSecondaryPads
+                }
             }
-            .buttonStyle(PressableButtonStyle())
-            .accessibilityIdentifier("home.action.diaper")
+        }
+    }
 
-            Button {
-                onOpenCapture(hasActiveSleep ? .editActiveSleep : .sleep)
-            } label: {
-                HomeCaptureTileRow(
-                    icon: "moon.zzz.fill", title: l10n.actionSleep,
-                    subtitle: hasActiveSleep ? l10n.sleepAdjustStartAction : l10n.sleepModeTimer,
-                    background: palette.tintSleep, ink: palette.tintSleepInk, isPrimary: false, palette: palette
-                )
-            }
-            .buttonStyle(PressableButtonStyle())
-            .accessibilityIdentifier("home.action.sleep")
+    private var twoUpSecondaryPads: some View {
+        EqualWidthTwoUpLayout(spacing: NotebookSpacing.sm) {
+            diaperPadButton(compactTwoUp: true)
+            sleepPadButton(compactTwoUp: true)
+        }
+    }
+
+    private var stackedSecondaryPads: some View {
+        VStack(spacing: NotebookSpacing.sm) {
+            diaperPadButton(compactTwoUp: false)
+            sleepPadButton(compactTwoUp: false)
+        }
+    }
+
+    private func diaperPadButton(compactTwoUp: Bool) -> some View {
+        Button {
+            onOpenCapture(.diaper)
+        } label: {
+            HomeSecondaryInstrumentPad(
+                icon: "leaf.fill", title: l10n.actionDiaper, subtitle: nil,
+                background: palette.tintDiaper, ink: palette.tintDiaperInk,
+                palette: palette, compactTwoUp: compactTwoUp
+            )
+        }
+        .buttonStyle(BedsidePadButtonStyle())
+        .accessibilityIdentifier("home.action.diaper")
+    }
+
+    private func sleepPadButton(compactTwoUp: Bool) -> some View {
+        Button {
+            onOpenCapture(hasActiveSleep ? .editActiveSleep : .sleep)
+        } label: {
+            HomeSecondaryInstrumentPad(
+                icon: "moon.zzz.fill", title: l10n.actionSleep,
+                subtitle: hasActiveSleep ? l10n.sleepAdjustStartAction : l10n.sleepModeTimer,
+                background: palette.tintSleep, ink: palette.tintSleepInk,
+                palette: palette, compactTwoUp: compactTwoUp
+            )
+        }
+        .buttonStyle(BedsidePadButtonStyle())
+        .accessibilityIdentifier("home.action.sleep")
+    }
+}
+
+private enum BedsideDeckMetrics {
+    static let padCornerRadius: CGFloat = 16
+    static let primaryPadMinHeight: CGFloat = 72
+    static let secondaryPadMinHeight: CGFloat = 70
+    static let nightSpecularOpacity: Double = 0.08
+    static let nightSpecularLineWidth: CGFloat = 0.5
+}
+
+/// Guarantees strict 50/50 cell widths and equal row height in 2-up mode while reporting
+/// `2 * maxIdealWidth + spacing` during `ViewThatFits` horizontal probing.
+private struct EqualWidthTwoUpLayout: Layout {
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard !subviews.isEmpty else { return .zero }
+        let count = CGFloat(subviews.count)
+        let totalSpacing = spacing * max(0, count - 1)
+        if let width = proposal.width, width.isFinite {
+            let cellWidth = max(0, (width - totalSpacing) / count)
+            let cellProposal = ProposedViewSize(width: cellWidth, height: nil)
+            let rowHeight = subviews.map { $0.sizeThatFits(cellProposal).height }.max() ?? 0
+            return CGSize(width: width, height: rowHeight)
+        }
+        let ideals = subviews.map { $0.sizeThatFits(.unspecified) }
+        let maxWidth = ideals.map(\.width).max() ?? 0
+        let maxHeight = ideals.map(\.height).max() ?? 0
+        return CGSize(width: maxWidth * count + totalSpacing, height: maxHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let count = CGFloat(subviews.count)
+        let totalSpacing = spacing * max(0, count - 1)
+        let cellWidth = max(0, (bounds.width - totalSpacing) / count)
+        let cellProposal = ProposedViewSize(width: cellWidth, height: bounds.height)
+        for (index, subview) in subviews.enumerated() {
+            let originX = bounds.minX + CGFloat(index) * (cellWidth + spacing)
+            subview.place(at: CGPoint(x: originX, y: bounds.minY), anchor: .topLeading, proposal: cellProposal)
         }
     }
 }
 
-private struct HomeCaptureTileRow: View {
+private struct HomePadIconBadge: View {
     let icon: String
-    let title: String
-    let subtitle: String?
-    let background: Color
     let ink: Color
-    let isPrimary: Bool
+    let palette: NurseryPalette
+    let size: CGFloat
+    let font: Font
+    let chipOpacity: Double
+
+    var body: some View {
+        ZStack {
+            Circle().fill(palette.surface.opacity(chipOpacity))
+            Image(systemName: icon)
+                .font(font).symbolRenderingMode(.hierarchical)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .foregroundStyle(ink).accessibilityHidden(true)
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+private struct HomePrimaryFeedPad: View {
+    let title: String
+    let subtitle: String
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
@@ -73,50 +160,168 @@ private struct HomeCaptureTileRow: View {
             } else {
                 HStack(spacing: NotebookSpacing.sm) {
                     iconBadge
-                    titleText
-                    Spacer(minLength: NotebookSpacing.xs)
-                    subtitleText
-                    if isPrimary {
-                        Image(systemName: "plus")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(ink).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        titleText
+                        subtitleText
                     }
+                    Spacer(minLength: NotebookSpacing.xs)
+                    Image(systemName: "plus")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(palette.tintFeedInk)
+                        .accessibilityHidden(true)
                 }
             }
         }
-        .padding(.horizontal, NotebookSpacing.md)
-        .padding(.vertical, isPrimary ? NotebookSpacing.md : NotebookSpacing.sm)
-        .frame(maxWidth: .infinity, minHeight: isPrimary ? 60 : NotebookSpacing.actionRowMinHeight, alignment: .leading)
-        .background(shape.fill(background))
-        .overlay(shape.stroke(isPrimary ? ink.opacity(0.45) : palette.border, lineWidth: isPrimary ? 1.5 : 1))
-        .contentShape(shape)
+        .padding(.horizontal, NotebookSpacing.md).padding(.vertical, NotebookSpacing.sm)
+        .frame(maxWidth: .infinity, minHeight: BedsideDeckMetrics.primaryPadMinHeight, alignment: .leading)
+        .bedsidePadSurface(
+            background: palette.tintFeed,
+            borderColor: palette.tintFeedInk.opacity(palette.resolvedTheme == .night ? 0.32 : 0.28),
+            palette: palette
+        )
     }
 
     private var iconBadge: some View {
-        let size: CGFloat = dynamicTypeSize.isAccessibilitySize ? 44 : 36
-        return ZStack {
-            Circle().fill(isPrimary ? palette.surface : palette.surface.opacity(0.75))
-            Image(systemName: icon)
-                .font(.body.weight(.semibold)).symbolRenderingMode(.hierarchical)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .foregroundStyle(ink).accessibilityHidden(true)
-        }
-        .frame(width: size, height: size)
+        HomePadIconBadge(
+            icon: "drop.fill", ink: palette.tintFeedInk, palette: palette,
+            size: dynamicTypeSize.isAccessibilitySize ? 44 : 40,
+            font: .body.weight(.semibold), chipOpacity: palette.resolvedTheme == .night ? 0.45 : 0.88
+        )
     }
 
     private var titleText: some View {
-        Text(title)
-            .titleRounded(.headline, weight: .semibold)
-            .foregroundStyle(palette.primaryText)
+        Text(title).titleRounded(.title3, weight: .semibold).foregroundStyle(palette.primaryText)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var subtitleText: some View {
+        Text(subtitle).font(.subheadline).foregroundStyle(palette.tintFeedInk)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct HomeSecondaryInstrumentPad: View {
+    let icon: String
+    let title: String
+    let subtitle: String?
+    let background: Color
+    let ink: Color
+    let palette: NurseryPalette
+    let compactTwoUp: Bool
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if compactTwoUp {
+                VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                    HStack(spacing: NotebookSpacing.xs) {
+                        iconBadge
+                        titleText
+                    }
+                    subtitleText
+                }
+                .padding(.horizontal, NotebookSpacing.sm).padding(.vertical, 10)
+                .frame(
+                    maxWidth: .infinity, minHeight: BedsideDeckMetrics.secondaryPadMinHeight,
+                    maxHeight: .infinity, alignment: .leading
+                )
+            } else {
+                HStack(spacing: NotebookSpacing.sm) {
+                    iconBadge
+                    VStack(alignment: .leading, spacing: 2) {
+                        titleText
+                        subtitleText
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, NotebookSpacing.md).padding(.vertical, NotebookSpacing.sm)
+                .frame(maxWidth: .infinity, minHeight: BedsideDeckMetrics.secondaryPadMinHeight, alignment: .leading)
+            }
+        }
+        .bedsidePadSurface(
+            background: background,
+            borderColor: palette.border.opacity(palette.resolvedTheme == .night ? 0.55 : 0.78),
+            palette: palette
+        )
+    }
+
+    private var iconBadge: some View {
+        let size: CGFloat = compactTwoUp ? 28 : (dynamicTypeSize.isAccessibilitySize ? 40 : 32)
+        return HomePadIconBadge(
+            icon: icon, ink: ink, palette: palette, size: size,
+            font: .subheadline.weight(.semibold), chipOpacity: palette.resolvedTheme == .night ? 0.42 : 0.80
+        )
+    }
+
+    private var titleText: some View {
+        Text(title).titleRounded(.headline, weight: .semibold).foregroundStyle(palette.primaryText)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
     private var subtitleText: some View {
         if let subtitle {
-            Text(subtitle)
-                .font(.subheadline)
-                .foregroundStyle(isPrimary ? ink : palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
+            Text(subtitle).font(.footnote).foregroundStyle(ink).fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+private struct BedsidePadSurfaceModifier: ViewModifier {
+    let background: Color
+    let borderColor: Color
+    let palette: NurseryPalette
+
+    @Environment(\.displayScale) private var displayScale
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: BedsideDeckMetrics.padCornerRadius, style: .continuous)
+        let hairline = 1.0 / max(displayScale, 1.0)
+        content
+            .background(shape.fill(background))
+            .overlay(shape.strokeBorder(borderColor, lineWidth: hairline))
+            .overlay {
+                if palette.resolvedTheme == .night {
+                    shape
+                        .inset(by: hairline)
+                        .strokeBorder(
+                            Color.white.opacity(BedsideDeckMetrics.nightSpecularOpacity),
+                            lineWidth: BedsideDeckMetrics.nightSpecularLineWidth
+                        )
+                        .mask(alignment: .top) {
+                            Rectangle().frame(height: BedsideDeckMetrics.padCornerRadius)
+                        }
+                }
+            }
+            .contentShape(shape)
+    }
+}
+
+private struct BedsidePadButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { PadBody(configuration: configuration) }
+
+    private struct PadBody: View {
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.motionClock) private var clock
+        @State private var pressInTrigger = 0
+        let configuration: Configuration
+
+        var body: some View {
+            let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
+            configuration.label
+                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
+                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
+                .animation(resolved.animation, value: configuration.isPressed)
+                .onChange(of: configuration.isPressed) { wasPressed, isPressed in
+                    if !wasPressed && isPressed { pressInTrigger += 1 }
+                }
+                .haptic(.padPressIn, trigger: pressInTrigger)
+        }
+    }
+}
+
+extension View {
+    fileprivate func bedsidePadSurface(background: Color, borderColor: Color, palette: NurseryPalette) -> some View {
+        modifier(BedsidePadSurfaceModifier(background: background, borderColor: borderColor, palette: palette))
     }
 }

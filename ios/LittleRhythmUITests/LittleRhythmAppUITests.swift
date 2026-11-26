@@ -60,6 +60,9 @@ final class LittleRhythmAppUITests: XCTestCase {
         startButton.tap()
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Poslednji podoj · —").exists)
+        XCTAssertTrue(app.buttons["home.action.feed"].exists)
+        XCTAssertTrue(app.buttons["home.action.diaper"].exists)
+        XCTAssertTrue(app.buttons["home.action.sleep"].exists)
         XCTAssertTrue(app.staticTexts["Poslednji zapisi"].waitForExistence(timeout: 5))
         let emptyHint = "Dodirni dugme iznad kada poželiš da zabeležiš prvi unos."
         XCTAssertTrue(elementContaining(in: app, text: emptyHint).exists)

@@ -1,7 +1,7 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Calm Premium (ADR-024) observational "Danas" block driven purely by `HomeDanasSummary`.
+/// Canvas-first (ADR-025) observational "Danas" telemetry driven purely by `HomeDanasSummary`.
 struct HomeDanasBlock: View {
     let summary: HomeDanasSummary
     let volumeUnit: VolumeUnit
@@ -19,7 +19,8 @@ struct HomeDanasBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            heroSection.padding(NotebookSpacing.md)
+            heroSection
+                .padding(.bottom, NotebookSpacing.md)
             NotebookHairlineDivider(palette: palette)
             DanasSecondaryRow(
                 icon: "leaf.fill", iconColor: palette.tintDiaperInk, title: l10n.actionDiaper,
@@ -37,33 +38,44 @@ struct HomeDanasBlock: View {
                 palette: palette, allowsNumericTransition: allowsNumericTransition
             )
         }
-        .notebookLedgerSurface(palette: palette)
         .accessibilityElement(children: .contain)
+        .accessibilityLabel(l10n.homeDanasTitle)
         .accessibilityIdentifier("home.danas")
     }
 
     private var heroSection: some View {
-        let heroText = feedHeroLine
+        let heroValue = feedHeroValue
         let detailText = feedDetailLine
         return HStack(alignment: .top, spacing: NotebookSpacing.md) {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                heroHeader
-                Text(heroText)
-                    .heroNumber(.title2, weight: .bold).foregroundStyle(palette.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                    .motion(.number, value: heroText)
+                VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                    heroEyebrow
+                    Text(heroValue)
+                        .heroNumber(.largeTitle, weight: .bold)
+                        .foregroundStyle(palette.primaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+                        .motion(.number, value: heroValue)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(feedHeroAccessibilityLabel)
+                .accessibilityAddTraits(.isHeader)
+
                 if let detailText {
                     Text(detailText)
-                        .font(.subheadline).monospacedDigit().foregroundStyle(palette.secondaryText)
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if summary.isEmpty {
                     Text(l10n.homeDanasEmptyHint)
-                        .font(.subheadline).foregroundStyle(palette.secondaryText)
+                        .font(.subheadline)
+                        .foregroundStyle(palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+
             if summary.isEmpty && !dynamicTypeSize.isAccessibilitySize {
                 MascotView(
                     state: .sleeping,
@@ -76,36 +88,49 @@ struct HomeDanasBlock: View {
     }
 
     @ViewBuilder
-    private var heroHeader: some View {
-        let title = Text(l10n.homeDanasTitle)
-            .titleRounded(.subheadline, weight: .semibold)
+    private var heroEyebrow: some View {
+        let label = Text(l10n.homeDanasLastFeedPrefix)
+            .font(.subheadline)
             .foregroundStyle(palette.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-        let countTag = summary.today.feedCount.map { count in
-            let countLabel = l10n.homeDanasFeedCount(count)
-            return Text(dynamicTypeSize.isAccessibilitySize ? countLabel : "· \(countLabel)")
-                .font(.footnote).monospacedDigit().foregroundStyle(palette.secondaryText)
+        let countTag = feedTodayTag.map { tag in
+            Text(tag)
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                .motion(.number, value: count)
+                .motion(.number, value: tag)
         }
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                title
+                label
                 countTag
             }
         } else {
-            HStack(spacing: NotebookSpacing.xs) {
-                title
-                countTag
+            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
+                label
+                if let countTag {
+                    Spacer(minLength: NotebookSpacing.xs)
+                    countTag
+                }
             }
         }
     }
 
-    private var feedHeroLine: String {
-        guard let lastFeed = summary.lastFeed else { return "\(l10n.homeDanasLastFeedPrefix) · —" }
-        return "\(l10n.homeDanasLastFeedPrefix) · \(l10n.homeDanasRelativeTime(seconds: lastFeed.elapsedSeconds))"
+    private var feedHeroValue: String {
+        guard let lastFeed = summary.lastFeed else { return "—" }
+        return l10n.homeDanasRelativeTime(seconds: lastFeed.elapsedSeconds)
+    }
+
+    private var feedTodayTag: String? {
+        summary.today.feedCount.map { "\(l10n.homeDanasFeedCount($0)) \(l10n.homeDanasTodaySuffix)" }
+    }
+
+    private var feedHeroAccessibilityLabel: String {
+        let base = "\(l10n.homeDanasLastFeedPrefix) · \(feedHeroValue)"
+        guard let feedTodayTag else { return base }
+        return "\(base), \(feedTodayTag)"
     }
 
     private var feedDetailLine: String? {
@@ -180,31 +205,45 @@ private struct DanasSecondaryRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, NotebookSpacing.md)
         .padding(.vertical, NotebookSpacing.sm)
         .accessibilityElement(children: .combine)
     }
 
     private var iconView: some View {
         Image(systemName: icon)
-            .font(.subheadline.weight(.regular)).symbolRenderingMode(.hierarchical)
+            .font(.subheadline.weight(.regular))
+            .symbolRenderingMode(.hierarchical)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .foregroundStyle(iconColor).frame(minWidth: 20, alignment: .center).accessibilityHidden(true)
+            .foregroundStyle(iconColor)
+            .frame(minWidth: 20, alignment: .center)
+            .accessibilityHidden(true)
     }
+
     private var titleText: some View {
-        Text(title).font(.subheadline).foregroundStyle(palette.secondaryText)
+        Text(title)
+            .font(.subheadline)
+            .foregroundStyle(palette.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+            .layoutPriority(1)
     }
+
     private var valueText: some View {
         Text(primaryValue)
-            .font(.body).monospacedDigit().foregroundStyle(palette.primaryText)
+            .font(.body)
+            .monospacedDigit()
+            .foregroundStyle(palette.primaryText)
             .fixedSize(horizontal: false, vertical: true)
             .contentTransition(allowsNumericTransition ? .numericText() : .identity)
             .motion(.number, value: primaryValue)
     }
-    @ViewBuilder private var todayTagText: some View {
+
+    @ViewBuilder
+    private var todayTagText: some View {
         if let todayTag {
             Text(todayTag)
-                .font(.footnote).monospacedDigit().foregroundStyle(palette.secondaryText)
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

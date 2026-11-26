@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Thin 1pt hairline divider separating aligned notebook ledger rows.
+/// Crisp physical-pixel (`1 / displayScale`) hairline divider separating notebook canvas rows.
 public struct NotebookHairlineDivider: View {
     let palette: NurseryPalette
+
+    @Environment(\.displayScale) private var displayScale
 
     public init(palette: NurseryPalette) {
         self.palette = palette
@@ -11,7 +13,7 @@ public struct NotebookHairlineDivider: View {
     public var body: some View {
         Rectangle()
             .fill(palette.border)
-            .frame(height: NotebookSpacing.dividerHeight)
+            .frame(height: 1.0 / max(displayScale, 1.0))
     }
 }
 

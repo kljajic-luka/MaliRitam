@@ -8,9 +8,9 @@ private enum HomeLaunchAppearanceState {
     static var hasAnimatedFirstAppear = false
 }
 
-/// Calm Premium (v3, ADR-024) home screen with prominent active timers, the observational
-/// `"Danas"` block, 3 category-tinted quick-capture tiles, shared `"Poslednji zapisi"` ledger,
-/// and below-the-fold companions (`Dnevna nega`, `Vreme na stomaku`, Brain micro-insight).
+/// Tactile & Canvas Craft v4 (ADR-025) home screen with unboxed `"Danas"` hero telemetry,
+/// the 3-pad bedside instrument deck, unboxed `"Poslednji zapisi"` ledger, prominent active
+/// timer strips, and below-the-fold companions (`Dnevna nega`, `Vreme na stomaku`, micro-insight).
 public struct HomeView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -113,7 +113,7 @@ public struct HomeView: View {
         let hasActiveTimer = store.home.activeSleep != nil || store.home.activeFeed != nil
 
         return ScrollView {
-            VStack(alignment: .leading, spacing: NotebookSpacing.screenInset) {
+            VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
                 topSections(
                     summary: summary,
                     hasActiveTimer: hasActiveTimer,
@@ -123,13 +123,15 @@ public struct HomeView: View {
                 )
 
                 NotebookHairlineDivider(palette: palette)
+                    .padding(.vertical, NotebookSpacing.xs)
                     .homeAppearStagger(index: 3, isVisible: hasAppeared)
 
                 companionSections(now: now, timeZone: timeZone, locale: locale)
                     .homeAppearStagger(index: 4, isVisible: hasAppeared)
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
-            .padding(.vertical, NotebookSpacing.md)
+            .padding(.top, NotebookSpacing.md)
+            .padding(.bottom, NotebookSpacing.xl)
         }
         .background(palette.background)
     }
