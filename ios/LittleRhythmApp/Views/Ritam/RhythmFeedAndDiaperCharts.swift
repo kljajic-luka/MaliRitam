@@ -22,7 +22,7 @@ struct RhythmFeedChartCard: View {
         max(4, chronologicalDays.map(\.feedCount).max() ?? 0) + 1
     }
 
-    private var dayKeys: [String] { chronologicalDays.map(\.localDateKey) }
+    private var dayKeys: [String] { chronologicalDays.map(\.dateKey) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -165,7 +165,7 @@ struct RhythmDiaperChartCard: View {
     private var wetLabel: String { pick("Mokre", "Wet") }
     private var dirtyLabel: String { pick("Prljave", "Dirty") }
     private var noDetailsLabel: String { pick("Bez detalja", "No details") }
-    private var dayKeys: [String] { chronologicalDays.map(\.localDateKey) }
+    private var dayKeys: [String] { chronologicalDays.map(\.dateKey) }
 
     private var legendItems: [RhythmLegendItem] {
         let hasUnspecifiedOnlyDay = chronologicalDays.contains {

@@ -50,7 +50,7 @@ private struct RhythmSleepChartCard: View {
 
     private var dayLabel: String { pick("Dan", "Day") }
     private var nightLabel: String { pick("Noć", "Night") }
-    private var dayKeys: [String] { chronologicalDays.map(\.localDateKey) }
+    private var dayKeys: [String] { chronologicalDays.map(\.dateKey) }
 
     private var upperBound: Double {
         let maxSleep = max(
