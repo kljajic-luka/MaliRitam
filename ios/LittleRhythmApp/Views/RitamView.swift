@@ -36,10 +36,6 @@ public struct RitamView: View {
         return days[clampedSelectedIndex]
     }
 
-    private func pick(_ serbian: String, _ english: String) -> String {
-        locale == .srLatn ? serbian : english
-    }
-
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
@@ -80,6 +76,8 @@ public struct RitamView: View {
             )
             .presentationDetents([.medium, .large])
             .presentationBackground(palette.background)
+            .hapticsEnabled(store.preferences.hapticsEnabled)
+            .motionClock(store.clock)
         }
         .onChange(of: days.count) { _, newCount in
             if newCount > 0 && selectedDayIndex >= newCount { selectedDayIndex = 0 }
@@ -113,9 +111,9 @@ public struct RitamView: View {
 
                 RhythmLegendRow(
                     items: [
-                        RhythmLegendItem(color: palette.chartDaySleep, title: pick("Dan", "Day")),
-                        RhythmLegendItem(color: palette.chartNightSleep, title: pick("Noć", "Night")),
-                        RhythmLegendItem(color: palette.chartFeedMarker, title: pick("Hranjenje", "Feed")),
+                        RhythmLegendItem(color: palette.chartDaySleep, title: store.l10n.rhythmSegmentsDayTag),
+                        RhythmLegendItem(color: palette.chartNightSleep, title: store.l10n.rhythmSegmentsNightTag),
+                        RhythmLegendItem(color: palette.chartFeedMarker, title: store.l10n.actionFeed),
                     ],
                     palette: palette
                 )

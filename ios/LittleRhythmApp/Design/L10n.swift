@@ -96,6 +96,12 @@ public struct L10n: Sendable {
     public var homeDanasBottleLabel: String { pick("Bočica", "Bottle") }
     public var homeDanasSleepActive: String { pick("U toku", "In progress") }
     public var homeDanasTodaySuffix: String { pick("danas", "today") }
+    public func homeDanasFeedCount(_ count: Int) -> String {
+        if locale == .srLatn {
+            return SerbianFormatter.formatPlural(count: count, one: "podoj", few: "podoja", many: "podoja")
+        }
+        return count == 1 ? "1 feed" : "\(count) feeds"
+    }
     public var homeDanasEmptyHint: String { pick("Još nema unosa za danas.", "No entries logged yet today.") }
     public var homeEmptyLedgerTitle: String { pick("Još nema zabeleženih unosa.", "No entries recorded yet.") }
     public var homeEmptyLedgerHint: String {

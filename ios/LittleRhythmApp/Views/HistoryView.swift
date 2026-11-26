@@ -238,6 +238,8 @@ public struct HistoryView: View {
             .presentationDragIndicator(.visible)
             .presentationBackground(palette.background)
             .tint(palette.accent)
+            .hapticsEnabled(store.preferences.hapticsEnabled)
+            .motionClock(store.clock)
     }
 
     private func openCareManagement() {

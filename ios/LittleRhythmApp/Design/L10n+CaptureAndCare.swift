@@ -79,6 +79,15 @@ extension L10n {
     }
     public var scienceHeaderTitle: String { pick("Nauka koja donosi mir", "Science that brings calm") }
     public var scienceDecoderTitle: String { pick("Da li je ovo normalno?", "Is this normal?") }
+    public var scienceDecoderAttribution: String {
+        pick(
+            "Dr Mark Blumberg, University of Iowa · Česta ponašanja u ranom snu",
+            "Dr. Mark Blumberg, University of Iowa · Common early sleep behaviors"
+        )
+    }
+    public var scienceDecoderWhenToCheckTitle: String {
+        pick("Kada proveriti sa pedijatrom", "When to check with a pediatrician")
+    }
     public var scienceDisclaimer: String {
         pick(
             "Opšte naučne informacije o ranom razvoju — nisu zamena za savet pedijatra.",

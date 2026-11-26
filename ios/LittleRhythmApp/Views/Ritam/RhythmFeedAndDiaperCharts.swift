@@ -10,6 +10,10 @@ struct RhythmFeedChartCard: View {
     let locale: AppLocale
     let timeZone: TimeZone
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
+    @State private var hasDrawn = false
+
     private func pick(_ serbian: String, _ english: String) -> String {
         locale == .srLatn ? serbian : english
     }
@@ -17,6 +21,8 @@ struct RhythmFeedChartCard: View {
     private var upperBound: Int {
         max(4, chronologicalDays.map(\.feedCount).max() ?? 0) + 1
     }
+
+    private var dayKeys: [String] { chronologicalDays.map(\.localDateKey) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -56,11 +62,14 @@ struct RhythmFeedChartCard: View {
     }
 
     private var feedChart: some View {
-        Chart {
-            feedMarks
+        let resolved = MotionResolver.resolve(.draw, reduceMotion: reduceMotion, clock: clock)
+        let revealScale: Double = (reduceMotion || resolved.animation == nil || hasDrawn) ? 1.0 : 0.0
+
+        return Chart {
+            feedMarks(revealScale: revealScale)
         }
         .chartLegend(.hidden)
-        .chartYScale(domain: 0...upperBound)
+        .chartYScale(domain: 0...Double(upperBound))
         .chartYAxis {
             AxisMarks(position: .leading) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
@@ -86,19 +95,34 @@ struct RhythmFeedChartCard: View {
             }
         }
         .frame(height: 155)
+        .animation(resolved.animation, value: revealScale)
+        .task {
+            if !hasDrawn { hasDrawn = true }
+        }
+        .onChange(of: dayKeys) { _, _ in
+            guard !reduceMotion, resolved.animation != nil else {
+                hasDrawn = true
+                return
+            }
+            hasDrawn = false
+            Task { @MainActor in hasDrawn = true }
+        }
+        .onChange(of: reduceMotion) { _, isReduced in
+            if isReduced { hasDrawn = true }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(pick("Hranjenja po danima", "Feeds by day"))
         .accessibilityValue(feedChartAccessibilitySummary())
     }
 
     @ChartContentBuilder
-    private var feedMarks: some ChartContent {
+    private func feedMarks(revealScale: Double) -> some ChartContent {
         ForEach(chronologicalDays) { day in
             let xLabel = RhythmDayFormatters.chartAxisLabel(for: day, timeZone: timeZone, locale: locale)
             if day.feedCount == 0 {
                 BarMark(
                     x: .value(pick("Datum", "Date"), xLabel),
-                    y: .value(pick("Broj", "Count"), 0)
+                    y: .value(pick("Broj", "Count"), 0.0)
                 )
                 .foregroundStyle(Color.clear)
                 .annotation(position: .top, alignment: .center) {
@@ -109,7 +133,7 @@ struct RhythmFeedChartCard: View {
             } else {
                 BarMark(
                     x: .value(pick("Datum", "Date"), xLabel),
-                    y: .value(pick("Broj", "Count"), day.feedCount)
+                    y: .value(pick("Broj", "Count"), Double(day.feedCount) * revealScale)
                 )
                 .foregroundStyle(palette.chartFeedMarker)
             }
@@ -130,6 +154,10 @@ struct RhythmDiaperChartCard: View {
     let locale: AppLocale
     let timeZone: TimeZone
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
+    @State private var hasDrawn = false
+
     private func pick(_ serbian: String, _ english: String) -> String {
         locale == .srLatn ? serbian : english
     }
@@ -137,6 +165,7 @@ struct RhythmDiaperChartCard: View {
     private var wetLabel: String { pick("Mokre", "Wet") }
     private var dirtyLabel: String { pick("Prljave", "Dirty") }
     private var noDetailsLabel: String { pick("Bez detalja", "No details") }
+    private var dayKeys: [String] { chronologicalDays.map(\.localDateKey) }
 
     private var legendItems: [RhythmLegendItem] {
         let hasUnspecifiedOnlyDay = chronologicalDays.contains {
@@ -176,8 +205,11 @@ struct RhythmDiaperChartCard: View {
     }
 
     private var diaperChart: some View {
-        Chart {
-            diaperMarks
+        let resolved = MotionResolver.resolve(.draw, reduceMotion: reduceMotion, clock: clock)
+        let revealScale: Double = (reduceMotion || resolved.animation == nil || hasDrawn) ? 1.0 : 0.0
+
+        return Chart {
+            diaperMarks(revealScale: revealScale)
         }
         .chartForegroundStyleScale([
             wetLabel: palette.chartDiaperWet,
@@ -185,7 +217,7 @@ struct RhythmDiaperChartCard: View {
             noDetailsLabel: palette.secondaryText,
         ])
         .chartLegend(.hidden)
-        .chartYScale(domain: 0...upperBound)
+        .chartYScale(domain: 0...Double(upperBound))
         .chartYAxis {
             AxisMarks(position: .leading) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
@@ -211,19 +243,34 @@ struct RhythmDiaperChartCard: View {
             }
         }
         .frame(height: 155)
+        .animation(resolved.animation, value: revealScale)
+        .task {
+            if !hasDrawn { hasDrawn = true }
+        }
+        .onChange(of: dayKeys) { _, _ in
+            guard !reduceMotion, resolved.animation != nil else {
+                hasDrawn = true
+                return
+            }
+            hasDrawn = false
+            Task { @MainActor in hasDrawn = true }
+        }
+        .onChange(of: reduceMotion) { _, isReduced in
+            if isReduced { hasDrawn = true }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(pick("Pelene po danima", "Diapers by day"))
         .accessibilityValue(diaperChartAccessibilitySummary())
     }
 
     @ChartContentBuilder
-    private var diaperMarks: some ChartContent {
+    private func diaperMarks(revealScale: Double) -> some ChartContent {
         ForEach(chronologicalDays) { day in
             let xLabel = RhythmDayFormatters.chartAxisLabel(for: day, timeZone: timeZone, locale: locale)
             if day.totalDiapers == 0 {
                 BarMark(
                     x: .value(pick("Datum", "Date"), xLabel),
-                    y: .value(pick("Broj", "Count"), 0)
+                    y: .value(pick("Broj", "Count"), 0.0)
                 )
                 .foregroundStyle(Color.clear)
                 .annotation(position: .top, alignment: .center) {
@@ -234,21 +281,21 @@ struct RhythmDiaperChartCard: View {
             } else if day.wetDiapers == 0 && day.dirtyDiapers == 0 {
                 BarMark(
                     x: .value(pick("Datum", "Date"), xLabel),
-                    y: .value(pick("Broj", "Count"), day.totalDiapers)
+                    y: .value(pick("Broj", "Count"), Double(day.totalDiapers) * revealScale)
                 )
                 .foregroundStyle(by: .value(pick("Stanje", "State"), noDetailsLabel))
             } else {
                 if day.wetDiapers > 0 {
                     BarMark(
                         x: .value(pick("Datum", "Date"), xLabel),
-                        y: .value(pick("Broj", "Count"), day.wetDiapers)
+                        y: .value(pick("Broj", "Count"), Double(day.wetDiapers) * revealScale)
                     )
                     .foregroundStyle(by: .value(pick("Stanje", "State"), wetLabel))
                 }
                 if day.dirtyDiapers > 0 {
                     BarMark(
                         x: .value(pick("Datum", "Date"), xLabel),
-                        y: .value(pick("Broj", "Count"), day.dirtyDiapers)
+                        y: .value(pick("Broj", "Count"), Double(day.dirtyDiapers) * revealScale)
                     )
                     .foregroundStyle(by: .value(pick("Stanje", "State"), dirtyLabel))
                 }

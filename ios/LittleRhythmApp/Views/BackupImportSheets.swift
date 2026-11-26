@@ -209,7 +209,7 @@ public struct BackupImportSheet: View {
                 .padding(NotebookSpacing.sm)
                 .frame(minHeight: NotebookSpacing.minHitTarget)
                 .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                         .fill(palette.elevatedSurface)
                 )
                 .onChange(of: exportPassphrase) { _, newValue in
@@ -229,7 +229,7 @@ public struct BackupImportSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(minHeight: NotebookSpacing.minHitTarget)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
                 }
@@ -249,13 +249,17 @@ public struct BackupImportSheet: View {
                 )
                 .disabled(store.isSubmitting)
 
+                if store.isSubmitting {
+                    cryptoWorkingRow(status: l10n.backupPreparingStatus)
+                }
+
                 if let url = preparedBackupURL {
                     ShareLink(item: url) {
                         Label(
                             pick("Podeli ili sačuvaj kopiju", "Share or save backup"),
                             systemImage: "square.and.arrow.up"
                         )
-                        .font(.headline.weight(.semibold))
+                        .titleRounded(.headline)
                         .foregroundStyle(palette.onAccentText)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
@@ -365,7 +369,7 @@ public struct BackupImportSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(minHeight: NotebookSpacing.minHitTarget)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
 
@@ -404,7 +408,7 @@ public struct BackupImportSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
 
@@ -429,6 +433,10 @@ public struct BackupImportSheet: View {
                         )
                     )
                     .disabled(store.isSubmitting)
+
+                    if store.isSubmitting {
+                        cryptoWorkingRow(status: l10n.backupImportingStatus)
+                    }
                 }
             }
             .nurseryCard(palette: palette)
@@ -584,7 +592,7 @@ public struct BackupImportSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
 
@@ -611,6 +619,10 @@ public struct BackupImportSheet: View {
                         )
                     )
                     .disabled(store.isSubmitting)
+
+                    if store.isSubmitting {
+                        cryptoWorkingRow(status: l10n.backupImportingStatus)
+                    }
                 }
             }
             .nurseryCard(palette: palette)
@@ -690,7 +702,7 @@ public struct BackupImportSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
 
@@ -716,10 +728,31 @@ public struct BackupImportSheet: View {
                         )
                     )
                     .disabled(store.isSubmitting)
+
+                    if store.isSubmitting {
+                        cryptoWorkingRow(status: l10n.backupImportingStatus)
+                    }
                 }
             }
             .nurseryCard(palette: palette)
         }
+    }
+
+    private func cryptoWorkingRow(status: String) -> some View {
+        HStack(spacing: NotebookSpacing.sm) {
+            MascotView(state: .resting, palette: palette, size: 48)
+            Text(status)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(NotebookSpacing.sm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                .fill(palette.elevatedSurface)
+        )
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - File Import Handler

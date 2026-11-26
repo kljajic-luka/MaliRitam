@@ -1022,6 +1022,23 @@
         }
       }
     },
+    "backup.importingStatus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processing backup..."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obrada rezervne kopije..."
+          }
+        }
+      }
+    },
     "backup.lastExported.date": {
       "extractionState": "manual",
       "localizations": {
@@ -1052,6 +1069,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Poslednja pripremljena kopija: Još nije pripremljena"
+          }
+        }
+      }
+    },
+    "backup.preparingStatus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing encrypted backup..."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priprema šifrovane kopije..."
           }
         }
       }
@@ -3980,6 +4014,57 @@
         }
       }
     },
+    "home.danas.feedCount.few": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld feeds"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld podoja"
+          }
+        }
+      }
+    },
+    "home.danas.feedCount.many": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld feeds"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld podoja"
+          }
+        }
+      }
+    },
+    "home.danas.feedCount.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 feed"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 podoj"
+          }
+        }
+      }
+    },
     "home.danas.lastFeedPrefix": {
       "extractionState": "manual",
       "localizations": {
@@ -4762,6 +4847,91 @@
         }
       }
     },
+    "postcard.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied to clipboard"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopirano u privremenu memoriju"
+          }
+        }
+      }
+    },
+    "postcard.copyAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy message"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiraj poruku"
+          }
+        }
+      }
+    },
+    "postcard.previewTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 24 hours message preview"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregled poruke za poslednja 24 sata"
+          }
+        }
+      }
+    },
+    "postcard.privacyNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This message includes only recorded observations from the last 24 hours, excluding private care logs and any assessments."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poruka prikazuje samo zabeležene unose iz poslednja 24 sata, bez privatne evidencije nege i bez procena."
+          }
+        }
+      }
+    },
+    "postcard.shareAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share postcard"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podeli razglednicu"
+          }
+        }
+      }
+    },
     "privacy.shield.subtitle": {
       "extractionState": "manual",
       "localizations": {
@@ -4847,6 +5017,23 @@
         }
       }
     },
+    "science.decoder.attribution": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dr. Mark Blumberg, University of Iowa · Common early sleep behaviors"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dr Mark Blumberg, University of Iowa · Česta ponašanja u ranom snu"
+          }
+        }
+      }
+    },
     "science.decoder.title": {
       "extractionState": "manual",
       "localizations": {
@@ -4860,6 +5047,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Da li je ovo normalno?"
+          }
+        }
+      }
+    },
+    "science.decoder.whenToCheckTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When to check with a pediatrician"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kada proveriti sa pedijatrom"
           }
         }
       }

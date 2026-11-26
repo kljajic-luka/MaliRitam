@@ -92,6 +92,8 @@ public struct CareItemsManagementSheet: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(palette.background)
                 .tint(palette.accent)
+                .hapticsEnabled(store.preferences.hapticsEnabled)
+                .motionClock(store.clock)
             }
             .alert(
                 l10n.careDuplicateConfirmTitle,
@@ -442,16 +444,16 @@ public struct CareItemsManagementSheet: View {
                 .foregroundStyle(palette.secondaryText)
 
             if store.activeCareItems.isEmpty {
-                Text(
-                    pick(
+                EmptyStateView(
+                    state: .privacy,
+                    title: l10n.historyEmptyCareTitle,
+                    message: pick(
                         "Još nema sačuvanih stavki. Možeš da izabereš šablon iznad ili dodaš svoju stavku.",
                         "No saved items yet. Choose a template above or add your own item."
-                    )
+                    ),
+                    palette: palette,
+                    compact: true
                 )
-                .font(.body)
-                .foregroundStyle(palette.secondaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .nurseryCard(palette: palette)
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(store.activeCareItems.enumerated()), id: \.element.id) { index, item in
@@ -474,7 +476,7 @@ public struct CareItemsManagementSheet: View {
         return VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
                 Text(item.name)
-                    .font(.headline.weight(.semibold))
+                    .titleRounded(.headline)
                     .foregroundStyle(palette.primaryText)
 
                 Spacer(minLength: NotebookSpacing.xs)
@@ -486,7 +488,7 @@ public struct CareItemsManagementSheet: View {
                         .padding(.horizontal, NotebookSpacing.xs)
                         .padding(.vertical, 3)
                         .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            Capsule(style: .continuous)
                                 .fill(palette.elevatedSurface)
                         )
                 }
@@ -610,7 +612,7 @@ public struct CareItemsManagementSheet: View {
                 .padding(.horizontal, NotebookSpacing.sm)
                 .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
                 .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                         .fill(palette.elevatedSurface)
                 )
         }
@@ -627,7 +629,7 @@ public struct CareItemsManagementSheet: View {
                 .padding(.horizontal, NotebookSpacing.sm)
                 .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
                 .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                         .fill(palette.elevatedSurface)
                 )
         }
@@ -649,7 +651,7 @@ public struct CareItemsManagementSheet: View {
                 .padding(.horizontal, NotebookSpacing.sm)
                 .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
                 .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                         .fill(palette.elevatedSurface)
                 )
         }
@@ -797,7 +799,7 @@ private struct CareCustomLogSheet: View {
                     }
 
                     Text(item.name)
-                        .font(.headline.weight(.semibold))
+                        .titleRounded(.headline)
                         .foregroundStyle(palette.primaryText)
 
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 98), spacing: NotebookSpacing.xs)], spacing: NotebookSpacing.xs) {

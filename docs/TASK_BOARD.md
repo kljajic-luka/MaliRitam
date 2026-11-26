@@ -3,20 +3,21 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-26T12:46:00Z`
-- **Verified `main` Head:** `90a95ea` (`#44` Session 12 `PREMIUM-UI-012` at `a5d1201` + `#45` static `maliritam.com` site at `90a95ea` squash-merged on `main`; `111/111` tests, `356/356` bilingual keys, `54/54` WCAG pairs, `62/62` hook & sensor tests, `check-site.py` PASS)
+- **Last Updated (UTC):** `2026-11-26T13:16:00Z`
+- **Verified `main` Head:** `c49cd11` (`#46` Session 13 `PREMIUM-QA-013` RC audit + 3–5 night physical-iPhone test sheet merged on `main`; `111/111` tests, `356/356` bilingual keys, `54/54` WCAG pairs, `62/62` hook & sensor tests, `check-site.py` PASS)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **S13** | `chore/premium-rc-audit` | **Account C** *(Governance / QA Audit)* | `PREMIUM-QA-013` Calm Premium code-level RC audit (`docs/design/PREMIUM_RC_AUDIT.md`, 8-dimension screen rubric, top 3 template-like items, 16-item Session 14 fix list, invariant re-check) + `ios/QA_DEVICE_RUNBOOK.md` §6 3–5 night physical-iPhone test sheet + living docs sync (`0` Swift changes; visual/video checks marked `BLOCKED` until ~1 Dec quota reset) | Open against `main` — local `./scripts/check.sh --base origin/main` PASS + `/independent-review` clean; awaiting Product Owner approval before merge |
+| **S14** | `polish/premium-last-40` | **Account A** *(UI / A11y / Widgets / L10n)* | `PREMIUM-UI-014`: Calm Premium v3 last-40% audit polish (`#1–#3`, `#5–#16` from `docs/design/PREMIUM_RC_AUDIT.md`; `#4` `AppStore.swift` timer haptics deferred to Account B), `368/368` bilingual keys, Night v3 Live Activities & `UISegmentedControl`, `.sleeping`/`.resting`/`.reading` mascot wiring, `draw` motion on 7-day charts, nested sheet environment parity, `testReduceMotionCalmFallback()` (`+139` net Swift LOC) | Open against `main` — local `./scripts/check.sh --base origin/main` PASS + `/independent-review` `APPROVE WITH MINOR NOTES` (notes fixed); awaiting Account C review & Product Owner approval |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#46** | `c49cd11` | **Account C** *(Governance / QA Audit)* | **MERGED** — `PREMIUM-QA-013` Calm Premium code-level RC audit (`docs/design/PREMIUM_RC_AUDIT.md`, 8-dimension screen rubric, top 3 template-like items, 16-item Session 14 fix list, invariant re-check) + `ios/QA_DEVICE_RUNBOOK.md` §6 3–5 night physical-iPhone test sheet + living docs sync (`0` Swift changes; visual/video checks marked `BLOCKED` until ~1 Dec quota reset). |
 | **#45** | `90a95ea` | **Account C** *(Governance / Docs / Site)* | **MERGED** — Static email-free `maliritam.com` Cloudflare Pages site (`site/{index,404}.html`, `site/{privacy,terms,feedback}/index.html`, `site/assets/site.css`, web-optimized Day/Night gouache hedgehog 02 assets, strict `site/_headers`, iPad Safari `site/README.md`), scrubbed `ios/PRIVACY_AND_APP_STORE_PACK.md` §1 word-for-word parity, and automated `scripts/check-site.py` wired into `scripts/check.sh`. |
 | **#44** | `a5d1201` | **Account A** *(S12)* | **MERGED** — `PREMIUM-UI-012`: Calm Premium v3 consistency sweep — `Nauka` split & polish (`Views/Nauka/*.swift`), `Settings*` subviews, `FamilyPostcardSheet`, `FeedbackSheet`, `HomeFeedbackPromptCard`, `NurseryButtonStyles` `press` parity, 7 small style-only fixes, Night v3 3 a.m. audit, `356/356` bilingual keys (`+244` net Swift LOC). |
 | **#43** | `41a89bc` | **Account C** *(Governance / Docs)* | **MERGED** — Recorded paid Apple Developer Program enrollment (`$99/yr`, Individual — `PAID & ACTIVE`), intentional rejection of PostHog / Loops / Canny-UserJot (`FeedbackSheet` `#27` + silent pilot sessions + Day-7/21 check-ins), pre-`v1.0` Calm Premium 6.9" screenshots, Serbia/Balkans-first `v1.0` (holding US/UK/EU/CH for `v1.1`), and calm email-free `maliritam.com` Cloudflare Pages landing page. |
@@ -51,7 +52,7 @@
 
 | Locked File Path | Locked By | Reason / Unlock Condition |
 |---|---|---|
-| *(none)* | — | **Session 13 lock released at PR closeout.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
+| *(none)* | — | **Session 14 lock released at PR closeout.** Run **1 session at a time** so `HANDOFF.md` and `TASK_BOARD.md` stay conflict-free. |
 
 ## Blocked Queue & External Gates
 
@@ -77,8 +78,8 @@
    - **S11 (`Account A`, PR #42 MERGED — `df4fc64`):** Gouache hedgehog 02 mascot assets (`design/mascot/incoming/` -> `Assets.xcassets/Mascot/*.imageset`) + zero-SDK SwiftUI `MascotView` + `EmptyStateView` wiring + 3-step Ellie-style onboarding (save-moment peek skipped for Build #2).
    - **S12 (`Account A`, PR #44 MERGED — `a5d1201`):** `Nauka` split & polish, Settings subviews, `FamilyPostcardSheet`, `FeedbackSheet`, `HomeFeedbackPromptCard`, `NurseryButtonStyles` `press` parity, global consistency fixes, and Night v3 3 a.m. audit (`356/356` bilingual keys).
    - **Static Site (`Account C`, PR #45 MERGED — `90a95ea`):** Calm, email-free Cloudflare Pages site under `site/` (`/`, `/privacy/`, `/terms/`, `/feedback/`, `404.html`, `_headers`, iPad Safari `README.md`) + `scripts/check-site.py`.
-   - **S13 (`Account C`, OPEN FOR REVIEW — `chore/premium-rc-audit`):** `PREMIUM-QA-013` code-level RC audit (`docs/design/PREMIUM_RC_AUDIT.md`, 16-item Session 14 fix list) + `ios/QA_DEVICE_RUNBOOK.md` §6 3–5 night physical-iPhone test sheet (Tier 4 visual/video pass stays `BLOCKED` until ~1 Dec quota reset).
-   - **S14 (`Account A`, NEXT):** Last-40% polish implementing `docs/design/PREMIUM_RC_AUDIT.md` §3 + Luka's physical iPhone Build #1 notes (3–5 nights in a dark room) before inviting moms to Build #2.
+   - **S13 (`Account C`, PR #46 MERGED — `c49cd11`):** `PREMIUM-QA-013` code-level RC audit (`docs/design/PREMIUM_RC_AUDIT.md`, 16-item Session 14 fix list) + `ios/QA_DEVICE_RUNBOOK.md` §6 3–5 night physical-iPhone test sheet (Tier 4 visual/video pass stays `BLOCKED` until ~1 Dec quota reset).
+   - **S14 (`Account A`, OPEN FOR REVIEW — `polish/premium-last-40`):** Last-40% polish implementing `#1–#3`, `#5–#16` from `docs/design/PREMIUM_RC_AUDIT.md` (`#4` `AppStore.swift` timer haptics deferred to Account B; `368/368` keys). After Account C review & merge -> optional Account B fix `#4` (`AppStore.swift`) and post-Dec-1 Tier 4 pass + TestFlight Build #1/#2 before inviting moms to Build #2.
 2. **Post-Build-#1 Pilot & Pre-`v1.0` Launch Staging (`Account A/B/C`, Founder Decision #8):**
    - Run the 10–30 family Serbia TestFlight pilot using zero-SDK **`FeedbackSheet` (`PR #27`)**, **3–5 ten-minute silent "watch-them-tap" sessions** ([`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) Phase 3), and **Day-7 / Day-21 check-ins** (**PostHog analytics, Loops programmatic email drips, and Canny/UserJot SSO feedback boards are intentionally rejected** to preserve `"Data Not Collected"` and zero-SDK privacy) + parallel human sign-offs.
    - Design polished **Calm Premium 6.9" App Store screenshots BEFORE public `v1.0`** and swap them into the 6 prepared slots in `site/index.html` on `maliritam.com` (Cloudflare Pages deploy ready from iPad Safari via `site/README.md`).

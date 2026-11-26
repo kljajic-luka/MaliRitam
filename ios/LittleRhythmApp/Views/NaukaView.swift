@@ -15,6 +15,7 @@ public struct NaukaView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -61,19 +62,26 @@ public struct NaukaView: View {
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
 
-            HStack(alignment: .top, spacing: NotebookSpacing.sm) {
-                Image(systemName: "info.circle")
-                    .font(.subheadline.weight(.regular))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(palette.accent)
-                    .padding(.top, 2)
-                    .accessibilityHidden(true)
+            HStack(alignment: .center, spacing: NotebookSpacing.sm) {
+                if !dynamicTypeSize.isAccessibilitySize {
+                    MascotView(state: .reading, palette: palette, size: 52)
+                }
 
-                Text(store.l10n.scienceDisclaimer)
-                    .font(.subheadline)
-                    .foregroundStyle(palette.secondaryText)
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: NotebookSpacing.xs) {
+                    Image(systemName: "info.circle")
+                        .font(.subheadline.weight(.regular))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(palette.accent)
+                        .padding(.top, 2)
+                        .accessibilityHidden(true)
+
+                    Text(store.l10n.scienceDisclaimer)
+                        .font(.subheadline)
+                        .foregroundStyle(palette.secondaryText)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(NotebookSpacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)

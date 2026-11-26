@@ -52,7 +52,14 @@ public struct RootView: View {
         ZStack {
             palette.background.ignoresSafeArea()
             if !store.isBootstrapped {
-                ProgressView().tint(palette.primaryText)
+                VStack(spacing: NotebookSpacing.md) {
+                    MascotView(state: .resting, palette: palette, size: 96)
+                    Text(l10n.appName)
+                        .titleRounded(.subheadline, weight: .semibold)
+                        .foregroundStyle(palette.secondaryText)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityElement(children: .combine)
             } else if !store.preferences.hasCompletedOnboarding {
                 OnboardingView(store: store, palette: palette)
             } else {

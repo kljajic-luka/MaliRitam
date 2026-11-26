@@ -29,10 +29,6 @@ public struct FamilyPostcardSheet: View {
     private var l10n: L10n { store.l10n }
     private var locale: AppLocale { store.preferences.preferredLocale }
 
-    private func pick(_ serbian: String, _ english: String) -> String {
-        locale == .srLatn ? serbian : english
-    }
-
     private var activeNickname: String? {
         let candidate = store.babyProfile.nickname ?? store.preferences.optionalBabyNickname
         guard let trimmed = candidate?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
@@ -73,7 +69,7 @@ public struct FamilyPostcardSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: NotebookSpacing.md) {
                     VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-                        Text(pick("Pregled poruke za poslednja 24 sata", "Last 24 hours message preview"))
+                        Text(l10n.postcardPreviewTitle)
                             .titleRounded(.subheadline)
                             .foregroundStyle(palette.secondaryText)
 
@@ -97,20 +93,15 @@ public struct FamilyPostcardSheet: View {
                         .nurseryCard(palette: palette)
                     }
 
-                    Text(
-                        pick(
-                            "Poruka prikazuje samo zabeležene unose iz poslednja 24 sata, bez privatne evidencije nege i bez procena.",
-                            "This message includes only recorded observations from the last 24 hours, excluding private care logs and any assessments."
+                    Text(l10n.postcardPrivacyNote)
+                        .font(.footnote)
+                        .foregroundStyle(palette.secondaryText)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(NotebookSpacing.md)
+                        .background(
+                            RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
+                                .fill(palette.elevatedSurface)
                         )
-                    )
-                    .font(.footnote)
-                    .foregroundStyle(palette.secondaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(NotebookSpacing.md)
-                    .background(
-                        RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
-                            .fill(palette.elevatedSurface)
-                    )
 
                     if dynamicTypeSize.isAccessibilitySize {
                         VStack(spacing: NotebookSpacing.sm) {
@@ -168,8 +159,8 @@ public struct FamilyPostcardSheet: View {
             Label {
                 Text(
                     copiedConfirmation
-                        ? pick("Kopirano u privremenu memoriju", "Copied to clipboard")
-                        : pick("Kopiraj poruku", "Copy message")
+                        ? l10n.postcardCopiedConfirmation
+                        : l10n.postcardCopyAction
                 )
             } icon: {
                 Image(systemName: copiedConfirmation ? "checkmark" : "doc.on.doc")
@@ -192,7 +183,7 @@ public struct FamilyPostcardSheet: View {
     private func shareButton(text: String) -> some View {
         ShareLink(item: text) {
             Label {
-                Text(pick("Podeli razglednicu", "Share postcard"))
+                Text(l10n.postcardShareAction)
             } icon: {
                 Image(systemName: "square.and.arrow.up")
                     .font(.headline.weight(.semibold))

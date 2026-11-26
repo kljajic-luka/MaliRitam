@@ -104,11 +104,13 @@ public struct ShiftHandoffSheet: View {
                             .foregroundStyle(palette.secondaryText)
 
                         if store.handoff.recentLast24h.isEmpty {
-                            Text(l10n.handoffNoRecent24h)
-                                .font(.subheadline)
-                                .foregroundStyle(palette.secondaryText)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .nurseryCard(palette: palette)
+                            EmptyStateView(
+                                state: .resting,
+                                title: l10n.handoffNoRecord,
+                                message: l10n.handoffNoRecent24h,
+                                palette: palette,
+                                compact: true
+                            )
                         } else {
                             VStack(spacing: 0) {
                                 ForEach(Array(store.handoff.recentLast24h.enumerated()), id: \.element.id) { index, event in
@@ -158,7 +160,7 @@ public struct ShiftHandoffSheet: View {
 
                     ShareLink(item: shareText) {
                         Label(l10n.handoffShareAction, systemImage: "square.and.arrow.up")
-                            .font(.headline.weight(.semibold))
+                            .titleRounded(.headline)
                             .foregroundStyle(palette.onAccentText)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
@@ -235,8 +237,7 @@ public struct ShiftHandoffSheet: View {
                         locale: locale
                     )
                 )
-                .font(.headline.weight(.semibold))
-                .monospacedDigit()
+                .number(.headline)
                 .foregroundStyle(palette.primaryText)
 
                 Text(SerbianFormatter.formatEventSummary(event, locale: locale, volumeUnit: unit))
@@ -370,11 +371,13 @@ public struct CheckupSheet: View {
                     )
 
                     if snapshot.isEmpty {
-                        Text(l10n.checkupEmpty)
-                            .font(.body)
-                            .foregroundStyle(palette.secondaryText)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .nurseryCard(palette: palette)
+                        EmptyStateView(
+                            state: .resting,
+                            title: l10n.screenCheckupTitle,
+                            message: l10n.checkupEmpty,
+                            palette: palette,
+                            compact: true
+                        )
                     } else {
                         ForEach(snapshot.groups, id: \.localDateKey) { group in
                             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -439,14 +442,14 @@ public struct CheckupSheet: View {
                                 .padding(NotebookSpacing.sm)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                                         .fill(palette.elevatedSurface)
                                 )
                             }
 
                             ShareLink(item: exportURL) {
                                 Label(l10n.settingsShareCsvButton, systemImage: "square.and.arrow.up")
-                                    .font(.headline.weight(.semibold))
+                                    .titleRounded(.headline)
                                     .foregroundStyle(palette.onAccentText)
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
@@ -523,8 +526,7 @@ public struct CheckupSheet: View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 Text(timeLabel)
-                    .font(.headline.weight(.semibold))
-                    .monospacedDigit()
+                    .number(.headline)
                     .foregroundStyle(palette.primaryText)
                 Text(summary)
                     .font(.subheadline)
@@ -535,8 +537,7 @@ public struct CheckupSheet: View {
         } else {
             HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.sm) {
                 Text(timeLabel)
-                    .font(.headline.weight(.semibold))
-                    .monospacedDigit()
+                    .number(.headline)
                     .foregroundStyle(palette.primaryText)
                     .frame(minWidth: 56, alignment: .leading)
 
@@ -711,6 +712,8 @@ public struct SettingsSheet: View {
                     .presentationDragIndicator(.visible)
                     .presentationBackground(palette.background)
                     .tint(palette.accent)
+                    .hapticsEnabled(store.preferences.hapticsEnabled)
+                    .motionClock(store.clock)
             }
             .sheet(isPresented: $showBackupImportFallback) {
                 BackupImportSheet(store: store, palette: palette)
@@ -718,11 +721,15 @@ public struct SettingsSheet: View {
                     .presentationDragIndicator(.visible)
                     .presentationBackground(palette.background)
                     .tint(palette.accent)
+                    .hapticsEnabled(store.preferences.hapticsEnabled)
+                    .motionClock(store.clock)
             }
             .sheet(isPresented: $showFeedbackFallback) {
                 FeedbackSheet(store: store, palette: palette)
                     .presentationBackground(palette.background)
                     .tint(palette.accent)
+                    .hapticsEnabled(store.preferences.hapticsEnabled)
+                    .motionClock(store.clock)
             }
             .onDisappear {
                 DatabaseLocator.purgeTemporaryExportFiles()
@@ -1399,7 +1406,7 @@ public struct SettingsSheet: View {
 
                         ShareLink(item: exportURL) {
                             Label(l10n.settingsShareCsvButton, systemImage: "square.and.arrow.up")
-                                .font(.headline.weight(.semibold))
+                                .titleRounded(.headline)
                                 .foregroundStyle(palette.onAccentText)
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
@@ -1453,7 +1460,7 @@ public struct SettingsSheet: View {
                         .padding(NotebookSpacing.sm)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                                 .fill(palette.elevatedSurface)
                         )
 
@@ -1488,7 +1495,7 @@ public struct SettingsSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
                     .fixedSize(horizontal: false, vertical: true)

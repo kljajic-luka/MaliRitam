@@ -28,10 +28,19 @@ struct HomeRecentEntriesSection: View {
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
 
-            VStack(spacing: 0) {
-                if entries.isEmpty {
-                    emptyLedgerRow
+            if entries.isEmpty {
+                if store.homeDanasSummary.isEmpty {
+                    Text(l10n.homeEmptyLedgerHint)
+                        .font(.footnote)
+                        .foregroundStyle(palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
+                    emptyLedgerRow
+                        .notebookLedgerSurface(palette: palette)
+                }
+            } else {
+                VStack(spacing: 0) {
                     ForEach(Array(entries.enumerated()), id: \.element.id) { index, event in
                         if index > 0 {
                             NotebookHairlineDivider(palette: palette)
@@ -47,9 +56,9 @@ struct HomeRecentEntriesSection: View {
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                     }
                 }
+                .notebookLedgerSurface(palette: palette)
+                .motion(.appear, value: entryIDs)
             }
-            .notebookLedgerSurface(palette: palette)
-            .motion(.appear, value: entryIDs)
         }
     }
 
