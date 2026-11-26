@@ -1,8 +1,8 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Calm "Poslednji zapisi" chronological ledger showing the 3 most recent entries
-/// on one shared `20 pt` surface with `1 pt` hairline dividers and `appear` insertion motion.
+/// Canvas-first (ADR-025) "Poslednji zapisi" chronological ledger showing the 3 most recent entries
+/// directly on raw canvas separated by crisp `0.5 pt` (`1 / displayScale`) hairlines with `appear` motion.
 struct HomeRecentEntriesSection: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -37,7 +37,6 @@ struct HomeRecentEntriesSection: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     emptyLedgerRow
-                        .notebookLedgerSurface(palette: palette)
                 }
             } else {
                 VStack(spacing: 0) {
@@ -56,21 +55,25 @@ struct HomeRecentEntriesSection: View {
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                     }
                 }
-                .notebookLedgerSurface(palette: palette)
                 .motion(.appear, value: entryIDs)
             }
         }
     }
 
     private var emptyLedgerRow: some View {
-        EmptyStateView(
-            state: .none,
-            title: l10n.homeEmptyLedgerTitle,
-            message: l10n.homeEmptyLedgerHint,
-            palette: palette,
-            compact: true,
-            embedInCard: false
-        )
+        VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+            Text(l10n.homeEmptyLedgerTitle)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(l10n.homeEmptyLedgerHint)
+                .font(.footnote)
+                .foregroundStyle(palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, NotebookSpacing.xs)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -120,7 +123,7 @@ private struct HomeRecentLedgerRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(NotebookSpacing.md)
+        .padding(.vertical, NotebookSpacing.sm)
         .accessibilityElement(children: .combine)
     }
 

@@ -18,19 +18,21 @@ struct HomeBrainInsightCard: View {
             let safeIndex = ((insightIndex % insights.count) + insights.count) % insights.count
             let insight = insights[safeIndex]
 
-            DisclosureGroup(isExpanded: $isExpanded) {
-                insightContent(insight: insight, totalCount: insights.count)
-                    .padding(.top, NotebookSpacing.sm)
-            } label: {
-                Text(l10n.brainInsightSectionTitle)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(palette.primaryText)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+            VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
+                NotebookHairlineDivider(palette: palette)
+
+                DisclosureGroup(isExpanded: $isExpanded) {
+                    insightContent(insight: insight, totalCount: insights.count)
+                        .padding(.top, NotebookSpacing.sm)
+                } label: {
+                    Text(l10n.brainInsightSectionTitle)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(palette.primaryText)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+                }
+                .tint(palette.accent)
             }
-            .tint(palette.accent)
-            .padding(NotebookSpacing.md)
-            .notebookLedgerSurface(palette: palette)
             .motion(.appear, value: isExpanded)
         }
     }
