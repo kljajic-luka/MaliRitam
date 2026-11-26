@@ -1334,8 +1334,7 @@ public final class AppStore {
     }
 
     private func playUndoRewindHaptic() {
-        // CRAFT-002 (Account A): switch to `haptics.playUndoRewind(enabled: preferences.hapticsEnabled)`.
-        haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+        haptics.playUndoRewind(enabled: preferences.hapticsEnabled)
     }
 
     private func advanceMomNoteIfEnabled() {

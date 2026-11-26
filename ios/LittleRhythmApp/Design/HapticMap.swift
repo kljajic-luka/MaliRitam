@@ -1,6 +1,7 @@
+import LittleRhythmCore
 import SwiftUI
 
-/// Named ADR-024 tactile events routed through one settings-gated wrapper.
+/// Named ADR-024 / ADR-025 tactile events routed through one settings-gated wrapper.
 public enum HapticEvent: Hashable, Sendable {
     case selection
     case tabChange
@@ -9,6 +10,7 @@ public enum HapticEvent: Hashable, Sendable {
     case sleepStarted
     case sleepStopped
     case undo
+    case padPressIn
     case destructiveConfirm
     case error
 
@@ -18,19 +20,20 @@ public enum HapticEvent: Hashable, Sendable {
         case .tabChange: return .impact(weight: .light)
         case .destructiveConfirm: return .warning
         case .error: return .error
-        case .feedSaved, .diaperSaved, .sleepStarted, .sleepStopped, .undo: return nil
+        case .feedSaved, .diaperSaved, .sleepStarted, .sleepStopped, .undo, .padPressIn: return nil
         }
     }
 
     @MainActor
-    func playCoreHaptic(using engine: NurseryHaptics, enabled: Bool) {
+    func playCoreHaptic(using engine: NurseryHaptics, enabled: Bool, clock: (any Clock)? = nil) {
         guard enabled else { return }
         switch self {
-        case .feedSaved: engine.playFeedSaved(enabled: true)
-        case .diaperSaved: engine.playDiaperSaved(enabled: true)
-        case .sleepStarted: engine.playSleepStarted(enabled: true)
-        case .sleepStopped: engine.playSleepStopped(enabled: true)
-        case .undo: engine.playSoftTick(enabled: true)
+        case .feedSaved: engine.playFeedSaved(enabled: true, clock: clock)
+        case .diaperSaved: engine.playDiaperSaved(enabled: true, clock: clock)
+        case .sleepStarted: engine.playSleepStarted(enabled: true, clock: clock)
+        case .sleepStopped: engine.playSleepStopped(enabled: true, clock: clock)
+        case .undo: engine.playUndoRewind(enabled: true, clock: clock)
+        case .padPressIn: engine.playPrimaryPadPressIn(enabled: true, clock: clock)
         case .selection, .tabChange, .destructiveConfirm, .error: break
         }
     }
@@ -45,10 +48,9 @@ extension EnvironmentValues {
     }
 }
 
-private enum SharedNurseryHaptics { @MainActor static let shared = NurseryHaptics() }
-
 private struct HapticTriggerModifier<Trigger: Equatable>: ViewModifier {
     @Environment(\.hapticsEnabled) private var environmentEnabled
+    @Environment(\.motionClock) private var clock
     let event: HapticEvent
     let trigger: Trigger
     let explicitEnabled: Bool?
@@ -59,11 +61,12 @@ private struct HapticTriggerModifier<Trigger: Equatable>: ViewModifier {
         let enabled = isEnabled
         let feedback = enabled ? event.sensoryFeedback : nil
         let currentEvent = event
+        let currentClock = clock
         content
             .sensoryFeedback(trigger: trigger) { _, _ in feedback }
             .onChange(of: trigger) { _, _ in
                 guard enabled else { return }
-                currentEvent.playCoreHaptic(using: SharedNurseryHaptics.shared, enabled: true)
+                currentEvent.playCoreHaptic(using: NurseryHaptics.shared, enabled: true, clock: currentClock)
             }
     }
 }
