@@ -2,36 +2,31 @@
 
 > **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Task Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) | **Craft v4 Roadmap:** [`docs/design/TACTILE_CRAFT_V4_ROADMAP.md`](design/TACTILE_CRAFT_V4_ROADMAP.md)
 
-- **Handoff Timestamp (UTC):** `2026-11-26T19:15:00Z`
-- **Outgoing Account / Environment:** `Account: A` · Branch `feat/craft-003-floating-toast-zero-hold-leaf-timers` · Linux Devbox (Antigravity)
+- **Handoff Timestamp (UTC):** `2026-11-26T19:38:00Z`
+- **Outgoing Account / Environment:** `Account: C` · Branch `chore/vendor-brainstorm-skill` (`#53`) · Linux Devbox (Antigravity)
 - **Active Founder Hardware Mode:** **`iPad + iPhone Only` (MacBook is broken / unavailable — NEVER ask the Product Owner for local Mac/Xcode commands or cable installs)**
-- **Prior Verified `main` Baseline:** `bdefc57` (`#51` `CRAFT-002` sculpted audio-safe `CoreHaptics` & Nightstand clamp merged on `main`)
+- **Prior Verified `main` Baseline:** `972b572` (`#52` `CRAFT-003` zero-hold save, floating Liquid-Glass Undo capsule & `120 Hz` leaf timers + `#51` `CRAFT-002` + `#50` `CRAFT-001` + `#49` `ADR-025` merged on `main`)
 
-## Completed in Current Session (`Account: A` — `CRAFT-003` Zero-Hold Save, Floating Liquid-Glass Undo Capsule & `120 Hz` Leaf Timers)
+## Completed in Current Session (`Account: C` — Vendor & Adapt `/brainstorm` Skill `#53`)
 
-1. **`0 ms` Commit-First Modal Save, Smart Bottle Default & Sheet-Abandonment Hook:**
-   - Removed the `420 ms` / `200 ms` post-commit modal sleep in [`SaveMoment.swift`](../ios/LittleRhythmApp/Views/Components/SaveMoment.swift) (`dismissOnCommit: Bool = true` -> immediate `0 ms` `onCommittedDismiss()`; inline non-dismissing confirms retain `.symbolEffect(.replace.downUp.byLayer)`).
-   - Wired smart `lastBottleVolumeMl` prefill (`store.preferences.effectiveDefaultBottleVolumeMl`) in [`FeedCaptureSheet.swift`](../ios/LittleRhythmApp/Views/FeedCaptureSheet.swift) on `.bottle` selection.
-   - Wired `> 2.5 s` sheet-abandonment dwell tracking (`store.recordSheetAbandonment(dwellSeconds:)`) centrally in [`CaptureSheetComponents.swift`](../ios/LittleRhythmApp/Views/CaptureSheetComponents.swift) across `FeedCaptureSheet`, `DiaperCaptureSheet`, `SleepCaptureSheet`, and `EditActiveSleepSheet`.
-2. **Floating Thumb-Zone Liquid-Glass `UndoToastHost` & Home Undo Rotor:**
-   - Removed top layout-shifting `UndoBannerView` from `statusBanners` in [`RootView.swift`](../ios/LittleRhythmApp/Views/RootView.swift), mounted `UndoToastHost` via `.overlay(alignment: .bottom).zIndex(999)` on `mainShell`, and paused/resumed the undo countdown across `scenePhase` transitions.
-   - Rebuilt [`UndoBannerView.swift`](../ios/LittleRhythmApp/Views/Components/UndoBannerView.swift) with `UndoToastHost` + floating capsule `UndoBannerView`: `#available(iOS 26, *)` `.glassEffect(.regular, in: .capsule)` + Night v3 / Day hairline opaque fallback, `+110 ms` spring enter (`0.35 s, bounce 0.16`, Night Calm `× 0.5`) / `180 ms` `.easeOut` exit / `160 ms` `.opacity` Reduce Motion fallback, upward rubber-banding (`c = 0.55, d = 60 pt`), downward flick/drag dismiss (`>= 24 pt` or `> 110 pt/s`, pause-on-drag), rapid-fire in-place morphing (`1.035x` pulse + `.symbolEffect(.replace.downUp.byLayer)` + separate `×N` `.numericText()` badge preserving exact `"Sačuvano"` and `>= 56 × 44 pt` `"Poništi"` / `"Undo"` selectors).
-   - Added Home `.accessibilityAction(named:)` Undo rotor entry in [`HomeView.swift`](../ios/LittleRhythmApp/Views/HomeView.swift).
-3. **`120 Hz` Leaf `LiveElapsedText` Isolation, Static `Reduce Motion` Badge & `.symbolEffect` Swaps:**
-   - Added [`LiveElapsedText.swift`](../ios/LittleRhythmApp/Views/Components/LiveElapsedText.swift) isolating `1.0 s` `TimelineView` ticks out of `HomeView` (`60.0 s` outer `ScrollView` cadence), `HomeActiveSleepStrip`, `HomeActiveFeedStrip`, `FeedNursingTimerSection`, and `EditActiveSleepSheet`.
-   - Added static `Reduce Motion` active-timer badge (`LiveActiveReduceMotionBadge` using `l10n.homeDanasSleepActive`) and adopted `.symbolEffect(.replace.downUp.byLayer)` on Play/Pause (`HomeActiveFeedStrip`, `FeedNursingTimerSection`) and Copy -> Checkmark (`FamilyPostcardSheet`, `FeedbackSheet`) icons.
+1. **Vendored & Adapted `obra/superpowers/skills/brainstorming` (`22f0b463e7a5e579904dd6211a520321035526f7`, MIT License) under [`.agents/skills/brainstorm/`](../.agents/skills/brainstorm/SKILL.md) (`0` Swift changes):**
+   - Preserved upstream MIT [`LICENSE`](../.agents/skills/brainstorm/LICENSE) verbatim (Copyright © 2025 Jesse Vincent) and omitted desktop-only `scripts/server.cjs`, `scripts/start-server.sh`, and `visual-companion.md`.
+   - Adapted [`SKILL.md`](../.agents/skills/brainstorm/SKILL.md) and [`references/mali-ritam-overrides.md`](../.agents/skills/brainstorm/references/mali-ritam-overrides.md) for Mali Ritam on iPad + Antigravity: mandatory pre-Question-1 recon across [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md), [`ios/DECISIONS.md`](../ios/DECISIONS.md) (`ADR-024`/`ADR-025`), and relevant Swift files (zero repeat questions, zero Mac requests); Socratic 1-question-at-a-time discovery, ~200-word Playbacks, and 2–3 concrete Approaches + 1 `(Recommended)` pick; native Antigravity `generative_ui` inline `#101413` Night / `#F7F4EF` Day iPhone mockups in place of `localhost`; read-only `research` subagent builder check via [`references/builder-check-prompt.md`](../.agents/skills/brainstorm/references/builder-check-prompt.md); and `<HARD-GATE>` writing to `docs/design/YYYY-MM-DD-<topic>.md` (+ `ios/DECISIONS.md` when architectural) followed by [`kickoff-spec`](../.agents/skills/kickoff-spec/SKILL.md) and `1 Goal = Hard Stop`.
+2. **Documentation Drift Check & Living Docs Reconciliation (`#49`–`#53`):**
+   - Added `.agents/skills/brainstorm/` markdown link validation to [`scripts/check-docs-drift.py`](../scripts/check-docs-drift.py).
+   - Reconciled merged `#49` (`43c9773`), `#50` (`CRAFT-001` `9a9c816`), `#51` (`CRAFT-002` `bdefc57`), and `#52` (`CRAFT-003` `972b572`) across [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) and [`docs/TASK_BOARD.md`](TASK_BOARD.md) so the next mission points cleanly to **`CRAFT-004` (`Account: A`)**.
 
 ## Latest Verification Evidence
 
-- **Local Linux `./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main` + `swiftc -parse -swift-version 6` on all 15 modified/created Swift files:** **PASS (exit `0`)** — `368/368` bilingual keys, `54/54` WCAG Day/Night contrast pairs, `check-docs-drift.py` clean, `62/62` hook & static-sensor tests, `check-site.py` clean, `swift-format` + `SwiftLint 0.65.1` (`0` violations), and **`116/116` `LittleRhythmCore` Swift Testing `@Test` cases in `21` suites**.
+- **Local Linux `./scripts/check.sh --base origin/main` & `python3 scripts/check-docs-drift.py --base origin/main`:** **PASS (exit `0`)** — `368/368` bilingual keys, `54/54` WCAG Day/Night contrast pairs, `check-docs-drift.py` clean (including `.agents/skills/brainstorm/` frontmatter & relative links), `62/62` hook & static-sensor tests, `check-site.py` clean, `0` changed Swift files on this branch (`193` Swift files on `main`), and **`116/116` `LittleRhythmCore` Swift Testing `@Test` cases across `21` suites**.
 - **`BLOCKED (no Mac — iPad/iPhone only)`:** Local Xcode `26.6` build, `RhythmBackup` (`CryptoKit`/`CommonCrypto`), `audit_copy_and_release.sh` Mach-O `ZERO_LEAKS` scan, and Simulator `XCUITest` / `performAccessibilityAudit()`.
-- **`BLOCKED (needs TestFlight on iPhone)`:** Physical thumb-zone Liquid Glass toast feel, `120 Hz` ProMotion active-timer scroll fluidity, and drag/flick dismissal feel on hardware.
+- **`BLOCKED (needs TestFlight on iPhone)`:** Physical CoreHaptics feel, thumb-zone Liquid Glass toast feel, `120 Hz` ProMotion active-timer scroll fluidity, and 3 a.m. OLED bedside validation (scheduled on Build #1 after `CRAFT-005`).
 
 ## Single Recommended Next Mission
 
-- **`Account: C` — Independent Review & Merge of `CRAFT-003` PR (`feat/craft-003-floating-toast-zero-hold-leaf-timers`):** Run `/independent-review` + `/premium-ui` 8-dimension rubric on the `CRAFT-003` PR, verify `ADR-025` §2.3 zero-hold save / floating Liquid-Glass toast / `120 Hz` leaf timer isolation and `<= 400` net Swift LOC inside `Views/**`, then merge and hand off to `Account: A` for **`CRAFT-004`** (Canvas-first `Početna` de-boxing + Tactile 3-Pad Bedside Instrument Deck).
+- **`Account: A` — `CRAFT-004` (Canvas-First `Početna` De-Boxing & Tactile 3-Pad Bedside Instrument Deck):** Execute [`docs/design/TACTILE_CRAFT_V4_ROADMAP.md`](design/TACTILE_CRAFT_V4_ROADMAP.md) §4 — unbox `"Danas"` (`HomeDanasBlock.swift`, `3:1` `.largeTitle` SF Pro Rounded Bold hero elapsed readout on raw `#F7F4EF` / `#101413` canvas + `0.5 pt` hairlines), reshape `HomeQuickCaptureActions.swift` into a prominent full-width `Hranjenje` pad + symmetrical 2-up `Pelena` | `Spavanje` `68–72 pt` deck (`AX5` vertical reflow, `0.5 pt` Night top specular lip, `80 ms` `0.97` press-in + daytime-only `.padPressIn` haptic), and calm `"Poslednji zapisi"` / companion surfaces onto `24–32 pt` canvas rhythm (`<= 400` net Swift LOC, preserving `home.danas` and `home.action.{feed,diaper,sleep}` XCUITest selectors).
 
 ## Do-Not-Touch / Warnings for Next Agent
 
-- **No MacBook Available:** Never ask the Product Owner to run macOS commands or USB installs; physical toast/scroll feel remains `BLOCKED (needs TestFlight on iPhone)` until Build #1.
+- **No MacBook Available:** Never ask the Product Owner to run macOS commands or USB installs; label Xcode/Simulator checks `BLOCKED (no Mac — iPad/iPhone only)`.
 - **Do NOT** read, index, or modify `legacy-web/` or repeat decided rows in [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md).
