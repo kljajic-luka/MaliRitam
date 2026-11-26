@@ -18,6 +18,8 @@ public struct OnboardingView: View {
     @State private var includeBirthDate = false
     @State private var birthDateDraft = Date()
     @State private var isFinishing = false
+    @State private var isCSVImportSheetPresented = false
+    @State private var importedCSVCount = 0
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -60,6 +62,11 @@ public struct OnboardingView: View {
         .background(palette.background.ignoresSafeArea())
         .haptic(.selection, trigger: step)
         .onAppear { birthDateDraft = store.currentNow }
+        .sheet(isPresented: $isCSVImportSheetPresented) {
+            OnboardingCSVImportSheet(store: store, palette: palette) { insertedCount in
+                importedCSVCount += insertedCount
+            }
+        }
     }
 
     @ViewBuilder
@@ -70,7 +77,9 @@ public struct OnboardingView: View {
         case .profile:
             OnboardingProfileStep(
                 nicknameDraft: $nicknameDraft, includeBirthDate: $includeBirthDate,
-                birthDateDraft: $birthDateDraft, maxDate: store.currentNow, l10n: l10n, palette: palette
+                birthDateDraft: $birthDateDraft, maxDate: store.currentNow,
+                importedCSVCount: importedCSVCount, l10n: l10n, palette: palette,
+                onImportCSVTap: { isCSVImportSheetPresented = true }
             )
         }
     }

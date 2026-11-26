@@ -88,8 +88,10 @@ struct OnboardingProfileStep: View {
     @Binding var includeBirthDate: Bool
     @Binding var birthDateDraft: Date
     let maxDate: Date
+    let importedCSVCount: Int
     let l10n: L10n
     let palette: NurseryPalette
+    let onImportCSVTap: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -135,7 +137,58 @@ struct OnboardingProfileStep: View {
                 .motion(.select, value: includeBirthDate)
             }
             .notebookLedgerSurface(palette: palette)
+
+            importCSVRow
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var importCSVRow: some View {
+        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.cardCornerRadius, style: .continuous)
+        return Button(action: onImportCSVTap) {
+            HStack(spacing: NotebookSpacing.sm) {
+                ZStack {
+                    Circle().fill(palette.tintDiaper)
+                    Image(systemName: "square.and.arrow.down")
+                        .font(.subheadline.weight(.regular))
+                        .symbolRenderingMode(.hierarchical)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .foregroundStyle(palette.tintDiaperInk)
+                        .accessibilityHidden(true)
+                }
+                .frame(width: 32, height: 32)
+
+                VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                    Text(l10n.onboardingImportCSVTitle)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(palette.primaryText)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(
+                        importedCSVCount > 0
+                            ? l10n.onboardingImportedCSVCount(importedCSVCount)
+                            : l10n.onboardingImportCSVSubtitle
+                    )
+                    .font(.footnote.weight(importedCSVCount > 0 ? .semibold : .regular))
+                    .monospacedDigit()
+                    .foregroundStyle(importedCSVCount > 0 ? palette.accent : palette.secondaryText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(palette.secondaryText)
+                    .accessibilityHidden(true)
+            }
+            .padding(NotebookSpacing.md)
+            .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight, alignment: .leading)
+            .background(shape.fill(palette.surface))
+            .overlay(shape.stroke(palette.border, lineWidth: 1))
+            .contentShape(shape)
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityIdentifier("onboarding.importCSV")
     }
 }

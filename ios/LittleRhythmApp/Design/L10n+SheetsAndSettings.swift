@@ -236,4 +236,15 @@ extension L10n {
     public var postcardShareAction: String {
         pick("Podeli razglednicu", "Share postcard")
     }
+
+    // MARK: - Magnetic Backfill Scrubber (CRAFT-008)
+
+    public var scrubberOlderDateAction: String { pick("Stariji datum i vreme…", "Older date & time…") }
+    public var scrubberHideOlderDateAction: String { pick("Sakrij stariji datum", "Hide older date") }
+    public var scrubberYesterdayPrefix: String { pick("juče", "yesterday") }
+    public var scrubberAccessibilityLabel: String { pick("Klizač ranijeg vremena", "Earlier time scrubber") }
+
+    public func scrubberQuickChipLabel(_ minutes: Int) -> String {
+        minutes == 0 ? offsetNow : "-\(minutes)m"
+    }
 }

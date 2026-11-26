@@ -118,15 +118,18 @@ public struct EditActiveSleepSheet: View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             CaptureSectionLabel(text: l10n.sleepStartLabel, palette: palette)
 
-            DatePicker(
-                l10n.sleepStartLabel,
-                selection: $activeStartEdit,
-                in: ...maxAllowedDate,
-                displayedComponents: [.date, .hourAndMinute]
+            MagneticBackfillScrubber(
+                date: $activeStartEdit,
+                now: store.currentNow,
+                maxDate: store.currentNow,
+                pickerMaxDate: maxAllowedDate,
+                stepMinutes: store.preferences.manualTimeStepMinutes,
+                timeZone: store.currentTimeZone,
+                palette: palette,
+                l10n: l10n,
+                haptics: store.haptics,
+                hapticsEnabled: store.preferences.hapticsEnabled
             )
-            .labelsHidden()
-            .tint(palette.accent)
-            .monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .nurseryCard(palette: palette)

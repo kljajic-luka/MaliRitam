@@ -106,9 +106,14 @@ public struct FeedCaptureSheet: View {
                 isExpanded: $showEarlierTime,
                 choice: $offsetChoice,
                 customDate: $customDate,
+                now: store.currentNow,
                 maxDate: maxAllowedDate,
+                stepMinutes: store.preferences.manualTimeStepMinutes,
+                timeZone: store.currentTimeZone,
                 palette: palette,
-                l10n: l10n
+                l10n: l10n,
+                haptics: store.haptics,
+                hapticsEnabled: store.preferences.hapticsEnabled
             )
 
             Text(l10n.optionalDetailsNote)

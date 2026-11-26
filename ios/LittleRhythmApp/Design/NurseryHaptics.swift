@@ -1,6 +1,9 @@
 import CoreHaptics
 import Foundation
 import LittleRhythmCore
+#if os(iOS)
+import UIKit
+#endif
 
 /// Audio-safe CoreHaptics engine implementing ADR-025 sculpted bedside envelopes
 /// with automatic 21:00–07:00 Night Calm resonance clamping.
@@ -10,6 +13,7 @@ public final class NurseryHaptics {
     public static let shared = NurseryHaptics()
 
     private let core: HapticEngineCore
+    private var lastScrubberDetentAt: Date?
 
     public init() { self.core = .shared }
 
@@ -176,6 +180,24 @@ public final class NurseryHaptics {
             )
         ]
         core.play(events: events, curves: [])
+    }
+
+    /// Frequency-gated (>= 45 ms) whisper detent for the magnetic backfill scrubber.
+    public func playScrubberDetent(enabled: Bool, clock: (any Clock)? = nil, now: Date? = nil) {
+        #if os(iOS)
+        guard enabled, !UIAccessibility.isVoiceOverRunning else { return }
+        #else
+        guard enabled else { return }
+        #endif
+        let timestamp = now ?? (clock ?? core.clock).now
+        if let last = lastScrubberDetentAt {
+            let delta = timestamp.timeIntervalSince(last)
+            if delta >= 0 && delta < 0.045 { return }
+        }
+        lastScrubberDetentAt = timestamp
+        let night = isNightCalm(clock: clock)
+        let event = transientEvent(time: 0.000, intensity: night ? 0.14 : 0.20, sharpness: night ? 0.16 : 0.24)
+        core.play(events: [event], curves: [])
     }
 
     private func isNightCalm(clock: (any Clock)?) -> Bool { MotionResolver.isNightCalm(clock: clock ?? core.clock) }

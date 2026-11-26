@@ -128,50 +128,52 @@ struct EarlierTimeDisclosureSection: View {
     @Binding var isExpanded: Bool
     @Binding var choice: QuickOffsetChoice
     @Binding var customDate: Date
+    let now: Date
     let maxDate: Date
+    let stepMinutes: Int
+    let timeZone: TimeZone
     let palette: NurseryPalette
     let l10n: L10n
+    let haptics: NurseryHaptics
+    let hapticsEnabled: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private var gridColumns: [GridItem] {
-        dynamicTypeSize.isAccessibilitySize
-            ? [GridItem(.flexible())]
-            : [GridItem(.adaptive(minimum: 98), spacing: NotebookSpacing.xs)]
+    private var selectedDateBinding: Binding<Date> {
+        Binding(
+            get: { choice.toQuickTimeOffset(customDate: customDate).resolve(relativeTo: now) },
+            set: { newDate in
+                customDate = newDate
+                let minutesAgo = BackfillScrubberMath.minutesAgo(for: newDate, now: now)
+                if BackfillScrubberMath.isWithinScrubberWindow(newDate, now: now), minutesAgo == 0 {
+                    choice = .now
+                } else {
+                    choice = .custom
+                }
+            }
+        )
     }
 
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
-            VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-                LazyVGrid(columns: gridColumns, alignment: .leading, spacing: NotebookSpacing.xs) {
-                    ForEach(QuickOffsetChoice.allCases) { option in
-                        Button {
-                            choice = option
-                        } label: {
-                            Text(option.title(l10n))
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(
-                            NurseryChipButtonStyle(
-                                palette: palette,
-                                isSelected: choice == option,
-                                accent: palette.accent
-                            )
-                        )
-                    }
-                }
-
-                if choice == .custom {
-                    DatePicker(
-                        l10n.timeSectionTitle,
-                        selection: $customDate,
-                        in: ...maxDate,
-                        displayedComponents: [.date, .hourAndMinute]
-                    )
-                    .datePickerStyle(.compact)
-                    .labelsHidden()
-                    .tint(palette.accent)
-                    .monospacedDigit()
+            MagneticBackfillScrubber(
+                date: selectedDateBinding,
+                now: now,
+                maxDate: now,
+                pickerMaxDate: maxDate,
+                stepMinutes: stepMinutes,
+                timeZone: timeZone,
+                palette: palette,
+                l10n: l10n,
+                haptics: haptics,
+                hapticsEnabled: hapticsEnabled
+            ) { minutes in
+                switch minutes {
+                case 0: choice = .now
+                case 5: choice = .minutes5
+                case 15: choice = .minutes15
+                case 30: choice = .minutes30
+                default: choice = .custom
                 }
             }
             .padding(.top, NotebookSpacing.sm)
@@ -184,9 +186,7 @@ struct EarlierTimeDisclosureSection: View {
         .padding(.vertical, NotebookSpacing.xs)
         .background(controlShape.fill(palette.surface))
         .overlay(controlShape.stroke(palette.border, lineWidth: 1))
-        .haptic(.selection, trigger: choice)
         .motion(.select, value: isExpanded)
-        .motion(.select, value: choice)
     }
 
     private var controlShape: RoundedRectangle {
@@ -228,8 +228,13 @@ struct EarlierTimeDisclosureSection: View {
     }
 
     private var headerChoiceText: some View {
-        Text(choice.title(l10n))
+        let summary =
+            choice == .custom
+            ? SerbianFormatter.formatClock24(customDate, in: timeZone)
+            : choice.title(l10n)
+        return Text(summary)
             .font(.subheadline.weight(.semibold))
+            .monospacedDigit()
             .foregroundStyle(palette.accent)
             .multilineTextAlignment(.leading).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
     }
