@@ -40,12 +40,17 @@ private struct RhythmSleepChartCard: View {
     let locale: AppLocale
     let timeZone: TimeZone
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
+    @State private var hasDrawn = false
+
     private func pick(_ serbian: String, _ english: String) -> String {
         locale == .srLatn ? serbian : english
     }
 
     private var dayLabel: String { pick("Dan", "Day") }
     private var nightLabel: String { pick("Noć", "Night") }
+    private var dayKeys: [String] { chronologicalDays.map(\.localDateKey) }
 
     private var upperBound: Double {
         let maxSleep = max(
@@ -78,8 +83,11 @@ private struct RhythmSleepChartCard: View {
     }
 
     private var sleepChart: some View {
-        Chart {
-            sleepMarks
+        let resolved = MotionResolver.resolve(.draw, reduceMotion: reduceMotion, clock: clock)
+        let revealScale: Double = (reduceMotion || resolved.animation == nil || hasDrawn) ? 1.0 : 0.0
+
+        return Chart {
+            sleepMarks(revealScale: revealScale)
         }
         .chartForegroundStyleScale([
             dayLabel: palette.chartDaySleep,
@@ -112,13 +120,28 @@ private struct RhythmSleepChartCard: View {
             }
         }
         .frame(height: 170)
+        .animation(resolved.animation, value: revealScale)
+        .task {
+            if !hasDrawn { hasDrawn = true }
+        }
+        .onChange(of: dayKeys) { _, _ in
+            guard !reduceMotion, resolved.animation != nil else {
+                hasDrawn = true
+                return
+            }
+            hasDrawn = false
+            Task { @MainActor in hasDrawn = true }
+        }
+        .onChange(of: reduceMotion) { _, isReduced in
+            if isReduced { hasDrawn = true }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(pick("San po danima", "Sleep by day"))
         .accessibilityValue(sleepChartAccessibilitySummary())
     }
 
     @ChartContentBuilder
-    private var sleepMarks: some ChartContent {
+    private func sleepMarks(revealScale: Double) -> some ChartContent {
         ForEach(chronologicalDays) { day in
             let xLabel = RhythmDayFormatters.chartAxisLabel(for: day, timeZone: timeZone, locale: locale)
             if day.daySleepHours <= 0 && day.nightSleepHours <= 0 {
@@ -136,14 +159,14 @@ private struct RhythmSleepChartCard: View {
                 if day.daySleepHours > 0 {
                     BarMark(
                         x: .value(pick("Datum", "Date"), xLabel),
-                        y: .value(pick("Sati", "Hours"), day.daySleepHours)
+                        y: .value(pick("Sati", "Hours"), day.daySleepHours * revealScale)
                     )
                     .foregroundStyle(by: .value(pick("Deo dana", "Period"), dayLabel))
                 }
                 if day.nightSleepHours > 0 {
                     BarMark(
                         x: .value(pick("Datum", "Date"), xLabel),
-                        y: .value(pick("Sati", "Hours"), day.nightSleepHours)
+                        y: .value(pick("Sati", "Hours"), day.nightSleepHours * revealScale)
                     )
                     .foregroundStyle(by: .value(pick("Deo dana", "Period"), nightLabel))
                 }

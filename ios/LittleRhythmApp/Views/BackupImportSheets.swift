@@ -19,6 +19,13 @@ private enum ActiveImportFileKind {
     }
 }
 
+private enum BackupOperation: Equatable {
+    case export
+    case restoreJSON
+    case importLegacy
+    case importCSV
+}
+
 /// Full JSON Backup/Restore (with optional AES-GCM passphrase), Legacy Mali Ritam Web JSON Importer,
 /// and Free Nara Baby / Huckleberry CSV Importer.
 public struct BackupImportSheet: View {
@@ -62,6 +69,7 @@ public struct BackupImportSheet: View {
     @State private var externalCSVFilename: String? = nil
 
     // Feedback
+    @State private var activeOperation: BackupOperation? = nil
     @State private var localError: String? = nil
     @State private var statusBanner: String? = nil
 
@@ -72,6 +80,7 @@ public struct BackupImportSheet: View {
 
     private var l10n: L10n { store.l10n }
     private var locale: AppLocale { store.preferences.preferredLocale }
+    private var isBusy: Bool { store.isSubmitting || activeOperation != nil }
 
     private func pick(_ sr: String, _ en: String) -> String {
         locale == .srLatn ? sr : en
@@ -209,7 +218,7 @@ public struct BackupImportSheet: View {
                 .padding(NotebookSpacing.sm)
                 .frame(minHeight: NotebookSpacing.minHitTarget)
                 .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                         .fill(palette.elevatedSurface)
                 )
                 .onChange(of: exportPassphrase) { _, newValue in
@@ -229,7 +238,7 @@ public struct BackupImportSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(minHeight: NotebookSpacing.minHitTarget)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
                 }
@@ -247,7 +256,11 @@ public struct BackupImportSheet: View {
                         foregroundColor: palette.accent
                     )
                 )
-                .disabled(store.isSubmitting)
+                .disabled(isBusy)
+
+                if activeOperation == .export {
+                    cryptoWorkingRow(status: l10n.backupPreparingStatus)
+                }
 
                 if let url = preparedBackupURL {
                     ShareLink(item: url) {
@@ -255,7 +268,7 @@ public struct BackupImportSheet: View {
                             pick("Podeli ili sačuvaj kopiju", "Share or save backup"),
                             systemImage: "square.and.arrow.up"
                         )
-                        .font(.headline.weight(.semibold))
+                        .titleRounded(.headline)
                         .foregroundStyle(palette.onAccentText)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
@@ -273,6 +286,7 @@ public struct BackupImportSheet: View {
     }
 
     private func prepareExportBackup() async {
+        guard !isBusy else { return }
         localError = nil
         statusBanner = nil
         preparedBackupURL = nil
@@ -301,6 +315,9 @@ public struct BackupImportSheet: View {
             }
             passphraseArg = trimmedPass
         }
+
+        activeOperation = .export
+        defer { activeOperation = nil }
 
         if let url = await store.prepareJSONBackupFile(passphrase: passphraseArg) {
             preparedBackupURL = url
@@ -365,7 +382,7 @@ public struct BackupImportSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(minHeight: NotebookSpacing.minHitTarget)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
 
@@ -404,7 +421,7 @@ public struct BackupImportSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
 
@@ -428,7 +445,11 @@ public struct BackupImportSheet: View {
                             minHeight: NotebookSpacing.actionRowMinHeight
                         )
                     )
-                    .disabled(store.isSubmitting)
+                    .disabled(isBusy)
+
+                    if activeOperation == .restoreJSON {
+                        cryptoWorkingRow(status: l10n.backupImportingStatus)
+                    }
                 }
             }
             .nurseryCard(palette: palette)
@@ -488,8 +509,10 @@ public struct BackupImportSheet: View {
     }
 
     private func commitJSONRestore() async {
-        guard let preview = jsonRestorePreview else { return }
+        guard !isBusy, let preview = jsonRestorePreview else { return }
         localError = nil
+        activeOperation = .restoreJSON
+        defer { activeOperation = nil }
         if let result = await store.restoreJSONBackup(preview, mode: jsonRestoreMode) {
             statusBanner = pick(
                 "Vraćanje završeno: \(result.restoredEvents) događaja i \(result.restoredCareEntries) unosa nege.",
@@ -584,22 +607,12 @@ public struct BackupImportSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
 
                     Button {
-                        Task {
-                            if let res = await store.commitLegacyWebImport(preview) {
-                                statusBanner = pick(
-                                    "Web uvoz završen: \(res.insertedEvents) događaja i \(res.insertedCareEntries) unosa nege.",
-                                    "Web import complete: \(res.insertedEvents) events and \(res.insertedCareEntries) care entries."
-                                )
-                                legacyPreview = nil
-                                legacyWebData = nil
-                                legacyWebFilename = nil
-                            }
-                        }
+                        Task { await commitLegacyWebImport(preview) }
                     } label: {
                         Text(pick("Potvrdi Web uvoz", "Confirm Web import"))
                     }
@@ -610,7 +623,11 @@ public struct BackupImportSheet: View {
                             minHeight: NotebookSpacing.actionRowMinHeight
                         )
                     )
-                    .disabled(store.isSubmitting)
+                    .disabled(isBusy)
+
+                    if activeOperation == .importLegacy {
+                        cryptoWorkingRow(status: l10n.backupImportingStatus)
+                    }
                 }
             }
             .nurseryCard(palette: palette)
@@ -625,6 +642,22 @@ public struct BackupImportSheet: View {
         } catch {
             legacyPreview = nil
             localError = importErrorMessage(for: error)
+        }
+    }
+
+    private func commitLegacyWebImport(_ preview: LegacyWebImportPreview) async {
+        guard !isBusy else { return }
+        localError = nil
+        activeOperation = .importLegacy
+        defer { activeOperation = nil }
+        if let res = await store.commitLegacyWebImport(preview) {
+            statusBanner = pick(
+                "Web uvoz završen: \(res.insertedEvents) događaja i \(res.insertedCareEntries) unosa nege.",
+                "Web import complete: \(res.insertedEvents) events and \(res.insertedCareEntries) care entries."
+            )
+            legacyPreview = nil
+            legacyWebData = nil
+            legacyWebFilename = nil
         }
     }
 
@@ -690,21 +723,12 @@ public struct BackupImportSheet: View {
                     .padding(NotebookSpacing.sm)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                             .fill(palette.elevatedSurface)
                     )
 
                     Button {
-                        Task {
-                            if let res = await store.commitExternalCSVImport(preview) {
-                                statusBanner = pick(
-                                    "CSV uvoz završen: \(res.insertedEvents) novih unosa.",
-                                    "CSV import complete: \(res.insertedEvents) new entries."
-                                )
-                                externalCSVPreview = nil
-                                externalCSVFilename = nil
-                            }
-                        }
+                        Task { await commitExternalCSVImport(preview) }
                     } label: {
                         Text(pick("Potvrdi CSV uvoz", "Confirm CSV import"))
                     }
@@ -715,11 +739,47 @@ public struct BackupImportSheet: View {
                             minHeight: NotebookSpacing.actionRowMinHeight
                         )
                     )
-                    .disabled(store.isSubmitting)
+                    .disabled(isBusy)
+
+                    if activeOperation == .importCSV {
+                        cryptoWorkingRow(status: l10n.backupImportingStatus)
+                    }
                 }
             }
             .nurseryCard(palette: palette)
         }
+    }
+
+    private func commitExternalCSVImport(_ preview: CSVImportPreview) async {
+        guard !isBusy else { return }
+        localError = nil
+        activeOperation = .importCSV
+        defer { activeOperation = nil }
+        if let res = await store.commitExternalCSVImport(preview) {
+            statusBanner = pick(
+                "CSV uvoz završen: \(res.insertedEvents) novih unosa.",
+                "CSV import complete: \(res.insertedEvents) new entries."
+            )
+            externalCSVPreview = nil
+            externalCSVFilename = nil
+        }
+    }
+
+    private func cryptoWorkingRow(status: String) -> some View {
+        HStack(spacing: NotebookSpacing.sm) {
+            MascotView(state: .resting, palette: palette, size: 48)
+            Text(status)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(NotebookSpacing.sm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                .fill(palette.elevatedSurface)
+        )
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - File Import Handler

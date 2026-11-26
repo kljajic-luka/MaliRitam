@@ -80,7 +80,7 @@ struct NaukaArticleCard: View {
             .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .accessibilityValue(
             isExpanded
                 ? pick("Prošireno", "Expanded")

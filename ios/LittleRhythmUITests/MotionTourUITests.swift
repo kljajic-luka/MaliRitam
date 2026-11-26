@@ -91,6 +91,23 @@ final class MotionTourUITests: XCTestCase {
         XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
     }
 
+    func testReduceMotionCalmFallback() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-UITestResetLocalData",
+            "-UITestSeedScenario", "onboarding-light",
+            "-UIAccessibilityReduceMotionEnabled", "1",
+        ]
+        app.launch()
+        pauseForVideo(seconds: 0.8)
+        try auditTab(app, screen: "motionTour.reduceMotion.onboarding")
+        tapAndPause(app.buttons["onboarding.skip"])
+        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+        try auditTab(app, screen: "motionTour.reduceMotion.home")
+        let summary = "ReduceMotion tour accessibility issues:\n" + recordedAuditFailures.joined(separator: "\n")
+        XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
+    }
+
     private func tapAndPause(_ button: XCUIElement, required: Bool = true) {
         let exists = button.waitForExistence(timeout: 5)
         if required { XCTAssertTrue(exists) }

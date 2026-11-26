@@ -195,4 +195,37 @@ extension L10n {
             "Switching phones does not automatically transfer local records."
         )
     }
+
+    public var backupPreparingStatus: String {
+        pick("Priprema šifrovane kopije...", "Preparing encrypted backup...")
+    }
+
+    public var backupImportingStatus: String {
+        pick("Obrada rezervne kopije...", "Processing backup...")
+    }
+
+    // MARK: - Family Postcard ("Dnevna razglednica")
+
+    public var postcardPreviewTitle: String {
+        pick("Pregled poruke za poslednja 24 sata", "Last 24 hours message preview")
+    }
+
+    public var postcardPrivacyNote: String {
+        pick(
+            "Poruka prikazuje samo zabeležene unose iz poslednja 24 sata, bez privatne evidencije nege i bez procena.",
+            "This message includes only recorded observations from the last 24 hours, excluding private care logs and any assessments."
+        )
+    }
+
+    public var postcardCopiedConfirmation: String {
+        pick("Kopirano u privremenu memoriju", "Copied to clipboard")
+    }
+
+    public var postcardCopyAction: String {
+        pick("Kopiraj poruku", "Copy message")
+    }
+
+    public var postcardShareAction: String {
+        pick("Podeli razglednicu", "Share postcard")
+    }
 }

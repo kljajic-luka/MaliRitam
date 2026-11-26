@@ -61,7 +61,8 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Poslednji podoj · —").exists)
         XCTAssertTrue(app.staticTexts["Poslednji zapisi"].waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Još nema zabeleženih unosa.").exists)
+        let emptyHint = "Dodirni dugme iznad kada poželiš da zabeležiš prvi unos."
+        XCTAssertTrue(elementContaining(in: app, text: emptyHint).exists)
         try auditAccessibility(app, screen: "home")
     }
 
@@ -81,7 +82,8 @@ final class LittleRhythmAppUITests: XCTestCase {
         let undoFeedButton = app.buttons["Poništi"]
         XCTAssertTrue(undoFeedButton.exists)
         undoFeedButton.tap()
-        XCTAssertTrue(elementContaining(in: app, text: "Još nema zabeleženih unosa.").waitForExistence(timeout: 5))
+        let emptyHintAfterUndo = "Dodirni dugme iznad kada poželiš da zabeležiš prvi unos."
+        XCTAssertTrue(elementContaining(in: app, text: emptyHintAfterUndo).waitForExistence(timeout: 5))
 
         let diaperAction = app.buttons["home.action.diaper"]
         XCTAssertTrue(diaperAction.exists)

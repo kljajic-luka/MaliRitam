@@ -12,10 +12,6 @@ struct NaukaBlumbergDecoderSection: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
 
-    private func pick(_ serbian: String, _ english: String) -> String {
-        locale == .srLatn ? serbian : english
-    }
-
     private var selectedItem: BlumbergDecoderItem {
         ScienceCatalog.blumbergDecoderItems.first(where: { $0.id == selectedDecoderId })
             ?? ScienceCatalog.blumbergDecoderItems[0]
@@ -31,15 +27,10 @@ struct NaukaBlumbergDecoderSection: View {
                     .foregroundStyle(palette.primaryText)
                     .accessibilityAddTraits(.isHeader)
 
-                Text(
-                    pick(
-                        "Dr Mark Blumberg, University of Iowa · Česta ponašanja u ranom snu",
-                        "Dr. Mark Blumberg, University of Iowa · Common early sleep behaviors"
-                    )
-                )
-                .font(.footnote)
-                .foregroundStyle(palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
+                Text(l10n.scienceDecoderAttribution)
+                    .font(.footnote)
+                    .foregroundStyle(palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             decoderChipCollection
@@ -89,7 +80,7 @@ struct NaukaBlumbergDecoderSection: View {
                         .foregroundStyle(palette.warningAccent)
                         .accessibilityHidden(true)
 
-                    Text(pick("Kada proveriti sa pedijatrom", "When to check with a pediatrician"))
+                    Text(l10n.scienceDecoderWhenToCheckTitle)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(palette.warningAccent)
                         .fixedSize(horizontal: false, vertical: true)

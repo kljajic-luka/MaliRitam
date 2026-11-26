@@ -69,6 +69,8 @@ public struct HomeView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(palette.background)
                 .tint(palette.accent)
+                .hapticsEnabled(store.preferences.hapticsEnabled)
+                .motionClock(store.clock)
         }
         .sheet(isPresented: $showCustomTummySheet) {
             TummyTimeCustomLogSheet(store: store, palette: palette)
@@ -76,6 +78,8 @@ public struct HomeView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(palette.background)
                 .tint(palette.accent)
+                .hapticsEnabled(store.preferences.hapticsEnabled)
+                .motionClock(store.clock)
         }
     }
 

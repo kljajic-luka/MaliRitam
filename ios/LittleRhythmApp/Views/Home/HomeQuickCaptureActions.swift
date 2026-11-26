@@ -105,7 +105,7 @@ private struct HomeCaptureTileRow: View {
 
     private var titleText: some View {
         Text(title)
-            .font(isPrimary ? .titleRounded(.headline, weight: .semibold) : .headline.weight(.semibold))
+            .titleRounded(.headline, weight: .semibold)
             .foregroundStyle(palette.primaryText)
             .fixedSize(horizontal: false, vertical: true)
     }

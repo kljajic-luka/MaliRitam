@@ -41,10 +41,11 @@ public enum SleepLockScreenText {
 
 #if canImport(ActivityKit) && os(iOS)
 public struct SleepLiveActivityWidget: Widget {
-    private static let nightInkBackground = Color(red: 18.0 / 255.0, green: 24.0 / 255.0, blue: 23.0 / 255.0) // #121817
-    private static let nightPrimaryText = Color(red: 230.0 / 255.0, green: 238.0 / 255.0, blue: 233.0 / 255.0) // #E6EEE9
-    private static let nightAccent = Color(red: 159.0 / 255.0, green: 217.0 / 255.0, blue: 194.0 / 255.0) // #9FD9C2
-    private static let nightBorder = Color(red: 43.0 / 255.0, green: 56.0 / 255.0, blue: 53.0 / 255.0) // #2B3835
+    // Night v3 (#101413, #E4E6E1, #98D1BA, #2C3532)
+    private static let nightInkBackground = Color(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 19.0 / 255.0)
+    private static let nightPrimaryText = Color(red: 228.0 / 255.0, green: 230.0 / 255.0, blue: 225.0 / 255.0)
+    private static let nightAccent = Color(red: 152.0 / 255.0, green: 209.0 / 255.0, blue: 186.0 / 255.0)
+    private static let nightBorder = Color(red: 44.0 / 255.0, green: 53.0 / 255.0, blue: 50.0 / 255.0)
 
     public init() {}
 
@@ -130,11 +131,11 @@ public struct SleepLiveActivityWidget: Widget {
                                 .padding(.horizontal, 12)
                                 .frame(minWidth: 44, minHeight: 44)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                                         .fill(Self.nightAccent)
                                 )
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                                         .stroke(Self.nightBorder, lineWidth: 1)
                                 )
                         }
