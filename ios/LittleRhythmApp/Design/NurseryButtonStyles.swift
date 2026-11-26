@@ -53,6 +53,7 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
 
     private struct ButtonBody: View {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.motionClock) private var clock
         let configuration: Configuration
         let backgroundColor: Color
         let foregroundColor: Color
@@ -60,8 +61,8 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
         let borderColor: Color?
 
         var body: some View {
-            let cornerRadius = NotebookSpacing.controlCornerRadius
-            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
+            let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
             configuration.label
                 .font(.headline.weight(.semibold))
                 .foregroundStyle(foregroundColor)
@@ -71,13 +72,13 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
                 .padding(.horizontal, NotebookSpacing.md)
                 .padding(.vertical, NotebookSpacing.sm)
                 .frame(maxWidth: .infinity, minHeight: minHeight)
-                .background(
-                    shape.fill(backgroundColor.opacity(configuration.isPressed ? 0.86 : 1.0))
-                )
+                .background(shape.fill(backgroundColor))
                 .overlay(
                     shape.stroke(borderColor ?? Color.clear, lineWidth: borderColor == nil ? 0 : 1)
                 )
-                .scaleEffect(!reduceMotion && configuration.isPressed ? 0.985 : 1.0)
+                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
+                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
+                .animation(resolved.animation, value: configuration.isPressed)
                 .contentShape(shape)
         }
     }
@@ -114,6 +115,7 @@ public struct NotebookSecondaryActionRowStyle: ButtonStyle {
 
     private struct ButtonBody: View {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.motionClock) private var clock
         let configuration: Configuration
         let palette: NurseryPalette
         let minHeight: CGFloat
@@ -121,8 +123,8 @@ public struct NotebookSecondaryActionRowStyle: ButtonStyle {
         let borderColor: Color?
 
         var body: some View {
-            let cornerRadius = NotebookSpacing.controlCornerRadius
-            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
+            let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
             configuration.label
                 .font(.headline.weight(.semibold))
                 .foregroundStyle(foregroundColor ?? palette.primaryText)
@@ -138,7 +140,9 @@ public struct NotebookSecondaryActionRowStyle: ButtonStyle {
                 .overlay(
                     shape.stroke(borderColor ?? palette.border, lineWidth: 1)
                 )
-                .scaleEffect(!reduceMotion && configuration.isPressed ? 0.985 : 1.0)
+                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
+                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
+                .animation(resolved.animation, value: configuration.isPressed)
                 .contentShape(shape)
         }
     }
@@ -157,23 +161,39 @@ public struct NurseryChipButtonStyle: ButtonStyle {
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-        configuration.label
-            .font(.subheadline.weight(isSelected ? .semibold : .medium))
-            .foregroundStyle(isSelected ? palette.onAccentText : palette.primaryText)
-            .multilineTextAlignment(.center)
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, NotebookSpacing.sm)
-            .padding(.vertical, NotebookSpacing.xs)
-            .frame(minHeight: NotebookSpacing.minHitTarget)
-            .background(
-                shape.fill(isSelected ? accent : palette.elevatedSurface)
-            )
-            .overlay(
-                shape.stroke(isSelected ? accent : palette.border, lineWidth: 1)
-            )
-            .opacity(configuration.isPressed ? 0.84 : 1.0)
-            .contentShape(shape)
+        ChipBody(configuration: configuration, palette: palette, isSelected: isSelected, accent: accent)
+    }
+
+    private struct ChipBody: View {
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.motionClock) private var clock
+        let configuration: Configuration
+        let palette: NurseryPalette
+        let isSelected: Bool
+        let accent: Color
+
+        var body: some View {
+            let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
+            let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+            configuration.label
+                .font(.subheadline.weight(isSelected ? .semibold : .medium))
+                .foregroundStyle(isSelected ? palette.onAccentText : palette.primaryText)
+                .multilineTextAlignment(.center)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, NotebookSpacing.sm)
+                .padding(.vertical, NotebookSpacing.xs)
+                .frame(minHeight: NotebookSpacing.minHitTarget)
+                .background(
+                    shape.fill(isSelected ? accent : palette.elevatedSurface)
+                )
+                .overlay(
+                    shape.stroke(isSelected ? accent : palette.border, lineWidth: 1)
+                )
+                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
+                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
+                .animation(resolved.animation, value: configuration.isPressed)
+                .contentShape(shape)
+        }
     }
 }

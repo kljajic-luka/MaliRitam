@@ -4813,6 +4813,40 @@
         }
       }
     },
+    "science.articles.sectionTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Early development research"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Istraživanja o ranom razvoju"
+          }
+        }
+      }
+    },
+    "science.citation.source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvor"
+          }
+        }
+      }
+    },
     "science.decoder.title": {
       "extractionState": "manual",
       "localizations": {
@@ -4860,6 +4894,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nauka koja donosi mir"
+          }
+        }
+      }
+    },
+    "science.officialReferences.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Official references"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvanični izvori"
+          }
+        }
+      }
+    },
+    "science.reading.minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~%lld min read"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~%lld min čitanja"
+          }
+        }
+      }
+    },
+    "science.takeaway.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key takeaway"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukratko"
           }
         }
       }

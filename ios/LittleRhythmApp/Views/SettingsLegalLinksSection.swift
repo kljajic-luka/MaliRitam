@@ -14,7 +14,7 @@ public struct SettingsLegalLinksSection: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(l10n.settingsLegalSection)
-                .font(.subheadline.weight(.medium))
+                .titleRounded(.subheadline)
                 .foregroundStyle(palette.secondaryText)
 
             if let privacyURL = LittleRhythmPublicLinks.privacyPolicyURL,
@@ -34,14 +34,14 @@ public struct SettingsLegalLinksSection: View {
         Link(destination: destination) {
             HStack(spacing: NotebookSpacing.sm) {
                 Text(title)
-                    .font(.subheadline.weight(.medium))
+                    .font(.subheadline)
                     .foregroundStyle(palette.accent)
                     .multilineTextAlignment(.leading)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: NotebookSpacing.xs)
                 Image(systemName: "arrow.up.right")
-                    .font(.footnote.weight(.medium))
+                    .font(.footnote.weight(.regular))
                     .foregroundStyle(palette.accent)
                     .accessibilityHidden(true)
             }

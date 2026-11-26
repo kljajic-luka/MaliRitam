@@ -13,10 +13,13 @@ public struct FamilyPostcardSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var snapshot: FamilyPostcardSnapshot? = nil
+    @State private var snapshot: FamilyPostcardSnapshot?
     @State private var includeNickname: Bool = false
     @State private var copiedConfirmation: Bool = false
+    @State private var copyHapticCount: Int = 0
+    @State private var copyResetTask: Task<Void, Never>?
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -26,8 +29,8 @@ public struct FamilyPostcardSheet: View {
     private var l10n: L10n { store.l10n }
     private var locale: AppLocale { store.preferences.preferredLocale }
 
-    private func pick(_ sr: String, _ en: String) -> String {
-        locale == .srLatn ? sr : en
+    private func pick(_ serbian: String, _ english: String) -> String {
+        locale == .srLatn ? serbian : english
     }
 
     private var activeNickname: String? {
@@ -39,11 +42,13 @@ public struct FamilyPostcardSheet: View {
     }
 
     private var formattedPostcardText: String {
-        let activeSnapshot = snapshot ?? FamilyPostcardSnapshot.build(
-            events: store.history,
-            activeSleep: store.home.activeSleep,
-            now: store.currentNow
-        )
+        let activeSnapshot =
+            snapshot
+            ?? FamilyPostcardSnapshot.build(
+                events: store.history,
+                activeSleep: store.home.activeSleep,
+                now: store.currentNow
+            )
         let ageLabel = store.babyProfile.birthDateIso.flatMap {
             SerbianFormatter.formatBabyAge(
                 birthDateIso: $0,
@@ -69,7 +74,7 @@ public struct FamilyPostcardSheet: View {
                 VStack(alignment: .leading, spacing: NotebookSpacing.md) {
                     VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
                         Text(pick("Pregled poruke za poslednja 24 sata", "Last 24 hours message preview"))
-                            .font(.subheadline.weight(.medium))
+                            .titleRounded(.subheadline)
                             .foregroundStyle(palette.secondaryText)
 
                         Text(messageText)
@@ -138,6 +143,10 @@ public struct FamilyPostcardSheet: View {
                     snapshot = generated.snapshot
                 }
             }
+            .onDisappear {
+                copyResetTask?.cancel()
+                copyResetTask = nil
+            }
         }
         .preferredColorScheme(palette.colorScheme)
     }
@@ -148,17 +157,25 @@ public struct FamilyPostcardSheet: View {
             UIPasteboard.general.string = text
             #endif
             copiedConfirmation = true
-            Task { @MainActor in
+            copyHapticCount += 1
+            copyResetTask?.cancel()
+            copyResetTask = Task { @MainActor in
                 try? await Task.sleep(for: .seconds(2))
+                guard !Task.isCancelled else { return }
                 copiedConfirmation = false
             }
         } label: {
-            Label(
-                copiedConfirmation
-                    ? pick("Kopirano u privremenu memoriju", "Copied to clipboard")
-                    : pick("Kopiraj poruku", "Copy message"),
-                systemImage: copiedConfirmation ? "checkmark" : "doc.on.doc"
-            )
+            Label {
+                Text(
+                    copiedConfirmation
+                        ? pick("Kopirano u privremenu memoriju", "Copied to clipboard")
+                        : pick("Kopiraj poruku", "Copy message")
+                )
+            } icon: {
+                Image(systemName: copiedConfirmation ? "checkmark" : "doc.on.doc")
+                    .font(.headline.weight(.semibold))
+                    .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
+            }
             .frame(maxWidth: .infinity, alignment: .center)
         }
         .buttonStyle(
@@ -168,14 +185,18 @@ public struct FamilyPostcardSheet: View {
                 foregroundColor: palette.accent
             )
         )
+        .motion(.select, value: copiedConfirmation)
+        .haptic(.selection, trigger: copyHapticCount)
     }
 
     private func shareButton(text: String) -> some View {
         ShareLink(item: text) {
-            Label(
-                pick("Podeli razglednicu", "Share postcard"),
-                systemImage: "square.and.arrow.up"
-            )
+            Label {
+                Text(pick("Podeli razglednicu", "Share postcard"))
+            } icon: {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.headline.weight(.semibold))
+            }
             .font(.headline.weight(.semibold))
             .foregroundStyle(palette.onAccentText)
             .multilineTextAlignment(.center)
@@ -187,5 +208,6 @@ public struct FamilyPostcardSheet: View {
                     .fill(palette.accent)
             )
         }
+        .buttonStyle(PressableButtonStyle())
     }
 }

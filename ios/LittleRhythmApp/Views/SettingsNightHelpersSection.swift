@@ -7,7 +7,6 @@ public struct SettingsNightHelpersSection: View {
     let title: String
     let palette: NurseryPalette
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isExpanded: Bool = false
 
     public init(locale: AppLocale, title: String, palette: NurseryPalette) {
@@ -30,26 +29,42 @@ public struct SettingsNightHelpersSection: View {
             }
             .padding(.top, NotebookSpacing.sm)
         } label: {
-            Label(title, systemImage: "moon.stars")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(palette.primaryText)
-                .multilineTextAlignment(.leading)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
+                Image(systemName: "moon.stars")
+                    .font(.subheadline.weight(.regular))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(palette.accent)
+                    .accessibilityHidden(true)
+
+                Text(title)
+                    .titleRounded(.subheadline)
+                    .foregroundStyle(palette.primaryText)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
         }
         .tint(palette.accent)
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: isExpanded)
+        .motion(.appear, value: isExpanded)
         .padding(NotebookSpacing.md)
         .notebookLedgerSurface(palette: palette)
     }
 
     private func tipBlock(_ tip: NightHelperTipsCatalog) -> some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            Label(tip.title, systemImage: tip.symbolName)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(palette.primaryText)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
+                Image(systemName: tip.symbolName)
+                    .font(.subheadline.weight(.regular))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(palette.accent)
+                    .accessibilityHidden(true)
+
+                Text(tip.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(palette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             Text(tip.detail)
                 .font(.subheadline)
@@ -69,7 +84,7 @@ public struct SettingsNightHelpersSection: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(NotebookSpacing.sm)
                 .background {
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                         .fill(palette.elevatedSurface)
                 }
             }

@@ -85,7 +85,7 @@ private struct RhythmStageRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: NotebookSpacing.sm) {
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
+            Capsule()
                 .fill(isCurrent ? palette.accent : palette.border)
                 .frame(width: 4)
                 .padding(.vertical, 2)

@@ -24,8 +24,8 @@ public struct CareEntryEditSheet: View {
     private var l10n: L10n { store.l10n }
     private var locale: AppLocale { store.preferences.preferredLocale }
 
-    private func pick(_ sr: String, _ en: String) -> String {
-        locale == .srLatn ? sr : en
+    private func pick(_ serbian: String, _ english: String) -> String {
+        locale == .srLatn ? serbian : english
     }
 
     private var maxAllowedDate: Date {
@@ -47,7 +47,7 @@ public struct CareEntryEditSheet: View {
                     }
 
                     Text(entry.itemNameSnapshot)
-                        .font(.headline.weight(.semibold))
+                        .titleRounded(.headline)
                         .foregroundStyle(palette.primaryText)
 
                     timeCard
@@ -143,7 +143,7 @@ public struct CareEntryEditSheet: View {
     private var saveButton: some View {
         Button {
             Task {
-                let ok = await store.editCareEntry(
+                let didSave = await store.editCareEntry(
                     id: entry.id,
                     recordedAtUtc: recordedAtUtc,
                     loggedByName: loggedByDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -153,7 +153,7 @@ public struct CareEntryEditSheet: View {
                         ? nil
                         : noteDraft
                 )
-                if ok { dismiss() }
+                if didSave { dismiss() }
             }
         } label: {
             Text(l10n.saveAction)
