@@ -12,30 +12,15 @@ struct HomeActiveSleepStrip: View {
     let onOpenEditActiveSleep: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.motionClock) private var clock
 
     private var l10n: L10n { store.l10n }
-    private var allowsNumericTransition: Bool {
-        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
-    }
 
     var body: some View {
         let monotonic = store.currentMonotonicSample()
-        let elapsed = draft.elapsedSeconds(at: now, monotonic: monotonic)
-        let elapsedText = formatHMS(elapsed)
         let clockText = SerbianFormatter.formatClock24(draft.startedAtUtc, in: timeZone)
-        let spokenDuration = SerbianFormatter.formatDuration(
-            seconds: elapsed,
-            locale: locale
-        )
 
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            headerRow(
-                clockText: clockText,
-                elapsedText: elapsedText,
-                spokenDuration: spokenDuration
-            )
+            headerRow(clockText: clockText)
 
             sleepTagsGrid
 
@@ -49,17 +34,14 @@ struct HomeActiveSleepStrip: View {
     }
 
     @ViewBuilder
-    private func headerRow(
-        clockText: String,
-        elapsedText: String,
-        spokenDuration: String
-    ) -> some View {
-        let readout = Text(elapsedText)
-            .heroNumber(.title2, weight: .bold)
-            .foregroundStyle(palette.primaryText)
-            .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-            .motion(.number, value: elapsedText)
-            .accessibilityValue(spokenDuration)
+    private func headerRow(clockText: String) -> some View {
+        let readout = LiveSleepElapsedText(
+            draft: draft,
+            store: store,
+            palette: palette,
+            locale: locale,
+            textStyle: .title2
+        )
 
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -161,6 +143,11 @@ struct HomeActiveSleepStrip: View {
                 Text(l10n.sleepInProgressTitle)
                     .titleRounded(.subheadline, weight: .semibold)
                     .foregroundStyle(palette.tintSleepInk)
+                LiveActiveReduceMotionBadge(
+                    title: l10n.homeDanasSleepActive,
+                    tint: palette.tintSleepInk,
+                    palette: palette
+                )
             }
 
             Text("\(l10n.sleepStartedAtPrefix) \(clockText)")
@@ -208,14 +195,6 @@ struct HomeActiveSleepStrip: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)
-    }
-
-    private func formatHMS(_ seconds: TimeInterval) -> String {
-        let total = max(0, Int(seconds.rounded(.down)))
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        let remainingSeconds = total % 60
-        return String(format: "%02d:%02d:%02d", hours, minutes, remainingSeconds)
     }
 }
 

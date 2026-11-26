@@ -6,19 +6,21 @@ enum SaveMomentVariant: Sendable {
     case secondary
 }
 
-/// Reusable ADR-024 durable save CTA shared across all capture sheets.
-/// Runs `press` (0.96 scale), commits to SQLite first, then morphs `plus` -> `checkmark`
-/// with `celebrate` keyframes (`1 -> 1.12 -> 0.98 -> 1`, Night Calm damped, `<= 0.7 s`)
-/// before dismissing. Under Reduce Motion, crossfades to `checkmark` (`0.2 s`, no scale).
+/// Reusable ADR-025 durable save CTA shared across all capture sheets.
+/// Runs `press` (`80 ms`, `0.97` scale), commits to SQLite first, and when `dismissOnCommit` is `true`
+/// invokes `onCommittedDismiss()` immediately at `0 ms` so half-sheet clearance, Home `.numericText()`
+/// roll, and the floating `UndoToastHost` pill read as one continuous gesture.
+/// When `dismissOnCommit` is `false` (inline confirm), plays the `celebrate` morph with
+/// `.symbolEffect(.replace.downUp.byLayer)` (or `160 ms` `.opacity` under Reduce Motion).
 /// Note: Post-commit haptics and the single VoiceOver announcement are emitted by `AppStore`
 /// strictly after durable SQLite commit, so this view never double-fires haptics or chatter.
-/// Optional mascot save-moment peek (ADR-024) stays a no-op slot until Session 11.
 struct SaveMomentButton: View {
     let title: String
     let palette: NurseryPalette
     var variant: SaveMomentVariant = .primary
     var idleSymbol: String = "plus"
     var alignment: Alignment?
+    var dismissOnCommit: Bool = true
     var isDisabled: Bool = false
     let onCommit: @MainActor () async -> Bool
     let onCommittedDismiss: @MainActor () -> Void
@@ -29,7 +31,7 @@ struct SaveMomentButton: View {
     @State private var isCommitting = false
     @State private var didSave = false
     @State private var celebrateTrigger = 0
-    @State private var dismissTask: Task<Void, Never>?
+    @State private var commitTask: Task<Void, Never>?
 
     private var resolvedCelebrate: ResolvedMotion {
         MotionResolver.resolve(.celebrate, reduceMotion: reduceMotion, clock: clock)
@@ -72,8 +74,8 @@ struct SaveMomentButton: View {
         .buttonStyle(PressableButtonStyle())
         .disabled(isDisabled || isCommitting || didSave)
         .onDisappear {
-            dismissTask?.cancel()
-            dismissTask = nil
+            commitTask?.cancel()
+            commitTask = nil
         }
     }
 
@@ -111,7 +113,7 @@ struct SaveMomentButton: View {
         let isReduceMotion = resolved.reduceMotion
         let bounce = resolved.springBounce ?? 0
         let symbolTransition: ContentTransition =
-            resolved.allowsSymbolReplace ? .symbolEffect(.replace) : .opacity
+            resolved.allowsSymbolReplace ? .symbolEffect(.replace.downUp.byLayer) : .opacity
         return Image(systemName: didSave ? "checkmark" : idleSymbol)
             .font(.headline.weight(.semibold))
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -134,11 +136,16 @@ struct SaveMomentButton: View {
     private func triggerCommitAndCelebrate() {
         guard !isCommitting, !didSave, !isDisabled else { return }
         isCommitting = true
-        dismissTask?.cancel()
-        dismissTask = Task { @MainActor in
+        commitTask?.cancel()
+        commitTask = Task { @MainActor in
             let committed = await onCommit()
             guard committed, !Task.isCancelled else {
                 isCommitting = false
+                return
+            }
+            if dismissOnCommit {
+                didSave = true
+                onCommittedDismiss()
                 return
             }
             withAnimation(resolvedCelebrate.animation) {
@@ -147,9 +154,6 @@ struct SaveMomentButton: View {
             if !reduceMotion {
                 celebrateTrigger += 1
             }
-            let holdMilliseconds = reduceMotion ? 200 : 420
-            try? await Task.sleep(for: .milliseconds(holdMilliseconds))
-            guard !Task.isCancelled else { return }
             onCommittedDismiss()
         }
     }

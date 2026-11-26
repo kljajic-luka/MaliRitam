@@ -12,33 +12,18 @@ struct HomeActiveFeedStrip: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.motionClock) private var clock
 
     private var l10n: L10n { store.l10n }
-    private var allowsNumericTransition: Bool {
-        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
-    }
 
     var body: some View {
         let monotonic = store.currentMonotonicSample()
-        let counts = draft.elapsedSeconds(at: now, monotonic: monotonic)
-        let activeSeconds = draft.activeSide == .right ? counts.right : counts.left
-        let activeClockText = formatMS(activeSeconds)
-        let totalClockText = formatMS(counts.total)
         let startedClock = SerbianFormatter.formatClock24(draft.startedAtUtc, in: timeZone)
         let activeSideTitle = draft.activeSide == .right ? l10n.sideRight : l10n.sideLeft
         let otherSide: BreastSide = draft.activeSide == .right ? .left : .right
         let otherSideTitle = otherSide == .right ? l10n.sideRight : l10n.sideLeft
-        let spokenTotal = SerbianFormatter.formatDuration(seconds: TimeInterval(counts.total), locale: locale)
 
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            headerRow(
-                startedClock: startedClock,
-                activeSideTitle: activeSideTitle,
-                activeClockText: activeClockText,
-                totalClockText: totalClockText,
-                spokenTotal: spokenTotal
-            )
+            headerRow(startedClock: startedClock, activeSideTitle: activeSideTitle)
 
             noticeSection(monotonic: monotonic)
 
@@ -50,13 +35,15 @@ struct HomeActiveFeedStrip: View {
     }
 
     @ViewBuilder
-    private func headerRow(
-        startedClock: String,
-        activeSideTitle: String,
-        activeClockText: String,
-        totalClockText: String,
-        spokenTotal: String
-    ) -> some View {
+    private func headerRow(startedClock: String, activeSideTitle: String) -> some View {
+        let readout = LiveFeedStripElapsedReadout(
+            draft: draft,
+            store: store,
+            palette: palette,
+            locale: locale,
+            activeSideTitle: activeSideTitle
+        )
+
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                 activeFeedHeaderMeta(
@@ -64,12 +51,7 @@ struct HomeActiveFeedStrip: View {
                     activeSideTitle: activeSideTitle,
                     isPaused: draft.isPaused
                 )
-                activeFeedTimerReadout(
-                    activeSideTitle: activeSideTitle,
-                    activeClockText: activeClockText,
-                    totalClockText: totalClockText,
-                    spokenTotal: spokenTotal
-                )
+                readout
             }
         } else {
             HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.sm) {
@@ -79,12 +61,7 @@ struct HomeActiveFeedStrip: View {
                     isPaused: draft.isPaused
                 )
                 Spacer(minLength: NotebookSpacing.xs)
-                activeFeedTimerReadout(
-                    activeSideTitle: activeSideTitle,
-                    activeClockText: activeClockText,
-                    totalClockText: totalClockText,
-                    spokenTotal: spokenTotal
-                )
+                readout
             }
         }
     }
@@ -151,6 +128,13 @@ struct HomeActiveFeedStrip: View {
                 )
                 .titleRounded(.subheadline, weight: .semibold)
                 .foregroundStyle(palette.tintFeedInk)
+                if !isPaused {
+                    LiveActiveReduceMotionBadge(
+                        title: l10n.homeDanasSleepActive,
+                        tint: palette.tintFeedInk,
+                        palette: palette
+                    )
+                }
             }
 
             Text("\(l10n.sleepStartedAtPrefix) \(startedClock) · \(activeSideTitle)")
@@ -158,30 +142,6 @@ struct HomeActiveFeedStrip: View {
                 .monospacedDigit()
                 .foregroundStyle(palette.secondaryText)
         }
-    }
-
-    private func activeFeedTimerReadout(
-        activeSideTitle: String,
-        activeClockText: String,
-        totalClockText: String,
-        spokenTotal: String
-    ) -> some View {
-        VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: NotebookSpacing.xxs) {
-            Text("\(activeSideTitle): \(activeClockText)")
-                .number(.title3, weight: .semibold)
-                .foregroundStyle(palette.primaryText)
-                .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                .motion(.number, value: activeClockText)
-            Text("\(l10n.feedTotalLabel): \(totalClockText)")
-                .font(.footnote)
-                .monospacedDigit()
-                .foregroundStyle(palette.secondaryText)
-                .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                .motion(.number, value: totalClockText)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(activeSideTitle): \(activeClockText), \(l10n.feedTotalLabel): \(totalClockText)")
-        .accessibilityValue(spokenTotal)
     }
 
     private func switchFeedSideButton(otherSide: BreastSide, otherSideTitle: String) -> some View {
@@ -205,8 +165,13 @@ struct HomeActiveFeedStrip: View {
         Button {
             Task { _ = await store.togglePauseFeedTimer() }
         } label: {
-            Text(isPaused ? l10n.feedResumeAction : l10n.feedPauseAction)
-                .frame(maxWidth: .infinity)
+            Label {
+                Text(isPaused ? l10n.feedResumeAction : l10n.feedPauseAction)
+            } icon: {
+                Image(systemName: isPaused ? "play.fill" : "pause.fill")
+                    .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace.downUp.byLayer))
+            }
+            .frame(maxWidth: .infinity)
         }
         .buttonStyle(
             NurseryChipButtonStyle(
@@ -215,6 +180,7 @@ struct HomeActiveFeedStrip: View {
                 accent: palette.accent
             )
         )
+        .motion(.select, value: isPaused)
         .disabled(store.isSubmitting)
     }
 
@@ -240,12 +206,5 @@ struct HomeActiveFeedStrip: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)
-    }
-
-    private func formatMS(_ seconds: Int) -> String {
-        let total = max(0, seconds)
-        let minutes = total / 60
-        let remainingSeconds = total % 60
-        return String(format: "%02d:%02d", minutes, remainingSeconds)
     }
 }
