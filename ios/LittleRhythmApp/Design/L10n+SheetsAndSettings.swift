@@ -93,6 +93,14 @@ extension L10n {
     public var settingsNightHelpersTitle: String {
         pick("Pomoćnici u 3 ujutru (vidžet i Siri)", "3 a.m. helpers (Widget & Siri)")
     }
+    public var settingsFeedAnchorTitle: String {
+        pick("Računanje vremena podoja", "Feed timing anchor")
+    }
+    public var settingsFeedAnchorStart: String { pick("Od početka", "From start") }
+    public var settingsFeedAnchorEnd: String { pick("Od kraja", "From end") }
+    public var settingsManualTimeStepTitle: String {
+        pick("Korak ručnog unosa vremena", "Manual time step")
+    }
     public var settingsMomNotesToggle: String { pick("Nežne poruke podrške za mamu", "Gentle support notes for mom") }
     public var settingsLiveActivityToggle: String {
         pick("Tajmer spavanja na zaključanom ekranu", "Lock Screen sleep timer")

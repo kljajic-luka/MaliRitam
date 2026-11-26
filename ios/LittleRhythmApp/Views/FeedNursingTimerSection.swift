@@ -43,6 +43,10 @@ struct FeedNursingTimerSection: View {
         return VStack(alignment: .leading, spacing: NotebookSpacing.md) {
             activeTimerHeader(draft: draft, startedClock: startedClock)
 
+            if let resumedMeta = store.activeResumedFeedMeta, resumedMeta.gapSeconds >= 60 {
+                ResumedTimerGapToggleChip(meta: resumedMeta, kind: .feed, store: store, palette: palette)
+            }
+
             activeTimerNotice(draft: draft, now: now, monotonic: monotonic)
 
             TimelineView(.periodic(from: .now, by: draft.isPaused ? 60.0 : 1.0)) { context in
@@ -180,27 +184,34 @@ struct FeedNursingTimerSection: View {
     }
 
     private var discardTimerButton: some View {
+        let isResumed = store.activeResumedFeedMeta != nil
         let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-        return Button(role: .destructive) {
-            discardHapticCount += 1
+        return Button(role: isResumed ? nil : .destructive) {
+            if !isResumed {
+                discardHapticCount += 1
+            }
             onTimerActionCommitted()
             Task {
                 await store.discardFeedTimer()
                 dismiss()
             }
         } label: {
-            Text(l10n.feedDiscardTimerAction)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(palette.warningAccent)
-                .multilineTextAlignment(.center)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, NotebookSpacing.md)
-                .padding(.vertical, NotebookSpacing.xs)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
-                .background(shape.fill(palette.elevatedSurface))
-                .overlay(shape.stroke(palette.border, lineWidth: 1))
-                .contentShape(shape)
+            Text(
+                isResumed
+                    ? l10n.cancelResumeKeepSavedAction
+                    : l10n.feedDiscardTimerAction
+            )
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(palette.warningAccent)
+            .multilineTextAlignment(.center)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, NotebookSpacing.md)
+            .padding(.vertical, NotebookSpacing.xs)
+            .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
+            .background(shape.fill(palette.elevatedSurface))
+            .overlay(shape.stroke(palette.border, lineWidth: 1))
+            .contentShape(shape)
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)
@@ -255,7 +266,8 @@ struct FeedNursingTimerSection: View {
             side: side,
             title: title,
             startOffset: timerStartOffset,
-            palette: palette
+            palette: palette,
+            isSuggested: side == store.suggestedNextBreastSide
         )
     }
 }

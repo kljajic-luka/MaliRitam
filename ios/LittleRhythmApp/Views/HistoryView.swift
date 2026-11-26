@@ -199,6 +199,7 @@ public struct HistoryView: View {
         now: Date,
         timeZone: TimeZone
     ) -> some View {
+        let resumable = store.resumableTimers
         switch item {
         case .event(let event):
             HistoryEventRow(
@@ -209,6 +210,9 @@ public struct HistoryView: View {
                 volumeUnit: store.babyProfile.volumeUnit,
                 l10n: l10n,
                 palette: palette,
+                isResumable: resumable.isResumable(eventId: event.id),
+                isSubmitting: store.isSubmitting,
+                onResume: { Task { _ = await store.resumeRecentEvent(id: event.id) } },
                 onEdit: { openEditor(for: item) },
                 onRequestDelete: { requestDelete(item) }
             )

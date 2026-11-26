@@ -65,6 +65,22 @@
         }
       }
     },
+    "Bez pauze (%lld min)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip %lldm gap"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez pauze (%lld min)"
+          }
+        }
+      }
+    },
     "Dan": {
       "localizations": {
         "en": {
@@ -241,6 +257,22 @@
         }
       }
     },
+    "Korak ručnog unosa vremena": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual time step"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korak ručnog unosa vremena"
+          }
+        }
+      }
+    },
     "Leva": {
       "localizations": {
         "en": {
@@ -385,6 +417,54 @@
         }
       }
     },
+    "Od kraja": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From end"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od kraja"
+          }
+        }
+      }
+    },
+    "Od početka": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From start"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od početka"
+          }
+        }
+      }
+    },
+    "Otkaži nastavak (zadrži zapis)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel resume (keep saved log)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otkaži nastavak (zadrži zapis)"
+          }
+        }
+      }
+    },
     "Pauzira ili nastavlja aktivni tajmer dojenja sa zaključanog ekrana.": {
       "localizations": {
         "en": {
@@ -445,6 +525,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pokreni spavanje"
+          }
+        }
+      }
+    },
+    "Pokreni tajmer dojenja": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start nursing timer"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokreni tajmer dojenja"
+          }
+        }
+      }
+    },
+    "Pokreni tajmer dojenja · Desna": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start nursing timer · Right"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokreni tajmer dojenja · Desna"
+          }
+        }
+      }
+    },
+    "Pokreni tajmer dojenja · Leva": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start nursing timer · Left"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokreni tajmer dojenja · Leva"
+          }
+        }
+      }
+    },
+    "Pokreni tajmer spavanja": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start sleep timer"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokreni tajmer spavanja"
           }
         }
       }
@@ -561,6 +705,22 @@
         }
       }
     },
+    "Računanje vremena podoja": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feed timing anchor"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Računanje vremena podoja"
+          }
+        }
+      }
+    },
     "SR": {
       "localizations": {
         "en": {
@@ -673,6 +833,22 @@
         }
       }
     },
+    "Uračunaj pauzu (%lld min)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include %lldm gap"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uračunaj pauzu (%lld min)"
+          }
+        }
+      }
+    },
     "Zabeleži hranjenje": {
       "localizations": {
         "en": {
@@ -701,6 +877,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zabeleži pelenu"
+          }
+        }
+      }
+    },
+    "Zabeleži podoj · Desna (sledeća)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log nursing · Right (next)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zabeleži podoj · Desna (sledeća)"
+          }
+        }
+      }
+    },
+    "Zabeleži podoj · Leva (sledeća)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log nursing · Left (next)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zabeleži podoj · Leva (sledeća)"
+          }
+        }
+      }
+    },
+    "Zabeleži podoj · Obe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log nursing · Both"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zabeleži podoj · Obe"
           }
         }
       }
@@ -4574,6 +4798,38 @@
         }
       },
       "extractionState": "manual"
+    },
+    "od kraja": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from end"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "od kraja"
+          }
+        }
+      }
+    },
+    "od početka": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "from start"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "od početka"
+          }
+        }
+      }
     },
     "onboarding.back": {
       "extractionState": "manual",

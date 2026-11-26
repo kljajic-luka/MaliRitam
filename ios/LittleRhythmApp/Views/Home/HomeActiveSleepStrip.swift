@@ -18,9 +18,14 @@ struct HomeActiveSleepStrip: View {
     var body: some View {
         let monotonic = store.currentMonotonicSample()
         let clockText = SerbianFormatter.formatClock24(draft.startedAtUtc, in: timeZone)
+        let resumedMeta = store.activeResumedSleepMeta
 
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
             headerRow(clockText: clockText)
+
+            if let resumedMeta, resumedMeta.gapSeconds >= 60 {
+                ResumedTimerGapToggleChip(meta: resumedMeta, kind: .sleep, store: store, palette: palette)
+            }
 
             sleepTagsGrid
 
@@ -28,7 +33,7 @@ struct HomeActiveSleepStrip: View {
 
             stopSleepButton
 
-            secondaryActions
+            secondaryActions(isResumed: resumedMeta != nil)
         }
         .nurseryCard(palette: palette, strokeColor: palette.tintSleepInk)
     }
@@ -117,16 +122,16 @@ struct HomeActiveSleepStrip: View {
     }
 
     @ViewBuilder
-    private var secondaryActions: some View {
-        if dynamicTypeSize.isAccessibilitySize {
+    private func secondaryActions(isResumed: Bool) -> some View {
+        if dynamicTypeSize.isAccessibilitySize || isResumed {
             VStack(spacing: NotebookSpacing.xs) {
                 adjustTimerButton
-                discardTimerButton
+                discardTimerButton(isResumed: isResumed)
             }
         } else {
             HStack(spacing: NotebookSpacing.xs) {
                 adjustTimerButton
-                discardTimerButton
+                discardTimerButton(isResumed: false)
             }
         }
     }
@@ -173,11 +178,11 @@ struct HomeActiveSleepStrip: View {
         )
     }
 
-    private var discardTimerButton: some View {
+    private func discardTimerButton(isResumed: Bool) -> some View {
         Button {
             Task { await store.discardSleep() }
         } label: {
-            Text(l10n.sleepDiscardTimerAction)
+            Text(isResumed ? l10n.cancelResumeKeepSavedAction : l10n.sleepDiscardTimerAction)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(palette.warningAccent)
                 .multilineTextAlignment(.center)
@@ -195,6 +200,45 @@ struct HomeActiveSleepStrip: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)
+    }
+}
+
+/// 1-tap inline gap inclusion toggle for resumed timers (`gapSeconds >= 60`).
+struct ResumedTimerGapToggleChip: View {
+    let meta: ResumedTimerSessionMeta
+    let kind: ResumedTimerKind
+    @Bindable var store: AppStore
+    let palette: NurseryPalette
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let gapMinutes = max(1, Int((Double(meta.gapSeconds) / 60.0).rounded()))
+        let label =
+            meta.includeGap
+            ? store.l10n.resumedTimerIncludeGapLabel(minutes: gapMinutes)
+            : store.l10n.resumedTimerSkipGapLabel(minutes: gapMinutes)
+
+        Button {
+            Task { _ = await store.toggleResumedTimerGap(kind: kind, includeGap: !meta.includeGap) }
+        } label: {
+            Label(label, systemImage: meta.includeGap ? "clock.badge.checkmark" : "clock")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(
+            NurseryChipButtonStyle(
+                palette: palette,
+                isSelected: meta.includeGap,
+                accent: palette.accent
+            )
+        )
+        .animation(
+            reduceMotion ? .easeInOut(duration: 0.16) : .spring(duration: 0.22, bounce: 0.0),
+            value: meta.includeGap
+        )
+        .disabled(store.isSubmitting)
+        .accessibilityAddTraits(meta.includeGap ? .isSelected : [])
+        .accessibilityIdentifier("timer.resumed.gapToggle.\(kind.rawValue)")
     }
 }
 

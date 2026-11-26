@@ -241,4 +241,47 @@ extension L10n {
         case .both: return pick("obe", "both")
         }
     }
+
+    // MARK: - 3 a.m. Forgiveness (CRAFT-007)
+
+    public var cancelResumeKeepSavedAction: String {
+        pick("Otkaži nastavak (zadrži zapis)", "Cancel resume (keep saved log)")
+    }
+
+    public func resumedTimerIncludeGapLabel(minutes: Int) -> String {
+        pick("Uračunaj pauzu (\(minutes) min)", "Include \(minutes)m gap")
+    }
+
+    public func resumedTimerSkipGapLabel(minutes: Int) -> String {
+        pick("Bez pauze (\(minutes) min)", "Skip \(minutes)m gap")
+    }
+
+    public func feedQuickLogOppositeSide(_ side: BreastSide) -> String {
+        switch side {
+        case .left: return pick("Zabeleži podoj · Leva (sledeća)", "Log nursing · Left (next)")
+        case .right: return pick("Zabeleži podoj · Desna (sledeća)", "Log nursing · Right (next)")
+        case .both: return pick("Zabeleži podoj · Obe", "Log nursing · Both")
+        }
+    }
+
+    public var feedNextSideBadge: String { pick("Sledeća", "Next") }
+
+    public func homeStartNursingTimerMenuAction(side: BreastSide) -> String {
+        switch side {
+        case .left: return pick("Pokreni tajmer dojenja · Leva", "Start nursing timer · Left")
+        case .right: return pick("Pokreni tajmer dojenja · Desna", "Start nursing timer · Right")
+        case .both: return pick("Pokreni tajmer dojenja", "Start nursing timer")
+        }
+    }
+
+    public var homeStartSleepTimerMenuAction: String {
+        pick("Pokreni tajmer spavanja", "Start sleep timer")
+    }
+
+    public func feedAnchorQualifier(_ anchor: FeedTimestampAnchor) -> String {
+        switch anchor {
+        case .start: return pick("od početka", "from start")
+        case .end: return pick("od kraja", "from end")
+        }
+    }
 }

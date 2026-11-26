@@ -21,6 +21,7 @@ struct HomeRecentEntriesSection: View {
     var body: some View {
         let entries = recentEvents
         let entryIDs = entries.map(\.id)
+        let resumable = store.resumableTimers
 
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(l10n.homeLedgerTitle)
@@ -50,7 +51,14 @@ struct HomeRecentEntriesSection: View {
                             timeZone: timeZone,
                             locale: locale,
                             volumeUnit: store.babyProfile.volumeUnit,
-                            palette: palette
+                            feedTimestampAnchor: store.preferences.feedTimestampAnchor,
+                            isResumable: resumable.isResumable(eventId: event.id),
+                            isSubmitting: store.isSubmitting,
+                            l10n: l10n,
+                            palette: palette,
+                            onResume: {
+                                Task { _ = await store.resumeRecentEvent(id: event.id) }
+                            }
                         )
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                     }
@@ -83,7 +91,12 @@ private struct HomeRecentLedgerRow: View {
     let timeZone: TimeZone
     let locale: AppLocale
     let volumeUnit: VolumeUnit
+    let feedTimestampAnchor: FeedTimestampAnchor
+    let isResumable: Bool
+    let isSubmitting: Bool
+    let l10n: L10n
     let palette: NurseryPalette
+    let onResume: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -103,7 +116,8 @@ private struct HomeRecentLedgerRow: View {
         let freshness = NotebookFormatting.recentRelativeFreshness(
             for: event,
             now: now,
-            locale: locale
+            locale: locale,
+            feedTimestampAnchor: feedTimestampAnchor
         )
         let summary = SerbianFormatter.formatEventSummary(
             event,
@@ -111,7 +125,7 @@ private struct HomeRecentLedgerRow: View {
             volumeUnit: volumeUnit
         )
 
-        HStack(alignment: .top, spacing: NotebookSpacing.sm) {
+        let infoContent = HStack(alignment: .top, spacing: NotebookSpacing.sm) {
             categoryBadge
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 timestampRow(recordedTimestamp: recordedTimestamp, freshness: freshness)
@@ -123,8 +137,38 @@ private struct HomeRecentLedgerRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, NotebookSpacing.sm)
         .accessibilityElement(children: .combine)
+
+        Group {
+            if isResumable && dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
+                    infoContent
+                    resumePill
+                }
+            } else {
+                HStack(alignment: .center, spacing: NotebookSpacing.sm) {
+                    infoContent
+                    if isResumable {
+                        resumePill
+                    }
+                }
+            }
+        }
+        .padding(.vertical, NotebookSpacing.sm)
+    }
+
+    private var resumePill: some View {
+        Button(action: onResume) {
+            Label(l10n.feedResumeAction, systemImage: "play.fill")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(palette.tintInk(for: event.kind))
+                .padding(.horizontal, NotebookSpacing.sm)
+                .frame(minHeight: NotebookSpacing.minHitTarget)
+                .background(Capsule().fill(palette.tint(for: event.kind)))
+        }
+        .buttonStyle(PressableButtonStyle())
+        .disabled(isSubmitting)
+        .accessibilityIdentifier("home.recent.resume.\(event.kind.rawValue)")
     }
 
     private var categoryBadge: some View {

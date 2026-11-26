@@ -9,6 +9,9 @@ struct HistoryEventRow: View {
     let volumeUnit: VolumeUnit
     let l10n: L10n
     let palette: NurseryPalette
+    var isResumable: Bool = false
+    var isSubmitting: Bool = false
+    var onResume: (() -> Void)?
     let onEdit: () -> Void
     let onRequestDelete: () -> Void
 
@@ -16,40 +19,56 @@ struct HistoryEventRow: View {
         let freshness = NotebookFormatting.recentRelativeFreshness(for: event, now: now, locale: locale)
         let summary = SerbianFormatter.formatEventSummary(event, locale: locale, volumeUnit: volumeUnit)
 
-        HStack(alignment: .top, spacing: NotebookSpacing.xs) {
-            Button(action: onEdit) {
-                HStack(alignment: .top, spacing: NotebookSpacing.sm) {
-                    HistoryCategoryIconChip(
-                        symbolName: symbolName(for: event.kind),
-                        background: palette.tint(for: event.kind),
-                        ink: palette.tintInk(for: event.kind)
-                    )
-                    VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                        HistoryRowTimestampHeader(
-                            timeLabel: formattedEventTimeLabel,
-                            freshness: freshness,
-                            palette: palette
+        VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
+            HStack(alignment: .top, spacing: NotebookSpacing.xs) {
+                Button(action: onEdit) {
+                    HStack(alignment: .top, spacing: NotebookSpacing.sm) {
+                        HistoryCategoryIconChip(
+                            symbolName: symbolName(for: event.kind),
+                            background: palette.tint(for: event.kind),
+                            ink: palette.tintInk(for: event.kind)
                         )
-                        Text(summary)
-                            .font(.subheadline).monospacedDigit()
-                            .foregroundStyle(palette.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let noteText = eventNote {
-                            Text(noteText)
-                                .font(.footnote)
+                        VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                            HistoryRowTimestampHeader(
+                                timeLabel: formattedEventTimeLabel,
+                                freshness: freshness,
+                                palette: palette
+                            )
+                            Text(summary)
+                                .font(.subheadline).monospacedDigit()
                                 .foregroundStyle(palette.secondaryText)
                                 .fixedSize(horizontal: false, vertical: true)
+                            if let noteText = eventNote {
+                                Text(noteText)
+                                    .font(.footnote)
+                                    .foregroundStyle(palette.secondaryText)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(l10n.editAction)
+                .buttonStyle(.plain)
+                .accessibilityHint(l10n.editAction)
 
-            HistoryRowOverflowMenu(l10n: l10n, palette: palette, onEdit: onEdit, onRequestDelete: onRequestDelete)
+                HistoryRowOverflowMenu(l10n: l10n, palette: palette, onEdit: onEdit, onRequestDelete: onRequestDelete)
+            }
+
+            if isResumable, let onResume {
+                Button(action: onResume) {
+                    Label(l10n.feedResumeAction, systemImage: "play.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(palette.tintInk(for: event.kind))
+                        .padding(.horizontal, NotebookSpacing.sm)
+                        .frame(minHeight: NotebookSpacing.minHitTarget)
+                        .background(Capsule().fill(palette.tint(for: event.kind)))
+                }
+                .buttonStyle(PressableButtonStyle())
+                .disabled(isSubmitting)
+                .accessibilityIdentifier("zapisi.row.resume.\(event.kind.rawValue)")
+            }
         }
         .padding(.leading, NotebookSpacing.md)
         .padding(.trailing, NotebookSpacing.xs)

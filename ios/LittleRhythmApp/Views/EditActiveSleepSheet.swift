@@ -40,6 +40,10 @@ public struct EditActiveSleepSheet: View {
                 activeTimerHeader(draft: draft)
             }
 
+            if let resumedMeta = store.activeResumedSleepMeta, resumedMeta.gapSeconds >= 60 {
+                ResumedTimerGapToggleChip(meta: resumedMeta, kind: .sleep, store: store, palette: palette)
+            }
+
             stopSleepButton
 
             NotebookHairlineDivider(palette: palette)
@@ -57,6 +61,9 @@ public struct EditActiveSleepSheet: View {
             CaptureNoteInputSection(title: l10n.noteOptionalTitle, text: $stopNote, palette: palette)
 
             discardSleepButton
+        }
+        .onChange(of: store.home.activeSleep?.startedAtUtc) { _, newStart in
+            if let newStart { activeStartEdit = newStart }
         }
     }
 
@@ -166,27 +173,34 @@ public struct EditActiveSleepSheet: View {
     }
 
     private var discardSleepButton: some View {
+        let isResumed = store.activeResumedSleepMeta != nil
         let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-        return Button(role: .destructive) {
-            discardHapticCount += 1
+        return Button(role: isResumed ? nil : .destructive) {
+            if !isResumed {
+                discardHapticCount += 1
+            }
             isFinishingSave = true
             Task {
                 await store.discardSleep()
                 dismiss()
             }
         } label: {
-            Text(l10n.sleepDiscardTimerAction)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(palette.warningAccent)
-                .multilineTextAlignment(.center)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, NotebookSpacing.md)
-                .padding(.vertical, NotebookSpacing.xs)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
-                .background(shape.fill(palette.elevatedSurface))
-                .overlay(shape.stroke(palette.border, lineWidth: 1))
-                .contentShape(shape)
+            Text(
+                isResumed
+                    ? l10n.cancelResumeKeepSavedAction
+                    : l10n.sleepDiscardTimerAction
+            )
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(palette.warningAccent)
+            .multilineTextAlignment(.center)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, NotebookSpacing.md)
+            .padding(.vertical, NotebookSpacing.xs)
+            .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
+            .background(shape.fill(palette.elevatedSurface))
+            .overlay(shape.stroke(palette.border, lineWidth: 1))
+            .contentShape(shape)
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)

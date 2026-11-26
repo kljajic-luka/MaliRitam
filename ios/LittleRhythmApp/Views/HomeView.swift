@@ -154,7 +154,19 @@ public struct HomeView: View {
         )
         .homeAppearStagger(index: 0, isVisible: hasAppeared)
         HomeQuickCaptureActions(
-            hasActiveSleep: store.home.activeSleep != nil, l10n: l10n, palette: palette, onOpenCapture: onOpenCapture
+            hasActiveSleep: store.home.activeSleep != nil,
+            hasActiveFeed: store.home.activeFeed != nil,
+            suggestedNextBreastSide: store.suggestedNextBreastSide,
+            l10n: l10n,
+            palette: palette,
+            onOpenCapture: onOpenCapture,
+            onStartFeedTimer: {
+                let side = store.suggestedNextBreastSide ?? .left
+                Task { _ = await store.startFeedTimer(side: side) }
+            },
+            onStartSleepTimer: {
+                Task { _ = await store.startSleep() }
+            }
         )
         .homeAppearStagger(index: 1, isVisible: hasAppeared)
         HomeRecentEntriesSection(store: store, palette: palette, now: now, timeZone: timeZone, locale: locale)

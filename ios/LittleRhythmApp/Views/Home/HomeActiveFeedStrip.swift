@@ -21,15 +21,24 @@ struct HomeActiveFeedStrip: View {
         let activeSideTitle = draft.activeSide == .right ? l10n.sideRight : l10n.sideLeft
         let otherSide: BreastSide = draft.activeSide == .right ? .left : .right
         let otherSideTitle = otherSide == .right ? l10n.sideRight : l10n.sideLeft
+        let resumedMeta = store.activeResumedFeedMeta
 
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
             headerRow(startedClock: startedClock, activeSideTitle: activeSideTitle)
+
+            if let resumedMeta, resumedMeta.gapSeconds >= 60 {
+                ResumedTimerGapToggleChip(meta: resumedMeta, kind: .feed, store: store, palette: palette)
+            }
 
             noticeSection(monotonic: monotonic)
 
             saveFeedButton
 
-            secondaryActions(otherSide: otherSide, otherSideTitle: otherSideTitle)
+            secondaryActions(
+                otherSide: otherSide,
+                otherSideTitle: otherSideTitle,
+                isResumed: resumedMeta != nil
+            )
         }
         .nurseryCard(palette: palette, strokeColor: palette.tintFeedInk)
     }
@@ -92,18 +101,26 @@ struct HomeActiveFeedStrip: View {
     }
 
     @ViewBuilder
-    private func secondaryActions(otherSide: BreastSide, otherSideTitle: String) -> some View {
+    private func secondaryActions(otherSide: BreastSide, otherSideTitle: String, isResumed: Bool) -> some View {
         if dynamicTypeSize.isAccessibilitySize {
             VStack(spacing: NotebookSpacing.xs) {
                 switchFeedSideButton(otherSide: otherSide, otherSideTitle: otherSideTitle)
                 pauseFeedButton(isPaused: draft.isPaused)
-                discardFeedButton
+                discardFeedButton(isResumed: isResumed)
+            }
+        } else if isResumed {
+            VStack(spacing: NotebookSpacing.xs) {
+                HStack(spacing: NotebookSpacing.xs) {
+                    switchFeedSideButton(otherSide: otherSide, otherSideTitle: otherSideTitle)
+                    pauseFeedButton(isPaused: draft.isPaused)
+                }
+                discardFeedButton(isResumed: true)
             }
         } else {
             HStack(spacing: NotebookSpacing.xs) {
                 switchFeedSideButton(otherSide: otherSide, otherSideTitle: otherSideTitle)
                 pauseFeedButton(isPaused: draft.isPaused)
-                discardFeedButton
+                discardFeedButton(isResumed: false)
             }
         }
     }
@@ -184,11 +201,11 @@ struct HomeActiveFeedStrip: View {
         .disabled(store.isSubmitting)
     }
 
-    private var discardFeedButton: some View {
+    private func discardFeedButton(isResumed: Bool) -> some View {
         Button {
             Task { await store.discardFeedTimer() }
         } label: {
-            Text(l10n.feedDiscardTimerAction)
+            Text(isResumed ? l10n.cancelResumeKeepSavedAction : l10n.feedDiscardTimerAction)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(palette.warningAccent)
                 .multilineTextAlignment(.center)

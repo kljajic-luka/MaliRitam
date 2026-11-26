@@ -156,6 +156,7 @@ struct FeedStartSideButton: View {
     let title: String
     let startOffset: FeedTimerStartOffset
     let palette: NurseryPalette
+    var isSuggested: Bool = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
@@ -176,6 +177,13 @@ struct FeedStartSideButton: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
+                if isSuggested {
+                    Text(store.l10n.feedNextSideBadge)
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, NotebookSpacing.xs)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(palette.onAccentText.opacity(0.18)))
+                }
             }
             .foregroundStyle(palette.onAccentText)
             .padding(.horizontal, NotebookSpacing.md)
