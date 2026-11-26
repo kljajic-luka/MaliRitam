@@ -1130,9 +1130,18 @@ private enum CoreTestRunner {
                 ".presentationDragIndicator(.visible)",
                 "frame(width: 44, height: 44)",
                 "frame(minWidth: 44, minHeight: 44)",
-                "frame(minWidth: 48, minHeight: 44)"
+                "UndoToastHost"
             ] {
                 try check(rootText.contains(token), "RootView.swift missing '\(token)'")
+            }
+
+            let undoBannerURL = iosRootURL.appendingPathComponent("LittleRhythmApp/Views/Components/UndoBannerView.swift")
+            let undoBannerText = try String(contentsOf: undoBannerURL, encoding: .utf8)
+            for token in [
+                "struct UndoToastHost: View",
+                "frame(minWidth: 56, minHeight: NotebookSpacing.minHitTarget)"
+            ] {
+                try check(undoBannerText.contains(token), "UndoBannerView.swift missing '\(token)'")
             }
 
             let intentURL = iosRootURL.appendingPathComponent("LittleRhythmApp/LiveActivity/StopSleepLiveActivityIntent.swift")
