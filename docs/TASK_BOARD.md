@@ -3,20 +3,21 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-26T11:22:00Z`
-- **Verified `main` Head:** `41a89bc` (`#43` Pre-Launch Readiness decisions squash-merged; `#42` Session 11 `PREMIUM-UI-011` on `main`; `111/111` tests, `356/356` bilingual keys on branch, `54/54` WCAG pairs, `62/62` hook & sensor tests)
+- **Last Updated (UTC):** `2026-11-26T12:18:00Z`
+- **Verified `main` Head:** `a5d1201` (`#44` Session 12 `PREMIUM-UI-012` squash-merged on `main`; `111/111` tests, `356/356` bilingual keys, `54/54` WCAG pairs, `62/62` hook & sensor tests)
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **S12** | `polish/premium-consistency-sweep` | **Account A** *(UI / Design / A11y)* | `PREMIUM-UI-012`: Calm Premium v3 consistency sweep — `Nauka` split & polish (`Views/Nauka/*.swift`, rounded titles, reading-time line, calm clickable citations, per-card non-medical reminder, `appear`/`select` tokens), `Settings*` subviews, `FamilyPostcardSheet`, `FeedbackSheet`, `HomeFeedbackPromptCard`, `NurseryButtonStyles` `press` parity, 7 small style-only fixes (`<= 10` lines each), Night v3 3 a.m. audit, `356/356` bilingual keys (`+244` net Swift LOC) | Open against `main` — local `./scripts/check.sh --base origin/main` PASS (`0` SwiftLint violations, `111/111` tests, `54/54` WCAG pairs), fresh `/independent-review` `APPROVE WITH MINOR NOTES`; awaiting Account C review chat + Product Owner merge approval (GitHub Actions `BLOCKED` by billing/spending limit until ~1 Dec 2026) |
+| **Site** | `feat/maliritam-static-site` | **Account C** *(Governance / Docs / Site)* | Static email-free `maliritam.com` Cloudflare Pages site (`site/{index,404}.html`, `site/{privacy,terms,feedback}/index.html`, `site/assets/site.css`, web-optimized Day/Night gouache hedgehog 02 assets, strict `site/_headers`, iPad Safari `site/README.md`), scrubbed `ios/PRIVACY_AND_APP_STORE_PACK.md` §1 word-for-word parity, and automated `scripts/check-site.py` wired into `scripts/check.sh` | Open against `main` — local `./scripts/check.sh --base origin/main` + HTTP smoke PASS; awaiting Product Owner approval before merge (GitHub Actions `BLOCKED` by billing/spending limit until ~1 Dec 2026) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#44** | `a5d1201` | **Account A** *(S12)* | **MERGED** — `PREMIUM-UI-012`: Calm Premium v3 consistency sweep — `Nauka` split & polish (`Views/Nauka/*.swift`), `Settings*` subviews, `FamilyPostcardSheet`, `FeedbackSheet`, `HomeFeedbackPromptCard`, `NurseryButtonStyles` `press` parity, 7 small style-only fixes, Night v3 3 a.m. audit, `356/356` bilingual keys (`+244` net Swift LOC). |
 | **#43** | `41a89bc` | **Account C** *(Governance / Docs)* | **MERGED** — Recorded paid Apple Developer Program enrollment (`$99/yr`, Individual — `PAID & ACTIVE`), intentional rejection of PostHog / Loops / Canny-UserJot (`FeedbackSheet` `#27` + silent pilot sessions + Day-7/21 check-ins), pre-`v1.0` Calm Premium 6.9" screenshots, Serbia/Balkans-first `v1.0` (holding US/UK/EU/CH for `v1.1`), and calm email-free `maliritam.com` Cloudflare Pages landing page. |
 | **#42** | `df4fc64` | **Account A** *(S11)* | **MERGED** — `PREMIUM-UI-011`: Curated gouache hedgehog 02 `Assets.xcassets/Mascot/*.imageset` (`16` Day/Night transparent PNG sets, `0.93 MB` total), zero-SDK SwiftUI `MascotView`, `EmptyStateView` wiring (zero Home mascot), 3-step Ellie-style onboarding, `351/351` bilingual keys, and updated XCUITests. |
 | **#41** | `91a29aa` | **Account C** *(Assets drop)* | **MERGED** — Added all 16 founder-curated gouache hedgehog 02 Day/Night source masters + contact sheet under `design/mascot/incoming/`. |
@@ -73,12 +74,13 @@
    - **S9 (`Account B`, originally Lane A, PR #39 MERGED — `340fc0d`):** `Ritam` hero 24h clock `draw` trim motion, circular center summary + `RhythmDaySegmentsSheet`, custom sliding day strip, category-tinted breakdown chips, sparse empty state slot (`+366` net Swift LOC).
    - **S10 (`Account A`, PR #40 MERGED — `bc9b077`):** `Zapisi` sticky day-grouped ledger, category icon chips, sliding filter bar, visible ellipsis menu + swipe shortcut, and reusable `EmptyStateView`.
    - **S11 (`Account A`, PR #42 MERGED — `df4fc64`):** Gouache hedgehog 02 mascot assets (`design/mascot/incoming/` -> `Assets.xcassets/Mascot/*.imageset`) + zero-SDK SwiftUI `MascotView` + `EmptyStateView` wiring + 3-step Ellie-style onboarding (save-moment peek skipped for Build #2).
-   - **S12 (`Account A`, OPEN FOR REVIEW — `polish/premium-consistency-sweep`):** `Nauka` split & polish, Settings subviews, `FamilyPostcardSheet`, `FeedbackSheet`, `HomeFeedbackPromptCard`, `NurseryButtonStyles` `press` parity, global consistency fixes, and Night v3 3 a.m. audit (`356/356` bilingual keys).
+   - **S12 (`Account A`, PR #44 MERGED — `a5d1201`):** `Nauka` split & polish, Settings subviews, `FamilyPostcardSheet`, `FeedbackSheet`, `HomeFeedbackPromptCard`, `NurseryButtonStyles` `press` parity, global consistency fixes, and Night v3 3 a.m. audit (`356/356` bilingual keys).
+   - **Static Site (`Account C`, OPEN FOR REVIEW — `feat/maliritam-static-site`):** Calm, email-free Cloudflare Pages site under `site/` (`/`, `/privacy/`, `/terms/`, `/feedback/`, `404.html`, `_headers`, iPad Safari `README.md`) + `scripts/check-site.py`.
    - **S13 (`Account C`, NEXT AFTER QUOTA RESET):** Premium RC audit (Tier 4 screenshots + simulator motion video — run only after the Actions quota resets ~1 Dec 2026).
    - **S14 (`Account A`):** Last-40% polish from physical iPhone TestFlight Build #1 notes (3–5 nights in a dark room).
 2. **Post-Build-#1 Pilot & Pre-`v1.0` Launch Staging (`Account A/B/C`, Founder Decision #8):**
    - Run the 10–30 family Serbia TestFlight pilot using zero-SDK **`FeedbackSheet` (`PR #27`)**, **3–5 ten-minute silent "watch-them-tap" sessions** ([`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) Phase 3), and **Day-7 / Day-21 check-ins** (**PostHog analytics, Loops programmatic email drips, and Canny/UserJot SSO feedback boards are intentionally rejected** to preserve `"Data Not Collected"` and zero-SDK privacy) + parallel human sign-offs.
-   - Design polished **Calm Premium 6.9" App Store screenshots BEFORE public `v1.0`** and ship a calm, **email-free Cloudflare Pages landing page on `maliritam.com`** reusing those screenshots + gouache hedgehog 02 + Privacy / Terms / Support.
+   - Design polished **Calm Premium 6.9" App Store screenshots BEFORE public `v1.0`** and swap them into the 6 prepared slots in `site/index.html` on `maliritam.com` (Cloudflare Pages deploy ready from iPad Safari via `site/README.md`).
    - Launch free **`v1.0` in Serbia/Balkans first**; hold the **US/UK/EU/CH debut for `v1.1`** (Routine CloudKit `CKShare` partner sync + `Mali Ritam Pro`).
 3. **Explicitly Parked (Do NOT Pull Ahead of Calm Premium & Pilot Validation):** `refactor/split-utility-sheets` (Phase 3F, `UtilitySheets.swift` `1,521` lines) and all `v1.1`–`v2.0` feature builds.
 

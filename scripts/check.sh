@@ -52,18 +52,21 @@ while [[ $# -gt 0 ]]; do
 done
 
 run_all_checks() {
-  echo "==> [1/5] Bilingual copy, PrivacyInfo.xcprivacy, Info.plist & secret hygiene"
+  echo "==> [1/6] Bilingual copy, PrivacyInfo.xcprivacy, Info.plist & secret hygiene"
   python3 scripts/lint-copy.py
 
-  echo "==> [2/5] Documentation, governance rules & drift check"
+  echo "==> [2/6] Documentation, governance rules & drift check"
   if [[ -n "$BASE_REF" ]]; then
     python3 scripts/check-docs-drift.py --base "$BASE_REF"
   else
     python3 scripts/check-docs-drift.py
   fi
 
-  echo "==> [3/5] Antigravity PreToolUse & Stop hook test suite"
+  echo "==> [3/6] Antigravity PreToolUse & Stop hook test suite"
   python3 scripts/hooks/test-hooks.py
+
+  echo "==> [4/6] Static site routes, security headers, copy & legal parity"
+  python3 scripts/check-site.py
 
   # Determine Swift files to format/lint
   CHANGED_SWIFT=()
@@ -99,7 +102,7 @@ PY
     fi
   fi
 
-  echo "==> [4/5] Swift format & SwiftLint strict check ($MODE mode)"
+  echo "==> [5/6] Swift format & SwiftLint strict check ($MODE mode)"
   STRICT_SWIFT=()
   LEGACY_SWIFT=()
   if [[ "$MODE" == "changed" ]]; then
@@ -149,7 +152,7 @@ PY
     echo "BLOCKED (needs Mac/device): swiftlint not installed in this environment."
   fi
 
-  echo "==> [5/5] LittleRhythmCore Swift tests & Release audit"
+  echo "==> [6/6] LittleRhythmCore Swift tests & Release audit"
   if [[ "$(uname -s)" == "Darwin" ]] && command -v swift >/dev/null 2>&1; then
     swift test --package-path ios/LittleRhythmCore --parallel
     echo "PASS [swift test]: LittleRhythmCore suite (all 5 modules incl. RhythmBackup) green."

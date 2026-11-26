@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Politika privatnosti · Privacy Policy — Mali Ritam · Little Rhythm</title>
+  <meta name="description" content="Politika privatnosti aplikacije Mali Ritam: podaci se ne prikupljaju, sve ostaje lokalno na iPhone-u. Little Rhythm Privacy Policy: Data Not Collected, 100% on-device.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F7F4EF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101413" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://maliritam.com/privacy/">
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <span id="sr" class="lang-anchor"></span><span id="en" class="lang-anchor"></span>
+  <a class="skip-link" href="#main"><span class="l-sr" lang="sr-Latn">Preskoči na sadržaj</span><span class="l-en" lang="en">Skip to content</span></a>
+
+  <header class="site-header">
+    <div class="wrap-narrow">
+      <a class="brand" href="/">
+        <picture>
+          <source srcset="/assets/mascot/hedgehog-idle-night.png" media="(prefers-color-scheme: dark)">
+          <img src="/assets/mascot/hedgehog-idle-day.png" width="540" height="540" alt="">
+        </picture>
+        <span>Mali Ritam <span class="sub">· Little Rhythm</span></span>
+      </a>
+      <nav class="lang-switch" aria-label="Jezik / Language">
+        <a href="#sr" hreflang="sr-Latn" lang="sr-Latn">Srpski</a>
+        <a href="#en" hreflang="en" lang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="legal">
+    <div class="wrap-narrow">
+      <article class="l-sr" lang="sr-Latn">
+        <h1>Politika privatnosti</h1>
+        <p class="lead">Mali Ritam · iOS aplikacija</p>
+        <!-- Word-for-word from ios/PRIVACY_AND_APP_STORE_PACK.md §1 (sr-Latn). Edit the pack first; scripts/check-site.py enforces parity. -->
+        <div class="legal-text" data-pack="sr-privacy">
+    <p class="updated"><strong>Poslednje ažuriranje:</strong> 26. novembar 2026.</p>
+    <p><strong>Mali Ritam</strong> (<em>Little Rhythm</em>) je lokalna iOS aplikacija za beleženje svakodnevnih zapažanja o bebi (hranjenje, dojenje po stranama, pelena, spavanje, vreme na stomaku i privatne lične beleške o dnevnoj nezi), pregled 24-časovnog ritma (Ritam) i opšte razvojne nauke (Nauka). Vaša privatnost je zaštićena samom arhitekturom aplikacije:</p>
+    <ol>
+      <li>
+        <strong>Nula prikupljenih podataka u aplikaciji (Data Not Collected — nismo rukovalac vašim zapisima o bebi):</strong>
+        <ul>
+          <li>Aplikacija ne zahteva korisnički nalog, registraciju, e-poštu niti broj telefona.</li>
+          <li>Aplikacija ne sadrži analitičke alate, reklamne SDK-ove, kolačiće niti udaljene servere. Nijedan podatak o vama ili vašoj bebi nikada se ne šalje autoru aplikacije niti trećim stranama, pa autor aplikacije <strong>nije rukovalac podacima o ličnosti</strong> za vaše lokalne zapise o bebi u smislu Zakona o zaštiti podataka o ličnosti Republike Srbije (<strong>ZZPL</strong>) i <strong>EU GDPR-a</strong>.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Isključivo lokalno čuvanje i šifrovanje na uređaju (SQLite v3):</strong>
+        <ul>
+          <li>Svi zapisi, opcioni profil bebe, privatna sekcija Dnevna nega i podešavanja čuvaju se isključivo u lokalnoj <strong>SQLite v3</strong> bazi podataka (WAL režim, WAL-bezbedni lokalni snimci pre nadogradnje šeme i monotoni tajmeri otporni na promenu sata) u privatnom direktorijumu aplikacije (<code>0o700</code>) na vašem iPhone uređaju.</li>
+          <li>Baza podataka i prateće <code>-wal</code> / <code>-shm</code> datoteke zaštićeni su iOS zaštitom <strong><code>FileProtectionType.complete</code></strong>, što znači da su šifrovani na nivou operativnog sistema čim se telefon zaključa.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Isključenje iz automatskih iCloud i računarskih rezervnih kopija:</strong>
+        <ul>
+          <li>Radi sprečavanja neželjenog kopiranja zapisa van uređaja, lokalna baza i privremene datoteke označeni su atributom <code>isExcludedFromBackup = true</code> i ne ulaze u automatske iCloud, Finder ili iTunes kopije.</li>
+          <li><strong>Važna napomena:</strong> Ako izgubite ili zamenite telefon bez prethodnog ručnog izvoza JSON, <code>.mrbak</code> ili CSV rezervne kopije, lokalni zapisi se ne mogu povratiti.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Šifrovane JSON rezervne kopije (<code>CryptoKit</code> AES-GCM) i lokalni uvoz (do 25 MB):</strong>
+        <ul>
+          <li>U ekranu <strong>Podešavanja → Rezervna kopija i uvoz</strong> možete izvesti kompletnu JSON kopiju (<code>.json</code>) ili šifrovanu kopiju (<code>.mrbak</code>) zaštićenu vašom lozinkom pomoću <code>CryptoKit</code> 256-bitnog AES-GCM šifrovanja i PBKDF2-HMAC-SHA256 izvođenja ključa (600.000 iteracija).</li>
+          <li>Lokalni uvoz iz veb verzije Mali Ritam (<code>.json</code>) ili iz drugih aplikacija za praćenje bebe (<code>.csv</code>, uz bezbednosno ograničenje veličine datoteke na 25 MB) izvršava se 100% na vašem telefonu bez slanja datoteka na internet.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Stroga lokalna izolacija privatne dnevne nege:</strong>
+        <ul>
+          <li>Lične beleške o dnevnoj nezi ostaju isključivo na vašem telefonu i automatski su isključene iz pregleda Za smenu, Za pregled, Dnevna razglednica, CSV izvoza, Vidžeta na početnom ekranu i aktivnosti na zaključanom ekranu.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Zaključani ekran (Live Activities), Vidžet na početnom ekranu i Siri prečice:</strong>
+        <ul>
+          <li>Opcioni tajmeri spavanja i dojenja na zaključanom ekranu (<em>Live Activities</em>) prikazuju isključivo neutralni tekst (Spavanje · od HH:mm i Dojenje · Leva/Desna), bez nadimka bebe i bez beleški. Sve komande sa zaključanog ekrana i svih 6 Siri / Action Button prečica zahtevaju autentifikaciju uređaja.</li>
+          <li>Opcioni vidžet na početnom ekranu (<em>LatestLedgerWidget</em>) je podrazumevano isključen; kada ga uključite u Podešavanjima, čita isključivo 3 poslednja vremena (hranjenje, pelena, spavanje) iz izolovane datoteke <code>WidgetProjection.json</code> bez imena bebe, beleški ili stavki dnevne nege, i briše je čim isključite vidžet.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Dijagnostika bez ličnih podataka i sistemski Apple izveštaji:</strong>
+        <ul>
+          <li>Opcioni lokalni dijagnostički sažetak u Podešavanjima sadrži samo tehničke metapodatke (verzija aplikacije, verzija šeme, status baze i brojače bez ličnih podataka). Ako ste u podešavanjima svog iOS uređaja uključili deljenje izveštaja o padu aplikacija sa programerima, Apple može dostaviti anonimizovane sistemske izveštaje o greškama u skladu sa sopstvenom politikom privatnosti.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Trajno brisanje svih podataka (Obriši sve podatke):</strong>
+        <ul>
+          <li>U ekranu <strong>Podešavanja → Obriši sve podatke</strong> možete uz dvostruku potvrdu trajno obrisati sve zapise, profil, stavke dnevne nege, aktivne tajmere, snimke pre migracije, projekciju vidžeta i privremene datoteke (<code>DELETE</code> + WAL checkpoint + <code>VACUUM</code>).</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Veb-stranica podrške i e-pošta podrške (ZZPL čl. 64–65 i GDPR):</strong>
+        <ul>
+          <li>Statična veb-stranica (maliritam.com) isporučuje se preko <strong>Cloudflare Pages</strong> mreže bez kolačića, bez analitičkih i reklamnih skripti i bez obrazaca za prikupljanje e-adresa. Radi tehničke isporuke i zaštite od napada (<em>legitimni interes</em>, GDPR čl. 6(1)(f) / ZZPL čl. 12), mrežna infrastruktura privremeno obrađuje IP adresu posetioca (za posetioce iz Evrope prvenstveno preko EU čvorova, uz primenu <strong>Standardnih ugovornih klauzula — SCC</strong> u smislu ZZPL čl. 65 i GDPR čl. 46 kada saobraćaj prolazi van EEP/Srbije).</li>
+          <li>Zatvoreno TestFlight testiranje koristi ograničeni javni TestFlight link kako autor ne bi prikupljao niti slao e-adrese testera.</li>
+          <li>Ako nam pišete e-poštom, obrađujemo vašu adresu i poruku isključivo radi odgovora na vaš upit (čuvanje na EU serveru u skladu sa ZZPL čl. 64) i brišemo rešene poruke u roku od <strong>90 dana</strong>. <strong>Molimo vas da u porukama podršci nikada ne šaljete imena dece, datume rođenja niti stvarne zapise o bebi.</strong></li>
+        </ul>
+      </li>
+    </ol>
+        </div>
+        <p><a href="/terms/">Dopunski uslovi korišćenja →</a> · <a href="/feedback/">Podrška i utisci →</a></p>
+      </article>
+
+      <article class="l-en" lang="en">
+        <h1>Privacy Policy</h1>
+        <p class="lead">Little Rhythm · iOS app</p>
+        <!-- Word-for-word from ios/PRIVACY_AND_APP_STORE_PACK.md §1 (en). Edit the pack first; scripts/check-site.py enforces parity. -->
+        <div class="legal-text" data-pack="en-privacy">
+    <p class="updated"><strong>Last Updated:</strong> November 26, 2026</p>
+    <p><strong>Little Rhythm</strong> (<em>Mali Ritam</em>) is a local-first iOS companion for logging everyday infant observations (feeding, dual-side nursing timer, diapers, sleep, tummy time, and private daily care notes), visualizing 24-hour rhythm patterns (Rhythm), and reading peer-reviewed developmental science (Science). Privacy is enforced by architecture:</p>
+    <ol>
+      <li>
+        <strong>Zero In-App Data Collection ("Data Not Collected" — Non-Controller Posture):</strong>
+        <ul>
+          <li>Little Rhythm requires no user account, sign-in, email address, or mandatory profile.</li>
+          <li>The app contains zero analytics SDKs, crash-reporting trackers, advertising identifiers, or remote servers. Because zero infant records leave your device unless you explicitly share an export via the iOS Share Sheet, the developer is <strong>not a personal-data controller</strong> for your on-device baby logs under the <strong>Serbian Personal Data Protection Act (ZZPL)</strong> or <strong>EU/UK GDPR</strong>.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>On-Device Encrypted Storage (SQLite v3 &amp; <code>FileProtectionType.complete</code>):</strong>
+        <ul>
+          <li>All observations, optional baby profile details, private Daily care notes, and preferences are stored locally in an on-device <strong>SQLite v3</strong> WAL database (with WAL-safe pre-migration snapshots and sleep-safe <code>CLOCK_MONOTONIC_RAW</code> active timers) inside a private directory (<code>0o700</code>).</li>
+          <li>The database and its <code>-wal</code> / <code>-shm</code> sidecars enforce iOS <strong><code>FileProtectionType.complete</code></strong>, keeping your records encrypted whenever your iPhone is locked.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Exclusion from Automatic Cloud &amp; Desktop Backups (<code>isExcludedFromBackup = true</code>):</strong>
+        <ul>
+          <li>Database files, pre-migration snapshots, widget projections, and temporary exports are excluded from automatic iCloud and Finder/iTunes backups.</li>
+          <li><strong>Important:</strong> Because automatic cloud backups are disabled, records cannot be recovered if your phone is lost or replaced unless you export a manual <code>.json</code>, <code>.mrbak</code>, or <code>.csv</code> backup beforehand.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Encrypted JSON Backups (<code>CryptoKit</code> AES-GCM) &amp; Bounded On-Device Importers (25 MB):</strong>
+        <ul>
+          <li>In <strong>Settings → Backup &amp; import</strong>, you can export a portable JSON backup (<code>.json</code>) or a passphrase-encrypted backup (<code>.mrbak</code>) using <code>CryptoKit</code> 256-bit AES-GCM and PBKDF2-HMAC-SHA256 (600,000 iterations).</li>
+          <li>Importing from the Legacy Mali Ritam Web App (<code>.json</code>) or other baby-tracking apps (<code>.csv</code>, capped at 25 MB for memory safety) runs 100% locally on your iPhone.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Strict Local Isolation of Private Daily care notes:</strong>
+        <ul>
+          <li>Personal daily care notes stay strictly on your phone and are never included in Shift Handoff, For Checkup, Daily Postcard, CSV exports, Home Screen Widgets, or Lock Screen Live Activities.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Lock Screen Live Activities, Privacy-Safe Home Widget &amp; Siri / Action Button Shortcuts:</strong>
+        <ul>
+          <li>Optional Lock Screen timers (<em>Live Activities</em>) display strictly neutral text (Sleep · since HH:mm and Nursing · Left/Right), never baby nicknames or notes. Lock Screen intents and all 6 Siri / Action Button shortcuts enforce device authentication.</li>
+          <li>The optional Home Screen widget (<em>LatestLedgerWidget</em>) is off by default; when enabled, it reads only a sanitized 3-timestamp <code>WidgetProjection.json</code> (zero baby name, zero notes, zero daily care items), deleted immediately when disabled or erased.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Zero-PII Diagnostics &amp; Optional Apple OS Crash Reports:</strong>
+        <ul>
+          <li>The user-copied diagnostic summary in Settings contains only technical metadata (app version, schema version, WAL state, feature flags, and integer counts). If you opt into <em>"Share With App Developers"</em> in iOS system settings, Apple may deliver anonymized OS crash/hang diagnostics under Apple's own Privacy Policy.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Instant Full Local Erase:</strong>
+        <ul>
+          <li>Permanently wipe all local records, profile details, daily care notes, active timers, pre-migration snapshots, widget projections, and temporary files at any time via <strong>Settings → Erase all data</strong> (double-confirmed SQLite <code>DELETE</code> + WAL checkpoint + <code>VACUUM</code>).</li>
+        </ul>
+      </li>
+      <li>
+        <strong>Support Website &amp; Support Email (Serbian ZZPL Arts. 64–65 &amp; GDPR):</strong>
+        <ul>
+          <li>Our static website (maliritam.com) is served via <strong>Cloudflare Pages</strong> with zero cookies, zero analytics or tracking scripts, and zero email-capture forms. Cloudflare processes visitor IP addresses transiently for content delivery and DDoS security (<em>legitimate interest</em>, GDPR Art. 6(1)(f)), serving European traffic primarily from EU edge nodes and applying <strong>Standard Contractual Clauses (SCCs)</strong> (GDPR Art. 46 / Serbian ZZPL Art. 65) where edge routing crosses outside the EEA/Serbia.</li>
+          <li>Closed TestFlight testing uses a seat-capped TestFlight Public Link so tester email addresses are not collected by the developer.</li>
+          <li>Support emails are hosted on an EU-adequate provider (ZZPL Art. 64), used solely to answer your inquiry, and purged within <strong>90 days</strong> of resolution. <strong>Please never include baby names, birth dates, or real care logs in support emails.</strong></li>
+        </ul>
+      </li>
+    </ol>
+        </div>
+        <p><a href="/terms/#en">Supplemental Terms of Use →</a> · <a href="/feedback/#en">Support &amp; Feedback →</a></p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap-narrow">
+      <nav class="footer-nav l-sr" lang="sr-Latn" aria-label="Podnožje">
+        <a href="/">Početna</a>
+        <a href="/privacy/">Privatnost</a>
+        <a href="/terms/">Uslovi korišćenja</a>
+        <a href="/feedback/">Podrška i utisci</a>
+      </nav>
+      <nav class="footer-nav l-en" lang="en" aria-label="Footer">
+        <a href="/#en">Home</a>
+        <a href="/privacy/#en">Privacy</a>
+        <a href="/terms/#en">Terms of Use</a>
+        <a href="/feedback/#en">Support &amp; Feedback</a>
+      </nav>
+      <p class="l-sr" lang="sr-Latn">Mali Ritam je lična beležnica, a ne medicinsko sredstvo. Za sva pitanja o zdravlju bebe obratite se pedijatru ili patronažnoj sestri.</p>
+      <p class="l-en" lang="en">Little Rhythm is a personal notebook, not a medical device. For any question about your baby's health, talk to your pediatrician or health visitor.</p>
+      <p>© 2026 Mali Ritam · Little Rhythm</p>
+    </div>
+  </footer>
+</body>
+</html>
