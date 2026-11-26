@@ -2,10 +2,10 @@
 
 > **Čemu služi ovaj dokument:** Ovo je jedina stranica koju treba da otvoriš na početku svake radne nedelje. Za 60 sekundi pokazuje šta je stvarno gotovo, šta radimo tačno sada (1–3 mala koraka), šta čeka ljudsku proveru i koja pravila nas čuvaju od gubljenja kontrole.
 
-**Poslednje ažuriranje:** 25. novembar 2026.  
+**Poslednje ažuriranje:** 26. novembar 2026.  
 **Trenutna faza:** **Mirni premijum redizajn (`ADR-024`, Sesije 1–14) pre prvog TestFlight izdanja (`Build #1`)** — osnivač je odlučio da **Build #1 (prvi TestFlight) direktno uključuje Mirni premijum izgled** (bez zasebne stare „as-is” verzije): zadržavamo mirnu noćnu osnovu, unos u 2 dodira i privatnost, a dodajemo nežne opružne animacije, taktilni odziv, SF Pro Rounded naslove i brojeve, meke nijanse kategorija, topliji noćni režim za 3 ujutru i našeg animiranog ježića (gvaš ježić 02) na praznim ekranima, čekanju i uvodu.  
 **Ritam rada:** Jedan kratak razgovor = jedan mali zadatak = čisto zatvaranje četa (`1 Goal = Hard Stop`)  
-**Prvi veliki prag:** Završetak redizajna (S1–S13) -> **Build #1** na tvom iPhone-u preko TestFlight-a (3–5 noći + Sesija 14 finese), zatim zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji**, pa javna objava u Apple prodavnici.
+**Prvi veliki prag:** Završetak redizajna (S12–S13) -> **Build #1** na tvom iPhone-u preko TestFlight-a (3–5 noći + Sesija 14 finese), zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji**, polirane 6.9" App Store slike + mirna `maliritam.com` stranica bez prikupljanja mejlova, pa javna objava **`v1.0` prvo u Srbiji i na Balkanu** (dok debi za SAD/UK/EU/CH čuvamo za `v1.1`).
 
 ---
 
@@ -13,20 +13,20 @@
 
 | Oblast | Trenutni status | Šta to tačno znači u praksi |
 |---|---|---|
-| **Srce aplikacije, tajmeri i zaključani ekran (`PR #18`, `#21`)** | **GOTOVO I PROVERENO (`main`)** | Svih **90/90 Linux testova jezgra**, otporni tajmeri za spavanje i dojenje, zaštitni red (`PendingIntentOps.jsonl`) koji čuva 3 ujutru klikove čak i kad je telefon zaključan ili sa Apple Watch-a, i 36 provera kontrasta prolaze bez greške. |
-| **Sva 4 ekrana aplikacije i čist neklinički tekst (`PR #22`)** | **100% SPREMNO ZA APPLE PREGLED** | Svi ekrani, tajmeri, privatna **`Dnevna nega`** (ranije *Nega i terapija*, uz kategoriju *Lična beleška* i mirnu proveru duplog dodira), `Za smenu`, `Za pregled`, `Dnevna razglednica`, šifrovana rezervna kopija i uvoz zapisa su završeni, sa 282/282 čista dvojezična ključa. |
-| **Vizuelna i pristupačna provera ekrana (iOS 26 simulator)** | **100% PROVERENO (`PR #12` spojen)** | Svih **11 slika ekrana**, sva **4 taba uživo sa proverom kontrasta**, sve ikone aplikacije (`1024×1024` bez providnosti) i ceo tok unosa do najkrupnijih slova (`AX5`) prolaze bez greške. |
+| **Srce aplikacije, tajmeri i zaključani ekran (`PR #18`, `#21`, `#36`)** | **GOTOVO I PROVERENO (`main`)** | Svih **111/111 Linux testova jezgra**, otporni tajmeri za spavanje i dojenje, zaštitni red (`PendingIntentOps.jsonl`) koji čuva 3 ujutru klikove čak i kad je telefon zaključan ili sa Apple Watch-a, i **54 provere kontrasta** prolaze bez greške. |
+| **Mirni premijum ekrani, animirani ježić i uvod (`PR #22`, `#31–#42`)** | **S1–S11 SPOJENI (`main`) · S12 SLEDEĆA** | `Početna`, unos i `Poništi`, `Ritam`, `Zapisi`, ugrađeni zero-SDK `FeedbackSheet` (`#27`), `Dnevna nega` (`#22`), animirani gvaš ježić 02 i uvod u 3 koraka (`#42`) su spojeni sa **351/351 čistih dvojezičnih ključeva**; ostaje S12 (`Nauka`/Podešavanja/Night v3) i S13 završna provera. |
+| **Apple Developer Program (`$99/god`, fizičko lice)** | **PLAĆEN I AKTIVAN (`26. nov 2026.`)** | Individualni Apple Developer nalog je aktivan — **odmah je otključana rezervacija imena aplikacije (`Mali Ritam` / `Little Rhythm`) i podešavanje Bundle ID-ova i App Group-a iz iPad Safari-ja** (po [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) §1). |
 | **Slanje na tvoj iPhone bez MacBook-a (`PR #23` spojen)** | **100% SPREMNO ZA 1 KLIK** | Gotov je ručni GitHub oblak tok (`.github/workflows/testflight-upload.yml`) + korak-po-korak uputstvo za **iPad Safari + besplatni oflajn `a-Shell`** u [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (sa automatskom proverom slova `ć` / `ITMS-90035` i ikonica pre slanja). |
-| **Pravni, poreski i komercijalni plan (`ADR-022`, `ADR-023`)** | **100% ZAKLJUČANO (`#1, #2, #3, #5, #6`)** | Zaključani su uzrast `9+`, isključenje Francuske dok se ne prijavi ANSSI, **Cloudflare Pages** + dopunski uslovi uz Apple EULA, **javni TestFlight link (30 mesta)** bez slanja mejlova, kao i raspored budućih verzija `v1.1`–`v2.0` (`v1.0.0` ostaje zamrznut). |
+| **Pravni, komercijalni i plan izlaska (`ADR-022`, `ADR-023`, Odluka #8)** | **100% ZAKLJUČANO (`#1–#8`)** | Zaključani su uzrast `9+`, isključenje Francuske dok se ne prijavi ANSSI, **namerno odbacivanje PostHog analitike, Loops automatskih mejlova i Canny/UserJot SSO tabli** (radi `"Data Not Collected"` i nula SDK-ova), **polirane Mirni premijum 6.9" App Store slike PRE javnog `v1.0`**, **`v1.0` prvo u Srbiji/Balkanu** (SAD/UK/EU/CH čuvamo za `v1.1` uz `CKShare` i `Pro`), i **mirna, email-free Cloudflare Pages stranica na `maliritam.com`**. |
 | **Potpisi pedijatra, patronažne sestre i lektora** | **SPREMNO ZA SLANJE (Faza 2–4)** | Osveženi [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) (sa nazivom `Dnevna nega` i `Lična beleška`) spreman je za slanje paralelno sa pilotom za mame; sva 3 potpisa tražimo pre javne objave. |
 
 ---
 
-## 2. Šta radimo tačno sada (Plan Mirni premijum S1–S14 -> Build #1)
+## 2. Šta radimo tačno sada (Plan Mirni premijum S12–S14 -> Build #1)
 
-1. **[U toku — Redizajn „Mirni premijum” (`ADR-024`, Sesije 1–13 pre Build #1)]** Prvi TestFlight (**Build #1**) seče se direktno sa `main` grane tek kad završimo kratak, disciplinovan niz od 13 sesija (S1 pravila i specifikacija ježića `#31` spojeno -> S2 `$0` CI i video provera animacija u PR-u -> **S3 podela `HomeView.swift` sledeća** -> S4–S12 ekrani, meke nijanse, noćni režim v3, pokreti i animirani ježić -> S13 završna provera čim se resetuje besplatna CI kvota oko 1. decembra 2026.). Ježić se pojavljuje animirano na svim praznim ekranima, čekanju i uvodu (uspavani ježić je glavni motiv), dok glavni ekran unosa na `Početna` ostaje potpuno čist za brza 2 dodira u 3 ujutru. *(Interno cepanje fajla `UtilitySheets.swift` ostaje parkirano.)*
-2. **[Posle S13 — Build #1 na pravom iPhone-u (3–5 noći) -> Sesija 14 („Poslednjih 40%”)]** Čim Apple potvrdi nalog i prođe S13, otvaraš [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) (Odeljak 1) na iPad Safari-ju + `a-Shell` i jednim klikom šalješ **Build #1** na TestFlight. Posle 3–5 noći ličnog testa u mraku, u **Sesiji 14** radimo završne finese pod palcem pre pozivanja prvih mama.
-3. **[Paralelno kad god ti odgovara]** Pošalji sveže očišćeni [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru za srpski jezik, i pripremi finalne prozirne PNG verzije ježića (gvaš ježić 02) za ubacivanje u Sesiji 11 (`design/mascot/README.md`).
+1. **[U toku — Redizajn „Mirni premijum” (`ADR-024`, S1–S11 spojeni -> S12 sledeća)]** Prvi TestFlight (**Build #1**) seče se direktno sa `main` grane kad završimo poslednje dve sesije pre provere: **S12 (`Nauka` / Podešavanja / Night v3 ujednačavanje)** i **S13 završnu proveru** čim se resetuje besplatna GitHub CI kvota (~1. decembar 2026.). Animirani gvaš ježić 02 i uvod u 3 koraka su već spojeni u `PR #42`, dok glavni ekran unosa na `Početna` ostaje potpuno čist za brza 2 dodira u 3 ujutru. *(Interno cepanje fajla `UtilitySheets.swift` ostaje parkirano.)*
+2. **[Odmah otključano na iPad-u -> Build #1 posle S13 -> Sesija 14 („Poslednjih 40%”)]** Pošto je **Apple Developer Program (`$99/god`) PLAĆEN I AKTIVAN**, već sada možeš iz iPad Safari-ja da rezervišeš ime aplikacije (`Mali Ritam` / `Little Rhythm`) i podesiš eksplicitne Bundle ID-ove i App Group (po [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) Odeljak 1). Čim prođu S12–S13 i reset CI kvote, jednim klikom šalješ **Build #1** na TestFlight, testiraš 3–5 noći u mraku, pa u **Sesiji 14** radimo završne finese pod palcem pre pozivanja prvih mama.
+3. **[Paralelno kad god ti odgovara]** Pošalji sveže očišćeni [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru za srpski jezik.
 
 ---
 
@@ -45,8 +45,8 @@
 
 ### Faza 2 (Nedelje 3–4): Priprema za prvih 10–30 mama (minimalan trošak)
 **Šta radimo:**
-- **Besplatna javna postavka (`0 €` na Cloudflare Pages):** Postavimo dvojezičnu stranicu privatnosti, dopunskih uslova (uz Apple Standard EULA) i podrške iz [Paketa za privatnost i Apple prodavnicu](PRIVACY_AND_APP_STORE_PACK.md) na **Cloudflare Pages** (bez kolačića), otvorimo EU e-mail za podršku i anonimnu anketu od 2 pitanja o telefonu partnera.
-- **Apple nalog i TestFlight (`Non-Trader` u test fazi):** Otvoriš plaćeni Apple Developer nalog (`$99`/god kao fizičko lice), označiš `Non-Trader` za TestFlight i podeliš **ograničeni javni TestFlight link (do 30 mesta)** u zatvorenoj Viber/WhatsApp grupi (tako nikada ne šaljemo mejlove mama na američke servere). Paralelno predaš zahtev za *Poštanski fah* i eSIM za kasniji EU `Trader` status.
+- **Mirna, email-free prezentacija (`0 €` na Cloudflare Pages — `maliritam.com`):** Postavljamo mirnu, statičnu **Cloudflare Pages** stranicu na **`maliritam.com`** bez prikupljanja mejlova, bez kolačića i bez alata za praćenje — koristimo iste polirane **Mirni premijum 6.9" App Store slike + ježića** uz dvojezičnu stranicu privatnosti, dopunske uslove (uz Apple Standard EULA) i podršku iz [Paketa za privatnost i Apple prodavnicu](PRIVACY_AND_APP_STORE_PACK.md), plus EU e-mail za podršku i anonimnu anketu od 2 pitanja o telefonu partnera.
+- **Apple nalog (`PLAĆEN I AKTIVAN`) i TestFlight (`Non-Trader` u test fazi):** Individualni Apple Developer nalog (`$99`/god) je već **plaćen i aktivan** — rezervišemo naziv aplikacije i podesimo eksplicitne Bundle ID-ove i App Group iz iPad Safari-ja, označimo `Non-Trader` za TestFlight i podelimo **ograničeni javni TestFlight link (do 30 mesta)** u zatvorenoj Viber/WhatsApp grupi (nikada ne šaljemo mejlove mama na američke servere). Paralelno pripremamo *Poštanski fah* i eSIM za kasniji EU `Trader` status pred `v1.1` izlazak u EU.
 - **Stručni pregled paralelno:** Pošaljemo gotov [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) pedijatru, patronažnoj sestri i lektoru za srpski jezik, kako bi njihov pregled tekao dok mame testiraju.
 
 **Tačka provere za prelazak u Fazu 3:**
@@ -59,11 +59,12 @@
 - **Dva mirna talasa poziva:**
   - *Talas 1 (Nedelja 5):* 5–8 najbližih mama/porodica na 5–7 dana — da brzo primetimo eventualne sitne nejasnoće.
   - *Talas 2 (Nedelje 6–7):* Proširujemo na ukupno 10–30 mama i porodica.
+- **Svesna odluka za potpunu privatnost (`Data Not Collected`):** **PostHog** analitiku, **Loops** automatske mejlove i **SSO table za predloge (Canny / UserJot)** smo **namerno odbacili** da sačuvamo nulti broj eksternih SDK-ova i Apple oznaku **`Data Not Collected`**. Umesto njih koristimo ugrađeni **`FeedbackSheet` (`PR #27`)**, **3–5 tihih 10-minutnih sesija posmatranja uživo** i **kratke provere 7. i 21. dana**.
 - **3–5 kratkih sesija tihog posmatranja („gledaj dok dodiruju — bez prekidanja”, 10 min):** Pošto aplikacija namerno ima **nula analitike i nula mejlova** (`Data Not Collected`), ankete nisu dovoljne da otkriju *gde* roditelj zastane prvog dana. Sa 3–5 novih mama iz Talasa 1 uradi 10-minutnu sesiju uživo (preko ramena ili uz deljenje ekrana):
   - *Pravilo privatnosti:* Koristite probne unose bez snimanja ekrana sa pravim imenom bebe ili beleškama iz `Dnevne nege`.
   - *Zlatno pravilo tišine:* Zamoli roditelja da razmišlja naglas i **nemoj uskakati da objašnjavaš** ako zastane — svako oklevanje duže od 5 sekundi je tačna sitnica koju popravljamo u `Build #3`.
   - *5 konkretnih zadataka (ukupno ~10 min):* (1) Prvo otvaranje i prolazak kroz početni ekran bez uputstva; (2) Beleženje hranjenja ili pelene jednom rukom + testiranje dugmeta `Poništi`; (3) Pokretanje tajmera spavanja ili dojenja i provera na zaključanom ekranu; (4) Pronalaženje pregleda `Za smenu` i provera da li primećuje gde su noćni režim, vidžet i Siri prečice; (5) Kratak pogled na `Ritam` i `Nauka` (da li je prazna crtica `"—"` jasna i mirna).
-- **Ljudska povratna sprega (uz potpunu privatnost):** Mala zatvorena Viber ili WhatsApp grupa (ili direktne poruke po želji mame) + dva kratka upitnika (7. dan i 21. dan).
+- **Ljudska povratna sprega (uz potpunu privatnost):** Ugrađeni zero-SDK **`FeedbackSheet` (`PR #27`)** + mala zatvorena Viber ili WhatsApp grupa (ili direktne poruke po želji mame) + dva kratka upitnika (7. dan i 21. dan).
 - **Disciplina tokom testa:** U `Build #3` popravljamo samo stvarne bagove i nejasnoće koje smo videli na sesijama ili koje su prijavile mame. Nove velike ideje zapisujemo u „Parking za kasnije“, ne ubacujemo ih usred testa.
 
 **Tačka provere za prelazak u Fazu 4:**
@@ -71,15 +72,15 @@
 
 ---
 
-### Faza 4 (Nedelja 8+): Tiha besplatna objava `v1.0` (Balkan + prve ocene) -> Veliki globalni zamah sa `v1.1`
+### Faza 4 (Nedelja 8+): Polirane 6.9" slike + `maliritam.com` -> Objava `v1.0` u Srbiji i na Balkanu -> Debi u SAD/UK/EU/CH sa `v1.1`
 **Šta radimo:**
 - Prikupljamo sva **3 ljudska potpisa** (pedijatar, patronažna sestra, lektor) i unosimo eventualne jezičke ili stručne finese.
-- Kupujemo sopstveni domen (npr. `maliritam.rs` / `maliritam.com`) i prebacujemo stranicu privatnosti i e-mail podrške na zvaničnu adresu.
-- **Tiha objava `v1.0` (Srbija/Balkan + pilot ocene):** Objavljujemo potpuno besplatnu verziju `1.0` uz oznaku **„Ne prikuplja podatke“ (*Data Not Collected*)** i čistu listu provera iz [Paketa za privatnost i Apple prodavnicu](PRIVACY_AND_APP_STORE_PACK.md) da mirno potvrdimo dugoročno zadržavanje i prikupimo prvih 30–50 stvarnih ocena bez trošenja velikog globalnog talasa pre nego što stigne sinhronizacija partnera.
-- **Veliki globalni ASO/SEO zamah čuvamo za `v1.1` (`Mali Ritam Pro` + rutinska iCloud `CKShare` sinhronizacija):** Pre izlaska `v1.1` ulažemo punih 3–4 dana u vrhunske noćne App Store slike i posvećenu Cloudflare stranicu sa vodičima za prelazak sa Nara/Huckleberry aplikacija.
+- **Polirane Mirni premijum 6.9" App Store slike PRE javne objave `v1.0`:** Dizajniramo čist, smiren komplet 6.9" slika za Apple prodavnicu pre izlaska `v1.0` — i isti vizuelni komplet + ježića odmah koristimo na mirnoj, **email-free Cloudflare Pages** prezentaciji na **`maliritam.com`** (uz Privatnost, Dopunske uslove i Podršku; bez prikupljanja mejlova i bez kolačića).
+- **Javna objava `v1.0` prvo u Srbiji i na Balkanu:** Objavljujemo potpuno besplatnu verziju `1.0` uz oznaku **„Ne prikuplja podatke“ (*Data Not Collected*)** i čistu listu provera iz [Paketa za privatnost i Apple prodavnicu](PRIVACY_AND_APP_STORE_PACK.md) da mirno potvrdimo dugoročno zadržavanje i prikupimo prvih 30–50 stvarnih ocena u regionu.
+- **Debi za SAD / UK / EU / CH čuvamo za `v1.1` (`Mali Ritam Pro` + rutinska iCloud `CKShare` sinhronizacija):** Globalni izlazak na tržišta SAD, UK, EU i Švajcarske otvaramo tek sa verzijom `v1.1` kada stignu deljenje između partnera (rutinski `CKShare`) i `Mali Ritam Pro` (uz dopunu vodiča za prelazak na `maliritam.com`).
 
 **Tačka provere:**
-- **Mali Ritam 1.0** je javno dostupan u Apple prodavnici, bezbedan, miran, pravno i stručno čist, sa stvarnim pilot ocenama i jasnim signalom za `v1.1`.
+- **Mali Ritam 1.0** je javno dostupan u Apple prodavnici (Srbija/Balkan), sa poliranim 6.9" slikama i mirnom `maliritam.com` stranicom, bezbedan, pravno i stručno čist, sa stvarnim pilot ocenama i jasnim signalom za `v1.1`.
 
 ---
 
@@ -119,8 +120,8 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ### Aktivni dokumenti (ono što stvarno otvaraš)
 1. **`GLAVNI_KOMPAS.md`** *(ovaj fajl)* — Tvoje jedino glavno mesto: gde smo danas, šta radimo ove nedelje i plan od 8 nedelja.
-2. **[Tabla aktivnih zadataka (`TASK_BOARD.md`)](../docs/TASK_BOARD.md)** — Pregled aktivnih i nedavno spojenih PR-ova (`#1–#23` spojeni), zaključanih fajlova i sledećeg pojedinačnog zadatka.
-3. **[Odluke osnivača (`FOUNDER_DECISIONS.md`)](../docs/FOUNDER_DECISIONS.md)** — Sažetak ljudskih odluka pre Apple prodavnice (kategorija, uzrast `9+`, Francuska ANSSI, EU DSA poštanski fah, pravni i poreski okvir).
+2. **[Tabla aktivnih zadataka (`TASK_BOARD.md`)](../docs/TASK_BOARD.md)** — Pregled aktivnih i nedavno spojenih PR-ova (`#1–#42` spojeni), zaključanih fajlova i sledećeg pojedinačnog zadatka.
+3. **[Odluke osnivača (`FOUNDER_DECISIONS.md`)](../docs/FOUNDER_DECISIONS.md)** — Sažetak ljudskih odluka pre Apple prodavnice (plaćeni Apple Developer nalog, kategorija, uzrast `9+`, Francuska ANSSI, odbacivanje eksternih SDK-ova za analitiku/mejl/table, polirane 6.9" slike pre `v1.0`, Balkan-first `v1.0` -> SAD/UK/EU/CH `v1.1`, pravni i poreski okvir).
 4. **[GITHUB_STANDARD.md](GITHUB_STANDARD.md)** — Kratak vodič za čisto čuvanje verzija, prijave grešaka, utiske mama i besplatne GitHub provere.
 5. **[QA_DEVICE_RUNBOOK.md](QA_DEVICE_RUNBOOK.md)** — Korak-po-korak vodič za lični test na tvom iPhone-u u mračnoj sobi (Faza 1).
 6. **[CLINICAL_AND_COPY_REVIEW_PACK.md](CLINICAL_AND_COPY_REVIEW_PACK.md)** — Gotov paket za slanje pedijatru, patronažnoj sestri i lektoru sa mestom za potpis (Faze 2–4).
