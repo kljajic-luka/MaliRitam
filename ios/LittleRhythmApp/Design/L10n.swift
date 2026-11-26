@@ -65,6 +65,29 @@ public struct L10n: Sendable {
     public var onboardingThemePreviewLabel: String {
         pick("Izgled za dan i noć", "Day & night look")
     }
+    public var onboardingWelcomeSubtitle: String {
+        pick(
+            "Mirna noćna beležnica za prve mesece. Zapiši samo ono što želiš da zapamtiš.",
+            "A calm bedside notebook for the early months. Record only what you want to remember."
+        )
+    }
+    public var onboardingContinueAction: String { pick("Nastavi", "Continue") }
+    public var onboardingBackAction: String { pick("Nazad", "Back") }
+    public var onboardingPrivacyTitle: String { pick("Sve ostaje na tvom telefonu", "Everything stays on your phone") }
+    public var onboardingPrivacyNoAccountTitle: String {
+        pick("Bez naloga i bez praćenja", "No account and no tracking")
+    }
+    public var onboardingProfileTitle: String { pick("Ako želiš, dodaj nadimak", "Add a nickname, if you'd like") }
+    public var onboardingProfileSubtitle: String {
+        pick(
+            "Sve je potpuno opciono i možeš da promeniš kasnije u Podešavanjima.",
+            "Everything is completely optional and can be changed anytime in Settings."
+        )
+    }
+    public var onboardingBirthDateToggle: String { pick("Datum rođenja (opciono)", "Birth date (optional)") }
+    public var onboardingBirthDateLabel: String { pick("Datum rođenja", "Birth date") }
+    public var onboardingStartAction: String { pick("Počni", "Start") }
+    public var onboardingSkipAction: String { pick("Preskoči za sada", "Skip for now") }
 
     // MARK: - Home & Active Timers
 

@@ -29,13 +29,35 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(recordedAuditFailures.isEmpty, failureMessage)
     }
 
-    private func verifyOnboardingAndEmptyHome(in app: XCUIApplication) throws {
-        let onboardingButton = app.buttons["Počni bez naloga"]
-        XCTAssertTrue(onboardingButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Mali Ritam").exists)
-        XCTAssertTrue(elementContaining(in: app, text: "Kako se čuvaju podaci?").exists)
-        onboardingButton.tap()
+    func testOnboardingSkipLandsOnHome() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestResetLocalData"]
+        app.launch()
+        let nextButton = app.buttons["onboarding.next"]
+        XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
+        nextButton.tap()
+        XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").waitForExistence(timeout: 5))
+        nextButton.tap()
+        let skipButton = app.buttons["onboarding.skip"]
+        XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
+        skipButton.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+    }
 
+    private func verifyOnboardingAndEmptyHome(in app: XCUIApplication) throws {
+        let nextButton = app.buttons["onboarding.next"]
+        XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(elementContaining(in: app, text: "Mali Ritam").exists)
+        try auditAccessibility(app, screen: "onboarding.welcome")
+        nextButton.tap()
+        XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").waitForExistence(timeout: 5))
+        try auditAccessibility(app, screen: "onboarding.privacy")
+        nextButton.tap()
+        let startButton = app.buttons["onboarding.start"]
+        XCTAssertTrue(startButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["onboarding.skip"].exists)
+        try auditAccessibility(app, screen: "onboarding.profile")
+        startButton.tap()
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Poslednji podoj · —").exists)
         XCTAssertTrue(app.staticTexts["Poslednji zapisi"].waitForExistence(timeout: 5))

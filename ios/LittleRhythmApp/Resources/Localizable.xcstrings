@@ -4439,6 +4439,23 @@
       },
       "extractionState": "manual"
     },
+    "onboarding.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nazad"
+          }
+        }
+      }
+    },
     "onboarding.bullet.local.body": {
       "extractionState": "manual",
       "localizations": {
@@ -4507,6 +4524,23 @@
         }
       }
     },
+    "onboarding.continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavi"
+          }
+        }
+      }
+    },
     "onboarding.cta": {
       "extractionState": "manual",
       "localizations": {
@@ -4524,6 +4558,40 @@
         }
       }
     },
+    "onboarding.privacy.noAccountTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No account and no tracking"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez naloga i bez praćenja"
+          }
+        }
+      }
+    },
+    "onboarding.privacy.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything stays on your phone"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sve ostaje na tvom telefonu"
+          }
+        }
+      }
+    },
     "onboarding.privacyDisclosure.title": {
       "extractionState": "manual",
       "localizations": {
@@ -4537,6 +4605,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kako se čuvaju podaci?"
+          }
+        }
+      }
+    },
+    "onboarding.profile.birthDateLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birth date"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum rođenja"
+          }
+        }
+      }
+    },
+    "onboarding.profile.birthDateToggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birth date (optional)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum rođenja (opciono)"
+          }
+        }
+      }
+    },
+    "onboarding.profile.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything is completely optional and can be changed anytime in Settings."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sve je potpuno opciono i možeš da promeniš kasnije u Podešavanjima."
+          }
+        }
+      }
+    },
+    "onboarding.profile.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a nickname, if you'd like"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako želiš, dodaj nadimak"
+          }
+        }
+      }
+    },
+    "onboarding.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip for now"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preskoči za sada"
+          }
+        }
+      }
+    },
+    "onboarding.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Počni"
           }
         }
       }
@@ -4574,6 +4744,23 @@
         }
       },
       "extractionState": "manual"
+    },
+    "onboarding.welcome.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A calm bedside notebook for the early months. Record only what you want to remember."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirna noćna beležnica za prve mesece. Zapiši samo ono što želiš da zapamtiš."
+          }
+        }
+      }
     },
     "privacy.shield.subtitle": {
       "extractionState": "manual",

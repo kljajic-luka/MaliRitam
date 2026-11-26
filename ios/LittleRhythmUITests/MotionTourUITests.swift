@@ -71,6 +71,26 @@ final class MotionTourUITests: XCTestCase {
         XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
     }
 
+    func testOnboardingAndEmptyStateMascotMotionTour() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", "onboarding-light"]
+        app.launch()
+        pauseForVideo(seconds: 1.4)
+        try auditTab(app, screen: "motionTour.onboarding.welcome")
+        tapAndPause(app.buttons["onboarding.next"])
+        try auditTab(app, screen: "motionTour.onboarding.privacy")
+        tapAndPause(app.buttons["onboarding.next"])
+        try auditTab(app, screen: "motionTour.onboarding.profile")
+        tapAndPause(app.buttons["onboarding.skip"])
+        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+        tapAndPause(app.tabBars.buttons["Ritam"])
+        try auditTab(app, screen: "motionTour.empty.ritam")
+        tapAndPause(app.tabBars.buttons["Zapisi"])
+        try auditTab(app, screen: "motionTour.empty.zapisi")
+        let summary = "Mascot MotionTour accessibility issues:\n" + recordedAuditFailures.joined(separator: "\n")
+        XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
+    }
+
     private func tapAndPause(_ button: XCUIElement, required: Bool = true) {
         let exists = button.waitForExistence(timeout: 5)
         if required { XCTAssertTrue(exists) }

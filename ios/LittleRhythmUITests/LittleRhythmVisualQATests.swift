@@ -13,11 +13,16 @@ final class LittleRhythmVisualQATests: XCTestCase {
     }
 
     func testGenerateVisualQAScreenshotMatrix() throws {
+        try captureOnboardingAndHomeScenarios()
+        try captureTabAndUtilityScenarios()
+    }
+
+    private func captureOnboardingAndHomeScenarios() throws {
         // 01. Onboarding Light & Dark
-        try launchScenario("onboarding-light", waitForText: "Počni bez naloga") { app in
+        try launchScenario("onboarding-light", waitForText: "Nastavi") { app in
             attachScreenshot(of: app, named: "01-onboarding-light.png")
         }
-        try launchScenario("onboarding-dark", waitForText: "Počni bez naloga") { app in
+        try launchScenario("onboarding-dark", waitForText: "Nastavi") { app in
             attachScreenshot(of: app, named: "01-onboarding-dark.png")
         }
 
@@ -53,7 +58,9 @@ final class LittleRhythmVisualQATests: XCTestCase {
         ) { app in
             attachScreenshot(of: app, named: "05-home-ax5-accessibility-light.png")
         }
+    }
 
+    private func captureTabAndUtilityScenarios() throws {
         // 06. Feed Sheet Quick & Live Dual-Side Timer (Dark)
         try launchScenario("home-active-timers-dark", waitForText: "Dojenje u toku") { app in
             let feedButton = app.buttons["home.action.feed"]
