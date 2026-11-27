@@ -1,15 +1,15 @@
 # 08 — Post-v1.0 Maternal UX Feature Rationing, 4-Wave Roadmap & Engineering Specifications
 
-**Status:** Approved Product & Software Architecture Specification (`ADR-023`, Harmonized with `ADR-022` & Extended by `ADR-026` — Nov 2026)  
+**Status:** Approved Product & Software Architecture Specification (`ADR-023`, Harmonized with `ADR-022`, Extended by `ADR-026` & `ADR-027` — Nov 2026)  
 **Target Platform:** Native iOS 17.0+ (`@available(iOS 18.0, *)` / `iOS 26` progressive extensions; Swift 6 strict concurrency)  
-**Scope:** **`v1.1.0` through `v2.0.0+`** — see [`../../docs/design/2026-11-26-next-gen-craft-and-lifecycle-roadmap.md`](../../docs/design/2026-11-26-next-gen-craft-and-lifecycle-roadmap.md) (`ADR-026`) for the zero-DDL Pre-Build-#1 `CRAFT-006`..`009` forgiveness wave (`v1.0.0`, staying on `SQLite v3` / `Backup v2`) and the 12 harmonized `v1.1`–`v1.4` extensions (`INTENTS-NFC`, `FOCUS`, `AWAY`, `BABINE`, `SHIFT-BEACON`, `TARE`, `MASCOT-STATES`, `LIQUID-GLASS-TIMER`, `GRADUATION`, `SOFT-RIBBON`, `WATCH-GESTURES`, and `ARCHIVE-BABY2` + Class A `KeepsakeMedia/`).  
-**Evidence Basis:** Synthesized and rationed from the 146-source Global Maternal UX Deep Research audit + November 2026 Maternal Psychology, Paywall-Rupture & Ambient iOS 17–26 Deep Research audit (CHI 2025/2026, *Gentler Streak*, *Oura/Vitra*, *Tiimo*, *Flighty*, *Piyolog*, *BabyTime*) cross-checked against our live `LittleRhythmCore` / `LittleRhythmApp` codebase and `ADR-001`..`ADR-026` invariants.
+**Scope:** **`v1.1.0` through `v2.0.0+`** — see [`../../docs/design/2026-11-26-next-gen-craft-and-lifecycle-roadmap.md`](../../docs/design/2026-11-26-next-gen-craft-and-lifecycle-roadmap.md) (`ADR-026`) and [`../../docs/design/2026-11-27-wow-effect-and-versioning-spec.md`](../../docs/design/2026-11-27-wow-effect-and-versioning-spec.md) (`ADR-027`) for the zero-DDL Pre-Build-#1 waves (`CRAFT-006`..`009` merged `#58` + `WOW-001`..`004` queued before Build #1, staying on `SQLite v3` / `Backup v2`) and the harmonized `v1.1`–`v1.4` extensions (`INTENTS-NFC`, `FOCUS`, `AWAY`, `SHIFT-BEACON`, `TARE`, `GROWTH-RINGS` superseding `SOFT-RIBBON`, `CLOCK-SCRUB`, `KEEPSAKES`, `MASCOT-STATES`, `SMENA-FLIP`, `LIQUID-GLASS-TIMER`, `GRADUATION`, `WATCH-GESTURES`, and `ARCHIVE-BABY2` + Class A `KeepsakeMedia/`; `BABINE` shipped early in Build #1 `WOW-003`).  
+**Evidence Basis:** Synthesized and rationed from the 146-source Global Maternal UX Deep Research audit + November 2026 Maternal Psychology, Paywall-Rupture & Ambient iOS 17–26 Deep Research audit + archived WOW Effect Craft Research ([`../../docs/research/2026-11-27-mali-ritam-wow-effect-research.md`](../../docs/research/2026-11-27-mali-ritam-wow-effect-research.md)) cross-checked against our live `LittleRhythmCore` / `LittleRhythmApp` codebase and `ADR-001`..`ADR-027` invariants.
 
 ---
 
-## 1. Rationing Principles & Alignment With `v1.0.0` Schema Lock, `ADR-022` & `ADR-026`
+## 1. Rationing Principles & Alignment With `v1.0.0` Schema Lock, `ADR-022`, `ADR-026` & `ADR-027`
 
-1. **`v1.0.0` Zero-DDL Schema Lock (`SQLite v3`, `Backup v2`):** Zero schema migrations touch `v1.0.0`. Pre-Build-#1 `v1.0.0` scope concludes with `ADR-024` (`#31–#47`), `ADR-025` (`CRAFT-001`..`005`, `#49–#56`), and `ADR-026` Chapter 1 (`CRAFT-006`..`009` zero-DDL 3 a.m. forgiveness & Nara/Huckleberry Onboarding doorway), followed by the `4–6 Week` free TestFlight + Serbia launch window.
+1. **`v1.0.0` Zero-DDL Schema Lock (`SQLite v3`, `Backup v2`):** Zero schema migrations touch `v1.0.0`. Pre-Build-#1 `v1.0.0` scope concludes with `ADR-024` (`#31–#47`), `ADR-025` (`CRAFT-001`..`005`, `#49–#56`), `ADR-026` Chapter 1 (`CRAFT-006`..`009`, `#58`), and `ADR-027` (`WOW-001`..`004` + mandatory Codemagic simulator video review on iPad), followed by the `4–6 Week` free TestFlight + Serbia launch window.
 2. **Codebase Truth Over Generic Recommendations:**
    - **Already Shipped on `main` (`v1.0.0`):** Universal 8-second 1-tap Undo (`UndoBannerState`), 6 authenticated Siri & Action Button `AppIntents` (`LittleRhythmShortcuts.swift`), compiler-isolated `RhythmSharedBridge` (`WidgetProjectionStore`), 5-item Blumberg sleep decoder (`ScienceCatalog`), monotonic active timers (`ADR-021`, SQLite `v3`), and WAL-safe pre-migration snapshots (`ADR-020`). Specifications below extend—never duplicate—these primitives.
    - **Hardware & OS Security Physics (`ADR-004`, `ADR-017`, `ADR-022`):** Primary SQLite stays in private Application Support (`0o700`, `FileProtectionType.complete`, `isExcludedFromBackup = true`). Locked nightstand taps (`LiveActivityIntent`, Siri, Action Button, `iOS 18+` Control Center) write only structural non-PII operations to `ADR-022`'s Class C (`completeUntilFirstUserAuthentication`) `PendingIntentOps.jsonl` spool when `isProtectedDataAvailable == false`, replaying atomically on unlock.
@@ -48,9 +48,9 @@ Every proposal from the Global Maternal UX audit (`P1–P10` Pragmatic Wins and 
 
 ---
 
-## 3. Permanent `NEVER BUILD` Anti-Feature Registry (9 Confirmed Traps)
+## 3. Permanent `NEVER BUILD` Anti-Feature & Anti-Gimmick Registry (`ADR-023` + `ADR-027`)
 
-Any future PR, spec, or agent proposal introducing any of the following **9 anti-features** must be rejected automatically during `/independent-review`:
+Any future PR, spec, or agent proposal introducing any of the following **15 permanently banned traps** must be rejected automatically during `/independent-review`:
 
 1. **Predictive Nap / Wake-Window Countdown Alarms (*SweetSpot* clones)** — Primary driver of tracker-induced postpartum anxiety/OCD and maternal intuition erosion.
 2. **Generative "AI Doctor / Parenting" Chatbots** — Correlated with elevated postpartum depression (`JMIR 2025`), prone to clinical hallucination, and incompatible with offline `Data Not Collected`.
@@ -61,6 +61,12 @@ Any future PR, spec, or agent proposal introducing any of the following **9 anti
 7. **Medication Dosing Calculators, `mg/ml` Presets, or Missed-Dose Alarms** — Crosses into regulated medical-device liability (`Guideline 1.4.1`).
 8. **Rigid Mandatory Clinical Forms or Mandatory Cloud Accounts** — Sparse, partial, 100% offline entries are always first-class.
 9. **Algorithmic App-Open Compulsion Popups (`B6b` *"25+ Opens Deliberate Skip Prompt"*) & 7-Day Inactivity Nags (`P9` popup)** — Behavioral surveillance violates Quiet Bedside Notebook trust and risks harming families under pediatric monitoring for newborn jaundice or weight gain.
+10. **Liquid Glass Quick-Log Morph (`ADR-027`)** — Collapses 2-tap capture into a 3-tap flow, replaces the `ADR-025` 3-pad Bedside Instrument Deck, and breaks `ADR-026`'s matte-home rule.
+11. **Tactile *"Ušuškavanje"* Hold-to-Sleep Gesture (`ADR-027`)** — Collides directly with `CRAFT-007`'s Hold-for-Timer `.contextMenu` on the Sleep pad and risks misread groggy 3 a.m. taps.
+12. **Direct `instagram-stories://` Deep Link / Meta App ID (`ADR-027`)** — Introduces Meta platform registration coupling and `LSApplicationQueriesSchemes` surface area; native `Copy Transparent PNG` (`UTType.png.identifier`) + `UIActivityViewController` achieves the full Strava sticker workflow with zero Meta dependency.
+13. **Lunar / Moon Phase Display on the 24h Clock (`ADR-027`)** — Balkan full-moon sleep folklore edges too close to our permanent ban on "stormy leap" pseudoscience.
+14. **`"First 5+ Hour Stretch"` Sleep-Performance Milestone (`ADR-027`)** — Creates achievement guilt for parents of frequent-waking infants (`ADR-006`).
+15. **Duplicate First-Log Haptic (`ADR-027`)** — First commit already plays `NurseryHaptics.playFeedSaved`/`playDiaperSaved`/`playSleepStarted`; firing a second `.sensoryFeedback` causes an unwanted double-buzz.
 
 ---
 
@@ -68,24 +74,24 @@ Any future PR, spec, or agent proposal introducing any of the following **9 anti
 
 ```mermaid
 flowchart LR
-    V10["v1.0.0 (FROZEN)\nSQLite v3 · Backup v2\n4-6 wk Free Launch Window\nTestFlight + 30-Seat RS Pilot"] --> V11["v1.1.0 (Bedside Mastery & Pro)\nSQLite v4 · Backup v3\nStandBy B1 · Repeat P1 · Trim P6a\nAsk-Doctor P3 · Quiet B6a · PURPLE B5\nStoreKit 2 Pro + Routine CKShare + Twins P10a"]
-    V11 --> V12["v1.2.0 (Science Moat & Mom Care)\nSQLite v5 · Backup v3\nTop-24 Panic Decoder B2\nViral Family Science Cards B3\nMamin Mirni Kutak B4 · Quick-Memos P7a"]
+    V10["v1.0.0 (Build #1 ~8 Dec)\nSQLite v3 · Backup v2\nCRAFT-001..009 + WOW-001..004\n4-6 wk Free RS/Balkans Launch"] --> V11["v1.1.0 (Bedside Mastery & Pro)\nSQLite v4 · Backup v3\nStandBy B1 · Repeat P1 · Trim P6a\nGrowth Rings (7d Free / 30d+ Pro) · Scrub · Keepsakes\nStoreKit 2 Pro + Routine CKShare + Twins P10a"]
+    V11 --> V12["v1.2.0 (Science Moat & Mom Care)\nSQLite v5 · Backup v3\nTop-24 Panic Decoder B2 · Family Cards B3\nMamin Mirni Kutak B4 · Quick-Memos P7a\nMascot States + Daytime Tap · Optional Smena Flip"]
     V12 --> V13["v1.3.0 (Months 5-18 & Watch)\nSQLite v6 · Backup v4\nComfort/Temp Mode B8 · Big-9 Allergens B7\nChained Triple-Feed P4 · Optional watchOS P10b"]
     V13 --> V14_20["v1.4.0 Boshi Techo PDF (B10)\n-> v2.0.0 Stage D Scoped Sync (P10c)\n(Hard-Gated: >=12k-15k MAU + d.o.o.)"]
 ```
 
 ### `EntitlementProviding` (`ProFeature`) Evolution (`RhythmDomain/Entitlements.swift`)
 
-Per Product Owner lock (`ADR-022` & `ADR-023`), **all 3 a.m. safety tools, Panic Decoder (`B2`), Family Science Cards (`B3`), Mother's Quiet Corner (`B4`), Grounding/Quiet modes (`B5`, `B6a`), Extra Comfort/Temp core logs (`B8`), and Big-9 Allergen core logs (`B7`) remain `FreeCore` forever**. `Mali Ritam Pro` (`isFamilyShareable = true`, one-time native StoreKit 2 unlock at `$9.99 USD` RS / `€12.99` HR·ME / `€24.99` EU·DACH / `£21.99` UK / `CHF 24–25` CH / `$24.99` US) unlocks strictly high-craft household, export, and hardware extensions:
+Per Product Owner lock (`ADR-022`, `ADR-023` & `ADR-027`), **all 3 a.m. safety tools, Panic Decoder (`B2`), Family Science Cards (`B3`), Mother's Quiet Corner (`B4`), Grounding/Quiet modes (`B5`, `B6a`), 7-day Growth Rings & Clock Scrubbing, Daytime Keepsakes (*7 noći / Prvih 40 dana / 100 podoja*), Extra Comfort/Temp core logs (`B8`), and Big-9 Allergen core logs (`B7`) remain `FreeCore` forever**. `Mali Ritam Pro` (`isFamilyShareable = true`, one-time native StoreKit 2 unlock at `$9.99 USD` RS / `€12.99` HR·ME / `€24.99` EU·DACH / `£21.99` UK / `CHF 24–25` CH / `$24.99` US) unlocks strictly high-craft household, export, and hardware extensions:
 
 | `ProFeature` Enum Case | Introduced | Exact Gated Capability (`FreeCore` Baseline Never Locked) |
 |---|---|---|
 | `routineCloudKitSync` | `v1.1.0` | Opt-in iPhone-to-iPhone `CKShare` for routine Feed/Sleep/Diaper timestamps (`Dnevna nega`, `Mamin mirni kutak`, `P3`/`B7`/`B8` notes physically excluded). |
 | `pumpingAndWeightPro` | `v1.1.0` | Pumping supply trend view, Freezer Stash countdown overview & non-percentile Newborn Weight Log (`ADR-022`; basic bottle/breast & `v1.3` chained `episode_id` remain free). |
-| `longRangeRhythm` | `v1.1.0` | `30 / 90 / 365`-day Rhythm archive (with `P2` partial-day exclusion & custom day-start; 7-day Rhythm + custom day-start remain free). |
+| `longRangeRhythm` | `v1.1.0` | `30 / 90 / 365`-day Rhythm archive + **30–365d Botanical Growth-Ring Tapestry & framed `4:5`/`9:16` `ImageRenderer` art-print export** (`ADR-027`, superseding `v1.3` Soft Ribbon; 7-day Rhythm, 7-day Growth Rings, & custom day-start remain free). |
 | `checkupPDF` | `v1.1.0` | Printable bilingual 1-Page Pediatrician Visit PDF incorporating open `P3` questions (**1 free sample PDF included**; `P3` question pad & 24h/3d text/CSV remain free). |
 | `multiBabyAndHandoffLayouts` | `v1.1.0` | Multi-Baby switcher + `P10a` Side-by-Side Twin Bar + custom `Tata`/`Baka`/`Dadilja` handoff templates (`P8` Milk Safety Box + 1 household note remain free; created babies never locked on refund). |
-| `extraCraftThemes` | `v1.1.0` | `P6b` WCAG-verified *Warm Candlelight Amber* bedside palette + alternate paper/ink themes & app icons (`#F7F4EF` Day & `#121817` Night remain free). |
+| `extraCraftThemes` | `v1.1.0` | `P6b` WCAG-verified *Warm Candlelight Amber* bedside palette + **optional Day static cotton-paper `[[stitchable]]` Metal `.colorEffect` grain** (`ADR-027`, disabled under `Increased Contrast`) + alternate paper/ink themes & app icons (`#F7F4EF` Day & `#101413` Night v3 remain free). |
 | `allergistPDF` | `v1.3.0` | Printable 1-Page Pediatrician / Allergist Exposure & Reaction Summary PDF (`B7` Big-9 Allergen & custom food core ledger + Reaction Lock remain free). |
 | `appleWatchCompanion` | `v1.3.0` | Native `watchOS` wrist companion with `P10b` UUID-idempotent offline queue (deferred out of `v1.1.0` per `ADR-022`). |
 | `yearOneKeepsakePDF` | `v1.4.0` | On-device printable *Boshi Techo* Year-One Keepsake Book PDF (`B10`). |
@@ -111,12 +117,12 @@ Every feature wave must satisfy its canonical specification card below before op
 - **UX, AX5 & Copy:** Displays explicit `>= 52 pt` button (`Ponovi poslednje · 120 ml` / `Repeat last · 120 ml`) at top of `FeedCaptureSheet` / `DiaperCaptureSheet` when prior details exist, plus optional `.contextMenu` and `.accessibilityAction` on `Početna` action rows. Commits with current `clock.now`, triggers existing 8s `UndoBannerState` + soft haptic pulse, and respects the 2.5s double-tap guard.
 - **Verification:** Unit tests for empty state, breast-side swap vs. bottle volume repeat, multi-baby isolation (`babyId`), and `AX5` Dynamic Type audit.
 
-#### `FEAT-110-P6` — Forgotten Timer Gentle Trim (`P6a · FreeCore`) & Warm Candlelight Amber Palette (`P6b · Pro`)
-- **Targets & Budget:** `RhythmDomain` (`TimerTrimAdvisor.swift` `<= 120` lines) + `LittleRhythmApp/Views/TrimTimerSheet.swift` (`<= 220` lines) + `LittleRhythmApp/Design/NurseryTheme+CraftPalettes.swift` (`<= 180` lines).
+#### `FEAT-110-P6` — Forgotten Timer Gentle Trim (`P6a · FreeCore`) & Warm Candlelight Amber + Static Cotton-Paper Shader (`P6b · Pro`)
+- **Targets & Budget:** `RhythmDomain` (`TimerTrimAdvisor.swift` `<= 120` lines) + `LittleRhythmApp/Views/TrimTimerSheet.swift` (`<= 220` lines) + `LittleRhythmApp/Design/NurseryTheme+CraftPalettes.swift` (`<= 180` lines) + `LittleRhythmApp/Design/PaperGrain.metal` (`<= 40` lines).
 - **UX, Copy & WCAG Contract:**
   - **`P6a`:** Purely in-app banner when active feed `> 45 min` or active sleep `> 14 h` (**zero background push notifications/alarms**). Offers 1-tap `Skrati na 15 / 20 / 30 min` or custom end-time picker before committing to SQLite.
-  - **`P6b`:** Warm Candlelight Amber Night theme (`background #14100E`, `surface #1C1613`, `primaryText #F3E5D5`, `secondaryText #C8B29B`, `accent #F0B87A`, decorative `1 pt` hairline `border #3A2E28`, interactive/chart `activeBorder #7D6759` at `3.45:1` on `#1C1613`) — **every text pair verified `>= 7.0:1` and interactive/chart non-text token `>= 3.2:1` inside `scripts/lint-copy.py`**.
-- **Verification:** Monotonic-clock trim boundary tests (`ADR-021`) + Tier 1 `lint-copy.py` contrast expansion (`36 -> 54` pairs).
+  - **`P6b` (`ADR-027` harmonized):** Warm Candlelight Amber Night theme (`background #14100E`, `surface #1C1613`, `primaryText #F3E5D5`, `secondaryText #C8B29B`, `accent #F0B87A`, decorative `1 pt` hairline `border #3A2E28`, interactive/chart `activeBorder #7D6759` at `3.45:1` on `#1C1613`) — **every text pair verified `>= 7.0:1` and interactive/chart non-text token `>= 3.2:1` inside `scripts/lint-copy.py`** — paired with an optional Day static `[[stitchable]]` Metal `.colorEffect` cotton-paper fiber grain applied strictly to the fixed background `Rectangle()` (RGB premultiplied by `color.a`, zero `TimelineView`, automatically disabled on `colorSchemeContrast == .increased` or in Night mode). Day `#F7F4EF` and Night v3 `#101413` stay free forever.
+- **Verification:** Monotonic-clock trim boundary tests (`ADR-021`) + Tier 1 `lint-copy.py` contrast expansion (`54 -> 72` pairs) + Codemagic/iPhone shader check.
 
 #### `FEAT-110-P3` — "Ask Pediatrician / Patronažna" 3 a.m. Pad (`Rank #5 · Pad FreeCore + Checkup PDF Pro`)
 - **Targets & Budget:** `RhythmDomain` (`CheckupQuestion.swift`), `RhythmStorage` (`SQLiteEventStore+Questions.swift` `<= 240` lines), `LittleRhythmApp/Views/CheckupQuestionsSection.swift` (`<= 240` lines), `PDFCheckupRenderer.swift` (`<= 280` lines).
@@ -127,7 +133,7 @@ Every feature wave must satisfy its canonical specification card below before op
 - **Targets & Budget:** `UserPreferences` JSON extension (`quietModeUntilUtc: Date?`, `showFeedOnHome: Bool = true`, `showDiaperOnHome: Bool = true` — backward-compatible `decodeIfPresent`, zero table DDL) + `CryingSpellGroundingSheet.swift` (`<= 240` lines).
 - **Clinical & Safety Contract:**
   - **`B6a`:** Parent-initiated 24h/48h toggle hiding `Ritam` charts and summary counts while keeping 2-tap capture live (`"Brojevi su pauzirani danas"`). **Zero app-open counting (`B6b` banned).**
-  - **`B5`:** Ultra-dark `#121817` grounding sheet with non-diagnostic PURPLE crying reassurance, local monotonic 10-minute safe bare-crib reset countdown, and `CoreHaptics` slow breathing (auto-falls back to calm visual opacity steps when `accessibilityReduceMotion` is on).
+  - **`B5`:** Ultra-dark `#101413` grounding sheet with non-diagnostic PURPLE crying reassurance, local monotonic 10-minute safe bare-crib reset countdown, and `CoreHaptics` slow breathing (auto-falls back to calm visual opacity steps when `accessibilityReduceMotion` is on).
   - **`P9`:** Explicit toggles in `Podešavanja` (**zero 7-day inactivity popups**).
 
 #### `FEAT-110-P2-P8-P5-P10a` — Logical Day-Start (`P2`), Milk Safety & Handoff Templates (`P8`), `iOS 18+` ControlWidget (`P5`), & Twin Split-Bar (`P10a`)
@@ -136,9 +142,18 @@ Every feature wave must satisfy its canonical specification card below before op
 - **`P5` (`LittleRhythmWidgets` + `LittleRhythmApp`):** `@available(iOS 18.0, *)` `ControlWidget` buttons bound to dual-targeted `AppIntent` types compiled into `LittleRhythmApp` so execution runs inside the main app process (not the widget sandbox), routing locked-phone invocations cleanly through `ADR-022`'s Class C `PendingIntentOps.jsonl` spool.
 - **`P10a` (`Multi-Baby Pro`):** Simultaneous 2-baby header pill bar (`<= 2` taps to switch or log, distinct accessible shape + color token) + 1-tap `Premesti unos na drugu bebu` in `EventEditSheet`.
 
+#### `FEAT-110-GROWTH-RINGS` — Botanical Growth-Ring Tapestry (`ADR-027` · Replaces `v1.3` `FEAT-130-SOFT-RIBBON` · `7d FreeCore` + `30–365d & Art Print Pro`)
+- **Targets & Budget:** Reuses Build #1 `RhythmRingRenderer.swift` + `LittleRhythmApp/Views/Ritam/GrowthRingsView.swift` (`<= 240` lines) + `GrowthRingsExportView.swift` (`<= 180` lines).
+- **Contract:** Last **7 days** concentric botanical rings ship `100% FreeCore` (matching free 7-day `Ritam`); **30–365 day** Growth-Ring Tapestry + framed `4:5`/`9:16` matte `ImageRenderer` art-print export (`0` `.glassEffect()`) unlock in `ProFeature.longRangeRhythm`. Uses `.drawingGroup()` when static for `120 Hz` scrolling, optional `#available(iOS 18, *)` `.navigationTransition(.zoom(...))` with `.opacity` fallback on iOS 17 / `Reduce Motion`, excludes `away_windows`, and displays **zero Sleep Score or target bands**.
+
+#### `FEAT-110-CLOCK-SCRUB` & `FEAT-110-KEEPSAKES` — Tactile Clock Day-Scrubbing & Daytime Unfolding Keepsakes (`ADR-027` · `100% FreeCore`, Zero SQLite DDL)
+- **`FEAT-110-CLOCK-SCRUB` (`RhythmRadialClockView` + `RhythmDaySelector`):** Horizontal day-strip / bezel scrubbing across logged days with smooth arc transition (instant `.opacity` under `Reduce Motion`) and strictly **one discrete Night-clamped `NurseryHaptics` detent per day crossed** (never continuous buzz; zero variable `.sensoryFeedback` intensity per `FB21333309`).
+- **`FEAT-110-KEEPSAKES` (`RhythmDomain/MilestoneKeepsakeEvaluator.swift` `<= 140` lines + `Views/Components/KeepsakeEnvelopeView.swift` `<= 220` lines):** Pure zero-DDL evaluator computing **3 human milestones** on daytime foreground (`09:00–20:00` local time) from `babyProfile.birthDateIso` and native events (`legacySourceId == nil`): **`7 noći zajedno`** (7th Night Together), **`Prvih 40 dana`** (framed as an optional secular chapter), and **`100 podoja zajedno`** (100 Feeds Together). **`"First 5+ hour stretch"` is permanently banned.** Renders as a dismissible folded-envelope header badge (works retroactively; dismissed keys saved in `UserPreferences`), unfolding via `rotation3DEffect` (`.opacity` under `Reduce Motion`) into a matte `ImageRenderer` keepsake card (`0` `.glassEffect()`, `0` confetti).
+- *Note on `ADR-026` `FEAT-110-BABINE`:* Shipped early and unified inside Build #1 `WOW-003` (`FamilyPostcardSheet` Transparent Sticker + Matte Family Postcard).
+
 ---
 
-### Wave 2 (`v1.2.0`): Midnight Science Moat & Mother's Care (`100% FreeCore`)
+### Wave 2 (`v1.2.0`): Midnight Science Moat, Mother's Care & Living Hedgehog States (`100% FreeCore`)
 
 #### `FEAT-120-B2` — 15-Second 3 a.m. Panic Decoder (Top 24 Searches) (`Rank #3 · FreeCore`)
 - **Targets & Budget:** `RhythmContent/PanicDecoderCatalog` (split across 4 topic files `<= 260` lines each: *Breathing & Sleep*, *Feeding & Spit-Up*, *Diapers & Fever*, *Solids & Maternal Recovery*) + `LittleRhythmApp/Views/PanicDecoderView.swift` (`<= 260` lines).
@@ -150,6 +165,10 @@ Every feature wave must satisfy its canonical specification card below before op
 
 #### `FEAT-120-B4-P7a` — Mother's Quiet Corner (`Mamin mirni kutak`, `B4`) & Quick-Memo Chips (`P7a`) (`Ranks #13, #15 · FreeCore`)
 - **Schema & Privacy Vault Contract (`v4 -> v5`):** Adds `mom_comfort_entries` (`id`, `occurred_at_utc`, `comfort_tags_json`, `private_note <= 160 chars`, `deleted_at_utc`). **Compiler- & test-isolated inside the local Privacy Vault:** physically excluded from `Za smenu`, `Za pregled`/PDF, `Razglednica`, `CSV`, `WidgetProjection`, Live Activities, `v1.1` CloudKit `CKShare`, and `v2.0` sitter sync. Zero streaks, zero calorie/weight fields, plus 1-tap `ShareLink` *"Pošalji tihi signal"* text template. `P7a` adds `quickMemoChips: [String]` (`<= 8` items, `<= 24` chars each) to `UserPreferences` populating `events.note`.
+
+#### `FEAT-120-MASCOT-STATES` & `FEAT-120-SMENA-FLIP` — Daytime Hedgehog Tap Reaction & Optional Shift-Handoff Flip (`ADR-026` + `ADR-027` · `100% FreeCore`)
+- **`FEAT-120-MASCOT-STATES`:** Adds zero-SDK `morningStretch` and `tuckedLeaf` states (`<= 2.0 MB` total PNG cap) plus a redesigned **daytime-only (`07:00–21:00`) silent hedgehog tap ear-twitch/sigh** (`1.0 -> 1.03 -> 1.0` + soft `NurseryHaptics` double pulse) on onboarding, empty, and waiting surfaces only (**zero 3 a.m. Night Lantern glow** and **zero active `Početna` placement** once entries exist).
+- **`FEAT-120-SMENA-FLIP` (Optional):** Subtle `300 ms` Y-axis `.rotation3DEffect` corner flip from today's summary header into `Za smenu` (instant `.opacity` under `Reduce Motion`; never replaces explicit `Za smenu` navigation).
 
 ---
 
