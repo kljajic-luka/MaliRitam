@@ -1,7 +1,7 @@
 import Foundation
 import LittleRhythmCore
 
-#if canImport(ActivityKit) && os(iOS)
+#if canImport(ActivityKit) && os(iOS) && !SWIFT_PLAYGROUNDS
 import ActivityKit
 #endif
 
@@ -17,7 +17,7 @@ public final class SleepLiveActivityController {
         now: Date = Date(),
         monotonic: MonotonicSample? = nil
     ) async {
-        #if canImport(ActivityKit) && os(iOS)
+        #if canImport(ActivityKit) && os(iOS) && !SWIFT_PLAYGROUNDS
         guard preferences.sleepLiveActivityEnabled,
             let draft = activeSleep,
             ActivityAuthorizationInfo().areActivitiesEnabled
@@ -60,7 +60,7 @@ public final class SleepLiveActivityController {
     }
 
     public func endAll() async {
-        #if canImport(ActivityKit) && os(iOS)
+        #if canImport(ActivityKit) && os(iOS) && !SWIFT_PLAYGROUNDS
         for activity in Activity<SleepActivityAttributes>.activities {
             await activity.end(nil, dismissalPolicy: .immediate)
         }

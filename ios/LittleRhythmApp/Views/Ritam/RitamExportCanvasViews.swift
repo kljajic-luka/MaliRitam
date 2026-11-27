@@ -1,10 +1,6 @@
 import LittleRhythmCore
 import SwiftUI
 
-#if canImport(UIKit)
-import UIKit
-#endif
-
 /// Subtle matte checkerboard transparency backdrop shown strictly inside `FamilyPostcardSheet`'s
 /// Sticker preview container (never baked into the exported transparent PNG).
 struct CheckerboardBackdropView: View {
@@ -215,17 +211,12 @@ private struct RitamStaticExportHedgehog: View {
     var body: some View {
         let assetName = "mascot_resting_\(themeSuffix)"
         Group {
-            #if canImport(UIKit)
-            if UIImage(named: assetName) != nil {
-                Image(decorative: assetName).resizable().scaledToFit()
+            if let assetBundle = AppAssetLookup.bundleContaining(named: assetName) {
+                Image(decorative: assetName, bundle: assetBundle).resizable().scaledToFit()
             } else {
                 Image(systemName: "moon.stars.fill")
                     .font(.title3).foregroundStyle(palette.accent)
             }
-            #else
-            Image(systemName: "moon.stars.fill")
-                .font(.title3).foregroundStyle(palette.accent)
-            #endif
         }
         .frame(width: 44, height: 44)
         .accessibilityHidden(true)

@@ -216,6 +216,7 @@ struct UndoBannerView: View {
         let hairline = 1 / max(displayScale, 1)
         if dynamicTypeSize.isAccessibilitySize {
             let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+            #if compiler(>=6.2)
             if #available(iOS 26, *) {
                 content()
                     .glassEffect(.regular, in: shape)
@@ -224,7 +225,13 @@ struct UndoBannerView: View {
                     .background(shape.fill(palette.elevatedSurface))
                     .overlay(shape.stroke(palette.border, lineWidth: hairline))
             }
+            #else
+            content()
+                .background(shape.fill(palette.elevatedSurface))
+                .overlay(shape.stroke(palette.border, lineWidth: hairline))
+            #endif
         } else {
+            #if compiler(>=6.2)
             if #available(iOS 26, *) {
                 content()
                     .glassEffect(.regular, in: .capsule)
@@ -233,6 +240,11 @@ struct UndoBannerView: View {
                     .background(Capsule().fill(palette.elevatedSurface))
                     .overlay(Capsule().stroke(palette.border, lineWidth: hairline))
             }
+            #else
+            content()
+                .background(Capsule().fill(palette.elevatedSurface))
+                .overlay(Capsule().stroke(palette.border, lineWidth: hairline))
+            #endif
         }
     }
 

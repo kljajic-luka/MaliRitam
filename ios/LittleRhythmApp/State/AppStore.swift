@@ -7,7 +7,7 @@ import SwiftUI
 import UIKit
 #endif
 
-#if canImport(WidgetKit) && os(iOS)
+#if canImport(WidgetKit) && os(iOS) && !SWIFT_PLAYGROUNDS
 import WidgetKit
 #endif
 
@@ -410,7 +410,7 @@ public final class AppStore {
                 monotonic: monotonicSample
             )
 
-            #if canImport(WidgetKit) && os(iOS)
+            #if canImport(WidgetKit) && os(iOS) && !SWIFT_PLAYGROUNDS
             WidgetCenter.shared.reloadAllTimelines()
             #endif
 

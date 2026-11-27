@@ -3,15 +3,15 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-27T16:40:00Z`
-- **Verified `main` Head:** `#63` (`a2a41f7`) + Codemagic pre-flight fix PR — **`148/148` tests across `27` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
-- **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
+- **Last Updated (UTC):** `2026-11-27T19:50:00Z`
+- **Verified `main` Head:** `#63` (`a2a41f7`) + Codemagic pre-flight & UI-test fixes — **`148/148` tests across `27` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
+- **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview & Swift Playgrounds `.swiftpm` compile/artifact export wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none)* | — | — | Codemagic Xcode 26 compile & XCUITest fix merged to `main`; ready to run `ios-screenshots` on `main` | Clean |
+| *(local branch)* | `feat/swift-playgrounds-ipad-export` | **Account A / C** *(iPad Playgrounds Export)* | Self-contained `MaliRitam.swiftpm` exporter (`scripts/export-swiftpm.py`), `AppAssetLookup` + `SWIFT_PLAYGROUNDS` guards, & `codemagic.yaml` `ipad-playgrounds` workflow | Local checks verified; Apple iOS SDK build runs in Codemagic `ipad-playgrounds` |
 
 ## Recently Merged PRs
 

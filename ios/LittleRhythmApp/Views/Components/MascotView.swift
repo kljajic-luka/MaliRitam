@@ -1,8 +1,5 @@
 import LittleRhythmCore
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
 
 private struct MascotFallback {
     let symbol: String
@@ -64,8 +61,12 @@ public struct MascotView: View {
     private var themeSuffix: String { palette.resolvedTheme == .night ? "night" : "day" }
     private var primaryAssetName: String { "mascot_\(state.rawValue)_\(themeSuffix)" }
     private var blinkAssetName: String { "mascot_blink_\(themeSuffix)" }
-    private var hasPrimaryAsset: Bool { Self.assetExists(named: primaryAssetName) }
-    private var hasBlinkAsset: Bool { state == .idle && Self.assetExists(named: blinkAssetName) }
+    private var primaryAssetBundle: Bundle? { AppAssetLookup.bundleContaining(named: primaryAssetName) }
+    private var blinkAssetBundle: Bundle? {
+        state == .idle ? AppAssetLookup.bundleContaining(named: blinkAssetName) : nil
+    }
+    private var hasPrimaryAsset: Bool { primaryAssetBundle != nil }
+    private var hasBlinkAsset: Bool { blinkAssetBundle != nil }
     private var resolvedIdle: ResolvedMotion { MotionResolver.resolve(.idle, reduceMotion: reduceMotion, clock: clock) }
     private var allowsBreathe: Bool {
         state != .wave && resolvedIdle.allowsIdleBreathe && !suppressContinuousMotion && hasPrimaryAsset
@@ -131,11 +132,16 @@ public struct MascotView: View {
 
     @ViewBuilder
     private var artworkLayers: some View {
-        if hasPrimaryAsset {
+        if let primaryAssetBundle {
             ZStack {
-                Image(decorative: primaryAssetName).resizable().scaledToFit().accessibilityHidden(true)
-                if hasBlinkAsset {
-                    Image(decorative: blinkAssetName).resizable().scaledToFit()
+                Image(decorative: primaryAssetName, bundle: primaryAssetBundle)
+                    .resizable()
+                    .scaledToFit()
+                    .accessibilityHidden(true)
+                if let blinkAssetBundle {
+                    Image(decorative: blinkAssetName, bundle: blinkAssetBundle)
+                        .resizable()
+                        .scaledToFit()
                         .opacity(isBlinking ? 1.0 : 0.0)
                         .animation(.easeInOut(duration: 0.12), value: isBlinking)
                         .accessibilityHidden(true)
@@ -163,14 +169,6 @@ public struct MascotView: View {
             guard !Task.isCancelled else { return }
             isBlinking = false
         }
-    }
-
-    private static func assetExists(named name: String) -> Bool {
-        #if canImport(UIKit)
-        return UIImage(named: name) != nil
-        #else
-        return false
-        #endif
     }
 }
 

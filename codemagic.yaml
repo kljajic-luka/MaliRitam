@@ -127,3 +127,82 @@ workflows:
       - ios/qa-artifacts/screenshots/*.png
       - ios/qa-artifacts/motion/*.mp4
       - ios/qa-artifacts/logs/*.log
+
+  ipad-playgrounds:
+    name: Mali Ritam — iPad Swift Playgrounds (.swiftpm) Build & Export
+    instance_type: mac_mini_m2
+    max_build_duration: 25
+    environment:
+      xcode: latest
+      vars:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+    scripts:
+      - name: Export self-contained MaliRitam.swiftpm bundle & zip
+        script: |
+          set -euo pipefail
+          python3 scripts/export-swiftpm.py --output dist
+      - name: Compile MaliRitam.swiftpm with Apple iOS SDK (device + simulator)
+        script: |
+          set -euo pipefail
+          mkdir -p dist
+          cd dist/MaliRitam.swiftpm
+          xcodebuild -list -json > ../swiftpm-schemes.json
+          SCHEME="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("../swiftpm-schemes.json").read_text(encoding="utf-8"))
+          schemes = data.get("workspace", {}).get("schemes") or data.get("project", {}).get("schemes") or []
+          if "Mali Ritam" in schemes:
+              print("Mali Ritam")
+          elif schemes:
+              print(schemes[0])
+          PY
+          )"
+          if [[ -z "$SCHEME" ]]; then
+            echo "ERROR: No xcodebuild scheme found in MaliRitam.swiftpm" >&2
+            cat ../swiftpm-schemes.json >&2
+            exit 1
+          fi
+          echo "Using SwiftPM scheme: $SCHEME"
+
+          SIM_DEST="$(python3 - <<'PY'
+          import json, re, subprocess
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
+          candidates = []
+          for runtime, items in json.loads(raw).get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              for d in items:
+                  if d.get("isAvailable") and ("iPad" in d.get("name", "") or "iPhone" in d.get("name", "")):
+                      tier = 0 if "iPad" in d.get("name", "") else 1
+                      nums = [int(x) for x in re.findall(r"\d+", d["name"])]
+                      gen = nums[0] if nums else 0
+                      candidates.append((tier, -gen, runtime, d["name"], d["udid"]))
+          candidates.sort()
+          if candidates:
+              print(candidates[0][4])
+          PY
+          )"
+          if [[ -z "$SIM_DEST" ]]; then
+            echo "ERROR: No available iPad/iPhone simulator found." >&2
+            exit 1
+          fi
+
+          xcodebuild build \
+            -scheme "$SCHEME" \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee ../playgrounds-device-build.log
+
+          xcodebuild build \
+            -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=$SIM_DEST" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee ../playgrounds-sim-build.log
+    artifacts:
+      - dist/MaliRitam.swiftpm.zip
+      - dist/playgrounds-device-build.log
+      - dist/playgrounds-sim-build.log

@@ -42,6 +42,7 @@ next-env.d.ts
 
 # iOS / Swift / Xcode & local verification logs
 /.build/
+/dist/
 ios/LittleRhythm.xcodeproj/
 ios/.build/
 ios/.swiftpm/

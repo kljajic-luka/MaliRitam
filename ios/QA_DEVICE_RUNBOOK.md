@@ -112,6 +112,13 @@ Open your GitHub repository in iPad Safari -> **Settings -> Secrets and variable
 
 *(Because `ios/LittleRhythmApp/Info.plist` sets `ITSAppUsesNonExemptEncryption = NO`, TestFlight clears export compliance automatically without blocking every build.)*
 
+### 1.6 Standalone iPad Swift Playgrounds 4.7 Preview (`MaliRitam.swiftpm`)
+For quick interactive UI exploration directly inside **Swift Playgrounds 4.7+** on iPadOS 26 (without TestFlight setup):
+
+1. Run the **`ipad-playgrounds`** workflow in Codemagic (`codemagic.yaml`), which compiles `MaliRitam.swiftpm` against the Apple iOS SDK (device + simulator) and publishes **`dist/MaliRitam.swiftpm.zip`** as a downloadable artifact in iPad Safari — or run `python3 scripts/export-swiftpm.py --output dist` locally (`a-Shell` or desktop).
+2. In the iPad **Files** app, tap **`MaliRitam.swiftpm.zip`** once to unzip **`MaliRitam.swiftpm`**, then tap **`MaliRitam.swiftpm`** to open it directly in **Swift Playgrounds**.
+3. **Standalone Playgrounds Scope:** Runs the full 4-tab app (`Početna`, `Ritam`, `Nauka`, `Zapisi`), local SQLite logging, charts, CSV/backup import-export, and PNG Sticker/Postcard export. Home Screen **Widgets**, Lock Screen **Live Activities**, **App Groups**, and **Siri Shortcuts** require the full multi-target TestFlight build (§1.1–1.5) because Swift Playgrounds `.swiftpm` supports a single app target only.
+
 ---
 
 ## 2. Dark-Room Quiet Bedside Notebook (`#F7F4EF` Day / `#101413` Night v3) & 3 A.M. Ergonomics
