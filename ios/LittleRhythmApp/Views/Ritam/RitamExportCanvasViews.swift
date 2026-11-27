@@ -1,6 +1,10 @@
 import LittleRhythmCore
 import SwiftUI
 
+#if canImport(UIKit)
+import UIKit
+#endif
+
 /// Subtle matte checkerboard transparency backdrop shown strictly inside `FamilyPostcardSheet`'s
 /// Sticker preview container (never baked into the exported transparent PNG).
 struct CheckerboardBackdropView: View {
@@ -93,7 +97,7 @@ struct RitamPostcardExportView: View {
         let exportPalette = NurseryPalette.palette(for: payload.theme)
         let daySummary = payload.asRingSummary
         let ringSize: CGFloat = 252
-        let cardShape = RoundedRectangle(cornerRadius: NotebookSpacing.cardCornerRadius, style: .continuous)
+        let cardShape = RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
 
         VStack(spacing: NotebookSpacing.md) {
             Spacer(minLength: NotebookSpacing.sm)

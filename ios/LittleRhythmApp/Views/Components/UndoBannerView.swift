@@ -44,7 +44,7 @@ struct UndoToastHost: View {
                     isVisible ? (isMorphPulsing ? 1.035 : 1.0) : toastSpec.enterScale,
                     anchor: .bottom
                 )
-                .offset(y: (isVisible ? 0 : toastSpec.enterOffsetY) + dragOffsetY)
+                .offset(y: (isVisible ? 0 : CGFloat(toastSpec.enterOffsetY)) + dragOffsetY)
                 .opacity(isVisible ? 1 : 0)
                 .gesture(dismissDragGesture)
                 .padding(.horizontal, NotebookSpacing.screenInset)
@@ -77,13 +77,13 @@ struct UndoToastHost: View {
                     isDragging = true
                     store.pauseUndoTimer()
                 }
-                dragOffsetY = toastSpec.rubberBandOffset(forRawDragY: value.translation.height)
+                dragOffsetY = CGFloat(toastSpec.rubberBandOffset(forRawDragY: Double(value.translation.height)))
             }
             .onEnded { value in
                 isDragging = false
                 let shouldDismiss = toastSpec.shouldDismissOnDragEnd(
-                    translationY: value.translation.height,
-                    velocityY: value.velocity.height
+                    translationY: Double(value.translation.height),
+                    velocityY: Double(value.velocity.height)
                 )
                 if shouldDismiss {
                     flickDismiss(from: value.translation.height)

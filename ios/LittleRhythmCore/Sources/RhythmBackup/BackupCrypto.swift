@@ -67,7 +67,8 @@ public enum BackupCrypto {
             return false
         }
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let format = obj["format"] as? String else {
+            let format = obj["format"] as? String
+        else {
             return false
         }
         return format == formatIdentifier
@@ -92,7 +93,10 @@ public enum BackupCrypto {
 
         let saltB64 = saltData.base64EncodedString()
         let nonceB64 = Data(nonce).base64EncodedString()
-        let aadString = "\(formatIdentifier)|v\(envelopeVersion)|\(kdfIdentifier)|\(pbkdf2Iterations)|\(saltB64)|\(nonceB64)"
+        let aadParts = [
+            formatIdentifier, "v\(envelopeVersion)", kdfIdentifier, "\(pbkdf2Iterations)", saltB64, nonceB64,
+        ]
+        let aadString = aadParts.joined(separator: "|")
         let aadData = Data(aadString.utf8)
 
         let key = try deriveKey(passphrase: normalizedPass, salt: saltData, iterations: pbkdf2Iterations)
@@ -128,18 +132,19 @@ public enum BackupCrypto {
         }
 
         guard envelope.format == formatIdentifier,
-              envelope.version == envelopeVersion,
-              envelope.kdf == kdfIdentifier,
-              envelope.iterations >= pbkdf2Iterations,
-              envelope.iterations <= maxPbkdf2Iterations,
-              let validIterations = UInt32(exactly: envelope.iterations),
-              let saltData = Data(base64Encoded: envelope.saltB64),
-              saltData.count == saltByteCount,
-              let nonceData = Data(base64Encoded: envelope.nonceB64),
-              nonceData.count == nonceByteCount,
-              let ciphertextData = Data(base64Encoded: envelope.ciphertextB64),
-              let tagData = Data(base64Encoded: envelope.tagB64),
-              tagData.count == tagByteCount else {
+            envelope.version == envelopeVersion,
+            envelope.kdf == kdfIdentifier,
+            envelope.iterations >= pbkdf2Iterations,
+            envelope.iterations <= maxPbkdf2Iterations,
+            let validIterations = UInt32(exactly: envelope.iterations),
+            let saltData = Data(base64Encoded: envelope.saltB64),
+            saltData.count == saltByteCount,
+            let nonceData = Data(base64Encoded: envelope.nonceB64),
+            nonceData.count == nonceByteCount,
+            let ciphertextData = Data(base64Encoded: envelope.ciphertextB64),
+            let tagData = Data(base64Encoded: envelope.tagB64),
+            tagData.count == tagByteCount
+        else {
             throw BackupCryptoError.invalidEnvelope("Unsupported or corrupted envelope parameters")
         }
 
@@ -166,8 +171,9 @@ public enum BackupCrypto {
 
     private static func deriveKey(passphrase: String, salt: Data, iterations: Int) throws -> SymmetricKey {
         guard iterations >= pbkdf2Iterations,
-              iterations <= maxPbkdf2Iterations,
-              let validIterations = UInt32(exactly: iterations) else {
+            iterations <= maxPbkdf2Iterations,
+            let validIterations = UInt32(exactly: iterations)
+        else {
             throw BackupCryptoError.invalidEnvelope("Unsupported KDF iteration count")
         }
 
@@ -192,7 +198,7 @@ public enum BackupCrypto {
             derivedBytes.count
         )
 
-        guard status == kCCSuccess else {
+        guard status == CCCryptorStatus(kCCSuccess) else {
             throw BackupCryptoError.keyDerivationFailed
         }
         return SymmetricKey(data: derivedBytes)

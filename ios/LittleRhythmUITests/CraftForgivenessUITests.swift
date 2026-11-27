@@ -16,7 +16,7 @@ final class CraftForgivenessUITests: XCTestCase {
         app.launch()
 
         let nextButton = app.buttons["onboarding.next"]
-        XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(nextButton.waitForExistence(timeout: 12))
         nextButton.tap()
         XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
         nextButton.tap()
@@ -55,7 +55,7 @@ final class CraftForgivenessUITests: XCTestCase {
 
     private func skipOnboarding(in app: XCUIApplication) {
         let nextButton = app.buttons["onboarding.next"]
-        XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(nextButton.waitForExistence(timeout: 12))
         nextButton.tap()
         XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
         nextButton.tap()

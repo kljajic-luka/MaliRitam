@@ -87,12 +87,12 @@ extension AppStore {
     func startProtectedDataUnlockMonitor() {
         #if canImport(UIKit) && os(iOS)
         guard protectedDataUnlockTask == nil else { return }
-        protectedDataUnlockTask = Task { @MainActor [weak self] in
-            let notifications = NotificationCenter.default.notifications(
-                named: UIApplication.protectedDataDidBecomeAvailableNotification
-            )
+        let notificationName = UIApplication.protectedDataDidBecomeAvailableNotification
+        protectedDataUnlockTask = Task.detached { [weak self] in
+            let notifications = NotificationCenter.default.notifications(named: notificationName)
             for await _ in notifications {
-                guard let self, !Task.isCancelled else { break }
+                guard !Task.isCancelled else { break }
+                guard let self else { break }
                 await self.reloadAll()
             }
         }

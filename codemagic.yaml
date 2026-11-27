@@ -2,38 +2,103 @@ workflows:
   ios-screenshots:
     name: Mali Ritam — Simulator Screenshots & Video
     instance_type: mac_mini_m2
-    max_build_duration: 30
+    max_build_duration: 45
     environment:
       xcode: latest
+      vars:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
     scripts:
       - name: Generate Xcode project
         script: |
-          brew install xcodegen
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
           ./scripts/gen-xcodeproj.sh
       - name: Run Simulator UI tests, capture screenshots & video
         script: |
           set -euo pipefail
           cd ios
-          mkdir -p qa-artifacts/screenshots qa-artifacts/motion /tmp/lr-attachments
-          STD_DEST="$(xcrun simctl list devices available | grep -E 'iPhone 17[^P]|iPhone 16[^P]|iPhone 15[^P]|iPhone ' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
-          echo "Using simulator: $STD_DEST"
+          rm -rf /tmp/LittleRhythm-Standard.xcresult /tmp/lr-attachments
+          mkdir -p qa-artifacts/screenshots qa-artifacts/motion qa-artifacts/logs /tmp/lr-attachments
+
+          STD_DEST="$(python3 - <<'PY'
+          import json, re, subprocess
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True)
+          devices = []
+          for runtime, items in json.loads(raw).get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              for d in items:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      devices.append((runtime, d["name"], d["udid"]))
+          def score(item):
+              runtime, name, _ = item
+              if "SE" in name or "mini" in name or "Plus" in name or "Pro" in name or "Max" in name:
+                  tier = 1
+              else:
+                  tier = 0
+              nums = [int(x) for x in re.findall(r"\d+", name)]
+              gen = nums[0] if nums else 0
+              return (tier, -gen, runtime, name)
+          devices.sort(key=score)
+          if devices:
+              print(devices[0][2])
+          PY
+          )"
+          if [[ -z "$STD_DEST" ]]; then
+            echo "ERROR: No available iPhone simulator found:" >&2
+            xcrun simctl list devices available >&2
+            exit 1
+          fi
+          echo "Using simulator UDID: $STD_DEST"
           xcrun simctl bootstatus "$STD_DEST" -b
-          MOTION_VIDEO="qa-artifacts/motion/preview-${CM_COMMIT:0:7}.mp4"
-          ( trap - INT; exec xcrun simctl io booted recordVideo --codec=h264 --force "$MOTION_VIDEO" ) >/tmp/lr-motion-video.log 2>&1 &
+
+          SHORT_SHA="${CM_COMMIT:-local}"
+          SHORT_SHA="${SHORT_SHA:0:7}"
+          MOTION_VIDEO="qa-artifacts/motion/preview-${SHORT_SHA}.mp4"
+          RECORD_PID=""
+          stop_motion_recording() {
+            if [[ -n "${RECORD_PID:-}" ]] && kill -0 "$RECORD_PID" 2>/dev/null; then
+              kill -INT "$RECORD_PID" 2>/dev/null || true
+              for _ in 1 2 3 4 5 6 7 8 9 10; do
+                kill -0 "$RECORD_PID" 2>/dev/null || break
+                sleep 1
+              done
+              if kill -0 "$RECORD_PID" 2>/dev/null; then
+                kill -TERM "$RECORD_PID" 2>/dev/null || true
+              fi
+              wait "$RECORD_PID" 2>/dev/null || true
+            fi
+            RECORD_PID=""
+          }
+          trap stop_motion_recording EXIT
+
+          ( trap - INT; exec xcrun simctl io "$STD_DEST" recordVideo --codec=h264 --force "$MOTION_VIDEO" ) >/tmp/lr-motion-video.log 2>&1 &
           RECORD_PID=$!
           sleep 2
+
           set +e
           xcodebuild test \
             -project LittleRhythm.xcodeproj \
             -scheme LittleRhythmApp \
             -destination "platform=iOS Simulator,id=$STD_DEST" \
             -resultBundlePath /tmp/LittleRhythm-Standard.xcresult \
-            CODE_SIGNING_ALLOWED=NO
-          TEST_EXIT=$?
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee qa-artifacts/logs/xcodebuild-test.log
+          TEST_EXIT=${PIPESTATUS[0]}
           set -e
-          kill -INT "$RECORD_PID" 2>/dev/null || true
-          wait "$RECORD_PID" 2>/dev/null || true
-          xcrun xcresulttool export attachments --path /tmp/LittleRhythm-Standard.xcresult --output-path /tmp/lr-attachments || true
+
+          stop_motion_recording
+          if [[ ! -s "$MOTION_VIDEO" ]]; then
+            echo "WARN: Simulator motion video was not produced at $MOTION_VIDEO (non-fatal)." >&2
+            cat /tmp/lr-motion-video.log >&2 || true
+          fi
+
+          if [[ -d /tmp/LittleRhythm-Standard.xcresult ]]; then
+            xcrun xcresulttool export attachments --path /tmp/LittleRhythm-Standard.xcresult --output-path /tmp/lr-attachments || true
+          fi
           python3 - <<'PY'
           import json, shutil
           from pathlib import Path
@@ -52,8 +117,13 @@ workflows:
                               name = exp
                           shutil.copy2(src, out_dir / name)
           PY
-          ls -la qa-artifacts/screenshots qa-artifacts/motion
+          ls -la qa-artifacts/screenshots qa-artifacts/motion qa-artifacts/logs
+          if [[ "$TEST_EXIT" -ne 0 ]]; then
+            echo "xcodebuild test failed (exit $TEST_EXIT). Tail of log:" >&2
+            tail -n 120 qa-artifacts/logs/xcodebuild-test.log >&2 || true
+          fi
           exit "$TEST_EXIT"
     artifacts:
       - ios/qa-artifacts/screenshots/*.png
       - ios/qa-artifacts/motion/*.mp4
+      - ios/qa-artifacts/logs/*.log

@@ -84,14 +84,15 @@ enum RitamExportRenderer {
 
 #if canImport(UIKit)
 struct ActivityShareSheet: UIViewControllerRepresentable {
-    let items: [Any]
-    let onComplete: () -> Void
+    let items: [URL]
+    let onComplete: @MainActor () -> Void
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        let completion = onComplete
         controller.completionWithItemsHandler = { _, _, _, _ in
             Task { @MainActor in
-                onComplete()
+                completion()
             }
         }
         return controller
@@ -183,12 +184,13 @@ struct PostcardVisualPreviewCard: View {
     let selectedFormat: RitamExportFormat
     let exportTheme: ResolvedTheme
     let showWaitingMascot: Bool
+    let accessibilitySummary: String
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let previewShape = RoundedRectangle(cornerRadius: NotebookSpacing.cardCornerRadius, style: .continuous)
+        let previewShape = RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
         ZStack {
             if selectedFormat == .sticker {
                 CheckerboardBackdropView(theme: exportTheme).clipShape(previewShape)
@@ -207,7 +209,10 @@ struct PostcardVisualPreviewCard: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: selectedFormat == .sticker ? 300 : 340)
+        .clipShape(previewShape)
         .overlay(previewShape.stroke(palette.border, lineWidth: 1))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilitySummary)
     }
 }
 

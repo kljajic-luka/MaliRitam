@@ -94,8 +94,6 @@ public struct RitamView: View {
         }
         .sheet(isPresented: $isShareSheetPresented) {
             FamilyPostcardSheet(store: store, palette: palette)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
                 .presentationBackground(palette.background)
                 .tint(palette.accent)
                 .hapticsEnabled(store.preferences.hapticsEnabled)
