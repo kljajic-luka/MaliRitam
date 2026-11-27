@@ -2,8 +2,8 @@
 
 > **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Task Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) | **`ADR-027` WOW Spec:** [`docs/design/2026-11-27-wow-effect-and-versioning-spec.md`](design/2026-11-27-wow-effect-and-versioning-spec.md) | **`ADR-028` AI Spec:** [`docs/design/2026-11-27-calm-ai-companion-v120.md`](design/2026-11-27-calm-ai-companion-v120.md)
 
-- **Handoff Timestamp (UTC):** `2026-11-27T16:40:00Z`
-- **Outgoing Account / Environment:** `Account: A` · Branch `fix/codemagic-xcode26-compile-and-uitests` (merging to `main`) · Windows + WSL2 Ubuntu Swift `6.3.2` + SwiftLint `0.65.1`
+- **Handoff Timestamp (UTC):** `2026-11-27T16:50:00Z`
+- **Outgoing Account / Environment:** `Account: A` · Branch `fix/appstore-bottle-volume-double` (merging to `main`) · Windows + WSL2 Ubuntu Swift `6.3.2` + SwiftLint `0.65.1` + Codemagic Xcode `26.6` log verified
 - **Active Founder Hardware Mode:** **`iPad + iPhone Only` (MacBook is broken / unavailable — NEVER ask the Product Owner for local Mac/Xcode commands or cable installs)**
 - **Verified `main` Baseline (`#63` `a2a41f7` + Codemagic pre-flight fix PR):** `WOW-001`..`004` (`ADR-027`, `SQLite v3` zero-DDL) + Xcode 26 / Swift 6.0 compile & XCUITest / `codemagic.yaml` hardening — `148/148` Linux `@Test` cases across `27` suites, `419/419` bilingual keys, `54/54` WCAG pairs, `63/63` hook tests, `check-site.py` PASS, strict `swift-format` & `swiftlint` clean.
 
