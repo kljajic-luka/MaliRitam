@@ -78,16 +78,18 @@ public struct FamilyPostcardSheet: View {
     }
 
     private var formattedPostcardText: String {
-        let now = initialDayOverride?.date ?? store.currentNow
+        let anchorDate = initialDayOverride?.date ?? store.currentNow
         let activeSnapshot: FamilyPostcardSnapshot = {
             if let initialDayOverride {
-                let cal = Calendar(identifier: .gregorian)
+                var cal = Calendar(identifier: .gregorian)
+                cal.timeZone = store.currentTimeZone
                 let start = cal.startOfDay(for: initialDayOverride.date)
                 let end = cal.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+                let snapshotNow = initialDayOverride.dayIndex == 0 ? store.currentNow : end
                 return FamilyPostcardSnapshot.build(
                     events: store.history.filter { $0.occurredAtUtc >= start && $0.occurredAtUtc < end },
                     activeSleep: initialDayOverride.dayIndex == 0 ? store.home.activeSleep : nil,
-                    now: now
+                    now: snapshotNow
                 )
             }
             return snapshot
@@ -97,7 +99,7 @@ public struct FamilyPostcardSheet: View {
         }()
         let ageLabel = store.babyProfile.birthDateIso.flatMap {
             SerbianFormatter.formatWorldDayLabel(
-                birthDateIso: $0, now: now, timeZone: store.currentTimeZone, locale: locale
+                birthDateIso: $0, now: anchorDate, timeZone: store.currentTimeZone, locale: locale
             )
         }
         return FamilyPostcardFormatter.format(
@@ -292,10 +294,15 @@ extension FamilyPostcardSheet {
             if copyOnly {
                 RitamExportRenderer.copyTransparentPNG(pngData)
                 markCopied()
-            } else if let url = try? RitamExportRenderer.writeTemporarySharePNG(
-                pngData, dateKey: payload.dateKey, format: payload.format
-            ) {
-                shareFileURL = url
+            } else {
+                do {
+                    shareFileURL = try RitamExportRenderer.writeTemporarySharePNG(
+                        pngData, dateKey: payload.dateKey, format: payload.format
+                    )
+                } catch {
+                    DiagnosticsManager.shared.logError(.storage, operation: "writeTemporarySharePNG", error: error)
+                    store.lastErrorMessage = l10n.errorMessage(for: error)
+                }
             }
         }
     }

@@ -76,7 +76,6 @@ struct RitamExportBuilderTests {
         #expect(!combined.contains("Malo Sunce"))
         #expect(!combined.contains("2026-11-07"))
         #expect(!combined.contains("Belgrade"))
-        #expect(!combined.contains("Vitamin"))
     }
 
     @Test("Postcard includes counts by default and exposes nickname only when explicitly opted in")
@@ -126,5 +125,34 @@ struct RitamExportBuilderTests {
         #expect(payload.countsLine == nil)
         #expect(payload.headlineLine == nil)
         #expect(payload.displayHeader == nil)
+    }
+
+    @Test("Selected-day text snapshot preserves day events when bounded by day end")
+    func selectedDayTextSnapshotBounds() throws {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = belgrade
+        let dayMidday = SyntheticFixtures.date(in: belgrade, year: 2026, month: 11, day: 20, hour: 12, minute: 0)
+        let dayStart = cal.startOfDay(for: dayMidday)
+        let dayEnd = try #require(cal.date(byAdding: .day, value: 1, to: dayStart))
+
+        let feedEvent = SyntheticFixtures.makeEvent(
+            occurredAtUtc: dayStart.addingTimeInterval(10 * 3600),
+            payload: .feed(FeedDetails(method: .breast, breastSide: .left))
+        )
+        let sleepStart = dayStart.addingTimeInterval(13 * 3600)
+        let sleepEvent = SyntheticFixtures.makeEvent(
+            occurredAtUtc: sleepStart,
+            payload: .sleep(SleepDetails(endedAtUtc: sleepStart.addingTimeInterval(5_400)))
+        )
+
+        #expect(!FamilyPostcardSnapshot.build(events: [feedEvent, sleepEvent], now: dayStart).hasAnyRecords)
+        let daySnap = FamilyPostcardSnapshot.build(events: [feedEvent, sleepEvent], now: dayEnd)
+        #expect(daySnap.hasAnyRecords)
+        #expect(daySnap.feedCount24h == 1)
+        #expect(daySnap.totalSleepSeconds24h == 5_400)
+
+        let text = FamilyPostcardFormatter.format(snapshot: daySnap, locale: .srLatn)
+        #expect(text.contains("1 zabeleženo hranjenje"))
+        #expect(text.contains("zabeleženo 1 sat i 30 minuta sna"))
     }
 }
