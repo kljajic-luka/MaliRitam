@@ -73,6 +73,10 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
         }
     }
 
+    public func logVisualExportOperation(_ token: String) {
+        lifecycle.info("visual_export \(token, privacy: .public)")
+    }
+
     public func logError(_ category: DiagnosticCategory, operation: String, error: Error) {
         let log = logger(for: category)
         let nsError = error as NSError
@@ -149,60 +153,24 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
 
     private static func redactedErrorLabel(for error: Error) -> String {
         if let storageError = error as? StorageError {
-            switch storageError {
-            case .openFailed: return "StorageError.openFailed"
-            case .migrationFailed(let version, _): return "StorageError.migrationFailed(v\(version))"
-            case .queryFailed: return "StorageError.queryFailed"
-            case .eventNotFound: return "StorageError.eventNotFound"
-            case .activeSleepAlreadyRunning: return "StorageError.activeSleepAlreadyRunning"
-            case .noActiveSleepDraft: return "StorageError.noActiveSleepDraft"
-            case .activeFeedAlreadyRunning: return "StorageError.activeFeedAlreadyRunning"
-            case .noActiveFeedDraft: return "StorageError.noActiveFeedDraft"
-            case .babyNotFound: return "StorageError.babyNotFound"
-            case .careItemNotFound: return "StorageError.careItemNotFound"
-            case .careEntryNotFound: return "StorageError.careEntryNotFound"
-            case .duplicateCareIdempotencyKey: return "StorageError.duplicateCareIdempotencyKey"
-            case .fileProtectionFailed: return "StorageError.fileProtectionFailed"
-            case .backupExclusionFailed: return "StorageError.backupExclusionFailed"
-            }
+            return "StorageError.\(enumCaseName(storageError))"
         }
         if let validationError = error as? ValidationError {
-            switch validationError {
-            case .futureTimestamp: return "ValidationError.futureTimestamp"
-            case .sleepEndBeforeOrEqualStart: return "ValidationError.sleepEndBeforeOrEqualStart"
-            case .sleepDurationExceedsMaximum: return "ValidationError.sleepDurationExceedsMaximum"
-            case .invalidVolumeMl: return "ValidationError.invalidVolumeMl"
-            case .breastSideRequiresBreastFeed: return "ValidationError.breastSideRequiresBreastFeed"
-            case .volumeRequiresBottleFeed: return "ValidationError.volumeRequiresBottleFeed"
-            case .invalidTimeZone: return "ValidationError.invalidTimeZone"
-            case .duplicateSubmission: return "ValidationError.duplicateSubmission"
-            case .invalidNicknameLength: return "ValidationError.invalidNicknameLength"
-            case .invalidFeedDurationSeconds: return "ValidationError.invalidFeedDurationSeconds"
-            case .feedEndBeforeStart: return "ValidationError.feedEndBeforeStart"
-            case .feedDurationRequiresBreastFeed: return "ValidationError.feedDurationRequiresBreastFeed"
-            case .bottleContentRequiresBottleFeed: return "ValidationError.bottleContentRequiresBottleFeed"
-            case .stoolNoteRequiresDirtyOrBoth: return "ValidationError.stoolNoteRequiresDirtyOrBoth"
-            case .invalidTummyTimeDurationMinutes: return "ValidationError.invalidTummyTimeDurationMinutes"
-            case .noteTooLong: return "ValidationError.noteTooLong"
-            case .invalidBirthDateIso: return "ValidationError.invalidBirthDateIso"
-            }
+            return "ValidationError.\(enumCaseName(validationError))"
         }
-        if error is CareValidationError {
-            return "CareValidationError"
-        }
-        if error is JSONBackupError {
-            return "JSONBackupError"
-        }
-        if error is BackupCryptoError {
-            return "BackupCryptoError"
-        }
-        if error is LegacyWebImportError {
-            return "LegacyWebImportError"
-        }
-        if error is ExternalCSVImportError {
-            return "ExternalCSVImportError"
-        }
+        if error is CareValidationError { return "CareValidationError" }
+        if error is JSONBackupError { return "JSONBackupError" }
+        if error is BackupCryptoError { return "BackupCryptoError" }
+        if error is LegacyWebImportError { return "LegacyWebImportError" }
+        if error is ExternalCSVImportError { return "ExternalCSVImportError" }
         return String(describing: type(of: error))
+    }
+
+    private static func enumCaseName(_ value: Any) -> String {
+        if let label = Mirror(reflecting: value).children.first?.label {
+            return label
+        }
+        return String(describing: value).split(separator: "(").first.map(String.init) ?? "unknown"
     }
 }
 

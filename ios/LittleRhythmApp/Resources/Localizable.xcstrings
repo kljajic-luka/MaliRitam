@@ -5409,6 +5409,40 @@
         }
       }
     },
+    "postcard.copy.image": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy image"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiraj sliku"
+          }
+        }
+      }
+    },
+    "postcard.copy.sticker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy transparent PNG"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiraj providni PNG"
+          }
+        }
+      }
+    },
     "postcard.copyAction": {
       "extractionState": "manual",
       "localizations": {
@@ -5422,6 +5456,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopiraj poruku"
+          }
+        }
+      }
+    },
+    "postcard.format.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share format"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format deljenja"
+          }
+        }
+      }
+    },
+    "postcard.format.postcard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postcard"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Razglednica"
+          }
+        }
+      }
+    },
+    "postcard.format.sticker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sticker"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stiker"
+          }
+        }
+      }
+    },
+    "postcard.format.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekst"
           }
         }
       }
@@ -5460,6 +5562,23 @@
         }
       }
     },
+    "postcard.share.sticker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share sticker"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podeli stiker"
+          }
+        }
+      }
+    },
     "postcard.shareAction": {
       "extractionState": "manual",
       "localizations": {
@@ -5473,6 +5592,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "Podeli razglednicu"
+          }
+        }
+      }
+    },
+    "postcard.theme.night": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noć"
+          }
+        }
+      }
+    },
+    "postcard.theme.paper": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paper"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papir"
+          }
+        }
+      }
+    },
+    "postcard.theme.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview theme"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozadina prikaza"
+          }
+        }
+      }
+    },
+    "postcard.toggle.counts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show counts"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikaži brojeve"
+          }
+        }
+      }
+    },
+    "postcard.visual.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log your first entry to create a rhythm card."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zabeleži prvi unos da napraviš karticu ritma."
+          }
+        }
+      }
+    },
+    "postcard.visual.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image includes only sleep arcs, feeds, and solar twilight rim without notes or private care logs."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slika sadrži samo lukove sna, podoje i astronomski obod bez beleški i bez privatne evidencije nege."
           }
         }
       }

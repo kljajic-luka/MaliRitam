@@ -5,25 +5,41 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Gender-neutral, sparse-safe 24-hour Family Postcard ("Dnevna razglednica").
-/// Strictly excludes private care records and private notes.
+/// Bilingual privacy-safe share sheet (`ADR-027`) supporting transparent `"Ritam Sticker"` PNG,
+/// matte 4:5 `"Ritam Razglednica"` PNG, and sparse 24h / selected-day plain-text summary.
 public struct FamilyPostcardSheet: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
+    private let initialDayOverride: RhythmDaySummary?
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var selectedFormat: RitamExportFormat
+    @State private var exportTheme: ResolvedTheme
+    @State private var stickerIncludeCounts = false
+    @State private var postcardIncludeCounts = true
+    @State private var includeNickname = false
     @State private var snapshot: FamilyPostcardSnapshot?
-    @State private var includeNickname: Bool = false
-    @State private var copiedConfirmation: Bool = false
-    @State private var copyHapticCount: Int = 0
+    @State private var copiedConfirmation = false
+    @State private var copyHapticCount = 0
     @State private var copyResetTask: Task<Void, Never>?
+    @State private var renderTask: Task<Void, Never>?
+    @State private var isRenderingVisual = false
+    @State private var showWaitingMascot = false
+    @State private var shareFileURL: URL?
 
-    public init(store: AppStore, palette: NurseryPalette) {
+    public init(
+        store: AppStore,
+        palette: NurseryPalette,
+        initialDay: RhythmDaySummary? = nil,
+        initialFormat: RitamExportFormat? = nil
+    ) {
         self.store = store
         self.palette = palette
+        self.initialDayOverride = initialDay ?? store.pendingPostcardDay
+        let resolvedFormat = initialFormat ?? store.pendingPostcardFormat
+        _selectedFormat = State(initialValue: resolvedFormat)
+        _exportTheme = State(initialValue: palette.resolvedTheme)
     }
 
     private var l10n: L10n { store.l10n }
@@ -37,20 +53,51 @@ public struct FamilyPostcardSheet: View {
         return trimmed
     }
 
+    private var activeVisualDay: RhythmDaySummary? {
+        initialDayOverride ?? store.rhythmDays.first(where: \.hasAnyRecords) ?? store.rhythmDays.first
+    }
+
+    private var hasVisualData: Bool { activeVisualDay?.hasAnyRecords ?? false }
+
+    private var activeExportPayload: RitamExportPayload? {
+        guard let day = activeVisualDay else { return nil }
+        let includeCounts = (selectedFormat == .sticker) ? stickerIncludeCounts : postcardIncludeCounts
+        let options = RitamExportOptions(
+            format: selectedFormat,
+            theme: exportTheme,
+            includeCounts: includeCounts,
+            includeNickname: selectedFormat == .postcard ? includeNickname : false
+        )
+        return RitamExportBuilder.build(
+            day: day,
+            babyProfile: store.babyProfile,
+            timeZone: store.currentTimeZone,
+            locale: locale,
+            options: options
+        )
+    }
+
     private var formattedPostcardText: String {
-        let activeSnapshot =
-            snapshot
-            ?? FamilyPostcardSnapshot.build(
-                events: store.history,
-                activeSleep: store.home.activeSleep,
-                now: store.currentNow
-            )
+        let now = initialDayOverride?.date ?? store.currentNow
+        let activeSnapshot: FamilyPostcardSnapshot = {
+            if let initialDayOverride {
+                let cal = Calendar(identifier: .gregorian)
+                let start = cal.startOfDay(for: initialDayOverride.date)
+                let end = cal.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+                return FamilyPostcardSnapshot.build(
+                    events: store.history.filter { $0.occurredAtUtc >= start && $0.occurredAtUtc < end },
+                    activeSleep: initialDayOverride.dayIndex == 0 ? store.home.activeSleep : nil,
+                    now: now
+                )
+            }
+            return snapshot
+                ?? FamilyPostcardSnapshot.build(
+                    events: store.history, activeSleep: store.home.activeSleep, now: store.currentNow
+                )
+        }()
         let ageLabel = store.babyProfile.birthDateIso.flatMap {
-            SerbianFormatter.formatBabyAge(
-                birthDateIso: $0,
-                now: store.currentNow,
-                timeZone: store.currentTimeZone,
-                locale: locale
+            SerbianFormatter.formatWorldDayLabel(
+                birthDateIso: $0, now: now, timeZone: store.currentTimeZone, locale: locale
             )
         }
         return FamilyPostcardFormatter.format(
@@ -63,56 +110,27 @@ public struct FamilyPostcardSheet: View {
     }
 
     public var body: some View {
-        let messageText = formattedPostcardText
-
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: NotebookSpacing.md) {
-                    VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-                        Text(l10n.postcardPreviewTitle)
-                            .titleRounded(.subheadline)
-                            .foregroundStyle(palette.secondaryText)
-
-                        Text(messageText)
-                            .font(.body)
-                            .foregroundStyle(palette.primaryText)
-                            .lineSpacing(4)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .textSelection(.enabled)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .nurseryCard(palette: palette)
-
-                    if activeNickname != nil {
-                        Toggle(
-                            l10n.handoffIncludeNicknameLabel,
-                            isOn: $includeNickname
-                        )
-                        .tint(palette.accent)
-                        .frame(minHeight: NotebookSpacing.minHitTarget)
-                        .nurseryCard(palette: palette)
-                    }
-
-                    Text(l10n.postcardPrivacyNote)
-                        .font(.footnote)
-                        .foregroundStyle(palette.secondaryText)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(NotebookSpacing.md)
-                        .background(
-                            RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
-                                .fill(palette.elevatedSurface)
-                        )
-
-                    if dynamicTypeSize.isAccessibilitySize {
-                        VStack(spacing: NotebookSpacing.sm) {
-                            copyButton(text: messageText)
-                            shareButton(text: messageText)
+                    formatPicker
+                    if selectedFormat == .text {
+                        PostcardTextContentView(
+                            messageText: formattedPostcardText,
+                            activeNickname: activeNickname,
+                            includeNickname: $includeNickname,
+                            copiedConfirmation: copiedConfirmation,
+                            copyHapticCount: copyHapticCount,
+                            l10n: l10n,
+                            palette: palette
+                        ) {
+                            #if canImport(UIKit)
+                            UIPasteboard.general.string = formattedPostcardText
+                            #endif
+                            markCopied()
                         }
                     } else {
-                        VStack(spacing: NotebookSpacing.sm) {
-                            shareButton(text: messageText)
-                            copyButton(text: messageText)
-                        }
+                        visualContentSection
                     }
                 }
                 .padding(.horizontal, NotebookSpacing.screenInset)
@@ -130,75 +148,165 @@ public struct FamilyPostcardSheet: View {
                 }
             }
             .task {
-                if let generated = await store.generateFamilyPostcard() {
+                if initialDayOverride == nil, let generated = await store.generateFamilyPostcard() {
                     snapshot = generated.snapshot
                 }
             }
             .onDisappear {
                 copyResetTask?.cancel()
-                copyResetTask = nil
+                renderTask?.cancel()
+                DatabaseLocator.purgeVisualExportTempFiles()
+                store.pendingPostcardDay = nil
+                store.pendingPostcardFormat = .text
             }
+            #if canImport(UIKit)
+            .sheet(
+                isPresented: Binding(get: { shareFileURL != nil }, set: { if !$0 { shareFileURL = nil } })
+            ) {
+                if let fileURL = shareFileURL {
+                    ActivityShareSheet(items: [fileURL]) {
+                        shareFileURL = nil
+                        DatabaseLocator.purgeVisualExportTempFiles()
+                    }
+                }
+            }
+            #endif
         }
         .preferredColorScheme(palette.colorScheme)
     }
+}
 
-    private func copyButton(text: String) -> some View {
-        Button {
-            #if canImport(UIKit)
-            UIPasteboard.general.string = text
-            #endif
-            copiedConfirmation = true
-            copyHapticCount += 1
-            copyResetTask?.cancel()
-            copyResetTask = Task { @MainActor in
-                try? await Task.sleep(for: .seconds(2))
-                guard !Task.isCancelled else { return }
-                copiedConfirmation = false
-            }
-        } label: {
-            Label {
-                Text(
-                    copiedConfirmation
-                        ? l10n.postcardCopiedConfirmation
-                        : l10n.postcardCopyAction
-                )
-            } icon: {
-                Image(systemName: copiedConfirmation ? "checkmark" : "doc.on.doc")
-                    .font(.headline.weight(.semibold))
-                    .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace.downUp.byLayer))
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
+extension FamilyPostcardSheet {
+    private var formatPicker: some View {
+        Picker("", selection: $selectedFormat) {
+            Text(l10n.postcardFormatSticker).tag(RitamExportFormat.sticker)
+                .accessibilityIdentifier("postcard.format.sticker")
+            Text(l10n.postcardFormatPostcard).tag(RitamExportFormat.postcard)
+                .accessibilityIdentifier("postcard.format.postcard")
+            Text(l10n.postcardFormatText).tag(RitamExportFormat.text)
+                .accessibilityIdentifier("postcard.format.text")
         }
-        .buttonStyle(
-            NotebookSecondaryActionRowStyle(
-                palette: palette,
-                minHeight: NotebookSpacing.actionRowMinHeight,
-                foregroundColor: palette.accent
-            )
-        )
-        .motion(.select, value: copiedConfirmation)
-        .haptic(.selection, trigger: copyHapticCount)
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .accessibilityLabel(l10n.postcardFormatPickerLabel)
     }
 
-    private func shareButton(text: String) -> some View {
-        ShareLink(item: text) {
-            Label {
-                Text(l10n.postcardShareAction)
-            } icon: {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.headline.weight(.semibold))
-            }
-            .font(.headline.weight(.semibold))
-            .foregroundStyle(palette.onAccentText)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
-            .padding(.horizontal, NotebookSpacing.md)
-            .padding(.vertical, NotebookSpacing.sm)
-            .background(
-                RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                    .fill(palette.accent)
+    @ViewBuilder
+    private var visualContentSection: some View {
+        if let payload = activeExportPayload {
+            PostcardVisualPreviewCard(
+                payload: payload,
+                selectedFormat: selectedFormat,
+                exportTheme: exportTheme,
+                showWaitingMascot: showWaitingMascot,
+                palette: palette
             )
+            PostcardVisualControlsCard(
+                selectedFormat: selectedFormat,
+                exportTheme: $exportTheme,
+                stickerIncludeCounts: $stickerIncludeCounts,
+                postcardIncludeCounts: $postcardIncludeCounts,
+                includeNickname: $includeNickname,
+                activeNickname: activeNickname,
+                l10n: l10n,
+                palette: palette
+            )
+            if !hasVisualData {
+                Text(l10n.postcardVisualEmptyNote)
+                    .font(.footnote).foregroundStyle(palette.secondaryText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .nurseryCard(palette: palette)
+            }
+            Text(l10n.postcardVisualPrivacyNote)
+                .font(.footnote).foregroundStyle(palette.secondaryText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(NotebookSpacing.md)
+                .background(
+                    RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
+                        .fill(palette.elevatedSurface)
+                )
+            visualActions(payload: payload)
         }
-        .buttonStyle(PressableButtonStyle())
+    }
+
+    private func visualActions(payload: RitamExportPayload) -> some View {
+        VStack(spacing: NotebookSpacing.sm) {
+            Button {
+                triggerVisualExport(payload: payload, copyOnly: false)
+            } label: {
+                Label(
+                    selectedFormat == .sticker ? l10n.postcardShareStickerAction : l10n.postcardShareAction,
+                    systemImage: "square.and.arrow.up"
+                )
+                .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .buttonStyle(
+                NurseryPrimaryButtonStyle(
+                    backgroundColor: palette.accent, foregroundColor: palette.onAccentText,
+                    minHeight: NotebookSpacing.actionRowMinHeight
+                )
+            )
+            .disabled(!hasVisualData || isRenderingVisual)
+            .accessibilityIdentifier("postcard.action.shareImage")
+
+            Button {
+                triggerVisualExport(payload: payload, copyOnly: true)
+            } label: {
+                Label(
+                    copiedConfirmation
+                        ? l10n.postcardCopiedConfirmation
+                        : (selectedFormat == .sticker ? l10n.postcardCopyStickerAction : l10n.postcardCopyImageAction),
+                    systemImage: copiedConfirmation ? "checkmark" : "doc.on.doc"
+                )
+                .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .buttonStyle(
+                NotebookSecondaryActionRowStyle(
+                    palette: palette, minHeight: NotebookSpacing.actionRowMinHeight, foregroundColor: palette.accent
+                )
+            )
+            .disabled(!hasVisualData || isRenderingVisual)
+            .motion(.select, value: copiedConfirmation)
+            .haptic(.selection, trigger: copyHapticCount)
+            .accessibilityIdentifier("postcard.action.copyImage")
+        }
+    }
+
+    private func triggerVisualExport(payload: RitamExportPayload, copyOnly: Bool) {
+        renderTask?.cancel()
+        isRenderingVisual = true
+        showWaitingMascot = false
+
+        renderTask = Task { @MainActor in
+            let waitingTask = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(300))
+                if !Task.isCancelled && isRenderingVisual { showWaitingMascot = true }
+            }
+            defer {
+                waitingTask.cancel()
+                isRenderingVisual = false
+                showWaitingMascot = false
+            }
+            await Task.yield()
+            guard let pngData = RitamExportRenderer.renderPNG(payload: payload) else { return }
+            if copyOnly {
+                RitamExportRenderer.copyTransparentPNG(pngData)
+                markCopied()
+            } else if let url = try? RitamExportRenderer.writeTemporarySharePNG(
+                pngData, dateKey: payload.dateKey, format: payload.format
+            ) {
+                shareFileURL = url
+            }
+        }
+    }
+
+    private func markCopied() {
+        copiedConfirmation = true
+        copyHapticCount += 1
+        copyResetTask?.cancel()
+        copyResetTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { copiedConfirmation = false }
+        }
     }
 }

@@ -237,6 +237,29 @@ extension L10n {
         pick("Podeli razglednicu", "Share postcard")
     }
 
+    public var postcardFormatPickerLabel: String {
+        pick("Format deljenja", "Share format")
+    }
+    public var postcardFormatSticker: String { pick("Stiker", "Sticker") }
+    public var postcardFormatPostcard: String { pick("Razglednica", "Postcard") }
+    public var postcardFormatText: String { pick("Tekst", "Text") }
+    public var postcardThemePreviewTitle: String { pick("Pozadina prikaza", "Preview theme") }
+    public var postcardThemeNightChip: String { pick("Noć", "Night") }
+    public var postcardThemePaperChip: String { pick("Papir", "Paper") }
+    public var postcardShowCountsLabel: String { pick("Prikaži brojeve", "Show counts") }
+    public var postcardVisualEmptyNote: String {
+        pick("Zabeleži prvi unos da napraviš karticu ritma.", "Log your first entry to create a rhythm card.")
+    }
+    public var postcardVisualPrivacyNote: String {
+        pick(
+            "Slika sadrži samo lukove sna, podoje i astronomski obod bez beleški i bez privatne evidencije nege.",
+            "Image includes only sleep arcs, feeds, and solar twilight rim without notes or private care logs."
+        )
+    }
+    public var postcardShareStickerAction: String { pick("Podeli stiker", "Share sticker") }
+    public var postcardCopyStickerAction: String { pick("Kopiraj providni PNG", "Copy transparent PNG") }
+    public var postcardCopyImageAction: String { pick("Kopiraj sliku", "Copy image") }
+
     // MARK: - Magnetic Backfill Scrubber (CRAFT-008)
 
     public var scrubberOlderDateAction: String { pick("Stariji datum i vreme…", "Older date & time…") }
