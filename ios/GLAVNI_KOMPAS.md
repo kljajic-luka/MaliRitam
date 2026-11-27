@@ -2,10 +2,10 @@
 
 > **Čemu služi ovaj dokument:** Ovo je jedina stranica koju treba da otvoriš na početku svake radne nedelje. Za 60 sekundi pokazuje šta je stvarno gotovo, šta radimo tačno sada (1–3 mala koraka), šta čeka ljudsku proveru i koja pravila nas čuvaju od gubljenja kontrole.
 
-**Poslednje ažuriranje:** 26. novembar 2026.  
-**Trenutna faza:** **Osnova `ADR-024`, svih 5 talasa `ADR-025` (`#31–#56`) i kompletan `ADR-026` paket oproštaja grešaka u 3 ujutru (`CRAFT-006`–`CRAFT-009`, nula izmena SQLite šeme `v3`) su 100% ZAVRŠENI — kod je potpuno spreman za TestFlight `Build #1`!** Ugrađeni su nastavak slučajno sačuvanog tajmera (`< 20 min`, bez gubitka beleški i uz sigurno otkazivanje), magnetni klizač prošlog vremena (`MagneticBackfillScrubber`) bez AM/PM grešaka oko ponoći, pametan predlog druge dojke + zadržavanje za trenutni tajmer, izbor računanja vremena podoja (`od početka` / `od kraja` kroz celu aplikaciju) i miran Nara/Huckleberry CSV uvoz u 3. koraku uvoda (`135/135` testova jezgra, `401/401` dvojezičnih ključeva).  
+**Poslednje ažuriranje:** 27. novembar 2026.  
+**Trenutna faza:** **Osnova `ADR-024`, `ADR-025` (`#31–#56`) i `ADR-026` (`CRAFT-006`–`009`, `#58`) spojeni su na `main` (`135/135` testova, `401/401` dvojezičnih ključeva, nula izmena SQLite šeme `v3`). Zaključan je završni pre-Build-#1 `ADR-027` „WOW“ paket (`WOW-001`–`004`, nula izmena baze): noćna dobrodošlica u 3 ujutru + nežno smirivanje ježića pri prvom unosu, Sunčev prsten sumraka i svitanja bez traženja lokacije, i providni „Ritam Stiker“ + mat „Ritam Razglednica“ za Viber/WhatsApp/Instagram — uz obavezni Codemagic simulator video pregled na iPad-u pre slanja `Build #1` (cilj ~8. decembar 2026.)!**  
 **Ritam rada:** Jedan kratak razgovor = jedan jasan cilj  
-**Prvi veliki prag:** **TestFlight `Build #1`** na tvom iPhone-u (3–5 noći), zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji** (`Build #2`), polirane 6.9" App Store slike + mirna `maliritam.com` stranica bez prikupljanja mejlova, pa javna objava **`v1.0` prvo u Srbiji i na Balkanu** (dok debi za SAD/UK/EU/CH čuvamo za `v1.1`).
+**Prvi veliki prag:** **`WOW-001`–`004` + Codemagic video na iPad-u -> TestFlight `Build #1` (~8. dec)** na tvom iPhone-u (3–5 noći), zatvoreno testiranje sa **10–30 stvarnih mama i porodica u Srbiji** (`Build #2`), polirane 6.9" App Store slike + mirna `maliritam.com` stranica bez prikupljanja mejlova, pa javna objava **`v1.0` prvo u Srbiji i na Balkanu** (dok debi za SAD/UK/EU/CH čuvamo za `v1.1`).
 
 ---
 
@@ -13,20 +13,20 @@
 
 | Oblast | Trenutni status | Šta to tačno znači u praksi |
 |---|---|---|
-| **Srce aplikacije, tajmeri i zaključani ekran (`PR #18`, `#21`, `#36`, `#50`, `CRAFT-006`–`009`)** | **GOTOVO I PROVERENO (`135/135`)** | Svih **135/135 Linux testova jezgra** (`23` skupa) i **46 provera u CLI alatu**, otporni tajmeri za spavanje i dojenje sa `< 20 min` nastavkom i sigurnim otkazivanjem, zaštitni red (`PendingIntentOps.jsonl`) za zaključan ekran/Watch, i **54 provere kontrasta** prolaze bez greške (`SQLite v3` netaknut). |
-| **Mirni premijum (`ADR-024`), Taktilne finese v4 (`ADR-025`) i 3 ujutru oproštaj (`CRAFT-006`–`009`)** | **100% ZAVRŠENO · SPREMNO ZA `Build #1`** | Svih 14 sesija osnovnog redizajna + svih 5 `ADR-025` talasa + sva 4 `ADR-026` modula (**`401/401` dvojezičnih ključeva**, gvaš ježić 02, magnetni klizač vremena, CSV uvoz u 3. koraku uvoda, `maliritam.com` `#45`, Codemagic `#48`) su završeni i provereni. |
+| **Srce aplikacije, tajmeri i zaključani ekran (`PR #18`, `#21`, `#36`, `#50`, `#58`)** | **GOTOVO I PROVERENO (`135/135`)** | Svih **135/135 Linux testova jezgra** (`23` skupa) i **46 provera u CLI alatu**, otporni tajmeri za spavanje i dojenje sa `< 20 min` nastavkom i sigurnim otkazivanjem, zaštitni red (`PendingIntentOps.jsonl`) za zaključan ekran/Watch, i **54 provere kontrasta** prolaze bez greške (`SQLite v3` netaknut). |
+| **Mirni premijum (`ADR-024`), Taktilne finese (`ADR-025`), 3 ujutru oproštaj (`#58`) & WOW plan (`ADR-027`)** | **SPEC `ADR-027` ZAKLJUČAN -> SLEDI `WOW-001`–`004`** | `ADR-024`–`ADR-026` su 100% spojeni na `main` (`401/401` ključeva). Ostaje jedna autonomna sesija za 3 tiha „WOW“ trenutka (`WOW-001`–`004`, bez izmene baze) + Codemagic video pregled na iPad-u pre `Build #1` (~8. dec). |
 | **Apple Developer Program (`$99/god`, fizičko lice)** | **PLAĆEN I AKTIVAN (`26. nov 2026.`)** | Individualni Apple Developer nalog je aktivan — **odmah je otključana rezervacija imena aplikacije (`Mali Ritam` / `Little Rhythm`) i podešavanje Bundle ID-ova i App Group-a iz iPad Safari-ja** (po [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) §1), kao i 5-minutno povezivanje `maliritam.com` na Cloudflare Pages (`site/README.md`). |
 | **Slanje na tvoj iPhone bez MacBook-a (`PR #23` + `#48` spojeni)** | **100% SPREMNO ZA 1 KLIK** | Gotov je ručni GitHub oblak tok (`.github/workflows/testflight-upload.yml`), Codemagic vizuelni/video tok (`codemagic.yaml`) i korak-po-korak uputstvo za **iPad Safari + besplatni oflajn `a-Shell`** u [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md). |
-| **Pravni, komercijalni i plan izlaska (`ADR-022`–`ADR-026`, Odluke #8–#10)** | **100% ZAKLJUČANO (`#1–#10`)** | Zaključani su uzrast `9+`, isključenje Francuske dok se ne prijavi ANSSI, **namerno odbacivanje PostHog, Loops i Canny/UserJot alata**, **`ADR-025` + `CRAFT-006..009` u Build #1**, **polirane 6.9" App Store slike PRE javnog `v1.0`**, **`v1.0` prvo u Srbiji/Balkanu** (SAD/UK/EU/CH u `v1.1`), i **`maliritam.com` (`#45`)**. |
+| **Pravni, komercijalni i plan izlaska (`ADR-022`–`ADR-027`, Odluke #8–#11)** | **100% ZAKLJUČANO (`#1–#11`)** | Zaključani su uzrast `9+`, isključenje Francuske dok se ne prijavi ANSSI, **namerno odbacivanje PostHog, Loops i Canny/UserJot alata**, **`WOW-001..004` + Codemagic video pre Build #1**, **prstenovi rasta (`Growth Rings`, 7d besplatno / 30d+ Pro) i dnevne uspomene (`Prvih 40 dana`, bez pritiska o „5+ sati sna“) u `v1.1`**, **`v1.0` prvo u Srbiji/Balkanu**, i **`maliritam.com` (`#45`)**. |
 | **Potpisi pedijatra, patronažne sestre i lektora** | **SPREMNO ZA SLANJE (Faza 2–4)** | Osveženi [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) (sa nazivom `Dnevna nega` i `Lična beleška`) spreman je za slanje paralelno sa pilotom za mame; sva 3 potpisa tražimo pre javne objave. |
 
 ---
 
-## 2. Šta radimo tačno sada (TestFlight `Build #1` na tvom iPhone-u -> 3–5 noći testiranja)
+## 2. Šta radimo tačno sada (`WOW-001`–`004` -> Codemagic video -> TestFlight `Build #1` ~8. dec)
 
-1. **[Urađeno — `ADR-024`, `ADR-025` i `ADR-026` (`CRAFT-006`–`CRAFT-009`) 100% završeni]** Kompletan kod za `Build #1` je spreman (`135/135` testova, `401/401` dvojezičnih ključeva, nula izmena SQLite šeme `v3`).
-2. **[Tačno sada iz iPad Safari-ja — priprema za `Build #1`]** Po [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) §1 rezerviši naziv aplikacije (`Mali Ritam` / `Little Rhythm`), podesi Bundle ID-ove, App Group i 7 GitHub tajni (+ 5-minutno povezivanje `maliritam.com` na Cloudflare Pages po `site/README.md`).
-3. **[Po resetu GitHub Actions kvote (~1. dec 2026.) — `Build #1` na tvoj iPhone]** Pokrećemo 1-klik `.github/workflows/testflight-upload.yml` za **Build #1**, testiraš aplikaciju 3–5 noći na svom iPhone-u (§6) i prosleđujemo [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) stručnjacima.
+1. **[Sledeći razgovor — `WOW-001`–`004` u 1 autonomnoj sesiji]** Ugrađujemo 3 završna, tiha „WOW“ trenutka (`ADR-027`, nula izmena SQLite šeme `v3`): noćnu dobrodošlicu u 3 ujutru + prvo smirivanje ježića, Sunčev prsten sumraka/svitanja na 24h satu bez traženja lokacije, i providni „Ritam Stiker“ + mat „Ritam Razglednicu“.
+2. **[Obavezna vizuelna provera na iPad-u + iPad Safari priprema]** Pregledaš Codemagic simulator video sva 3 trenutka na iPad-u, a po [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) §1 rezervišeš naziv aplikacije (`Mali Ritam` / `Little Rhythm`), podesiš Bundle ID-ove, App Group i 7 GitHub tajni (+ 5-minutno povezivanje `maliritam.com`).
+3. **[TestFlight `Build #1` (~8. dec 2026.) na tvoj iPhone]** Pokrećemo 1-klik `.github/workflows/testflight-upload.yml` za **Build #1**, testiraš aplikaciju 3–5 noći na svom iPhone-u (§6) i prosleđujemo [Paket za klinički i jezički pregled](CLINICAL_AND_COPY_REVIEW_PACK.md) stručnjacima.
 
 ---
 

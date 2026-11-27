@@ -3,7 +3,7 @@
 > **Normative Contract:** [`ios/DECISIONS.md`](../../ios/DECISIONS.md) (`ADR-026`) · **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md) (Row 10) · **Post-`v1.0` Specs:** [`ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`](../../ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md) · **Live Board:** [`docs/TASK_BOARD.md`](../TASK_BOARD.md)
 
 - **Date Locked:** `2026-11-26`
-- **Status:** Locked (`ADR-026`, `Founder Decision #10` — Builder-Checked `7/7` edge cases resolved)
+- **Status:** Chapter 1 (`CRAFT-006`..`009`) **MERGED (`#58`)** · Chapters 2–4 Active (`ADR-026`, `Founder Decision #10` — Builder-Checked `7/7` edge cases resolved; **harmonized with `ADR-027`** [`2026-11-27-wow-effect-and-versioning-spec.md`](2026-11-27-wow-effect-and-versioning-spec.md), which ships `FEAT-110-BABINE` early inside Build #1 `WOW-003` and replaces `v1.3.0` `FEAT-130-SOFT-RIBBON` with `v1.1.0` `FEAT-110-GROWTH-RINGS`)
 - **Scope Shape:**
   1. **Immediate Pre-Build-#1 `v1.0` Wave (`CRAFT-006` → `CRAFT-009`):** 4 modular, lane-pure Swift slices (`<= 350` net Swift LOC each, **zero SQLite DDL migration** on `SQLite v3` / `Backup v2`), executed via **one autonomous multi-subagent orchestrator session** during the 5-day window before the ~1 Dec 2026 GitHub Actions quota reset.
   2. **Master `v1.1` → `v2.0` Lifecycle & ADA Craft Blueprint (`ADR-026`):** Harmonizes all 15 net-new innovations from the November 2026 Maternal Psychology & Ambient iOS Deep Research audit with [`ADR-022`](../../ios/DECISIONS.md), [`ADR-023`](../../ios/DECISIONS.md), [`ADR-024`](../../ios/DECISIONS.md), and [`ADR-025`](../../ios/DECISIONS.md).
