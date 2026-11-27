@@ -3,20 +3,22 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-27T11:20:00Z`
-- **Verified Branch / `main` Head:** `docs/adr-027-wow-effect-and-versioning-spec` ahead of `main` (`#58` `14e64d7`) — **`135/135` tests across `23` suites, `401/401` bilingual keys, `46/46` CLI harness checks, `54/54` WCAG pairs, `62/62` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
+- **Last Updated (UTC):** `2026-11-27T11:48:00Z`
+- **Verified `main` Head:** `#59` (`ce73d85`) — **`135/135` tests across `23` suites, `401/401` bilingual keys, `46/46` CLI harness checks, `54/54` WCAG pairs, `62/62` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(pending)* | `docs/adr-027-wow-effect-and-versioning-spec` | **Account C** *(Governance / Arch / Spec)* | Archive WOW research (`docs/research/2026-11-27-mali-ritam-wow-effect-research.md`), lock **`ADR-027`**, `Founder Decision #11`, builder-checked (`7/7`) spec (`docs/design/2026-11-27-wow-effect-and-versioning-spec.md`), and harmonized Pre-Build-#1 + `v1.1`/`v1.2` roadmaps (`0` Swift changes) | Awaiting Product Owner approval & merge -> **Next: `WOW-001`..`004` (`Account B -> A -> A -> C`)** |
+| *(none)* | — | — | Clean `main` — ready for **`WOW-001`..`004` (`ADR-027`)** (`Account B -> A -> A -> C`) | Ready |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#60** | *(squash-merged)* | **Account C** *(Governance / Arch / Spec)* | **MERGED** — Locked **`ADR-028`** (`v1.2.0` Unified 24/7 Anytime Log-Aware Calm AI Companion & Zero-Beep Voice Transcription) + **`Founder Decision #12`**, wrote builder-checked (`10/10`) master blueprint [`docs/design/2026-11-27-calm-ai-companion-v120.md`](design/2026-11-27-calm-ai-companion-v120.md) + complete 8-block `FEAT-120-AI` spec card & 9-surface Privacy Vault matrix (`0` Swift changes; harmonized cleanly with `#59` `ADR-027`). |
+| **#59** | `ce73d85` | **Account C** *(Governance / Arch / Spec)* | **MERGED** — Archived WOW research (`docs/research/2026-11-27-mali-ritam-wow-effect-research.md`), locked **`ADR-027`** & `Founder Decision #11`, added builder-checked (`7/7`) Build #1 `WOW-001`..`004` + `v1.1`/`v1.2` Growth Rings/Keepsakes spec (`docs/design/2026-11-27-wow-effect-and-versioning-spec.md`), and harmonized roadmaps (`0` Swift changes). |
 | **#58** | `14e64d7` | **Accounts B -> A -> C** *(CRAFT-006..009)* | **MERGED** — `ADR-026` Chapter 1 Pre-Build-#1 3 a.m. Forgiveness & Nara Refugee Wave (`SQLite v3` zero-DDL; `< 20m` zero-popup timer resume + cancel-resume restore, cross-surface Start/End feed anchor, Opposite-Breast + Hold-for-Timer, `64 pt` `MagneticBackfillScrubber`, Onboarding Step 3 CSV doorway, `135/135` tests, `401/401` keys, `46/46` CLI checks). |
 | **#57** | `2f09ca0` | **Account C** *(Governance / Arch / Spec)* | **MERGED** — Locked **`ADR-026 — Pre-Build-#1 3 a.m. Forgiveness Wave (`CRAFT-006`..`009`), Extended SemVer Lifecycle Blueprint (`v1.1`–`v2.0`), Controlled iOS 26 Liquid Glass & Hybrid Keepsake Vault`** (`ios/DECISIONS.md`), `Founder Decision #10` (`docs/FOUNDER_DECISIONS.md`), builder-checked (`7/7`) master spec [`docs/design/2026-11-26-next-gen-craft-and-lifecycle-roadmap.md`](design/2026-11-26-next-gen-craft-and-lifecycle-roadmap.md), and harmonized [`ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`](../ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md) (`0` Swift changes). |
 | **#56** | `d1fe993` | **Account A** *(CRAFT-004)* | **MERGED** — `CRAFT-004`: Canvas-first `Početna` de-boxing (`HomeDanasBlock` `3:1` `.largeTitle` SF Pro Rounded Bold hero readout on raw `#F7F4EF`/`#101413` canvas + `1 / displayScale` `NotebookHairlineDivider`), softened unboxed `HomeRecentEntriesSection` + companion sections on `24–32 pt` rhythm, and Tactile 3-Pad Bedside Instrument Deck (`72 pt` `Hranjenje` above strictly `50/50` `70 pt` `Pelena` \| `Spavanje` via `EqualWidthTwoUpLayout` + `ViewThatFits`/`AX5` reflow, Night `0.5 pt` top specular rim, `80 ms` `0.97` press-in + daytime `.padPressIn` haptic, `home.danas` & `home.action.{feed,diaper,sleep}` preserved; `+255` net Swift LOC; `40/40` independent review). |
