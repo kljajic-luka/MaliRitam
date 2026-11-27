@@ -3,21 +3,23 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-27T11:25:00Z`
-- **Verified `main` Head:** `#58` (`14e64d7`) — **`135/135` tests across `23` suites, `401/401` bilingual keys, `46/46` CLI harness checks, `54/54` WCAG pairs, `62/62` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
-- **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview also wired in `codemagic.yaml`)**
+- **Last Updated (UTC):** `2026-11-27T11:48:00Z`
+- **Verified `main` Head:** `#59` (`ce73d85`) — **`135/135` tests across `23` suites, `401/401` bilingual keys, `46/46` CLI harness checks, `54/54` WCAG pairs, `62/62` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
+- **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(ready)* | `docs/adr-027-calm-ai-companion-spec` | **Account C** *(Governance / Arch / Spec)* | `ADR-027` (`Founder Decision #11`, builder-checked `10/10` blueprint + 8-block `v1.2.0` Calm AI Companion spec card + living docs sync; `0` Swift changes) | Ready for Product Owner approval & merge -> **Next: TestFlight Build #1** |
+| *(none)* | — | — | Clean `main` — ready for **`WOW-001`..`004` (`ADR-027`)** (`Account B -> A -> A -> C`) | Ready |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
-| **#58** | `14e64d7` | **Accounts B -> A -> C** *(CRAFT-006..009)* | **MERGED** — `ADR-026` Chapter 1 Pre-Build-#1 3 a.m. Forgiveness & Nara Refugee Wave (`SQLite v3` zero-DDL): `< 20 min` zero-popup live-timer nursing/sleep resume + inline gap toggle + cancel-resume restore, cross-surface `FeedTimestampAnchor` + `5m`/`1m` step, `OppositeBreastResolver` + Hold-for-Timer bedside pads, `64 pt` `MagneticBackfillScrubber`, Onboarding Step 3 CSV doorway + `legacySourceId == nil` prompt isolation, `46/46` CLI harness checks, `CraftForgivenessUITests`, `135/135` tests, `401/401` bilingual keys. |
+| **#60** | *(squash-merged)* | **Account C** *(Governance / Arch / Spec)* | **MERGED** — Locked **`ADR-028`** (`v1.2.0` Unified 24/7 Anytime Log-Aware Calm AI Companion & Zero-Beep Voice Transcription) + **`Founder Decision #12`**, wrote builder-checked (`10/10`) master blueprint [`docs/design/2026-11-27-calm-ai-companion-v120.md`](design/2026-11-27-calm-ai-companion-v120.md) + complete 8-block `FEAT-120-AI` spec card & 9-surface Privacy Vault matrix (`0` Swift changes; harmonized cleanly with `#59` `ADR-027`). |
+| **#59** | `ce73d85` | **Account C** *(Governance / Arch / Spec)* | **MERGED** — Archived WOW research (`docs/research/2026-11-27-mali-ritam-wow-effect-research.md`), locked **`ADR-027`** & `Founder Decision #11`, added builder-checked (`7/7`) Build #1 `WOW-001`..`004` + `v1.1`/`v1.2` Growth Rings/Keepsakes spec (`docs/design/2026-11-27-wow-effect-and-versioning-spec.md`), and harmonized roadmaps (`0` Swift changes). |
+| **#58** | `14e64d7` | **Accounts B -> A -> C** *(CRAFT-006..009)* | **MERGED** — `ADR-026` Chapter 1 Pre-Build-#1 3 a.m. Forgiveness & Nara Refugee Wave (`SQLite v3` zero-DDL; `< 20m` zero-popup timer resume + cancel-resume restore, cross-surface Start/End feed anchor, Opposite-Breast + Hold-for-Timer, `64 pt` `MagneticBackfillScrubber`, Onboarding Step 3 CSV doorway, `135/135` tests, `401/401` keys, `46/46` CLI checks). |
 | **#57** | `2f09ca0` | **Account C** *(Governance / Arch / Spec)* | **MERGED** — Locked **`ADR-026 — Pre-Build-#1 3 a.m. Forgiveness Wave (`CRAFT-006`..`009`), Extended SemVer Lifecycle Blueprint (`v1.1`–`v2.0`), Controlled iOS 26 Liquid Glass & Hybrid Keepsake Vault`** (`ios/DECISIONS.md`), `Founder Decision #10` (`docs/FOUNDER_DECISIONS.md`), builder-checked (`7/7`) master spec [`docs/design/2026-11-26-next-gen-craft-and-lifecycle-roadmap.md`](design/2026-11-26-next-gen-craft-and-lifecycle-roadmap.md), and harmonized [`ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`](../ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md) (`0` Swift changes). |
 | **#56** | `d1fe993` | **Account A** *(CRAFT-004)* | **MERGED** — `CRAFT-004`: Canvas-first `Početna` de-boxing (`HomeDanasBlock` `3:1` `.largeTitle` SF Pro Rounded Bold hero readout on raw `#F7F4EF`/`#101413` canvas + `1 / displayScale` `NotebookHairlineDivider`), softened unboxed `HomeRecentEntriesSection` + companion sections on `24–32 pt` rhythm, and Tactile 3-Pad Bedside Instrument Deck (`72 pt` `Hranjenje` above strictly `50/50` `70 pt` `Pelena` \| `Spavanje` via `EqualWidthTwoUpLayout` + `ViewThatFits`/`AX5` reflow, Night `0.5 pt` top specular rim, `80 ms` `0.97` press-in + daytime `.padPressIn` haptic, `home.danas` & `home.action.{feed,diaper,sleep}` preserved; `+255` net Swift LOC; `40/40` independent review). |
 | **#55** | `70cbd71` | **Account C/B** *(QA Audit / Harness / Docs)* | **MERGED** — Post-wave audit fix: updated `CoreTestRunner/main.swift` macOS CLI contract for `ADR-025` `UndoToastHost` + `UndoBannerView` `>= 56 × 44 pt` target (preventing `testflight-upload.yml` failure at `audit_copy_and_release.sh`), and reconciled `#54` across living docs. |
@@ -42,21 +44,20 @@
 ## Blocked Queue & External Gates
 
 - **`UNBLOCKED (2026-11-26):` Apple Developer Program (`$99/yr`, Individual) is `PAID & ACTIVE`** — App Name reservation (`Mali Ritam` / `Little Rhythm`) + explicit Bundle IDs & App Group setup are now unblocked from iPad Safari (`ios/QA_DEVICE_RUNBOOK.md` §1), plus 5-minute Cloudflare Pages deploy of `site/` (`site/README.md`).
-- **`BLOCKED (billing / $0 spending limit until ~1 December 2026, Europe/Belgrade):` GitHub Actions Runners** — Monthly Actions spending limit is exhausted; PR checks may fail to start with a spending-limit error until ~1 Dec 2026 (not a PR/test failure). Rely on local Linux `./scripts/check.sh` (and `codemagic.yaml` when visual simulator captures are needed).
-- **`READY FOR BUILD #1 (~1 Dec Quota Reset):` First TestFlight Build #1 Upload** — `CRAFT-006`..`009` (`#58` merged on `main`, `SQLite v3` zero-DDL) is 100% ready; once iPad Safari signing secrets (`ios/QA_DEVICE_RUNBOOK.md` §1) and ~1 Dec Actions reset clear, run Tier 4 / Codemagic visual-video pass + upload **Build #1** (`testflight-upload.yml`) for 3–5 nights on Luka's iPhone (`ios/QA_DEVICE_RUNBOOK.md` §6).
+- **`BLOCKED (billing / $0 spending limit until ~1 December 2026, Europe/Belgrade):` GitHub Actions Runners** — Monthly Actions spending limit is exhausted; PR checks may fail to start with a spending-limit error until ~1 Dec 2026 (not a PR/test failure). Rely on local Linux `./scripts/check.sh` and `codemagic.yaml` for simulator video captures.
+- **`NEXT BEFORE BUILD #1 (~8 Dec Target):` `WOW-001`..`004` + Mandatory Codemagic Simulator Video Gate (`ADR-027`)** — Implement `WOW-001`..`004` (`SQLite v3` zero-DDL) in 1 autonomous subagent session -> review deterministic Codemagic simulator video (Belgrade `03:17` welcome, first-log settle, solar rim, Night/Day Sticker & Postcard) on iPad -> upload **Build #1** (`testflight-upload.yml`) for 3–5 nights on Luka's iPhone (`ios/QA_DEVICE_RUNBOOK.md` §6).
 - **`BLOCKED (no Mac — iPad/iPhone only):` Local Xcode / cable installs unavailable while MacBook is broken** — Never ask the Product Owner to use a Mac.
 - **`BLOCKED (Pre-App-Store Stage B):` Human sign-offs & legal review** — 3 human sign-offs (pediatrician, *patronažna sestra*, Serbian proofreader using [`ios/CLINICAL_AND_COPY_REVIEW_PACK.md`](../ios/CLINICAL_AND_COPY_REVIEW_PACK.md)) + ZZPL/GDPR lawyer check + EU PLD QA register before public App Store launch.
 
-## Single-Mission Next Queue (Pick ONE Chat at a Time — Build #1 -> Physical iPhone 3–5 Nights -> Build #2)
+## Single-Mission Next Queue (Pick ONE Chat at a Time — `WOW-001..004` -> Codemagic Video -> Build #1)
 
-1. **Next Immediate Mission — Cut TestFlight Build #1 & Physical iPhone 3–5 Night QA (`Account C` + Founder iPad Safari):**
-   - Complete iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1: App Name reservation, explicit Bundle IDs/App Group, 7 GitHub Secrets, 5-minute Cloudflare Pages deploy of `site/`) -> after ~1 Dec Actions reset, trigger `.github/workflows/testflight-upload.yml` **Build #1** -> test 3–5 nights on Luka's iPhone (`ios/QA_DEVICE_RUNBOOK.md` §6).
-2. **Post-Build-#1 Pilot & Pre-`v1.0` Launch Staging (`Account A/B/C`, Founder Decision #8):**
-   - Fold real-iPhone 3 a.m. notes -> invite Founder's sister & 10–30 Serbia pilot families to **Build #2** (`FeedbackSheet` + silent 10-min sessions + Day-7/21 check-ins) -> swap polished 6.9" screenshots into `site/index.html` -> launch free `v1.0` in Serbia/Balkans first (holding US/UK/EU/CH for `v1.1`).
-3. **Post-`v1.0` Locked Waves (Zero Implementation Until Pilot Learnings Complete):**
-   - **`v1.1.0`:** 3 a.m. Bedside Mastery + `Mali Ritam Pro` + Routine-Only `CKShare` ([`2026-11-26-next-gen-craft-and-lifecycle-roadmap.md`](design/2026-11-26-next-gen-craft-and-lifecycle-roadmap.md), still `"Data Not Collected"`).
-   - **`v1.2.0` (`ADR-027`):** Unified 24/7 Anytime Calm AI Companion (`COMP-120-1` .. `COMP-120-4`, [`2026-11-27-calm-ai-companion-v120.md`](design/2026-11-27-calm-ai-companion-v120.md)) + `B3` Family Science Cards + `B4` Mother's Quiet Corner + `P7a` Quick-Memos.
-4. **Explicitly Parked:** `refactor/split-utility-sheets` (Phase 3F, `UtilitySheets.swift` `1,560` lines).
+1. **Next Immediate Mission — Execute `ADR-027` Pre-Build-#1 Signature WOW Wave (`WOW-001`..`004`, `SQLite v3` Zero-DDL, 1 Autonomous Subagent Session `B -> A -> A -> C`):**
+   - Follow [`docs/design/2026-11-27-wow-effect-and-versioning-spec.md`](design/2026-11-27-wow-effect-and-versioning-spec.md) sequentially (`WOW-001` Core/Solar/ExportBuilder -> `WOW-002` Circadian Welcome/First-Log Settle/Shared Ring + Solar Rim -> `WOW-003` Transparent Sticker & Matte Postcard Export -> `WOW-004` CLI Harness, XCUITests, Belgrade `03:17` `MotionTourUITests`, & Docs Sync), with fresh `research` `/independent-review` after each slice.
+2. **Mandatory Visual QA Gate & Cut TestFlight Build #1 (~8 Dec Target · `Account C` + Founder iPad Safari):**
+   - Run `codemagic.yaml` and review the deterministic simulator video of all 3 WOW moments on iPad -> complete iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1: App Name reservation, explicit Bundle IDs/App Group, 7 GitHub Secrets, 5-minute Cloudflare Pages deploy of `site/`) -> trigger `.github/workflows/testflight-upload.yml` **Build #1** -> test 3–5 nights on Luka's iPhone (`ios/QA_DEVICE_RUNBOOK.md` §6).
+3. **Post-Build-#1 Pilot & Pre-`v1.0` Launch Staging (`Account A/B/C`, Founder Decision #8):**
+   - Fold real-iPhone 3 a.m. notes -> invite 10–30 Serbia pilot families to **Build #2** (`FeedbackSheet` + silent 10-min sessions + Day-7/21 check-ins) -> swap polished 6.9" screenshots into `site/index.html` -> launch free `v1.0` in Serbia/Balkans first (holding US/UK/EU/CH for `v1.1`).
+4. **Explicitly Parked:** `refactor/split-utility-sheets` (Phase 3F, `UtilitySheets.swift` `1,560` lines) and `v1.1`–`v2.0` post-launch waves ([`ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`](../ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md)).
 
 ## Account Lane Ownership
 

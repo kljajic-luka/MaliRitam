@@ -1,10 +1,10 @@
-# Anytime Log-Aware Calm AI Companion & Unified Panic Decoder Blueprint (`v1.2.0` · `ADR-027`)
+# Anytime Log-Aware Calm AI Companion & Unified Panic Decoder Blueprint (`v1.2.0` · `ADR-028`)
 
-> **Normative Contract:** [`ios/DECISIONS.md`](../../ios/DECISIONS.md) (`ADR-027`) · **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md) (Row 11) · **Post-`v1.0` Specs:** [`ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`](../../ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md) · **Clinical Copy Contract:** [`ios/docs/04-CLINICAL-COPY-AND-COMPLIANCE.md`](../../ios/docs/04-CLINICAL-COPY-AND-COMPLIANCE.md)
+> **Normative Contract:** [`ios/DECISIONS.md`](../../ios/DECISIONS.md) (`ADR-028`) · **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md) (Row 12) · **Post-`v1.0` Specs:** [`ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`](../../ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md) · **Clinical Copy Contract:** [`ios/docs/04-CLINICAL-COPY-AND-COMPLIANCE.md`](../../ios/docs/04-CLINICAL-COPY-AND-COMPLIANCE.md)
 
 - **Date Locked:** `2026-11-27`
-- **Status:** Builder-Checked (`10/10` edge cases resolved) · Pending Product Owner Approval & PR Merge (`ADR-027`, `Founder Decision #11`)
-- **Target SemVer Release:** **`v1.2.0`** (*Midnight Science Moat, Unified Calm Companion & Mother's Care*) — **zero changes to `v1.0.0` Build #1 (`SQLite v3`) or `v1.1.0` first Pro launch (`SQLite v4`, still `"Data Not Collected"`)**
+- **Status:** Builder-Checked (`10/10` edge cases resolved) · Approved & Merged (`ADR-028`, `Founder Decision #12`)
+- **Target SemVer Release:** **`v1.2.0`** (*Midnight Science Moat, Unified Calm Companion & Mother's Care*) — **zero changes to `v1.0.0` Build #1 (`SQLite v3`, `WOW-001`..`004`) or `v1.1.0` first Pro launch (`SQLite v4`, still `"Data Not Collected"`)**
 - **Scope Shape:** **Approach A (Lean Single-Worker Blueprint)** — 4 focused, lane-pure PRs (`COMP-120-1` .. `COMP-120-4`, `<= 400` Swift LOC/file, `~450` TypeScript LOC stateless Cloudflare Worker + Durable Objects, zero over-engineering).
 
 ---
@@ -31,7 +31,7 @@ By unifying our planned `v1.2.0` 24-card offline Panic Decoder (`FEAT-120-B2`) w
 
 ### Explicit Narrowing of `ADR-023` §3 Anti-Feature #2
 - **Still Permanently Banned:** Open-ended conversational *"AI Doctor / Parenting"* chat threads, multi-turn symptom interrogation, clinical diagnosis/dosing, wake-window sleep coaching, and server-side storage of baby diaries or prompt histories.
-- **Explicitly Authorized (`ADR-027`, `v1.2.0`):** A **single-card, non-conversational, log-aware Calm Companion** governed strictly by the `0 ms` on-device Hard-Stop Wall, the strict 3-part JSON card contract, physical Privacy Vault exclusion, explicit `5.1.2(i)` opt-in consent, and `ResponseSafetyValidator` fallback.
+- **Explicitly Authorized (`ADR-028`, `v1.2.0`):** A **single-card, non-conversational, log-aware Calm Companion** governed strictly by the `0 ms` on-device Hard-Stop Wall, the strict 3-part JSON card contract, physical Privacy Vault exclusion, explicit `5.1.2(i)` opt-in consent, and `ResponseSafetyValidator` fallback.
 
 ### Non-Goals & Anti-Goals (Enforced on Sight)
 - **Zero changes to `v1.0.0` or `v1.1.0`:** `v1.0.0` Build #1 (`SQLite v3`) and `v1.1.0` initial Pro launch (`SQLite v4`) remain 100% server-free with `"Data Not Collected"`.
@@ -54,7 +54,7 @@ By unifying our planned `v1.2.0` 24-card offline Panic Decoder (`FEAT-120-B2`) w
 
 | Approach | Shape | Trade-Offs | Verdict |
 |---|---|---|---|
-| **`(Locked)` Approach A — Lean Single-Worker `v1.2.0` Blueprint (4 Focused PRs)** | 1 stateless Cloudflare Worker (`~450` LOC TS + 1 Durable Object class for strongly consistent App Attest `signCount` & atomic rate counters, 4 endpoints: `/v1/challenge`, `/v1/attest`, `/v1/transcribe`, `/v1/calm-check`) + 3 focused iOS PRs (`Core/Safety/B2`, `Auth/Net/Voice`, `UI`). Keeps `iOS 26` English `FoundationModels` as a clean protocol hook for later. | Minimum moving parts, zero over-engineering, unifies `B2` + Pro AI in one `v1.2.0` debut, native-grade Serbian Ekavica on 100% of iOS 17+ iPhones, `~$0.50–$0.80` lifetime AI cost per Pro family. | **CHOSEN (`Founder Decision #11`)** |
+| **`(Locked)` Approach A — Lean Single-Worker `v1.2.0` Blueprint (4 Focused PRs)** | 1 stateless Cloudflare Worker (`~450` LOC TS + 1 Durable Object class for strongly consistent App Attest `signCount` & atomic rate counters, 4 endpoints: `/v1/challenge`, `/v1/attest`, `/v1/transcribe`, `/v1/calm-check`) + 3 focused iOS PRs (`Core/Safety/B2`, `Auth/Net/Voice`, `UI`). Keeps `iOS 26` English `FoundationModels` as a clean protocol hook for later. | Minimum moving parts, zero over-engineering, unifies `B2` + Pro AI in one `v1.2.0` debut, native-grade Serbian Ekavica on 100% of iOS 17+ iPhones, `~$0.50–$0.80` lifetime AI cost per Pro family. | **CHOSEN (`Founder Decision #12`)** |
 | **Approach B — Dual-Engine Day 1 (Cloudflare + `iOS 26` English `FoundationModels` in `v1.2.0`)** | Adds Apple's on-device `FoundationModels` (`@Generable`) for English in `v1.2.0` alongside the cloud Worker. | Extra Swift PR, dual prompt tuning, and harder QA without a Mac to save ~`$0.05/user/year` on English newer iPhones (Apple Intelligence does not support Serbian). | Rejected |
 | **Approach C — Split `v1.2.0` Offline `B2` -> `v1.2.1` Pro Online AI + Voice** | Ships offline 24-card Companion in `v1.2.0`, defers Cloudflare Worker + Voice to `v1.2.1`. | Isolates privacy-label & legal sign-off from `v1.2.0`, but fragments the Calm Companion launch across two releases (mitigated cleanly in Approach A by the Worker's built-in region & kill-switch!). | Rejected |
 
