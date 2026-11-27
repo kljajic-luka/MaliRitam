@@ -222,6 +222,40 @@ public enum SerbianFormatter {
         }
     }
 
+    /// Human day-scale label during the first 100 days (`Dan 1 na ovom svetu` .. `Dan 100 na ovom svetu`),
+    /// falling back to `formatBabyAge` from day 100 onward. Returns `nil` for invalid or future dates.
+    public static func formatWorldDayLabel(
+        birthDateIso: String,
+        now: Date,
+        timeZone: TimeZone,
+        locale: AppLocale = .srLatn
+    ) -> String? {
+        guard let birthDate = DevelopmentalStage.parseIsoCalendarDate(
+            birthDateIso.trimmingCharacters(in: .whitespacesAndNewlines),
+            in: timeZone
+        ) else {
+            return nil
+        }
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let birthDay = calendar.startOfDay(for: birthDate)
+        let targetDay = calendar.startOfDay(for: now)
+        guard let days = calendar.dateComponents([.day], from: birthDay, to: targetDay).day,
+              days >= 0 else {
+            return nil
+        }
+
+        if days < 100 {
+            let worldDay = days + 1
+            return locale == .srLatn
+                ? "Dan \(worldDay) na ovom svetu"
+                : "Day \(worldDay) in this world"
+        }
+
+        return formatBabyAge(birthDateIso: birthDateIso, now: now, timeZone: timeZone, locale: locale)
+    }
+
     /// Non-diagnostic stool appearance labels and neutral factual context.
     public static func formatStoolNote(
         _ note: StoolNote,
