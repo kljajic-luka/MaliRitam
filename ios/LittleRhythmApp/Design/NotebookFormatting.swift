@@ -17,9 +17,11 @@ public enum NotebookFormatting {
     public static func recentRelativeFreshness(
         for event: BabyEvent,
         now: Date,
-        locale: AppLocale
+        locale: AppLocale,
+        feedTimestampAnchor: FeedTimestampAnchor = .start
     ) -> String? {
-        recentRelativeFreshness(for: event.occurredAtUtc, now: now, locale: locale)
+        let effectiveDate = feedTimestampAnchor.effectiveDate(for: event, now: now)
+        return recentRelativeFreshness(for: effectiveDate, now: now, locale: locale)
     }
 
     public static func recentRelativeFreshness(

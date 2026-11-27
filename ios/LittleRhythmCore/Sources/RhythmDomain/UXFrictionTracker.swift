@@ -181,6 +181,36 @@ public enum ReviewPromptEligibility {
         return hour >= daytimeStartHour && hour < daytimeEndHourExclusive
     }
 
+    /// Counts non-deleted natively logged events (`legacySourceId == nil`), excluding CSV/legacy imports.
+    public static func countNativeActiveEvents(_ events: [BabyEvent]) -> Int {
+        events.reduce(into: 0) { count, event in
+            if !event.isDeleted && event.legacySourceId == nil {
+                count += 1
+            }
+        }
+    }
+
+    public static func isEligible(events: [BabyEvent], context: ReviewPromptInput) -> Bool {
+        let activeLoggedDays = FeedbackPromptEligibility.countActiveLoggedDays(
+            events: events, timeZone: context.timeZone
+        )
+        let totalActiveEvents = countNativeActiveEvents(events)
+        return isEligible(
+            ReviewPromptInput(
+                activeLoggedDays: activeLoggedDays,
+                totalActiveEvents: totalActiveEvents,
+                now: context.now,
+                timeZone: context.timeZone,
+                hasActiveTimers: context.hasActiveTimers,
+                hoursSinceLastFrictionOrError: context.hoursSinceLastFrictionOrError,
+                daysSinceLastPrompt: context.daysSinceLastPrompt,
+                lastPromptedVersion: context.lastPromptedVersion,
+                currentVersion: context.currentVersion,
+                isTestFlightOrDebug: context.isTestFlightOrDebug
+            )
+        )
+    }
+
     public static func isEligible(_ input: ReviewPromptInput) -> Bool {
         guard !input.isTestFlightOrDebug, !input.hasActiveTimers,
             input.activeLoggedDays >= minimumActiveDays,

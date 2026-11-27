@@ -27,31 +27,35 @@ extension SQLiteEventStore {
             guard try fetchActiveFeedDraftSync() != nil else {
                 throw StorageError.noActiveFeedDraft
             }
-            let normalizedSide: BreastSide = draft.activeSide == .right ? .right : .left
-            let query = """
-                UPDATE active_feed_draft
-                SET baby_id = ?, started_at_utc = ?, entered_tz = ?, entered_offset_sec = ?,
-                    active_side = ?, is_paused = ?, last_resumed_at_utc = ?,
-                    left_accumulated_sec = ?, right_accumulated_sec = ?,
-                    boot_session_id = ?, last_resumed_monotonic_sec = ?
-                WHERE singleton_id = 1;
-                """
-            let statement = try prepare(query)
-            defer { sqlite3_finalize(statement) }
-            try bindText(draft.babyId.uuidString, at: 1, stmt: statement)
-            try bindDouble(draft.startedAtUtc.timeIntervalSince1970, at: 2, stmt: statement)
-            try bindText(draft.enteredTimeZoneId, at: 3, stmt: statement)
-            try bindInt(draft.enteredUtcOffsetSeconds, at: 4, stmt: statement)
-            try bindText(normalizedSide.rawValue, at: 5, stmt: statement)
-            try bindInt(draft.isPaused ? 1 : 0, at: 6, stmt: statement)
-            try bindOptionalDouble(draft.lastResumedAtUtc?.timeIntervalSince1970, at: 7, stmt: statement)
-            try bindInt(max(0, draft.leftAccumulatedSeconds), at: 8, stmt: statement)
-            try bindInt(max(0, draft.rightAccumulatedSeconds), at: 9, stmt: statement)
-            try bindOptionalText(draft.bootSessionId, at: 10, stmt: statement)
-            try bindOptionalDouble(draft.lastResumedMonotonicSeconds, at: 11, stmt: statement)
-            try stepDone(statement)
+            try updateActiveFeedDraftSync(draft)
         }
         try reapplySidecarSecurityIfFileBacked()
+    }
+
+    func updateActiveFeedDraftSync(_ draft: ActiveFeedDraft) throws {
+        let normalizedSide: BreastSide = draft.activeSide == .right ? .right : .left
+        let query = """
+            UPDATE active_feed_draft
+            SET baby_id = ?, started_at_utc = ?, entered_tz = ?, entered_offset_sec = ?,
+                active_side = ?, is_paused = ?, last_resumed_at_utc = ?,
+                left_accumulated_sec = ?, right_accumulated_sec = ?,
+                boot_session_id = ?, last_resumed_monotonic_sec = ?
+            WHERE singleton_id = 1;
+            """
+        let statement = try prepare(query)
+        defer { sqlite3_finalize(statement) }
+        try bindText(draft.babyId.uuidString, at: 1, stmt: statement)
+        try bindDouble(draft.startedAtUtc.timeIntervalSince1970, at: 2, stmt: statement)
+        try bindText(draft.enteredTimeZoneId, at: 3, stmt: statement)
+        try bindInt(draft.enteredUtcOffsetSeconds, at: 4, stmt: statement)
+        try bindText(normalizedSide.rawValue, at: 5, stmt: statement)
+        try bindInt(draft.isPaused ? 1 : 0, at: 6, stmt: statement)
+        try bindOptionalDouble(draft.lastResumedAtUtc?.timeIntervalSince1970, at: 7, stmt: statement)
+        try bindInt(max(0, draft.leftAccumulatedSeconds), at: 8, stmt: statement)
+        try bindInt(max(0, draft.rightAccumulatedSeconds), at: 9, stmt: statement)
+        try bindOptionalText(draft.bootSessionId, at: 10, stmt: statement)
+        try bindOptionalDouble(draft.lastResumedMonotonicSeconds, at: 11, stmt: statement)
+        try stepDone(statement)
     }
 
     public func clearActiveFeedDraft() async throws {

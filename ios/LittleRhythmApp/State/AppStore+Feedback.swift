@@ -155,7 +155,7 @@ extension AppStore {
         at now: Date,
         isTestFlightOrDebug: Bool = AppStore.isTestFlightOrDebugBuild
     ) -> Bool {
-        let totalActiveEvents = history.reduce(into: 0) { if !$1.isDeleted { $0 += 1 } }
+        let totalActiveEvents = ReviewPromptEligibility.countNativeActiveEvents(history)
         let totals = preferences.uxFrictionTracker.totals(asOf: now, timeZone: currentTimeZone)
         let daysSinceLastPrompt = preferences.lastReviewPromptedDayEpoch.map {
             max(0, UXFrictionTracker.localDayEpoch(for: now, timeZone: currentTimeZone) - $0)

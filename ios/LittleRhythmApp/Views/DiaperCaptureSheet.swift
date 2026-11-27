@@ -46,9 +46,14 @@ public struct DiaperCaptureSheet: View {
                 isExpanded: $showEarlierTime,
                 choice: $offsetChoice,
                 customDate: $customDate,
+                now: store.currentNow,
                 maxDate: maxAllowedDate,
+                stepMinutes: store.preferences.manualTimeStepMinutes,
+                timeZone: store.currentTimeZone,
                 palette: palette,
-                l10n: l10n
+                l10n: l10n,
+                haptics: store.haptics,
+                hapticsEnabled: store.preferences.hapticsEnabled
             )
 
             stoolNoteSection

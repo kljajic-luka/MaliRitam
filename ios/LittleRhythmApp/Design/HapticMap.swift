@@ -11,6 +11,7 @@ public enum HapticEvent: Hashable, Sendable {
     case sleepStopped
     case undo
     case padPressIn
+    case scrubberDetent
     case destructiveConfirm
     case error
 
@@ -20,7 +21,7 @@ public enum HapticEvent: Hashable, Sendable {
         case .tabChange: return .impact(weight: .light)
         case .destructiveConfirm: return .warning
         case .error: return .error
-        case .feedSaved, .diaperSaved, .sleepStarted, .sleepStopped, .undo, .padPressIn: return nil
+        case .feedSaved, .diaperSaved, .sleepStarted, .sleepStopped, .undo, .padPressIn, .scrubberDetent: return nil
         }
     }
 
@@ -34,6 +35,7 @@ public enum HapticEvent: Hashable, Sendable {
         case .sleepStopped: engine.playSleepStopped(enabled: true, clock: clock)
         case .undo: engine.playUndoRewind(enabled: true, clock: clock)
         case .padPressIn: engine.playPrimaryPadPressIn(enabled: true, clock: clock)
+        case .scrubberDetent: engine.playScrubberDetent(enabled: true, clock: clock)
         case .selection, .tabChange, .destructiveConfirm, .error: break
         }
     }

@@ -106,9 +106,14 @@ public struct FeedCaptureSheet: View {
                 isExpanded: $showEarlierTime,
                 choice: $offsetChoice,
                 customDate: $customDate,
+                now: store.currentNow,
                 maxDate: maxAllowedDate,
+                stepMinutes: store.preferences.manualTimeStepMinutes,
+                timeZone: store.currentTimeZone,
                 palette: palette,
-                l10n: l10n
+                l10n: l10n,
+                haptics: store.haptics,
+                hapticsEnabled: store.preferences.hapticsEnabled
             )
 
             Text(l10n.optionalDetailsNote)
@@ -117,6 +122,10 @@ public struct FeedCaptureSheet: View {
                 .multilineTextAlignment(.leading)
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
+
+            if let nextSide = store.suggestedNextBreastSide {
+                oppositeSideQuickLogChip(side: nextSide)
+            }
 
             methodPickerSection
 
@@ -128,6 +137,19 @@ public struct FeedCaptureSheet: View {
                 primarySaveButton(title: l10n.saveAction)
             }
         }
+    }
+
+    private func oppositeSideQuickLogChip(side: BreastSide) -> some View {
+        SaveMomentButton(
+            title: l10n.feedQuickLogOppositeSide(side),
+            palette: palette,
+            variant: .secondary,
+            alignment: .leading,
+            isDisabled: store.isSubmitting || isFinishingSave,
+            onCommit: { await commitQuickFeed(overrideSide: side) },
+            onCommittedDismiss: { dismiss() }
+        )
+        .accessibilityIdentifier("feed.sheet.quickOppositeSide")
     }
 
     private var methodPickerSection: some View {
@@ -186,24 +208,27 @@ public struct FeedCaptureSheet: View {
     }
 
     @MainActor
-    private func commitQuickFeed() async -> Bool {
-        let cleanNote = sanitizeCaptureNote(noteText)
-        let leftSeconds = (method == .breast && leftDurationMinutes > 0) ? leftDurationMinutes * 60 : nil
-        let rightSeconds = (method == .breast && rightDurationMinutes > 0) ? rightDurationMinutes * 60 : nil
+    private func commitQuickFeed(overrideSide: BreastSide? = nil) async -> Bool {
+        let resolvedMethod: FeedMethod? = overrideSide != nil ? .breast : method
+        let resolvedSide: BreastSide? = overrideSide ?? (resolvedMethod == .breast ? breastSide : nil)
+        let leftSec =
+            (overrideSide == nil && resolvedMethod == .breast && leftDurationMinutes > 0)
+            ? leftDurationMinutes * 60 : nil
+        let rightSec =
+            (overrideSide == nil && resolvedMethod == .breast && rightDurationMinutes > 0)
+            ? rightDurationMinutes * 60 : nil
         let details = FeedDetails(
-            method: method,
-            breastSide: method == .breast ? breastSide : nil,
-            leftDurationSeconds: leftSeconds,
-            rightDurationSeconds: rightSeconds,
+            method: resolvedMethod,
+            breastSide: resolvedSide,
+            leftDurationSeconds: leftSec,
+            rightDurationSeconds: rightSec,
             endedAtUtc: nil,
-            bottleContent: method == .bottle ? bottleContent : nil,
-            volumeMl: method == .bottle ? volumeMl : nil,
-            note: cleanNote
+            bottleContent: resolvedMethod == .bottle ? bottleContent : nil,
+            volumeMl: resolvedMethod == .bottle ? volumeMl : nil,
+            note: sanitizeCaptureNote(noteText)
         )
         let didSave = await store.logFeed(
-            offset: offsetChoice.toQuickTimeOffset(customDate: customDate),
-            details: details
-        )
+            offset: offsetChoice.toQuickTimeOffset(customDate: customDate), details: details)
         if didSave { isFinishingSave = true }
         return didSave
     }
@@ -237,6 +262,9 @@ public struct FeedCaptureSheet: View {
             if value == .breast {
                 bottleContent = nil
                 volumeMl = nil
+                if breastSide == nil {
+                    breastSide = store.suggestedNextBreastSide
+                }
             } else {
                 breastSide = nil
                 leftDurationMinutes = 0

@@ -69,9 +69,14 @@ public struct EventEditSheet: View {
                 isSleep: event.kind == .sleep,
                 occurredAtUtc: $draft.occurredAtUtc,
                 sleepEndedAtUtc: $draft.sleepEndedAtUtc,
+                now: store.currentNow,
                 maxAllowedDate: maxAllowedDate,
+                stepMinutes: store.preferences.manualTimeStepMinutes,
+                timeZone: store.currentTimeZone,
                 l10n: l10n,
-                palette: palette
+                palette: palette,
+                haptics: store.haptics,
+                hapticsEnabled: store.preferences.hapticsEnabled
             )
 
             kindSpecificSection
@@ -121,12 +126,12 @@ public struct EventEditSheet: View {
         Button {
             Task {
                 let payload = draft.buildPayload(for: event.kind)
-                let ok = await store.editEvent(
+                let didSave = await store.editEvent(
                     id: event.id,
                     occurredAtUtc: draft.occurredAtUtc,
                     payload: payload
                 )
-                if ok { dismiss() }
+                if didSave { dismiss() }
             }
         } label: {
             Text(l10n.saveAction)

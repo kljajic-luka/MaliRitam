@@ -93,6 +93,14 @@ extension L10n {
     public var settingsNightHelpersTitle: String {
         pick("Pomoćnici u 3 ujutru (vidžet i Siri)", "3 a.m. helpers (Widget & Siri)")
     }
+    public var settingsFeedAnchorTitle: String {
+        pick("Računanje vremena podoja", "Feed timing anchor")
+    }
+    public var settingsFeedAnchorStart: String { pick("Od početka", "From start") }
+    public var settingsFeedAnchorEnd: String { pick("Od kraja", "From end") }
+    public var settingsManualTimeStepTitle: String {
+        pick("Korak ručnog unosa vremena", "Manual time step")
+    }
     public var settingsMomNotesToggle: String { pick("Nežne poruke podrške za mamu", "Gentle support notes for mom") }
     public var settingsLiveActivityToggle: String {
         pick("Tajmer spavanja na zaključanom ekranu", "Lock Screen sleep timer")
@@ -227,5 +235,16 @@ extension L10n {
 
     public var postcardShareAction: String {
         pick("Podeli razglednicu", "Share postcard")
+    }
+
+    // MARK: - Magnetic Backfill Scrubber (CRAFT-008)
+
+    public var scrubberOlderDateAction: String { pick("Stariji datum i vreme…", "Older date & time…") }
+    public var scrubberHideOlderDateAction: String { pick("Sakrij stariji datum", "Hide older date") }
+    public var scrubberYesterdayPrefix: String { pick("juče", "yesterday") }
+    public var scrubberAccessibilityLabel: String { pick("Klizač ranijeg vremena", "Earlier time scrubber") }
+
+    public func scrubberQuickChipLabel(_ minutes: Int) -> String {
+        minutes == 0 ? offsetNow : "-\(minutes)m"
     }
 }

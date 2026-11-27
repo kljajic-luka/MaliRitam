@@ -88,6 +88,36 @@ public struct L10n: Sendable {
     public var onboardingBirthDateLabel: String { pick("Datum rođenja", "Birth date") }
     public var onboardingStartAction: String { pick("Počni", "Start") }
     public var onboardingSkipAction: String { pick("Preskoči za sada", "Skip for now") }
+    public var onboardingImportCSVTitle: String {
+        pick("Prenesi zapise iz Nara / Huckleberry CSV", "Import logs from Nara / Huckleberry CSV")
+    }
+    public var onboardingImportCSVSubtitle: String {
+        pick("Opciono · Uvezi postojeće zapise lokalno", "Optional · Import existing logs locally")
+    }
+    public func onboardingImportedCSVCount(_ count: Int) -> String {
+        pick("Uvezeno unosa: \(count)", "Imported entries: \(count)")
+    }
+    public var onboardingCSVSheetTitle: String { pick("Uvoz iz CSV datoteke", "Import from CSV file") }
+    public var onboardingCSVSheetDescription: String {
+        pick(
+            "Automatski prepoznaje Nara Baby ili Huckleberry CSV datoteke i uvozi spavanje, hranjenje i pelene sa zaštitom od duplikata.",
+            "Automatically detects Nara Baby or Huckleberry CSV exports and imports sleep, feeds, and diapers with duplicate protection."
+        )
+    }
+    public var onboardingCSVChooseFileAction: String { pick("Izaberi CSV datoteku", "Choose CSV file") }
+    public var onboardingCSVConfirmAction: String { pick("Potvrdi CSV uvoz", "Confirm CSV import") }
+    public func onboardingCSVDetectedSource(_ source: String) -> String {
+        pick("Prepoznat izvor: \(source)", "Detected source: \(source)")
+    }
+    public func onboardingCSVPreviewSummary(mapped: Int, skipped: Int, duplicates: Int, invalid: Int) -> String {
+        pick(
+            "Pronađeni unosi: \(mapped) · Preskočeno: \(skipped) · Duplikati: \(duplicates) · Neispravni: \(invalid)",
+            "Mapped entries: \(mapped) · Skipped: \(skipped) · Duplicates: \(duplicates) · Invalid: \(invalid)"
+        )
+    }
+    public var onboardingCSVReadError: String {
+        pick("Izabrana datoteka nije mogla da se učita.", "The selected file could not be read.")
+    }
 
     // MARK: - Home & Active Timers
 

@@ -7,13 +7,18 @@ import SwiftUI
 /// daytime-only `.padPressIn` haptic.
 struct HomeQuickCaptureActions: View {
     let hasActiveSleep: Bool
+    var hasActiveFeed: Bool = false
+    var suggestedNextBreastSide: BreastSide?
     let l10n: L10n
     let palette: NurseryPalette
     let onOpenCapture: (CaptureSheetKind) -> Void
+    var onStartFeedTimer: (() -> Void)?
+    var onStartSleepTimer: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        let feedTimerTitle = l10n.homeStartNursingTimerMenuAction(side: suggestedNextBreastSide ?? .left)
         VStack(spacing: NotebookSpacing.sm) {
             Button {
                 onOpenCapture(.feed)
@@ -21,23 +26,22 @@ struct HomeQuickCaptureActions: View {
                 HomePrimaryFeedPad(title: l10n.actionFeed, subtitle: l10n.feedModeQuick, palette: palette)
             }
             .buttonStyle(BedsidePadButtonStyle())
+            .holdForTimerAction(
+                isEnabled: !hasActiveFeed, title: feedTimerTitle, symbol: "timer", action: onStartFeedTimer
+            )
             .accessibilityIdentifier("home.action.feed")
 
             if dynamicTypeSize.isAccessibilitySize {
                 stackedSecondaryPads
             } else {
                 ViewThatFits(in: .horizontal) {
-                    twoUpSecondaryPads
+                    EqualWidthTwoUpLayout(spacing: NotebookSpacing.sm) {
+                        diaperPadButton(compactTwoUp: true)
+                        sleepPadButton(compactTwoUp: true)
+                    }
                     stackedSecondaryPads
                 }
             }
-        }
-    }
-
-    private var twoUpSecondaryPads: some View {
-        EqualWidthTwoUpLayout(spacing: NotebookSpacing.sm) {
-            diaperPadButton(compactTwoUp: true)
-            sleepPadButton(compactTwoUp: true)
         }
     }
 
@@ -74,6 +78,10 @@ struct HomeQuickCaptureActions: View {
             )
         }
         .buttonStyle(BedsidePadButtonStyle())
+        .holdForTimerAction(
+            isEnabled: !hasActiveSleep, title: l10n.homeStartSleepTimerMenuAction,
+            symbol: "moon.stars.fill", action: onStartSleepTimer
+        )
         .accessibilityIdentifier("home.action.sleep")
     }
 }
@@ -144,25 +152,28 @@ private struct HomePrimaryFeedPad: View {
     let title: String
     let subtitle: String
     let palette: NurseryPalette
-
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        let titleView = Text(title).titleRounded(.title3, weight: .semibold).foregroundStyle(palette.primaryText)
+            .fixedSize(horizontal: false, vertical: true)
+        let subtitleView = Text(subtitle).font(.subheadline).foregroundStyle(palette.tintFeedInk)
+            .fixedSize(horizontal: false, vertical: true)
         Group {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                     HStack(spacing: NotebookSpacing.sm) {
                         iconBadge
-                        titleText
+                        titleView
                     }
-                    subtitleText
+                    subtitleView
                 }
             } else {
                 HStack(spacing: NotebookSpacing.sm) {
                     iconBadge
                     VStack(alignment: .leading, spacing: 2) {
-                        titleText
-                        subtitleText
+                        titleView
+                        subtitleView
                     }
                     Spacer(minLength: NotebookSpacing.xs)
                     Image(systemName: "plus")
@@ -187,16 +198,6 @@ private struct HomePrimaryFeedPad: View {
             size: dynamicTypeSize.isAccessibilitySize ? 44 : 40,
             font: .body.weight(.semibold), chipOpacity: palette.resolvedTheme == .night ? 0.45 : 0.88
         )
-    }
-
-    private var titleText: some View {
-        Text(title).titleRounded(.title3, weight: .semibold).foregroundStyle(palette.primaryText)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var subtitleText: some View {
-        Text(subtitle).font(.subheadline).foregroundStyle(palette.tintFeedInk)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -259,8 +260,7 @@ private struct HomeSecondaryInstrumentPad: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    @ViewBuilder
-    private var subtitleText: some View {
+    @ViewBuilder private var subtitleText: some View {
         if let subtitle {
             Text(subtitle).font(.footnote).foregroundStyle(ink).fixedSize(horizontal: false, vertical: true)
         }
@@ -271,7 +271,6 @@ private struct BedsidePadSurfaceModifier: ViewModifier {
     let background: Color
     let borderColor: Color
     let palette: NurseryPalette
-
     @Environment(\.displayScale) private var displayScale
 
     func body(content: Content) -> some View {
@@ -282,15 +281,12 @@ private struct BedsidePadSurfaceModifier: ViewModifier {
             .overlay(shape.strokeBorder(borderColor, lineWidth: hairline))
             .overlay {
                 if palette.resolvedTheme == .night {
-                    shape
-                        .inset(by: hairline)
+                    shape.inset(by: hairline)
                         .strokeBorder(
                             Color.white.opacity(BedsideDeckMetrics.nightSpecularOpacity),
                             lineWidth: BedsideDeckMetrics.nightSpecularLineWidth
                         )
-                        .mask(alignment: .top) {
-                            Rectangle().frame(height: BedsideDeckMetrics.padCornerRadius)
-                        }
+                        .mask(alignment: .top) { Rectangle().frame(height: BedsideDeckMetrics.padCornerRadius) }
                 }
             }
             .contentShape(shape)
@@ -323,5 +319,17 @@ private struct BedsidePadButtonStyle: ButtonStyle {
 extension View {
     fileprivate func bedsidePadSurface(background: Color, borderColor: Color, palette: NurseryPalette) -> some View {
         modifier(BedsidePadSurfaceModifier(background: background, borderColor: borderColor, palette: palette))
+    }
+
+    @ViewBuilder
+    fileprivate func holdForTimerAction(isEnabled: Bool, title: String, symbol: String, action: (() -> Void)?)
+        -> some View
+    {
+        if isEnabled, let action {
+            self.contextMenu { Button(action: action) { Label(title, systemImage: symbol) } }
+                .accessibilityAction(named: Text(title)) { action() }
+        } else {
+            self
+        }
     }
 }

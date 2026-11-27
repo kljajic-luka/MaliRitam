@@ -650,7 +650,7 @@ public struct SettingsSheet: View {
                     languageSection
                     comfortPrivacySection
                     SettingsNightHelpersSection(
-                        locale: locale, title: l10n.settingsNightHelpersTitle, palette: palette
+                        locale: locale, title: l10n.settingsNightHelpersTitle, palette: palette, store: store
                     )
                     sharingBackupSection
                     exportSafetySection

@@ -17,10 +17,10 @@ public actor WidgetProjectionStore {
     public func write(_ projection: WidgetProjection) throws {
         guard let fileURL else { return }
 
-        let fm = FileManager.default
+        let fileManager = FileManager.default
         let dirURL = fileURL.deletingLastPathComponent()
-        if !fm.fileExists(atPath: dirURL.path) {
-            try fm.createDirectory(
+        if !fileManager.fileExists(atPath: dirURL.path) {
+            try fileManager.createDirectory(
                 at: dirURL,
                 withIntermediateDirectories: true,
                 attributes: [.posixPermissions: 0o700]
@@ -46,7 +46,7 @@ public actor WidgetProjectionStore {
 
         #if os(iOS)
         do {
-            try fm.setAttributes(
+            try fileManager.setAttributes(
                 [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
                 ofItemAtPath: fileURL.path
             )
@@ -78,20 +78,25 @@ public actor WidgetProjectionStore {
         from home: HomeSnapshot,
         babyId: UUID,
         locale: AppLocale,
-        now: Date
+        now: Date,
+        feedTimestampAnchor: FeedTimestampAnchor = .start
     ) -> WidgetProjection {
         let sleepStart = home.lastCompletedSleep?.occurredAtUtc
         let sleepEnd: Date?
-        if let sleep = home.lastCompletedSleep, case let .sleep(details) = sleep.payload {
+        if let sleep = home.lastCompletedSleep, case .sleep(let details) = sleep.payload {
             sleepEnd = details.endedAtUtc
         } else {
             sleepEnd = nil
         }
 
+        let effectiveLastFeed = home.lastFeed.map {
+            feedTimestampAnchor.effectiveDate(for: $0, now: now)
+        }
+
         return WidgetProjection(
             locale: locale,
             babyId: babyId,
-            lastFeedUtc: home.lastFeed?.occurredAtUtc,
+            lastFeedUtc: effectiveLastFeed,
             lastDiaperUtc: home.lastDiaper?.occurredAtUtc,
             lastCompletedSleepStartUtc: sleepStart,
             lastCompletedSleepEndUtc: sleepEnd,

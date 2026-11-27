@@ -50,12 +50,20 @@ struct HomeDanasBlock: View {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                 VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                     heroEyebrow
-                    Text(heroValue)
-                        .heroNumber(.largeTitle, weight: .bold)
-                        .foregroundStyle(palette.primaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                        .motion(.number, value: heroValue)
+                    HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
+                        Text(heroValue)
+                            .heroNumber(.largeTitle, weight: .bold)
+                            .foregroundStyle(palette.primaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+                            .motion(.number, value: heroValue)
+                        if let lastFeed = summary.lastFeed, lastFeed.hasTimedDuration {
+                            Text(l10n.feedAnchorQualifier(lastFeed.anchorUsed))
+                                .font(.caption)
+                                .foregroundStyle(palette.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(feedHeroAccessibilityLabel)

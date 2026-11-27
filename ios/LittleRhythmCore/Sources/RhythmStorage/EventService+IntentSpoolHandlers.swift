@@ -13,18 +13,33 @@ extension EventService {
         )
         let safeEnd = max(interval.endedAtUtc, interval.startedAtUtc.addingTimeInterval(1))
         let validationNow = max(clock.now, safeEnd)
+        var prefs = try await repository.loadPreferences()
+        let matchingMeta = (prefs.resumedSleepMeta?.draftId == draft.id) ? prefs.resumedSleepMeta : nil
+        let preservedNote = ResumedTimerSessionMeta.mergeNotes(
+            originalNote: matchingMeta?.originalNote,
+            newNote: nil
+        )
         try validator.validateNewEvent(
             occurredAtUtc: interval.startedAtUtc,
             enteredTimeZoneId: draft.enteredTimeZoneId,
-            payload: .sleep(SleepDetails(endedAtUtc: safeEnd, tags: draft.tags, note: nil)),
+            payload: .sleep(SleepDetails(endedAtUtc: safeEnd, tags: draft.tags, note: preservedNote)),
             now: validationNow
         )
-        _ = try await repository.commitActiveSleep(
+        var saved = try await repository.commitActiveSleep(
             occurredAtUtc: interval.startedAtUtc,
             endedAtUtc: safeEnd,
             newEventId: operation.id,
             now: operation.queuedAtUtc
         )
+        if let preservedNote, case .sleep(var details) = saved.payload {
+            details.note = preservedNote
+            saved.payload = .sleep(details)
+            _ = try await repository.updateEvent(saved)
+        }
+        if prefs.resumedSleepMeta != nil {
+            prefs.resumedSleepMeta = nil
+            try await repository.savePreferences(prefs)
+        }
         return true
     }
 
@@ -61,12 +76,19 @@ extension EventService {
         let settled = draft.pausing(at: operation.queuedAtUtc, monotonic: operation.monotonicSample)
         let counts = settled.elapsedSeconds(at: operation.queuedAtUtc, monotonic: operation.monotonicSample)
         let bounds = draft.resolvedCommitBounds(at: operation.queuedAtUtc, totalDurationSeconds: counts.total)
+        var prefs = try await repository.loadPreferences()
+        let matchingMeta = (prefs.resumedFeedMeta?.draftId == draft.id) ? prefs.resumedFeedMeta : nil
+        let preservedNote = ResumedTimerSessionMeta.mergeNotes(
+            originalNote: matchingMeta?.originalNote,
+            newNote: nil
+        )
         let details = FeedDetails(
             method: .breast,
             breastSide: settled.resolvedBreastSide(),
             leftDurationSeconds: counts.left,
             rightDurationSeconds: counts.right,
-            endedAtUtc: bounds.endedAtUtc
+            endedAtUtc: bounds.endedAtUtc,
+            note: preservedNote
         )
         let validationNow = max(clock.now, bounds.endedAtUtc)
         try validator.validateNewEvent(
@@ -81,6 +103,10 @@ extension EventService {
             newEventId: operation.id,
             now: operation.queuedAtUtc
         )
+        if prefs.resumedFeedMeta != nil {
+            prefs.resumedFeedMeta = nil
+            try await repository.savePreferences(prefs)
+        }
         return true
     }
 
