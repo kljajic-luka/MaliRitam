@@ -482,7 +482,7 @@ public final class AppStore {
         do {
             let savedEvent = try await service.logFeed(offset: offset, details: details)
             if details.method == .bottle, let volumeMl = details.volumeMl {
-                await recordLastBottleVolumeMl(volumeMl)
+                await recordLastBottleVolumeMl(Double(volumeMl))
             }
             haptics.playFeedSaved(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
