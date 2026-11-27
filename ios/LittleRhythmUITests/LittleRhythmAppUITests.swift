@@ -86,8 +86,9 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
         let undoFeedButton = app.buttons["Poništi"]
-        XCTAssertTrue(undoFeedButton.exists)
+        XCTAssertTrue(undoFeedButton.waitForExistence(timeout: 5))
         undoFeedButton.tap()
+        waitUntilAbsent(undoFeedButton)
         let emptyHintAfterUndo = "Dodirni dugme iznad kada poželiš da zabeležiš prvi unos."
         XCTAssertTrue(elementContaining(in: app, text: emptyHintAfterUndo).waitForExistence(timeout: 5))
 
