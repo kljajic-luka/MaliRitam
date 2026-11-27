@@ -116,7 +116,8 @@ struct MagneticBackfillScrubber: View {
 
             GeometryReader { proxy in
                 let width = max(1, proxy.size.width)
-                let thumbX = BackfillScrubberMath.trackPosition(forMinutesAgo: currentMinutesAgo) * width
+                let thumbRatio = BackfillScrubberMath.trackPosition(forMinutesAgo: currentMinutesAgo)
+                let thumbX: CGFloat = CGFloat(thumbRatio) * width
                 let pillX = min(max(thumbX, 76), max(76, width - 76))
                 let thumbScale: CGFloat = (isDragging && !reduceMotion) ? 1.08 : 1.0
 
@@ -124,7 +125,8 @@ struct MagneticBackfillScrubber: View {
                     Capsule().fill(palette.border).frame(height: 4)
                     Capsule().fill(palette.accent).frame(width: max(0, width - thumbX), height: 4).offset(x: thumbX)
                     ForEach(rulerTicks, id: \.self) { tickMinutes in
-                        let tickX = BackfillScrubberMath.trackPosition(forMinutesAgo: tickMinutes) * width
+                        let tickRatio = BackfillScrubberMath.trackPosition(forMinutesAgo: tickMinutes)
+                        let tickX: CGFloat = CGFloat(tickRatio) * width
                         Rectangle()
                             .fill(palette.secondaryText.opacity(tickMinutes == 60 ? 0.65 : 0.35))
                             .frame(width: tickMinutes == 60 ? 2 : 1, height: tickMinutes == 60 ? 18 : 12)

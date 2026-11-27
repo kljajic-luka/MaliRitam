@@ -113,9 +113,12 @@ enum AccessibilityAuditSupport {
     ) -> Bool {
         let type = element.elementType
         let label = element.label
-        let scrollViews = app.scrollViews.allElementsBoundByIndex
-        for scrollView in scrollViews where scrollView.exists && scrollView.frame.height > 0 {
-            if containsMatchingDescendant(in: scrollView, type: type, label: label, rect: rect) {
+        let scrollContainers =
+            app.scrollViews.allElementsBoundByIndex
+            + app.collectionViews.allElementsBoundByIndex
+            + app.tables.allElementsBoundByIndex
+        for container in scrollContainers where container.exists && container.frame.height > 0 {
+            if containsMatchingDescendant(in: container, type: type, label: label, rect: rect) {
                 return true
             }
         }

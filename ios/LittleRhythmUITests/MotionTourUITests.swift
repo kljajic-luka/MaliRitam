@@ -24,20 +24,7 @@ final class MotionTourUITests: XCTestCase {
         try auditTab(app, screen: "motionTour.home")
 
         // Exercise Calm Premium Home quick-capture press, save celebrate morph, and ledger appear/undo
-        tapAndPause(app.buttons["home.action.feed"])
-        tapAndPause(app.buttons["Zabeleži sada"])
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
-        XCTAssertTrue(danasBlock.exists)
-        tapAndPause(app.buttons["Poništi"])
-
-        // Exercise nursing timer hero digits, matchedGeometryEffect side switch, and save moment
-        tapAndPause(app.buttons["home.action.feed"])
-        tapAndPause(app.buttons["Tajmer dojenja"])
-        tapAndPause(elementContaining(in: app, text: "Leva strana"))
-        tapAndPause(elementContaining(in: app, text: "Desna strana"))
-        tapAndPause(app.buttons["feed.sheet.saveNursing"])
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
-        tapAndPause(app.buttons["Poništi"])
+        exerciseHomeFeedAndNursing(app, danasBlock: danasBlock)
 
         for (label, screen) in [
             ("Ritam", "motionTour.ritam"), ("Nauka", "motionTour.nauka"),
@@ -71,10 +58,31 @@ final class MotionTourUITests: XCTestCase {
         XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
     }
 
+    private func exerciseHomeFeedAndNursing(_ app: XCUIApplication, danasBlock: XCUIElement) {
+        tapAndPause(app.buttons["home.action.feed"])
+        let recordNow = app.buttons["Zabeleži sada"]
+        XCTAssertTrue(recordNow.waitForExistence(timeout: 5))
+        recordNow.tap()
+        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(danasBlock.exists)
+        tapAndPause(app.buttons["Poništi"])
+
+        tapAndPause(app.buttons["home.action.feed"])
+        tapAndPause(app.buttons["Tajmer dojenja"])
+        tapAndPause(elementContaining(in: app, text: "Leva strana"))
+        tapAndPause(elementContaining(in: app, text: "Desna strana"))
+        let saveNursing = app.buttons["feed.sheet.saveNursing"]
+        XCTAssertTrue(saveNursing.waitForExistence(timeout: 5))
+        saveNursing.tap()
+        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
+        tapAndPause(app.buttons["Poništi"])
+    }
+
     func testOnboardingAndEmptyStateMascotMotionTour() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", "onboarding-light"]
         app.launch()
+        XCTAssertTrue(app.buttons["onboarding.next"].waitForExistence(timeout: 12))
         pauseForVideo(seconds: 1.4)
         try auditTab(app, screen: "motionTour.onboarding.welcome")
         tapAndPause(app.buttons["onboarding.next"])
@@ -99,8 +107,11 @@ final class MotionTourUITests: XCTestCase {
             "-UIAccessibilityReduceMotionEnabled", "1",
         ]
         app.launch()
+        XCTAssertTrue(app.buttons["onboarding.next"].waitForExistence(timeout: 12))
         pauseForVideo(seconds: 0.8)
         try auditTab(app, screen: "motionTour.reduceMotion.onboarding")
+        tapAndPause(app.buttons["onboarding.next"])
+        tapAndPause(app.buttons["onboarding.next"])
         tapAndPause(app.buttons["onboarding.skip"])
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
         try auditTab(app, screen: "motionTour.reduceMotion.home")
@@ -128,6 +139,7 @@ final class MotionTourUITests: XCTestCase {
         tapAndPause(app.buttons["home.action.feed"])
         tapAndPause(app.buttons["Zabeleži sada"])
         pauseForVideo(seconds: 1.6)
+        waitUntilAbsent(app.staticTexts["Sačuvano"], timeout: 5)
         try auditTab(app, screen: "wow.firstLogSettle")
 
         tapAndPause(app.tabBars.buttons["Ritam"])
@@ -139,7 +151,11 @@ final class MotionTourUITests: XCTestCase {
         pauseForVideo(seconds: 0.8)
         try auditTab(app, screen: "wow.stickerNight")
 
-        tapAndPause(app.switches["postcard.toggle.counts"], required: false)
+        let countsSwitch = app.switches["postcard.toggle.counts"]
+        if countsSwitch.waitForExistence(timeout: 5) {
+            countsSwitch.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+            pauseForVideo()
+        }
         tapAndPause(app.buttons["postcard.theme.toggle"])
         pauseForVideo(seconds: 0.8)
         let postcardSeg = app.buttons["Razglednica"]
@@ -149,6 +165,12 @@ final class MotionTourUITests: XCTestCase {
         tapAndPause(app.buttons["Zatvori"].firstMatch)
         let summary = "WOW Belgrade Night Tour accessibility issues:\n" + recordedAuditFailures.joined(separator: "\n")
         XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
+    }
+
+    private func waitUntilAbsent(_ element: XCUIElement, timeout: TimeInterval = 5) {
+        let predicate = NSPredicate(format: "exists == false")
+        expectation(for: predicate, evaluatedWith: element)
+        waitForExpectations(timeout: timeout)
     }
 
     private func tapAndPause(_ button: XCUIElement, required: Bool = true) {

@@ -101,6 +101,7 @@ public struct InlineErrorBanner: View {
     }
 }
 
+@MainActor
 @ViewBuilder
 public func notebookTextField(
     _ placeholder: String,

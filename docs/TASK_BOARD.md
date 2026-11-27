@@ -3,20 +3,22 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-27T12:26:00Z`
-- **Verified `main` Head:** `#61` (`5482a73`) — **`135/135` tests across `23` suites, `401/401` bilingual keys, `46/46` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
+- **Last Updated (UTC):** `2026-11-27T16:40:00Z`
+- **Verified `main` Head:** `#63` (`a2a41f7`) + Codemagic pre-flight fix PR — **`148/148` tests across `27` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **Pending** | `feat/wow-001-004-signature-craft-wave` | **B -> A -> A -> C** *(ADR-027 WOW Wave)* | `WOW-001`..`004` (`SQLite v3` zero-DDL): Circadian Welcome + Settle, NOAA Solar Rim, Transparent Sticker & Matte Postcard, Belgrade `03:17` Video Tour | Ready for PR & Founder merge approval |
+| *(none)* | — | — | Codemagic Xcode 26 compile & XCUITest fix merged to `main`; ready to run `ios-screenshots` on `main` | Clean |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#63** | `a2a41f7` | **Accounts B -> A -> A -> C** *(ADR-027 WOW Wave)* | **MERGED** — `WOW-001`..`004` (`SQLite v3` zero-DDL): Circadian Welcome (`23:00..<05:00` Night v3 onboarding) + `"Dan N na ovom svetu"` + `+120 ms` first-log settle, NOAA Solar Twilight Rim (`3.5 pt`/`4.5 pt` outer rim), transparent `"Ritam Sticker"` & matte `"Ritam Razglednica"` PNG export, `50` CLI checks, Belgrade `03:17` `MotionTourUITests`, `148/148` tests, `419/419` keys. |
+| **#62** | `f3b88ba` | **Account C** *(Docs Sync)* | **MERGED** — Synced `TASK_BOARD.md` and `HANDOFF.md` for merged PR #61. |
 | **#61** | `5482a73` | **Account C** *(Governance / Tooling)* | **MERGED** — Cross-platform `python3 <script> \|\| python <script>` hook commands in `.agents/hooks.json` (unblocking Windows Gemini 4 Neon sessions while keeping Linux/macOS intact) + sensor #5 in `scripts/hooks/test-hooks.py` (`0` Swift changes). |
 | **#60** | `d9412dd` | **Account C** *(Governance / Arch / Spec)* | **MERGED** — Locked **`ADR-028`** (`v1.2.0` Unified 24/7 Anytime Log-Aware Calm AI Companion & Zero-Beep Voice Transcription) + **`Founder Decision #12`**, wrote builder-checked (`10/10`) master blueprint [`docs/design/2026-11-27-calm-ai-companion-v120.md`](design/2026-11-27-calm-ai-companion-v120.md) + complete 8-block `FEAT-120-AI` spec card & 9-surface Privacy Vault matrix (`0` Swift changes; harmonized cleanly with `#59` `ADR-027`). |
 | **#59** | `ce73d85` | **Account C** *(Governance / Arch / Spec)* | **MERGED** — Archived WOW research (`docs/research/2026-11-27-mali-ritam-wow-effect-research.md`), locked **`ADR-027`** & `Founder Decision #11`, added builder-checked (`7/7`) Build #1 `WOW-001`..`004` + `v1.1`/`v1.2` Growth Rings/Keepsakes spec (`docs/design/2026-11-27-wow-effect-and-versioning-spec.md`), and harmonized roadmaps (`0` Swift changes). |

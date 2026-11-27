@@ -1,5 +1,10 @@
 import Foundation
+
+#if LR_WIDGET_EXTENSION
 import RhythmSharedBridge
+#else
+import LittleRhythmCore
+#endif
 
 #if canImport(ActivityKit) && os(iOS)
 import ActivityKit

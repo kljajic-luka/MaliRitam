@@ -51,11 +51,13 @@ final class LittleRhythmAppUITests: XCTestCase {
         try auditAccessibility(app, screen: "onboarding.welcome")
         nextButton.tap()
         XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").waitForExistence(timeout: 5))
+        waitForAnimationsToSettle(seconds: 0.7)
         try auditAccessibility(app, screen: "onboarding.privacy")
         nextButton.tap()
         let startButton = app.buttons["onboarding.start"]
         XCTAssertTrue(startButton.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["onboarding.skip"].exists)
+        waitForAnimationsToSettle(seconds: 0.7)
         try auditAccessibility(app, screen: "onboarding.profile")
         startButton.tap()
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
@@ -66,6 +68,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Poslednji zapisi"].waitForExistence(timeout: 5))
         let emptyHint = "Dodirni dugme iznad kada poželiš da zabeležiš prvi unos."
         XCTAssertTrue(elementContaining(in: app, text: emptyHint).exists)
+        waitForAnimationsToSettle(seconds: 0.7)
         try auditAccessibility(app, screen: "home")
     }
 
@@ -100,7 +103,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         waitUntilAbsent(dirtyButton)
 
         XCTAssertTrue(elementContaining(in: app, text: "Prljava pelena").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Sačuvano"].exists)
+        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
     }
 
     private func verifyLiveBreastfeedingAndSleepTimers(in app: XCUIApplication) {
@@ -113,13 +116,17 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(startLeftButton.waitForExistence(timeout: 5))
         startLeftButton.tap()
 
-        let switchRightButton = elementContaining(in: app, text: "Desna strana")
-        XCTAssertTrue(switchRightButton.waitForExistence(timeout: 5))
-        switchRightButton.tap()
-        switchRightButton.tap()
-
         let saveNursingSheetButton = app.buttons["feed.sheet.saveNursing"]
         XCTAssertTrue(saveNursingSheetButton.waitForExistence(timeout: 5))
+
+        let switchRightButton = elementContaining(in: app, text: "Desna strana")
+        XCTAssertTrue(switchRightButton.waitForExistence(timeout: 5))
+        waitUntilEnabled(switchRightButton)
+        switchRightButton.tap()
+        waitUntilEnabled(switchRightButton)
+        switchRightButton.tap()
+
+        waitUntilEnabled(saveNursingSheetButton)
         saveNursingSheetButton.tap()
         waitUntilAbsent(saveNursingSheetButton)
 
@@ -141,14 +148,15 @@ final class LittleRhythmAppUITests: XCTestCase {
         let stopSleepButton = app.buttons["Zaustavi tajmer"]
         XCTAssertTrue(stopSleepButton.exists)
         tapScrollingIfNeeded(stopSleepButton, in: app)
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
+        let savedText = app.staticTexts["Sačuvano"]
+        XCTAssertTrue(savedText.waitForExistence(timeout: 5))
+        waitUntilAbsent(savedText, timeout: 6)
     }
 
     private func verifyScienceAndRhythmTabs(in app: XCUIApplication) throws {
         let readScienceButton = app.buttons["Pročitaj u Nauka"]
-        if !readScienceButton.exists { app.swipeUp() }
-        if readScienceButton.waitForExistence(timeout: 3) {
-            readScienceButton.tap()
+        if readScienceButton.waitForExistence(timeout: 2) {
+            tapScrollingIfNeeded(readScienceButton, in: app)
         } else {
             app.tabBars.buttons["Nauka"].tap()
         }
@@ -156,10 +164,10 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Da li je ovo normalno?"].waitForExistence(timeout: 5))
         let smileChip = elementContaining(in: app, text: "osmesi")
         if smileChip.exists {
-            smileChip.tap()
+            tapScrollingIfNeeded(smileChip, in: app)
             XCTAssertTrue(app.staticTexts["Deo aktivne faze sna"].waitForExistence(timeout: 5))
-            waitForAnimationsToSettle(seconds: 0.7)
         }
+        waitForAnimationsToSettle(seconds: 0.7)
         try auditAccessibility(app, screen: "nauka")
 
         let ritamTab = app.tabBars.buttons["Ritam"]
@@ -242,6 +250,12 @@ final class LittleRhythmAppUITests: XCTestCase {
 
     private func waitUntilAbsent(_ element: XCUIElement, timeout: TimeInterval = 5) {
         let predicate = NSPredicate(format: "exists == false")
+        expectation(for: predicate, evaluatedWith: element)
+        waitForExpectations(timeout: timeout)
+    }
+
+    private func waitUntilEnabled(_ element: XCUIElement, timeout: TimeInterval = 5) {
+        let predicate = NSPredicate(format: "exists == true AND isEnabled == true")
         expectation(for: predicate, evaluatedWith: element)
         waitForExpectations(timeout: timeout)
     }

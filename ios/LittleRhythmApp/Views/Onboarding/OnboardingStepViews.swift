@@ -153,7 +153,7 @@ struct OnboardingProfileStep: View {
     }
 
     private var importCSVRow: some View {
-        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.cardCornerRadius, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
         return Button(action: onImportCSVTap) {
             HStack(spacing: NotebookSpacing.sm) {
                 ZStack {

@@ -201,6 +201,8 @@ extension FamilyPostcardSheet {
                 selectedFormat: selectedFormat,
                 exportTheme: exportTheme,
                 showWaitingMascot: showWaitingMascot,
+                accessibilitySummary: selectedFormat == .sticker
+                    ? l10n.postcardFormatSticker : l10n.postcardFormatPostcard,
                 palette: palette
             )
             PostcardVisualControlsCard(

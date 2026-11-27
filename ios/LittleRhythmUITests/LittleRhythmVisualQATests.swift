@@ -19,10 +19,18 @@ final class LittleRhythmVisualQATests: XCTestCase {
 
     private func captureOnboardingAndHomeScenarios() throws {
         // 01. Onboarding Light & Dark
-        try launchScenario("onboarding-light", waitForText: "Nastavi") { app in
+        try launchScenario(
+            "onboarding-light",
+            extraArgs: ["-UITestClockISO", "2026-11-27T11:00:00Z", "-UITestTimeZone", "Europe/Belgrade"],
+            waitForText: "Nastavi"
+        ) { app in
             attachScreenshot(of: app, named: "01-onboarding-light.png")
         }
-        try launchScenario("onboarding-dark", waitForText: "Nastavi") { app in
+        try launchScenario(
+            "onboarding-dark",
+            extraArgs: ["-UITestClockISO", "2026-11-27T02:17:00Z", "-UITestTimeZone", "Europe/Belgrade"],
+            waitForText: "Nastavi"
+        ) { app in
             attachScreenshot(of: app, named: "01-onboarding-dark.png")
         }
 
@@ -75,7 +83,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
                 attempts += 1
             }
             feedButton.tap()
-            XCTAssertTrue(app.buttons["Sačuvaj podoj"].waitForExistence(timeout: 3))
+            XCTAssertTrue(app.buttons["feed.sheet.saveNursing"].waitForExistence(timeout: 5))
             attachScreenshot(of: app, named: "06-feed-sheet-quick-and-timer-dark.png")
         }
 
@@ -133,7 +141,10 @@ final class LittleRhythmVisualQATests: XCTestCase {
         let target = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", waitForText))
             .firstMatch
-        XCTAssertTrue(target.waitForExistence(timeout: 12), "Expected '\(waitForText)' in scenario \(scenario)")
+        XCTAssertTrue(
+            target.waitForExistence(timeout: 12),
+            "Expected '\(waitForText)' in scenario \(scenario)"
+        )
         try action(app)
         app.terminate()
     }
