@@ -1,6 +1,65 @@
 import LittleRhythmCore
 import SwiftUI
 
+struct HomeFirstLogSettleModifier: ViewModifier {
+    @Bindable var store: AppStore
+    let isCaptureSheetOpen: Bool
+    @Binding var isPlaying: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var wasSheetOpenForPending = false
+    @State private var settleTask: Task<Void, Never>?
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { evaluate() }
+            .onChange(of: store.pendingFirstLogSettle) { _, _ in evaluate() }
+            .onChange(of: isCaptureSheetOpen) { _, _ in evaluate() }
+            .onChange(of: store.homeDanasSummary.isEmpty) { _, isEmpty in if isEmpty { cancelSettle() } }
+            .onDisappear { cancelSettle() }
+    }
+
+    private func evaluate() {
+        if store.homeDanasSummary.isEmpty {
+            cancelSettle()
+            return
+        }
+        guard store.pendingFirstLogSettle, !isPlaying, settleTask == nil else { return }
+        if isCaptureSheetOpen {
+            wasSheetOpenForPending = true
+            return
+        }
+        let waitForDismiss = wasSheetOpenForPending
+        wasSheetOpenForPending = false
+        let anim = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: store.clock).animation
+        settleTask = Task { @MainActor in
+            if waitForDismiss { try? await Task.sleep(for: .milliseconds(120)) }
+            guard !Task.isCancelled, store.pendingFirstLogSettle, !store.homeDanasSummary.isEmpty else {
+                settleTask = nil
+                return
+            }
+            withAnimation(anim) { isPlaying = true }
+            try? await Task.sleep(for: .milliseconds(1_100))
+            guard !Task.isCancelled else {
+                isPlaying = false
+                settleTask = nil
+                return
+            }
+            withAnimation(.easeOut(duration: 0.25)) { isPlaying = false }
+            try? await Task.sleep(for: .milliseconds(250))
+            if !Task.isCancelled { await store.markFirstLogSettleCompleted() }
+            settleTask = nil
+        }
+    }
+
+    private func cancelSettle() {
+        settleTask?.cancel()
+        settleTask = nil
+        wasSheetOpenForPending = false
+        isPlaying = false
+    }
+}
+
 /// Canvas-first (ADR-025) observational "Danas" telemetry driven purely by `HomeDanasSummary`.
 struct HomeDanasBlock: View {
     let summary: HomeDanasSummary
@@ -8,6 +67,7 @@ struct HomeDanasBlock: View {
     let l10n: L10n
     let palette: NurseryPalette
     let hasActiveTimer: Bool
+    var isSettlingFirstLog: Bool = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -84,12 +144,17 @@ struct HomeDanasBlock: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if summary.isEmpty && !dynamicTypeSize.isAccessibilitySize {
+            if (summary.isEmpty || isSettlingFirstLog) && !dynamicTypeSize.isAccessibilitySize {
                 MascotView(
-                    state: .sleeping,
+                    state: isSettlingFirstLog ? .resting : .sleeping,
                     palette: palette,
                     size: 56,
-                    suppressContinuousMotion: hasActiveTimer
+                    suppressContinuousMotion: hasActiveTimer || isSettlingFirstLog
+                )
+                .transition(.opacity)
+                .animation(
+                    MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock).animation,
+                    value: isSettlingFirstLog
                 )
             }
         }

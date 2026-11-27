@@ -17,6 +17,7 @@ public struct RhythmRadialClockView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
     public init(
         days: [RhythmDaySummary],
@@ -47,6 +48,10 @@ public struct RhythmRadialClockView: View {
 
     public var body: some View {
         let heroMaxWidth: CGFloat = dynamicTypeSize.isAccessibilitySize ? 300 : 340
+        let solarAnchorDay = selectedDay ?? visibleDays.first
+        let solarDate = solarAnchorDay?.date ?? now
+        let solarDateKey = solarAnchorDay?.dateKey ?? "today"
+        let solarWindow = SolarEphemerisCache.shared.window(for: solarDate, dateKey: solarDateKey, timeZone: timeZone)
 
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
@@ -63,7 +68,9 @@ public struct RhythmRadialClockView: View {
                     RhythmClockCanvas(
                         visibleDays: visibleDays, clampedSelectedIndex: clampedSelectedIndex, palette: palette,
                         labelMargin: labelMargin, outerRadius: outerRadius, innerHoleRadius: innerHoleRadius,
-                        ringCount: ringCount, ringStep: ringStep
+                        ringCount: ringCount, ringStep: ringStep,
+                        solarWindow: solarWindow,
+                        increasedContrast: colorSchemeContrast == .increased
                     )
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 

@@ -4984,6 +4984,23 @@
         }
       }
     },
+    "onboarding.csvPreviewSummary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapped entries: %1$lld · Skipped: %2$lld · Duplicates: %3$lld · Invalid: %4$lld"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pronađeni unosi: %1$lld · Preskočeno: %2$lld · Duplikati: %3$lld · Neispravni: %4$lld"
+          }
+        }
+      }
+    },
     "onboarding.csvReadError": {
       "extractionState": "manual",
       "localizations": {
@@ -5031,23 +5048,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uvoz iz CSV datoteke"
-          }
-        }
-      }
-    },
-    "onboarding.csvPreviewSummary": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mapped entries: %1$lld · Skipped: %2$lld · Duplicates: %3$lld · Invalid: %4$lld"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pronađeni unosi: %1$lld · Preskočeno: %2$lld · Duplikati: %3$lld · Neispravni: %4$lld"
           }
         }
       }
@@ -5307,6 +5307,74 @@
       },
       "extractionState": "manual"
     },
+    "onboarding.welcome.day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A calm notebook for the first months. No account, no pressure."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirna sveska za prve mesece. Bez naloga, bez pritiska."
+          }
+        }
+      }
+    },
+    "onboarding.welcome.evening": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet evening. Record only what you want to remember."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirno veče. Zapiši samo ono što želiš da zapamtiš."
+          }
+        }
+      }
+    },
+    "onboarding.welcome.lateNight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awake at %@. You don't need to hold it all in your head — just leave this moment here."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tišina u %@. Ne moraš ništa da držiš u glavi — samo ostavi ovaj trenutak ovde."
+          }
+        }
+      }
+    },
+    "onboarding.welcome.morning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good morning. A calm notebook for the first months."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobro jutro. Tvoja mirna sveska za prve mesece."
+          }
+        }
+      }
+    },
     "onboarding.welcome.subtitle": {
       "extractionState": "manual",
       "localizations": {
@@ -5456,6 +5524,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prikaz sadrži samo zabeležene unose. Dani bez zapisa ne znače da se događaj nije desio."
+          }
+        }
+      }
+    },
+    "rhythm.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share rhythm"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podeli ritam"
           }
         }
       }

@@ -10,16 +10,25 @@ enum OnboardingStep: Int, CaseIterable, Hashable, Sendable {
 struct OnboardingWelcomeStep: View {
     let l10n: L10n
     let palette: NurseryPalette
+    let now: Date
+    let timeZone: TimeZone
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        let period = CircadianWelcomeResolver.period(for: now, in: timeZone)
+        let localTime = CircadianWelcomeResolver.formattedLocalTime(now, in: timeZone)
         VStack(spacing: NotebookSpacing.lg) {
-            MascotView(state: .wave, palette: palette, size: dynamicTypeSize.isAccessibilitySize ? 108 : 168)
-                .padding(.top, dynamicTypeSize.isAccessibilitySize ? NotebookSpacing.sm : NotebookSpacing.xl)
+            MascotView(
+                state: period == .lateNight ? .sleeping : .wave,
+                palette: palette,
+                size: dynamicTypeSize.isAccessibilitySize ? 108 : 168
+            )
+            .padding(.top, dynamicTypeSize.isAccessibilitySize ? NotebookSpacing.sm : NotebookSpacing.xl)
             VStack(spacing: NotebookSpacing.sm) {
                 Text(l10n.appName).titleRounded(.largeTitle, weight: .bold).foregroundStyle(palette.primaryText)
                     .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
-                Text(l10n.onboardingWelcomeSubtitle).font(.body).foregroundStyle(palette.secondaryText)
+                Text(l10n.onboardingCircadianWelcome(period: period, localTime: localTime))
+                    .font(.body).foregroundStyle(palette.secondaryText)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, NotebookSpacing.xs)

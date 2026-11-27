@@ -2,21 +2,12 @@ import LittleRhythmCore
 import SwiftUI
 
 public enum CaptureSheetKind: String, Identifiable {
-    case feed
-    case diaper
-    case sleep
-    case editActiveSleep
+    case feed, diaper, sleep, editActiveSleep
     public var id: String { rawValue }
 }
 
 public enum UtilitySheetKind: String, Identifiable {
-    case handoff
-    case checkup
-    case postcard
-    case settings
-    case careManagement
-    case backupImport
-    case feedback
+    case handoff, checkup, postcard, settings, careManagement, backupImport, feedback
     public var id: String { rawValue }
 }
 
@@ -58,12 +49,10 @@ public struct RootView: View {
             if !store.isBootstrapped {
                 VStack(spacing: NotebookSpacing.md) {
                     MascotView(state: .resting, palette: palette, size: 96)
-                    Text(l10n.appName)
-                        .titleRounded(.subheadline, weight: .semibold)
-                        .foregroundStyle(palette.secondaryText)
+                    Text(l10n.appName).titleRounded(.subheadline, weight: .semibold).foregroundStyle(
+                        palette.secondaryText)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityElement(children: .combine)
+                .frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityElement(children: .combine)
             } else if !store.preferences.hasCompletedOnboarding {
                 OnboardingView(store: store, palette: palette)
             } else {
@@ -71,8 +60,7 @@ public struct RootView: View {
             }
             if store.isPrivacyShieldActive { privacyShieldOverlay }
         }
-        .preferredColorScheme(palette.colorScheme)
-        .tint(palette.accent)
+        .preferredColorScheme(palette.colorScheme).tint(palette.accent)
         .task {
             NurseryHaptics.shared.configure(clock: store.clock)
             await store.bootstrap()
@@ -87,9 +75,7 @@ public struct RootView: View {
                 Task { await store.reloadAll() }
             } else {
                 store.pauseUndoTimer()
-                if newPhase == .background {
-                    DatabaseLocator.purgeTemporaryExportFiles()
-                }
+                if newPhase == .background { DatabaseLocator.purgeTemporaryExportFiles() }
             }
         }
         .onChange(of: store.selectedTab) { _, nextTab in
@@ -109,14 +95,15 @@ public struct RootView: View {
             styledSheet(utilitySheetContent(for: sheet))
         }
         .calmDaytimeReviewPrompt(store: store, hasOpenSheet: hasOpenSheet)
-        .hapticsEnabled(store.preferences.hapticsEnabled)
-        .motionClock(store.clock)
+        .hapticsEnabled(store.preferences.hapticsEnabled).motionClock(store.clock)
     }
 
     private var mainShell: some View {
         TabView(selection: $store.selectedTab) {
             notebookTab(.home, nav: l10n.appName, title: l10n.tabHome, symbol: "house") {
-                HomeView(store: store, palette: palette, onOpenCapture: openCapture, onOpenUtility: openUtility)
+                HomeView(
+                    store: store, palette: palette, isCaptureSheetOpen: activeCaptureSheet != nil,
+                    onOpenCapture: openCapture, onOpenUtility: openUtility)
             }
             notebookTab(.rhythm, title: l10n.tabRhythm, symbol: "clock") {
                 RitamView(store: store, palette: palette) { isRhythmSegmentsSheetPresented = $0 }
@@ -268,6 +255,7 @@ extension RootView {
 
     private func openUtility(_ utility: UtilitySheetKind) {
         store.dismissError()
+        resetPostcardDefaultsIfNeeded(for: utility)
         activeUtilitySheet = utility
     }
 
@@ -279,12 +267,19 @@ extension RootView {
 
     private func switchUtilitySheet(to next: UtilitySheetKind) {
         store.dismissError()
+        resetPostcardDefaultsIfNeeded(for: next)
         if activeUtilitySheet == nil {
             activeUtilitySheet = next
         } else {
             pendingUtilitySheet = next
             activeUtilitySheet = nil
         }
+    }
+
+    private func resetPostcardDefaultsIfNeeded(for utility: UtilitySheetKind) {
+        guard utility == .postcard else { return }
+        store.pendingPostcardDay = nil
+        store.pendingPostcardFormat = .text
     }
 
     private var statusBanners: some View {

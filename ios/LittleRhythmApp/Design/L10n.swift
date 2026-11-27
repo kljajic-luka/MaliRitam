@@ -71,6 +71,31 @@ public struct L10n: Sendable {
             "A calm bedside notebook for the early months. Record only what you want to remember."
         )
     }
+
+    public func onboardingCircadianWelcome(period: CircadianPeriod, localTime: String) -> String {
+        switch period {
+        case .lateNight:
+            return pick(
+                "Tišina u \(localTime). Ne moraš ništa da držiš u glavi — samo ostavi ovaj trenutak ovde.",
+                "Awake at \(localTime). You don't need to hold it all in your head — just leave this moment here."
+            )
+        case .morning:
+            return pick(
+                "Dobro jutro. Tvoja mirna sveska za prve mesece.",
+                "Good morning. A calm notebook for the first months."
+            )
+        case .day:
+            return pick(
+                "Mirna sveska za prve mesece. Bez naloga, bez pritiska.",
+                "A calm notebook for the first months. No account, no pressure."
+            )
+        case .evening:
+            return pick(
+                "Mirno veče. Zapiši samo ono što želiš da zapamtiš.",
+                "Quiet evening. Record only what you want to remember."
+            )
+        }
+    }
     public var onboardingContinueAction: String { pick("Nastavi", "Continue") }
     public var onboardingBackAction: String { pick("Nazad", "Back") }
     public var onboardingPrivacyTitle: String { pick("Sve ostaje na tvom telefonu", "Everything stays on your phone") }

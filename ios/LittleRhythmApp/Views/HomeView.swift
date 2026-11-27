@@ -14,6 +14,7 @@ private enum HomeLaunchAppearanceState {
 public struct HomeView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
+    let isCaptureSheetOpen: Bool
     let onOpenCapture: (CaptureSheetKind) -> Void
     let onOpenUtility: (UtilitySheetKind) -> Void
 
@@ -23,15 +24,18 @@ public struct HomeView: View {
     @State private var duplicateConfirmItem: CareItem?
     @State private var customCareLogItem: CareItem?
     @State private var showCustomTummySheet = false
+    @State private var isPlayingFirstLogSettle = false
 
     public init(
         store: AppStore,
         palette: NurseryPalette,
+        isCaptureSheetOpen: Bool = false,
         onOpenCapture: @escaping (CaptureSheetKind) -> Void,
         onOpenUtility: @escaping (UtilitySheetKind) -> Void = { _ in }
     ) {
         self.store = store
         self.palette = palette
+        self.isCaptureSheetOpen = isCaptureSheetOpen
         self.onOpenCapture = onOpenCapture
         self.onOpenUtility = onOpenUtility
     }
@@ -43,8 +47,8 @@ public struct HomeView: View {
     }
 
     public var body: some View {
-        TimelineView(.periodic(from: .now, by: 60.0)) { context in
-            scrollContent(now: context.date)
+        TimelineView(.periodic(from: .now, by: 60.0)) { _ in
+            scrollContent(now: store.currentNow)
         }
         .accessibilityAction(named: Text(undoRotorActionTitle)) {
             guard store.undoBanner != nil else { return }
@@ -55,6 +59,13 @@ public struct HomeView: View {
             HomeLaunchAppearanceState.hasAnimatedFirstAppear = true
             hasAppeared = true
         }
+        .modifier(
+            HomeFirstLogSettleModifier(
+                store: store,
+                isCaptureSheetOpen: isCaptureSheetOpen,
+                isPlaying: $isPlayingFirstLogSettle
+            )
+        )
         .confirmationDialog(
             l10n.careDuplicateConfirmTitle,
             isPresented: Binding(
@@ -149,8 +160,12 @@ public struct HomeView: View {
         }
         activeTimerStrips(now: now, timeZone: timeZone, locale: locale)
         HomeDanasBlock(
-            summary: summary, volumeUnit: store.babyProfile.volumeUnit,
-            l10n: l10n, palette: palette, hasActiveTimer: hasActiveTimer
+            summary: summary,
+            volumeUnit: store.babyProfile.volumeUnit,
+            l10n: l10n,
+            palette: palette,
+            hasActiveTimer: hasActiveTimer,
+            isSettlingFirstLog: isPlayingFirstLogSettle
         )
         .homeAppearStagger(index: 0, isVisible: hasAppeared)
         HomeQuickCaptureActions(
@@ -251,7 +266,7 @@ public struct HomeView: View {
         let nick = (store.babyProfile.nickname ?? store.preferences.optionalBabyNickname)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let age = store.babyProfile.birthDateIso.flatMap {
-            SerbianFormatter.formatBabyAge(birthDateIso: $0, now: now, timeZone: timeZone, locale: locale)
+            SerbianFormatter.formatWorldDayLabel(birthDateIso: $0, now: now, timeZone: timeZone, locale: locale)
         }
 
         switch (nick?.isEmpty == false ? nick : nil, age) {
