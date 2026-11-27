@@ -3,15 +3,15 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-27T16:40:00Z`
-- **Verified `main` Head:** `#63` (`a2a41f7`) + Codemagic pre-flight fix PR — **`148/148` tests across `27` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
+- **Last Updated (UTC):** `2026-11-27T21:15:00Z`
+- **Verified `main` Head:** `#63` (`a2a41f7`) + `#64` (`62d1390`) + `#65` (`223516b`) + `#66` — **`148/148` tests across `27` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none)* | — | — | Codemagic Xcode 26 compile & XCUITest fix merged to `main`; ready to run `ios-screenshots` on `main` | Clean |
+| **#67** | `feat/swift-playgrounds-ipad-export` | *(Parked Draft)* | Swift Playgrounds 4.7 export — parked (TestFlight is the real path; excludes widgets/App Group and adds conditional-compile branches) | Draft (Parked) |
 
 ## Recently Merged PRs
 
@@ -48,21 +48,20 @@
 
 ## Blocked Queue & External Gates
 
-- **`UNBLOCKED (2026-11-26):` Apple Developer Program (`$99/yr`, Individual) is `PAID & ACTIVE`** — App Name reservation (`Mali Ritam` / `Little Rhythm`) + explicit Bundle IDs & App Group setup are now unblocked from iPad Safari (`ios/QA_DEVICE_RUNBOOK.md` §1), plus 5-minute Cloudflare Pages deploy of `site/` (`site/README.md`).
-- **`BLOCKED (billing / $0 spending limit until ~1 December 2026, Europe/Belgrade):` GitHub Actions Runners** — Monthly Actions spending limit is exhausted; PR checks may fail to start with a spending-limit error until ~1 Dec 2026 (not a PR/test failure). Rely on local Linux `./scripts/check.sh` and `codemagic.yaml` for simulator video captures.
-- **`NEXT BEFORE BUILD #1 (~8 Dec Target):` `WOW-001`..`004` + Mandatory Codemagic Simulator Video Gate (`ADR-027`)** — Implement `WOW-001`..`004` (`SQLite v3` zero-DDL) in 1 autonomous subagent session -> review deterministic Codemagic simulator video (Belgrade `03:17` welcome, first-log settle, solar rim, Night/Day Sticker & Postcard) on iPad -> upload **Build #1** (`testflight-upload.yml`) for 3–5 nights on Luka's iPhone (`ios/QA_DEVICE_RUNBOOK.md` §6).
+- **`BLOCKED (waiting on Apple Developer approval — submitted < 7 days ago):` Apple Developer Program (`$99/yr`, Individual)** — Paid, waiting on Apple approval; **contact Apple Developer Support if still pending around `4 Dec 2026`**. Once approved, App Name reservation (`Mali Ritam` / `Little Rhythm`) + explicit Bundle IDs & App Group setup unblock from iPad Safari (`ios/QA_DEVICE_RUNBOOK.md` §1), plus 5-minute Cloudflare Pages deploy of `site/` (`site/README.md`).
+- **`BLOCKED (billing / $0 spending limit until ~1 December 2026, Europe/Belgrade):` GitHub Actions Runners** — Monthly Actions spending limit is exhausted; PR checks may fail to start with a spending-limit error until ~1 Dec 2026 (not a PR/test failure). Per **Founder Decision #13**, we will use the GitHub macOS-only pipeline after the `~1 Dec` reset (accepted risk; re-plan if quota ever blocks a hotfix).
+- **`NEXT BEFORE BUILD #1 (Apple approval + ~5 days):` Light Freeze Pre-Pilot Readiness Queue (`Founder Decision #13`)** — Keep `ADR-004` intact; ship `(2)` backup nudge + welcome warning, `(3)` MetricKit crash signature in diagnostics summary, `(4)` `docs/pilot/` pilot kit + TestFlight metadata pack, and `(5)` privacy-page support-inbox fix -> upload **Build #1** (`testflight-upload.yml`) for `3–5` nights on Luka's iPhone (`ios/QA_DEVICE_RUNBOOK.md` §6).
 - **`BLOCKED (no Mac — iPad/iPhone only):` Local Xcode / cable installs unavailable while MacBook is broken** — Never ask the Product Owner to use a Mac.
-- **`BLOCKED (Pre-App-Store Stage B):` Human sign-offs & legal review** — 3 human sign-offs (pediatrician, *patronažna sestra*, Serbian proofreader using [`ios/CLINICAL_AND_COPY_REVIEW_PACK.md`](../ios/CLINICAL_AND_COPY_REVIEW_PACK.md)) + ZZPL/GDPR lawyer check + EU PLD QA register before public App Store launch.
+- **`BLOCKED (Pre-Wave-2 & Pre-App-Store Stage B):` Human sign-offs & legal review** — Pediatrician skim of `Nauka` before **Wave 2** (`10–15` moms in January); full 3 human sign-offs + ZZPL/GDPR lawyer check + EU PLD QA register deferred until after the pilot before public App Store launch.
 
-## Single-Mission Next Queue (Pick ONE Chat at a Time — `WOW-001..004` -> Codemagic Video -> Build #1)
+## Single-Mission Next Queue (Pick ONE Chat at a Time — Light Freeze `Founder Decision #13`)
 
-1. **Next Immediate Mission — Execute `ADR-027` Pre-Build-#1 Signature WOW Wave (`WOW-001`..`004`, `SQLite v3` Zero-DDL, 1 Autonomous Subagent Session `B -> A -> A -> C`):**
-   - Follow [`docs/design/2026-11-27-wow-effect-and-versioning-spec.md`](design/2026-11-27-wow-effect-and-versioning-spec.md) sequentially (`WOW-001` Core/Solar/ExportBuilder -> `WOW-002` Circadian Welcome/First-Log Settle/Shared Ring + Solar Rim -> `WOW-003` Transparent Sticker & Matte Postcard Export -> `WOW-004` CLI Harness, XCUITests, Belgrade `03:17` `MotionTourUITests`, & Docs Sync), with fresh `research` `/independent-review` after each slice.
-2. **Mandatory Visual QA Gate & Cut TestFlight Build #1 (~8 Dec Target · `Account C` + Founder iPad Safari):**
-   - Run `codemagic.yaml` and review the deterministic simulator video of all 3 WOW moments on iPad -> complete iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1: App Name reservation, explicit Bundle IDs/App Group, 7 GitHub Secrets, 5-minute Cloudflare Pages deploy of `site/`) -> trigger `.github/workflows/testflight-upload.yml` **Build #1** -> test 3–5 nights on Luka's iPhone (`ios/QA_DEVICE_RUNBOOK.md` §6).
-3. **Post-Build-#1 Pilot & Pre-`v1.0` Launch Staging (`Account A/B/C`, Founder Decision #8):**
-   - Fold real-iPhone 3 a.m. notes -> invite 10–30 Serbia pilot families to **Build #2** (`FeedbackSheet` + silent 10-min sessions + Day-7/21 check-ins) -> swap polished 6.9" screenshots into `site/index.html` -> launch free `v1.0` in Serbia/Balkans first (holding US/UK/EU/CH for `v1.1`).
-4. **Explicitly Parked:** `refactor/split-utility-sheets` (Phase 3F, `UtilitySheets.swift` `1,560` lines) and `v1.1`–`v2.0` post-launch waves ([`ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`](../ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md)).
+1. **Session 2 (`Account A`):** Calm backup nudge + clear backup/storage warning in the welcome message (keeping `ADR-004`).
+2. **Session 3 (`Account B/A`):** MetricKit crash signature in the diagnostics summary.
+3. **Session 4 (`Account C`):** Pilot kit (drafted by agent, run by founder's assistant) + TestFlight metadata pack in `docs/pilot/`.
+4. **Session 5 (`Account C`):** Support inbox truth check & privacy-page support-inbox fix.
+5. **TestFlight Build #1 (`Apple approval + ~5 days`, `Account C` + Founder iPad Safari):** Upon Apple approval (contact Support ~4 Dec if pending) & `~1 Dec` Actions reset -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone `3–5` nights -> **Wave 1** (`5` close moms) -> pediatrician skim of `Nauka` -> **Wave 2** (`10–15` moms in January; success criteria: `0` data loss, `>= 60%` logging Day 14, `>= 70%` at 3 a.m.).
+6. **Explicitly Deferred Until After Pilot:** File splits (`UtilitySheets.swift`), CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.
 
 ## Account Lane Ownership
 
