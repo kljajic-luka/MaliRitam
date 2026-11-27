@@ -46,7 +46,7 @@ struct UndoToastHost: View {
                 )
                 .offset(y: (isVisible ? 0 : CGFloat(toastSpec.enterOffsetY)) + dragOffsetY)
                 .opacity(isVisible ? 1 : 0)
-                .gesture(dismissDragGesture)
+                .simultaneousGesture(dismissDragGesture)
                 .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.bottom, bottomClearance)
             }
@@ -71,8 +71,9 @@ struct UndoToastHost: View {
     }
 
     private var dismissDragGesture: some Gesture {
-        DragGesture(minimumDistance: 4)
+        DragGesture(minimumDistance: 16)
             .onChanged { value in
+                guard abs(value.translation.height) > 6 || abs(value.translation.width) > 6 else { return }
                 if !isDragging {
                     isDragging = true
                     store.pauseUndoTimer()
@@ -80,6 +81,7 @@ struct UndoToastHost: View {
                 dragOffsetY = CGFloat(toastSpec.rubberBandOffset(forRawDragY: Double(value.translation.height)))
             }
             .onEnded { value in
+                guard isDragging else { return }
                 isDragging = false
                 let shouldDismiss = toastSpec.shouldDismissOnDragEnd(
                     translationY: Double(value.translation.height),

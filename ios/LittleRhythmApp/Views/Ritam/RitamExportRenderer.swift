@@ -195,9 +195,11 @@ struct PostcardVisualPreviewCard: View {
             if selectedFormat == .sticker {
                 CheckerboardBackdropView(theme: exportTheme).clipShape(previewShape)
                 RitamStickerExportView(payload: payload)
+                    .accessibilityHidden(true)
                     .scaleEffect(dynamicTypeSize.isAccessibilitySize ? 0.68 : 0.78)
             } else {
                 RitamPostcardExportView(payload: payload)
+                    .accessibilityHidden(true)
                     .scaleEffect(dynamicTypeSize.isAccessibilitySize ? 0.62 : 0.72)
                     .clipShape(previewShape)
             }
