@@ -1730,6 +1730,107 @@ private enum CoreTestRunner {
             try check(OppositeBreastResolver.nextSide(after: nil) == nil, "nil -> nil")
         }
 
+        // MARK: - 8. ADR-027 WOW-001..004 Contract Checks (4 checks)
+
+        register("wow_circadian_welcome_and_onboarding_night_override") {
+            let night0317 = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 27, hour: 3, minute: 17)
+            try checkEqual(CircadianWelcomeResolver.period(for: night0317, in: Fixtures.belgrade), .lateNight, "03:17 lateNight")
+            try checkEqual(CircadianWelcomeResolver.formattedLocalTime(night0317, in: Fixtures.belgrade), "03:17", "formatted 03:17")
+            try checkEqual(
+                ThemeResolver.resolve(
+                    preference: .system,
+                    autoNightHoursEnabled: false,
+                    systemIsDark: false,
+                    now: night0317,
+                    timeZone: Fixtures.belgrade,
+                    hasCompletedOnboarding: false
+                ),
+                .night,
+                "3 a.m. onboarding forces night"
+            )
+            try checkEqual(
+                ThemeResolver.resolve(
+                    preference: .system,
+                    autoNightHoursEnabled: false,
+                    systemIsDark: false,
+                    now: night0317,
+                    timeZone: Fixtures.belgrade,
+                    hasCompletedOnboarding: true
+                ),
+                .day,
+                "post-onboarding stays light"
+            )
+        }
+
+        register("wow_world_day_label_1_to_100_and_fallback") {
+            let now = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 27, hour: 12)
+            try checkEqual(
+                SerbianFormatter.formatWorldDayLabel(birthDateIso: "2026-11-27", now: now, timeZone: Fixtures.belgrade, locale: .srLatn),
+                "Dan 1 na ovom svetu",
+                "day 1 sr"
+            )
+            try checkEqual(
+                SerbianFormatter.formatWorldDayLabel(birthDateIso: "2026-11-14", now: now, timeZone: Fixtures.belgrade, locale: .en),
+                "Day 14 in this world",
+                "day 14 en"
+            )
+            try check(
+                SerbianFormatter.formatWorldDayLabel(birthDateIso: "2027-01-01", now: now, timeZone: Fixtures.belgrade, locale: .srLatn) == nil,
+                "future date nil"
+            )
+        }
+
+        register("wow_solar_ephemeris_belgrade_polar_and_unknown_tz") {
+            let solstice = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 6, day: 21, hour: 12)
+            let belgradeWindow = SolarEphemeris.compute(date: solstice, timeZone: Fixtures.belgrade)
+            try check(belgradeWindow?.kind == .normal, "belgrade normal")
+            try check(abs((belgradeWindow?.sunriseMinute ?? 0) - 292.0) <= 10.0, "belgrade summer sunrise +-10m")
+
+            let arcticTZ = TimeZone(identifier: "Arctic/Longyearbyen") ?? Fixtures.gmt
+            let arcticJun = Fixtures.date(in: arcticTZ, year: 2026, month: 6, day: 21, hour: 12)
+            try checkEqual(SolarEphemeris.compute(date: arcticJun, timeZone: arcticTZ)?.kind, .polarDay, "arctic polar day")
+
+            let fixedOffset = TimeZone(secondsFromGMT: 7_200) ?? Fixtures.gmt
+            try check(SolarEphemeris.compute(date: solstice, timeZone: fixedOffset) == nil, "unknown tz nil")
+        }
+
+        register("wow_ritam_export_builder_privacy_vault") {
+            let dayDate = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 20, hour: 12)
+            let day = RhythmDaySummary(
+                dateKey: "2026-11-20",
+                date: dayDate,
+                dayIndex: 0,
+                sleepArcs: [RhythmSleepArc(startMinuteOfDay: 60, endMinuteOfDay: 240, isNight: true, isActive: false)],
+                feedPoints: [RhythmFeedPoint(minuteOfDay: 300, method: .breast, occurredAtUtc: dayDate)],
+                daySleepMinutes: 60,
+                nightSleepMinutes: 480,
+                daySleepHours: 1.0,
+                nightSleepHours: 8.0,
+                totalSleepHours: 9.0,
+                feedCount: 3,
+                bottleVolumeMl: 0,
+                wetDiapers: 4,
+                dirtyDiapers: 0,
+                totalDiapers: 4,
+                tummyTimeMinutes: 5,
+                tummyTimeCount: 1,
+                hasAnyRecords: true
+            )
+            let profile = BabyProfile(nickname: "Malo Sunce", birthDateIso: "2026-11-07")
+            var stickerOpts = RitamExportOptions.defaultOptions(for: .sticker, theme: .night)
+            stickerOpts.includeNickname = true
+            let stickerPayload = RitamExportBuilder.build(
+                day: day,
+                babyProfile: profile,
+                timeZone: Fixtures.belgrade,
+                locale: .srLatn,
+                options: stickerOpts
+            )
+            try check(stickerPayload.displayHeader == nil, "sticker forces nickname nil")
+            try check(stickerPayload.countsLine == nil, "sticker defaults counts nil")
+            try checkEqual(stickerPayload.headlineLine, "Dan 14 na ovom svetu", "sticker day as of day.date")
+        }
+
         var passed = 0
         var failed = 0
         for (name, body) in tests {
