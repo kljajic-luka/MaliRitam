@@ -385,7 +385,18 @@ def test_static_sensors() -> int:
         lint_copy.check_palette_contrast(ios_tmp, v_half)
         assert any("incomplete category tint pair" in e for e in v_half), f"Missing incomplete tint pair failure: {v_half}"
 
-    return 19
+    # 5. .agents/hooks.json cross-platform command sensor (prevents shebang-dependent './' on Windows)
+    hooks_data = json.loads((REPO_ROOT / ".agents/hooks.json").read_text(encoding="utf-8"))
+    assert hooks_data, "Missing or empty .agents/hooks.json"
+    for hook_name, hook_cfg in hooks_data.items():
+        for ev in ("PreToolUse", "Stop"):
+            for entry in hook_cfg.get(ev, []):
+                for h in entry.get("hooks", []):
+                    cmd = h.get("command", "")
+                    assert not cmd.startswith("./"), f"Non-portable './' in {hook_name} command: {cmd}"
+                    assert "python" in cmd, f"Missing portable python runner in {hook_name} command: {cmd}"
+
+    return 20
 
 
 def main() -> int:
