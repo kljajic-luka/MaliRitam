@@ -106,6 +106,9 @@ public final class AppStore {
     public var lastErrorMessage: String? = nil
     public var isPrivacyShieldActive: Bool = false
     public private(set) var isBootstrapped: Bool = false
+    public private(set) var pendingFirstLogSettle: Bool = false
+    public var pendingPostcardDay: RhythmDaySummary? = nil
+    public var pendingPostcardFormat: RitamExportFormat = .text
 
     var pendingPersistentDatabaseURL: URL? = nil
     var protectedDataUnlockTask: Task<Void, Never>? = nil
@@ -242,7 +245,8 @@ public final class AppStore {
             autoNightHoursEnabled: preferences.autoNightHoursEnabled,
             systemIsDark: systemIsDark,
             now: clock.now,
-            timeZone: clock.timeZone
+            timeZone: clock.timeZone,
+            hasCompletedOnboarding: preferences.hasCompletedOnboarding
         )
     }
 
@@ -273,6 +277,7 @@ public final class AppStore {
         }
         #endif
         DatabaseLocator.purgeTemporaryExportFiles()
+        DatabaseLocator.purgeVisualExportTempFiles()
         await reloadAll()
         #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
         if let outcome = pendingSeedOutcome {
@@ -452,6 +457,18 @@ public final class AppStore {
         haptics.playSoftTick(enabled: preferences.hapticsEnabled)
     }
 
+    public func markFirstLogSettleCompleted() async {
+        pendingFirstLogSettle = false
+        guard !preferences.hasPlayedFirstLogSettle else { return }
+        _ = await updatePreferences { prefs in
+            prefs.hasPlayedFirstLogSettle = true
+        }
+    }
+
+    public func cancelPendingFirstLogSettle() {
+        pendingFirstLogSettle = false
+    }
+
     // MARK: - Core Logging Actions
 
     @discardableResult
@@ -460,6 +477,7 @@ public final class AppStore {
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
+        let shouldSettle = !preferences.hasPlayedFirstLogSettle && homeDanasSummary.isEmpty
 
         do {
             let savedEvent = try await service.logFeed(offset: offset, details: details)
@@ -471,6 +489,7 @@ public final class AppStore {
             postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
+            if shouldSettle { pendingFirstLogSettle = true }
             return true
         } catch {
             recordError(error, category: .storage, operation: "logFeed")
@@ -484,6 +503,7 @@ public final class AppStore {
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
+        let shouldSettle = !preferences.hasPlayedFirstLogSettle && homeDanasSummary.isEmpty
 
         do {
             let savedEvent = try await service.logDiaper(offset: offset, details: details)
@@ -492,6 +512,7 @@ public final class AppStore {
             postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
+            if shouldSettle { pendingFirstLogSettle = true }
             return true
         } catch {
             recordError(error, category: .storage, operation: "logDiaper")
@@ -509,6 +530,7 @@ public final class AppStore {
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
+        let shouldSettle = !preferences.hasPlayedFirstLogSettle && homeDanasSummary.isEmpty
 
         do {
             let savedEvent = try await service.logTummyTime(
@@ -520,6 +542,7 @@ public final class AppStore {
             postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
+            if shouldSettle { pendingFirstLogSettle = true }
             return true
         } catch {
             recordError(error, category: .storage, operation: "logTummyTime")
@@ -535,6 +558,7 @@ public final class AppStore {
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
+        let shouldSettle = !preferences.hasPlayedFirstLogSettle && homeDanasSummary.isEmpty
 
         do {
             _ = try await service.startSleepTimer(startedAtUtc: startedAtUtc, tags: tags)
@@ -542,6 +566,7 @@ public final class AppStore {
             haptics.playSleepStarted(enabled: preferences.hapticsEnabled)
             await recordFeedbackFeatureUsed(.sleepTimer)
             await reloadAll()
+            if shouldSettle { pendingFirstLogSettle = true }
             return true
         } catch {
             recordError(error, category: .timers, operation: "startSleep")
@@ -626,6 +651,7 @@ public final class AppStore {
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
+        let shouldSettle = !preferences.hasPlayedFirstLogSettle && homeDanasSummary.isEmpty
 
         do {
             let savedEvent = try await service.logCompletedSleep(
@@ -640,6 +666,7 @@ public final class AppStore {
             postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
+            if shouldSettle { pendingFirstLogSettle = true }
             return true
         } catch {
             recordError(error, category: .storage, operation: "logCompletedSleep")
@@ -655,6 +682,7 @@ public final class AppStore {
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
+        let shouldSettle = !preferences.hasPlayedFirstLogSettle && homeDanasSummary.isEmpty
 
         do {
             _ = try await service.startFeedTimer(side: side, startedAtUtc: startedAtUtc)
@@ -662,6 +690,7 @@ public final class AppStore {
             haptics.playSleepStarted(enabled: preferences.hapticsEnabled)
             await recordFeedbackFeatureUsed(.nursingTimer)
             await reloadAll()
+            if shouldSettle { pendingFirstLogSettle = true }
             return true
         } catch {
             recordError(error, category: .timers, operation: "startFeedTimer")
@@ -812,6 +841,9 @@ public final class AppStore {
                 if wasRapidUndo { await recordUXFriction(.rapidUndo) }
                 postAccessibilityAnnouncement(l10n.undoCreatedVoiceOverAnnouncement)
                 await reloadAll()
+                if homeDanasSummary.isEmpty {
+                    pendingFirstLogSettle = false
+                }
             case .deleted(let event):
                 _ = try await service.undoDeleteEvent(id: event.id)
                 playUndoRewindHaptic()
@@ -1204,6 +1236,7 @@ public final class AppStore {
                 "JSON backup restored events=\(result.restoredEvents, privacy: .private) careItems=\(result.restoredCareItems, privacy: .private) careEntries=\(result.restoredCareEntries, privacy: .private)"
             )
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            await markFirstLogSettleSeenFromImportIfNeeded(importedEventCount: result.restoredEvents)
             await reloadAll()
             return result
         } catch {
@@ -1250,6 +1283,7 @@ public final class AppStore {
                 "Legacy web import committed insertedEvents=\(result.insertedEvents, privacy: .private) insertedCare=\(result.insertedCareEntries, privacy: .private)"
             )
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            await markFirstLogSettleSeenFromImportIfNeeded(importedEventCount: result.insertedEvents)
             await reloadAll()
             return result
         } catch {
@@ -1286,6 +1320,7 @@ public final class AppStore {
                 "External CSV import committed insertedEvents=\(result.insertedEvents, privacy: .private)"
             )
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            await markFirstLogSettleSeenFromImportIfNeeded(importedEventCount: result.insertedEvents)
             await reloadAll()
             return result
         } catch {
@@ -1319,6 +1354,8 @@ public final class AppStore {
         do {
             try await service.eraseAllData()
             DatabaseLocator.purgeTemporaryExportFiles()
+            DatabaseLocator.purgeVisualExportTempFiles()
+            pendingFirstLogSettle = false
             await liveActivity.endAll()
             await feedLiveActivity.endAll()
             DiagnosticsManager.shared.storage.info("All local data erased")
@@ -1334,6 +1371,17 @@ public final class AppStore {
     }
 
     // MARK: - Private Helpers
+
+    private func markFirstLogSettleSeenFromImportIfNeeded(importedEventCount: Int) async {
+        guard importedEventCount >= 1 else { return }
+        pendingFirstLogSettle = false
+        guard let loaded = try? await service.loadPreferences(), !loaded.hasPlayedFirstLogSettle else {
+            return
+        }
+        var updated = loaded
+        updated.hasPlayedFirstLogSettle = true
+        try? await service.savePreferences(updated)
+    }
 
     func setSubmitting(_ value: Bool) {
         isSubmitting = value

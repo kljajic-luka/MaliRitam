@@ -11,6 +11,7 @@ public enum DatabaseLocator {
     public static let databaseDirectoryName = "LittleRhythm"
     public static let databaseFilename = "little-rhythm.sqlite"
     public static let exportDirectoryName = "LittleRhythmExports"
+    public static let visualExportDirectoryName = "visual-exports"
     public static let importStagingDirectoryName = "LittleRhythmImportStaging"
     public static let defaultAppGroupIdentifier = "group.com.kljaja.littlerhythm"
     public static let appGroupInfoPlistKey = "LittleRhythmAppGroupIdentifier"
@@ -44,6 +45,11 @@ public enum DatabaseLocator {
     public static func exportTempDirectoryURL() -> URL {
         FileManager.default.temporaryDirectory
             .appendingPathComponent(exportDirectoryName, isDirectory: true)
+    }
+
+    public static func visualExportTempDirectoryURL() -> URL {
+        FileManager.default.temporaryDirectory
+            .appendingPathComponent(visualExportDirectoryName, isDirectory: true)
     }
 
     public static func importStagingDirectoryURL() -> URL {
@@ -80,6 +86,17 @@ public enum DatabaseLocator {
         let fileManager = FileManager.default
         for dir in [exportTempDirectoryURL(), importStagingDirectoryURL()]
         where fileManager.fileExists(atPath: dir.path) {
+            try? fileManager.removeItem(at: dir)
+        }
+    }
+
+    /// Removes temporary visual PNG exports on sheet dismiss, next app launch, and full local erase.
+    /// Intentionally isolated from `purgeTemporaryExportFiles()` so `.background` handoff to
+    /// Viber/WhatsApp/Instagram does not delete the shared PNG mid-flight.
+    public static func purgeVisualExportTempFiles() {
+        let fileManager = FileManager.default
+        let dir = visualExportTempDirectoryURL()
+        if fileManager.fileExists(atPath: dir.path) {
             try? fileManager.removeItem(at: dir)
         }
     }

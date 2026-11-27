@@ -723,6 +723,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var manualTimeStepMinutes: Int
     public var resumedFeedMeta: ResumedTimerSessionMeta?
     public var resumedSleepMeta: ResumedTimerSessionMeta?
+    public var hasPlayedFirstLogSettle: Bool
 
     public static let defaultBottleVolumeMl: Double = 90
     public static let minBottleVolumeMl: Double = 10
@@ -776,7 +777,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         feedTimestampAnchor: FeedTimestampAnchor = .start,
         manualTimeStepMinutes: Int = 5,
         resumedFeedMeta: ResumedTimerSessionMeta? = nil,
-        resumedSleepMeta: ResumedTimerSessionMeta? = nil
+        resumedSleepMeta: ResumedTimerSessionMeta? = nil,
+        hasPlayedFirstLogSettle: Bool = false
     ) {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.themePreference = themePreference
@@ -805,6 +807,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.manualTimeStepMinutes = Self.clampedManualTimeStepMinutes(manualTimeStepMinutes)
         self.resumedFeedMeta = resumedFeedMeta
         self.resumedSleepMeta = resumedSleepMeta
+        self.hasPlayedFirstLogSettle = hasPlayedFirstLogSettle
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -835,6 +838,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         case manualTimeStepMinutes
         case resumedFeedMeta
         case resumedSleepMeta
+        case hasPlayedFirstLogSettle
     }
 
     public init(from decoder: Decoder) throws {
@@ -873,6 +877,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.manualTimeStepMinutes = Self.clampedManualTimeStepMinutes(rawStep)
         self.resumedFeedMeta = try c.decodeIfPresent(ResumedTimerSessionMeta.self, forKey: .resumedFeedMeta)
         self.resumedSleepMeta = try c.decodeIfPresent(ResumedTimerSessionMeta.self, forKey: .resumedSleepMeta)
+        self.hasPlayedFirstLogSettle = try c.decodeIfPresent(Bool.self, forKey: .hasPlayedFirstLogSettle) ?? false
     }
 }
 

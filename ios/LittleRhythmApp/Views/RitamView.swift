@@ -13,6 +13,7 @@ public struct RitamView: View {
 
     @State private var selectedDayIndex: Int = 0
     @State private var segmentsSheetDay: RhythmDaySummary?
+    @State private var isShareSheetPresented: Bool = false
     @State private var segmentsOpenHapticCount: Int = 0
 
     public init(
@@ -86,7 +87,19 @@ public struct RitamView: View {
             .motionClock(store.clock)
         }
         .onChange(of: segmentsSheetDay) { _, nextDay in
-            onSegmentsSheetPresentationChanged?(nextDay != nil)
+            onSegmentsSheetPresentationChanged?(nextDay != nil || isShareSheetPresented)
+        }
+        .onChange(of: isShareSheetPresented) { _, presented in
+            onSegmentsSheetPresentationChanged?(segmentsSheetDay != nil || presented)
+        }
+        .sheet(isPresented: $isShareSheetPresented) {
+            FamilyPostcardSheet(store: store, palette: palette)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(palette.background)
+                .tint(palette.accent)
+                .hapticsEnabled(store.preferences.hapticsEnabled)
+                .motionClock(store.clock)
         }
         .onChange(of: days.count) { _, newCount in
             if newCount > 0 && selectedDayIndex >= newCount { selectedDayIndex = 0 }
@@ -97,10 +110,27 @@ public struct RitamView: View {
 
     private var clockSection: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            Text(store.l10n.rhythmClockTitle)
-                .titleRounded(.headline, weight: .semibold)
-                .foregroundStyle(palette.primaryText)
-                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .center, spacing: NotebookSpacing.sm) {
+                Text(store.l10n.rhythmClockTitle)
+                    .titleRounded(.headline, weight: .semibold)
+                    .foregroundStyle(palette.primaryText)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: NotebookSpacing.xs)
+                Button {
+                    store.pendingPostcardDay = selectedDay
+                    store.pendingPostcardFormat = .sticker
+                    isShareSheetPresented = true
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(palette.accent)
+                        .frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityLabel(store.l10n.rhythmShareAction)
+                .accessibilityIdentifier("ritam.share")
+            }
 
             VStack(spacing: NotebookSpacing.md) {
                 RhythmRadialClockView(

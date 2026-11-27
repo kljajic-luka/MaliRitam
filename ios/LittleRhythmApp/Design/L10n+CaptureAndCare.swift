@@ -53,6 +53,7 @@ extension L10n {
     // MARK: - Rhythm & Science Shared Labels
 
     public var rhythmClockTitle: String { pick("24-časovni sat ritma", "24-hour rhythm clock") }
+    public var rhythmShareAction: String { pick("Podeli ritam", "Share rhythm") }
     public var rhythmClockCenterHint: String {
         pick("Dodirni za detalje segmenata dana", "Tap for day segment details")
     }

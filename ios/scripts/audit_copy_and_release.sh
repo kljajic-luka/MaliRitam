@@ -88,6 +88,7 @@ core_catalog_files = [
     ios_root / "LittleRhythmCore/Sources/RhythmContent/MomSupportCatalog.swift",
     ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter.swift",
     ios_root / "LittleRhythmCore/Sources/RhythmContent/FamilyPostcardFormatter.swift",
+    ios_root / "LittleRhythmCore/Sources/RhythmContent/RitamExportBuilder.swift",
 ]
 
 swift_files = [p for sdir in swift_dirs for p in sorted(sdir.rglob("*.swift"))] + core_catalog_files
@@ -157,7 +158,7 @@ if [[ ! -f "$APP_BUNDLE/PrivacyInfo.xcprivacy" || ! -f "$WIDGET_BUNDLE/PrivacyIn
   exit 1
 fi
 
-LEAKS="$(strings "$APP_BIN" "$WIDGET_BIN" | grep -E 'UITestResetLocalData|UITestSeedScenario|UITestScenarioSeeder|SyntheticFixtures|SKProduct|CKContainer' || true)"
+LEAKS="$(strings "$APP_BIN" "$WIDGET_BIN" | grep -E 'UITestResetLocalData|UITestSeedScenario|UITestScenarioSeeder|UITestClockISO|UITestTimeZone|SyntheticFixtures|SKProduct|CKContainer' || true)"
 if [[ -n "$LEAKS" ]]; then
   echo "FAIL: Forbidden test/monetization symbols leaked into Release binary:" >&2
   echo "$LEAKS" >&2

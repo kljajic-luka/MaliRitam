@@ -72,7 +72,13 @@ public struct OnboardingView: View {
     @ViewBuilder
     private var stepContent: some View {
         switch step {
-        case .welcome: OnboardingWelcomeStep(l10n: l10n, palette: palette)
+        case .welcome:
+            OnboardingWelcomeStep(
+                l10n: l10n,
+                palette: palette,
+                now: store.currentNow,
+                timeZone: store.currentTimeZone
+            )
         case .privacy: OnboardingPrivacyStep(l10n: l10n, palette: palette)
         case .profile:
             OnboardingProfileStep(

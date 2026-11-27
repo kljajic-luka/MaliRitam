@@ -15,16 +15,37 @@ struct RhythmClockCanvas: View {
     let innerHoleRadius: CGFloat
     let ringCount: Int
     let ringStep: CGFloat
+    let solarWindow: SolarDaylightWindow?
+    let increasedContrast: Bool
 
     var body: some View {
         Canvas { context, canvasSize in
             let canvasCenter = CGPoint(x: canvasSize.width / 2.0, y: canvasSize.height / 2.0)
             let bandInner = max(10.0, innerHoleRadius - max(4.0, ringStep * 0.45))
             let bandOuter = outerRadius + max(4.0, ringStep * 0.45)
+            let rimWidth: CGFloat = increasedContrast ? 4.5 : 3.5
+            let rimInner = bandOuter + 1.5
+            let rimOuter = rimInner + rimWidth
 
             drawNightBand(in: context, center: canvasCenter, bandInner: bandInner, bandOuter: bandOuter)
-            drawHourDial(in: context, center: canvasCenter, bandInner: bandInner, bandOuter: bandOuter)
-            drawConcentricBaseRings(in: context, center: canvasCenter)
+            RhythmRingRenderer.drawSolarTwilightRim(
+                in: context,
+                spec: SolarRimSpec(
+                    center: canvasCenter, innerRadius: rimInner, outerRadius: rimOuter,
+                    solarTimes: solarWindow, increasedContrast: increasedContrast
+                ),
+                palette: palette
+            )
+            drawHourDial(
+                in: context, center: canvasCenter, bandInner: bandInner, bandOuter: bandOuter, rimOuter: rimOuter)
+            RhythmRingRenderer.drawConcentricRings(
+                in: context,
+                spec: ConcentricRingsSpec(
+                    center: canvasCenter, days: visibleDays, selectedIndex: clampedSelectedIndex,
+                    outerRadius: outerRadius, ringStep: ringStep, ringCount: ringCount, skipSelectedArcs: true
+                ),
+                palette: palette
+            )
         }
     }
 
@@ -51,9 +72,10 @@ struct RhythmClockCanvas: View {
         in context: GraphicsContext,
         center canvasCenter: CGPoint,
         bandInner: CGFloat,
-        bandOuter: CGFloat
+        bandOuter: CGFloat,
+        rimOuter: CGFloat
     ) {
-        let hourLabelRadius = bandOuter + (labelMargin * 0.48)
+        let hourLabelRadius = max(bandOuter + (labelMargin * 0.48), rimOuter + 9.0)
         for hour in stride(from: 0, to: 24, by: 3) {
             let rad = RhythmClockGeometry.angle(forMinute: Double(hour) * 60.0).radians
             let cosA = cos(rad)
@@ -76,54 +98,6 @@ struct RhythmClockCanvas: View {
                 .font(.number(.caption, weight: .medium))
                 .foregroundStyle(palette.secondaryText)
             context.draw(labelText, at: labelPoint, anchor: .center)
-        }
-    }
-
-    private func drawConcentricBaseRings(in context: GraphicsContext, center canvasCenter: CGPoint) {
-        for ringIndex in 0..<ringCount {
-            let radius = outerRadius - CGFloat(ringIndex) * ringStep
-            let isSelected = (ringIndex == clampedSelectedIndex)
-            let lineWidth: CGFloat = isSelected ? 7.0 : 4.5
-            let trackRect = CGRect(
-                x: canvasCenter.x - radius, y: canvasCenter.y - radius, width: radius * 2.0, height: radius * 2.0
-            )
-            context.stroke(
-                Path(ellipseIn: trackRect),
-                with: .color(palette.border.opacity(isSelected ? 0.65 : 0.30)),
-                lineWidth: lineWidth
-            )
-
-            guard !isSelected, ringIndex < visibleDays.count else { continue }
-            let day = visibleDays[ringIndex]
-            drawUnselectedSleepArcs(in: context, center: canvasCenter, radius: radius, sleepArcs: day.sleepArcs)
-            RhythmClockGeometry.drawFeedDots(
-                in: context,
-                center: canvasCenter,
-                radius: radius,
-                feedPoints: day.feedPoints,
-                style: RhythmFeedDotStyle(isSelected: false, palette: palette)
-            )
-        }
-    }
-
-    private func drawUnselectedSleepArcs(
-        in context: GraphicsContext,
-        center canvasCenter: CGPoint,
-        radius: CGFloat,
-        sleepArcs: [RhythmSleepArc]
-    ) {
-        for arc in sleepArcs {
-            let start = RhythmClockGeometry.angle(forMinute: arc.startMinuteOfDay)
-            let clampedEndMinute = max(arc.startMinuteOfDay + 1.0, arc.endMinuteOfDay)
-            let end = RhythmClockGeometry.angle(forMinute: min(1440.0, clampedEndMinute))
-            var arcPath = Path()
-            arcPath.addArc(center: canvasCenter, radius: radius, startAngle: start, endAngle: end, clockwise: false)
-            let baseColor = arc.isNight ? palette.chartNightSleep : palette.chartDaySleep
-            context.stroke(
-                arcPath,
-                with: .color(baseColor.opacity(0.45)),
-                style: StrokeStyle(lineWidth: 4.5, lineCap: .butt)
-            )
         }
     }
 }

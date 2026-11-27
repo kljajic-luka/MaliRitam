@@ -6,6 +6,7 @@ and secret-hygiene linter for Mali Ritam / Little Rhythm (Linux & macOS).
 from __future__ import annotations
 
 import json
+import os
 import plistlib
 import re
 import sys
@@ -91,6 +92,7 @@ def main() -> int:
         ios_root / "LittleRhythmCore/Sources/RhythmContent/MomSupportCatalog.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/FamilyPostcardFormatter.swift",
+        ios_root / "LittleRhythmCore/Sources/RhythmContent/RitamExportBuilder.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/FeedbackMessageBuilder.swift",
     ]
     swift_files = [p for d in swift_dirs for p in sorted(d.rglob("*.swift"))] + core_catalogs
@@ -136,9 +138,7 @@ def main() -> int:
 
     # 4. Secret / sensitive artifact hygiene inside ios/
     forbidden_exts = (".p8", ".p12", ".cer", ".mobileprovision", ".mrbak", ".env")
-    for p in ios_root.rglob("*"):
-        if not p.is_file():
-            continue
+    for p in _iter_ios_files(ios_root):
         if p.name.startswith(".env") or p.name == "Local.xcconfig" or p.suffix.lower() in forbidden_exts:
             violations.append(f"Forbidden secret/artifact file inside ios/: {p.relative_to(repo_root)}")
 
@@ -366,8 +366,18 @@ def check_hollow_tests_source(src: str, rel_path: str) -> tuple[int, list[str]]:
     return test_count, errors
 
 
+def _iter_ios_files(ios_root: Path) -> list[Path]:
+    files: list[Path] = []
+    for root, dirs, names in os.walk(ios_root):
+        dirs[:] = sorted(d for d in dirs if d not in (".build", ".git", "DerivedData"))
+        root_path = Path(root)
+        for name in sorted(names):
+            files.append(root_path / name)
+    return files
+
+
 def check_cloudkit_and_hollow_tests(ios_root: Path, repo_root: Path, violations: list[str]) -> tuple[int, int]:
-    all_swift = [p for p in sorted(ios_root.rglob("*.swift")) if ".build" not in p.parts]
+    all_swift = [p for p in _iter_ios_files(ios_root) if p.suffix == ".swift"]
     total_tests = 0
     for path in all_swift:
         rel, src = str(path.relative_to(repo_root)), path.read_text(encoding="utf-8")

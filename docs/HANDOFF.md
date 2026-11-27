@@ -2,34 +2,36 @@
 
 > **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Task Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) | **`ADR-027` WOW Spec:** [`docs/design/2026-11-27-wow-effect-and-versioning-spec.md`](design/2026-11-27-wow-effect-and-versioning-spec.md) | **`ADR-028` AI Spec:** [`docs/design/2026-11-27-calm-ai-companion-v120.md`](design/2026-11-27-calm-ai-companion-v120.md)
 
-- **Handoff Timestamp (UTC):** `2026-11-27T12:26:00Z`
-- **Outgoing Account / Environment:** `Account: C` (Governance / Tooling) · PR `#61` (`chore/windows-hook-compat`) · Linux Devbox (Antigravity)
+- **Handoff Timestamp (UTC):** `2026-11-27T15:40:00Z`
+- **Outgoing Account / Environment:** `Account: B -> A -> A -> C` · Branch `feat/wow-001-004-signature-craft-wave` (`WOW-001`..`004`) · WSL2 Ubuntu Swift `6.3.2` + SwiftLint `0.65.1`
 - **Active Founder Hardware Mode:** **`iPad + iPhone Only` (MacBook is broken / unavailable — NEVER ask the Product Owner for local Mac/Xcode commands or cable installs)**
-- **Verified `main` Baseline:** `#61` (`5482a73`) — `135/135` Linux `@Test` cases across `23` suites, `401/401` bilingual keys, `46/46` CLI checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `SQLite v3` zero-DDL intact.
+- **Verified Branch State:** `WOW-001`..`004` (`ADR-027`, `SQLite v3` zero-DDL) — `148/148` Linux `@Test` cases across `27` suites, `419/419` bilingual keys, `50` CLI checks (`CoreTestRunner/main.swift`, `BLOCKED (no Mac — iPad/iPhone only)` for live macOS execution), `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS.
 
-## Completed in Current Session (Windows Cross-Platform Hook Compatibility · PR #61 Merged)
+## Completed in Current Session (`ADR-027` Signature WOW Wave · `WOW-001`..`004`)
 
-1. **Updated `.agents/hooks.json` to Portable Python Invocations:**
-   - Switched both `PreToolUse` (`secret-and-quarantine-guard`) and `Stop` (`handoff-drift-check`) commands from Unix shebang-dependent `./scripts/hooks/<script>.py` to `python3 scripts/hooks/<script>.py || python scripts/hooks/<script>.py`.
-   - Resolves tool execution blocking on local Windows Gemini 4 Neon sessions (where Windows cannot spawn `.py` files directly as binaries) while maintaining full Linux and macOS compatibility.
-2. **Added Static Sensor in `scripts/hooks/test-hooks.py`:**
-   - Added Sensor #5 to prevent regression by asserting that all hook commands in `.agents/hooks.json` do not rely on `./` shebang execution and invoke python portably (`20/20` sensors verified).
-3. **Synchronized Living Docs & Changelog:**
-   - Appended fix note to `ios/CHANGELOG.md` under `## [Unreleased]` -> `### Fixed`.
-   - Updated `docs/TASK_BOARD.md` and this handoff checkpoint.
+1. **`WOW-001` (`Account: B`, Core Domain, Solar Math & Export Privacy Builder):**
+   - Added `CircadianWelcomeResolver` (`23:00..<05:00` `.lateNight` window), `ThemeResolver.resolve(..., hasCompletedOnboarding:)`, `SerbianFormatter.formatWorldDayLabel` (`"Dan 1..100 na ovom svetu"` / `"Day 1..100 in this world"`), `SolarEphemeris` + ~90-timezone `SolarTimezoneCoordinates` + `SolarEphemerisCache`, `RitamExportModels`, and `RitamExportBuilder` (registered in `scripts/lint-copy.py` and `ios/scripts/audit_copy_and_release.sh`).
+   - Added `UserPreferences.hasPlayedFirstLogSettle` (`decodeIfPresent`, skipped on `>= 1` CSV/backup imports, reset on `eraseAllLocalData()`), isolated `DatabaseLocator.visualExportTempDirectoryURL()` (`visual-exports/`), and `#if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES`-only `-UITestClockISO` / `-UITestTimeZone` launch flags (`ZERO_LEAKS`-audited).
+2. **`WOW-002` (`Account: A`, Circadian Welcome, First-Log Settle & Shared Ring + Solar Rim):**
+   - Wired zero-flash 3 a.m. Night v3 onboarding in `RootView` + `.sleeping` welcome mascot & gender-neutral `ti`-form copy in `OnboardingWelcomeStep`.
+   - Wired `"Dan N na ovom svetu"` header and one-time `+120 ms` post-dismiss `1.1 s` `.resting` first-log settle via `HomeFirstLogSettleModifier` (zero extra haptic, Undo-safe empty `.sleeping` mascot, `Reduce Motion` `.opacity`).
+   - Extracted shared pure-`Canvas` `RhythmRingRenderer` (`0` `.glassEffect()`) and painted the cached outer `3.5 pt` (`4.5 pt` Increased Contrast) solar twilight rim on `RhythmClockCanvas` while keeping inner `drawNightBand` fixed at `20:00–06:30`, plus `ritam.share` on `RitamView`.
+3. **`WOW-003` (`Account: A`, Transparent `"Ritam Sticker"` & Matte `"Ritam Razglednica"` Export):**
+   - Built pure-SwiftUI `RitamStickerExportView` (`1080×1080`, transparent alpha, counts OFF default, nickname forced OFF, matte checkerboard preview backdrop only) and `RitamPostcardExportView` (`1080×1350`, opaque matte, counts ON / nickname OFF), `@MainActor` `ImageRenderer` (`scale = 3.0`, `.nonLinear`, `> 300 ms` waiting mascot, `UTType.png.identifier` clipboard copy, `visual-exports/` `UIActivityViewController` bridge), static zero-PII `DiagnosticsManager` tokens, and smart `FamilyPostcardSheet` defaults + 0-log calm state.
+4. **`WOW-004` (`Account: C`, CLI Harness, Belgrade `03:17` XCUITest Tour & Docs Sync):**
+   - Added 4 `ADR-027` checks (`50` total) in `CoreTestRunner/main.swift`, `testWowSignatureBelgradeNightTour()` (`2026-11-27T02:17:00Z`, `Europe/Belgrade`) in `MotionTourUITests.swift`, and synchronized `ios/CHANGELOG.md` + living docs.
 
 ## Latest Verification Evidence
 
-- **Local Linux `./scripts/check.sh --quiet` + `python3 scripts/check-docs-drift.py --base origin/main`:** Verified `exit 0` (`135/135` core tests, `401/401` keys, `54/54` WCAG pairs, `63/63` hook tests & static sensors, `0` Swift files touched, all markdown links valid).
-- **`BLOCKED (no Mac — iPad/iPhone only)`:** Local Xcode / Simulator visual execution (scheduled via Codemagic video gate right after `WOW-001`..`004`).
+- **Local WSL2 Linux `./scripts/check.sh --base origin/main` + `swiftc -parse -swift-version 6`:** Verified `exit 0` (`148/148` `@Test` cases across `27` suites, `419/419` bilingual keys, `54/54` WCAG pairs, `63/63` hook tests, `check-site.py`, `swift-format` & `swiftlint` `0` violations).
+- **`BLOCKED (no Mac — iPad/iPhone only)`:** `xcodebuild`, `CoreTestRunner` macOS execution, `MotionTourUITests` Simulator run, and `RhythmBackup` (`CryptoKit`/`CommonCrypto`).
 - **`BLOCKED (needs TestFlight on iPhone)`:** Physical iPhone 3–5 night validation (Build #1 target ~8 December 2026).
 
 ## Single Recommended Next Mission
 
-- **`Account: B -> A -> A -> C` (1 Autonomous Multi-Subagent Session, `Workspace: "inherit"`) — Implement `ADR-027` Pre-Build-#1 Signature WOW Wave (`WOW-001` → `WOW-004`, `SQLite v3` Zero-DDL):** Execute `WOW-001` (Core/Solar/ExportBuilder + `lint-copy.py` registration + UITest clock/tz flags), `WOW-002` (Zero-flash 3 a.m. Welcome + First-Log Settle + shared `RhythmRingRenderer` + Solar Twilight Rim), `WOW-003` (Transparent Sticker & Matte Postcard Export in `FamilyPostcardSheet`), and `WOW-004` (CLI Harness, XCUITests, Belgrade `03:17` `MotionTourUITests` & Docs Sync) sequentially with fresh read-only `research` `/independent-review` after each slice -> trigger Codemagic simulator video review on iPad -> cut **TestFlight Build #1 (~8 Dec)**. *(When ready to build `v1.2.0` after `v1.1.0` Pro ships, begin with `COMP-120-1` on `Account: B` using `docs/design/2026-11-27-calm-ai-companion-v120.md`.)*
+- **`Account: C` + Founder iPad Safari — Codemagic Simulator Video Gate & TestFlight Build #1 (~8 Dec Target):** Trigger `codemagic.yaml` (`ios-screenshots` workflow) to record and review the deterministic Belgrade `03:17` WOW tour `.mp4` on iPad -> complete iPad Safari App Store Connect / Cloudflare setup (`ios/QA_DEVICE_RUNBOOK.md` §1) -> trigger `.github/workflows/testflight-upload.yml` **Build #1** -> validate 3–5 nights on physical iPhone (`ios/QA_DEVICE_RUNBOOK.md` §6).
 
 ## Do-Not-Touch / Warnings for Next Agent
 
-- **Zero SQLite DDL Changes:** Keep `PRAGMA user_version = 3` and `JSONBackupCodec.schemaVersion = 2` untouched through TestFlight Build #1 (`ADR-028` is strictly staged for **`v1.2.0`**).
-- **SwiftPM & Copy-Linter Boundary (`ADR-027`):** Keep `RitamExportModels` + `SolarEphemeris` in `RhythmDomain` and localized `RitamExportBuilder` in `RhythmContent` (registered in `scripts/lint-copy.py` & `ios/scripts/audit_copy_and_release.sh`; never scan `SolarEphemeris.swift` for Serbian `"sin"`).
+- **Zero SQLite DDL Changes:** `PRAGMA user_version = 3` and `JSONBackupCodec.schemaVersion = 2` remain untouched through TestFlight Build #1 (`ADR-028` is strictly `v1.2.0`).
 - **No MacBook Available & Quarantine Intact:** Never ask the Product Owner for local Mac/Xcode commands, never touch `legacy-web/`, and never re-ask decided rows `1`–`12` in [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md).

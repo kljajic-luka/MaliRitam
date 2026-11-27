@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none)* | — | — | Clean `main` — ready for **`WOW-001`..`004` (`ADR-027`)** (`Account B -> A -> A -> C`) | Ready |
+| **Pending** | `feat/wow-001-004-signature-craft-wave` | **B -> A -> A -> C** *(ADR-027 WOW Wave)* | `WOW-001`..`004` (`SQLite v3` zero-DDL): Circadian Welcome + Settle, NOAA Solar Rim, Transparent Sticker & Matte Postcard, Belgrade `03:17` Video Tour | Ready for PR & Founder merge approval |
 
 ## Recently Merged PRs
 

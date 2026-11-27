@@ -108,6 +108,49 @@ final class MotionTourUITests: XCTestCase {
         XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
     }
 
+    func testWowSignatureBelgradeNightTour() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-UITestResetLocalData",
+            "-UITestClockISO", "2026-11-27T02:17:00Z",
+            "-UITestTimeZone", "Europe/Belgrade",
+        ]
+        app.launch()
+        XCTAssertTrue(elementContaining(in: app, text: "Tišina u 03:17").waitForExistence(timeout: 12))
+        pauseForVideo(seconds: 1.2)
+        try auditTab(app, screen: "wow.belgrade0317.welcome")
+
+        tapAndPause(app.buttons["onboarding.next"])
+        tapAndPause(app.buttons["onboarding.next"])
+        tapAndPause(app.buttons["onboarding.skip"])
+        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+
+        tapAndPause(app.buttons["home.action.feed"])
+        tapAndPause(app.buttons["Zabeleži sada"])
+        pauseForVideo(seconds: 1.6)
+        try auditTab(app, screen: "wow.firstLogSettle")
+
+        tapAndPause(app.tabBars.buttons["Ritam"])
+        pauseForVideo(seconds: 1.0)
+        try auditTab(app, screen: "wow.ritamSolarRim")
+
+        tapAndPause(app.buttons["ritam.share"])
+        XCTAssertTrue(app.buttons["postcard.theme.toggle"].waitForExistence(timeout: 5))
+        pauseForVideo(seconds: 0.8)
+        try auditTab(app, screen: "wow.stickerNight")
+
+        tapAndPause(app.switches["postcard.toggle.counts"], required: false)
+        tapAndPause(app.buttons["postcard.theme.toggle"])
+        pauseForVideo(seconds: 0.8)
+        let postcardSeg = app.buttons["Razglednica"]
+        if postcardSeg.exists { tapAndPause(postcardSeg) }
+        try auditTab(app, screen: "wow.postcardPaper")
+
+        tapAndPause(app.buttons["Zatvori"].firstMatch)
+        let summary = "WOW Belgrade Night Tour accessibility issues:\n" + recordedAuditFailures.joined(separator: "\n")
+        XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
+    }
+
     private func tapAndPause(_ button: XCUIElement, required: Bool = true) {
         let exists = button.waitForExistence(timeout: 5)
         if required { XCTAssertTrue(exists) }

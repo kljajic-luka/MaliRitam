@@ -18,7 +18,8 @@ public enum ThemeResolver {
         autoNightHoursEnabled: Bool,
         systemIsDark: Bool,
         now: Date,
-        timeZone: TimeZone
+        timeZone: TimeZone,
+        hasCompletedOnboarding: Bool = true
     ) -> ResolvedTheme {
         switch preference {
         case .day:
@@ -27,6 +28,9 @@ public enum ThemeResolver {
             return .night
         case .system:
             if systemIsDark {
+                return .night
+            }
+            if !hasCompletedOnboarding && CircadianWelcomeResolver.isLateNightOnboardingWindow(now, in: timeZone) {
                 return .night
             }
             if autoNightHoursEnabled && isNurseryNightHour(now, in: timeZone) {
