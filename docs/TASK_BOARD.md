@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none)* | — | — | Clean `main` — ready for **`WOW-001`..`004` (`ADR-027`)** (`Account B -> A -> A -> C`) | Ready |
+| **#61** (pending) | `chore/windows-hook-compat` | **Account C** *(Governance / Tooling)* | Cross-platform `python3 \|\| python` commands in `.agents/hooks.json` + sensor 5 in `test-hooks.py` | In Flight |
 
 ## Recently Merged PRs
 
