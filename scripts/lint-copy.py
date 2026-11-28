@@ -239,6 +239,14 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                     f"WCAG AA contrast failure in NurseryPalette.{theme}: "
                     f"onAccentText on accent is {ratio:.2f}:1 (< 4.50:1)"
                 )
+        if "accent" in tokens and "tonalActionFill" in tokens:
+            ratio = _contrast_ratio(tokens["accent"], tokens["tonalActionFill"])
+            checked += 1
+            if ratio < 4.5:
+                violations.append(
+                    f"WCAG AA contrast failure in NurseryPalette.{theme}: "
+                    f"accent on tonalActionFill is {ratio:.2f}:1 (< 4.50:1)"
+                )
         for chart_token in ("chartDaySleep", "chartNightSleep", "chartFeedMarker", "chartDiaperWet", "chartDiaperDirty"):
             if chart_token in tokens and "surface" in tokens:
                 ratio = _contrast_ratio(tokens[chart_token], tokens["surface"])

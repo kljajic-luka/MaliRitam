@@ -37,6 +37,8 @@ public enum UndoBannerState: Equatable, Sendable {
     case deleted(BabyEvent)
     case careCreated(CareEntry)
     case careDeleted(CareEntry)
+    case sleepTimerDiscarded(ActiveSleepDraft)
+    case feedTimerDiscarded(ActiveFeedDraft)
 
     public var id: UUID {
         switch self {
@@ -44,6 +46,10 @@ public enum UndoBannerState: Equatable, Sendable {
             return event.id
         case .careCreated(let entry), .careDeleted(let entry):
             return entry.id
+        case .sleepTimerDiscarded(let draft):
+            return draft.id
+        case .feedTimerDiscarded(let draft):
+            return draft.id
         }
     }
 
@@ -51,7 +57,7 @@ public enum UndoBannerState: Equatable, Sendable {
         switch self {
         case .created(let event), .deleted(let event):
             return event
-        case .careCreated, .careDeleted:
+        case .careCreated, .careDeleted, .sleepTimerDiscarded, .feedTimerDiscarded:
             return nil
         }
     }
@@ -60,7 +66,7 @@ public enum UndoBannerState: Equatable, Sendable {
         switch self {
         case .careCreated(let entry), .careDeleted(let entry):
             return entry
-        case .created, .deleted:
+        case .created, .deleted, .sleepTimerDiscarded, .feedTimerDiscarded:
             return nil
         }
     }
@@ -229,11 +235,12 @@ public final class AppStore {
         }
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty,
-              !trimmed.contains("$("),
-              let url = URL(string: trimmed),
-              url.scheme?.lowercased() == "https",
-              let host = url.host,
-              !host.isEmpty else {
+            !trimmed.contains("$("),
+            let url = URL(string: trimmed),
+            url.scheme?.lowercased() == "https",
+            let host = url.host,
+            !host.isEmpty
+        else {
             return nil
         }
         return url
@@ -325,7 +332,8 @@ public final class AppStore {
             let loadedCareEntries: [CareEntry]
             if let careService {
                 async let itemsTask = careService.fetchItems(babyId: prefs.activeBabyId, includeArchived: true)
-                async let entriesTask = careService.fetchEntries(babyId: prefs.activeBabyId, itemId: nil, from: nil, to: nil)
+                async let entriesTask = careService.fetchEntries(
+                    babyId: prefs.activeBabyId, itemId: nil, from: nil, to: nil)
                 (loadedCareItems, loadedCareEntries) = try await (itemsTask, entriesTask)
             } else {
                 loadedCareItems = []
@@ -640,6 +648,7 @@ public final class AppStore {
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
+        let discardedDraft = home.activeSleep
 
         do {
             let restored = try await service.discardSleepTimer()
@@ -648,6 +657,10 @@ public final class AppStore {
                 playUndoRewindHaptic()
             } else {
                 haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+                if let discardedDraft {
+                    showUndoBanner(.sleepTimerDiscarded(discardedDraft))
+                    postAccessibilityAnnouncement(l10n.undoTimerDiscardedBannerText, delayMilliseconds: 150)
+                }
             }
             await reloadAll()
         } catch {
@@ -774,6 +787,7 @@ public final class AppStore {
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
+        let discardedDraft = home.activeFeed
 
         do {
             let restored = try await service.discardFeedTimer()
@@ -782,6 +796,10 @@ public final class AppStore {
                 playUndoRewindHaptic()
             } else {
                 haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+                if let discardedDraft {
+                    showUndoBanner(.feedTimerDiscarded(discardedDraft))
+                    postAccessibilityAnnouncement(l10n.undoTimerDiscardedBannerText, delayMilliseconds: 150)
+                }
             }
             await reloadAll()
         } catch {
@@ -880,6 +898,18 @@ public final class AppStore {
                 playUndoRewindHaptic()
                 if wasRapidUndo { await recordUXFriction(.rapidUndo) }
                 postAccessibilityAnnouncement(l10n.undoDeletedVoiceOverAnnouncement)
+                await reloadAll()
+            case .sleepTimerDiscarded(let draft):
+                try await service.restoreSleepTimer(draft)
+                playUndoRewindHaptic()
+                if wasRapidUndo { await recordUXFriction(.rapidUndo) }
+                postAccessibilityAnnouncement(l10n.undoTimerRestoredVoiceOverAnnouncement)
+                await reloadAll()
+            case .feedTimerDiscarded(let draft):
+                try await service.restoreFeedTimer(draft)
+                playUndoRewindHaptic()
+                if wasRapidUndo { await recordUXFriction(.rapidUndo) }
+                postAccessibilityAnnouncement(l10n.undoTimerRestoredVoiceOverAnnouncement)
                 await reloadAll()
             }
         } catch {

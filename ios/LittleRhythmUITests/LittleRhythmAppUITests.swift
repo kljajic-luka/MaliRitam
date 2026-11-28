@@ -143,13 +143,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         startSleepButton.tap()
         waitUntilAbsent(startSleepButton)
 
-        XCTAssertTrue(app.staticTexts["Spavanje je u toku"].waitForExistence(timeout: 5))
-        let stopSleepButton = app.buttons["Zaustavi tajmer"]
-        XCTAssertTrue(stopSleepButton.exists)
-        tapScrollingIfNeeded(stopSleepButton, in: app)
-        let savedText = app.staticTexts["Sačuvano"]
-        XCTAssertTrue(savedText.waitForExistence(timeout: 5))
-        waitUntilAbsent(savedText, timeout: 6)
+        verifyCompactSleepTimerMenuAndStop(in: app)
     }
 
     private func verifyScienceAndRhythmTabs(in app: XCUIApplication) throws {
@@ -298,6 +292,29 @@ final class LittleRhythmAppUITests: XCTestCase {
 }
 
 extension LittleRhythmAppUITests {
+    fileprivate func verifyCompactSleepTimerMenuAndStop(in app: XCUIApplication) {
+        XCTAssertTrue(
+            app.descendants(matching: .any)["home.liveTimerSurface"].firstMatch.waitForExistence(timeout: 5)
+        )
+        let moreSleepButton = app.buttons["home.timer.sleep.more"]
+        XCTAssertTrue(moreSleepButton.waitForExistence(timeout: 5))
+        tapScrollingIfNeeded(moreSleepButton, in: app)
+        XCTAssertTrue(app.buttons["home.timer.sleep.menu.adjustStart"].waitForExistence(timeout: 5))
+        let discardSleepButton = app.buttons["home.timer.sleep.menu.discard"]
+        XCTAssertTrue(discardSleepButton.exists)
+        discardSleepButton.tap()
+        let undoDiscardButton = app.buttons["Vrati"]
+        XCTAssertTrue(undoDiscardButton.waitForExistence(timeout: 5))
+        undoDiscardButton.tap()
+
+        let stopSleepButton = app.buttons["home.timer.sleep.stop"]
+        XCTAssertTrue(stopSleepButton.waitForExistence(timeout: 5))
+        tapScrollingIfNeeded(stopSleepButton, in: app)
+        let savedText = app.staticTexts["Sačuvano"]
+        XCTAssertTrue(savedText.waitForExistence(timeout: 5))
+        waitUntilAbsent(savedText, timeout: 6)
+    }
+
     private func tapScrollingIfNeeded(_ element: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch
         let tabBarMinY = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame.minY : window.frame.maxY

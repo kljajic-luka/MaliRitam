@@ -1,6 +1,7 @@
 import LittleRhythmCore
 import SwiftUI
 
+/// Compact live sleep row inside `HomeLiveTimerSurface` (`CALM-UX-003` REQ-1..REQ-5).
 struct HomeActiveSleepStrip: View {
     let draft: ActiveSleepDraft
     @Bindable var store: AppStore
@@ -8,7 +9,9 @@ struct HomeActiveSleepStrip: View {
     let now: Date
     let timeZone: TimeZone
     let locale: AppLocale
-    var allowPulse: Bool = true
+    let isPrimary: Bool
+    let useNightTonal: Bool
+    let onOpenMore: () -> Void
     let onOpenEditActiveSleep: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -19,80 +22,72 @@ struct HomeActiveSleepStrip: View {
         let monotonic = store.currentMonotonicSample()
         let clockText = SerbianFormatter.formatClock24(draft.startedAtUtc, in: timeZone)
         let resumedMeta = store.activeResumedSleepMeta
+        let isResumed = resumedMeta != nil
 
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            headerRow(clockText: clockText)
+            titleRow(clockText: clockText)
+
+            LiveSleepElapsedText(
+                draft: draft,
+                store: store,
+                palette: palette,
+                locale: locale,
+                textStyle: isPrimary ? .largeTitle : .title2
+            )
 
             if let resumedMeta, resumedMeta.gapSeconds >= 60 {
                 ResumedTimerGapToggleChip(meta: resumedMeta, kind: .sleep, store: store, palette: palette)
             }
 
-            sleepTagsGrid
-
             noticeSection(monotonic: monotonic)
 
-            stopSleepButton
-
-            secondaryActions(isResumed: resumedMeta != nil)
+            actionRow
         }
-        .nurseryCard(palette: palette, strokeColor: palette.tintSleepInk)
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: Text(l10n.sleepAdjustStartTimeFullAction)) {
+            onOpenEditActiveSleep()
+        }
+        .accessibilityAction(
+            named: Text(isResumed ? l10n.cancelResumeKeepSavedAction : l10n.sleepDiscardTimerAction)
+        ) {
+            Task { await store.discardSleep() }
+        }
+    }
+
+    private var sleepTitleText: String {
+        if let firstTag = draft.tags.first {
+            return "\(l10n.actionSleep) · \(l10n.sleepTagTitle(firstTag))"
+        }
+        return l10n.actionSleep
     }
 
     @ViewBuilder
-    private func headerRow(clockText: String) -> some View {
-        let readout = LiveSleepElapsedText(
-            draft: draft,
-            store: store,
-            palette: palette,
-            locale: locale,
-            textStyle: .title2
-        )
+    private func titleRow(clockText: String) -> some View {
+        let titleLabel = HStack(spacing: NotebookSpacing.xs) {
+            Circle()
+                .fill(palette.tintSleepInk)
+                .frame(width: 7, height: 7)
+                .accessibilityHidden(true)
+            Text(sleepTitleText)
+                .titleRounded(.subheadline, weight: .semibold)
+                .foregroundStyle(palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        let sinceLabel = Text("\(l10n.liveTimerSincePrefix) \(clockText)")
+            .font(.subheadline)
+            .monospacedDigit()
+            .foregroundStyle(palette.secondaryText)
 
         if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                activeSleepHeaderMeta(clockText: clockText)
-                readout
+            VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                titleLabel
+                sinceLabel
             }
         } else {
-            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.sm) {
-                activeSleepHeaderMeta(clockText: clockText)
+            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
+                titleLabel
                 Spacer(minLength: NotebookSpacing.xs)
-                readout
-                    .layoutPriority(1)
-            }
-        }
-    }
-
-    private var sleepTagsGrid: some View {
-        LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 108), spacing: NotebookSpacing.xs)],
-            alignment: .leading,
-            spacing: NotebookSpacing.xs
-        ) {
-            ForEach(SleepTag.allCases, id: \.self) { tag in
-                let isSelected = draft.tags.contains(tag)
-                Button {
-                    var nextTags = draft.tags
-                    if isSelected {
-                        nextTags.removeAll { $0 == tag }
-                    } else {
-                        nextTags.append(tag)
-                    }
-                    Task {
-                        _ = await store.updateActiveSleep(startedAtUtc: draft.startedAtUtc, tags: nextTags)
-                    }
-                } label: {
-                    Text(l10n.sleepTagTitle(tag))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(
-                    NurseryChipButtonStyle(
-                        palette: palette,
-                        isSelected: isSelected,
-                        accent: palette.accent
-                    )
-                )
-                .disabled(store.isSubmitting)
+                sinceLabel
             }
         }
     }
@@ -106,101 +101,56 @@ struct HomeActiveSleepStrip: View {
         }
     }
 
-    private var stopSleepButton: some View {
-        Button {
-            Task { _ = await store.stopSleep() }
-        } label: {
-            Text(l10n.sleepStopAction)
-        }
-        .buttonStyle(
-            NurseryPrimaryButtonStyle(
-                backgroundColor: palette.accent,
-                foregroundColor: palette.onAccentText,
-                minHeight: NotebookSpacing.actionRowMinHeight
-            )
-        )
-        .disabled(store.isSubmitting)
-    }
-
-    @ViewBuilder
-    private func secondaryActions(isResumed: Bool) -> some View {
-        if dynamicTypeSize.isAccessibilitySize || isResumed {
-            VStack(spacing: NotebookSpacing.xs) {
-                adjustTimerButton
-                discardTimerButton(isResumed: isResumed)
+    private var actionRow: some View {
+        HStack(spacing: NotebookSpacing.xs) {
+            Button {
+                Task { _ = await store.stopSleep() }
+            } label: {
+                Text(l10n.sleepStopShortAction)
             }
-        } else {
-            HStack(spacing: NotebookSpacing.xs) {
-                adjustTimerButton
-                discardTimerButton(isResumed: false)
-            }
-        }
-    }
-
-    private func activeSleepHeaderMeta(clockText: String) -> some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-            HStack(spacing: NotebookSpacing.xs) {
-                HomeActivePulseDot(color: palette.tintSleepInk, isActive: allowPulse)
-                Image(systemName: "moon.stars.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(palette.tintSleepInk)
-                    .accessibilityHidden(true)
-                Text(l10n.sleepInProgressTitle)
-                    .titleRounded(.subheadline, weight: .semibold)
-                    .foregroundStyle(palette.tintSleepInk)
-                LiveActiveReduceMotionBadge(
-                    title: l10n.homeDanasSleepActive,
-                    tint: palette.tintSleepInk,
-                    palette: palette
+            .buttonStyle(
+                NurseryPrimaryButtonStyle.liveTimerAction(
+                    palette: palette,
+                    isTonal: useNightTonal,
+                    minHeight: 48
                 )
-            }
+            )
+            .disabled(store.isSubmitting)
+            .accessibilityIdentifier("home.timer.sleep.stop")
 
-            Text("\(l10n.sleepStartedAtPrefix) \(clockText)")
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(palette.secondaryText)
-        }
-    }
-
-    private var adjustTimerButton: some View {
-        Button {
-            onOpenEditActiveSleep()
-        } label: {
-            Text(l10n.sleepAdjustStartAction)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(
-            NurseryChipButtonStyle(
+            HomeLiveMoreButton(
+                label: l10n.liveTimerMoreOptionsLabel,
                 palette: palette,
-                isSelected: false,
-                accent: palette.accent
+                action: onOpenMore
             )
-        )
+            .accessibilityIdentifier("home.timer.sleep.more")
+        }
     }
+}
 
-    private func discardTimerButton(isResumed: Bool) -> some View {
-        Button {
-            Task { await store.discardSleep() }
-        } label: {
-            Text(isResumed ? l10n.cancelResumeKeepSavedAction : l10n.sleepDiscardTimerAction)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.warningAccent)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
-                .padding(.horizontal, NotebookSpacing.sm)
-                .padding(.vertical, NotebookSpacing.xs)
-                .background(
-                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                        .fill(palette.elevatedSurface)
-                )
+/// Shared `48 × 48 pt` `•••` button for Home's live timer rows (`CALM-UX-003` REQ-2).
+struct HomeLiveMoreButton: View {
+    let label: String
+    let palette: NurseryPalette
+    let action: () -> Void
+
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+        let fill = palette.resolvedTheme == .night ? palette.surface : palette.background
+        Button(action: action) {
+            Image(systemName: "ellipsis")
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(palette.primaryText)
+                .frame(minWidth: 48, minHeight: 48)
+                .background(shape.fill(fill))
                 .overlay(
-                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                        .stroke(palette.border, lineWidth: 1)
+                    shape.strokeBorder(palette.border.opacity(0.65), lineWidth: 1 / max(displayScale, 1))
                 )
         }
         .buttonStyle(PressableButtonStyle())
-        .disabled(store.isSubmitting)
+        .accessibilityLabel(label)
     }
 }
 
@@ -244,6 +194,7 @@ struct ResumedTimerGapToggleChip: View {
 }
 
 /// Calm ADR-024 `timerActive` indicator (`opacity 1.0 <-> 0.75` over `2.4 s`, static under Reduce Motion).
+/// Retained for `FeedNursingTimerSection` inside the capture sheet.
 struct HomeActivePulseDot: View {
     let color: Color
     let isActive: Bool
@@ -292,7 +243,7 @@ struct HomeTimerNoticeStrip: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                .fill(palette.elevatedSurface)
+                .fill(palette.surface)
         )
     }
 }

@@ -185,7 +185,7 @@ struct UndoBannerView: View {
     private var isCreationState: Bool {
         switch undoBanner {
         case .created, .careCreated: return true
-        case .deleted, .careDeleted: return false
+        case .deleted, .careDeleted, .sleepTimerDiscarded, .feedTimerDiscarded: return false
         }
     }
 

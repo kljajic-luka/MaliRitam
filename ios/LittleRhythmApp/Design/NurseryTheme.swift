@@ -17,6 +17,7 @@ public struct NurseryPalette: Sendable {
     public let sleepAccent: Color
     public let warningAccent: Color
     public let onAccentText: Color
+    public let tonalActionFill: Color
 
     // Soft category tints (~12% solid blends toward `surface`, ADR-024)
     public let tintFeed: Color
@@ -52,6 +53,7 @@ public struct NurseryPalette: Sendable {
         sleepAccent: Color(hex: 0x216052),
         warningAccent: Color(hex: 0x9E3B2B),
         onAccentText: Color(hex: 0xFFFFFF),
+        tonalActionFill: Color(hex: 0xE2ECE7),
         tintFeed: Color(hex: 0xF2E7E0),
         tintFeedInk: Color(hex: 0x944926),
         tintDiaper: Color(hex: 0xE2ECE7),
@@ -80,6 +82,7 @@ public struct NurseryPalette: Sendable {
         sleepAccent: Color(hex: 0x98D1BA),
         warningAccent: Color(hex: 0xE08A79),
         onAccentText: Color(hex: 0x101413),
+        tonalActionFill: Color(hex: 0x1E352E),
         tintFeed: Color(hex: 0x2E2B25),
         tintFeedInk: Color(hex: 0xE29E78),
         tintDiaper: Color(hex: 0x26312D),
