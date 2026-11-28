@@ -287,6 +287,7 @@ struct SleepTagSelector: View {
 
 struct CaptureNoteInputSection: View {
     let title: String
+    let placeholder: String
     @Binding var text: String
     let palette: NurseryPalette
 
@@ -294,7 +295,7 @@ struct CaptureNoteInputSection: View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             CaptureSectionLabel(text: title, palette: palette)
 
-            notebookTextField(title, text: $text, palette: palette)
+            notebookTextField(placeholder, text: $text, palette: palette)
 
             if !text.isEmpty {
                 let isOverLimit = text.count > EventValidator.maxNoteLength

@@ -3,8 +3,8 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-27T21:15:00Z`
-- **Verified `main` Head:** `#63` (`a2a41f7`) + `#64` (`62d1390`) + `#65` (`223516b`) + `#66` — **`148/148` tests across `27` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
+- **Last Updated (UTC):** `2026-11-28T13:05:00Z`
+- **Verified `main` Head:** `#63` (`a2a41f7`) + `#64` (`62d1390`) + `#65` (`223516b`) + `#66` + **PR-A (`fix/ux-p0-bugfix-sweep`)** — **`148/148` tests across `27` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
@@ -17,6 +17,7 @@
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **PR-A** | `fix/ux-p0-bugfix-sweep` | **Account A** *(UX P0 Bugfix Sweep)* | **IN PROGRESS / MERGING** — `Founder Decision #14` PR-A: `.contentTransition(.identity)` + `.lineLimit(1).fixedSize` + `.layoutPriority(1)` on 1 Hz live timers (`LiveElapsedText`, `HomeActiveSleepStrip`, `HomeActiveFeedStrip`), `l10n.notePlaceholder` in `CaptureNoteInputSection` across 5 sheets, removed blank `52 pt` mascot slot in `NaukaView`, and dropped redundant freshness suffix on resumable `HomeRecentEntriesSection` rows (`0` DDL, `0` new keys). |
 | **#65** | `223516b` | **Account A** *(AppStore Fix)* | **MERGED** — Fixed `AppStore.swift:485` `Int` to `Double` conversion for `recordLastBottleVolumeMl(_:)`. |
 | **#64** | `62d1390` | **Account A** *(CI / Compile / XCUITest)* | **MERGED** — Fixed Xcode 26 / Swift 6 compile issues, XCUITest timing & `codemagic.yaml` runner hardening. |
 | **#63** | `a2a41f7` | **Accounts B -> A -> A -> C** *(ADR-027 WOW Wave)* | **MERGED** — `WOW-001`..`004` (`SQLite v3` zero-DDL): Circadian Welcome (`23:00..<05:00` Night v3 onboarding) + `"Dan N na ovom svetu"` + `+120 ms` first-log settle, NOAA Solar Twilight Rim (`3.5 pt`/`4.5 pt` outer rim), transparent `"Ritam Sticker"` & matte `"Ritam Razglednica"` PNG export, `50` CLI checks, Belgrade `03:17` `MotionTourUITests`, `148/148` tests, `419/419` keys. |
