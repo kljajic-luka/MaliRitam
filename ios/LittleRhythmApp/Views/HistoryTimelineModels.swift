@@ -65,11 +65,16 @@ enum HistoryTimelineBuilder {
             grouped[key, default: []].append(item)
         }
 
-        let orderedKeys = HistoryDayGapBuilder.expandDayKeys(
-            loggedDateKeys: Array(grouped.keys),
-            now: now,
-            timeZone: timeZone
-        )
+        let orderedKeys: [String]
+        if filter == .all {
+            orderedKeys = HistoryDayGapBuilder.expandDayKeys(
+                loggedDateKeys: Array(grouped.keys),
+                now: now,
+                timeZone: timeZone
+            )
+        } else {
+            orderedKeys = grouped.keys.sorted(by: >)
+        }
 
         return orderedKeys.map { key in
             let items = (grouped[key] ?? []).sorted { lhs, rhs in

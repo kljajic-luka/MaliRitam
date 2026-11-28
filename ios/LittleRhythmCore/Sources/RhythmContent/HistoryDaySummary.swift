@@ -89,7 +89,8 @@ public struct HistoryDayFacts: Equatable, Sendable {
         }
 
         if tummyTimeMinutes > 0 {
-            parts.append("\(tummyTimeMinutes) min")
+            let suffix = locale == .srLatn ? "na stomaku" : "tummy"
+            parts.append("\(tummyTimeMinutes) min \(suffix)")
         }
 
         if careCount > 0 {

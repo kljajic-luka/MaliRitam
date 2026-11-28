@@ -22,6 +22,12 @@ struct PremiumPolishSession2Tests {
         let decodedExplicitFalse = try JSONDecoder().decode(UserPreferences.self, from: explicitFalseJSON)
         #expect(decodedExplicitFalse.hasCompletedOnboarding == true)
         #expect(decodedExplicitFalse.hasSeenFeedPadHint == false)
+
+        let encoded = try JSONEncoder().encode(
+            UserPreferences(hasCompletedOnboarding: true, hasSeenFeedPadHint: true)
+        )
+        let roundTripped = try JSONDecoder().decode(UserPreferences.self, from: encoded)
+        #expect(roundTripped.hasSeenFeedPadHint == true)
     }
 
     private func makeEvent(
@@ -34,6 +40,20 @@ struct PremiumPolishSession2Tests {
             enteredTimeZoneId: "Europe/Belgrade",
             enteredUtcOffsetSeconds: 3600,
             payload: payload,
+            createdAtUtc: date,
+            updatedAtUtc: date,
+            deletedAtUtc: deletedAt
+        )
+    }
+
+    private func makeCareEntry(at date: Date, deletedAt: Date? = nil) -> CareEntry {
+        CareEntry(
+            itemId: UUID(),
+            itemNameSnapshot: "Vitamin D",
+            actionVerb: .giving,
+            recordedAtUtc: date,
+            enteredTimeZoneId: "Europe/Belgrade",
+            enteredUtcOffsetSeconds: 3600,
             createdAtUtc: date,
             updatedAtUtc: date,
             deletedAtUtc: deletedAt
@@ -78,6 +98,23 @@ struct PremiumPolishSession2Tests {
         #expect(emptyFacts.isEmpty)
         #expect(emptyFacts.formattedSummary(locale: AppLocale.srLatn) == nil)
         #expect(emptyFacts.formattedSummary(locale: AppLocale.en) == nil)
+    }
+
+    @Test("HistoryDayFacts labels tummy time and counts active local care entries while ignoring deleted ones")
+    func historyDayFactsTummyTimeAndCareEntries() {
+        let base = Date(timeIntervalSince1970: 1_795_900_000)
+        let tummy = makeEvent(at: base, payload: .tummyTime(TummyTimeDetails(durationMinutes: 15)))
+        let activeCare = makeCareEntry(at: base.addingTimeInterval(900))
+        let deletedCare = makeCareEntry(
+            at: base.addingTimeInterval(1200),
+            deletedAt: base.addingTimeInterval(1300)
+        )
+
+        let facts = HistoryDayFacts.compute(events: [tummy], careEntries: [activeCare, deletedCare])
+        #expect(facts.tummyTimeMinutes == 15)
+        #expect(facts.careCount == 1)
+        #expect(facts.formattedSummary(locale: AppLocale.srLatn) == "15 min na stomaku · 1 unos nege")
+        #expect(facts.formattedSummary(locale: AppLocale.en) == "15 min tummy · 1 care note")
     }
 
     @Test("HistoryDayGapBuilder inserts empty days within recent window without fabricating pre-install days")

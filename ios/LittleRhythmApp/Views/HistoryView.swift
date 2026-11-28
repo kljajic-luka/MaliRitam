@@ -14,7 +14,6 @@ public struct HistoryView: View {
 
     @State private var editingEvent: BabyEvent?
     @State private var editingCareEntry: CareEntry?
-    @State private var deleteConfirmHapticCount = 0
     @State private var showCareManagementFallback = false
 
     public init(store: AppStore, palette: NurseryPalette, onOpenCareManagement: (() -> Void)? = nil) {
@@ -42,7 +41,6 @@ public struct HistoryView: View {
             timelineList
         }
         .background(palette.background)
-        .haptic(.destructiveConfirm, trigger: deleteConfirmHapticCount)
         .sheet(item: $editingEvent) { event in
             sheetStyled(EventEditSheet(store: store, palette: palette, event: event))
         }
@@ -263,7 +261,6 @@ public struct HistoryView: View {
     }
 
     private func deleteImmediatelyWithUndo(_ item: HistoryTimelineItem) {
-        deleteConfirmHapticCount += 1
         switch item {
         case .event(let event): Task { await store.deleteEvent(id: event.id) }
         case .care(let entry): Task { await store.deleteCareEntry(id: entry.id) }

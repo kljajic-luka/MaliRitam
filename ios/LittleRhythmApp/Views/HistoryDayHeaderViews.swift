@@ -83,6 +83,8 @@ struct HistoryTimeColumn: View {
     let palette: NurseryPalette
     let fixedColumn: Bool
 
+    @ScaledMetric(relativeTo: .subheadline) private var columnWidth: CGFloat = 62
+
     static func offsetSuffix(for date: Date, enteredOffset: Int, in timeZone: TimeZone) -> String? {
         let currentOffset = timeZone.secondsFromGMT(for: date)
         guard enteredOffset != currentOffset else { return nil }
@@ -95,11 +97,13 @@ struct HistoryTimeColumn: View {
                 .number(.subheadline, weight: .semibold)
                 .foregroundStyle(palette.primaryText)
                 .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
             if let endClock {
                 Text("–\(endClock)")
                     .number(.caption, weight: .medium)
                     .foregroundStyle(palette.secondaryText)
                     .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
             }
             if let offsetSuffix {
                 Text(offsetSuffix)
@@ -107,9 +111,10 @@ struct HistoryTimeColumn: View {
                     .monospacedDigit()
                     .foregroundStyle(palette.secondaryText)
                     .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
             }
         }
-        .frame(width: fixedColumn ? 56 : nil, alignment: .leading)
+        .frame(minWidth: fixedColumn ? columnWidth : nil, alignment: .leading)
     }
 }
 
