@@ -40,6 +40,7 @@ See [`references/raroque-method-and-anti-ai.md`](references/raroque-method-and-a
 - Vertical "card soup" (5–7 full-width `1 pt`-bordered containers stacked down `Početna`) or shadowed card wrappers around every list row.
 - Layout-shifting top banners or `400 ms+` post-commit modal save holds that delay dismissal.
 - `TimelineView` `1.0 s` ticks wrapping an entire `ScrollView` instead of an isolated leaf `LiveElapsedText` view.
+- Live digits sharing a row with variable-width content, or 1 Hz timers using `.numericText()` / per-tick animation (`R1`), or duplicate "in progress" signals across Home surfaces while a timer runs (`R2`).
 - Raw `CHHapticEngine()` without `playsHapticsOnly = true` or un-clamped high-sharpness night haptics (`> 0.28` sharpness during `21:00–07:00`).
 - One uniform corner radius everywhere (ignoring inner `<` outer concentric nesting) or identical spacing flattening hierarchy.
 - Generic fade-and-slide entrance animations slapped onto every view or replayed on every tab switch.
@@ -53,6 +54,13 @@ See [`references/raroque-method-and-anti-ai.md`](references/raroque-method-and-a
 - **Audio-safe sculpted `CoreHaptics`:** `playsHapticsOnly = true`, 6 distinct envelopes (`<= 140 ms`), and dual-axis Night Calm (`21:00–07:00`) clamping (`sharpness <= 0.20–0.28`, `intensity * 0.60`, zero night press-in).
 - **Kowalski frequency-gated motion:** `80 ms` `0.97` `press`, zero-bounce `.snappy` `0.22 s` `select` & `0.28 s` `number`, `.symbolEffect(.replace.downUp.byLayer)`, and `160 ms` `Reduce Motion` crossfades + static semantic active-timer badge.
 - **Disciplined SF Symbols** (`.regular` lists, `.semibold` primary actions, `.hierarchical` category icons, outline -> `.fill` tabs) and curated **gouache hedgehog 02** mascot on empty/waiting/onboarding states.
+- **R1 — Live-digit width safety:**
+  - Live timer digits always get their own line, or a guaranteed full width (`.lineLimit(1)`, `.fixedSize()`, `.layoutPriority(1)`). They never share a row with variable-width text or controls.
+  - 1 Hz timers never use `.numericText()` or a per-tick animation; use `.contentTransition(.identity)`.
+  - `.numericText()` stays only for counters that change because something was saved.
+- **R2 — One "in progress" signal:**
+  - While a timer runs, the live row is the only place that says so.
+  - Other surfaces hide their duplicate. For example, the Danas sleep line hides, and the "Poslednji podoj · pre X" hero hides while nursing runs.
 
 ## 5. Motion Spec Table Template (Required in Every UI PR Body)
 
@@ -86,4 +94,7 @@ The Product Owner has **iPad + iPhone only (no MacBook)** and CI runs on a **`$0
 - **Label unavailable checks honestly:**
   - `BLOCKED (no Mac — iPad/iPhone only)` — Xcode build, iOS Simulator `XCUITest`, `performAccessibilityAudit()`, Tier 4 screenshot matrix, and Tier 4 simulator motion video recording.
   - `BLOCKED (needs TestFlight on iPhone)` — real CoreHaptics tactile feel, 3 a.m. dark-room OLED glare comfort, and one-thumb reach on physical iPhone.
-- **When visual checks unblock:** Inspect Tier 4 screenshots + simulator motion video in Session 13 (after Actions quota reset), then complete real-device 3 a.m. QA on Build #1 via TestFlight and fold notes into Session 14.
+- **Codemagic visual gate (every UI PR):** Codemagic simulator captures for every UI PR MUST:
+  - be taken `>= 1.2 s` after animations settle, in **BOTH** Day and Night
+  - include, whenever the PR touches them: Home with both timers running (Night), Ritam Day + Night, every capture sheet, and the Home empty state.
+- **When visual checks unblock:** Inspect Tier 4 / Codemagic screenshots + simulator motion video on iPad, then complete real-device 3 a.m. QA on Build #1 via TestFlight.

@@ -3,8 +3,8 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-28T13:05:00Z`
-- **Verified `main` Head:** `#63` (`a2a41f7`) + `#64` (`62d1390`) + `#65` (`223516b`) + `#66` + **PR-A (`fix/ux-p0-bugfix-sweep`)** — **`148/148` tests across `27` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
+- **Last Updated (UTC):** `2026-11-28T13:15:00Z`
+- **Verified `main` Head:** `#63` (`a2a41f7`) + `#64` (`62d1390`) + `#65` (`223516b`) + `#66` + `#69` (`34102ec`, PR-A) — **`148/148` tests across `27` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
@@ -17,7 +17,7 @@
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
-| **PR-A** | `fix/ux-p0-bugfix-sweep` | **Account A** *(UX P0 Bugfix Sweep)* | **IN PROGRESS / MERGING** — `Founder Decision #14` PR-A: `.contentTransition(.identity)` + `.lineLimit(1).fixedSize` + `.layoutPriority(1)` on 1 Hz live timers (`LiveElapsedText`, `HomeActiveSleepStrip`, `HomeActiveFeedStrip`), `l10n.notePlaceholder` in `CaptureNoteInputSection` across 5 sheets, removed blank `52 pt` mascot slot in `NaukaView`, and dropped redundant freshness suffix on resumable `HomeRecentEntriesSection` rows (`0` DDL, `0` new keys). |
+| **#69** | `34102ec` | **Account A** *(UX P0 Bugfix Sweep · PR-A)* | **MERGED** — `Founder Decision #14` PR-A: `.contentTransition(.identity)` + `.lineLimit(1).fixedSize` + `.layoutPriority(1)` on 1 Hz live timers (`LiveElapsedText`, `HomeActiveSleepStrip`, `HomeActiveFeedStrip`), `l10n.notePlaceholder` in `CaptureNoteInputSection` across 5 sheets, removed blank `52 pt` mascot slot in `NaukaView`, and dropped redundant freshness suffix on resumable `HomeRecentEntriesSection` rows (`0` DDL, `0` new keys). |
 | **#65** | `223516b` | **Account A** *(AppStore Fix)* | **MERGED** — Fixed `AppStore.swift:485` `Int` to `Double` conversion for `recordLastBottleVolumeMl(_:)`. |
 | **#64** | `62d1390` | **Account A** *(CI / Compile / XCUITest)* | **MERGED** — Fixed Xcode 26 / Swift 6 compile issues, XCUITest timing & `codemagic.yaml` runner hardening. |
 | **#63** | `a2a41f7` | **Accounts B -> A -> A -> C** *(ADR-027 WOW Wave)* | **MERGED** — `WOW-001`..`004` (`SQLite v3` zero-DDL): Circadian Welcome (`23:00..<05:00` Night v3 onboarding) + `"Dan N na ovom svetu"` + `+120 ms` first-log settle, NOAA Solar Twilight Rim (`3.5 pt`/`4.5 pt` outer rim), transparent `"Ritam Sticker"` & matte `"Ritam Razglednica"` PNG export, `50` CLI checks, Belgrade `03:17` `MotionTourUITests`, `148/148` tests, `419/419` keys. |
@@ -51,18 +51,19 @@
 
 - **`BLOCKED (waiting on Apple Developer approval — submitted < 7 days ago):` Apple Developer Program (`$99/yr`, Individual)** — Paid, waiting on Apple approval; **contact Apple Developer Support if still pending around `4 Dec 2026`**. Once approved, App Name reservation (`Mali Ritam` / `Little Rhythm`) + explicit Bundle IDs & App Group setup unblock from iPad Safari (`ios/QA_DEVICE_RUNBOOK.md` §1), plus 5-minute Cloudflare Pages deploy of `site/` (`site/README.md`).
 - **`BLOCKED (billing / $0 spending limit until ~1 December 2026, Europe/Belgrade):` GitHub Actions Runners** — Monthly Actions spending limit is exhausted; PR checks may fail to start with a spending-limit error until ~1 Dec 2026 (not a PR/test failure). Per **Founder Decision #13**, we will use the GitHub macOS-only pipeline after the `~1 Dec` reset (accepted risk; re-plan if quota ever blocks a hotfix).
-- **`NEXT BEFORE BUILD #1 (Apple approval + ~5 days):` Light Freeze Pre-Pilot Readiness Queue (`Founder Decision #13`)** — Keep `ADR-004` intact; ship `(2)` backup nudge + welcome warning, `(3)` MetricKit crash signature in diagnostics summary, `(4)` `docs/pilot/` pilot kit + TestFlight metadata pack, and `(5)` privacy-page support-inbox fix -> upload **Build #1** (`testflight-upload.yml`) for `3–5` nights on Luka's iPhone (`ios/QA_DEVICE_RUNBOOK.md` §6).
+- **`NEXT BEFORE BUILD #1 (Apple approval + ~5 days):` Light Freeze Pre-Pilot Readiness Queue (`Founder Decision #13` + `#14`)** — Keep `ADR-004` intact; ship Calm UX `PR-B..PR-E`, `(2)` backup nudge + welcome warning, `(3)` MetricKit crash signature in diagnostics summary, `(4)` `docs/pilot/` pilot kit + TestFlight metadata pack (with Ritam + Day-7 caregiver questions), and `(5)` privacy-page support-inbox fix -> upload **Build #1** (`testflight-upload.yml`) for `3–5` nights on Luka's iPhone (`ios/QA_DEVICE_RUNBOOK.md` §6).
 - **`BLOCKED (no Mac — iPad/iPhone only):` Local Xcode / cable installs unavailable while MacBook is broken** — Never ask the Product Owner to use a Mac.
 - **`BLOCKED (Pre-Wave-2 & Pre-App-Store Stage B):` Human sign-offs & legal review** — Pediatrician skim of `Nauka` before **Wave 2** (`10–15` moms in January); full 3 human sign-offs + ZZPL/GDPR lawyer check + EU PLD QA register deferred until after the pilot before public App Store launch.
 
-## Single-Mission Next Queue (Pick ONE Chat at a Time — Light Freeze `Founder Decision #13`)
+## Single-Mission Next Queue (Pick ONE Chat at a Time — Light Freeze `Founder Decision #13` + `#14`)
 
-1. **Session 2 (`Account A`):** Calm backup nudge + clear backup/storage warning in the welcome message (keeping `ADR-004`).
-2. **Session 3 (`Account B/A`):** MetricKit crash signature in the diagnostics summary.
-3. **Session 4 (`Account C`):** Pilot kit (drafted by agent, run by founder's assistant) + TestFlight metadata pack in `docs/pilot/`.
-4. **Session 5 (`Account C`):** Support inbox truth check & privacy-page support-inbox fix.
-5. **TestFlight Build #1 (`Apple approval + ~5 days`, `Account C` + Founder iPad Safari):** Upon Apple approval (contact Support ~4 Dec if pending) & `~1 Dec` Actions reset -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone `3–5` nights -> **Wave 1** (`5` close moms) -> pediatrician skim of `Nauka` -> **Wave 2** (`10–15` moms in January; success criteria: `0` data loss, `>= 60%` logging Day 14, `>= 70%` at 3 a.m.).
-6. **Explicitly Deferred Until After Pilot:** File splits (`UtilitySheets.swift`), CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.
+1. **PR-B (`Account A`) — `ritam-arc-and-color-fix`:** Explicit `center` + `side × side` arc framing + pure geometry `@Test`, plus lighter sage Day `chartDaySleep` (`#4F8F7A` candidate, `>= 3:1` in `lint-copy.py`).
+2. **PR-C (`Account A`) — `home-compact-live-strip`:** Single `elevatedSurface` live strip, digits on own line (`R1`), `Leva | Desna` toggle on nursing digits line, `[Zaustavi]`/`[Sačuvaj podoj]` + `48×48` `[•••]` sheet, newest-timer-on-top with larger digits, Night `21:00–07:00` tonal main buttons, and Rule `R2` on Home.
+3. **PR-D (`Account A`) — `calm-copy-and-stale-hero`:** Stale feed `> 24 h` quiet absolute date at `.title2` (`@Test`), localize `"Privatno"`/`"Arhivirano"`, `"Pozdrav od nas."`, 1-line empty Home.
+4. **PR-E (`Account A`) — `zapisi-filter-peek`:** Per-chip backgrounds + trailing peek margins on `HistoryFilterBar` (may fold into PR-D).
+5. **Pre-Pilot Queue (`#2`–`#5`):** Calm backup nudge + welcome warning (`Account A`), MetricKit crash signature (`Account B/A`), pilot kit + TestFlight metadata in `docs/pilot/` with §1 Ritam & Day-7 caregiver questions (`Account C`), privacy-page support-inbox fix (`Account C`).
+6. **TestFlight Build #1 (`Apple approval + ~5 days`, `Account C` + Founder iPad Safari):** Upon Apple approval (contact Support ~4 Dec if pending) & `~1 Dec` Actions reset -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone `3–5` nights -> **Wave 1** (`5` close moms) -> pediatrician skim of `Nauka` -> **Wave 2** (`10–15` moms in January; success criteria: `0` data loss, `>= 60%` logging Day 14, `>= 70%` at 3 a.m.).
+7. **Post-Pilot (`Founder Decision #15`):** `/brainstorm` spec + ADR for **Ritam Concept C** (amending #11 solar rim to exports only, superseding v1.1 Clock Scrub loupe, keeping midnight as counting boundary), plus deferred file splits (`UtilitySheets.swift`), CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.
 
 ## Account Lane Ownership
 

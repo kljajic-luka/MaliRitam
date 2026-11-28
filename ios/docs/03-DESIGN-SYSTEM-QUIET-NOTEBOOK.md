@@ -86,13 +86,15 @@ Never introduce:
   3. Settings (`gearshape`).
 
 ### 2.2 `Početna` (Layered Bedside Home)
+> **Active-timer strip superseded by PR-C** — see [`docs/design/2026-11-28-calm-ux-audit-and-decisions.md` §1](../../docs/design/2026-11-28-calm-ux-audit-and-decisions.md) (`home-compact-live-strip`).
+
 ```text
 ┌──────────────────────────────────────────────┐
 │ Mali Ritam           [Za smenu] [⋯] [☾] [⚙] │
 ├──────────────────────────────────────────────┤
 │ (optional quiet subheadline: nickname · age) │
 │                                              │
-│ ┌─ Active Sleep / Feed Timer (if running) ─┐ │
+│ ┌─ Active Sleep / Feed Timer (if running) ─┐ │  <- superseded by PR-C
 │ │ ☾ Spavanje u toku · od 02:14    00:42:18 │ │
 │ │ [Krevetac] [Naručje] [Kolica] [Aktivan]  │ │
 │ │ [          Zaustavi tajmer (52pt)      ] │ │
@@ -137,7 +139,7 @@ Never introduce:
 ```
 - **Home (`Početna`) Calm Premium Amendment (`ADR-024`):** Allowed: one observational `"Danas"` summary block whose dominant focal element is a large SF Pro Rounded relative time (e.g., `"Poslednji podoj · pre 1 h 20 min"`), secondary diaper/sleep lines, `"—"` when sparse, category-tinted quick-capture tiles (`tintFeed`, `tintDiaper`, `tintSleep`), and the animated hedgehog mascot ONLY on Home's empty/first-day state (zero entries yet). Still banned on Home: mascot on the main logging surface once entries exist, greetings/hero banners, rings/gauges, gradients, confetti, streaks, targets, and grading.
 - **Scroll & Reflow Rule:** Never pin a fixed bottom panel over content; the entire stack scrolls smoothly so `AX5` Dynamic Type never clips or collides.
-- **Feedback:** Confirm ONLY after durable SQLite commit via the `celebrate` save signature (`<= 0.7 s` keyframe scale + symbol replace, crossfade under Reduce Motion), the 8-second bottom Undo banner (`Sačuvano` · `Poništi`), settings-gated `NurseryHaptics` (`playFeedSaved` / `playDiaperSaved` / `playSleepStarted` / `playSleepStopped`), and a single VoiceOver announcement. Honor `ADR-024` motion caps (bounce `<= 0.35`, zero flashing `> 3x/s`, Night Calm damping `21:00–07:00`, never blocking 2-tap input).
+- **Feedback:** Confirm ONLY after durable SQLite commit via the `celebrate` save signature (`<= 0.7 s` keyframe scale + symbol replace, crossfade under Reduce Motion), the `4.5 s` (`9.0 s` under VoiceOver/AX) floating bottom Undo capsule (`Sačuvano` · `Poništi`), settings-gated `NurseryHaptics` (`playFeedSaved` / `playDiaperSaved` / `playSleepStarted` / `playSleepStopped`), and a single VoiceOver announcement. Honor `ADR-024` motion caps (bounce `<= 0.35`, zero flashing `> 3x/s`, Night Calm damping `21:00–07:00`, never blocking 2-tap input).
 
 ### 2.3 `FeedCaptureSheet` (2-Tap Fast Path + Live Dual-Side Timer)
 - Opens as `.presentationDetents([.medium, .large])` with `.presentationBackground(palette.background)`.
