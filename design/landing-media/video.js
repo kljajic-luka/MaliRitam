@@ -12,7 +12,7 @@ const path = require('path'); const fs = require('fs');
     await pg.evaluate(tt => renderAt(tt), i / FPS);
     await pg.screenshot({ path: `${out}/f${String(i).padStart(4, '0')}.png` });
   }
-  await pg.evaluate(() => { window.NOCAP = true; renderAt(11.4); }); await pg.waitForTimeout(200);
+  await pg.evaluate(() => { window.NOCAP = true; renderAt(2.4); }); await pg.waitForTimeout(200);
   await pg.screenshot({ path: `${out}/poster.png` });
   await b.close();
 })();
