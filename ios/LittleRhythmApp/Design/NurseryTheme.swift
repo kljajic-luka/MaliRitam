@@ -58,7 +58,7 @@ public struct NurseryPalette: Sendable {
         tintDiaperInk: Color(hex: 0x216052),
         tintSleep: Color(hex: 0xE4E9EE),
         tintSleepInk: Color(hex: 0x3B505C),
-        chartDaySleep: Color(hex: 0x216052),
+        chartDaySleep: Color(hex: 0x4F8F7A),
         chartNightSleep: Color(hex: 0x3B505C),
         chartFeedMarker: Color(hex: 0xA85832),
         chartNightBand: Color(hex: 0x3B505C, alpha: 0.10),

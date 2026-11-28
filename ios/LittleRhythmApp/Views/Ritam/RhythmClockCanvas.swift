@@ -10,6 +10,7 @@ struct RhythmClockCanvas: View {
     let visibleDays: [RhythmDaySummary]
     let clampedSelectedIndex: Int
     let palette: NurseryPalette
+    let center: CGPoint
     let labelMargin: CGFloat
     let outerRadius: CGFloat
     let innerHoleRadius: CGFloat
@@ -19,8 +20,8 @@ struct RhythmClockCanvas: View {
     let increasedContrast: Bool
 
     var body: some View {
-        Canvas { context, canvasSize in
-            let canvasCenter = CGPoint(x: canvasSize.width / 2.0, y: canvasSize.height / 2.0)
+        Canvas { context, _ in
+            let canvasCenter = center
             let bandInner = max(10.0, innerHoleRadius - max(4.0, ringStep * 0.45))
             let bandOuter = outerRadius + max(4.0, ringStep * 0.45)
             let rimWidth: CGFloat = increasedContrast ? 4.5 : 3.5
@@ -105,6 +106,7 @@ struct RhythmClockCanvas: View {
 /// Top overlay `Canvas` pass (O(selectedDay.feedPoints.count)): selected day's feed dots and current-time needle.
 struct RhythmClockOverlayCanvas: View {
     let selectedFeedPoints: [RhythmFeedPoint]
+    let center: CGPoint
     let selectedRadius: CGFloat
     let palette: NurseryPalette
     let now: Date
@@ -114,8 +116,8 @@ struct RhythmClockOverlayCanvas: View {
     let ringStep: CGFloat
 
     var body: some View {
-        Canvas { context, canvasSize in
-            let canvasCenter = CGPoint(x: canvasSize.width / 2.0, y: canvasSize.height / 2.0)
+        Canvas { context, _ in
+            let canvasCenter = center
             let bandInner = max(10.0, innerHoleRadius - max(4.0, ringStep * 0.45))
             let bandOuter = outerRadius + max(4.0, ringStep * 0.45)
 
@@ -177,12 +179,12 @@ struct RhythmClockOverlayCanvas: View {
 
 /// Pure `Shape` for a single sleep arc so SwiftUI `trim` animates via ADR-024 `draw` without recomputing series.
 struct RhythmSleepArcShape: Shape {
+    let center: CGPoint
     let radius: CGFloat
     let startMinuteOfDay: Double
     let endMinuteOfDay: Double
 
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
+    func path(in _: CGRect) -> Path {
         let start = RhythmClockGeometry.angle(forMinute: startMinuteOfDay)
         let clampedEnd = min(1440.0, max(startMinuteOfDay + 1.0, endMinuteOfDay))
         let end = RhythmClockGeometry.angle(forMinute: clampedEnd)
@@ -197,6 +199,7 @@ struct RhythmSleepArcShape: Shape {
 struct RhythmAnimatedSleepArc: View {
     let arc: RhythmSleepArc
     let arcIndex: Int
+    let center: CGPoint
     let radius: CGFloat
     let color: Color
     let lineWidth: CGFloat
@@ -211,7 +214,7 @@ struct RhythmAnimatedSleepArc: View {
         let drawAnimation = resolved.animation?.delay(resolved.staggerDelay(forIndex: min(arcIndex, 10)))
 
         RhythmSleepArcShape(
-            radius: radius, startMinuteOfDay: arc.startMinuteOfDay, endMinuteOfDay: arc.endMinuteOfDay
+            center: center, radius: radius, startMinuteOfDay: arc.startMinuteOfDay, endMinuteOfDay: arc.endMinuteOfDay
         )
         .trim(from: 0, to: displayedTrim)
         .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
