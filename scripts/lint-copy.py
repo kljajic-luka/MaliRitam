@@ -248,6 +248,13 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                         f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
                         f"{chart_token} on surface is {ratio:.2f}:1 (< 3.00:1)"
                     )
+            if chart_token in tokens and "background" in tokens:
+                bg_ratio = _contrast_ratio(tokens[chart_token], tokens["background"])
+                if bg_ratio < 3.0:
+                    violations.append(
+                        f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
+                        f"{chart_token} on background is {bg_ratio:.2f}:1 (< 3.00:1)"
+                    )
         # ADR-024 soft category tints (skipped silently while both halves are absent before Session 5)
         for tint_bg, tint_ink in (
             ("tintFeed", "tintFeedInk"),

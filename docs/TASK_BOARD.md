@@ -3,8 +3,8 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-28T13:15:00Z`
-- **Verified `main` Head:** `#63` (`a2a41f7`) + `#64` (`62d1390`) + `#65` (`223516b`) + `#66` + `#69` (`34102ec`, PR-A) — **`148/148` tests across `27` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs, `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
+- **Last Updated (UTC):** `2026-11-28T13:25:00Z`
+- **Verified `main` Head:** `#63` (`a2a41f7`) + `#64` (`62d1390`) + `#65` (`223516b`) + `#66` + `#69` (`34102ec`, PR-A) + **PR-B (`fix/ritam-arc-and-day-color`, `CALM-UX-002`)** — **`151/151` tests across `28` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs (+ chart-on-linen guard), `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
@@ -17,6 +17,7 @@
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **PR-B** | `fix/ritam-arc-and-day-color` | **Account A** *(CALM-UX-002)* | **READY FOR REVIEW / MERGE** — `Founder Decision #14` PR-B: pure `RhythmClockRingLayout` + `RhythmClockRingLayoutTests` (`151/151` tests), explicit `center` + `side × side` framing across `RhythmRadialClockView` & `RhythmClockCanvas`, Day `chartDaySleep` `#4F8F7A` (`3.45:1` on linen, `3.66:1` on surface, `2.23:1` vs `#3B505C` night sleep; Night unchanged), and chart-on-`background` guard in `scripts/lint-copy.py` (`0` DDL). |
 | **#69** | `34102ec` | **Account A** *(UX P0 Bugfix Sweep · PR-A)* | **MERGED** — `Founder Decision #14` PR-A: `.contentTransition(.identity)` + `.lineLimit(1).fixedSize` + `.layoutPriority(1)` on 1 Hz live timers (`LiveElapsedText`, `HomeActiveSleepStrip`, `HomeActiveFeedStrip`), `l10n.notePlaceholder` in `CaptureNoteInputSection` across 5 sheets, removed blank `52 pt` mascot slot in `NaukaView`, and dropped redundant freshness suffix on resumable `HomeRecentEntriesSection` rows (`0` DDL, `0` new keys). |
 | **#65** | `223516b` | **Account A** *(AppStore Fix)* | **MERGED** — Fixed `AppStore.swift:485` `Int` to `Double` conversion for `recordLastBottleVolumeMl(_:)`. |
 | **#64** | `62d1390` | **Account A** *(CI / Compile / XCUITest)* | **MERGED** — Fixed Xcode 26 / Swift 6 compile issues, XCUITest timing & `codemagic.yaml` runner hardening. |

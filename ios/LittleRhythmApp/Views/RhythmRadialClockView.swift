@@ -54,47 +54,52 @@ public struct RhythmRadialClockView: View {
         let solarWindow = SolarEphemerisCache.shared.window(for: solarDate, dateKey: solarDateKey, timeZone: timeZone)
 
         GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height)
-            let center = CGPoint(x: side / 2.0, y: side / 2.0)
-            let labelMargin = max(24.0, side * 0.09)
-            let outerRadius = max(48.0, (side / 2.0) - labelMargin)
-            let innerHoleRadius = max(44.0, outerRadius * 0.46)
-            let ringCount = 7
-            let ringStep = (outerRadius - innerHoleRadius) / CGFloat(ringCount - 1)
-            let selectedRadius = outerRadius - CGFloat(clampedSelectedIndex) * ringStep
+            let layout = RhythmClockRingLayout(containerWidth: proxy.size.width, containerHeight: proxy.size.height)
+            let side = CGFloat(layout.side)
+            let center = CGPoint(x: layout.centerX, y: layout.centerY)
+            let labelMargin = CGFloat(layout.labelMargin)
+            let outerRadius = CGFloat(layout.outerRadius)
+            let innerHoleRadius = CGFloat(layout.innerHoleRadius)
+            let ringCount = layout.ringCount
+            let ringStep = CGFloat(layout.ringStep)
+            let selectedRadius = CGFloat(layout.radius(forRingIndex: clampedSelectedIndex))
 
             ZStack {
                 ZStack {
                     RhythmClockCanvas(
                         visibleDays: visibleDays, clampedSelectedIndex: clampedSelectedIndex, palette: palette,
-                        labelMargin: labelMargin, outerRadius: outerRadius, innerHoleRadius: innerHoleRadius,
-                        ringCount: ringCount, ringStep: ringStep,
+                        center: center, labelMargin: labelMargin, outerRadius: outerRadius,
+                        innerHoleRadius: innerHoleRadius, ringCount: ringCount, ringStep: ringStep,
                         solarWindow: solarWindow,
                         increasedContrast: colorSchemeContrast == .increased
                     )
+                    .frame(width: side, height: side)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
 
                     if let day = selectedDay {
                         ZStack {
                             ForEach(Array(day.sleepArcs.enumerated()), id: \.offset) { index, arc in
                                 RhythmAnimatedSleepArc(
-                                    arc: arc, arcIndex: index, radius: selectedRadius,
+                                    arc: arc, arcIndex: index, center: center, radius: selectedRadius,
                                     color: arc.isNight ? palette.chartNightSleep : palette.chartDaySleep,
                                     lineWidth: 7.0
                                 )
                             }
                         }
+                        .frame(width: side, height: side)
                         .id(day.id)
                         .allowsHitTesting(false)
                     }
 
                     RhythmClockOverlayCanvas(
-                        selectedFeedPoints: selectedDay?.feedPoints ?? [], selectedRadius: selectedRadius,
-                        palette: palette, now: now, timeZone: timeZone, outerRadius: outerRadius,
-                        innerHoleRadius: innerHoleRadius, ringStep: ringStep
+                        selectedFeedPoints: selectedDay?.feedPoints ?? [], center: center,
+                        selectedRadius: selectedRadius, palette: palette, now: now, timeZone: timeZone,
+                        outerRadius: outerRadius, innerHoleRadius: innerHoleRadius, ringStep: ringStep
                     )
+                    .frame(width: side, height: side)
                     .allowsHitTesting(false)
                 }
+                .frame(width: side, height: side)
                 .contentShape(Circle())
                 .gesture(
                     SpatialTapGesture().onEnded { value in
