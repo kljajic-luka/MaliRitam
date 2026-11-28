@@ -62,7 +62,12 @@ struct FeedNursingTimerSection: View {
 
             saveNursingButton
             pauseResumeButton(isPaused: draft.isPaused)
-            CaptureNoteInputSection(title: l10n.noteOptionalTitle, text: $timerNoteText, palette: palette)
+            CaptureNoteInputSection(
+                title: l10n.noteOptionalTitle,
+                placeholder: l10n.notePlaceholder,
+                text: $timerNoteText,
+                palette: palette
+            )
             discardTimerButton
         }
     }

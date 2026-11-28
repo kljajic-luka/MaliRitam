@@ -10,13 +10,6 @@ struct LiveSleepElapsedText: View {
     let locale: AppLocale
     var textStyle: Font.TextStyle = .title2
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.motionClock) private var clock
-
-    private var allowsNumericTransition: Bool {
-        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
-    }
-
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1.0)) { context in
             let elapsed = draft.elapsedSeconds(at: context.date, monotonic: store.currentMonotonicSample())
@@ -26,8 +19,9 @@ struct LiveSleepElapsedText: View {
             Text(elapsedText)
                 .heroNumber(textStyle, weight: .bold)
                 .foregroundStyle(palette.primaryText)
-                .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                .motion(.number, value: elapsedText)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .contentTransition(.identity)
                 .accessibilityValue(spokenDuration)
         }
     }
@@ -47,12 +41,6 @@ struct LiveFeedStripElapsedReadout: View {
     let activeSideTitle: String
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.motionClock) private var clock
-
-    private var allowsNumericTransition: Bool {
-        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
-    }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: draft.isPaused ? 60.0 : 1.0)) { context in
@@ -69,14 +57,16 @@ struct LiveFeedStripElapsedReadout: View {
                 Text("\(activeSideTitle): \(activeClockText)")
                     .number(.title3, weight: .semibold)
                     .foregroundStyle(palette.primaryText)
-                    .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                    .motion(.number, value: activeClockText)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .contentTransition(.identity)
                 Text("\(store.l10n.feedTotalLabel): \(totalClockText)")
                     .font(.footnote)
                     .monospacedDigit()
                     .foregroundStyle(palette.secondaryText)
-                    .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                    .motion(.number, value: totalClockText)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .contentTransition(.identity)
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel(
@@ -94,13 +84,6 @@ struct LiveFeedTotalElapsedText: View {
     let palette: NurseryPalette
     let locale: AppLocale
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.motionClock) private var clock
-
-    private var allowsNumericTransition: Bool {
-        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
-    }
-
     var body: some View {
         TimelineView(.periodic(from: .now, by: draft.isPaused ? 60.0 : 1.0)) { context in
             let counts = draft.elapsedSeconds(at: context.date, monotonic: store.currentMonotonicSample())
@@ -110,8 +93,9 @@ struct LiveFeedTotalElapsedText: View {
             Text(formattedTotal)
                 .heroNumber(.largeTitle, weight: .bold)
                 .foregroundStyle(palette.primaryText)
-                .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                .motion(.number, value: formattedTotal)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .contentTransition(.identity)
                 .accessibilityValue(spokenTotal)
         }
     }

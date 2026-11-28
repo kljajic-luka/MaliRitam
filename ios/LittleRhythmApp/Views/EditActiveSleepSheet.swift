@@ -58,7 +58,12 @@ public struct EditActiveSleepSheet: View {
 
             updateStartButton
 
-            CaptureNoteInputSection(title: l10n.noteOptionalTitle, text: $stopNote, palette: palette)
+            CaptureNoteInputSection(
+                title: l10n.noteOptionalTitle,
+                placeholder: l10n.notePlaceholder,
+                text: $stopNote,
+                palette: palette
+            )
 
             discardSleepButton
         }

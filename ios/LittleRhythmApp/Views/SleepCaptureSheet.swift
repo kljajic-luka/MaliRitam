@@ -107,7 +107,12 @@ public struct SleepCaptureSheet: View {
                     l10n: l10n
                 )
 
-                CaptureNoteInputSection(title: l10n.noteOptionalTitle, text: $completedNote, palette: palette)
+                CaptureNoteInputSection(
+                    title: l10n.noteOptionalTitle,
+                    placeholder: l10n.notePlaceholder,
+                    text: $completedNote,
+                    palette: palette
+                )
 
                 SaveMomentButton(
                     title: l10n.sleepSaveCompletedButton,

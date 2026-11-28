@@ -58,6 +58,7 @@ struct HomeActiveSleepStrip: View {
                 activeSleepHeaderMeta(clockText: clockText)
                 Spacer(minLength: NotebookSpacing.xs)
                 readout
+                    .layoutPriority(1)
             }
         }
     }

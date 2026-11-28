@@ -71,6 +71,7 @@ struct HomeActiveFeedStrip: View {
                 )
                 Spacer(minLength: NotebookSpacing.xs)
                 readout
+                    .layoutPriority(1)
             }
         }
     }

@@ -128,7 +128,7 @@ private struct HomeRecentLedgerRow: View {
         let infoContent = HStack(alignment: .top, spacing: NotebookSpacing.sm) {
             categoryBadge
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                timestampRow(recordedTimestamp: recordedTimestamp, freshness: freshness)
+                timestampRow(recordedTimestamp: recordedTimestamp, freshness: isResumable ? nil : freshness)
                 Text(summary)
                     .font(.subheadline)
                     .monospacedDigit()
@@ -162,6 +162,8 @@ private struct HomeRecentLedgerRow: View {
             Label(l10n.feedResumeAction, systemImage: "play.fill")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(palette.tintInk(for: event.kind))
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, NotebookSpacing.sm)
                 .frame(minHeight: NotebookSpacing.minHitTarget)
                 .background(Capsule().fill(palette.tint(for: event.kind)))

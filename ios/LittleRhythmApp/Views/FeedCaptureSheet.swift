@@ -131,7 +131,12 @@ public struct FeedCaptureSheet: View {
 
             optionalMethodDetails
 
-            CaptureNoteInputSection(title: l10n.noteOptionalTitle, text: $noteText, palette: palette)
+            CaptureNoteInputSection(
+                title: l10n.noteOptionalTitle,
+                placeholder: l10n.notePlaceholder,
+                text: $noteText,
+                palette: palette
+            )
 
             if hasModifiedOptions {
                 primarySaveButton(title: l10n.saveAction)

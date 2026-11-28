@@ -58,7 +58,12 @@ public struct DiaperCaptureSheet: View {
 
             stoolNoteSection
 
-            CaptureNoteInputSection(title: l10n.noteOptionalTitle, text: $noteText, palette: palette)
+            CaptureNoteInputSection(
+                title: l10n.noteOptionalTitle,
+                placeholder: l10n.notePlaceholder,
+                text: $noteText,
+                palette: palette
+            )
         }
     }
 
