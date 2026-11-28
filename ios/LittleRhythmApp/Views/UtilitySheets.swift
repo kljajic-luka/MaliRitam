@@ -591,6 +591,7 @@ public struct SettingsSheet: View {
     @State private var showPostcardFallback: Bool = false
     @State private var showBackupImportFallback: Bool = false
     @State private var showFeedbackFallback: Bool = false
+    @State private var showCSVImportSheet: Bool = false
 
     public init(
         store: AppStore,
@@ -726,6 +727,15 @@ public struct SettingsSheet: View {
             }
             .sheet(isPresented: $showFeedbackFallback) {
                 FeedbackSheet(store: store, palette: palette)
+                    .presentationBackground(palette.background)
+                    .tint(palette.accent)
+                    .hapticsEnabled(store.preferences.hapticsEnabled)
+                    .motionClock(store.clock)
+            }
+            .sheet(isPresented: $showCSVImportSheet) {
+                OnboardingCSVImportSheet(store: store, palette: palette) { _ in }
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
                     .presentationBackground(palette.background)
                     .tint(palette.accent)
                     .hapticsEnabled(store.preferences.hapticsEnabled)
@@ -1296,6 +1306,21 @@ public struct SettingsSheet: View {
                         foregroundColor: palette.accent
                     )
                 )
+
+                Button {
+                    showCSVImportSheet = true
+                } label: {
+                    Label(l10n.settingsImportCSVTitle, systemImage: "square.and.arrow.down")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(
+                    NotebookSecondaryActionRowStyle(
+                        palette: palette,
+                        minHeight: NotebookSpacing.actionRowMinHeight,
+                        foregroundColor: palette.accent
+                    )
+                )
+                .accessibilityIdentifier("settings.importCSV")
 
                 VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                     Text(

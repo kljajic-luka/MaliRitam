@@ -35,24 +35,21 @@ final class LittleRhythmAppUITests: XCTestCase {
         app.launch()
         let nextButton = app.buttons["onboarding.next"]
         XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
-        nextButton.tap()
-        XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").waitForExistence(timeout: 5))
+        XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").exists)
         nextButton.tap()
         let skipButton = app.buttons["onboarding.skip"]
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
         skipButton.tap()
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
     }
 
     private func verifyOnboardingAndEmptyHome(in app: XCUIApplication) throws {
         let nextButton = app.buttons["onboarding.next"]
         XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Mali Ritam").exists)
+        XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").exists)
         try auditAccessibility(app, screen: "onboarding.welcome")
-        nextButton.tap()
-        XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").waitForExistence(timeout: 5))
-        waitForAnimationsToSettle(seconds: 0.7)
-        try auditAccessibility(app, screen: "onboarding.privacy")
         nextButton.tap()
         let startButton = app.buttons["onboarding.start"]
         XCTAssertTrue(startButton.waitForExistence(timeout: 5))
@@ -63,6 +60,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Poslednji podoj · —").exists)
         XCTAssertTrue(app.buttons["home.action.feed"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["home.action.diaper"].exists)
         XCTAssertTrue(app.buttons["home.action.sleep"].exists)
         XCTAssertTrue(app.staticTexts["Poslednji zapisi"].waitForExistence(timeout: 5))
@@ -158,6 +156,10 @@ final class LittleRhythmAppUITests: XCTestCase {
         let readScienceButton = app.buttons["Pročitaj u Nauka"]
         if readScienceButton.waitForExistence(timeout: 2) {
             tapScrollingIfNeeded(readScienceButton, in: app)
+            let backButton = app.navigationBars.buttons.element(boundBy: 0)
+            if backButton.waitForExistence(timeout: 3) {
+                backButton.tap()
+            }
         } else {
             app.tabBars.buttons["Nauka"].tap()
         }
@@ -170,6 +172,16 @@ final class LittleRhythmAppUITests: XCTestCase {
         }
         waitForAnimationsToSettle(seconds: 0.7)
         try auditAccessibility(app, screen: "nauka")
+
+        let firstArticle = app.buttons["nauka.article.fenton"]
+        if firstArticle.waitForExistence(timeout: 3) {
+            tapScrollingIfNeeded(firstArticle, in: app)
+            let reader = app.descendants(matching: .any)["nauka.reader.fenton"].firstMatch
+            XCTAssertTrue(reader.waitForExistence(timeout: 5))
+            try auditAccessibility(app, screen: "nauka.reader")
+            let backButton = app.navigationBars.buttons.element(boundBy: 0)
+            if backButton.exists { backButton.tap() }
+        }
 
         let ritamTab = app.tabBars.buttons["Ritam"]
         XCTAssertTrue(ritamTab.waitForExistence(timeout: 5))

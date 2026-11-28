@@ -2,7 +2,8 @@ import LittleRhythmCore
 import SwiftUI
 
 /// Chronological history view ("Zapisi") in Calm Premium (ADR-024) day-grouped ledger style
-/// with sticky day headers, sliding filter chips, visible edit/delete menu + swipe shortcut, and warm empty states.
+/// with sticky day headers carrying facts-only totals, aligned monospaced time columns,
+/// swipe Edit/Delete (immediate soft-delete into floating Undo), and one quiet "—" line for empty days.
 public struct HistoryView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -13,7 +14,6 @@ public struct HistoryView: View {
 
     @State private var editingEvent: BabyEvent?
     @State private var editingCareEntry: CareEntry?
-    @State private var pendingDeleteItem: HistoryTimelineItem?
     @State private var deleteConfirmHapticCount = 0
     @State private var showCareManagementFallback = false
 
@@ -27,13 +27,6 @@ public struct HistoryView: View {
     private var locale: AppLocale { store.preferences.preferredLocale }
     private var resolvedSelect: ResolvedMotion {
         MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
-    }
-
-    private var isDeleteDialogPresented: Binding<Bool> {
-        Binding(
-            get: { pendingDeleteItem != nil },
-            set: { if !$0 { pendingDeleteItem = nil } }
-        )
     }
 
     public var body: some View {
@@ -50,16 +43,6 @@ public struct HistoryView: View {
         }
         .background(palette.background)
         .haptic(.destructiveConfirm, trigger: deleteConfirmHapticCount)
-        .confirmationDialog(
-            l10n.historyDeleteConfirmTitle,
-            isPresented: isDeleteDialogPresented,
-            titleVisibility: .visible
-        ) {
-            Button(l10n.deleteAction, role: .destructive) { confirmDeletePendingItem() }
-            Button(l10n.cancelAction, role: .cancel) { pendingDeleteItem = nil }
-        } message: {
-            Text(l10n.historyDeleteConfirmMessage)
-        }
         .sheet(item: $editingEvent) { event in
             sheetStyled(EventEditSheet(store: store, palette: palette, event: event))
         }
@@ -79,9 +62,12 @@ public struct HistoryView: View {
             filter: store.historyFilter,
             filteredEvents: store.filteredEventsForHistory,
             careEntries: store.careEntries,
+            now: now,
             timeZone: timeZone
         )
-        let itemIds = sections.flatMap { $0.items.map(\.id) }
+        let itemIds = sections.flatMap { section in
+            section.isEmptyDay ? ["empty-\(section.dateKey)"] : section.items.map(\.id)
+        }
         let totalEntryCount = store.history.count + store.careEntries.filter { !$0.isDeleted }.count
 
         return List {
@@ -125,52 +111,70 @@ public struct HistoryView: View {
         now: Date,
         timeZone: TimeZone
     ) -> some View {
-        let firstId = section.items.first?.id
-        let lastId = section.items.last?.id
-        return Section {
-            ForEach(section.items) { item in
-                let position = HistoryRowPosition.resolve(isFirst: item.id == firstId, isLast: item.id == lastId)
-                ledgerRowContainer(
-                    item: item,
-                    position: position,
-                    archivedCareIds: archivedCareIds,
-                    now: now,
-                    timeZone: timeZone
-                )
-                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
-                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button(role: .destructive) {
-                        requestDelete(item)
-                    } label: {
-                        Label(l10n.deleteAction, systemImage: "trash")
-                    }
-                    .tint(palette.warningAccent)
-                    Button {
-                        openEditor(for: item)
-                    } label: {
-                        Label(l10n.editAction, systemImage: "pencil")
-                    }
-                    .tint(palette.accent)
-                }
-                .listRowInsets(
-                    rowInsets(top: 0, bottom: position == .last || position == .single ? NotebookSpacing.sm : 0)
-                )
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+        Section {
+            if section.isEmptyDay {
+                HistoryEmptyDayRow(l10n: l10n, palette: palette)
+                    .listRowInsets(rowInsets(top: 0, bottom: NotebookSpacing.sm))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .accessibilityIdentifier("zapisi.emptyDay.\(section.dateKey)")
+            } else {
+                daySectionRows(section: section, archivedCareIds: archivedCareIds, now: now, timeZone: timeZone)
             }
         } header: {
-            Text(SerbianFormatter.formatDayHeading(for: section.dateKey, now: now, timeZone: timeZone, locale: locale))
-                .titleRounded(.subheadline, weight: .semibold)
-                .foregroundStyle(palette.accent)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, NotebookSpacing.screenInset)
-                .padding(.top, NotebookSpacing.sm)
-                .padding(.bottom, NotebookSpacing.xs)
-                .background(palette.background)
-                .listRowInsets(EdgeInsets())
-                .accessibilityAddTraits(.isHeader)
+            HistoryDayStickyHeader(
+                title: SerbianFormatter.formatDayHeading(
+                    for: section.dateKey,
+                    now: now,
+                    timeZone: timeZone,
+                    locale: locale
+                ),
+                factsSummary: section.facts.formattedSummary(locale: locale),
+                palette: palette
+            )
+            .listRowInsets(EdgeInsets())
         }
         .textCase(nil)
+    }
+
+    private func daySectionRows(
+        section: HistoryDaySection,
+        archivedCareIds: Set<UUID>,
+        now: Date,
+        timeZone: TimeZone
+    ) -> some View {
+        let firstId = section.items.first?.id
+        let lastId = section.items.last?.id
+        return ForEach(section.items) { item in
+            let position = HistoryRowPosition.resolve(isFirst: item.id == firstId, isLast: item.id == lastId)
+            ledgerRowContainer(
+                item: item,
+                position: position,
+                archivedCareIds: archivedCareIds,
+                now: now,
+                timeZone: timeZone
+            )
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button(role: .destructive) {
+                    deleteImmediatelyWithUndo(item)
+                } label: {
+                    Label(l10n.deleteAction, systemImage: "trash")
+                }
+                .tint(palette.warningAccent)
+                Button {
+                    openEditor(for: item)
+                } label: {
+                    Label(l10n.editAction, systemImage: "pencil")
+                }
+                .tint(palette.accent)
+            }
+            .listRowInsets(
+                rowInsets(top: 0, bottom: position == .last || position == .single ? NotebookSpacing.sm : 0)
+            )
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+        }
     }
 
     private func ledgerRowContainer(
@@ -214,7 +218,7 @@ public struct HistoryView: View {
                 isSubmitting: store.isSubmitting,
                 onResume: { Task { _ = await store.resumeRecentEvent(id: event.id) } },
                 onEdit: { openEditor(for: item) },
-                onRequestDelete: { requestDelete(item) }
+                onRequestDelete: { deleteImmediatelyWithUndo(item) }
             )
         case .care(let entry):
             HistoryCareRow(
@@ -226,7 +230,7 @@ public struct HistoryView: View {
                 l10n: l10n,
                 palette: palette,
                 onEdit: { openEditor(for: item) },
-                onRequestDelete: { requestDelete(item) }
+                onRequestDelete: { deleteImmediatelyWithUndo(item) }
             )
         }
     }
@@ -258,14 +262,8 @@ public struct HistoryView: View {
         }
     }
 
-    private func requestDelete(_ item: HistoryTimelineItem) {
-        pendingDeleteItem = item
+    private func deleteImmediatelyWithUndo(_ item: HistoryTimelineItem) {
         deleteConfirmHapticCount += 1
-    }
-
-    private func confirmDeletePendingItem() {
-        guard let item = pendingDeleteItem else { return }
-        pendingDeleteItem = nil
         switch item {
         case .event(let event): Task { await store.deleteEvent(id: event.id) }
         case .care(let entry): Task { await store.deleteCareEntry(id: entry.id) }

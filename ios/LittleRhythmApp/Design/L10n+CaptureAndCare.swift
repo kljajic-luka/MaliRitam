@@ -101,6 +101,12 @@ extension L10n {
     public var scienceCitationSourceLabel: String { pick("Izvor", "Source") }
     public var scienceOfficialReferencesTitle: String { pick("Zvanični izvori", "Official references") }
     public var scienceTakeawayTitle: String { pick("Ukratko", "Key takeaway") }
+    public var scienceArticleOpenHint: String {
+        pick("Dodirni da otvoriš članak", "Tap to open article")
+    }
+    public func scienceAgeTag(for articleId: ScienceArticleID) -> String {
+        ScienceArticleAgeTag.label(for: articleId, locale: locale)
+    }
     public func scienceReadingMinutes(_ minutes: Int) -> String {
         pick("~\(minutes) min čitanja", "~\(minutes) min read")
     }

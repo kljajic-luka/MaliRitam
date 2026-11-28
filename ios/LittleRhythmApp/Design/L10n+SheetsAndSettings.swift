@@ -39,6 +39,15 @@ extension L10n {
         )
     }
     public var historyManageCareAction: String { pick("Upravljaj negom", "Manage care") }
+    public var historyEmptyDayPlaceholder: String { "—" }
+    public var historyEmptyDayAccessibilityLabel: String {
+        pick("Nema zabeleženih unosa za ovaj dan", "No entries logged for this day")
+    }
+    public var historyCarePrivateBadge: String { pick("Privatno", "Private") }
+    public var historyCareArchivedBadge: String { pick("Arhivirano", "Archived") }
+    public var settingsImportCSVTitle: String {
+        pick("Uvezi zapise iz Nara / Huckleberry CSV", "Import logs from Nara / Huckleberry CSV")
+    }
 
     // MARK: - Shift Handoff ("Za smenu")
 
