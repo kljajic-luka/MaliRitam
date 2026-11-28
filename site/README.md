@@ -4,7 +4,7 @@ Calm, email-free, zero-cookie website for **Mali Ritam / Little Rhythm**. Plain 
 
 | Route | File | Used by |
 |---|---|---|
-| `/` | [`index.html`](index.html) | Landing page (bilingual, Day/Night v3, 6 screenshot slots, CTA placeholder) |
+| `/` | [`index.html`](index.html) | Landing page — Design B "Dan i noć" (bilingual, automatic Day/Night v3, 2 hero + 3 feature phone slots, native FAQ, App Store badge placeholder) |
 | `/privacy/` | [`privacy/index.html`](privacy/index.html) | App `PublicSiteLinks.privacyPolicyURLString`, App Store Connect **Privacy Policy URL** |
 | `/terms/` | [`terms/index.html`](terms/index.html) | App `PublicSiteLinks.termsOfUseURLString`, App Store Connect **EULA / Terms** link |
 | `/feedback/` | [`feedback/index.html`](feedback/index.html) | App `PublicSiteLinks.feedbackBoardFallbackURLString`, App Store Connect **Support URL** |
@@ -48,7 +48,7 @@ Cloudflare automatically redirects `/privacy` → `/privacy/` (and likewise for 
 ## Editing Rules
 
 - **Legal text is word-for-word from [`ios/PRIVACY_AND_APP_STORE_PACK.md`](../ios/PRIVACY_AND_APP_STORE_PACK.md) §1.** Edit the pack first, then mirror the same words inside the `data-pack="…"` blocks. `scripts/check-site.py` (run by `./scripts/check.sh`) fails if they drift.
-- **Screenshots:** put the six 6.9" Calm Premium captures (`1320 × 2868`, synthetic data only) in `assets/screens/` and swap each `.shot-frame` placeholder for an `<img>` (instructions are in the HTML comment in `index.html`).
-- **CTA:** replace the `.badge-soon` placeholder with the real App Store / TestFlight Public Link when it is live.
+- **Screenshots:** put the five synthetic 6.9" captures (scaled to 600 px wide, `BetaSynthetic` / `UITestScenarioSeeder` only — never real family data) in `assets/screens/`: `hero-day-quicklog.png`, `hero-night-timer.png`, `feature-1-quicklog-day.png`, `feature-2-ritam-day.png`, and `feature-3-private-day.png` (Settings → Backup & privacy). Swap each `.phone-placeholder` inside `.phone` for bilingual `.l-sr` / `.l-en` `<img>` elements (exact snippets are in the HTML comments in `index.html`).
+- **CTA & Demo Video:** replace the `.store-badge` `<span>` (`aria-disabled="true"`) with an `<a>` using Apple's official Download on the App Store badge when the app is live. Keep the 30-second demo video section commented out until real portrait H.264 MP4s (≤ 4 MB each, synthetic data, burned-in captions) live in `assets/demo/` and `site/_headers` updates `media-src 'none'` to `media-src 'self'` in that same PR.
 - **Never add:** `<script>`, `<form>`, `<iframe>`, cookies, analytics or tracking pixels, Google Fonts or any external CDN, email-capture widgets, competitor brand names, or clinical words (the gate enforces this).
 - **Mascot:** web copies of the gouache hedgehog 02 live in `assets/mascot/`, copied from `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/` (`@3x`, 540 px). Always use a `<picture>` with a `prefers-color-scheme: dark` source and `alt=""` (the hedgehog is decorative).
