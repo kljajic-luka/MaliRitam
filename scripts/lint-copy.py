@@ -111,6 +111,21 @@ def main() -> int:
             if phrase in lower:
                 violations.append(f"{path.relative_to(repo_root)}: forbidden phrase '{phrase}'")
 
+    # 2b. Guard against new hardcoded pick("...") literals in Views/** outside Design/L10n*.swift
+    pick_allowlist = {
+        "BackupImportSheets.swift", "CareEntryEditSheet.swift", "CareTherapyViews.swift",
+        "EventEditDiaperSection.swift", "EventEditFeedSection.swift", "HistoryTimelineRows.swift",
+        "Nauka/NaukaArticleCard.swift", "Nauka/NaukaSafeSleepBlock.swift", "RhythmRadialClockView.swift",
+        "Ritam/RhythmDaySelector.swift", "Ritam/RhythmFeedAndDiaperCharts.swift",
+        "Ritam/RhythmSelectedDayBreakdown.swift", "Ritam/RhythmStageTimeline.swift",
+        "Ritam/RhythmWeeklyCharts.swift", "UtilitySheets.swift",
+    }
+    views_root = ios_root / "LittleRhythmApp/Views"
+    for path in sorted(views_root.rglob("*.swift")):
+        rel_view = str(path.relative_to(views_root))
+        if rel_view not in pick_allowlist and re.search(r'\bpick\(\s*"', path.read_text(encoding="utf-8")):
+            violations.append(f"{path.relative_to(repo_root)}: use Localizable.xcstrings instead of inline pick(\"…\")")
+
     # 3. PrivacyInfo.xcprivacy & Info.plist XML validation
     privacy_path = ios_root / "PrivacyInfo.xcprivacy"
     if not privacy_path.exists():
