@@ -114,6 +114,7 @@ extension L10n {
     // MARK: - Universal 1-Tap Undo
 
     public var undoCreatedBannerText: String { pick("Sačuvano", "Saved") }
+    public var undoFeedCreatedBannerText: String { pick("Hranjenje je sačuvano", "Feed saved") }
     public var undoCreatedAction: String { pick("Poništi", "Undo") }
     public var undoDeletedBannerText: String { pick("Zapis je obrisan", "Entry deleted") }
     public var careDeletedBannerText: String { pick("Unos nege je obrisan", "Care entry deleted") }
@@ -134,7 +135,9 @@ extension L10n {
 
     public func undoBannerTitle(for state: UndoBannerState) -> String {
         switch state {
-        case .created, .careCreated:
+        case .created(let event):
+            return event.kind == .feed ? undoFeedCreatedBannerText : undoCreatedBannerText
+        case .careCreated:
             return undoCreatedBannerText
         case .deleted:
             return undoDeletedBannerText

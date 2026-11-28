@@ -63,7 +63,7 @@ final class MotionTourUITests: XCTestCase {
         let recordNow = app.buttons["Zabeleži sada"]
         XCTAssertTrue(recordNow.waitForExistence(timeout: 5))
         recordNow.tap()
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
         XCTAssertTrue(danasBlock.exists)
         tapAndPause(app.buttons["Poništi"])
 
@@ -74,7 +74,7 @@ final class MotionTourUITests: XCTestCase {
         let saveNursing = app.buttons["feed.sheet.saveNursing"]
         XCTAssertTrue(saveNursing.waitForExistence(timeout: 5))
         saveNursing.tap()
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
         tapAndPause(app.buttons["Poništi"])
     }
 
@@ -135,7 +135,7 @@ final class MotionTourUITests: XCTestCase {
         tapAndPause(app.buttons["home.action.feed"])
         tapAndPause(app.buttons["Zabeleži sada"])
         pauseForVideo(seconds: 1.6)
-        waitUntilAbsent(app.staticTexts["Sačuvano"], timeout: 5)
+        waitUntilAbsent(app.staticTexts["Hranjenje je sačuvano"], timeout: 5)
         try auditTab(app, screen: "wow.firstLogSettle")
 
         tapAndPause(app.tabBars.buttons["Ritam"])

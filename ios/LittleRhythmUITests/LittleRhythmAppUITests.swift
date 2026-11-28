@@ -82,7 +82,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         recordNowButton.tap()
         waitUntilAbsent(recordNowButton)
 
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
         let undoFeedButton = app.buttons["Poništi"]
         XCTAssertTrue(undoFeedButton.waitForExistence(timeout: 5))
         undoFeedButton.tap()
@@ -129,7 +129,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         saveNursingSheetButton.tap()
         waitUntilAbsent(saveNursingSheetButton)
 
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Dojenje").waitForExistence(timeout: 5))
 
         let sleepAction = app.buttons["home.action.sleep"]

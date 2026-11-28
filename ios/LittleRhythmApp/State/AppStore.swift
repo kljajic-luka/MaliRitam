@@ -508,8 +508,9 @@ public final class AppStore {
                 await recordLastBottleVolumeMl(Double(volumeMl))
             }
             haptics.playFeedSaved(enabled: preferences.hapticsEnabled)
-            showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
+            let banner = UndoBannerState.created(savedEvent)
+            showUndoBanner(banner)
+            postAccessibilityAnnouncement(l10n.undoBannerTitle(for: banner), delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
             if shouldSettle { pendingFirstLogSettle = true }
@@ -771,8 +772,9 @@ public final class AppStore {
             let savedEvent = try await service.stopFeedTimer(note: note)
             DiagnosticsManager.shared.timers.info("Feed timer stopped")
             haptics.playFeedSaved(enabled: preferences.hapticsEnabled)
-            showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
+            let banner = UndoBannerState.created(savedEvent)
+            showUndoBanner(banner)
+            postAccessibilityAnnouncement(l10n.undoBannerTitle(for: banner), delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
             await reloadAll()
             return true

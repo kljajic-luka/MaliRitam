@@ -4810,6 +4810,23 @@
         }
       }
     },
+    "home.undo.feedCreated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feed saved"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hranjenje je sačuvano"
+          }
+        }
+      }
+    },
     "liveActivity.feed.save": {
       "extractionState": "manual",
       "localizations": {
