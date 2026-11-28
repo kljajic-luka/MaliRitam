@@ -342,71 +342,123 @@ main {
   }
 }
 
-/* ---------- Design B ("Dan i noć") — Hero ---------- */
+/* ---------- Landing hero: one sentence + one upright Night phone ---------- */
 
-.hero-b {
-  padding: 48px 0 0;
+.hero-c {
+  padding: 32px 0 24px;
   overflow-x: clip;
 }
 
-.hero-stack {
+.hero-split {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 22px;
+  gap: 40px;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
 }
 
 .hero-title {
   margin: 0;
   font-family: var(--font-rounded);
-  font-size: clamp(2.4rem, 5.5vw + 0.5rem, 3.6rem);
+  font-size: clamp(2.3rem, 4.2vw + 0.8rem, 3.5rem);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  max-width: 16ch;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  max-width: 14ch;
+  text-wrap: balance;
 }
 
 .hero-sub {
   margin: 0;
-  font-size: clamp(1.125rem, 0.7vw + 0.9rem, 1.3125rem);
+  font-size: clamp(1.0625rem, 0.6vw + 0.9rem, 1.25rem);
   line-height: 1.5;
   color: var(--text-2);
-  max-width: 34ch;
+  max-width: 36ch;
+  text-wrap: pretty;
 }
 
-.store-badge {
+/* Pre-launch status: a quiet label, deliberately not styled as a button. */
+.store-soon {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 14px 24px;
-  border-radius: 14px;
-  background: var(--accent);
-  color: var(--on-accent);
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.2;
 }
 
-.store-badge svg {
+.store-soon svg {
+  flex-shrink: 0;
+  color: var(--text-2);
+}
+
+.hero-meta {
+  margin: -6px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+/* Whole phone always fits the first screen on laptops. */
+.hero-shot {
+  --pw: clamp(250px, calc((100svh - 150px) / 2.17), 330px);
+  width: min(var(--pw), 78vw);
   flex-shrink: 0;
 }
 
-/* ---------- Phone frame (reused across Hero, Features & Demo) ---------- */
+@media (min-width: 880px) {
+  .hero-c {
+    padding: 24px 0 40px;
+  }
+
+  .hero-split {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+    gap: 56px;
+    max-width: 1040px;
+  }
+
+  .hero-copy {
+    align-items: flex-start;
+    flex: 1;
+  }
+
+  .hero-title {
+    max-width: 13ch;
+  }
+}
+
+/* ---------- Phone frame (thin bezel; screenshots carry their own Dynamic Island) ---------- */
 
 .phone {
   width: 100%;
-  padding: 9px;
-  border-radius: 46px;
-  background: #1E2423;
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.35);
+  padding: 2.4%;
+  border-radius: 15% / 7%;
+  background: #1A1F1E;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(0, 0, 0, 0.06),
+    0 28px 56px -24px rgba(40, 32, 20, 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
   .phone {
-    background: #2A302E;
-    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+    background: #232A28;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+      0 28px 56px -24px rgba(0, 0, 0, 0.7);
   }
 }
 
@@ -415,159 +467,74 @@ main {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 38px;
+  border-radius: 13% / 6%;
 }
 
-.phone-placeholder {
-  aspect-ratio: 1320 / 2868;
-  width: 100%;
-  border-radius: 38px;
-  background: var(--elevated);
-  color: var(--text-2);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  text-align: center;
-  font-family: var(--font-rounded);
-  font-size: 0.9rem;
-  font-weight: 600;
+/* ---------- Three close-cropped screenshots, three short labels ---------- */
+
+.features-c {
+  padding: 72px 0 56px;
 }
 
-.phone-placeholder-day {
-  background: #EFEAE1;
-  color: #3B4D49;
-}
-
-.phone-placeholder-night {
-  background: #1D2422;
-  color: #A3AEA7;
-}
-
-/* ---------- Hero overlapping Day + Night phones ---------- */
-
-.hero-phones {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  padding-top: 32px;
-}
-
-.hero-phone-day {
-  width: 260px;
-  flex-shrink: 0;
-  transform: rotate(-4deg);
-  margin-right: -36px;
-  margin-bottom: 10px;
-}
-
-.hero-phone-night {
-  width: 273px;
-  flex-shrink: 0;
-  transform: rotate(3deg);
-  position: relative;
-  z-index: 1;
-}
-
-@media (max-width: 639px) {
-  .hero-phone-day {
-    width: 210px;
-    margin-right: -30px;
-    margin-bottom: 8px;
-  }
-
-  .hero-phone-night {
-    width: 220px;
-  }
-}
-
-@media (max-width: 479px) {
-  .hero-phone-day {
-    width: 170px;
-    margin-right: -24px;
-    margin-bottom: 8px;
-  }
-
-  .hero-phone-night {
-    width: 180px;
-  }
-
-  .hero-phones .phone {
-    padding: 7px;
-    border-radius: 34px;
-  }
-
-  .hero-phones .phone img,
-  .hero-phones .phone-placeholder {
-    border-radius: 28px;
-  }
-
-  .hero-phones .phone-placeholder {
-    font-size: 0.82rem;
-    padding: 14px;
-  }
-}
-
-.hero-caption {
-  margin: 4px 0 0;
-  font-size: 0.875rem;
-  color: var(--text-2);
-}
-
-/* ---------- Design B — Three screenshots, three short labels ---------- */
-
-.features-b {
-  padding: 96px 0 72px;
-}
-
-.feature-grid {
+.feature-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 40px;
-  justify-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
 }
 
-.feature-shot {
+.feature-card {
   margin: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 16px;
 }
 
-.feature-shot .phone {
-  width: 208px;
+/* Tinted card that clips the phone: only the readable top of the screen shows. */
+.feature-crop {
+  height: 400px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  padding-top: 36px;
+  display: flex;
+  justify-content: center;
 }
 
-@media (max-width: 599px) {
-  .feature-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .feature-shot .phone {
-    width: 220px;
-  }
+.feature-crop .phone {
+  width: 290px;
+  flex-shrink: 0;
+  align-self: flex-start;
 }
 
-.feature-shot figcaption {
+.tint-feed {
+  background: var(--tint-feed);
+}
+
+.tint-sleep {
+  background: var(--tint-sleep);
+}
+
+.tint-diaper {
+  background: var(--tint-diaper);
+}
+
+.feature-card figcaption {
   font-family: var(--font-rounded);
-  font-size: 1.25rem;
+  font-size: 1.1875rem;
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
   color: var(--text);
 }
 
-/* ---------- Design B — Demo video stage (enabled when /assets/demo/ exists) ---------- */
+/* ---------- Demo video ---------- */
 
-.demo-b {
-  padding: 48px 0 72px;
+.demo-c {
+  padding: 56px 0 72px;
   text-align: center;
 }
 
 .demo-heading {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-family: var(--font-rounded);
   font-size: clamp(1.75rem, 3vw, 2.125rem);
   font-weight: 700;
@@ -575,21 +542,12 @@ main {
 
 .demo-sub {
   margin: 0 auto 28px;
-  max-width: 46ch;
   color: var(--text-2);
 }
 
-.demo-stage {
-  background: #101413;
-  border-radius: 28px;
-  padding: 40px 24px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
 .demo-phone {
-  width: min(100%, 300px);
+  width: min(100%, 290px);
+  margin-inline: auto;
 }
 
 /* ---------- Design B — FAQ (native <details>) ---------- */

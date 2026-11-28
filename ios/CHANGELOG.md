@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Changed
+- Landing page (`maliritam.com`) revised against the landing-page playbook (one sentence, imagery first, honesty): new SR/EN hero line ("Bebin ritam, jasan i u tri ujutru." / "Your baby's rhythm, clear even at 3 a.m.") with one upright Night screenshot that always fits the first screen (text-left / phone-right on desktop); the disabled App Store "button" is now a quiet "Uskoro na App Store-u" status label; three close-cropped, readable feature cards (quick feed log, Ritam clock, and a new `Nauka` card using the app's real Fenton article copy) replace the dimmed sheet and Settings shots; thinner phone frame with Dynamic Island; lighter demo video block with a 03:17 welcome poster; privacy promise stated once; new FAQ "Is this medical advice?". Screens and video remain rendered mock-ups with synthetic data (`design/landing-media/`).
+
 ### Added
 - Landing page now shows its five Day/Night screenshots and a 30-second muted demo video (SR + EN, burned-in captions: 03:17 welcome, one-touch nursing timer, save, Undo, Ritam night clock). These are rendered mock-ups built from the approved 2026-11-28 mockups and real app strings with synthetic data (`design/landing-media/`), to be swapped for real simulator captures later. `site/_headers` now allows `media-src 'self'`.
 - Hardened Antigravity and Git guardrails: wildcard `"*"` `PreToolUse` hook (`scripts/hooks/guard-paths.py`) covering search/list tools, destructive shell/git denials (`--force`, `--no-verify`, `reset --hard`, `rm -rf`), and confirmation prompts on `git push` / sensitive config edits; capped 2-nudge `Stop` handoff hook (`scripts/hooks/stop-handoff.py`); shared 19-case hook test suite (`scripts/hooks/test-hooks.py`); opt-in `.githooks/pre-push`; `--quiet` log mode in `scripts/check.sh`; monthly GitHub Actions `.github/dependabot.yml`; and `.agents/skills/{independent-review,founder-explain}/SKILL.md`.

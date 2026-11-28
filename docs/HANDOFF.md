@@ -2,41 +2,29 @@
 
 > **Human Compass:** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) | **Strategic State:** [`docs/PROJECT_STATE.md`](PROJECT_STATE.md) | **Task Board:** [`docs/TASK_BOARD.md`](TASK_BOARD.md) | **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) | **Site Guide:** [`site/README.md`](../site/README.md) | **Calm UX Audit:** [`docs/design/2026-11-28-calm-ux-audit-and-decisions.md`](design/2026-11-28-calm-ux-audit-and-decisions.md)
 
-- **Handoff Timestamp (UTC):** `2026-11-28T16:50:00Z`
-- **Outgoing Environment:** Claude Code cloud session · branch `claude/great-knuth-adlwfb` (on top of `#73` `feat/site-landing-b`) · Linux devbox
+- **Handoff Timestamp (UTC):** `2026-11-28T18:30:00Z`
+- **Outgoing Environment:** Claude Code cloud session · branch `claude/blissful-archimedes-re4y0q` · Linux devbox
 - **Active Founder Hardware Mode:** **`iPad + iPhone Only` (MacBook is broken / unavailable — NEVER ask the Product Owner for local Mac/Xcode commands or cable installs)**
 - **Apple Developer Enrollment & Build #1 Target:** unchanged (paid, waiting on Apple approval; contact Apple Developer Support around `4 Dec 2026` if still pending).
 
 ## Completed in Current Session
 
-1. **`#73` — Landing page design B ("Dan i noć")**: Gemini (`Account: C`) built it from the Claude planning prompt. Reviewed and merged.
-2. **Landing media follow-up** (this branch):
-   - Five screenshots in [`site/assets/screens/`](../site/assets/screens/), SR + EN, 600 × 1304:
-     - hero Day quick-log
-     - hero Night nursing timer
-     - feed entry sheet
-     - Ritam Day clock + 7-day strip
-     - Settings privacy/backup
-   - 30-second muted demo video in [`site/assets/demo/`](../site/assets/demo/) (`demo-{sr,en}.mp4`, H.264, ~1.4 MB each, plus posters). Captions are burned in. Storyboard:
-     1. 03:17 welcome
-     2. one-touch nursing timer
-     3. save
-     4. Undo
-     5. timer carries on
-     6. Ritam night clock
-     7. end card
-   - The video section in `site/index.html` is enabled, and [`site/_headers`](../site/_headers) CSP now has `media-src 'self'`.
-   - All of these are **rendered mock-ups**. The PO explicitly requested them because Mac runners are blocked. They are built from `docs/design/assets/2026-11-28/` mockups, `NurseryTheme` tokens and real `L10n` strings, with synthetic data only. The generator lives in [`design/landing-media/`](../design/landing-media/README.md).
+1. **Critical review of `maliritam.com` against the founder's landing-page playbook** (Chris Raroque video notes). Verdict: the section order was right, but the craft was not premium: homemade phone frames, unreadable full-screen shots, a hero clipped at the laptop fold, a disabled "button" as the main CTA, a feature row with a dimmed sheet and a Settings screen, a heavy black video block, the privacy claim repeated 3×, and no sign of the product's real difference (Ritam + `Nauka`).
+2. **P0 landing fix (this branch, founder-approved plan):**
+   - Hero: "Bebin ritam, jasan i u tri ujutru." / "Your baby's rhythm, clear even at 3 a.m." + one-line sub; one upright Night timer screenshot sized to always fit the first screen; text-left / phone-right from `880 px`.
+   - Quiet `.store-soon` status label instead of the fake button; privacy promise once (`hero-meta`) + FAQ.
+   - Three tinted, close-cropped feature cards: full-height feed sheet, Ritam Day clock, and a new `Nauka` Fenton card (copy verbatim from `ScienceCatalog.swift` + `L10n+CaptureAndCare.swift`).
+   - Generator (`design/landing-media/`): iOS status bar + Dynamic Island, `750 × 1630` stills, Ritam center text no longer touches the ring, opaque Night tab bar, video re-rendered with a 03:17 welcome poster.
+   - New FAQ "Da li je ovo medicinski savet?"; shorter `<title>`; AI deliberately **not** mentioned (v1.2 / `ADR-028` would contradict today's "no server" promise).
+3. **Founder Decision #8 amended:** a zero-JS `mailto:` waitlist was chosen (separate PR, after a privacy-pack §1 line).
 
-## Latest Verification Evidence
+## Verification
 
-- `python3 scripts/check-site.py`: PASS.
-- `./scripts/check.sh --base origin/main`: see PR body.
-- Visual: frame-by-frame review of stills and video contact sheets (SR + EN) in the session.
-- Live iPhone Safari playback check: `BLOCKED (no Mac — iPad/iPhone only)`. The PO can verify it on the iPhone after the Cloudflare deploy.
+- `./scripts/check.sh`: lint-copy, docs drift, hooks and `check-site` **PASS**. Swift format/lint/tests **BLOCKED (needs Mac/device)** (no Swift touched).
+- Playwright renders at 390 px (iPhone 14) and 1366×768 / 1440×900, light + dark, SR + EN: hero phone fully above the fold, no horizontal scroll.
 
-## Next Steps
+## Next (one goal per chat)
 
-1. When the Actions quota resets (~1 Dec) or Codemagic runs: replace the mock screenshots/video with real `MotionTourUITests` simulator captures under the same file names (`site/README.md`).
-2. Optional PO call: `#73` dropped the whole "Zdravo, ja sam Luka" maker note, but the PO only asked to drop the photo. Re-add the text-only note if wanted.
-3. Open PR `#72` (`feat/home-compact-live-strip`) touches `ios/CHANGELOG.md` and `docs/HANDOFF.md`. Rebase it onto `main`; only doc-line conflicts are expected.
+1. **Waitlist `mailto:` PR:** add a "kept until launch, then deleted" line to `ios/PRIVACY_AND_APP_STORE_PACK.md` §1 → mirror into `site/privacy/` → add a prefilled `mailto:support@maliritam.com?subject=…` link where `.store-soon` sits (allowed by `check-site.py` only for that exact address, so the gate must accept the `?subject=` form).
+2. **P1 landing:** "Zdravo, ja sam Luka" maker section (founder writes 3–4 sentences, optional photo) + one calm sleeping-hedgehog spot.
+3. Swap the rendered mock-ups for real `MotionTourUITests` captures once a macOS CI run is available.
