@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mali Ritam · Little Rhythm — mirna beležnica za bebin dan i noć</title>
-  <meta name="description" content="Mali Ritam (Little Rhythm) — mirna, privatna iOS beležnica za hranjenje, pelenu i spavanje. Podaci se ne prikupljaju, 100% lokalno, bez naloga. A calm, private iOS notebook for feeds, diapers and sleep.">
+  <meta name="description" content="Mali Ritam (Little Rhythm) — mirna, privatna iOS beležnica za hranjenje, pelene i san. Sve ostaje na vašem telefonu, bez naloga i bez oglasa. A calm, private iOS notebook for feeds, diapers and sleep.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F7F4EF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#101413" media="(prefers-color-scheme: dark)">
@@ -14,196 +14,232 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/site.css">
 </head>
-<body>
+<body class="page-home">
   <span id="sr" class="lang-anchor"></span><span id="en" class="lang-anchor"></span>
   <a class="skip-link" href="#main"><span class="l-sr" lang="sr-Latn">Preskoči na sadržaj</span><span class="l-en" lang="en">Skip to content</span></a>
 
-  <header class="site-header">
+  <header class="site-header site-header-home">
     <div class="wrap">
       <a class="brand" href="/">
         <picture>
           <source srcset="/assets/mascot/hedgehog-idle-night.png" media="(prefers-color-scheme: dark)">
           <img src="/assets/mascot/hedgehog-idle-day.png" width="540" height="540" alt="">
         </picture>
-        <span>Mali Ritam <span class="sub">· Little Rhythm</span></span>
+        <span>Mali Ritam</span>
       </a>
-      <nav class="lang-switch" aria-label="Jezik / Language">
-        <a href="#sr" hreflang="sr-Latn" lang="sr-Latn">Srpski</a>
-        <a href="#en" hreflang="en" lang="en">English</a>
+      <nav class="lang-switch lang-switch-home" aria-label="Jezik / Language">
+        <a href="#sr" hreflang="sr-Latn" lang="sr-Latn">SR</a>
+        <a href="#en" hreflang="en" lang="en">EN</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div>
-          <span class="eyebrow"><span class="l-sr" lang="sr-Latn">iPhone beležnica za prve mesece</span><span class="l-en" lang="en">An iPhone notebook for the early months</span></span>
-          <h1>
-            <span class="l-sr" lang="sr-Latn">Mirna beležnica za bebin dan i noć.</span>
-            <span class="l-en" lang="en">A calm notebook for your baby's days and nights.</span>
-          </h1>
-          <p class="lead l-sr" lang="sr-Latn">Zabeležite hranjenje, pelenu i spavanje u dva dodira — čak i u 3 ujutru, jednom rukom. Sve ostaje samo na vašem telefonu: bez naloga, bez oglasa, bez praćenja.</p>
-          <p class="lead l-en" lang="en">Log feeds, diapers and sleep in two taps — even at 3 a.m., one-handed. Everything stays on your phone: no account, no ads, no tracking.</p>
+    <!-- Hero: Design B ("Dan i noć") -->
+    <section class="hero-b">
+      <div class="wrap hero-stack">
+        <h1 class="hero-title">
+          <span class="l-sr" lang="sr-Latn">Mirna beležnica za bebin dan i noć.</span>
+          <span class="l-en" lang="en">A calm notebook for your baby's days and nights.</span>
+        </h1>
+        <p class="hero-sub l-sr" lang="sr-Latn">Hranjenje, pelene i san — jednim prstom. Sve ostaje na vašem telefonu.</p>
+        <p class="hero-sub l-en" lang="en">Feeds, diapers and sleep — with one thumb. Everything stays on your phone.</p>
 
-          <ul class="trust-strip l-sr" lang="sr-Latn" aria-label="Privatnost">
-            <li>Podaci se ne prikupljaju</li>
-            <li>100% lokalno</li>
-            <li>Bez naloga</li>
-          </ul>
-          <ul class="trust-strip l-en" lang="en" aria-label="Privacy">
-            <li>Data Not Collected</li>
-            <li>100% Local</li>
-            <li>Zero Accounts</li>
-          </ul>
+        <!-- APP STORE BADGE: When the app is live, replace this <span> with an <a href="https://apps.apple.com/..."> using Apple's official Download on the App Store badge. -->
+        <span class="store-badge" aria-disabled="true">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9s-1.9-.9-3.2-.8c-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.4-.9-2.4-4zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>
+          <span class="l-sr" lang="sr-Latn">App Store · uskoro</span>
+          <span class="l-en" lang="en">App Store · coming soon</span>
+        </span>
+
+        <!--
+          HERO SCREENSHOTS (synthetic BetaSynthetic / UITestScenarioSeeder captures only, scaled to 600 px wide):
+          1. Left/back (Day quick-log): drop /assets/screens/hero-day-quicklog.png and swap .phone-placeholder for:
+             <img class="l-sr" lang="sr-Latn" src="/assets/screens/hero-day-quicklog.png" width="600" height="1304" alt="Dnevni prikaz ekrana za brzi unos: dojenje, flašica, pelena i spavanje">
+             <img class="l-en" lang="en" src="/assets/screens/hero-day-quicklog.png" width="600" height="1304" alt="Daytime quick-log screen: nursing, bottle, diaper and sleep">
+          2. Right/front (Night live nursing timer): drop /assets/screens/hero-night-timer.png and swap .phone-placeholder for:
+             <img class="l-sr" lang="sr-Latn" src="/assets/screens/hero-night-timer.png" width="600" height="1304" alt="Noćni prikaz sa aktivnim tajmerom dojenja i mirnim tamnim ekranom">
+             <img class="l-en" lang="en" src="/assets/screens/hero-night-timer.png" width="600" height="1304" alt="Nighttime view showing an active nursing timer on a dark calm screen">
+        -->
+        <div class="hero-phones">
+          <div class="hero-phone-day">
+            <div class="phone">
+              <div class="phone-placeholder phone-placeholder-day">
+                <span class="l-sr" lang="sr-Latn">Snimak uskoro</span>
+                <span class="l-en" lang="en">Screenshot coming soon</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-phone-night">
+            <div class="phone">
+              <div class="phone-placeholder phone-placeholder-night">
+                <span class="l-sr" lang="sr-Latn">Snimak uskoro</span>
+                <span class="l-en" lang="en">Screenshot coming soon</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div>
-          <picture>
-            <source srcset="/assets/mascot/hedgehog-sleeping-night.png" media="(prefers-color-scheme: dark)">
-            <img class="mascot breathe" src="/assets/mascot/hedgehog-sleeping-day.png" width="540" height="540" alt="">
-          </picture>
-        </div>
+
+        <p class="hero-caption l-sr" lang="sr-Latn">Danju svetlo. Noću tamno i tiho.</p>
+        <p class="hero-caption l-en" lang="en">Bright by day. Dark and quiet at night.</p>
       </div>
     </section>
 
-    <!-- What it does -->
-    <section class="section-hairline">
+    <!-- Three screenshots, three short labels -->
+    <section class="features-b" aria-label="Pregled aplikacije / App highlights">
       <div class="wrap">
-        <h2>
-          <span class="l-sr" lang="sr-Latn">Napravljeno za umorne ruke i tihe sobe</span>
-          <span class="l-en" lang="en">Made for tired hands and quiet rooms</span>
-        </h2>
-        <div class="card-grid">
-          <article class="card">
-            <span class="chip tint-feed"><span class="l-sr" lang="sr-Latn">Dva dodira</span><span class="l-en" lang="en">Two taps</span></span>
-            <h3><span class="l-sr" lang="sr-Latn">Brz unos u 3 ujutru</span><span class="l-en" lang="en">Quick logging at 3 a.m.</span></h3>
-            <p class="l-sr" lang="sr-Latn">Veliki, mirni tasteri za dojenje, flašicu, pelenu i spavanje, uz tamni noćni prikaz koji ne blešti.</p>
-            <p class="l-en" lang="en">Big, calm buttons for nursing, bottles, diapers and sleep, with a dark Night mode that won't glare.</p>
-          </article>
-          <article class="card">
-            <span class="chip tint-sleep"><span class="l-sr" lang="sr-Latn">Ritam</span><span class="l-en" lang="en">Rhythm</span></span>
-            <h3><span class="l-sr" lang="sr-Latn">Dan na jednom satu</span><span class="l-en" lang="en">Your day on one clock</span></h3>
-            <p class="l-sr" lang="sr-Latn">24-časovni prikaz spavanja i hranjenja. Samo zapažanja — bez ocena i bez pritiska.</p>
-            <p class="l-en" lang="en">A 24-hour view of sleep and feeds. Observations only — no scores, no pressure.</p>
-          </article>
-          <article class="card">
-            <span class="chip tint-diaper"><span class="l-sr" lang="sr-Latn">Nauka</span><span class="l-en" lang="en">Science</span></span>
-            <h3><span class="l-sr" lang="sr-Latn">Kratko, uz izvore</span><span class="l-en" lang="en">Short, with sources</span></h3>
-            <p class="l-sr" lang="sr-Latn">Sažeci recenziranih istraživanja o razvoju, uvek uz izvore i podsetnik da aplikacija ne zamenjuje pedijatra.</p>
-            <p class="l-en" lang="en">Summaries of peer-reviewed developmental research, always with sources and a reminder that the app never replaces your pediatrician.</p>
-          </article>
+        <div class="feature-grid">
+          <!--
+            Feature 1 (Day quick-log): drop /assets/screens/feature-1-quicklog-day.png and swap .phone-placeholder for:
+              <img class="l-sr" lang="sr-Latn" src="/assets/screens/feature-1-quicklog-day.png" width="600" height="1304" alt="Ekran za brzi unos: dojenje, flašica, pelena, spavanje">
+              <img class="l-en" lang="en" src="/assets/screens/feature-1-quicklog-day.png" width="600" height="1304" alt="Quick-log screen: nursing, bottle, diaper, sleep">
+          -->
+          <figure class="feature-shot">
+            <div class="phone">
+              <div class="phone-placeholder">
+                <span class="l-sr" lang="sr-Latn">Snimak uskoro</span>
+                <span class="l-en" lang="en">Screenshot coming soon</span>
+              </div>
+            </div>
+            <figcaption>
+              <span class="l-sr" lang="sr-Latn">Beležite jednim prstom</span>
+              <span class="l-en" lang="en">Log with one thumb</span>
+            </figcaption>
+          </figure>
+
+          <!--
+            Feature 2 (Day Ritam 24-hour clock): drop /assets/screens/feature-2-ritam-day.png and swap .phone-placeholder for:
+              <img class="l-sr" lang="sr-Latn" src="/assets/screens/feature-2-ritam-day.png" width="600" height="1304" alt="Ritam ekran sa 24-časovnim satom spavanja i hranjenja">
+              <img class="l-en" lang="en" src="/assets/screens/feature-2-ritam-day.png" width="600" height="1304" alt="Rhythm screen showing the 24-hour clock of sleep and feeds">
+          -->
+          <figure class="feature-shot">
+            <div class="phone">
+              <div class="phone-placeholder">
+                <span class="l-sr" lang="sr-Latn">Snimak uskoro</span>
+                <span class="l-en" lang="en">Screenshot coming soon</span>
+              </div>
+            </div>
+            <figcaption>
+              <span class="l-sr" lang="sr-Latn">Vidite ritam dana</span>
+              <span class="l-en" lang="en">See the day's rhythm</span>
+            </figcaption>
+          </figure>
+
+          <!--
+            Feature 3 (Day Settings -> Backup & privacy): drop /assets/screens/feature-3-private-day.png and swap .phone-placeholder for:
+              <img class="l-sr" lang="sr-Latn" src="/assets/screens/feature-3-private-day.png" width="600" height="1304" alt="Podešavanja rezervne kopije i privatnosti: svi podaci ostaju samo na iPhone-u">
+              <img class="l-en" lang="en" src="/assets/screens/feature-3-private-day.png" width="600" height="1304" alt="Settings backup and privacy screen showing all data stays on your iPhone">
+          -->
+          <figure class="feature-shot">
+            <div class="phone">
+              <div class="phone-placeholder">
+                <span class="l-sr" lang="sr-Latn">Snimak uskoro</span>
+                <span class="l-en" lang="en">Screenshot coming soon</span>
+              </div>
+            </div>
+            <figcaption>
+              <span class="l-sr" lang="sr-Latn">Sve ostaje kod vas</span>
+              <span class="l-en" lang="en">Everything stays with you</span>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
     <!--
-      Screenshot showcase — 6 slots for the Tier 4 6.9" Calm Premium captures (1320 x 2868 px).
-      To swap a slot: drop the PNG into /assets/screens/ (e.g. 01-pocetna.png) and replace the
-      placeholder contents of that slot's .shot-frame with:
-        <img src="/assets/screens/01-pocetna.png" width="1320" height="2868" alt="(bilingual description)">
-      Use only synthetic BetaSynthetic / UITestScenarioSeeder captures — never real family data.
-    -->
-    <section class="section-hairline" id="screens">
-      <div class="wrap">
-        <h2>
-          <span class="l-sr" lang="sr-Latn">Pogled u aplikaciju</span>
-          <span class="l-en" lang="en">A look inside</span>
+      DEMO VIDEO: enable when /assets/demo/ contains the real portrait H.264 MP4 files
+      (<= 4 MB each, synthetic data only, burned-in captions, plus poster.png).
+      In the same PR that enables this section, update site/_headers CSP from
+      `media-src 'none'` to `media-src 'self'` (do not change any other directive).
+
+    <section class="demo-b">
+      <div class="wrap-home-stage">
+        <h2 class="demo-heading">
+          <span class="l-sr" lang="sr-Latn">Pogledajte za 30 sekundi</span>
+          <span class="l-en" lang="en">See it in 30 seconds</span>
         </h2>
-        <p class="muted l-sr" lang="sr-Latn">Snimci ekrana stižu uskoro.</p>
-        <p class="muted l-en" lang="en">Screenshots are coming soon.</p>
-        <div class="shots">
-          <figure class="shot" data-slot="01-pocetna">
-            <div class="shot-frame"><span class="shot-num">01</span><span class="l-sr" lang="sr-Latn">Snimak uskoro</span><span class="l-en" lang="en">Coming soon</span></div>
-            <figcaption><strong><span class="l-sr" lang="sr-Latn">Početna</span><span class="l-en" lang="en">Home</span></strong><span class="l-sr" lang="sr-Latn">Današnji dan na jedan pogled</span><span class="l-en" lang="en">Today at a glance</span></figcaption>
-          </figure>
-          <figure class="shot" data-slot="02-brzi-unos">
-            <div class="shot-frame"><span class="shot-num">02</span><span class="l-sr" lang="sr-Latn">Snimak uskoro</span><span class="l-en" lang="en">Coming soon</span></div>
-            <figcaption><strong><span class="l-sr" lang="sr-Latn">Brzi unos</span><span class="l-en" lang="en">Quick log</span></strong><span class="l-sr" lang="sr-Latn">Dojenje, pelena i spavanje u dva dodira</span><span class="l-en" lang="en">Nursing, diapers and sleep in two taps</span></figcaption>
-          </figure>
-          <figure class="shot" data-slot="03-ritam">
-            <div class="shot-frame"><span class="shot-num">03</span><span class="l-sr" lang="sr-Latn">Snimak uskoro</span><span class="l-en" lang="en">Coming soon</span></div>
-            <figcaption><strong><span class="l-sr" lang="sr-Latn">Ritam</span><span class="l-en" lang="en">Rhythm</span></strong><span class="l-sr" lang="sr-Latn">Ceo dan na 24-časovnom satu</span><span class="l-en" lang="en">The whole day on a 24-hour clock</span></figcaption>
-          </figure>
-          <figure class="shot" data-slot="04-zapisi">
-            <div class="shot-frame"><span class="shot-num">04</span><span class="l-sr" lang="sr-Latn">Snimak uskoro</span><span class="l-en" lang="en">Coming soon</span></div>
-            <figcaption><strong><span class="l-sr" lang="sr-Latn">Zapisi</span><span class="l-en" lang="en">Log</span></strong><span class="l-sr" lang="sr-Latn">Mirni zapisi, grupisani po danima</span><span class="l-en" lang="en">A calm log, grouped by day</span></figcaption>
-          </figure>
-          <figure class="shot" data-slot="05-nauka">
-            <div class="shot-frame"><span class="shot-num">05</span><span class="l-sr" lang="sr-Latn">Snimak uskoro</span><span class="l-en" lang="en">Coming soon</span></div>
-            <figcaption><strong><span class="l-sr" lang="sr-Latn">Nauka</span><span class="l-en" lang="en">Science</span></strong><span class="l-sr" lang="sr-Latn">Opšta razvojna nauka uz izvore</span><span class="l-en" lang="en">General developmental science, with sources</span></figcaption>
-          </figure>
-          <figure class="shot" data-slot="06-noc">
-            <div class="shot-frame"><span class="shot-num">06</span><span class="l-sr" lang="sr-Latn">Snimak uskoro</span><span class="l-en" lang="en">Coming soon</span></div>
-            <figcaption><strong><span class="l-sr" lang="sr-Latn">Noćni prikaz</span><span class="l-en" lang="en">Night mode</span></strong><span class="l-sr" lang="sr-Latn">Blago tamno za 3 ujutru</span><span class="l-en" lang="en">Gentle and dark for 3 a.m.</span></figcaption>
-          </figure>
+        <p class="demo-sub l-sr" lang="sr-Latn">Bez zvuka, sa titlovima: dojenje počinje, završava se, jedan dodir za poništavanje.</p>
+        <p class="demo-sub l-en" lang="en">Muted, with captions: a feed starts, ends, and one tap undoes it.</p>
+        <div class="demo-stage">
+          <div class="phone demo-phone l-sr" lang="sr-Latn">
+            <video controls muted playsinline preload="none" poster="/assets/demo/poster.png" width="600" height="1304">
+              <source src="/assets/demo/demo-sr.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="phone demo-phone l-en" lang="en">
+            <video controls muted playsinline preload="none" poster="/assets/demo/poster.png" width="600" height="1304">
+              <source src="/assets/demo/demo-en.mp4" type="video/mp4">
+            </video>
+          </div>
         </div>
       </div>
     </section>
+    -->
 
-    <!-- Privacy -->
-    <section class="section-hairline" id="privatnost">
-      <div class="wrap split">
-        <div>
-          <picture>
-            <source srcset="/assets/mascot/hedgehog-privacy-night.png" media="(prefers-color-scheme: dark)">
-            <img class="mascot mascot-sm breathe" src="/assets/mascot/hedgehog-privacy-day.png" width="540" height="540" alt="">
-          </picture>
-        </div>
-        <div>
-          <h2>
-            <span class="l-sr" lang="sr-Latn">Privatnost je ugrađena, ne obećana</span>
-            <span class="l-en" lang="en">Privacy built in, not promised</span>
-          </h2>
-          <ul class="ledger l-sr" lang="sr-Latn">
-            <li>Svi zapisi se čuvaju samo na vašem iPhone-u, u bazi koja je šifrovana čim se telefon zaključa.</li>
-            <li>Bez naloga, analitike, oglasa i kolačića — ni u aplikaciji, ni na ovoj stranici.</li>
-            <li>Šifrovana rezervna kopija (<code>.mrbak</code>) postoji samo kada je vi napravite.</li>
-            <li>Privatne beleške o dnevnoj nezi nikada ne napuštaju telefon.</li>
-          </ul>
-          <ul class="ledger l-en" lang="en">
-            <li>Every entry stays on your iPhone, in a database that is encrypted as soon as your phone locks.</li>
-            <li>No account, analytics, ads or cookies — not in the app, not on this website.</li>
-            <li>An encrypted backup (<code>.mrbak</code>) exists only when you create one.</li>
-            <li>Private daily care notes never leave your phone.</li>
-          </ul>
-          <p class="l-sr" lang="sr-Latn"><a href="/privacy/">Pročitajte politiku privatnosti →</a></p>
-          <p class="l-en" lang="en"><a href="/privacy/#en">Read the Privacy Policy →</a></p>
-        </div>
-      </div>
-    </section>
+    <!-- PILOT QUOTES: add 2–3 real quotes only after the pilot, with written permission (first name + city). Never invent. -->
 
-    <!-- CTA placeholder: replace .badge-soon with the real App Store / TestFlight Public Link when live. -->
-    <section class="section-hairline cta" id="preuzimanje">
-      <div class="wrap">
-        <div class="card">
-          <h2>
-            <span class="l-sr" lang="sr-Latn">Uskoro na App Store-u</span>
-            <span class="l-en" lang="en">Coming soon to the App Store</span>
-          </h2>
-          <p class="muted l-sr" lang="sr-Latn">Prvo u Srbiji i regionu. Mali TestFlight pilot sa porodicama je u pripremi.</p>
-          <p class="muted l-en" lang="en">Launching first in Serbia and the Balkans. A small TestFlight pilot with families is being prepared.</p>
-          <span class="badge-soon"><span class="l-sr" lang="sr-Latn">App Store · uskoro</span><span class="l-en" lang="en">App Store · coming soon</span></span>
+    <!-- FAQ -->
+    <section class="faq-b">
+      <div class="wrap-home-narrow">
+        <h2 class="faq-heading">
+          <span class="l-sr" lang="sr-Latn">Pitanja</span>
+          <span class="l-en" lang="en">Questions</span>
+        </h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>
+              <span class="l-sr" lang="sr-Latn">Koliko košta?</span>
+              <span class="l-en" lang="en">How much does it cost?</span>
+            </summary>
+            <p class="faq-answer l-sr" lang="sr-Latn">Mali Ritam 1.0 je besplatan.</p>
+            <p class="faq-answer l-en" lang="en">Little Rhythm 1.0 is free.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span class="l-sr" lang="sr-Latn">Gde su moji podaci?</span>
+              <span class="l-en" lang="en">Where is my data?</span>
+            </summary>
+            <p class="faq-answer l-sr" lang="sr-Latn">Samo na vašem iPhone-u. Nema naloga i nema servera.</p>
+            <p class="faq-answer l-en" lang="en">Only on your iPhone. No account and no server.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span class="l-sr" lang="sr-Latn">Na kojim jezicima?</span>
+              <span class="l-en" lang="en">Which languages?</span>
+            </summary>
+            <p class="faq-answer l-sr" lang="sr-Latn">Srpski (latinica) i engleski.</p>
+            <p class="faq-answer l-en" lang="en">Serbian (Latin) and English.</p>
+          </details>
+          <details class="faq-item">
+            <summary>
+              <span class="l-sr" lang="sr-Latn">Koji iPhone mi treba?</span>
+              <span class="l-en" lang="en">Which iPhone do I need?</span>
+            </summary>
+            <p class="faq-answer l-sr" lang="sr-Latn">Bilo koji sa iOS 17 ili novijim.</p>
+            <p class="faq-answer l-en" lang="en">Any iPhone with iOS 17 or later.</p>
+          </details>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <nav class="footer-nav l-sr" lang="sr-Latn" aria-label="Podnožje">
-        <a href="/privacy/">Privatnost</a>
-        <a href="/terms/">Uslovi korišćenja</a>
-        <a href="/feedback/">Podrška i utisci</a>
-      </nav>
-      <nav class="footer-nav l-en" lang="en" aria-label="Footer">
-        <a href="/privacy/#en">Privacy</a>
-        <a href="/terms/#en">Terms of Use</a>
-        <a href="/feedback/#en">Support &amp; Feedback</a>
-      </nav>
-      <p class="l-sr" lang="sr-Latn">Mali Ritam je lična beležnica, a ne medicinsko sredstvo. Za sva pitanja o zdravlju bebe obratite se pedijatru ili patronažnoj sestri.</p>
-      <p class="l-en" lang="en">Little Rhythm is a personal notebook, not a medical device. For any question about your baby's health, talk to your pediatrician or health visitor.</p>
-      <p>© 2026 Mali Ritam · Little Rhythm</p>
+  <footer class="site-footer site-footer-home">
+    <div class="wrap footer-home">
+      <div class="footer-home-top">
+        <nav class="footer-nav l-sr" lang="sr-Latn" aria-label="Podnožje">
+          <a href="/privacy/">Privatnost</a>
+          <a href="/terms/">Uslovi korišćenja</a>
+          <a href="/feedback/">Podrška i utisci</a>
+        </nav>
+        <nav class="footer-nav l-en" lang="en" aria-label="Footer">
+          <a href="/privacy/#en">Privacy</a>
+          <a href="/terms/#en">Terms of Use</a>
+          <a href="/feedback/#en">Support &amp; Feedback</a>
+        </nav>
+        <p class="footer-disclaimer l-sr" lang="sr-Latn">Mali Ritam je lična beležnica, a ne medicinsko sredstvo. Za sva pitanja o zdravlju bebe obratite se pedijatru ili patronažnoj sestri.</p>
+        <p class="footer-disclaimer l-en" lang="en">Little Rhythm is a personal notebook, not a medical device. For any question about your baby's health, talk to your pediatrician or health visitor.</p>
+      </div>
+      <p class="footer-copy">© 2026 Mali Ritam · Little Rhythm</p>
     </div>
   </footer>
 </body>
