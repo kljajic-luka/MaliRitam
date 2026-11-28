@@ -66,6 +66,8 @@
 6. **TestFlight Build #1 (`Apple approval + ~5 days`, `Account C` + Founder iPad Safari):** Upon Apple approval (contact Support ~4 Dec if pending) & `~1 Dec` Actions reset -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone `3–5` nights -> **Wave 1** (`5` close moms) -> pediatrician skim of `Nauka` -> **Wave 2** (`10–15` moms in January; success criteria: `0` data loss, `>= 60%` logging Day 14, `>= 70%` at 3 a.m.).
 7. **Post-Pilot (`Founder Decision #15`):** `/brainstorm` spec + ADR for **Ritam Concept C** (amending #11 solar rim to exports only, superseding v1.1 Clock Scrub loupe, keeping midnight as counting boundary), plus deferred file splits (`UtilitySheets.swift`), CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.
 
+**Approved small polish (Account A) — [Feed saved confirmation](design/2026-11-28-feed-saved-confirmation.md)**. Use the existing Undo capsule to confirm completed feed saves in both languages. Check PR #72 before touching shared capture or Undo code.
+
 ## Account Lane Ownership
 
 | Account | Primary Lane | Typical Paths |
