@@ -90,7 +90,8 @@ public final class AppStore {
     public private(set) var preferences: UserPreferences
     public private(set) var babyProfile: BabyProfile
     public private(set) var developmentalStage: DevelopmentalStage?
-    public private(set) var currentSchemaVersion: Int = 3
+    public private(set) var currentSchemaVersion: Int? = nil
+    public private(set) var storageConnectionState: StorageConnectionState
     public private(set) var home: HomeSnapshot
     public private(set) var history: [BabyEvent]
     public private(set) var activeLoggedDaysCount: Int = 0
@@ -116,6 +117,9 @@ public final class AppStore {
     public var pendingPostcardDay: RhythmDaySummary? = nil
     public var pendingPostcardFormat: RitamExportFormat = .text
 
+    public var isStorageUnavailable: Bool { storageConnectionState.isUnavailable }
+    public var canPersistUserWrites: Bool { storageConnectionState.allowsUserWrites }
+
     var pendingPersistentDatabaseURL: URL? = nil
     var protectedDataUnlockTask: Task<Void, Never>? = nil
 
@@ -130,7 +134,8 @@ public final class AppStore {
         clock: any Clock = SystemClock(),
         haptics: NurseryHaptics? = nil,
         liveActivity: SleepLiveActivityController? = nil,
-        feedLiveActivity: FeedLiveActivityController? = nil
+        feedLiveActivity: FeedLiveActivityController? = nil,
+        storageConnectionState: StorageConnectionState = .persistent
     ) {
         self.service = service
         self.careService = careService
@@ -139,6 +144,7 @@ public final class AppStore {
         self.haptics = haptics ?? NurseryHaptics()
         self.liveActivity = liveActivity ?? SleepLiveActivityController()
         self.feedLiveActivity = feedLiveActivity ?? FeedLiveActivityController()
+        self.storageConnectionState = storageConnectionState
 
         let now = clock.now
         self.preferences = UserPreferences()
@@ -267,11 +273,12 @@ public final class AppStore {
         _ = await reconnectPersistentStoreIfNeeded()
         #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
         let launchArgs = ProcessInfo.processInfo.arguments
-        if launchArgs.contains("-UITestResetLocalData") {
+        if canPersistUserWrites, launchArgs.contains("-UITestResetLocalData") {
             try? await service.eraseAllData()
         }
         var pendingSeedOutcome: UITestScenarioSeeder.SeedOutcome?
-        if let seedFlagIndex = launchArgs.firstIndex(of: "-UITestSeedScenario"),
+        if canPersistUserWrites,
+            let seedFlagIndex = launchArgs.firstIndex(of: "-UITestSeedScenario"),
             seedFlagIndex + 1 < launchArgs.count,
             let repository
         {
@@ -285,19 +292,26 @@ public final class AppStore {
         #endif
         DatabaseLocator.purgeTemporaryExportFiles()
         DatabaseLocator.purgeVisualExportTempFiles()
-        await reloadAll()
+        if canPersistUserWrites {
+            await reloadAll()
+        }
         #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
         if let outcome = pendingSeedOutcome {
             selectedTab = outcome.initialTab
-            if let banner = outcome.initialUndoBanner {
+            if outcome.simulateStorageUnavailable {
+                enterSimulatedStorageUnavailableForUITest()
+            } else if let banner = outcome.initialUndoBanner {
                 showUndoBanner(banner)
             }
         }
         #endif
-        if pendingPersistentDatabaseURL == nil {
+        if isStorageUnavailable {
             isBootstrapped = true
+        } else if canPersistUserWrites && pendingPersistentDatabaseURL == nil {
+            isBootstrapped = true
+            let schemaLabel = DiagnosticsFormatting.schemaVersionString(currentSchemaVersion)
             DiagnosticsManager.shared.lifecycle.info(
-                "AppStore bootstrap complete schema=\(self.currentSchemaVersion, privacy: .private)"
+                "AppStore bootstrap complete schema=\(schemaLabel, privacy: .private)"
             )
         }
     }
@@ -307,6 +321,9 @@ public final class AppStore {
             return
         }
         _ = await reconnectPersistentStoreIfNeeded()
+        guard canPersistUserWrites else {
+            return
+        }
         await replayPendingIntentSpoolIfAvailable()
 
         do {
@@ -395,8 +412,10 @@ public final class AppStore {
             checkup24h = snap24
             checkup3d = snap3d
 
-            if let repository, let schema = try? await repository.schemaVersion() {
-                currentSchemaVersion = schema
+            if let repository {
+                currentSchemaVersion = try? await repository.schemaVersion()
+            } else {
+                currentSchemaVersion = nil
             }
 
             if !prefs.momNotesEnabled {
@@ -424,8 +443,9 @@ public final class AppStore {
 
             if !isBootstrapped {
                 isBootstrapped = true
+                let schemaLabel = DiagnosticsFormatting.schemaVersionString(currentSchemaVersion)
                 DiagnosticsManager.shared.lifecycle.info(
-                    "AppStore deferred unlock bootstrap complete schema=\(self.currentSchemaVersion, privacy: .private)"
+                    "AppStore deferred unlock bootstrap complete schema=\(schemaLabel, privacy: .private)"
                 )
             }
         } catch {
@@ -450,6 +470,7 @@ public final class AppStore {
     // MARK: - Theme & Onboarding
 
     public func completeOnboarding() async {
+        guard canPersistUserWrites else { return }
         _ = await updatePreferences { prefs in
             prefs.hasCompletedOnboarding = true
         }
@@ -457,6 +478,7 @@ public final class AppStore {
     }
 
     public func cycleQuickTheme(systemIsDark: Bool) async {
+        guard canPersistUserWrites else { return }
         let currentlyResolved = resolvedTheme(systemIsDark: systemIsDark)
         let target: ThemePreference = (currentlyResolved == .night) ? .day : .night
         _ = await updatePreferences { prefs in
@@ -467,7 +489,7 @@ public final class AppStore {
 
     public func markFirstLogSettleCompleted() async {
         pendingFirstLogSettle = false
-        guard !preferences.hasPlayedFirstLogSettle else { return }
+        guard canPersistUserWrites, !preferences.hasPlayedFirstLogSettle else { return }
         _ = await updatePreferences { prefs in
             prefs.hasPlayedFirstLogSettle = true
         }
@@ -486,7 +508,7 @@ public final class AppStore {
     }
 
     public func markFeedPadHintSeen() async {
-        guard !preferences.hasSeenFeedPadHint else { return }
+        guard canPersistUserWrites, !preferences.hasSeenFeedPadHint else { return }
         _ = await updatePreferences { prefs in
             prefs.hasSeenFeedPadHint = true
         }
@@ -496,7 +518,7 @@ public final class AppStore {
 
     @discardableResult
     public func logFeed(offset: QuickTimeOffset, details: FeedDetails) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -523,7 +545,7 @@ public final class AppStore {
 
     @discardableResult
     public func logDiaper(offset: QuickTimeOffset, details: DiaperDetails) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -550,7 +572,7 @@ public final class AppStore {
         durationMinutes: Int = 3,
         note: String? = nil
     ) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -578,7 +600,7 @@ public final class AppStore {
 
     @discardableResult
     public func startSleep(startedAtUtc: Date? = nil, tags: [SleepTag] = []) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -600,7 +622,7 @@ public final class AppStore {
 
     @discardableResult
     public func updateActiveSleep(startedAtUtc: Date, tags: [SleepTag]) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -624,7 +646,7 @@ public final class AppStore {
 
     @discardableResult
     public func stopSleep(endedAtUtc: Date? = nil, note: String? = nil) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -645,7 +667,7 @@ public final class AppStore {
     }
 
     public func discardSleep() async {
-        guard !isSubmitting else { return }
+        guard canPersistUserWrites, !isSubmitting else { return }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -676,7 +698,7 @@ public final class AppStore {
         tags: [SleepTag] = [],
         note: String? = nil
     ) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -707,7 +729,7 @@ public final class AppStore {
 
     @discardableResult
     public func startFeedTimer(side: BreastSide = .left, startedAtUtc: Date? = nil) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -729,7 +751,7 @@ public final class AppStore {
 
     @discardableResult
     public func switchFeedTimerSide(to side: BreastSide) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -746,7 +768,7 @@ public final class AppStore {
 
     @discardableResult
     public func togglePauseFeedTimer() async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -763,7 +785,7 @@ public final class AppStore {
 
     @discardableResult
     public func stopFeedTimer(note: String? = nil) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -785,7 +807,7 @@ public final class AppStore {
     }
 
     public func discardFeedTimer() async {
-        guard !isSubmitting else { return }
+        guard canPersistUserWrites, !isSubmitting else { return }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -817,7 +839,7 @@ public final class AppStore {
         occurredAtUtc: Date,
         payload: EventPayload
     ) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         isSubmitting = true
         lastErrorMessage = nil
         defer { isSubmitting = false }
@@ -847,6 +869,7 @@ public final class AppStore {
     }
 
     public func deleteEvent(id: UUID) async {
+        guard canPersistUserWrites else { return }
         lastErrorMessage = nil
         do {
             let deleted = try await service.deleteEvent(id: id)
@@ -860,7 +883,7 @@ public final class AppStore {
     }
 
     public func performUndo() async {
-        guard let currentBanner = undoBanner else { return }
+        guard canPersistUserWrites, let currentBanner = undoBanner else { return }
         let wasRapidUndo = undoToastState?.isRapidUndo(at: clock.now) ?? false
         undoDismissTask?.cancel()
         undoDismissTask = nil
@@ -957,6 +980,7 @@ public final class AppStore {
 
     @discardableResult
     public func saveBabyProfile(_ profile: BabyProfile) async -> Bool {
+        guard canPersistUserWrites else { return false }
         lastErrorMessage = nil
         do {
             _ = try await service.saveBabyProfile(profile)
@@ -971,6 +995,7 @@ public final class AppStore {
 
     @discardableResult
     public func updatePreferences(_ mutate: (inout UserPreferences) -> Void) async -> Bool {
+        guard canPersistUserWrites else { return false }
         lastErrorMessage = nil
         var next = preferences
         mutate(&next)
@@ -1005,7 +1030,7 @@ public final class AppStore {
         isPinned: Bool,
         templateKey: CareTemplateKey?
     ) async -> CareItem? {
-        guard let careService else { return nil }
+        guard canPersistUserWrites, let careService else { return nil }
         lastErrorMessage = nil
         do {
             let item = try await careService.createItem(
@@ -1028,7 +1053,7 @@ public final class AppStore {
 
     @discardableResult
     public func updateCareItem(_ item: CareItem) async -> Bool {
-        guard let careService else { return false }
+        guard canPersistUserWrites, let careService else { return false }
         lastErrorMessage = nil
         do {
             _ = try await careService.updateItem(item)
@@ -1043,7 +1068,7 @@ public final class AppStore {
 
     @discardableResult
     public func setCareItemPinned(_ itemId: UUID, isPinned: Bool) async -> Bool {
-        guard let careService else { return false }
+        guard canPersistUserWrites, let careService else { return false }
         lastErrorMessage = nil
         do {
             _ = try await careService.setPinned(itemId, isPinned: isPinned)
@@ -1058,7 +1083,7 @@ public final class AppStore {
 
     @discardableResult
     public func setCareItemArchived(_ itemId: UUID, isArchived: Bool) async -> Bool {
-        guard let careService else { return false }
+        guard canPersistUserWrites, let careService else { return false }
         lastErrorMessage = nil
         do {
             _ = try await careService.setArchived(itemId, isArchived: isArchived)
@@ -1079,6 +1104,9 @@ public final class AppStore {
         note: String? = nil,
         bypassDuplicateGuard: Bool = false
     ) async -> Result<CareEntry, Error> {
+        guard canPersistUserWrites else {
+            return .failure(StorageError.openFailed("Persistent storage unavailable"))
+        }
         guard let careService else {
             return .failure(StorageError.careItemNotFound(itemId))
         }
@@ -1117,7 +1145,7 @@ public final class AppStore {
         loggedByName: String?,
         note: String?
     ) async -> Bool {
-        guard let careService else { return false }
+        guard canPersistUserWrites, let careService else { return false }
         lastErrorMessage = nil
         do {
             _ = try await careService.editEntry(
@@ -1136,7 +1164,7 @@ public final class AppStore {
     }
 
     public func deleteCareEntry(id: UUID) async {
-        guard let careService else { return }
+        guard canPersistUserWrites, let careService else { return }
         lastErrorMessage = nil
         do {
             let deletedEntry = try await careService.softDeleteEntry(id: id)
@@ -1193,7 +1221,7 @@ public final class AppStore {
     }
 
     public func prepareJSONBackupFile(passphrase: String?) async -> URL? {
-        guard let repository else { return nil }
+        guard canPersistUserWrites, let repository else { return nil }
         lastErrorMessage = nil
         let previousPreferences = preferences
         do {
@@ -1271,7 +1299,7 @@ public final class AppStore {
         _ preview: DecodedBackupPreview,
         mode: BackupRestoreMode
     ) async -> BackupRestoreResult? {
-        guard let repository else { return nil }
+        guard canPersistUserWrites, let repository else { return nil }
         lastErrorMessage = nil
         do {
             let result = try await JSONBackupCodec.applyRestore(
@@ -1318,7 +1346,7 @@ public final class AppStore {
 
     @discardableResult
     public func commitLegacyWebImport(_ preview: LegacyWebImportPreview) async -> ImportedBatchResult? {
-        guard let repository else { return nil }
+        guard canPersistUserWrites, let repository else { return nil }
         lastErrorMessage = nil
         do {
             let result = try await LegacyWebImporter.commitImport(
@@ -1359,7 +1387,7 @@ public final class AppStore {
 
     @discardableResult
     public func commitExternalCSVImport(_ preview: CSVImportPreview) async -> ImportedBatchResult? {
-        guard let repository else { return nil }
+        guard canPersistUserWrites, let repository else { return nil }
         lastErrorMessage = nil
         do {
             let result = try await NaraHuckleberryCSVImporter.commitImport(preview, into: repository)
@@ -1393,6 +1421,7 @@ public final class AppStore {
     }
 
     public func eraseAllLocalData() async {
+        guard canPersistUserWrites else { return }
         lastErrorMessage = nil
         undoDismissTask?.cancel()
         undoDismissTask = nil
@@ -1419,6 +1448,21 @@ public final class AppStore {
     }
 
     // MARK: - Private Helpers
+
+    func updateStorageConnectionState(_ nextState: StorageConnectionState) {
+        storageConnectionState = nextState
+        if !nextState.allowsUserWrites {
+            currentSchemaVersion = nil
+            dismissUndoBanner()
+        }
+    }
+
+    #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
+    func enterSimulatedStorageUnavailableForUITest() {
+        updateStorageConnectionState(.unavailable)
+        isBootstrapped = true
+    }
+    #endif
 
     private func markFirstLogSettleSeenFromImportIfNeeded(importedEventCount: Int) async {
         guard importedEventCount >= 1 else { return }

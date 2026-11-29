@@ -39,7 +39,7 @@ extension AppStore {
     /// Atomically resumes a recently completed (`< 20 min`) sleep or live-timer nursing event.
     @discardableResult
     public func resumeRecentEvent(id: UUID) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         setSubmitting(true)
         lastErrorMessage = nil
         defer { setSubmitting(false) }
@@ -62,7 +62,7 @@ extension AppStore {
     /// Atomically toggles whether the elapsed pause gap is counted inside an active resumed timer.
     @discardableResult
     public func toggleResumedTimerGap(kind: ResumedTimerKind, includeGap: Bool) async -> Bool {
-        guard !isSubmitting else { return false }
+        guard canPersistUserWrites, !isSubmitting else { return false }
         setSubmitting(true)
         lastErrorMessage = nil
         defer { setSubmitting(false) }

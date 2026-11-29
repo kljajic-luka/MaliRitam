@@ -465,6 +465,22 @@
         }
       }
     },
+    "Otvara list za deljenje tehničkog izveštaja bez podataka o bebi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the share sheet with a technical report containing no baby data."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvara list za deljenje tehničkog izveštaja bez podataka o bebi."
+          }
+        }
+      }
+    },
     "Pauzira ili nastavlja aktivni tajmer dojenja sa zaključanog ekrana.": {
       "localizations": {
         "en": {
@@ -493,6 +509,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pauziraj ili nastavi dojenje"
+          }
+        }
+      }
+    },
+    "Podeli dijagnostiku": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share diagnostics"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podeli dijagnostiku"
           }
         }
       }
@@ -621,6 +653,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pokreće lokalni tajmer spavanja u aplikaciji Mali Ritam."
+          }
+        }
+      }
+    },
+    "Pokušaj ponovo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokušaj ponovo"
+          }
+        }
+      }
+    },
+    "Pokušaj ponovo sada ili podeli tehničku dijagnostiku bez ličnih podataka ako se poruka ponovi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again now, or share a zero-personal-data diagnostic report if this keeps happening."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokušaj ponovo sada ili podeli tehničku dijagnostiku bez ličnih podataka ako se poruka ponovi."
+          }
+        }
+      }
+    },
+    "Ponovo pokušava da poveže lokalnu bazu na uređaju.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attempts to reconnect to local storage on this device."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponovo pokušava da poveže lokalnu bazu na uređaju."
           }
         }
       }
@@ -829,6 +909,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Strana dojenja"
+          }
+        }
+      }
+    },
+    "Sveska trenutno ne može da se otvori": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notebook cannot be opened right now"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sveska trenutno ne može da se otvori"
+          }
+        }
+      }
+    },
+    "Tvoji dosadašnji zapisi na ovom iPhone-u nisu obrisani. Novi unosi su privremeno pauzirani dok se lokalna baza ponovo ne poveže.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your existing records on this iPhone have not been erased. New entries are paused until local storage reconnects."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tvoji dosadašnji zapisi na ovom iPhone-u nisu obrisani. Novi unosi su privremeno pauzirani dok se lokalna baza ponovo ne poveže."
           }
         }
       }
