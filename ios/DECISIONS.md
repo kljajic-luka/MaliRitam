@@ -441,3 +441,18 @@
   4. **Later:** a local BLE baby scale after a protocol check; any vendor-cloud connector (e.g. EU Data Act sleep-timing summaries) needs a new ADR, opt-in consent and a privacy-label review.
   5. **Insight copy formula:** factual observation → wide cited range → gentle nudge back to the baby (Layer 1 + Layer 2 only).
 - **Consequences:** Keeps Mali Ritam a non-medical Lifestyle app (`Founder Decision #2`) while giving a realistic, privacy-safe sensor path. Before any spec, verify the research's regulatory dates and study figures against primary sources. Note for the `ADR-028` owner: the research reports EU AI Act Art. 50 disclosure and App Store 5.1.2(i) consent duties for cloud AI.
+
+---
+
+## ADR-034 — Build #1 Premium Redesign: "Calm, Physical, Alive" (Tokens, Motion, Haptics, Living Hedgehog, System Surfaces)
+
+- **Date:** `2026-11-29`
+- **Status:** Accepted (`Founder Decision #22`). Amends `Founder Decision #13` (light freeze lifted for design only), `#11` (hedgehog stays on Home after the first entry), `#15` (Ritam Concept C moves into Build #1); amends `ADR-024` (Night ink `#E4E6E1` → `#D2CEC4`; mascot bundle budget 2 MB → 10 MB; Night Calm keeps a slow breath instead of disabling it) and `ADR-031` (Night ink, butter `#F7EED4`, feed ink `#7A3518`). Canonical spec: [`../docs/design/2026-11-29-build1-premium-redesign-spec.md`](../docs/design/2026-11-29-build1-premium-redesign-spec.md); sessions: [`../docs/plans/2026-11-29-build1-premium-redesign-sessions.md`](../docs/plans/2026-11-29-build1-premium-redesign-sessions.md).
+- **Context:** An external craft report (reference only) and a review of `main` showed the remaining gap to a premium feel: whole-image "balloon" mascot breathing with crossfaded blinks, bouncy tab/appear springs on frequent actions, log buttons outside the thumb zone, a bright night ink, no 8-hour Live Activity handling, and widgets not ready for Tinted mode.
+- **Decision:**
+  1. **Tokens:** spec §1–§3 (Day plum two-layer depth + 0.5 pt edge + paper grain; Night tonal rims, no shadows; Liquid Glass only on the floating tab bar and Undo pill with a solid fallback; New York for Nauka article body).
+  2. **Motion & haptics:** spec §4–§5 replace the `MotionResolver` tab/appear/press values and retune the six `ADR-025` envelopes to named patterns; 0 ms commit-first saves unchanged; no app sound, ever.
+  3. **Living hedgehog:** a layered still rig with a Metal belly `.distortionEffect`, a 4-frame blink, stillness between gestures, and one-shot clips as 12 fps frame sequences decoded by ImageIO (Apple-native; still zero Lottie/Rive/third-party decoders). Mood logic is a pure Core state machine. All mascot art ≤ 10 MB; pauses offscreen, in the background, in Low Power Mode and under Reduce Motion.
+  4. **System surfaces:** sleep Live Activity switches to a calm final card before iOS's 8-hour limit (duration always computed from the persisted start date); sanitized Tinted-safe widgets; StandBy night layout; extension mascot assets pre-shrunk (≤ 240 / ≤ 120 px) within the `ADR-004`/`ADR-031` boundaries.
+  5. **Process:** sessions R0–R10, one code session at a time, cross-tool independent review scored on the spec §9 rubric.
+- **Consequences:** Build #1 slips up to ~2 weeks but ships the full premium feel; zero DDL and no storage/backup/privacy change; the founder supplies new art via the mascot art brief.

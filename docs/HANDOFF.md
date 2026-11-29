@@ -1,23 +1,29 @@
 # Session Handoff (Single-Session Hard-Stop Checkpoint)
 
-> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md)
+> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Build #1 redesign plan](plans/2026-11-29-build1-premium-redesign-sessions.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md)
 
-- **Handoff:** 2026-11-29 · Account C · **PR #90** (`ci/codemagic-pr-check`, Roadmap Session S2)
-- **Hardware:** iPad + iPhone only (no MacBook — never ask the Product Owner for local Mac/Xcode commands).
+- **Handoff:** 2026-11-29 · Claude Code · branch `claude/sleepy-lovelace-0yq4c2` (Build #1 Premium Redesign, **Session R0**)
+- **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
 
-## Completed (Session S2 — Codemagic required PR check)
+## Completed (Session R0: decisions + plan, docs/config only)
 
-1. Added automatic `ios-pr-check` (**`Mali Ritam — iOS PR Check`**) to [`codemagic.yaml`](../codemagic.yaml) targeting `main` (`source: false`, `cancel_previous_builds: true`, SwiftPM cache, fast-pass on docs/site-only diffs, XcodeGen + unsigned Debug/Release compile + 5-module `swift test --parallel` incl. `RhythmBackup` + diff-scoped strict SwiftLint + `ios/scripts/audit_copy_and_release.sh`). Kept `ios-screenshots` manual.
-2. Enforced **`Mali Ritam — iOS PR Check`** as a required status check in the `Protect main (Solo GitHub Flow)` ruleset (`id: 27902161`) via GitHub API.
-3. Verified **GREEN** on PR #90 and **RED** on throwaway broken-Swift Draft PR #91 (closed and deleted).
-4. Updated [`ios/docs/05-ENGINEERING-QA-CICD-AND-OPERATIONS.md`](../ios/docs/05-ENGINEERING-QA-CICD-AND-OPERATIONS.md), closed the CI gap in [`docs/TECH_DEBT.md`](TECH_DEBT.md), and updated the Progress table in [`docs/plans/2026-11-29-five-of-five-roadmap.md`](plans/2026-11-29-five-of-five-roadmap.md).
+1. Interactive founder Q&A (27 answers) recorded verbatim in [`design/2026-11-29-build1-premium-redesign-spec.md`](design/2026-11-29-build1-premium-redesign-spec.md) §0, with every token, motion, haptic, mascot, screen and rubric number in the same spec.
+2. `Founder Decision #22` + `ADR-034` (amend `FD #11`, `#13`, `#15`, `ADR-024`, `ADR-031`).
+3. Session plan R0–R10 with tools, reviewers, scope, verification and the art-intake protocol: [`plans/2026-11-29-build1-premium-redesign-sessions.md`](plans/2026-11-29-build1-premium-redesign-sessions.md).
+4. Mascot art and animation brief for the founder's AI tools: [`../design/mascot/2026-11-29-build1-art-and-animation-brief.md`](../design/mascot/2026-11-29-build1-art-and-animation-brief.md) (+ note in the mascot README).
+5. Canvas "Build #1" page (https://claude.ai/artifact/Ec6zc9JSJnh215Sa4DcfFb#page-b1): Home Day, Home 3 a.m., onboarding, Lock Screen 8-hour rule, hedgehog before/after. The widgets board file was written locally, but its publish was blocked by the tool permission system; R8 rebuilds it from spec §6.6.
+6. `.claude/settings.json` hooks now use `$CLAUDE_PROJECT_DIR`, so a changed working folder can no longer block every tool.
 
 ## Verification
 
-- **PASS (Codemagic `mac_mini_m2`):** `Mali Ritam — iOS PR Check` GREEN on PR #90; RED on throwaway broken-Swift PR #91.
-- **PASS (Linux):** YAML + `bash -n` on all `codemagic.yaml` scripts; `./scripts/check.sh` (copy, docs drift, hooks, site, Linux Core Swift tests).
-- **BLOCKED (no Mac — iPad/iPhone only):** Local Xcode/macOS runs (covered remotely by Codemagic `ios-pr-check`).
+- **PASS (Linux):** `./scripts/check.sh` (see the PR body for output).
+- **Not applicable:** Swift/Codemagic (zero Swift changes).
 
 ## Next Single Mission
 
-- **Session S3 (Account B · data safety):** Run `Account B — Run Session S3 of docs/plans/2026-11-29-five-of-five-roadmap.md.` (replace non-lock-error in-memory fallback in `AppStore+IntentSpool.swift` with `storageUnavailable` + `StorageUnavailableView`, refuse writes when disconnected from disk, fix `DiagnosticsManager` schema_version error fallback to `unknown`, add core + UI tests, apply D4 data-safety checklist).
+- **R1 (Antigravity · reviewer Codex):** `Antigravity — Run Session R1 of docs/plans/2026-11-29-build1-premium-redesign-sessions.md.`
+- **Founder, in parallel:** generate art batch 1 (brief Part 5 priority), check it, keep originals in iCloud Drive → `Mali Ritam/Build1 art/`, then start R4 in Claude Code with the files attached.
+
+## Do not touch
+
+`legacy-web/**`, SQLite schema/storage/backup code (zero DDL), signing secrets.
