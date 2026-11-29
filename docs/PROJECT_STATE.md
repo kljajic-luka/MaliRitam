@@ -12,7 +12,7 @@
 
 ## Now
 
-1. **Calm UX & Premium Polish wave (Account A):** `Founder Decision #14` (`PR-A` `#69`, `PR-B` `#71`, `PR-C` `#72`, `PR-D + PR-E` `#80`), feed-saved confirmation (`#77`), Premium Polish Session 2 (`#78`), and Premium Polish Session 3 (`feat/premium-polish-session-3`: Settings split & native grouped list, Note to the maker opt-in device footer, `ADR-029` `UXFrictionCounters.json` + anonymous summary copy + review-prompt hook) implemented/in review.
+1. **Calm UX & Premium Polish wave (Account A):** `Founder Decision #14` (`PR-A` `#69`, `PR-B` `#71`, `PR-C` `#72`, `PR-D + PR-E` `#80`), feed-saved confirmation (`#77`), Premium Polish Session 2 (`#78`), and Premium Polish Session 3 (`#83`, `ADR-029`: Settings split & native grouped list, Note to the maker opt-in device footer, private `UXFrictionCounters.json` + anonymous summary copy + review-prompt hook) landed on `main`.
 2. **Pre-pilot & Build #1 readiness queue (`Founder Decision #13` + `docs/plans/2026-11-29-five-of-five-roadmap.md`):** calm backup nudge + welcome warning (A), MetricKit/OSLog pilot diagnostics (B/A), pilot kit + TestFlight metadata in `docs/pilot/` (C), release traceability & App Manager key (C), and privacy-page support-inbox fix (C).
 3. **Build #1:** after Apple approval, iPad Safari setup per [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1 (App Name, Bundle IDs/App Group, 7 GitHub Secrets, `site/` deploy) → run `.github/workflows/testflight-upload.yml`.
 

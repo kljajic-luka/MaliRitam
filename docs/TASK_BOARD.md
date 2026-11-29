@@ -4,20 +4,20 @@
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
 - **Last Updated (UTC):** `2026-11-29`
-- **Verified `main` Head:** Includes `#77` (feed-saved confirmation), `#72` (`CALM-UX-003`), `#78` (Premium Polish Session 2), `#79` (docs diet), `#80` (`CALM-UX-004`), `#81` (five-of-five roadmap), plus `feat/premium-polish-session-3` (Session 3) in review — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
+- **Verified `main` Head:** Includes `#77` (feed-saved confirmation), `#72` (`CALM-UX-003`), `#78` (Premium Polish Session 2), `#79` (docs diet), `#80` (`CALM-UX-004`), `#81` (five-of-five roadmap), and `#83` (Premium Polish Session 3, `ADR-029`) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(Pending merge approval)* | `feat/premium-polish-session-3` | **Account A** *(Premium Polish Session 3)* | Split `UtilitySheets.swift` (`<= 300` lines/file) + native grouped iOS Settings list, `"Poruka autoru"` / `"Note to the maker"` opt-in full-preview device footer, private `UXFrictionCounters.json` store (`ADR-029`, day/night split, complete protection, backup-excluded, wiped on Erase, review-prompt suppression), and preview-first `"Kopiraj anonimni sažetak"` row | Account C `APPROVE` (`39/40`); awaiting Founder merge approval |
 | **#67** | `feat/swift-playgrounds-ipad-export` | *(Parked Draft)* | Swift Playgrounds 4.7 export — parked (TestFlight is the real path; excludes widgets/App Group and adds conditional-compile branches) | Draft (Parked) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#83** | `feat/premium-polish-session-3` | **Account A** *(Premium Polish Session 3 · `ADR-029`)* | **MERGED** — Split `UtilitySheets.swift` (`<= 300` lines/file) + native grouped iOS Settings list, `"Poruka autoru"` / `"Note to the maker"` opt-in full-preview device footer, private `UXFrictionCounters.json` store (`ADR-029`, day/night split, complete protection, backup-excluded, wiped on Erase, review-prompt suppression), preview-first `"Kopiraj anonimni sažetak"` row, `UXFrictionStoreTests`, Account C `APPROVE` (`39/40`), `0` DDL. |
 | **#81** | `36d9e4a` | **Account C** *(Audit Roadmap)* | **MERGED** — Five-of-five roadmap from 2026-11-29 architecture audit (`docs/plans/2026-11-29-five-of-five-roadmap.md`). |
 | **#80** | `756b7b2` | **Account A** *(CALM-UX-004 · PR-D + PR-E)* | **MERGED** — Stale `> 24 h` feed hero (`@Test`), remaining Zapisi care row l10n, `"Pozdrav od nas."` + proofreader flag, 1-line empty Home, `HistoryFilterBar` peek (`0` DDL). |
 | **#77** | `c28a23e` | **Account A** *(Feed Saved Confirmation)* | **MERGED** — Specific Undo capsule confirmation (`Hranjenje je sačuvano` / `Feed saved`) + VoiceOver parity + no-multiplier guard + UI tests ([design spec](design/2026-11-28-feed-saved-confirmation.md)); rebased cleanly onto `#72`/`#78`/`#79`; Account C `APPROVE` (`40/40`), `0` DDL. |

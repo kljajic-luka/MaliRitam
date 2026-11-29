@@ -2,7 +2,7 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [ADRs](../ios/DECISIONS.md)
 
-- **Handoff:** 2026-11-29 · Account A · branch `feat/premium-polish-session-3` · base `origin/main` (`756b7b2`)
+- **Handoff:** 2026-11-29 · Account A · PR `#83` (`feat/premium-polish-session-3`) merged to `main` · base `756b7b2`
 - **Hardware:** iPad + iPhone only (no MacBook — never ask the Product Owner for local Mac/Xcode commands).
 
 ## Completed
