@@ -98,22 +98,34 @@ Every visual QA artifact is clearly labeled **`SYNTHETIC SIMULATOR CAPTURE`** �
 
 ---
 
-## 4. CI/CD Pipeline Specification (`.github/workflows/ios-ci.yml`)
+## 4. CI/CD Pipeline Specification (`codemagic.yaml` + `.github/workflows/ios-ci.yml`)
 
 ```mermaid
 flowchart LR
-    PR["Push / Pull Request\n(paths: ios/**)"] --> FastCore["Job 1: Core Swift 6 & Copy Audit\n(~2 min · macOS runner)\nswift build + swift test\nCLI Harness + Forbidden-Copy Gate"]
-    FastCore --> XcodeBuild["Job 2: XcodeGen + iOS Build\nXcodeGen check\nDebug & Release build (no signing)\nRelease binary fixture-isolation check"]
-    XcodeBuild --> SimQA["Job 3: Simulator UI, A11y & Screenshots\niPhone SE + iPhone 16 Simulators\nXCUITest + performAccessibilityAudit()\nUpload labeled screenshot artifacts"]
+    PR["Pull Request -> main"] --> CM["Codemagic: ios-pr-check (mac_mini_m2)\nAuto on every PR (fast-pass docs/site-only)\nXcodeGen + Debug & Release build\nswift test --parallel (5 modules incl. RhythmBackup)\nSwiftLint strict + audit_copy_and_release.sh"]
+    PR --> FastCore["GitHub Actions Tier 1 & 2 (Linux)\nCopy, Docs, Privacy, Hooks, Gitleaks\nLinux Core Swift 6 tests"]
+    FastCore -. "Manual workflow_dispatch" .-> SimQA["GitHub Tier 4 / Codemagic ios-screenshots\nSimulator XCUITest + performAccessibilityAudit()\nLabeled screenshots + motion video"]
 ```
+
+### Codemagic Automatic PR Check (`codemagic.yaml` · `ios-pr-check`)
+Per **`Founder Decision #20`**, every PR targeting `main` that touches `*.swift`, `ios/project.yml`, `ios/Config/`, or `Package.swift` MUST pass the automatic Codemagic **`Mali Ritam — iOS PR Check`** (`ios-pr-check`) workflow with zero bypass (if Codemagic minutes are exhausted, Swift PRs wait).
+- **Trigger:** `pull_request` targeting `main` (`source: false`, `cancel_previous_builds: true`), with SwiftPM caching (`ios/LittleRhythmCore/.build`, `$HOME/Library/Caches/org.swift.swiftpm`).
+- **Docs/site-only fast-pass:** PRs touching only `docs/`, `site/`, `ios/docs/`, `ios/*.md`, `.agents/`, or other non-iOS-code paths short-circuit immediately and report success so the required status check never hangs. Docs/site-only PRs may still be admin-merged after Product Owner approval.
+- **Full iOS verification steps:**
+  1. `./scripts/gen-xcodeproj.sh` (XcodeGen from `ios/project.yml`).
+  2. Unsigned `Debug` iOS Simulator compile (`generic/platform=iOS Simulator`, `CODE_SIGNING_ALLOWED=NO`).
+  3. `swift test --package-path ios/LittleRhythmCore --parallel` (all 5 modules including `RhythmBackup`).
+  4. Strict SwiftLint on changed Swift files (`.swiftlint.yml` for `<= 400`-line files; `.swiftlint-safety.yml` for grandfathered `> 400`-line files).
+  5. `./ios/scripts/audit_copy_and_release.sh` (bilingual copy/privacy lint, `plutil -lint`, `LittleRhythmCoreCLIHarness`, unsigned `Release` iOS Simulator compile, and `ZERO_LEAKS` + `PrivacyInfo.xcprivacy` binary audit).
+- **Manual visual QA:** `ios-screenshots` in `codemagic.yaml` remains strictly manual (no `triggering:` block) to preserve macOS build minutes.
 
 ### CI Gate Rules (Mandatory for Merge)
 1. **Zero Swift 6 concurrency warnings/errors** (`SWIFT_STRICT_CONCURRENCY = complete`).
-2. **`xcodegen generate` drift check:** Verify committed `LittleRhythm.xcodeproj` stays in sync with `ios/project.yml`.
-3. **100% Core unit + migration + CLI harness tests passing.**
-4. **Forbidden-copy audit script exits 0.**
-5. **Release-config build succeeds** with zero references to `SyntheticFixtures` or `-UITestSeedScenario`.
-6. **XCUITest + `performAccessibilityAudit()` passes** on both small (375 pt) and standard iPhone simulators, attaching visual QA screenshots to the workflow run.
+2. **XcodeGen project generation:** `ios/project.yml` generates `LittleRhythm.xcodeproj` cleanly with 3-config isolation (`Debug`, `BetaSynthetic`, `Release`).
+3. **100% Core unit + migration + CLI harness tests passing** (all 5 modules including `RhythmBackup`).
+4. **Forbidden-copy & privacy audit script exits 0.**
+5. **Release-config build succeeds** with zero references to `SyntheticFixtures` or `-UITestSeedScenario`, and both app + widget bundles ship `PrivacyInfo.xcprivacy`.
+6. **XCUITest + `performAccessibilityAudit()`** run manually before pilot/release milestones via `ios-screenshots` or GitHub Tier 4, attaching visual QA screenshots and motion video.
 
 ---
 
