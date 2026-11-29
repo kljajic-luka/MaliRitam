@@ -4,20 +4,22 @@
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
 - **Last Updated (UTC):** `2026-11-29`
-- **Verified `main` Head:** Includes `#77`, `#72`, `#78`, `#79`, `#80`, `#81`, `#84`–`#87` (`Pastel skin` `ADR-031`), `#82` (`Roadmap S1`), `#88`, `#89`, and `#90` (`Roadmap S2` required Codemagic PR check) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
+- **Verified `main` Head:** Includes `#77`, `#72`, `#78`, `#79`, `#80`, `#81`, `#84`–`#87` (`Pastel skin` `ADR-031`), `#82` (`Roadmap S1`), `#88`, `#89`, `#90` (`Roadmap S2`), `#94` (`Build #1 Redesign R0` `ADR-034`), `#95` (`Build #1 Redesign R1`), and `#93` (`Roadmap S3` no silent in-memory fallback) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; automatic PR compile/tests & manual simulator previews wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **#83** | `feat/premium-polish-session-3` | **Account A/B** | Premium Polish Session 3 — native grouped Settings, Note to the maker device footer & `UXFrictionStore` | Open |
-| **#67** | `feat/swift-playgrounds-ipad-export` | *(Parked Draft)* | Swift Playgrounds 4.7 export — parked (TestFlight is the real path; excludes widgets/App Group and adds conditional-compile branches) | Draft (Parked) |
+| **#83** | `feat/premium-polish-session-3` | *(Parked — Account A/B)* | Premium Polish Session 3 — native grouped Settings, Note to the maker device footer & `UXFrictionStore` (needs rebase + ADR renumber later) | Parked |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#93** | `35ff889` | **Account B** *(Roadmap S3)* | **MERGED** — No silent in-memory fallback on disk failure (`StorageAvailabilityState`, `StorageUnavailableView`, `canPersistUserWrites` write gates across capture/timers/care/backup/import/erase, Class A deferred-unlock + `PendingIntentOps.jsonl` preserved), honest `"unknown"` `schemaVersion`, private `NSError.code` logging + `lint-copy.py` numeric-logging guard, fresh-context independent review + D4 Data-safety checklist `APPROVE`, green Codemagic `ios-pr-check` (`0` DDL). |
+| **#95** | `a91caed` | **Account A** *(Build #1 Redesign R1 · `FD #22` / `ADR-034`)* | **MERGED** — Colour, depth, paper grain & Nauka reading foundations: Day `#7A3518` feed ink / `#F7EED4` butter / `#FFFFFF` surface / log-pad & Increase Contrast tokens, Night `#D2CEC4` ink / `#A8A59E` muted / L1 `#1A1F1E` & L2 `#232927` + rims, `UINavigationBar`/`UISegmentedControl` dark `#D2CEC4`, `DesignTokens` + `DesignTokensTests`, `RitamSurfaces` (`ritamCardSurface`, `ritamFloatingSurface`, `ritamSheetPresentation` Night L2, `ritamPaperGrain` + `PaperGrain.metal`), New York serif for Nauka body, extended WCAG AA + sRGB Increase Contrast edge lint, Codex cross-tool review fixes, green Codemagic `ios-pr-check` (`0` DDL). |
+| **#94** | `a4f07a0` | **Account C** *(Build #1 Redesign R0 · `FD #22` / `ADR-034`)* | **MERGED** — Recorded `Founder Decision #22`, `ADR-034`, Build #1 redesign spec, R0–R10 session plan, and mascot art/animation brief (`0` Swift changes). |
 | **#90** | *(squash)* | **Account C** *(Roadmap S2)* | **MERGED** — Added automatic `ios-pr-check` (`Mali Ritam — iOS PR Check`) to `codemagic.yaml` (XcodeGen, Debug + Release compile, 5-module `swift test` incl. `RhythmBackup`, diff-scoped strict SwiftLint, `audit_copy_and_release.sh`, docs/site fast-pass, SwiftPM cache, `cancel_previous_builds: true`; `ios-screenshots` kept manual), verified green on `#90` and red on throwaway broken-Swift `#91` (closed/deleted), enforced as required check in `Protect main` (`id: 27902161`), documented in `ios/docs/05-…`, and closed CI gap in `docs/TECH_DEBT.md` (`0` Swift changes). |
 | **#82** | *(squash)* | **Account C** *(Roadmap S1)* | **MERGED** — Recorded `ADR-032` (device backup inclusion, amends `ADR-004`), `Founder Decision #20` (`D2` required Codemagic Swift PR gate), `D3`/`D5` notes (`ADR-028`/`ADR-022`), `D4` Data-safety checklist in `independent-review` + `AGENTS.md`, drift fixes (`Dnevna nega`, `ADR-032`, `2-step onboarding`, `README.md` `docs/`) + `check-docs-drift.py` guards, `CLAUDE.md` + `.claude/settings.json` + `setup-linux-swift.sh` `core.hooksPath` + `test-hooks.py` coverage (`0` Swift changes). |
 | **#87** | `82c9fa1` | **Account A** *(Build #1 Pastel skin · `FD #19` / `ADR-031`)* | **MERGED** — Softened Day pastel tokens (`#216052` retired + lint guard), Night v3 dusty lavender/sand/sage accents, per-category Night Calm `Sačuvaj podoj` / `Završi san` buttons `>= 4.5:1`, tint ink-as-text lint raised to `4.5:1`, zero exclamation marks, one age format (`0` DDL). |

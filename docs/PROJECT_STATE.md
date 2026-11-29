@@ -14,9 +14,9 @@
 
 ## Now
 
-0. **Build #1 Premium Redesign (`FD #22`, `ADR-034`):** R0 (decisions + plan) done → next **R1** (colour/depth/type foundations). Order: R1 → R2 → R3 → S3 → S4 → R5 → R4 (when the founder's art is ready) → R6 → R7 → R8 → R9 → S5 → S6 → S7 → R10 → S8. One code session at a time; cross-tool review.
-1. **Five-of-Five Pre-Pilot Roadmap (`docs/plans/2026-11-29-five-of-five-roadmap.md`):** `S1` (`#82`, governance & decisions `D1`–`D5`) and `S2` (`#90`, required Codemagic `Mali Ritam — iOS PR Check` enforced in `Protect main`) complete -> next: `S3` (no silent in-memory fallback) -> `S4`–`S8` before TestFlight Build #1 (`Pastel skin` `#87` & `CALM-UX-004` `#80` merged).
-2. **Pre-pilot queue (`Founder Decision #13`, items #2–#5 + Roadmap `S3`–`S7`):** no silent in-memory fallback (`S3`), `ADR-032` device backup inclusion (`S4`), calm backup nudge + welcome warning (`S5`), MetricKit + OSLog diagnostics (`S6`), release traceability & App Manager key (`S7`), pilot kit + privacy support inbox.
+0. **Build #1 Premium Redesign (`FD #22`, `ADR-034`):** R0 (`#94`) + R1 (`#95`, colour/depth/grain/New York serif) done → next **R2** (motion tokens + 6 haptic patterns). Order: **R2** → R3 → S4 → R5 → R4 (when the founder's art is ready) → R6 → R7 → R8 → R9 → S5 → S6 → S7 → R10 → S8. One code session at a time; cross-tool review.
+1. **Five-of-Five Pre-Pilot Roadmap (`docs/plans/2026-11-29-five-of-five-roadmap.md`):** `S1` (`#82`), `S2` (`#90`, required Codemagic `Mali Ritam — iOS PR Check`), and `S3` (`#93`, no silent in-memory fallback) complete -> next roadmap item `S4` (after R2–R3) -> `S5`–`S8` before TestFlight Build #1.
+2. **Pre-pilot queue (`Founder Decision #13`, items #2–#5 + Roadmap `S4`–`S7`):** `ADR-032` device backup inclusion (`S4`), calm backup nudge + welcome warning (`S5`), MetricKit + OSLog diagnostics (`S6`), release traceability & App Manager key (`S7`), pilot kit + privacy support inbox.
 3. **Build #1:** after Apple approval and `S8` pilot-readiness gate, iPad Safari setup per [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1 (App Name, Bundle IDs/App Group, 7 GitHub Secrets, `site/` deploy) → run `.github/workflows/testflight-upload.yml`.
 
 ## Blockers

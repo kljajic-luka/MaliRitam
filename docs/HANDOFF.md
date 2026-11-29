@@ -2,26 +2,30 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Build #1 redesign plan](plans/2026-11-29-build1-premium-redesign-sessions.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md)
 
-- **Handoff:** 2026-11-29 · Claude Code · branch `claude/sleepy-lovelace-0yq4c2` (Build #1 Premium Redesign, **Session R0**)
+- **Handoff:** 2026-11-29 · Antigravity (`Account A` / docs sync `Account C`) · `main` at `35ff889` (**Session R1 `#95` + Roadmap S3 `#93` merged**)
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
 
-## Completed (Session R0: decisions + plan, docs/config only)
+## Completed (Session R1 `#95` + Roadmap S3 `#93` + Cleanup)
 
-1. Interactive founder Q&A (27 answers) recorded verbatim in [`design/2026-11-29-build1-premium-redesign-spec.md`](design/2026-11-29-build1-premium-redesign-spec.md) §0, with every token, motion, haptic, mascot, screen and rubric number in the same spec.
-2. `Founder Decision #22` + `ADR-034` (amend `FD #11`, `#13`, `#15`, `ADR-024`, `ADR-031`).
-3. Session plan R0–R10 with tools, reviewers, scope, verification and the art-intake protocol: [`plans/2026-11-29-build1-premium-redesign-sessions.md`](plans/2026-11-29-build1-premium-redesign-sessions.md).
-4. Mascot art and animation brief for the founder's AI tools: [`../design/mascot/2026-11-29-build1-art-and-animation-brief.md`](../design/mascot/2026-11-29-build1-art-and-animation-brief.md) (+ note in the mascot README).
-5. Canvas "Build #1" page (https://claude.ai/artifact/Ec6zc9JSJnh215Sa4DcfFb#page-b1): Home Day, Home 3 a.m., onboarding, Lock Screen 8-hour rule, hedgehog before/after. The widgets board file was written locally, but its publish was blocked by the tool permission system; R8 rebuilds it from spec §6.6.
-6. `.claude/settings.json` hooks now use `$CLAUDE_PROJECT_DIR`, so a changed working folder can no longer block every tool.
+1. **Session R1 (`#95`, commit `a91caed`):** Build #1 colour, depth, paper grain, and `Nauka` New York serif foundations (`ADR-034`, `Founder Decision #22`):
+   - Updated `NurseryPalette` Day/Night tokens (feed ink `#7A3518`, butter `#F7EED4`, surface `#FFFFFF`, Night ink `#D2CEC4`, Night muted `#A8A59E`, Night L1/L2 `#1A1F1E`/`#232927` + rims, thumb-zone log pad fill/edge/high-contrast-edge/ink tokens, floating fallback `#FFFBF6`/`#232927`), `UINavigationBar`/`UISegmentedControl` appearance in `LittleRhythmApp.swift`, and `LatestLedgerWidget.swift` palette parity.
+   - Added pure `RitamSurfaceTokens` & `RitamSurfaceStyleResolver` in `LittleRhythmCore` (`DesignTokens.swift`) with Linux-verified Swift Testing coverage (`DesignTokensTests.swift`), including sRGB-composited Increase Contrast edges (`>= 3.0:1`).
+   - Added `RitamSurfaces.swift` (`ritamCardSurface`, `ritamFloatingSurface` with iOS 26 Liquid Glass + Reduce Transparency fallback, `ritamSheetPresentation` Night L2 `#232927` + `0.5 pt` rim, `ritamPaperGrain` / `ritamCanvasBackground`) + `PaperGrain.metal` (Day only, off at night and with Reduce Transparency), wired across tabs, `UndoBannerView`, `CaptureSheetScaffold`, and shared sheet presenters.
+   - Switched `Nauka` article body paragraphs to New York serif (`.system(.body, design: .serif)`) with scaled line spacing while preserving rounded titles; extended `scripts/lint-copy.py` WCAG AA & Increase Contrast edge audits.
+   - Passed cross-tool independent review (Codex findings fixed in `6de18d3`) and green Codemagic `Mali Ritam — iOS PR Check`.
+2. **Roadmap S3 (`#93`, commit `35ff889`):** No silent in-memory fallback on disk failure (`StorageAvailabilityState`, `StorageUnavailableView`, `canPersistUserWrites` write gates, private `NSError.code` logging + `lint-copy.py` guard, honest `"unknown"` `schemaVersion`). Passed fresh-context independent review + mandatory D4 Data-safety checklist and green Codemagic `Mali Ritam — iOS PR Check`.
+3. **PR Cleanup:** Closed parked Swift Playgrounds draft `#67`; kept `#83` (`feat/premium-polish-session-3`) parked for later.
 
 ## Verification
 
-- **PASS (Linux):** `./scripts/check.sh` (see the PR body for output).
-- **Not applicable:** Swift/Codemagic (zero Swift changes).
+- **PASS (Linux on combined `main` `35ff889`):** `./scripts/check.sh` (`lint-copy.py`, `check-docs-drift.py`, `test-hooks.py`, `check-site.py`, strict `swift-format`/`SwiftLint`, and `swift test --package-path ios/LittleRhythmCore --parallel` green).
+- **PASS (macOS CI):** Codemagic `Mali Ritam — iOS PR Check` green on both `#95` (`6de18d3`) and `#93` (`b28554f`) before squash merge (admin override used solely for billing-frozen GitHub Actions Tier 1–3 until ~1 Dec).
+- **`BLOCKED (no Mac — iPad/iPhone only)`:** Manual Codemagic `ios-screenshots` Day/Night/AX5 captures.
+- **`BLOCKED (needs TestFlight on iPhone)`:** Physical iPhone 3 a.m. OLED glare, paper grain feel, and Class A lock/unlock storage recovery (collected for R10/S8 founder iPhone pass).
 
 ## Next Single Mission
 
-- **R1 (Antigravity · reviewer Codex):** `Antigravity — Run Session R1 of docs/plans/2026-11-29-build1-premium-redesign-sessions.md.`
+- **R2 (Codex · reviewer Claude Code):** `Codex — Run Session R2 of docs/plans/2026-11-29-build1-premium-redesign-sessions.md.`
 - **Founder, in parallel:** generate art batch 1 (brief Part 5 priority), check it, keep originals in iCloud Drive → `Mali Ritam/Build1 art/`, then start R4 in Claude Code with the files attached.
 
 ## Do not touch
