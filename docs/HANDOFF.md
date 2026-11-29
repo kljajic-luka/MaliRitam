@@ -1,28 +1,27 @@
 # Session Handoff (Single-Session Hard-Stop Checkpoint)
 
-> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Calm UX audit](design/2026-11-28-calm-ux-audit-and-decisions.md)
+> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md)
 
-- **Handoff:** 2026-11-29 · Account A · branch `feat/calm-copy-stale-hero-and-filter-peek` (`CALM-UX-004`) · base `origin/main` (`c28a23e`)
+- **Handoff:** 2026-11-29 · Account C · branch `docs/s1-governance-and-decisions` (Session S1) · base `origin/main` (`756b7b2`)
 - **Hardware:** iPad + iPhone only (no MacBook — never ask the Product Owner for local Mac/Xcode commands).
 
-## Completed
+## Completed (Session S1 — Governance & Decisions)
 
-1. **PR #77 (`c28a23e`, merged):** Rebased `codex/feed-saved-confirmation` cleanly onto `#72` / `#78` / `#79`, verified `./scripts/check.sh --base origin/main`, and squash-merged to `main`.
-2. **PR-D + PR-E (`feat/calm-copy-stale-hero-and-filter-peek`, `CALM-UX-004`, zero DDL):**
-   - **D1 Stale hero (`> 24 h`):** Added pure `HomeFeedHeroPresentation` + `HomeDanasSummary.feedHeroPresentation()` (`RhythmDomain`), `SerbianFormatter.formatAbsoluteShortDateTime(_:referenceDate:displayTimeZone:locale:)` (`"23. nov u 16:21"` / `"Nov 23 at 16:21"`, bypassing `"juče"`), `@Test` coverage in `CalmCopyAndStaleHeroTests`, and `.title2` stale rendering in `HomeDanasBlock` (hiding the start/end qualifier, disabling `.numericText()` on stale dates across both hero and Rule R2 compact feed rows).
-   - **D2 Zapisi care row localization:** Confirmed PR #78 already moved `"Privatno"` and `"Arhivirano"` into `Localizable.xcstrings`, localized the last two `pick(...)` strings (`history.care.verbGiving` / `history.care.verbApplying`) in `HistoryTimelineRows.swift`, and removed `HistoryTimelineRows.swift` from `pick_allowlist` in `scripts/lint-copy.py`.
-   - **D3 Postcard punctuation:** Changed `"Pozdrav od nas!"` to `"Pozdrav od nas."` across all 3 branches of `FamilyPostcardFormatter.swift` (with SwiftLint-clean helpers), added `@Test` assertions in `CalmCopyAndStaleHeroTests`, and synced + flagged it for the Serbian proofreader in `ios/CLINICAL_AND_COPY_REVIEW_PACK.md` §5.3.
-   - **D4 Single empty-Home line:** Removed duplicate `homeDanasEmptyHint` (`"Još nema unosa za danas."`) from `HomeDanasBlock.swift`, keeping the single actionable hint under `"Poslednji zapisi"` (preserving existing UI tests).
-   - **PR-E Zapisi filter peek:** Dropped the outer clipping capsule in `HistoryFilterBar.swift`, gave each chip its own `surface` capsule + `strokeBorder` beneath the sliding accent pill, and added `.contentMargins` (`20 pt` leading / `32 pt` trailing) so the trailing chip visibly peeks.
+1. **Architecture & Founder Decisions (`D1`–`D5`):**
+   - Added **`ADR-029`** in [`ios/DECISIONS.md`](../ios/DECISIONS.md) (primary SQLite DB included in iOS device/iCloud backup with `FileProtectionType.complete` unchanged, superseding the backup-exclusion half of `ADR-004` while keeping snapshots, temp exports, `PendingIntentOps.jsonl`, `WidgetProjection.json`, and future `Diagnostics/` excluded; implementation lands in Session S4).
+   - Added **`Founder Decision #16`** (`D2`: required Codemagic compile + core test check on Swift/Xcode PRs with zero `--admin` bypass; docs/site-only PRs still agent-mergeable) to [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) and synced the Zero Manual Chores rule in [`AGENTS.md`](../AGENTS.md).
+   - Appended the **`D3`** invariant-precedence note to **`ADR-028`** (`v1.0`/`v1.1` zero-network and `"Data Not Collected"` invariants win until a `v1.2` implementation ADR supersedes them) and the **`D5`** least-privilege amendment to **`ADR-022`** (App Store Connect API key downgraded from `Admin` to `App Manager`).
+   - Added the **`D4` Data-safety checklist** to [`.agents/skills/independent-review/SKILL.md`](../.agents/skills/independent-review/SKILL.md) and referenced it from [`AGENTS.md`](../AGENTS.md).
+2. **Governance Drift Fixes & Tool-Agnostic Guard Hooks:**
+   - Fixed drift in [`AGENTS.md`](../AGENTS.md) (`Dnevna nega` with internal `'medication'` enum unchanged; `ADR-029` primary DB backup inclusion; stayed well under the `100`-line budget), [`ios/CHANGELOG.md`](../ios/CHANGELOG.md) (`2-step onboarding`), and [`README.md`](../README.md) (`docs/` layout description).
+   - Added [`CLAUDE.md`](../CLAUDE.md) (`Read AGENTS.md`), [`.claude/settings.json`](../.claude/settings.json) wiring `scripts/hooks/guard-paths.py` (`PreToolUse`) and `scripts/hooks/stop-handoff.py` (`Stop`), and `git config core.hooksPath .githooks` inside [`scripts/setup-linux-swift.sh`](../scripts/setup-linux-swift.sh).
+   - Taught [`scripts/check-docs-drift.py`](../scripts/check-docs-drift.py) to reject `Nega i terapija` or `isExcludedFromBackup = true` in `AGENTS.md` (and `3-step onboarding` in `ios/CHANGELOG.md` `[Unreleased]`, plus validate `CLAUDE.md` and `.claude/settings.json`), and covered the Claude hook config & drift sensors in [`scripts/hooks/test-hooks.py`](../scripts/hooks/test-hooks.py).
 
 ## Verification
 
-- **PASS (Linux devbox):** `./scripts/check.sh --base origin/main`, `python3 scripts/check-docs-drift.py --base origin/main`, and `swiftc -parse -swift-version 6` across all modified/added Swift files (run `./scripts/check.sh` for live counts).
-- **PASS (Fresh-Context Account C `/independent-review` + `/premium-ui` rubric):** **`APPROVE WITH MINOR NOTES` (`40/40`)** — all 3 minor notes resolved (`CalmCopyAndStaleHeroTests` citations, pre-merge status wording, and Rule R2 compact-row stale `allowsNumericTransition` guard).
-- **BLOCKED (no Mac — iPad/iPhone only):** `xcodebuild`, iOS Simulator `XCUITest`, `performAccessibilityAudit()`, Codemagic simulator captures, and macOS-only `RhythmBackup` / `CoreTestRunner`.
-- **BLOCKED (needs TestFlight on iPhone):** Real-device 3 a.m. glare, haptic feel, and one-thumb ergonomics.
+- **PASS (Linux devbox):** `./scripts/check.sh --base origin/main` (includes `lint-copy.py`, `check-docs-drift.py`, `test-hooks.py`, `check-site.py`, and `LittleRhythmCore` Linux test suites).
+- **BLOCKED (no Mac — iPad/iPhone only):** `RhythmBackup` (`CryptoKit`/`CommonCrypto`), `xcodebuild`, `XCUITest`, and physical iPhone checks (no Swift files modified in this PR).
 
 ## Next Single Mission
 
-1. **Docs PR:** Commit `docs/design/2026-11-28-premium-polish-wave-plan.md` and append Founder Decision #16 to `docs/FOUNDER_DECISIONS.md` once the file text is provided in chat.
-2. **Pre-Pilot Queue (`Founder Decision #13`, items `#2`–`#5`):** See [`docs/TASK_BOARD.md`](TASK_BOARD.md). Also update `LittleRhythmVisualQATests.swift` lines 54 & 73 (`"Spavanje je u toku"` / `"Dojenje u toku"` removed by PR #72) before the next Codemagic visual QA capture run.
+- **Session S2 (Account C · CI only):** Run `Account C — Run Session S2 of docs/plans/2026-11-29-five-of-five-roadmap.md.` (add `ios-pr-check` workflow to `codemagic.yaml` and wire the required check into `Protect main` after Founder connects the Codemagic GitHub app from iPad Safari).
