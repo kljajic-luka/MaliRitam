@@ -5,7 +5,7 @@
 - **Handoff:** 2026-11-29 · Account A (Build #1 Pastel skin) · branch `claude/serene-hawking-xg0pfy`
 - **Hardware:** iPad + iPhone only (no MacBook — never ask the Product Owner for local Mac/Xcode commands).
 
-## Completed (this PR, `Founder Decision #19` · `ADR-031` · gap audit §3.1)
+## Completed (PR #87, `Founder Decision #19` · `ADR-031` · gap audit §3.1)
 
 1. **Day softened Pastel tokens** (`NurseryTheme.swift`, `LatestLedgerWidget.swift`, `LittleRhythmApp.swift` segmented control, `RitamExportCanvasViews.swift` tiles): cream `#FFF7EE`, ink `#2D2433`, muted `#5E5168`, plum accent `#5A3D6B`, category pairs sleep `#ECE8F5`/`#4B3F78`, feed `#FBE6DA`/`#8A3F1F`, diaper `#E1EFE7`/`#1F5B45`, new `tintDelight` `#FBF0CC`/`#6B4E00` (tummy time). `#216052` retired; `scripts/lint-copy.py` now fails on it in app/widget Swift.
 2. **Night v3 dusty accents:** `#101413` / `#E4E6E1` kept; lavender `#BDB3DA` (accent, sleep, Sleep Live Activity), sand `#E5C3A6` on `#2A2420` (feed, Feed Live Activity), muted sage `#A9C2AE` (diaper).

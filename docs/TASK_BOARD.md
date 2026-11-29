@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(Opening)* | `claude/serene-hawking-xg0pfy` | **Account A** *(Build #1 Pastel skin · `FD #19` / `ADR-031`)* | Softened Day pastel tokens (`#216052` retired + lint guard), Night v3 dusty lavender/sand/sage accents, per-category Night Calm `Sačuvaj podoj` / `Završi san` buttons `>= 4.5:1`, tint ink-as-text lint raised to `4.5:1`, zero exclamation marks, one age format (`0` DDL) | Linux gate PASS; Swift build/tests BLOCKED (no Mac; `download.swift.org` denied here) — awaiting review |
+| **#87** | `claude/serene-hawking-xg0pfy` | **Account A** *(Build #1 Pastel skin · `FD #19` / `ADR-031`)* | Softened Day pastel tokens (`#216052` retired + lint guard), Night v3 dusty lavender/sand/sage accents, per-category Night Calm `Sačuvaj podoj` / `Završi san` buttons `>= 4.5:1`, tint ink-as-text lint raised to `4.5:1`, zero exclamation marks, one age format (`0` DDL) | Linux gate PASS; Swift build/tests BLOCKED (no Mac; `download.swift.org` denied here) — awaiting review |
 | *(Opening)* | `feat/calm-copy-stale-hero-and-filter-peek` | **Account A** *(CALM-UX-004 · PR-D + PR-E)* | Stale `> 24 h` feed hero (`@Test`), remaining Zapisi care row l10n, `"Pozdrav od nas."` + proofreader flag, 1-line empty Home, `HistoryFilterBar` peek | Verifying & requesting Account C review |
 | **#67** | `feat/swift-playgrounds-ipad-export` | *(Parked Draft)* | Swift Playgrounds 4.7 export — parked (TestFlight is the real path; excludes widgets/App Group and adds conditional-compile branches) | Draft (Parked) |
 
