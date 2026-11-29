@@ -76,9 +76,23 @@ public struct HomeTodayCounts: Equatable, Sendable {
     }
 }
 
+/// Pure hero display mode for Početna's last-feed telemetry (`D1` stale `> 24 h` rule).
+public enum HomeFeedHeroPresentation: Equatable, Sendable {
+    case empty
+    case relative(elapsedSeconds: TimeInterval, anchorQualifier: FeedTimestampAnchor?)
+    case staleAbsolute(effectiveDateUtc: Date)
+
+    public var isStale: Bool {
+        if case .staleAbsolute = self { return true }
+        return false
+    }
+}
+
 /// Pure, clock-injected, sparse-honest "Danas" observational summary for Početna.
 /// Reuses `HomeSnapshot` and monotonic draft math; excludes `Dnevna nega` (`CareItem`/`CareEntry`) by type.
 public struct HomeDanasSummary: Equatable, Sendable {
+    public static let staleFeedThresholdSeconds: TimeInterval = 24 * 3_600
+
     public let generatedAtUtc: Date
     public let lastFeed: HomeLastFeedSummary?
     public let lastRecordedBreastSide: BreastSide?
@@ -99,6 +113,26 @@ public struct HomeDanasSummary: Equatable, Sendable {
         self.sleepState = sleepState
         self.today = today
         self.isEmpty = isEmpty
+    }
+
+    /// Resolves whether Početna's last-feed hero should display an empty dash, a relative interval (`<= 24 h`),
+    /// or a quiet absolute date (`> 24 h`, hiding the start/end anchor qualifier).
+    public static func feedHeroPresentation(
+        for lastFeed: HomeLastFeedSummary?,
+        staleThresholdSeconds: TimeInterval = staleFeedThresholdSeconds
+    ) -> HomeFeedHeroPresentation {
+        guard let lastFeed else { return .empty }
+        if lastFeed.elapsedSeconds > staleThresholdSeconds {
+            return .staleAbsolute(effectiveDateUtc: lastFeed.effectiveDateUtc)
+        }
+        return .relative(
+            elapsedSeconds: lastFeed.elapsedSeconds,
+            anchorQualifier: lastFeed.hasTimedDuration ? lastFeed.anchorUsed : nil
+        )
+    }
+
+    public func feedHeroPresentation() -> HomeFeedHeroPresentation {
+        Self.feedHeroPresentation(for: lastFeed)
     }
 
     /// Builds a `HomeDanasSummary` directly from events and optional active timer drafts.

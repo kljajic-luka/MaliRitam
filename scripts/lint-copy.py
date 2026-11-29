@@ -114,7 +114,7 @@ def main() -> int:
     # 2b. Guard against new hardcoded pick("...") literals in Views/** outside Design/L10n*.swift
     pick_allowlist = {
         "BackupImportSheets.swift", "CareEntryEditSheet.swift", "CareTherapyViews.swift",
-        "EventEditDiaperSection.swift", "EventEditFeedSection.swift", "HistoryTimelineRows.swift",
+        "EventEditDiaperSection.swift", "EventEditFeedSection.swift",
         "Nauka/NaukaArticleCard.swift", "Nauka/NaukaSafeSleepBlock.swift", "RhythmRadialClockView.swift",
         "Ritam/RhythmDaySelector.swift", "Ritam/RhythmFeedAndDiaperCharts.swift",
         "Ritam/RhythmSelectedDayBreakdown.swift", "Ritam/RhythmStageTimeline.swift",

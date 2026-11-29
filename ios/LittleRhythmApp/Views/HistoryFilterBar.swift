@@ -18,18 +18,16 @@ struct HistoryFilterBar: View {
     var body: some View {
         ScrollViewReader { scrollProxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: NotebookSpacing.xxs) {
+                HStack(spacing: NotebookSpacing.xs) {
                     ForEach(HistoryFilter.allOrderedCases, id: \.self) { filter in
                         filterChip(filter)
                             .id(filter)
                     }
                 }
-                .padding(NotebookSpacing.xxs)
-                .background(Capsule().fill(palette.surface))
-                .overlay(Capsule().stroke(palette.border, lineWidth: 1))
-                .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.vertical, NotebookSpacing.sm)
             }
+            .contentMargins(.leading, NotebookSpacing.screenInset, for: .scrollContent)
+            .contentMargins(.trailing, NotebookSpacing.xl, for: .scrollContent)
             .haptic(.selection, trigger: selectedFilter)
             .onChange(of: selectedFilter) { _, newFilter in
                 withAnimation(resolvedSelect.animation) {
@@ -56,13 +54,21 @@ struct HistoryFilterBar: View {
                 .padding(.vertical, NotebookSpacing.xs)
                 .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
                 .background {
-                    if isSelected {
+                    ZStack {
                         Capsule()
-                            .fill(palette.accent)
-                            .matchedGeometryEffect(
-                                id: reduceMotion ? filter.identifierSlug : "historyFilterPill",
-                                in: filterSelectionNamespace
+                            .fill(palette.surface)
+                            .overlay(
+                                Capsule()
+                                    .strokeBorder(isSelected ? Color.clear : palette.border, lineWidth: 1)
                             )
+                        if isSelected {
+                            Capsule()
+                                .fill(palette.accent)
+                                .matchedGeometryEffect(
+                                    id: reduceMotion ? filter.identifierSlug : "historyFilterPill",
+                                    in: filterSelectionNamespace
+                                )
+                        }
                     }
                 }
                 .contentShape(Capsule())

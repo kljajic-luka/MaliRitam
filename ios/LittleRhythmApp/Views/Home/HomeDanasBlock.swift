@@ -64,6 +64,7 @@ struct HomeFirstLogSettleModifier: ViewModifier {
 struct HomeDanasBlock: View {
     let summary: HomeDanasSummary
     let volumeUnit: VolumeUnit
+    let timeZone: TimeZone
     let l10n: L10n
     let palette: NurseryPalette
     var hasActiveSleep: Bool = false
@@ -87,7 +88,8 @@ struct HomeDanasBlock: View {
                     icon: "drop.fill", iconColor: palette.tintFeedInk, title: l10n.actionFeed,
                     primaryValue: feedCompactRowValue,
                     todayTag: feedTodayTag,
-                    palette: palette, allowsNumericTransition: allowsNumericTransition
+                    palette: palette,
+                    allowsNumericTransition: allowsNumericTransition && !summary.feedHeroPresentation().isStale
                 )
             } else {
                 heroSection
@@ -118,7 +120,9 @@ struct HomeDanasBlock: View {
     }
 
     private var heroSection: some View {
-        let heroValue = feedHeroValue
+        let presentation = summary.feedHeroPresentation()
+        let isStale = presentation.isStale
+        let heroValue = feedHeroText(for: presentation)
         let detailText = feedDetailLine
         return HStack(alignment: .top, spacing: NotebookSpacing.md) {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -126,13 +130,13 @@ struct HomeDanasBlock: View {
                     heroEyebrow
                     HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
                         Text(heroValue)
-                            .heroNumber(.largeTitle, weight: .bold)
+                            .heroNumber(isStale ? .title2 : .largeTitle, weight: isStale ? .semibold : .bold)
                             .foregroundStyle(palette.primaryText)
                             .fixedSize(horizontal: false, vertical: true)
-                            .contentTransition(allowsNumericTransition ? .numericText() : .identity)
+                            .contentTransition(allowsNumericTransition && !isStale ? .numericText() : .identity)
                             .motion(.number, value: heroValue)
-                        if let lastFeed = summary.lastFeed, lastFeed.hasTimedDuration {
-                            Text(l10n.feedAnchorQualifier(lastFeed.anchorUsed))
+                        if case .relative(_, let anchor?) = presentation {
+                            Text(l10n.feedAnchorQualifier(anchor))
                                 .font(.caption)
                                 .foregroundStyle(palette.secondaryText)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -145,9 +149,6 @@ struct HomeDanasBlock: View {
 
                 if let detailText {
                     Text(detailText).font(.subheadline).monospacedDigit().foregroundStyle(palette.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else if summary.isEmpty {
-                    Text(l10n.homeDanasEmptyHint).font(.subheadline).foregroundStyle(palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -193,21 +194,28 @@ struct HomeDanasBlock: View {
         }
     }
 
-    private var feedHeroValue: String {
-        guard let lastFeed = summary.lastFeed else { return "—" }
-        return l10n.homeDanasRelativeTime(seconds: lastFeed.elapsedSeconds)
+    private func feedHeroText(for presentation: HomeFeedHeroPresentation) -> String {
+        switch presentation {
+        case .empty: return "—"
+        case .relative(let elapsedSeconds, _): return l10n.homeDanasRelativeTime(seconds: elapsedSeconds)
+        case .staleAbsolute(let effectiveDateUtc):
+            return SerbianFormatter.formatAbsoluteShortDateTime(
+                effectiveDateUtc, referenceDate: summary.generatedAtUtc,
+                displayTimeZone: timeZone, locale: l10n.locale
+            )
+        }
     }
+
+    private var feedHeroValue: String { feedHeroText(for: summary.feedHeroPresentation()) }
 
     private var feedCompactRowValue: String {
         guard let lastFeed = summary.lastFeed else { return "—" }
-        let relative = l10n.homeDanasRelativeTime(seconds: lastFeed.elapsedSeconds)
-        if let side = lastFeed.breastSide {
-            return "\(relative) · \(l10n.sideName(side))"
-        }
+        let primary = feedHeroValue
+        if let side = lastFeed.breastSide { return "\(primary) · \(l10n.sideName(side))" }
         if let volumeMl = lastFeed.volumeMl {
-            return "\(relative) · \(SerbianFormatter.formatVolume(ml: volumeMl, unit: volumeUnit, locale: l10n.locale))"
+            return "\(primary) · \(SerbianFormatter.formatVolume(ml: volumeMl, unit: volumeUnit, locale: l10n.locale))"
         }
-        return relative
+        return primary
     }
 
     private var feedTodayTag: String? {
@@ -216,23 +224,19 @@ struct HomeDanasBlock: View {
 
     private var feedHeroAccessibilityLabel: String {
         let base = "\(l10n.homeDanasLastFeedPrefix) · \(feedHeroValue)"
-        guard let feedTodayTag else { return base }
-        return "\(base), \(feedTodayTag)"
+        return feedTodayTag.map { "\(base), \($0)" } ?? base
     }
 
     private var feedDetailLine: String? {
         guard let lastFeed = summary.lastFeed else { return nil }
         switch lastFeed.method {
         case .bottle:
-            var parts = [l10n.homeDanasBottleLabel]
-            if let volumeMl = lastFeed.volumeMl {
-                parts.append(SerbianFormatter.formatVolume(ml: volumeMl, unit: volumeUnit, locale: l10n.locale))
-            }
-            return parts.joined(separator: " · ")
+            guard let volumeMl = lastFeed.volumeMl else { return l10n.homeDanasBottleLabel }
+            let volume = SerbianFormatter.formatVolume(ml: volumeMl, unit: volumeUnit, locale: l10n.locale)
+            return "\(l10n.homeDanasBottleLabel) · \(volume)"
         case .breast:
-            var parts = [l10n.feedMethodBreast]
-            if let side = lastFeed.breastSide { parts.append(l10n.homeDanasSideDetail(side)) }
-            return parts.joined(separator: " · ")
+            guard let side = lastFeed.breastSide else { return l10n.feedMethodBreast }
+            return "\(l10n.feedMethodBreast) · \(l10n.homeDanasSideDetail(side))"
         case nil:
             if let volumeMl = lastFeed.volumeMl {
                 return SerbianFormatter.formatVolume(ml: volumeMl, unit: volumeUnit, locale: l10n.locale)

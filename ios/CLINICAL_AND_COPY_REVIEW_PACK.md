@@ -60,8 +60,8 @@ Svi tekstovi u tabu `Nauka` citiraju isključivo izvorne naučne radove i zvani�
 
 ### 3.2 Rodno neutralna `Dnevna razglednica` (`FamilyPostcardFormatter`)
 - Prikazuje isključivo kategorije koje imaju stvarno zabeležene unose u poslednja 24 sata (bez lažnih nula za kategorije koje nisu beležene i bez privatnih beleški ili stavki nege):
-  - Primer sa unosima: *„Pozdrav od nas! Kratki pregled za našu bebu (6 nedelja) u poslednja 24 sata: zabeleženo 9 sati i 30 minuta sna, 2 zabeležena hranjenja, 1 mokra pelena i 1 prljava pelena, 6 min na stomaku.“*
-  - Primer bez unosa u poslednja 24 sata: *„Pozdrav od nas! U poslednja 24 sata u beležnici još nema zabeleženih unosa za našu bebu.“*
+  - Primer sa unosima: *„Pozdrav od nas. Kratki pregled za našu bebu (6 nedelja) u poslednja 24 sata: zabeleženo 9 sati i 30 minuta sna, 2 zabeležena hranjenja, 1 mokra pelena i 1 prljava pelena, 6 min na stomaku.“*
+  - Primer bez unosa u poslednja 24 sata: *„Pozdrav od nas. U poslednja 24 sata u beležnici još nema zabeleženih unosa za našu bebu.“*
 
 ---
 
@@ -105,8 +105,9 @@ schema_version,occurred_at_utc,utc_offset,entered_tz,kind,ended_at_utc,feed_meth
 - **Ime i prezime:** ________________________________________________
 - **Zvanje / Referenca:** ____________________________________________
 - **Pregledana verzija:** `Mali Ritam iOS v2.0 (Release 1.0)`
-- **Potvrđujem da su svi tekstovi (282 ključa, 5 naučnih članaka, dekoder i 18 poruka podrške):**
+- **Potvrđujem da su svi tekstovi (baza ključeva, 5 naučnih članaka, dekoder i 18 poruka podrške):**
   - [ ] Dosledno napisani na srpskom jeziku (ekavski izgovor, latinično pismo `sr-Latn`) sa ispravnim dijakritičkim znacima (`č, ć, ž, š, đ`).
   - [ ] Potpuno rodno neutralni u odnosu na bebu i gramatički ispravni u oblicima množine (`1 sat / 2 sata / 5 sati`, `24 sata`, `1 pelena / 2 pelene / 5 pelena`).
+  - [ ] **Za proveru lektora (`PR-D / D3`):** Mirna tačka na početku `Dnevna razglednica` poruke (*„Pozdrav od nas.“* umesto *„Pozdrav od nas!“*) zvuči prirodno i toplo na srpskom jeziku.
 - **Status:** `[ ] Odobreno bez izmena` / `[ ] Odobreno uz predložene izmene ispod`
 - **Datum i potpis:** ________________________________________________
