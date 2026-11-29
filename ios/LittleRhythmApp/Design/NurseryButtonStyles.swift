@@ -44,24 +44,28 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
         self.borderWidth = borderWidth
     }
 
-    /// Primary live-timer action style: tonal dark fill + accent ink + `0.5 pt` rim during
-    /// Night Calm (`21:00–07:00`), solid accent fill otherwise (`CALM-UX-003` REQ-5).
+    /// Primary live-timer action style (`Sačuvaj podoj` / `Završi san`): during Night Calm
+    /// (`21:00–07:00`) a dusty category tint fill + category ink + `0.5 pt` rim (sand on
+    /// `#2A2420` for feed, lavender on `#24222E` for sleep, both `>= 4.5:1`, ADR-031);
+    /// solid category accent fill + `onAccentText` otherwise (`CALM-UX-003` REQ-5).
     public static func liveTimerAction(
         palette: NurseryPalette,
+        kind: EventKind,
         isTonal: Bool,
         minHeight: CGFloat = 48
     ) -> NurseryPrimaryButtonStyle {
         if isTonal {
+            let ink = palette.tintInk(for: kind)
             return NurseryPrimaryButtonStyle(
-                backgroundColor: palette.tonalActionFill,
-                foregroundColor: palette.accent,
+                backgroundColor: palette.tint(for: kind),
+                foregroundColor: ink,
                 minHeight: minHeight,
-                borderColor: palette.accent.opacity(0.28),
+                borderColor: ink.opacity(0.28),
                 borderWidth: 0.5
             )
         }
         return NurseryPrimaryButtonStyle(
-            backgroundColor: palette.accent,
+            backgroundColor: palette.accent(for: kind),
             foregroundColor: palette.onAccentText,
             minHeight: minHeight
         )

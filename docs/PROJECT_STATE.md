@@ -14,7 +14,7 @@
 
 ## Now
 
-1. **Pastel skin for Build #1 (`Account A`, `Founder Decision #19` · `ADR-031`):** softened Day pastel tokens (`#216052` retired), dusty accents on Night v3 `#101413`, night `"Hranjenje"`/`"Završi san"` contrast fix, and calm copy (zero exclamation marks, one age format) — see [`design/2026-11-29-feel-spec-gap-audit.md`](design/2026-11-29-feel-spec-gap-audit.md) §3.1.
+1. **Pastel skin for Build #1 (`Account A`, `Founder Decision #19` · `ADR-031`) — in review on `claude/serene-hawking-xg0pfy`:** softened Day pastel tokens (`#216052` retired), dusty accents on Night v3 `#101413`, night `"Hranjenje"`/`"Završi san"` contrast fix, and calm copy (zero exclamation marks, one age format) — see [`design/2026-11-29-feel-spec-gap-audit.md`](design/2026-11-29-feel-spec-gap-audit.md) §3.1.
 2. **Pre-pilot queue (`Founder Decision #13`, items #2–#5):** calm backup nudge + welcome warning (A), MetricKit crash signature in diagnostics (B/A), pilot kit + TestFlight metadata in `docs/pilot/` (C), privacy-page support-inbox fix (C).
 3. **Build #1:** after Apple approval, iPad Safari setup per [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1 (App Name, Bundle IDs/App Group, 7 GitHub Secrets, `site/` deploy) → run `.github/workflows/testflight-upload.yml`.
 

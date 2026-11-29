@@ -1,24 +1,26 @@
 # Session Handoff (Single-Session Hard-Stop Checkpoint)
 
-> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Product vision](design/2026-11-29-product-vision-and-gap-analysis.md) · [Delight & direction](design/2026-11-29-delight-and-visual-direction.md) · [Feel-spec gap audit](design/2026-11-29-feel-spec-gap-audit.md)
+> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Feel-spec gap audit](design/2026-11-29-feel-spec-gap-audit.md) · [Design system](../ios/docs/03-DESIGN-SYSTEM-QUIET-NOTEBOOK.md)
 
-- **Handoff:** 2026-11-29 · Account B (docs-only feel-spec gap audit) · branch `docs/feel-spec-gap-audit`
+- **Handoff:** 2026-11-29 · Account A (Build #1 Pastel skin) · branch `claude/serene-hawking-xg0pfy`
 - **Hardware:** iPad + iPhone only (no MacBook — never ask the Product Owner for local Mac/Xcode commands).
 
-## Completed
+## Completed (PR #87, `Founder Decision #19` · `ADR-031` · gap audit §3.1)
 
-1. **PR #84 & PR #85 (merged):** product vision & gap analysis (`Founder Decision #16`, `ADR-029`) and delight layer & Cute Pastel direction (`Founder Decision #17`, `ADR-030`).
-2. **This PR (docs-only):**
-   - [`design/2026-11-29-feel-spec-gap-audit.md`](design/2026-11-29-feel-spec-gap-audit.md): audited the 29 Nov Mockup B feel spec (https://claude.ai/artifact/Ec6zc9JSJnh215Sa4DcfFb#page-pastelb) against `NurseryHaptics.swift`, `UndoBannerView.swift` + `UndoToastState.swift`, `MotionResolver.swift` (`21:00–07:00`), and `NurseryTheme.swift` (`#101413`), dropping already-shipped foundations and the Ritam bar-chart section (`Founder Decision #15` governs), splitting the **Build #1 Pastel skin** (§3.1) from post-pilot/Wave 2+ gaps (§3.2–§3.9), and marking open/proposed items (§4).
-   - `Founder Decision #19` (`#18` stays reserved; 13 calls) and [`ADR-031`](../ios/DECISIONS.md): softened pastel all in (`#216052` retired; 5-mom check = sanity check), Night v3 `#101413` + `#E4E6E1` + dusty accents, **Pastel skin allowed in Build #1** (amending `FD #13` & `ADR-030`), Home numbers only + ranges/sources in `"Zašto?"` (post-Build-#1 after pediatrician sign-off), inline sources preserved on developmental cards, guardrailed longest-sleep celebration (`<= 1 / 14 d`, `>= +30 min`, daylight, off switch), static night ring, neutral pattern card, hedgehog allowed on widgets/StandBy/Live Activities, `Pitaj` = `v1.2` separate subscription.
+1. **Day softened Pastel tokens** (`NurseryTheme.swift`, `LatestLedgerWidget.swift`, `LittleRhythmApp.swift` segmented control, `RitamExportCanvasViews.swift` tiles): cream `#FFF7EE`, ink `#2D2433`, muted `#5E5168`, plum accent `#5A3D6B`, category pairs sleep `#ECE8F5`/`#4B3F78`, feed `#FBE6DA`/`#8A3F1F`, diaper `#E1EFE7`/`#1F5B45`, new `tintDelight` `#FBF0CC`/`#6B4E00` (tummy time). `#216052` retired; `scripts/lint-copy.py` now fails on it in app/widget Swift.
+2. **Night v3 dusty accents:** `#101413` / `#E4E6E1` kept; lavender `#BDB3DA` (accent, sleep, Sleep Live Activity), sand `#E5C3A6` on `#2A2420` (feed, Feed Live Activity), muted sage `#A9C2AE` (diaper).
+3. **Night `Sačuvaj podoj` / `Završi san` contrast:** `NurseryPrimaryButtonStyle.liveTimerAction` takes `kind:`; Night Calm tonal buttons use their category tint + ink (sand on `#2A2420` = 9.25:1, lavender on `#24222E` = 7.91:1); filled buttons use the category accent + `onAccentText`. Lint now checks tint ink as text (`>= 4.5:1`), category accents on all surfaces and `onAccentText` on category accents.
+4. **Calm copy:** last exclamation mark removed (English family postcard greeting); postcard share text now uses the same world-day age label as Home and the postcard sheet (one age format).
+5. Docs synced: design system §1.1–1.2 tables, `ARCHITECTURE.md`, `ios/docs/README.md`, `.agents` palette references, `CHANGELOG.md`, `PROJECT_STATE.md`, `TASK_BOARD.md`, `GLAVNI_KOMPAS.md`.
 
 ## Verification
 
-- **PASS (Linux devbox):** `python3 scripts/check-docs-drift.py`, `python3 scripts/lint-copy.py`, `./scripts/check.sh`.
-- **BLOCKED (no Mac — iPad/iPhone only):** macOS Xcode build / simulator & device checks (N/A for docs-only PR; zero Swift, schema, or copy-key changes).
+- **PASS (Linux devbox):** `./scripts/check.sh`, `python3 scripts/lint-copy.py`, `python3 scripts/check-docs-drift.py`, `python3 scripts/hooks/test-hooks.py` (new retired-color sensor).
+- **BLOCKED (no Mac — iPad/iPhone only):** Xcode build, simulator/device visual check, SwiftLint/swift-format, `swift test` (Linux Swift install also failed here: `download.swift.org` denied by this cloud environment's network policy). macOS CI quota resets ~1 Dec 2026 — run Tier 3–4 then.
+- **Not done (out of scope):** dropping decorative tints under `colorSchemeContrast == .increased`, compact age pill (`"6 ned 2 d"`, arrives with the post-pilot age pill).
 
 ## Next Single Mission
 
-1. **Pastel skin for Build #1 (`Account A`, `Founder Decision #19` · `ADR-031`):** softened Day pastel tokens (`#216052` retired in UI), dusty lavender/sand/sage accents on Night v3 `#101413` (`#E4E6E1` ink kept), night `"Hranjenje"`/`"Završi san"` `>= 4.5:1` contrast fix, and calm copy (zero exclamation marks, one age format) — see [`design/2026-11-29-feel-spec-gap-audit.md`](design/2026-11-29-feel-spec-gap-audit.md) §3.1. Keep `"Zašto?"` ranges, `Uspomene`/photos, sleep record, weekly card, Concept C `Ritam`, and `Pitaj` out of Build #1.
-2. **Pre-Pilot Queue (`Founder Decision #13`, items `#2`–`#5`):** unchanged after Pastel skin, see [`TASK_BOARD.md`](TASK_BOARD.md).
+1. **Review + merge this PR (`Account C`):** independent review; after ~1 Dec run the macOS build/tests before Build #1.
+2. **Pre-Pilot Queue (`Founder Decision #13`, items `#2`–`#5`):** see [`TASK_BOARD.md`](TASK_BOARD.md).
 3. **Note:** Founder Decision row **`#18`** remains reserved.

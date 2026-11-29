@@ -24,7 +24,7 @@ public struct LittleRhythmApp: App {
         let normalColor = UIColor { traits in
             traits.userInterfaceStyle == .dark
                 ? UIColor(red: 228.0 / 255.0, green: 230.0 / 255.0, blue: 225.0 / 255.0, alpha: 1.0)  // #E4E6E1
-                : UIColor(red: 0.129, green: 0.169, blue: 0.165, alpha: 1.0)  // #212B2A
+                : UIColor(red: 45.0 / 255.0, green: 36.0 / 255.0, blue: 51.0 / 255.0, alpha: 1.0)  // #2D2433
         }
         let selectedColor = UIColor { traits in
             traits.userInterfaceStyle == .dark
@@ -33,8 +33,8 @@ public struct LittleRhythmApp: App {
         }
         let selectedTint = UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 152.0 / 255.0, green: 209.0 / 255.0, blue: 186.0 / 255.0, alpha: 1.0)  // #98D1BA
-                : UIColor(red: 0.129, green: 0.376, blue: 0.322, alpha: 1.0)  // #216052
+                ? UIColor(red: 189.0 / 255.0, green: 179.0 / 255.0, blue: 218.0 / 255.0, alpha: 1.0)  // #BDB3DA
+                : UIColor(red: 90.0 / 255.0, green: 61.0 / 255.0, blue: 107.0 / 255.0, alpha: 1.0)  // #5A3D6B
         }
         let appearance = UISegmentedControl.appearance()
         appearance.selectedSegmentTintColor = selectedTint

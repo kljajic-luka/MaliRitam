@@ -56,12 +56,12 @@ public enum FeedLockScreenText {
 
 #if canImport(ActivityKit) && os(iOS)
 public struct FeedLiveActivityWidget: Widget {
-    // Night v3 (#101413, #161B1A, #E4E6E1, #A3AEA7, #98D1BA, #2C3532)
+    // Night v3 (#101413, #161B1A, #E4E6E1, #A3AEA7, warm sand #E5C3A6, #2C3532 — ADR-031)
     private static let nightInkBackground = Color(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 19.0 / 255.0)
     private static let nightSurface = Color(red: 22.0 / 255.0, green: 27.0 / 255.0, blue: 26.0 / 255.0)
     private static let nightPrimaryText = Color(red: 228.0 / 255.0, green: 230.0 / 255.0, blue: 225.0 / 255.0)
     private static let nightSecondaryText = Color(red: 163.0 / 255.0, green: 174.0 / 255.0, blue: 167.0 / 255.0)
-    private static let nightAccent = Color(red: 152.0 / 255.0, green: 209.0 / 255.0, blue: 186.0 / 255.0)
+    private static let nightAccent = Color(red: 229.0 / 255.0, green: 195.0 / 255.0, blue: 166.0 / 255.0)  // #E5C3A6 warm sand
     private static let nightBorder = Color(red: 44.0 / 255.0, green: 53.0 / 255.0, blue: 50.0 / 255.0)
 
     public init() {}
