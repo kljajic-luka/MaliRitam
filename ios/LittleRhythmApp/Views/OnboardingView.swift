@@ -1,9 +1,9 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Calm 3-step Ellie-style onboarding (ADR-024):
-/// 1) Why Mali Ritam exists (`wave` mascot), 2) Local-only privacy promise (`privacy` mascot),
-/// 3) Optional nickname & birth date (`idle` mascot) with clear Skip -> Početna.
+/// Calm 2-step onboarding under 30 s (ADR-024 + ADR-027):
+/// 1) Circadian Welcome + local-only privacy promise (`sleeping` at 23:00–04:59, `wave` otherwise),
+/// 2) Optional nickname & birth date (`idle` mascot) with clear Skip -> Početna (plus one-time Feed-pad hint).
 public struct OnboardingView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -18,8 +18,6 @@ public struct OnboardingView: View {
     @State private var includeBirthDate = false
     @State private var birthDateDraft = Date()
     @State private var isFinishing = false
-    @State private var isCSVImportSheetPresented = false
-    @State private var importedCSVCount = 0
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -62,11 +60,6 @@ public struct OnboardingView: View {
         .background(palette.background.ignoresSafeArea())
         .haptic(.selection, trigger: step)
         .onAppear { birthDateDraft = store.currentNow }
-        .sheet(isPresented: $isCSVImportSheetPresented) {
-            OnboardingCSVImportSheet(store: store, palette: palette) { insertedCount in
-                importedCSVCount += insertedCount
-            }
-        }
     }
 
     @ViewBuilder
@@ -79,13 +72,11 @@ public struct OnboardingView: View {
                 now: store.currentNow,
                 timeZone: store.currentTimeZone
             )
-        case .privacy: OnboardingPrivacyStep(l10n: l10n, palette: palette)
         case .profile:
             OnboardingProfileStep(
                 nicknameDraft: $nicknameDraft, includeBirthDate: $includeBirthDate,
                 birthDateDraft: $birthDateDraft, maxDate: store.currentNow,
-                importedCSVCount: importedCSVCount, l10n: l10n, palette: palette,
-                onImportCSVTap: { isCSVImportSheetPresented = true }
+                l10n: l10n, palette: palette
             )
         }
     }

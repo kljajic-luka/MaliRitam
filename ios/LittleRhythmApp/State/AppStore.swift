@@ -469,6 +469,21 @@ public final class AppStore {
         pendingFirstLogSettle = false
     }
 
+    public var shouldShowFeedPadHint: Bool {
+        preferences.hasCompletedOnboarding
+            && !preferences.hasSeenFeedPadHint
+            && history.isEmpty
+            && home.activeFeed == nil
+            && home.activeSleep == nil
+    }
+
+    public func markFeedPadHintSeen() async {
+        guard !preferences.hasSeenFeedPadHint else { return }
+        _ = await updatePreferences { prefs in
+            prefs.hasSeenFeedPadHint = true
+        }
+    }
+
     // MARK: - Core Logging Actions
 
     @discardableResult

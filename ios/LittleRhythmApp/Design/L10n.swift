@@ -158,6 +158,10 @@ public struct L10n: Sendable {
         return count == 1 ? "1 feed" : "\(count) feeds"
     }
     public var homeDanasEmptyHint: String { pick("Još nema unosa za danas.", "No entries logged yet today.") }
+    public var homeFeedPadHint: String {
+        pick("Dodirni ovde za prvi unos hranjenja.", "Tap here to log your first feed.")
+    }
+    public var homeFeedPadHintDismiss: String { pick("Sakrij savet", "Dismiss hint") }
     public var homeEmptyLedgerTitle: String { pick("Još nema zabeleženih unosa.", "No entries recorded yet.") }
     public var homeEmptyLedgerHint: String {
         pick(

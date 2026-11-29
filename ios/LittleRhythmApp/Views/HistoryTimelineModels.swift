@@ -27,8 +27,10 @@ enum HistoryTimelineItem: Identifiable {
 struct HistoryDaySection: Identifiable {
     let dateKey: String
     let items: [HistoryTimelineItem]
+    let facts: HistoryDayFacts
 
     var id: String { dateKey }
+    var isEmptyDay: Bool { items.isEmpty }
 }
 
 enum HistoryTimelineBuilder {
@@ -36,6 +38,7 @@ enum HistoryTimelineBuilder {
         filter: HistoryFilter,
         filteredEvents: [BabyEvent],
         careEntries: [CareEntry],
+        now: Date,
         timeZone: TimeZone
     ) -> [HistoryDaySection] {
         var timeline: [HistoryTimelineItem] = []
@@ -58,24 +61,38 @@ enum HistoryTimelineBuilder {
 
         var grouped: [String: [HistoryTimelineItem]] = [:]
         for item in timeline {
-            let comps = calendar.dateComponents([.year, .month, .day], from: item.timestampUtc)
-            let key = String(
-                format: "%04d-%02d-%02d",
-                comps.year ?? 1970,
-                comps.month ?? 1,
-                comps.day ?? 1
-            )
+            let key = HistoryDayGapBuilder.isoDayKey(for: item.timestampUtc, calendar: calendar)
             grouped[key, default: []].append(item)
         }
 
-        return grouped.keys.sorted(by: >).map { key in
+        let orderedKeys: [String]
+        if filter == .all {
+            orderedKeys = HistoryDayGapBuilder.expandDayKeys(
+                loggedDateKeys: Array(grouped.keys),
+                now: now,
+                timeZone: timeZone
+            )
+        } else {
+            orderedKeys = grouped.keys.sorted(by: >)
+        }
+
+        return orderedKeys.map { key in
             let items = (grouped[key] ?? []).sorted { lhs, rhs in
                 if lhs.timestampUtc != rhs.timestampUtc {
                     return lhs.timestampUtc > rhs.timestampUtc
                 }
                 return lhs.id > rhs.id
             }
-            return HistoryDaySection(dateKey: key, items: items)
+            let dayEvents = items.compactMap { item -> BabyEvent? in
+                if case .event(let event) = item { return event }
+                return nil
+            }
+            let dayCare = items.compactMap { item -> CareEntry? in
+                if case .care(let entry) = item { return entry }
+                return nil
+            }
+            let facts = HistoryDayFacts.compute(events: dayEvents, careEntries: dayCare)
+            return HistoryDaySection(dateKey: key, items: items, facts: facts)
         }
     }
 }

@@ -2,7 +2,7 @@ import LittleRhythmCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Calm onboarding modal for migrating Nara Baby or Huckleberry CSV logs locally.
+/// Calm Settings modal for migrating Nara Baby or Huckleberry CSV logs locally.
 struct OnboardingCSVImportSheet: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette

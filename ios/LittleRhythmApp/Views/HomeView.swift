@@ -172,15 +172,27 @@ public struct HomeView: View {
             hasActiveSleep: store.home.activeSleep != nil,
             hasActiveFeed: store.home.activeFeed != nil,
             suggestedNextBreastSide: store.suggestedNextBreastSide,
+            showFeedPadHint: store.shouldShowFeedPadHint,
             l10n: l10n,
             palette: palette,
-            onOpenCapture: onOpenCapture,
+            onOpenCapture: { kind in
+                if kind == .feed {
+                    Task { await store.markFeedPadHintSeen() }
+                }
+                onOpenCapture(kind)
+            },
             onStartFeedTimer: {
                 let side = store.suggestedNextBreastSide ?? .left
-                Task { _ = await store.startFeedTimer(side: side) }
+                Task {
+                    await store.markFeedPadHintSeen()
+                    _ = await store.startFeedTimer(side: side)
+                }
             },
             onStartSleepTimer: {
                 Task { _ = await store.startSleep() }
+            },
+            onDismissFeedPadHint: {
+                Task { await store.markFeedPadHintSeen() }
             }
         )
         .homeAppearStagger(index: 1, isVisible: hasAppeared)
@@ -255,7 +267,9 @@ public struct HomeView: View {
             )
         }
     }
+}
 
+extension HomeView {
     // MARK: - Optional Baby Subheadline
 
     private func optionalHeaderSubtitle(

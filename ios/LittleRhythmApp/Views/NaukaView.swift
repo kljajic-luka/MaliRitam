@@ -4,17 +4,14 @@ import SwiftUI
 /// Tab 3 (`Nauka` / `Science`):
 /// - Layer-2 general developmental science reader (strictly non-diagnostic)
 /// - Interactive Dr. Mark Blumberg "Da li je ovo normalno?" decoder
-/// - 5 expandable peer-reviewed research cards in a shared Calm Premium ledger
-/// - Safe sleep rules, pediatrician contact checklist, and verified external links
+/// - Scannable list of peer-reviewed articles with neutral age tags opening `NaukaArticleDetailView`
+/// - Always-visible non-medical reminders and verified peer-reviewed citations
 public struct NaukaView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
 
     @State private var selectedDecoderId: String = ScienceCatalog.blumbergDecoderItems.first?.id ?? "twitch"
-    @State private var expandedArticleIds: Set<ScienceArticleID> = []
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.motionClock) private var clock
+    @State private var selectedArticleId: ScienceArticleID?
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -24,31 +21,39 @@ public struct NaukaView: View {
     private var locale: AppLocale { store.preferences.preferredLocale }
 
     public var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
-                    headerSection
+        ScrollView {
+            VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
+                headerSection
 
-                    NaukaBlumbergDecoderSection(
-                        l10n: store.l10n,
-                        locale: locale,
-                        palette: palette,
-                        selectedDecoderId: $selectedDecoderId
-                    )
+                NaukaBlumbergDecoderSection(
+                    l10n: store.l10n,
+                    locale: locale,
+                    palette: palette,
+                    selectedDecoderId: $selectedDecoderId
+                )
 
-                    researchCardsSection
-                    footerDisclaimer
-                }
-                .padding(.horizontal, NotebookSpacing.screenInset)
-                .padding(.vertical, NotebookSpacing.md)
+                researchArticlesSection
+                footerDisclaimer
             }
-            .background(palette.background)
-            .onAppear {
-                handleFocusedArticle(store.focusedScienceArticleId, proxy: proxy)
+            .padding(.horizontal, NotebookSpacing.screenInset)
+            .padding(.vertical, NotebookSpacing.md)
+        }
+        .background(palette.background)
+        .navigationDestination(item: $selectedArticleId) { articleId in
+            if let article = ScienceCatalog.articles.first(where: { $0.id == articleId }) {
+                NaukaArticleDetailView(
+                    article: article,
+                    l10n: store.l10n,
+                    locale: locale,
+                    palette: palette
+                )
             }
-            .onChange(of: store.focusedScienceArticleId) { _, newValue in
-                handleFocusedArticle(newValue, proxy: proxy)
-            }
+        }
+        .onAppear {
+            handleFocusedArticle(store.focusedScienceArticleId)
+        }
+        .onChange(of: store.focusedScienceArticleId) { _, newValue in
+            handleFocusedArticle(newValue)
         }
     }
 
@@ -81,9 +86,9 @@ public struct NaukaView: View {
         }
     }
 
-    // MARK: - 2. Five Expandable Peer-Reviewed Research Cards
+    // MARK: - 2. Scannable Peer-Reviewed Articles List
 
-    private var researchCardsSection: some View {
+    private var researchArticlesSection: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
             Text(store.l10n.scienceArticlesSectionTitle)
                 .titleRounded(.headline)
@@ -97,14 +102,12 @@ public struct NaukaView: View {
                     }
                     NaukaArticleCard(
                         article: article,
-                        isExpanded: expandedArticleIds.contains(article.id),
                         l10n: store.l10n,
                         locale: locale,
                         palette: palette
                     ) {
-                        toggleArticle(article.id)
+                        selectedArticleId = article.id
                     }
-                    .id(article.id)
                 }
             }
             .notebookLedgerSurface(palette: palette)
@@ -124,24 +127,9 @@ public struct NaukaView: View {
 
     // MARK: - Helpers
 
-    private func toggleArticle(_ id: ScienceArticleID) {
-        let resolved = MotionResolver.resolve(.appear, reduceMotion: reduceMotion, clock: clock)
-        withAnimation(resolved.animation) {
-            if expandedArticleIds.contains(id) {
-                expandedArticleIds.remove(id)
-            } else {
-                expandedArticleIds.insert(id)
-            }
-        }
-    }
-
-    private func handleFocusedArticle(_ targetId: ScienceArticleID?, proxy: ScrollViewProxy) {
+    private func handleFocusedArticle(_ targetId: ScienceArticleID?) {
         guard let targetId else { return }
-        let resolved = MotionResolver.resolve(.appear, reduceMotion: reduceMotion, clock: clock)
-        withAnimation(resolved.animation) {
-            expandedArticleIds.insert(targetId)
-            proxy.scrollTo(targetId, anchor: .top)
-        }
+        selectedArticleId = targetId
         store.clearFocusedScienceArticle()
     }
 }

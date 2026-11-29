@@ -12,7 +12,7 @@
 
 ## Now
 
-1. **Calm UX wave (Account A):** PR-A `#69` and PR-B (`CALM-UX-002`) merged; next PR-C `home-compact-live-strip`, PR-D `calm-copy-and-stale-hero`, PR-E `zapisi-filter-peek`, plus the approved feed-save confirmation ([spec](design/2026-11-28-feed-saved-confirmation.md)).
+1. **Calm UX & Premium Polish wave (Account A):** PR-A `#69`, PR-B `#71`, and Premium Polish Session 2 `#78` (2-step onboarding + Feed-pad hint + Settings CSV, Zapisi ledger totals/aligned time/swipe-Undo/empty-day dash, Nauka reading page) merged; next: reconcile open PR #72 (`CALM-UX-003`) & PR #77 (feed-save confirmation) and ship Session 3 (`PR-D` `calm-copy-and-stale-hero` + `PR-E` `zapisi-filter-peek`).
 2. **Pre-pilot queue (`Founder Decision #13`, items #2–#5):** calm backup nudge + welcome warning (A), MetricKit crash signature in diagnostics (B/A), pilot kit + TestFlight metadata in `docs/pilot/` (C), privacy-page support-inbox fix (C).
 3. **Build #1:** after Apple approval, iPad Safari setup per [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1 (App Name, Bundle IDs/App Group, 7 GitHub Secrets, `site/` deploy) → run `.github/workflows/testflight-upload.yml`.
 

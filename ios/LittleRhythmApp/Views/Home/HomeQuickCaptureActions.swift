@@ -9,27 +9,44 @@ struct HomeQuickCaptureActions: View {
     let hasActiveSleep: Bool
     var hasActiveFeed: Bool = false
     var suggestedNextBreastSide: BreastSide?
+    var showFeedPadHint: Bool = false
     let l10n: L10n
     let palette: NurseryPalette
     let onOpenCapture: (CaptureSheetKind) -> Void
     var onStartFeedTimer: (() -> Void)?
     var onStartSleepTimer: (() -> Void)?
+    var onDismissFeedPadHint: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
 
     var body: some View {
         let feedTimerTitle = l10n.homeStartNursingTimerMenuAction(side: suggestedNextBreastSide ?? .left)
+        let selectMotion = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
         VStack(spacing: NotebookSpacing.sm) {
-            Button {
-                onOpenCapture(.feed)
-            } label: {
-                HomePrimaryFeedPad(title: l10n.actionFeed, subtitle: l10n.feedModeQuick, palette: palette)
+            VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
+                Button {
+                    onOpenCapture(.feed)
+                } label: {
+                    HomePrimaryFeedPad(title: l10n.actionFeed, subtitle: l10n.feedModeQuick, palette: palette)
+                }
+                .buttonStyle(BedsidePadButtonStyle())
+                .holdForTimerAction(
+                    isEnabled: !hasActiveFeed, title: feedTimerTitle, symbol: "timer", action: onStartFeedTimer
+                )
+                .accessibilityIdentifier("home.action.feed")
+
+                if showFeedPadHint {
+                    HomeFeedPadHintStrip(
+                        l10n: l10n,
+                        palette: palette,
+                        onDismiss: onDismissFeedPadHint
+                    )
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
+                }
             }
-            .buttonStyle(BedsidePadButtonStyle())
-            .holdForTimerAction(
-                isEnabled: !hasActiveFeed, title: feedTimerTitle, symbol: "timer", action: onStartFeedTimer
-            )
-            .accessibilityIdentifier("home.action.feed")
+            .animation(selectMotion.animation, value: showFeedPadHint)
 
             if dynamicTypeSize.isAccessibilitySize {
                 stackedSecondaryPads
@@ -84,14 +101,6 @@ struct HomeQuickCaptureActions: View {
         )
         .accessibilityIdentifier("home.action.sleep")
     }
-}
-
-private enum BedsideDeckMetrics {
-    static let padCornerRadius: CGFloat = 16
-    static let primaryPadMinHeight: CGFloat = 72
-    static let secondaryPadMinHeight: CGFloat = 70
-    static let nightSpecularOpacity: Double = 0.08
-    static let nightSpecularLineWidth: CGFloat = 0.5
 }
 
 /// Guarantees strict 50/50 cell widths and equal row height in 2-up mode while reporting
@@ -263,73 +272,6 @@ private struct HomeSecondaryInstrumentPad: View {
     @ViewBuilder private var subtitleText: some View {
         if let subtitle {
             Text(subtitle).font(.footnote).foregroundStyle(ink).fixedSize(horizontal: false, vertical: true)
-        }
-    }
-}
-
-private struct BedsidePadSurfaceModifier: ViewModifier {
-    let background: Color
-    let borderColor: Color
-    let palette: NurseryPalette
-    @Environment(\.displayScale) private var displayScale
-
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: BedsideDeckMetrics.padCornerRadius, style: .continuous)
-        let hairline = 1.0 / max(displayScale, 1.0)
-        content
-            .background(shape.fill(background))
-            .overlay(shape.strokeBorder(borderColor, lineWidth: hairline))
-            .overlay {
-                if palette.resolvedTheme == .night {
-                    shape.inset(by: hairline)
-                        .strokeBorder(
-                            Color.white.opacity(BedsideDeckMetrics.nightSpecularOpacity),
-                            lineWidth: BedsideDeckMetrics.nightSpecularLineWidth
-                        )
-                        .mask(alignment: .top) { Rectangle().frame(height: BedsideDeckMetrics.padCornerRadius) }
-                }
-            }
-            .contentShape(shape)
-    }
-}
-
-private struct BedsidePadButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View { PadBody(configuration: configuration) }
-
-    private struct PadBody: View {
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.motionClock) private var clock
-        @State private var pressInTrigger = 0
-        let configuration: Configuration
-
-        var body: some View {
-            let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
-            configuration.label
-                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
-                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
-                .animation(resolved.animation, value: configuration.isPressed)
-                .onChange(of: configuration.isPressed) { wasPressed, isPressed in
-                    if !wasPressed && isPressed { pressInTrigger += 1 }
-                }
-                .haptic(.padPressIn, trigger: pressInTrigger)
-        }
-    }
-}
-
-extension View {
-    fileprivate func bedsidePadSurface(background: Color, borderColor: Color, palette: NurseryPalette) -> some View {
-        modifier(BedsidePadSurfaceModifier(background: background, borderColor: borderColor, palette: palette))
-    }
-
-    @ViewBuilder
-    fileprivate func holdForTimerAction(isEnabled: Bool, title: String, symbol: String, action: (() -> Void)?)
-        -> some View
-    {
-        if isEnabled, let action {
-            self.contextMenu { Button(action: action) { Label(title, systemImage: symbol) } }
-                .accessibilityAction(named: Text(title)) { action() }
-        } else {
-            self
         }
     }
 }

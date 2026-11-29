@@ -3,14 +3,14 @@ import Foundation
 #if canImport(XCTest)
 import XCTest
 
-/// Focused XCUITest coverage for CRAFT-006..008 onboarding CSV doorway and 3 a.m. bedside selectors.
+/// Focused XCUITest coverage for 2-step onboarding, Settings CSV import doorway, and 3 a.m. bedside selectors.
 @MainActor
 final class CraftForgivenessUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
-    func testOnboardingImportCSVVisibleAndSkipAdvancesToHome() throws {
+    func testTwoStepOnboardingFeedHintAndSettingsImportCSV() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-UITestResetLocalData"]
         app.launch()
@@ -18,15 +18,24 @@ final class CraftForgivenessUITests: XCTestCase {
         let nextButton = app.buttons["onboarding.next"]
         XCTAssertTrue(nextButton.waitForExistence(timeout: 12))
         nextButton.tap()
-        XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
-        nextButton.tap()
 
-        XCTAssertTrue(app.buttons["onboarding.importCSV"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["onboarding.importCSV"].exists)
         let skipButton = app.buttons["onboarding.skip"]
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
         skipButton.tap()
 
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
+
+        let settingsButton = app.buttons["Podešavanja"]
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
+        settingsButton.tap()
+
+        let settingsCSVButton = app.buttons["settings.importCSV"]
+        for _ in 0..<5 where !settingsCSVButton.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(settingsCSVButton.waitForExistence(timeout: 5))
     }
 
     func testBedsidePadsFeedSheetAndNursingSidesIntact() throws {
@@ -56,8 +65,6 @@ final class CraftForgivenessUITests: XCTestCase {
     private func skipOnboarding(in app: XCUIApplication) {
         let nextButton = app.buttons["onboarding.next"]
         XCTAssertTrue(nextButton.waitForExistence(timeout: 12))
-        nextButton.tap()
-        XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
         nextButton.tap()
         let skipButton = app.buttons["onboarding.skip"]
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
