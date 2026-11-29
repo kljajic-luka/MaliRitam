@@ -180,7 +180,7 @@ extension AppStore {
         await persistPreferencesMutation(operation: "recordLastBottleVolumeMl") { $0.lastBottleVolumeMl = clamped }
     }
 
-    /// Persists rolling 14-day aggregate friction signals to private `UXFrictionCounters.json` (`ADR-029`).
+    /// Persists rolling 14-day aggregate friction signals to private `UXFrictionCounters.json` (`ADR-032`).
     public func recordUXFriction(_ kind: UXFrictionKind, at now: Date? = nil) async {
         let timestamp = now ?? clock.now
         let timeZone = currentTimeZone

@@ -30,7 +30,7 @@ private final class UXFrictionStoreRegistry: @unchecked Sendable {
 
 /// On-device rolling 14-day aggregate friction counter store persisted in private Application Support
 /// (`UXFrictionCounters.json`, `0o700` dir, `0o600` file, `FileProtectionType.complete`, excluded from backup,
-/// wiped on `eraseAllData()`, `ADR-029`). Stores aggregate counts only — zero PII, notes, or exact timestamps.
+/// wiped on `eraseAllData()`, `ADR-032`). Stores aggregate counts only — zero PII, notes, or exact timestamps.
 public actor UXFrictionStore {
     public let fileURL: URL
 

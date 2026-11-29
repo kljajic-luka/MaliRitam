@@ -1,6 +1,6 @@
 import Foundation
 
-/// Zero-PII local UX friction categories tracked in a rolling 14-day window (`ADR-025`, `ADR-029`).
+/// Zero-PII local UX friction categories tracked in a rolling 14-day window (`ADR-025`, `ADR-032`).
 public enum UXFrictionKind: String, CaseIterable, Codable, Sendable {
     case rapidUndo, sheetAbandon, immediateEdit, doubleTapDebounce, nightFriction, appError
 }
@@ -77,7 +77,7 @@ public struct UXFrictionTotals: Equatable, Sendable {
     }
 }
 
-/// Compact rolling 14-day local friction store persisted in private `UXFrictionCounters.json` (`ADR-029`).
+/// Compact rolling 14-day local friction store persisted in private `UXFrictionCounters.json` (`ADR-032`).
 public struct UXFrictionTracker: Equatable, Codable, Sendable {
     public static let rollingWindowDays: Int = 14
     public var buckets: [UXFrictionDayBucket]
