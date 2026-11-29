@@ -46,7 +46,7 @@ ios/
 │   ├── Tests/LittleRhythmCoreTests/   # Swift Testing unit, DST, migration, rollback, crypto & importer suites
 │   └── Tools/CoreTestRunner/          # CLI verification harness (`swift run LittleRhythmCoreCLIHarness`)
 ├── LittleRhythmApp/                   # SwiftUI iOS 17+ 4-tab app shell (Početna, Ritam, Nauka, Zapisi)
-│   ├── Design/                        # NurseryTheme (Quiet Bedside Notebook Day #F7F4EF / Night #121817), NurseryHaptics
+│   ├── Design/                        # NurseryTheme (softened Pastel Day #FFF7EE / Night v3 #101413, ADR-031), NurseryHaptics
 │   ├── State/                         # AppStore (@Observable, UndoBannerState), DatabaseLocator bridge
 │   ├── Views/                         # RootView, Onboarding, Home, CaptureSheets, Ritam, RhythmRadialClock, Nauka, History, CareTherapy, UtilitySheets, Postcard, BackupImport
 │   ├── Intents/                       # LittleRhythmShortcuts (requiresAuthentication)
@@ -63,7 +63,7 @@ ios/
 
 - **`Clock` (`SystemClock` / `FixedClock`):** Domain logic, validation, snapshot grouping, rhythm clock clipping, theme resolution, and relative formatting never call `Date()` or `TimeZone.current` implicitly where determinism matters.
 - **`EventRepository` & `CareRepository` protocols:** All persistence sits behind async `Sendable` repository protocols (`SQLiteEventStore` in Release 1). Release 2 cloud sync (`SyncEngine`) plugs in cleanly via `outbox_ops` without rewriting SwiftUI views.
-- **4-Tab Navigation & Layered Bedside Home:** `RootView` hosts `Početna`, `Ritam`, `Nauka`, and `Zapisi` using the Quiet Bedside Notebook palette (`#F7F4EF`/`#216052` Day; `#121817`/`#9FD9C2` Night), with disciplined chart-only tones inside `Ritam`.
+- **4-Tab Navigation & Layered Bedside Home:** `RootView` hosts `Početna`, `Ritam`, `Nauka`, and `Zapisi` using the softened Pastel Day palette (`#FFF7EE` cream / `#5A3D6B` plum, `ADR-031`) and Night v3 (`#101413` / dusty lavender `#BDB3DA`), with disciplined chart-only tones inside `Ritam`.
 - **`UndoBannerState` & VoiceOver Parity:** Universal 8-second Undo banner after creates and deletes with automatic single VoiceOver announcements and zero 1-second timer chatter.
 
 ## 3. Local Storage, Schema v2 & Privacy Boundaries

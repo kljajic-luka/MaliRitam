@@ -169,6 +169,7 @@ struct HomeActiveFeedStrip: View {
             .buttonStyle(
                 NurseryPrimaryButtonStyle.liveTimerAction(
                     palette: palette,
+                    kind: .feed,
                     isTonal: useNightTonal,
                     minHeight: 48
                 )

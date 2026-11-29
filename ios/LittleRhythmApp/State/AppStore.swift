@@ -1164,8 +1164,9 @@ public final class AppStore {
             let tz = clock.timeZone
             let locale = preferences.preferredLocale
             let nickname = babyProfile.nickname ?? preferences.optionalBabyNickname
+            // One age format everywhere (ADR-031): the same world-day label Home and the postcard show.
             let ageLabel = babyProfile.birthDateIso.flatMap {
-                SerbianFormatter.formatBabyAge(birthDateIso: $0, now: now, timeZone: tz, locale: locale)
+                SerbianFormatter.formatWorldDayLabel(birthDateIso: $0, now: now, timeZone: tz, locale: locale)
             }
             let text = FamilyPostcardFormatter.format(
                 snapshot: snapshot,

@@ -14,34 +14,39 @@ This specification evolves our *"quiet bedside notebook for tired adults at 3 a.
 
 All foreground/background pairs MUST verify `>= 4.5:1` for ordinary text and `>= 3.0:1` for large text (`>= 18 pt` regular / `>= 14 pt` bold) and meaningful control boundaries/chart marks in Light, Dark, and **Increase Contrast** modes (enforced deterministically by `scripts/lint-copy.py`).
 
-### 1.1 Semantic Color Palette (Day Unchanged + Warmer/Dimmer Night v3, Reconciled Across App, Charts & Widgets)
+### 1.1 Semantic Color Palette (Softened Pastel Day + Night v3 Dusty Accents, `ADR-031`, Reconciled Across App, Charts & Widgets)
 
-| Token | Day (`Jutarnji lan`) | Night v3 (`Noćni mir`, `ADR-024`) | Role |
+Day `#216052` botanical green is retired from app UI (`ADR-031`; `scripts/lint-copy.py` fails on it in `LittleRhythmApp/` and `LittleRhythmWidgets/`).
+
+| Token | Day (softened Pastel) | Night v3 (`Noćni mir`, `ADR-024` + `ADR-031`) | Role |
 |---|---|---|---|
-| `background` | `#F7F4EF` | `#101413` | Warm paper / dimmer 3 a.m. warm ink canvas |
-| `surface` | `#FCFBF8` | `#161B1A` | Shared ledger / sheet containers |
-| `elevatedSurface` | `#EFEAE1` | `#1D2422` | Chips, subtle callouts, secondary strips |
-| `border` | `#DDD5C7` | `#2C3532` | `1 pt` hairline dividers & quiet control borders |
-| `primaryText` | `#212B2A` | `#E4E6E1` | Primary timestamps, headings, body ink (warm off-white at night) |
-| `secondaryText` | `#3B4D49` | `#A3AEA7` | Labels, metadata, attributions |
-| `accent` | `#216052` | `#98D1BA` | Restrained botanical green primary CTA & active focus |
-| `onAccentText` | `#FFFFFF` | `#101413` | Text/icons rendered on `accent` fills |
+| `background` | `#FFF7EE` | `#101413` | Warm cream / dimmer 3 a.m. warm ink canvas |
+| `surface` | `#FFFCF8` | `#161B1A` | Shared ledger / sheet containers |
+| `elevatedSurface` | `#F7EDE1` | `#1D2422` | Chips, subtle callouts, secondary strips |
+| `border` | `#E6D8CA` | `#2C3532` | `1 pt` hairline dividers & quiet control borders |
+| `primaryText` | `#2D2433` | `#E4E6E1` | Primary timestamps, headings, body ink |
+| `secondaryText` | `#5E5168` | `#A3AEA7` | Labels, metadata, attributions |
+| `accent` | `#5A3D6B` (deep plum) | `#BDB3DA` (dusty lavender) | Primary CTA, selection & active focus |
+| `feedAccent` / `sleepAccent` / `diaperAccent` | `#8A3F1F` / `#4B3F78` / `#1F5B45` | `#E5C3A6` / `#BDB3DA` / `#A9C2AE` | Category CTAs (live-timer `Sačuvaj podoj` / `Završi san`) |
+| `onAccentText` | `#FFFFFF` | `#101413` | Text/icons rendered on accent fills |
+| `tonalActionFill` | `#ECE8F5` | `#24222E` | Tonal (Night Calm) action fill |
 | `warningAccent` | `#9E3B2B` | `#E08A79` | Validation errors, destructive delete/discard only |
 
-### 1.2 Soft Category Tints & Disciplined Data-Visualization Tones (`ADR-024`)
-Category tints (~12% solid hex blends toward `surface`) are allowed on **icon chips, quick-capture tiles, `Zapisi` row category icons, and `Ritam` summaries/charts** — NEVER as full-screen backgrounds or gradients. All contrast ratios are verified in `ADR-024` (`primaryText / tint >= 4.5:1`; `tint*Ink / tint >= 3.0:1`; `tint*Ink / surface >= 3.0:1`):
+### 1.2 Soft Category Tints & Disciplined Data-Visualization Tones (`ADR-024`, `ADR-031`)
+Category tints are allowed on **icon chips, quick-capture tiles, `Zapisi` row category icons, Night Calm live-timer buttons, and `Ritam` summaries/charts** — NEVER as full-screen backgrounds or gradients. Because tint inks are also used as text, `scripts/lint-copy.py` verifies `primaryText / tint >= 4.5:1`, `tint*Ink / tint >= 4.5:1`, `tint*Ink / surface >= 3.0:1`, and `onAccentText / category accent >= 4.5:1`:
 
-| Token / Role | Day (`Jutarnji lan`) | Night v3 (`Noćni mir`) | Usage |
+| Token / Role | Day (softened Pastel) | Night v3 (`Noćni mir`) | Usage |
 |---|---|---|---|
-| `tintFeed` / `tintFeedInk` | `#F2E7E0` / `#944926` | `#2E2B25` / `#E29E78` | Terracotta family: feed icon chips, quick-capture tile, `Zapisi` feed icon |
-| `tintDiaper` / `tintDiaperInk` | `#E2ECE7` / `#216052` | `#26312D` / `#98D1BA` | Botanical family: diaper icon chips, quick-capture tile, `Zapisi` diaper icon |
-| `tintSleep` / `tintSleepInk` | `#E4E9EE` / `#3B505C` | `#232B30` / `#8BA9BC` | Slate family: sleep icon chips, quick-capture tile, `Zapisi` sleep icon |
-| `chartDaySleep` | `#216052` (botanical green) | `#98D1BA` (botanical mint) | Daytime sleep arcs & stacked bars (`06:30–20:00`) |
-| `chartNightSleep` | `#3B505C` (muted deep slate) | `#8BA9BC` (calm moonlit slate) | Nighttime sleep arcs & stacked bars (`20:00–06:30`) |
-| `chartFeedMarker` | `#A85832` (warm terracotta clay) | `#E29E78` (soft warm clay) | Feeding dots on radial clock & feed bars |
-| `chartNightBand` | `#3B505C` @ `10%` | `#8BA9BC` @ `12%` | Subtle `20:00–06:30` night wedge on 24h clock |
-| `chartDiaperWet` | `#216052` | `#98D1BA` | Wet diaper segments |
-| `chartDiaperDirty` | `#A85832` | `#E29E78` | Dirty diaper segments |
+| `tintFeed` / `tintFeedInk` | `#FBE6DA` / `#8A3F1F` | `#2A2420` / `#E5C3A6` | Peach / warm sand: feed chips, `Hranjenje` pad, Night Calm `Sačuvaj podoj` |
+| `tintDiaper` / `tintDiaperInk` | `#E1EFE7` / `#1F5B45` | `#1F2A25` / `#A9C2AE` | Mint / muted sage: diaper chips, `Pelena` pad, `Zapisi` diaper icon |
+| `tintSleep` / `tintSleepInk` | `#ECE8F5` / `#4B3F78` | `#24222E` / `#BDB3DA` | Lilac / dusty lavender: sleep chips, `Spavanje` pad, Night Calm `Završi san` |
+| `tintDelight` / `tintDelightInk` | `#FBF0CC` / `#6B4E00` | `#29261C` / `#E3CF94` | Butter highlight: tummy time & gentle highlights |
+| `chartDaySleep` | `#7A6CAE` (soft lilac) | `#BDB3DA` (dusty lavender) | Daytime sleep arcs & stacked bars (`06:30–20:00`) |
+| `chartNightSleep` | `#4B3F78` (deep lilac) | `#958BB8` (muted lavender) | Nighttime sleep arcs & stacked bars (`20:00–06:30`) |
+| `chartFeedMarker` | `#B0603A` (warm clay) | `#E5C3A6` (warm sand) | Feeding dots on radial clock & feed bars |
+| `chartNightBand` | `#4B3F78` @ `10%` | `#958BB8` @ `12%` | Subtle `20:00–06:30` night wedge on 24h clock |
+| `chartDiaperWet` | `#3F7D64` | `#A9C2AE` | Wet diaper segments |
+| `chartDiaperDirty` | `#A0643C` | `#D4A584` | Dirty diaper segments |
 
 *Accessibility Rule:* Charts and category tints must NEVER rely on color alone — every legend, quick-capture tile, selected-day readout, and VoiceOver description pairs color with explicit text labels (`Dan`, `Noć`, `Hranjenje`, `Pelena`, `Spavanje`, `Mokre`, `Prljave`).
 
