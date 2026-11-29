@@ -126,7 +126,7 @@ def validate_agents_invariants(agents_path: Path) -> list[str]:
         )
     if "isExcludedFromBackup = true" in text:
         errors.append(
-            f"{agents_path.name} still states primary DB 'isExcludedFromBackup = true' (superseded by ADR-029 device backup inclusion)"
+            f"{agents_path.name} still states primary DB 'isExcludedFromBackup = true' (superseded by ADR-032 device backup inclusion)"
         )
     return errors
 

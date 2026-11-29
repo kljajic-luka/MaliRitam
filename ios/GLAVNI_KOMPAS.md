@@ -95,6 +95,9 @@ Zadržavamo sva 4 ekrana aplikacije, ali mamama **ne** dajemo dugačke liste zad
 3. **Šta ti je stvarno korisno:** Koji deo aplikacije si najviše otvarala u prvih 7 dana (`Početna`, `Ritam`, `Nauka`, `Zapisi` ili deljenje `Za smenu` / `Razglednica`)?
 4. **Jedna stvar za popravku:** Ako bismo sutra smeli da popravimo samo jednu sitnicu za tebe, šta bi to bilo?
 
+### Najvažnije pitanje (Odluka osnivača #16)
+- **Da li te je aplikacija smirila?** I: *Koji broj si želela da ti neko objasni („da li je ovo u redu?“)?*
+
 ### Posle 21 dana (završni kratki upitnik)
 1. **Navika i poverenje:** Da li bi nastavila da koristiš Mali Ritam i preporučila ga drugarici koja uskoro dobija bebu? Zašto da ili zašto ne?
 2. **Deljenje sa porodicom:** Da li si koristila `Za smenu`, `Za pregled` ili `Dnevnu razglednicu` — i kako je reagovao partner, baka ili pedijatar?
@@ -130,7 +133,7 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ### Tehničke reference (za arhitektu i buduće izmene — ne moraš ih čitati svake nedelje)
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Kako su složeni delovi aplikacije.
-- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-028`, uključujući `ADR-024` Mirni premijum, `ADR-025` Taktilne finese v4, `ADR-026` oproštaj grešaka u 3 ujutru, `ADR-027` WOW talas i `ADR-028` Mirni AI saputnik za `v1.2.0`).
+- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-031`, uključujući `ADR-024` Mirni premijum, `ADR-025` Taktilne finese v4, `ADR-026` oproštaj grešaka u 3 ujutru, `ADR-027` WOW talas, `ADR-028` Mirni AI saputnik za `v1.2.0` i `ADR-029`–`ADR-031` viziju i sloj radosti za posle pilota).
 - [THREAT_MODEL.md](THREAT_MODEL.md) — Spisak bezbednosnih rizika i kako su zaštićeni.
 - [COPY_GLOSSARY_SR.md](COPY_GLOSSARY_SR.md) — Rečnik dozvoljenih i zabranjenih izraza na srpskom i engleskom.
 - [CHANGELOG.md](CHANGELOG.md) — Istorija završenih verzija.
@@ -141,6 +144,33 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ---
 
+## 6a. Vizija proizvoda (Odluka osnivača #16 · `ADR-029`, 29. nov 2026)
+
+- **Tri stuba:** *Beleži* (gotovo) · *Razumi* (nedostaje — glavna praznina) · *Pitaj* (AI, `v1.2`).
+- **Umirivanje kroz uzrasne raspone:** broj bebe + objavljeni raspon za uzrast + izvor (npr. NSF: 14–17 h sna za 0–3 meseca). I dalje bez presuda („sve je u redu“), bez ocena, nizova i alarma. Svaki raspon pregleda pedijatar.
+- **„Kada sledeće?“:** tiha rečenica na `Početna` („budna 1 h 10 min · bebe ovog uzrasta često postanu pospane posle 60–90 min“), bez obaveštenja.
+- **Hranjenje:** podržavamo dojenje, adaptirano mleko i kombinovano podjednako — bez osude.
+- **AI saputnik:** posebna mala pretplata (menja `ADR-028`); osnova besplatna, Pro jednokratan, 24 vodiča za noćne strahove besplatna. Pre AI u EU: konsultacija o medicinskim uređajima (MDR).
+- **Signal iz prototipa:** sestri se beleženje svidelo, ali je htela da zna „da li je to u redu?“.
+- Detalji: [`../docs/design/2026-11-29-product-vision-and-gap-analysis.md`](../docs/design/2026-11-29-product-vision-and-gap-analysis.md)
+
+## 6b. Sloj radosti i izgled (Odluka osnivača #17 · `ADR-030`, 29. nov 2026)
+
+- **Izgled:** pravac **B · Cute Pastel** (puter, lila, breskva, menta, zaobljena slova, jež u centru), uz proveru sa sestrom i još 4 mame.
+- **Ponos bez krivice:** bebini „prvi put“ trenuci, kartica nedelje za Instagram priče, mesečna fotka (jednom mesečno, po želji), knjiga uspomena (`Uspomene`, Pro). Nikakvi nizovi dana.
+- **Fotke:** samo na telefonu + šifrovana rezervna kopija; nikad u vidžetima, AI-ju ili izvozu.
+- **Tabovi:** `Početna · Ritam · Nauka · Uspomene` (istorija prelazi u `Ritam`).
+- **Učenje:** razgovori uživo sa mamama umesto analitike; i dalje „Data Not Collected“.
+- Dizajn: https://claude.ai/artifact/Ec6zc9JSJnh215Sa4DcfFb · detalji: [`../docs/design/2026-11-29-delight-and-visual-direction.md`](../docs/design/2026-11-29-delight-and-visual-direction.md)
+
+## 6c. Fini osećaj po ekranima i Pastel izgled za Build #1 (Odluka osnivača #19 · `ADR-031`, 29. nov 2026; #18 ostaje rezervisan)
+
+- **Pastel izgled ulazi u Build #1 (izmena Odluke #13 i `ADR-030`):** u TestFlight **Build #1** ulazi ublaženi pastel za dan (zelena `#216052` se povlači iz interfejsa), Night v3 `#101413` sa postojećim tekstom `#E4E6E1` i zagasitim lila/peščanim/žalfija akcentima, popravka kontrasta noćnih dugmadi `Hranjenje` / `Završi san` i miran ton teksta (bez uzvičnika, jedan format uzrasta). Provera sa 5 mama je samo provera utiska, ne rampa; noćni mir ostaje `21:00–07:00`.
+- **Status (29. nov):** Pastel izgled je urađen u jednom PR-u (grana `claude/serene-hawking-xg0pfy`) i čeka pregled; izgled na iPhone-u proveravamo tek u Build #1.
+- **Van Build #1 (posle potpisa pedijatra / posle pilota):** rasponi za uzrast iza dugmeta **„Zašto?“** (čekaju pregled pedijatra pre Talasa 2), `Uspomene` i fotke, proslava rekorda sna, nedeljna kartica, `Ritam` Koncept C (`Odluka #15`, bez stubičastih grafika) i `Pitaj` (`v1.2`, posebna pretplata).
+- **Brojevi, izvori, prsten i rekordi sna (pravila za dalje):** `Početna` prikazuje samo brojeve, a izvori se sklapaju iza dodira samo na `Početna`, u podacima na `Ritam` i u noćnom pregledu — sve razvojne kartice (`Nauka`, neutralni `Obrazac nedelje`, `Prvi put`, mesečna fotka i `Pitaj`) zadržavaju jednu vidljivu liniju izvora i napomenu da aplikacija nije medicinski savet. Noćni prsten je statičan; proslava najdužeg sna važi samo danju, najviše jednom u 14 dana, za `>= 30 min` duži san i uz prekidač za isključivanje; ježić je dozvoljen i na vidžetima, StandBy prikazu i Aktivnostima uživo.
+- Detalji: [`../docs/design/2026-11-29-feel-spec-gap-audit.md`](../docs/design/2026-11-29-feel-spec-gap-audit.md) · kanvas: https://claude.ai/artifact/Ec6zc9JSJnh215Sa4DcfFb#page-pastelb
+
 ## 7. Parking za posle verzije 1.0 (zaključan raspored po talasima — `ADR-022`, `ADR-023`, `ADR-026`, `ADR-027` i `ADR-028`)
 
 Verzija `1.0.0` (sa `WOW-001`–`004` po `ADR-027`) ostaje zaključana za TestFlight i pilot sa mamama (4–6 nedelja besplatnog prozora za prve ocene). Sve istražene potrebe mama iz sveta raspoređene su u 4 mirna, strogo dozirana talasa u [Specifikaciji 08](docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md):
@@ -150,6 +180,6 @@ Verzija `1.0.0` (sa `WOW-001`–`004` po `ADR-027`) ostaje zaključana za TestFl
    - **Jednokratni porodični `Mali Ritam Pro` (`$9.99 USD` RS / `€24.99` EU / `$24.99` SAD, *Data Not Collected*):** Rutinska iCloud (`CKShare`) sinhronizacija između dva iPhone-a (samo hranjenje, spavanje i pelene — privatne beleške nikad ne idu na oblak), pregled izmuzanja/zaliha i težine novorođenčeta, `30–365` dana Ritma + prstenovi rasta za štampu, 1-strani PDF za pedijatra (sa automatski ubačenim pitanjima za lekara i 1 besplatnim probnim PDF-om), blizanci/više beba uz uporedni prikaz, šabloni za smenu (`Tata`, `Baka`, `Dadilja`) i topla ćilibarna noćna tema + opcioni dnevni papirni šejder proverenog kontrasta (`watchOS` ostaje van `1.1.0`).
 2. **Talas 2 — Verzija `1.2.0` (*Nauka 24/7, objedinjeni Mirni AI saputnik i briga o mami — `ADR-027` + `ADR-028`*):**
    - **Besplatno zauvek za sve mame (`0` podataka napušta telefon):** Objedinjeni brzi vodič od **24 najčešća pitanja i noćna straha** u `Nauka` (100% bez interneta, uz potpis pedijatra i patronažne sestre + trenutni `0 s` sigurnosni zid za znake uzbune), deljive **Nežne naučne kartice za porodicu i bake** za Viber/WhatsApp (*voda/čaj pre 6m, promaja i utopljavanje, široki povoj, bezbedan krevetac*), strogo privatni **Mamin mirni kutak** (oporavak posle porođaja/carskog reza + 1-dodir *„Tihi signal“* poruka partneru, potpuno zaključan na telefonu kao `Dnevna nega`), brzi čipovi za beleške u 1 dodir i nova dnevna stanja ježića (`morningStretch`/`tuckedLeaf` + dnevni dodir ježića).
-   - **Uključeno u jednokratni `Mali Ritam Pro` bez doplate (`ADR-028`):** **Mirni AI saputnik 24/7** sa tihim glasovnim mikrofonom i transkripcijom (srpska ekavica preko Cloudflare Whisper-a bez čuvanja zvuka + engleski direktno na telefonu, uz svestan ručni klik na `Pitaj`), pametnim čipovima i kratkim poljem za pitanje — čita samo anonimne brojeve i 5-dnevne/7-dnevne obrasce same bebe (nikad ime bebe, beleške ni `Dnevnu negu`), odmah prikazuje pilulu transparentnosti + uspavanog/čitalačkog ježića dok slaže jednu mirnu 3-delnu karticu (Gemini 2.5 Flash uz GPT-4.1-mini rezervu, fer granica `15/dan · 100/mes` uz automatski oflajn povratak) i čisto prelazi App Store oznaku na *„Data Not Linked to You“* uz jednokratnu jasnu saglasnost i regionalni prekidač za bezbedan pilot.
+   - **Posebna mala AI pretplata (`ADR-029` menja `ADR-028`; ranije: uključeno u Pro bez doplate):** **Mirni AI saputnik 24/7** sa tihim glasovnim mikrofonom i transkripcijom (srpska ekavica preko Cloudflare Whisper-a bez čuvanja zvuka + engleski direktno na telefonu, uz svestan ručni klik na `Pitaj`), pametnim čipovima i kratkim poljem za pitanje — čita samo anonimne brojeve i 5-dnevne/7-dnevne obrasce same bebe (nikad ime bebe, beleške ni `Dnevnu negu`), odmah prikazuje pilulu transparentnosti + uspavanog/čitalačkog ježića dok slaže jednu mirnu 3-delnu karticu (Gemini 2.5 Flash uz GPT-4.1-mini rezervu, fer granica `15/dan · 100/mes` uz automatski oflajn povratak) i čisto prelazi App Store oznaku na *„Data Not Linked to You“* uz jednokratnu jasnu saglasnost i regionalni prekidač za bezbedan pilot.
 3. **Talas 3 — Verzija `1.3.0` (*Od 5. do 18. meseca i opcioni Apple Watch*):** Privremeni režim **Pojačano praćenje i udobnost** za dane sa temperaturom (čisto činjenična temperatura, mokre pelene i lične beleške — **nula doziranja lekova i nula alarma**), mirni dnevnik **Prve hrane i 9 glavnih alergena** (osnovni dnevnik i zaključavanje namirnice posle reakcije besplatni; 1-strani PDF za alergologa u `Pro`), povezano beleženje trostrukog hranjenja (`dojenje + dohrana + pumpica`) i opcioni `watchOS` dodatak u `Pro`.
 4. **Talas 4 — Verzija `1.4.0` i uslovna `2.0.0`:** Štampana porodična knjiga uspomena za 1. rođendan (*Boshi Techo* PDF u `Pro` na samom telefonu, bez čuvanja slika u bazi), a `v2.0` (`Stage D` deljenje između iPhone i Android telefona uz *PiyoSup* kodove za bake/dadilje) gradi se **isključivo ako se ispune sva 3 stroga uslova**: `>= 12.000–15.000` mesečno aktivnih korisnika, potvrđen cenovni test i otvoren srpski `d.o.o.`.

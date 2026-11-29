@@ -159,6 +159,7 @@ def main() -> int:
 
     # 5. Deterministic WCAG 2.1 palette contrast & Widget parity audit (Day & Night)
     contrast_pairs_checked = check_palette_contrast(ios_root, violations)
+    check_retired_ui_colors(ios_root, violations)
 
     # 6. Apple 5.1.3(ii) v1.0 CloudKit/KVS ban & Anti-Hollow-Test static sensors
     scanned_all_swift, scanned_tests = check_cloudkit_and_hollow_tests(ios_root, repo_root, violations)
@@ -219,7 +220,10 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
 
     checked = 0
     for theme, tokens in palettes.items():
-        for fg in ("primaryText", "secondaryText", "accent", "warningAccent"):
+        text_fgs = ["primaryText", "secondaryText", "accent", "warningAccent"]
+        # ADR-031 per-category accents are optional (present since the Build #1 Pastel skin)
+        text_fgs += [t for t in ("feedAccent", "diaperAccent", "sleepAccent") if t in tokens]
+        for fg in text_fgs:
             for bg in ("background", "surface", "elevatedSurface"):
                 if fg not in tokens or bg not in tokens:
                     violations.append(f"NurseryTheme.{theme}: missing color token '{fg}' or '{bg}'")
@@ -239,6 +243,16 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                     f"WCAG AA contrast failure in NurseryPalette.{theme}: "
                     f"onAccentText on accent is {ratio:.2f}:1 (< 4.50:1)"
                 )
+        # ADR-031 live-timer `Sačuvaj podoj` / `Završi san` filled buttons (onAccentText on category accent)
+        for cat in ("feedAccent", "sleepAccent", "diaperAccent"):
+            if cat in tokens and "onAccentText" in tokens:
+                ratio = _contrast_ratio(tokens["onAccentText"], tokens[cat])
+                checked += 1
+                if ratio < 4.5:
+                    violations.append(
+                        f"WCAG AA contrast failure in NurseryPalette.{theme}: "
+                        f"onAccentText on {cat} is {ratio:.2f}:1 (< 4.50:1)"
+                    )
         if "accent" in tokens and "tonalActionFill" in tokens:
             ratio = _contrast_ratio(tokens["accent"], tokens["tonalActionFill"])
             checked += 1
@@ -268,6 +282,7 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
             ("tintFeed", "tintFeedInk"),
             ("tintDiaper", "tintDiaperInk"),
             ("tintSleep", "tintSleepInk"),
+            ("tintDelight", "tintDelightInk"),
         ):
             has_bg, has_ink = tint_bg in tokens, tint_ink in tokens
             if has_bg != has_ink:
@@ -285,12 +300,13 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                         f"primaryText on {tint_bg} is {ratio:.2f}:1 (< 4.50:1)"
                     )
             if has_ink and has_bg:
+                # Tint ink is also text (pad subtitles, Night Calm tonal live-timer buttons, ADR-031)
                 ratio = _contrast_ratio(tokens[tint_ink], tokens[tint_bg])
                 checked += 1
-                if ratio < 3.0:
+                if ratio < 4.5:
                     violations.append(
-                        f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
-                        f"{tint_ink} on {tint_bg} is {ratio:.2f}:1 (< 3.00:1)"
+                        f"WCAG AA contrast failure in NurseryPalette.{theme}: "
+                        f"{tint_ink} on {tint_bg} is {ratio:.2f}:1 (< 4.50:1)"
                     )
             if has_ink and "surface" in tokens:
                 ratio = _contrast_ratio(tokens[tint_ink], tokens["surface"])
@@ -320,6 +336,20 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                             f"drifted from NurseryTheme.swift {palettes[theme][key]}"
                         )
     return checked
+
+
+# ADR-031 Build #1 Pastel skin: botanical green retired from app UI (optional on the app icon only)
+RETIRED_UI_COLOR_RE = re.compile(r"216052|0\.129,\s*green:\s*0\.376|33\.0\s*/\s*255\.0,\s*green:\s*96\.0", re.I)
+
+
+def check_retired_ui_colors(ios_root: Path, violations: list[str]) -> None:
+    for sub in ("LittleRhythmApp", "LittleRhythmWidgets"):
+        for path in sorted((ios_root / sub).rglob("*.swift")):
+            for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if RETIRED_UI_COLOR_RE.search(line):
+                    violations.append(
+                        f"{path.relative_to(ios_root)}:{lineno}: retired #216052 botanical green in UI (ADR-031)"
+                    )
 
 
 SWIFT_STR_COMMENT_RE = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|/\*[\s\S]*?\*/|//[^\n]*')

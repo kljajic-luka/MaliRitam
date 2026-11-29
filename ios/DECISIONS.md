@@ -22,7 +22,7 @@
 - **Consequences:** Zero server operating costs, genuine Apple `"Data Not Collected"` privacy posture, and zero supply-chain dependency risk in Release 1.
 
 ### ADR-004: Strict Backup Exclusion & Complete File Protection
-- **Status:** Active — `FileProtectionType.complete` retained; primary DB backup-exclusion half superseded by `ADR-029` (Extended by `ADR-013`, `ADR-015`, and `ADR-029`)
+- **Status:** Active — `FileProtectionType.complete` retained; primary DB backup-exclusion half superseded by `ADR-032` (Extended by `ADR-013`, `ADR-015`, and `ADR-032`)
 - **Decision:** Store the primary SQLite database in a `0o700` private App Support directory with `isExcludedFromBackup = true` and `FileProtectionType.complete` on iOS. Never weaken primary DB file protection for widgets or Siri intents.
 - **Consequences:** Sensitive baby logs never leak into automatic unencrypted backups; recovery is provided via explicit user-controlled portable JSON/CSV backups (`ADR-013`).
 
@@ -371,12 +371,51 @@
 - **Consequences:** Delivers a deeply empathetic, voice-enabled 24/7 calm companion grounded in real baby logs and 7-day patterns with zero third-party iOS SDKs, zero prompt storage, airtight `Guideline 1.4.1` / `5.1.2(i)` / `5.1.3(ii)` safety, and `~$0.50–$0.80` lifetime cost per Pro family while preserving `v1.0.0` Build #1 (`WOW-001`..`004`) and `v1.1.0` Pro launch velocity untouched.
 - **Invariant Precedence Note (2026-11-29, Roadmap D3):** `ADR-028` stays **Approved** as future `v1.2.0` direction; `v1.0`/`v1.1` invariants (zero outbound network calls, zero third-party SDKs, and Apple `"Data Not Collected"` posture) strictly win until a dedicated `v1.2` implementation ADR supersedes them.
 
----
-
-## ADR-029 — Primary SQLite Device/iCloud Backup Inclusion & Explicit Auxiliary Exclusion Matrix (Amends `ADR-004`)
+## ADR-029 — Product Vision: Reassurance via Cited Age Ranges, Every-Path Feeding Content & Separate AI Companion Subscription
 
 - **Date:** `2026-11-29`
-- **Status:** Accepted (Amends `ADR-004` and updates `ADR-017`/`ADR-020` primary-DB backup policy; `FileProtectionType.complete`, `0o700`, `WAL`, `PRAGMA synchronous = FULL`, and private Application Support placement remain unchanged; implementation lands in Session S4)
+- **Status:** Accepted (`Founder Decision #16`; narrows the adequacy-copy ban in `ADR-023` / `scripts/lint-copy.py` for a future post-pilot feature only; amends `ADR-028` §2 pricing; canonical doc [`../docs/design/2026-11-29-product-vision-and-gap-analysis.md`](../docs/design/2026-11-29-product-vision-and-gap-analysis.md))
+- **Context:** The founder's vision is a gentle guide that tells a first-time parent whether the baby's day is typical. The app tracks well but never compares numbers to anything, because adequacy copy ("enough sleep", "all is well") is banned. Real-user signal from the web prototype: logging was liked, but the parent wanted to know "is it OK?". `ADR-028` bundled a recurring-cost AI service into a one-time purchase.
+- **Decision:**
+  1. **Cited age-range comparisons are allowed (post-pilot feature):** show the baby's logged number, the published range for the age, and the source. Out-of-range results are neutral and link to "when to ask your pediatrician". Verdicts, scores, streaks, targets and alarms remain banned. Every range ships only after clinical sign-off. The lint ban on verdict phrases stays unchanged; new range copy gets its own reviewed keys.
+  2. **Passive "when next?" line** on `Početna` (awake/since-feed duration + typical range), with zero notifications. The `ADR-023` ban on wake-window alarms stands.
+  3. **Feeding content supports breast, formula and combination feeding equally**; parent-stress content is framed as support for the parent, never blame.
+  4. **Library first, AI second:** 0–12 months first, cited and human-reviewed; the library is the AI grounding corpus.
+  5. **AI companion becomes a separate low-priced subscription** (amends `ADR-028` §2). Core stays free; `Mali Ritam Pro` stays one-time; offline Panic Decoder cards stay free. Model choice is deferred to build time. An EU medical-device (MDR Rule 11) consultation is a human gate before any EU AI release. All other `ADR-028` safety and privacy clauses are unchanged.
+- **Consequences:** Closes the main gap between vision and product without touching Build #1, SQLite `v3`, or the pre-pilot light freeze. Makes the AI's unit economics sustainable. Adds clinical review load for ranges and feeding cards.
+
+## ADR-030 — Delight Layer, Cute Pastel Direction, On-Device Baby Photos & `Uspomene` Tab
+
+- **Date:** `2026-11-29`
+- **Status:** Accepted (`Founder Decision #17`; post-pilot; amends `ADR-024` palette/illustration direction for the post-pilot redesign and `ADR-023`'s "zero photos stored" clause; canonical doc [`../docs/design/2026-11-29-delight-and-visual-direction.md`](../docs/design/2026-11-29-delight-and-visual-direction.md))
+- **Context:** Adoption is driven by beauty, pride and shareability as much as utility. The calm UI lacks a "cute and proud" layer, and shareable moments are the only growth loop compatible with zero SDKs and `"Data Not Collected"`.
+- **Decision:**
+  1. **Direction B (Cute Pastel)** is the leading post-pilot visual direction, subject to a 5-mom A/B/C check. Contrast rules and the dark Night variant stay mandatory; `ADR-024` motion/haptics/Reduce Motion rules are unchanged.
+  2. **Pride without guilt:** baby's firsts, weekly Rhythm Card, monthly photo moment (max one offer per month, silent dismissal), keepsake journal. Streaks and consistency rewards stay banned.
+  3. **Baby photos** are stored on-device with primary-database file protection and included in the encrypted backup. They are never written to the App Group, widgets, Live Activities, AI payloads, CSV exports or `Za smenu`, and leave the phone only via a parent-initiated share.
+  4. **Tab bar** becomes `Početna · Ritam · Nauka · Uspomene`; the history list moves inside `Ritam` (final placement in the Concept C spec).
+  5. **Hedgehog** becomes a living companion with seven moods; it follows the baby and never judges the parent.
+  6. **Monetization:** logging and core delight stay free; Pro (one-time) carries the journal/book, extra card styles, outfits and partner sync; AI remains a separate subscription (`ADR-029`). Zero analytics SDKs; learning via onboarding calls and `FeedbackSheet`.
+- **Consequences:** Adds a shareable growth loop without tracking. Requires a photo storage/backup-size spec, new mascot artwork, and a contrast-checked pastel palette before implementation. Build #1 is untouched.
+
+## ADR-031 — Per-Screen Feel Spec Refinements: Build #1 Pastel Skin, Tap-Revealed Ranges, Guardrailed Sleep Record & Extension Mascots
+
+- **Date:** `2026-11-29`
+- **Status:** Accepted (`Founder Decision #19`, row `#18` reserved; amends `Founder Decision #13` light freeze & `ADR-030` timing strictly for the Build #1 Pastel skin; amends `ADR-029` §1, `ADR-030` §§1–2 & `ADR-024` palette/mascot clauses, and `Founder Decision #11` / `ADR-027` §§2–3; canonical gap audit [`../docs/design/2026-11-29-feel-spec-gap-audit.md`](../docs/design/2026-11-29-feel-spec-gap-audit.md))
+- **Context:** Reviewing the 29 Nov per-screen feel spec (`Mockup B`) against live `main` (`NurseryHaptics`, `UndoToastHost`/`UndoToastState`, `MotionResolver`, `NurseryTheme`) confirmed that sculpted haptics, `0 ms` commit-first save, floating Undo, `21:00–07:00` Night Calm, leaf timers, and Night v3 `#101413` are already shipped, while exposing governance questions across `FD #13`, `ADR-024`, `ADR-027`, `ADR-029`, and `ADR-030`: shipping the softened pastel visual skin already in Build #1, inline age ranges reading like scores on `Početna`, blanket citation collapse conflicting with `AGENTS.md` Invariant #6, and `ADR-027`'s bans on longest-sleep milestones and extension mascots.
+- **Decision:**
+  1. **Softened Pastel lock, Night v3 preservation & Build #1 "Pastel skin" (amends `FD #13`, `ADR-030` §1, and `ADR-024` §d):** Commit Day UI completely to softened Cute Pastel (~10–15% desaturated peach/mint/lilac/butter + deep plum ink on warm cream), retiring `#216052` in app UI (optional on the app icon only; never mix palettes). Keep Night v3 `#101413` canvas and `#E4E6E1` primary ink (`ADR-024`) with dusty lavender, warm terracotta-sand, and muted sage accents (`>= 4.5:1` / `>= 3:1` verified; no obsidian or Candlelight Sand remap). Reclassify the 5-mom check from a blocking gate to a sanity check. **Ship the "Pastel skin" in TestFlight Build #1** (softened Day pastel tokens, dusty accents on Night v3 `#101413`, night `"Hranjenje"`/`"Završi san"` `>= 4.5:1` contrast fix, and calm copy with zero exclamation marks + one age format); keep `"Zašto?"` ranges (waiting for pediatrician sign-off before Wave 2), `Uspomene`/photos, sleep-record celebration, weekly card, Concept C `Ritam`, and `Pitaj` **out of Build #1**.
+  2. **Numbers-only telemetry & scoped citation visibility (amends `ADR-029` §1, post-Build-#1 / Wave 2+):** `Početna` tiles and `"Od hranjenja"` show logged numbers only by default, moving clinically reviewed age ranges and sources into a `"Zašto?"` sheet. Citations collapse behind a tap (`"Zašto?"` / `"Izvor"` / `ⓘ`) **only** on `Početna`, `Ritam` data surfaces, and the `Noćni mir` summary; every developmental card (`Nauka`, `Obrazac nedelje`, `Prvi put`, monthly photo, and `v1.2` `Pitaj`) retains one visible inline source line plus a non-medical reminder (`AGENTS.md` Invariant #6).
+  3. **Ritam, Night Calm, static ring & `Pitaj` boundaries:** `Founder Decision #15` (Ritam Concept C) governs `Ritam` post-pilot (weekly stacked bar charts are dropped); `Obrazac nedelje` appears only at `>= 5` stable days with neutral, non-alarmist copy; Night Calm stays `21:00–07:00` by local clock (`MotionResolver`); the `Noćni mir` sleep ring is static with zero progress/hourly fill, pulse, or glow; `Pitaj` stays in `v1.2.0` as a separate subscription (`ADR-029`) with zero `v1.0`/`v1.1` teaser.
+  4. **Guardrailed sleep-record celebration & extension mascots (amends `Founder Decision #11` / `ADR-027` §§2–3 and `ADR-024` Row 11, post-pilot):** (a) Allow `"Najduži san do sada"` (`Prvi put`) strictly when **daylight** (`>= 07:00`), **`<= 1` per `14` days**, **`>= 30 min` longer** than the prior record, and enabled via an **explicit Settings off switch** (celebrating the baby only, zero streaks). (b) Allow the gouache hedgehog mascot on Home Screen widgets, StandBy, and Lock Screen Live Activities using bundled extension assets within all `ADR-004` / `AGENTS.md` boundaries (sanitized `WidgetProjection.json`, zero baby name/notes/photos/`Dnevna nega`, `.requiresAuthentication` write intents, `< 4 KB` payload, `<= 160 pt` height).
+- **Consequences:** Gives Build #1 the softened Cute Pastel identity and 3 a.m. button-contrast/copy polish (`0` DDL, SQLite `v3` intact) without bundling unreviewed clinical ranges or new tabs into the pilot, while locking clean post-pilot guardrails.
+
+---
+
+## ADR-032 — Primary SQLite Device/iCloud Backup Inclusion & Explicit Auxiliary Exclusion Matrix (Amends `ADR-004`)
+
+- **Date:** `2026-11-29`
+- **Status:** Accepted (Amends `ADR-004` and updates `ADR-017`/`ADR-020` primary-DB backup policy; originally slotted `ADR-029` in the Five-of-Five Roadmap prior to `#84`–`#86`; `FileProtectionType.complete`, `0o700`, `WAL`, `PRAGMA synchronous = FULL`, and private Application Support placement remain unchanged; implementation lands in Session S4)
 - **Context:** Under `ADR-004`, the primary SQLite database (`little-rhythm.sqlite`) carried `isExcludedFromBackup = true`. In practice, a caregiver who loses or upgrades an iPhone without having exported a manual `.mrbak` file expects their own encrypted iCloud or Finder device backup to restore their baby's log history. Meanwhile, keeping `FileProtectionType.complete` ensures iOS only backs up the database while unlocked and stores device/iCloud backups encrypted under the user's Apple/device keys, with zero data ever accessible to the developer.
 - **Decision (Roadmap D1):**
   1. **Primary SQLite Included in Device/iCloud Backup:** Keep the primary SQLite database (`little-rhythm.sqlite`, plus `-wal` and `-shm`) exclusively in the `0o700` private Application Support directory (never in the App Group container) with `FileProtectionType.complete`, `WAL`, and `PRAGMA synchronous = FULL`, and set `isExcludedFromBackup = false` (clearing any legacy exclusion flag idempotently on launch in Session S4).

@@ -41,10 +41,10 @@ public enum SleepLockScreenText {
 
 #if canImport(ActivityKit) && os(iOS)
 public struct SleepLiveActivityWidget: Widget {
-    // Night v3 (#101413, #E4E6E1, #98D1BA, #2C3532)
+    // Night v3 (#101413, #E4E6E1, dusty lavender #BDB3DA, #2C3532 — ADR-031)
     private static let nightInkBackground = Color(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 19.0 / 255.0)
     private static let nightPrimaryText = Color(red: 228.0 / 255.0, green: 230.0 / 255.0, blue: 225.0 / 255.0)
-    private static let nightAccent = Color(red: 152.0 / 255.0, green: 209.0 / 255.0, blue: 186.0 / 255.0)
+    private static let nightAccent = Color(red: 189.0 / 255.0, green: 179.0 / 255.0, blue: 218.0 / 255.0)  // #BDB3DA dusty lavender
     private static let nightBorder = Color(red: 44.0 / 255.0, green: 53.0 / 255.0, blue: 50.0 / 255.0)
 
     public init() {}

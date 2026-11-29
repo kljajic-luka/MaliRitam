@@ -6,14 +6,16 @@
 
 - **Last updated (UTC):** `2026-11-29`
 - **Release target:** `v1.0.0` → TestFlight **Build #1** (target: Apple approval + ~5 days) → founder iPhone 3–5 nights → **Wave 1** (5 close moms) → pediatrician skim of `Nauka` → **Wave 2** (10–15 moms, January) → App Store in Serbia/Balkans first. US/UK/EU/CH debut waits for `v1.1`.
-- **Freeze:** Light freeze before the pilot (`Founder Decision #13`); 3 a.m. Calm UX polish allowed (`Founder Decision #14`).
-- **Build #1 contains:** `ADR-024`–`ADR-027` (Calm Premium v3, Tactile Craft v4, 3 a.m. Forgiveness, Signature WOW), SQLite schema `v3`, zero DDL changes since `v3`.
-- **Later, design-only:** `v1.1` (CloudKit partner sharing, `Mali Ritam Pro`, Ritam Concept C — `Founder Decision #15`); `v1.2.0` AI companion (`ADR-028`) changes nothing in `v1.0`/`v1.1`.
+- **Freeze:** Light freeze before the pilot (`Founder Decision #13`), allowing 3 a.m. Calm UX polish (`Founder Decision #14`) + **Build #1 "Pastel skin"** (`Founder Decision #19`, `ADR-031`).
+- **Build #1 contains:** `ADR-024`–`ADR-027` + `ADR-031` Pastel skin (softened Day pastel tokens with `#216052` retired, Night v3 `#101413` + `#E4E6E1` + dusty accents, night `"Hranjenje"`/`"Završi san"` contrast fix, calm copy + one age format), SQLite schema `v3`, zero DDL changes since `v3`.
+- **Product vision (`Founder Decision #16`, `ADR-029`, refined by `ADR-031`):** *Understand* (Home numbers only + cited age ranges behind `"Zašto?"` + passive "when next?" line) waits for pediatrician sign-off before Wave 2 / post-pilot; AI companion (`v1.2`) is a separate subscription. See [`design/2026-11-29-product-vision-and-gap-analysis.md`](design/2026-11-29-product-vision-and-gap-analysis.md).
+- **Delight & feel (`Founder Decision #17` & `#19`, `ADR-030` & `ADR-031`; `#18` reserved):** Pastel skin ships in Build #1 (5-mom check = sanity check); post-pilot adds static-ring `Noćni mir`, guardrailed sleep record (`<= 1 / 14 d`, `>= +30 min`, daylight, off switch), `Uspomene` + monthly photos, weekly card, and hedgehog on widgets/StandBy/Live Activities. See [`design/2026-11-29-delight-and-visual-direction.md`](design/2026-11-29-delight-and-visual-direction.md) and [`design/2026-11-29-feel-spec-gap-audit.md`](design/2026-11-29-feel-spec-gap-audit.md).
+- **Later, design-only:** `v1.1` (CloudKit partner sharing, `Mali Ritam Pro`, Ritam Concept C — `Founder Decision #15`); `v1.2.0` AI companion (`ADR-028`, `ADR-029`) changes nothing in `v1.0`/`v1.1`.
 
 ## Now
 
-1. **Five-of-Five Pre-Pilot Roadmap (`docs/plans/2026-11-29-five-of-five-roadmap.md`):** Running `S1` (governance & decisions `D1`–`D5`) -> `S2` (required Codemagic PR check) -> `S3`–`S8` before TestFlight Build #1 (`CALM-UX-004` `#80` merged).
-2. **Pre-pilot queue (`Founder Decision #13`, items #2–#5 + Roadmap `S3`–`S7`):** no silent in-memory fallback (`S3`), `ADR-029` device backup inclusion (`S4`), calm backup nudge + welcome warning (`S5`), MetricKit + OSLog diagnostics (`S6`), release traceability & App Manager key (`S7`), pilot kit + privacy support inbox.
+1. **Five-of-Five Pre-Pilot Roadmap (`docs/plans/2026-11-29-five-of-five-roadmap.md`):** `S1` (`#82`, governance & decisions `D1`–`D5`) complete (`ADR-032`, `Founder Decision #20`) -> next: `S2` (required Codemagic PR check) -> `S3`–`S8` before TestFlight Build #1 (`Pastel skin` `#87` & `CALM-UX-004` `#80` merged).
+2. **Pre-pilot queue (`Founder Decision #13`, items #2–#5 + Roadmap `S3`–`S7`):** no silent in-memory fallback (`S3`), `ADR-032` device backup inclusion (`S4`), calm backup nudge + welcome warning (`S5`), MetricKit + OSLog diagnostics (`S6`), release traceability & App Manager key (`S7`), pilot kit + privacy support inbox.
 3. **Build #1:** after Apple approval and `S8` pilot-readiness gate, iPad Safari setup per [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1 (App Name, Bundle IDs/App Group, 7 GitHub Secrets, `site/` deploy) → run `.github/workflows/testflight-upload.yml`.
 
 ## Blockers
@@ -25,7 +27,7 @@
 ## Toolchain & governance
 
 - Swift 6 language mode, `SWIFT_STRICT_CONCURRENCY = complete`, iOS 17.0+, Xcode `26.6` on `macos-26`, XcodeGen (`ios/project.yml` is the source of truth), Linux Swift `6.3.2` devbox via `./scripts/setup-linux-swift.sh` (also sets `core.hooksPath .githooks`).
-- CI: Tier 1–2 (Linux) automatic; Tier 3–4 (macOS) manual `workflow_dispatch` only — Codemagic required PR check wired in `S2` (`Founder Decision #16`); see [`TECH_DEBT.md`](TECH_DEBT.md).
-- `main` ruleset `Protect main (Solo GitHub Flow)` (id `27902161`): PR required, squash only, linear history, no force push; `Founder Decision #16`: docs/site-only PRs may be admin-merged after approval, while Swift/Xcode PRs require Codemagic green with zero bypass.
+- CI: Tier 1–2 (Linux) automatic; Tier 3–4 (macOS) manual `workflow_dispatch` only — Codemagic required PR check wired in `S2` (`Founder Decision #20`); see [`TECH_DEBT.md`](TECH_DEBT.md).
+- `main` ruleset `Protect main (Solo GitHub Flow)` (id `27902161`): PR required, squash only, linear history, no force push; `Founder Decision #20`: docs/site-only PRs may be admin-merged after approval, while Swift/Xcode PRs require Codemagic green with zero bypass.
 - Safety tag: `v0.9.0-pre-audit` (`9b9c5ac`). First release tag will be Build #1.
-- Invariants: see [`AGENTS.md`](../AGENTS.md) (privacy, `ADR-029` database protection, widget boundary, logging, copy, D4 data-safety checklist) — not repeated here.
+- Invariants: see [`AGENTS.md`](../AGENTS.md) (privacy, `ADR-032` database protection, widget boundary, logging, copy, D4 data-safety checklist) — not repeated here.

@@ -16,8 +16,8 @@ The only things you ever do by hand are marked **🧑 Founder (iPad Safari)**.
 
 | # | Decision | Recorded in (Session S1) |
 |---|---|---|
-| D1 | Include the primary SQLite DB in iOS device/iCloud backup; keep `FileProtectionType.complete`; keep the calm encrypted-export reminder. Amends `ADR-004`. | New `ADR-029` |
-| D2 | Codemagic runs an automatic compile + full core test check on every PR. It is **required** for any PR touching `*.swift`, `ios/project.yml`, `ios/Config/`, or `Package.swift`; no bypass when Codemagic minutes run out (Swift PRs wait). Docs/site-only PRs may still be admin-merged by agents. | `Founder Decision #16` + `AGENTS.md` |
+| D1 | Include the primary SQLite DB in iOS device/iCloud backup; keep `FileProtectionType.complete`; keep the calm encrypted-export reminder. Amends `ADR-004`. | New `ADR-032` *(originally slotted `ADR-029` before `#84`–`#86`)* |
+| D2 | Codemagic runs an automatic compile + full core test check on every PR. It is **required** for any PR touching `*.swift`, `ios/project.yml`, `ios/Config/`, or `Package.swift`; no bypass when Codemagic minutes run out (Swift PRs wait). Docs/site-only PRs may still be admin-merged by agents. | `Founder Decision #20` *(originally slotted `#16` before `#84`–`#86`)* + `AGENTS.md` |
 | D3 | `ADR-028` stays **Approved** as future direction, with an explicit note: v1.0/v1.1 invariants (zero outbound network, `Data Not Collected`) win until a v1.2 ADR supersedes them. | Note appended to `ADR-028` |
 | D4 | Data-layer PRs (storage, migrations, backup/restore, intent spool) keep AI independent review **plus** a mandatory written data-safety checklist; the Product Owner approves in chat. | `.agents/skills/independent-review/` + `AGENTS.md` |
 | D5 | TestFlight App Store Connect API key is downgraded from Admin to **App Manager**. Amends `ADR-022`. | `ADR-022` amendment note |
@@ -42,7 +42,7 @@ The only things you ever do by hand are marked **🧑 Founder (iPad Safari)**.
 | S1 Governance & decisions | C | ✅ Done | #82 |
 | S2 Codemagic required PR check | C | ⏳ Next | — |
 | S3 No silent in-memory fallback | B | Waiting | — |
-| S4 Device backup inclusion (`ADR-029`) | B | Waiting | — |
+| S4 Device backup inclusion (`ADR-032`) | B | Waiting | — |
 | S5 Calm backup reminder & welcome line | A | Waiting | — |
 | S6 Pilot diagnostics (MetricKit + logs) | B | Waiting | — |
 | S7 Release traceability & App Manager key | C | Waiting | — |
@@ -57,11 +57,11 @@ The only things you ever do by hand are marked **🧑 Founder (iPad Safari)**.
 
 **Goal:** Record D1–D5 and close AI-governance gaps so later sessions run safely.
 
-- Add `ADR-029` (device backup inclusion, supersedes the backup-exclusion half of `ADR-004`; file protection unchanged).
-- Add `Founder Decision #16` (D2 merge rule) to `docs/FOUNDER_DECISIONS.md`; update the "Zero Manual Chores" bullet in `AGENTS.md` to match.
+- Add `ADR-032` (device backup inclusion, supersedes the backup-exclusion half of `ADR-004`; file protection unchanged; shifted from `ADR-029` after `#84`–`#86`).
+- Add `Founder Decision #20` (D2 merge rule; shifted from `#16` after `#84`–`#86`) to `docs/FOUNDER_DECISIONS.md`; update the "Zero Manual Chores" bullet in `AGENTS.md` to match.
 - Append the D3 note to `ADR-028` and the D5 amendment to `ADR-022` (no rewrite of history).
 - Add a "Data-safety checklist" to `.agents/skills/independent-review/` (migration up-test from the frozen fixture, rollback test, restore round-trip, file protection + backup flags asserted, no writes into memory on error) and reference it from `AGENTS.md`.
-- Fix drift: `AGENTS.md` invariant #4 → `Dnevna nega` (internal enum unchanged); `AGENTS.md` invariant #2 → reflect `ADR-029` (DB stays in private Application Support, `.complete`, never in the App Group); `ios/CHANGELOG.md` "3-step onboarding" line; `README.md` `docs/` description.
+- Fix drift: `AGENTS.md` invariant #4 → `Dnevna nega` (internal enum unchanged); `AGENTS.md` invariant #2 → reflect `ADR-032` (DB stays in private Application Support, `.complete`, never in the App Group); `ios/CHANGELOG.md` "3-step onboarding" line; `README.md` `docs/` description.
 - Make guard hooks tool-agnostic: add `CLAUDE.md` (one line: "Read AGENTS.md"), `.claude/settings.json` wiring `scripts/hooks/guard-paths.py` (PreToolUse) and `stop-handoff.py` (Stop); make `scripts/setup-linux-swift.sh` set `git config core.hooksPath .githooks`.
 - Teach `scripts/check-docs-drift.py` the two drift cases above so they can't return.
 - Commit this roadmap file if it isn't on `main` yet.
@@ -95,12 +95,12 @@ The only things you ever do by hand are marked **🧑 Founder (iPad Safari)**.
 **Done when:** core tests + `check.sh` pass; Codemagic compile + UI scenario green.
 **Kickoff:** `Account B — Run Session S3 of docs/plans/2026-11-29-five-of-five-roadmap.md.`
 
-### S4 — Device backup inclusion, `ADR-029` (Account B · data safety)
+### S4 — Device backup inclusion, `ADR-032` (Account B · data safety)
 
 **Goal:** A parent who moves to a new iPhone via iCloud/Finder backup keeps their history.
 
 - `SQLiteEventStore+Connection.swift` and the default `excludeFromBackup` arguments: include the primary DB plus `-wal`/`-shm` in backup; keep `FileProtectionType.complete`, `0o700`, WAL and `synchronous = FULL`. On launch, clear the old `isExcludedFromBackup` flag on existing installs (idempotent).
-- Keep **excluded**: pre-migration snapshots, temp CSV/visual exports, the intent spool, and widget projection (decide each explicitly in `ADR-029`).
+- Keep **excluded**: pre-migration snapshots, temp CSV/visual exports, the intent spool, and widget projection (decide each explicitly in `ADR-032`).
 - Restore safety: after restoring onto a new device, the boot-session id changes. Confirm the `ADR-021` reboot fallback turns any running timer into a safe state; add a `@Test`.
 - Update `lint-copy.py` / `audit_copy_and_release.sh` / CLI harness assertions that currently require exclusion; update `ios/PRIVACY_AND_APP_STORE_PACK.md`, `ios/THREAT_MODEL.md`, and `site/` privacy text ("your entries are included in your own encrypted iPhone backup; we never see them"). The label stays `Data Not Collected`.
 - Apply the D4 checklist.
@@ -110,7 +110,7 @@ The only things you ever do by hand are marked **🧑 Founder (iPad Safari)**.
 
 ### S5 — Calm backup reminder & welcome line (Account A · UI)
 
-**Goal:** `Founder Decision #13` item #2, rewritten for `ADR-029`: one calm first-launch line saying data lives only on this iPhone and its own backup, plus a gentle, dismissible reminder to make an encrypted export (daytime only, never 21:00–07:00, no guilt, no streaks).
+**Goal:** `Founder Decision #13` item #2, rewritten for `ADR-032`: one calm first-launch line saying data lives only on this iPhone and its own backup, plus a gentle, dismissible reminder to make an encrypted export (daytime only, never 21:00–07:00, no guilt, no streaks).
 
 - Reuse the existing "Last backup" indicator (`ADR-020`) and the `ReviewPromptEligibility`-style pure eligibility function pattern (with `@Test`).
 - Follow `.agents/skills/premium-ui/SKILL.md`; AX5 + VoiceOver; bilingual keys flagged for proofreader.

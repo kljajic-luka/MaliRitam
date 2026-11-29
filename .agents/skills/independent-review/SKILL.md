@@ -21,7 +21,7 @@ Use this skill in a **fresh conversation** or **read-only subagent** before merg
    - For every bug fix or behavior change, confirm a targeted test actually tests the new invariant (and would fail if only the production fix were reverted — verify by inspecting the assertions or temporarily reverting production code on a clean local scratch check when Swift is available).
 3. **Mali Ritam Non-Negotiable Invariants:**
    - Zero third-party SDKs, zero outbound network calls, `ITSAppUsesNonExemptEncryption = NO`, `PrivacyInfo.xcprivacy` `"Data Not Collected"`.
-   - Primary SQLite DB remains in private App Support (`0o700`, `WAL`, `synchronous = FULL`, `FileProtectionType.complete`; backup policy per `ADR-029`: primary DB included from Session S4 onward while pre-migration snapshots, intent spool, and widget projections stay excluded); zero `import SQLite3` outside `RhythmStorage`.
+   - Primary SQLite DB remains in private App Support (`0o700`, `WAL`, `synchronous = FULL`, `FileProtectionType.complete`; backup policy per `ADR-032`: primary DB included from Session S4 onward while pre-migration snapshots, intent spool, and widget projections stay excluded); zero `import SQLite3` outside `RhythmStorage`.
    - `Dnevna nega` (internal enum `'medication'`) stays strictly excluded from `Za smenu`, `Za pregled`, `Dnevna razglednica`, CSV exports, Widgets, and Live Activities.
    - Zero force unwraps (`!`/`try!`), zero `print`/`debugPrint`/`dump`, zero `// swiftlint:disable`, and explicit `privacy: .private` on dynamic numeric `os.Logger` values.
    - Bilingual `sr-Latn` (Ekavica) + `en` parity with zero clinical/gendered/guilt copy.
@@ -35,7 +35,7 @@ Every data-layer PR must include a written pass/fail/BLOCKED checklist covering 
 1. **Migration up-test from frozen fixture:** Automated `@Test` opens the frozen pre-upgrade SQLite fixture (`v1`/`v2`/`v3`) and migrates forward losslessly without dropping rows or columns.
 2. **Rollback & pre-migration snapshot test:** Verifies `ADR-020` `pre-v<N>.bak` snapshot creation, transaction rollback on injected failure, and `restoreLatestPreMigrationSnapshot(for:)` recovery.
 3. **Backup & restore round-trip:** Verifies `.mrbak`/JSON export, Merge/Replace restore, and `eraseAllData()` preserve integrity and leave zero residual files after erase.
-4. **File protection & backup flags asserted:** Automated tests or audits explicitly assert `0o700`, `WAL`, `PRAGMA synchronous = FULL`, `FileProtectionType.complete` on primary SQLite (App Support only, never App Group), and per-file `isExcludedFromBackup` flags per `ADR-029`.
+4. **File protection & backup flags asserted:** Automated tests or audits explicitly assert `0o700`, `WAL`, `PRAGMA synchronous = FULL`, `FileProtectionType.complete` on primary SQLite (App Support only, never App Group), and per-file `isExcludedFromBackup` flags per `ADR-032`.
 5. **No writes into memory on error:** Confirms database open, migration, write, or spool errors never fall back silently to an in-memory store or discard caregiver entries without surfacing a clear recovery UI.
 
 ## Output Format (Match Product Owner's Language)

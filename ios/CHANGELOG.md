@@ -25,6 +25,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - `ADR-028` design for a future v1.2.0 AI companion (documentation only; no code in v1.0 or v1.1).
 
 ### Changed
+- Softer "Pastel skin" for Build #1: warm cream Day palette with peach, mint, lilac and butter accents and plum ink, dusty lavender and sand accents at night, clearer night "Sačuvaj podoj" / "Završi san" buttons, calmer copy with no exclamation marks, and one age format everywhere (`ADR-031`).
 - Calm Premium v3 redesign of Početna, Ritam, Zapisi, Nauka and capture sheets: warmer, dimmer Night palette, soft category tints, larger touch targets (`ADR-024`).
 - Početna is now canvas-first, with a 3-pad quick-log deck and a "Danas" summary (`ADR-024`, `ADR-025`).
 - Ritam clock is the screen hero; tap its center to see the day's sleep and feed segments (`ADR-024`).
