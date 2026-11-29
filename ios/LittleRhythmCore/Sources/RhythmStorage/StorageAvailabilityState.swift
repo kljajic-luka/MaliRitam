@@ -27,6 +27,13 @@ public enum StorageConnectionState: Equatable, Sendable {
     }
 
     /// Maps launch storage availability and any open error into the deterministic connection state.
+    ///
+    /// When protected data is unavailable (`isProtectedDataAvailable == false`), returns `.deferredUnlock`
+    /// so the app waits for device unlock while Lock Screen intents queue in `PendingIntentSpool`.
+    /// When the device is already unlocked (`isProtectedDataAvailable == true`), any persistent DB
+    /// open/migration error (including `StorageError.openFailed` on disk-full or broken directory)
+    /// resolves to `.unavailable` so the caregiver sees `StorageUnavailableView` ("Try again" +
+    /// "Share diagnostics") instead of hanging on the splash screen.
     public static func resolveLaunchState(
         hasDatabaseURL: Bool,
         isProtectedDataAvailable: Bool,
@@ -38,12 +45,10 @@ public enum StorageConnectionState: Equatable, Sendable {
         guard isProtectedDataAvailable else {
             return .deferredUnlock
         }
-        guard let openError else {
-            return .persistent
+        guard openError == nil else {
+            return .unavailable
         }
-        return PendingIntentDispatcher.isDatabaseLockOrAccessError(openError)
-            ? .deferredUnlock
-            : .unavailable
+        return .persistent
     }
 }
 

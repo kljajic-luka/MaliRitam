@@ -75,7 +75,7 @@ struct StorageAvailabilityAndDiagnosticsTests {
         #expect(StorageConnectionState.unavailable.isDeferredUnlock == false)
     }
 
-    @Test("Launch state maps missing URL and hard open errors to unavailable, and locked Class A to deferredUnlock")
+    @Test("Launch state maps missing URL and unlocked open errors to unavailable, and locked Class A to deferredUnlock")
     func launchStateResolution() {
         #expect(
             StorageConnectionState.resolveLaunchState(
@@ -103,7 +103,7 @@ struct StorageAvailabilityAndDiagnosticsTests {
                 hasDatabaseURL: true,
                 isProtectedDataAvailable: true,
                 openError: StorageError.queryFailed("database is locked")
-            ) == .deferredUnlock
+            ) == .unavailable
         )
         #expect(
             StorageConnectionState.resolveLaunchState(
@@ -111,6 +111,25 @@ struct StorageAvailabilityAndDiagnosticsTests {
                 isProtectedDataAvailable: true,
                 openError: StorageError.migrationFailed(version: 3, detail: "corrupt")
             ) == .unavailable
+        )
+    }
+
+    @Test("Unlocked StorageError.openFailed resolves to unavailable while locked device resolves to deferredUnlock")
+    func unlockedOpenFailedResolvesUnavailableWhileLockedResolvesDeferredUnlock() {
+        let openFailed = StorageError.openFailed("unable to open database file (SQLITE_CANTOPEN)")
+        #expect(
+            StorageConnectionState.resolveLaunchState(
+                hasDatabaseURL: true,
+                isProtectedDataAvailable: true,
+                openError: openFailed
+            ) == .unavailable
+        )
+        #expect(
+            StorageConnectionState.resolveLaunchState(
+                hasDatabaseURL: true,
+                isProtectedDataAvailable: false,
+                openError: openFailed
+            ) == .deferredUnlock
         )
     }
 

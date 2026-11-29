@@ -29,7 +29,7 @@ extension AppStore {
         } catch {
             let nextState = StorageConnectionState.resolveLaunchState(
                 hasDatabaseURL: true,
-                isProtectedDataAvailable: true,
+                isProtectedDataAvailable: isProtectedDataCurrentlyAccessible(),
                 openError: error
             )
             if nextState.isUnavailable {
@@ -99,7 +99,7 @@ extension AppStore {
         } catch {
             let nextState = StorageConnectionState.resolveLaunchState(
                 hasDatabaseURL: true,
-                isProtectedDataAvailable: true,
+                isProtectedDataAvailable: Self.isProtectedDataCurrentlyAccessible(),
                 openError: error
             )
             if nextState.isUnavailable || allowWhenUnavailable {
