@@ -1,4 +1,133 @@
 workflows:
+  ios-pr-check:
+    name: Mali Ritam — iOS PR Check
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    triggering:
+      events:
+        - pull_request
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: false
+      cancel_previous_builds: true
+    cache:
+      cache_paths:
+        - $CM_BUILD_DIR/ios/LittleRhythmCore/.build
+        - $HOME/Library/Caches/org.swift.swiftpm
+    environment:
+      xcode: latest
+      vars:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+    scripts:
+      - name: Detect PR scope (fast-pass docs/site-only diffs)
+        script: |
+          set -euo pipefail
+          DEST="${CM_PULL_REQUEST_DEST:-main}"
+          git fetch --no-tags --depth=50 origin "$DEST" 2>/dev/null || git fetch --no-tags origin "$DEST" || true
+          BASE_SHA="$(git merge-base "origin/$DEST" HEAD 2>/dev/null || git rev-parse HEAD~1 2>/dev/null || echo "")"
+
+          SKIP_IOS_CHECK=0
+          if [[ "${CM_TRIGGER_SOURCE:-}" != "api" && -n "$BASE_SHA" ]]; then
+            CHANGED="$(git diff --name-only "$BASE_SHA" HEAD || true)"
+            echo "Changed files since ${BASE_SHA:0:7}:"
+            echo "$CHANGED"
+            if [[ -n "$CHANGED" ]] && ! echo "$CHANGED" | grep -qE '(^ios/(LittleRhythmCore|LittleRhythmApp|LittleRhythmWidgets|LittleRhythmUITests|Config|scripts|project\.yml|PrivacyInfo\.xcprivacy|\.swiftlint.*\.yml)|\.swift$|^codemagic\.yaml$|^scripts/gen-xcodeproj\.sh$|^scripts/lint-copy\.py$|^\.swift-format$)'; then
+              SKIP_IOS_CHECK=1
+              echo "Docs/site-only PR detected — reporting success without running Xcode/Swift checks."
+            fi
+          fi
+
+          cat > /tmp/lr_pr_scope.env <<EOF
+          SKIP_IOS_CHECK=${SKIP_IOS_CHECK}
+          BASE_SHA=${BASE_SHA}
+          EOF
+      - name: Generate Xcode project (XcodeGen)
+        script: |
+          set -euo pipefail
+          source /tmp/lr_pr_scope.env
+          if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
+            echo "Skipped (docs/site-only PR)."
+            exit 0
+          fi
+          xcodebuild -version
+          swift --version
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          if ! command -v swiftlint >/dev/null 2>&1; then
+            brew install swiftlint
+          fi
+          ./scripts/gen-xcodeproj.sh
+      - name: Build Debug iOS Simulator (unsigned)
+        script: |
+          set -euo pipefail
+          source /tmp/lr_pr_scope.env
+          if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
+            echo "Skipped (docs/site-only PR)."
+            exit 0
+          fi
+          xcodebuild build \
+            -project ios/LittleRhythm.xcodeproj \
+            -scheme LittleRhythmApp \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet
+      - name: Run LittleRhythmCore Swift 6 tests (all 5 modules incl. RhythmBackup)
+        script: |
+          set -euo pipefail
+          source /tmp/lr_pr_scope.env
+          if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
+            echo "Skipped (docs/site-only PR)."
+            exit 0
+          fi
+          swift test --package-path ios/LittleRhythmCore --parallel
+      - name: Run strict SwiftLint on changed Swift files
+        script: |
+          set -euo pipefail
+          source /tmp/lr_pr_scope.env
+          if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
+            echo "Skipped (docs/site-only PR)."
+            exit 0
+          fi
+          if [[ -z "${BASE_SHA:-}" ]]; then
+            echo "No BASE_SHA available — skipping diff-scoped SwiftLint."
+            exit 0
+          fi
+          STRICT_SWIFT=()
+          LEGACY_SWIFT=()
+          while IFS= read -r f; do
+            if [[ -n "$f" && -f "$f" ]]; then
+              if [[ "$(wc -l < "$f")" -le 400 ]]; then
+                STRICT_SWIFT+=("${f#ios/}")
+              else
+                LEGACY_SWIFT+=("${f#ios/}")
+              fi
+            fi
+          done < <(git diff --name-only --diff-filter=ACM "$BASE_SHA" HEAD -- 'ios/*.swift' 'ios/**/*.swift')
+          if [[ ${#STRICT_SWIFT[@]} -gt 0 ]]; then
+            echo "Running strict SwiftLint (.swiftlint.yml) on ${#STRICT_SWIFT[@]} changed file(s)..."
+            (cd ios && swiftlint lint --strict --config .swiftlint.yml -- "${STRICT_SWIFT[@]}")
+          fi
+          if [[ ${#LEGACY_SWIFT[@]} -gt 0 ]]; then
+            echo "Running safety SwiftLint (.swiftlint-safety.yml) on ${#LEGACY_SWIFT[@]} grandfathered >400-line file(s)..."
+            (cd ios && swiftlint lint --strict --config .swiftlint-safety.yml -- "${LEGACY_SWIFT[@]}")
+          fi
+          if [[ ${#STRICT_SWIFT[@]} -eq 0 && ${#LEGACY_SWIFT[@]} -eq 0 ]]; then
+            echo "No changed Swift files to lint."
+          fi
+      - name: Run Release build, CLI contract & copy/privacy audit
+        script: |
+          set -euo pipefail
+          source /tmp/lr_pr_scope.env
+          if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
+            echo "Skipped (docs/site-only PR)."
+            exit 0
+          fi
+          ./ios/scripts/audit_copy_and_release.sh
+
+  # Manual-only simulator visual QA & motion video workflow (never auto-triggered on PRs)
   ios-screenshots:
     name: Mali Ritam — Simulator Screenshots & Video
     instance_type: mac_mini_m2

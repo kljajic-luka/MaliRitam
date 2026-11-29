@@ -36,7 +36,7 @@
 
 ## Low Priority / Release Gates (Phase 4 & Post-v1.0 Parking)
 
-- **[P2 · CI Gap] No automatic iOS app compile on PRs or `main`:** macOS Tiers 3/4 are `workflow_dispatch`-only for budget reasons, so a PR can merge without the app target ever compiling (as `#64`/`#65` had to fix). Add a compile-only Codemagic or `macos-26` job on merges to `main` once the Actions quota allows.
+- **[IN PROGRESS · S2 · CI Gap] Automatic iOS app compile on PRs (`codemagic.yaml` `ios-pr-check`):** Added automatic `ios-pr-check` workflow (XcodeGen, Debug + Release compile, full 5-module `swift test`, strict SwiftLint, `audit_copy_and_release.sh`, docs/site fast-pass) per `Founder Decision #20`; closes to `[DONE]` once the Codemagic GitHub app reports green on the test PR and red on a throwaway broken-Swift check.
 - **[P3 · Phase 4 Gate] Promote full-tree `--strict` lint & format (`./scripts/check.sh --all`):**
   - Flip CI from changed-file strict checking to entire `ios/` tree strict checking once Phase 3 reaches 0 files >400 lines.
 - **[P3 · Platform Deadline] Verify Xcode 27.1+ / iOS 27 SDK & automate `iPhone Duo` screenshots (`1398 × 2034`, `2007 × 2853`) before April 2027:**
