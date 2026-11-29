@@ -82,14 +82,14 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
         let nsError = error as NSError
         let structuralType = Self.redactedErrorLabel(for: error)
         log.error(
-            "op=\(operation, privacy: .public) type=\(structuralType, privacy: .public) domain=\(nsError.domain, privacy: .public) code=\(nsError.code, privacy: .public)"
+            "op=\(operation, privacy: .public) type=\(structuralType, privacy: .public) domain=\(nsError.domain, privacy: .public) code=\(nsError.code, privacy: .private)"
         )
     }
 
     @MainActor
     public func buildZeroPIIDiagnosticBundle(
         preferences: UserPreferences,
-        schemaVersion: Int,
+        schemaVersion: Int?,
         activeEventsCount: Int,
         activeCareItemsCount: Int,
         activeCareEntriesCount: Int
@@ -109,13 +109,14 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
             preferences.preferredLocale == .srLatn
             ? "Ovaj izveštaj ne sadrži nikakve podatke o bebi ni zabeležene unose."
             : "This report contains no baby data or recorded entries."
+        let formattedSchemaVersion = DiagnosticsFormatting.schemaVersionString(schemaVersion)
 
         return [
             "app: LittleRhythm",
             "version: \(version) (\(build))",
             "os: \(osVersion)",
             "device_model_class: \(deviceModelClass)",
-            "schema_version: \(schemaVersion)",
+            "schema_version: \(formattedSchemaVersion)",
             "wal_mode: enabled",
             "sleep_live_activity: \(preferences.sleepLiveActivityEnabled)",
             "feed_live_activity: \(preferences.feedLiveActivityEnabled)",
@@ -141,7 +142,7 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
         activeCareItemsCount: Int,
         activeCareEntriesCount: Int
     ) async -> String {
-        let queriedVersion = (try? await repository?.schemaVersion()) ?? 3
+        let queriedVersion = try? await repository?.schemaVersion()
         return buildZeroPIIDiagnosticBundle(
             preferences: preferences,
             schemaVersion: queriedVersion,

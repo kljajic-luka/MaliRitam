@@ -34,7 +34,7 @@ extension AppStore {
 
     /// Permanently dismisses the gentle one-time Home feedback card without duplicate SQLite writes.
     public func dismissHomeFeedbackPrompt() async {
-        guard !preferences.hasDismissedHomeFeedbackPrompt else { return }
+        guard canPersistUserWrites, !preferences.hasDismissedHomeFeedbackPrompt else { return }
         mutatePreferencesInMemory { $0.hasDismissedHomeFeedbackPrompt = true }
         do {
             var persisted = try await service.loadPreferences()
@@ -49,6 +49,7 @@ extension AppStore {
     /// Records a single boolean feature-usage flag locally with zero timestamps, zero PII,
     /// and atomic read-merge-write against SQLite to prevent concurrent preference races.
     public func recordFeedbackFeatureUsed(_ flag: FeedbackFeatureFlag) async {
+        guard canPersistUserWrites else { return }
         var didChangeInMemory = false
         mutatePreferencesInMemory { prefs in
             didChangeInMemory = prefs.feedbackFeatureUsage.markUsed(flag)
@@ -110,6 +111,7 @@ extension AppStore {
         operation: String,
         _ mutate: (inout UserPreferences) -> Void
     ) async {
+        guard canPersistUserWrites else { return }
         mutatePreferencesInMemory(mutate)
         do {
             var persisted = try await service.loadPreferences()

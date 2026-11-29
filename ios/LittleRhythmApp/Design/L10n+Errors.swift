@@ -156,4 +156,49 @@ extension L10n {
             )
         }
     }
+
+    // MARK: - Storage Unavailable Recovery
+
+    public var storageUnavailableTitle: String {
+        pick(
+            "Sveska trenutno ne može da se otvori",
+            "Notebook cannot be opened right now"
+        )
+    }
+
+    public var storageUnavailableBody: String {
+        pick(
+            "Tvoji dosadašnji zapisi na ovom iPhone-u nisu obrisani. Novi unosi su privremeno pauzirani dok se lokalna baza ponovo ne poveže.",
+            "Your existing records on this iPhone have not been erased. New entries are paused until local storage reconnects."
+        )
+    }
+
+    public var storageUnavailableGuidance: String {
+        pick(
+            "Pokušaj ponovo sada ili podeli tehničku dijagnostiku bez ličnih podataka ako se poruka ponovi.",
+            "Try again now, or share a zero-personal-data diagnostic report if this keeps happening."
+        )
+    }
+
+    public var storageUnavailableRetryAction: String {
+        pick("Pokušaj ponovo", "Try again")
+    }
+
+    public var storageUnavailableShareDiagnosticsAction: String {
+        pick("Podeli dijagnostiku", "Share diagnostics")
+    }
+
+    public var storageUnavailableRetryHint: String {
+        pick(
+            "Ponovo pokušava da poveže lokalnu bazu na uređaju.",
+            "Attempts to reconnect to local storage on this device."
+        )
+    }
+
+    public var storageUnavailableShareDiagnosticsHint: String {
+        pick(
+            "Otvara list za deljenje tehničkog izveštaja bez podataka o bebi.",
+            "Opens the share sheet with a technical report containing no baby data."
+        )
+    }
 }

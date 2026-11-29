@@ -48,6 +48,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Remaining numeric log values are redacted (`privacy: .private`).
 - Removed every production force unwrap and `try!`.
 - Xcode 26 / Swift 6 build and UI-test fixes so `main` builds and simulator tests pass.
+- Local storage errors now show a calm recovery screen ("Try again" and zero-PII "Share diagnostics") instead of silently falling back to memory; diagnostics now report `"unknown"` when schema version cannot be read and keep numeric error codes private (`privacy: .private`).
 
 ## [2.0.0 / Release 1.0] - 2026-11-22 (Wave 1–3 Complete: M0, M1, M2, M3, M4, M5)
 ### Added

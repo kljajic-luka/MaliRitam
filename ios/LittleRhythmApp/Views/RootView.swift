@@ -46,7 +46,9 @@ public struct RootView: View {
     public var body: some View {
         ZStack {
             palette.background.ignoresSafeArea()
-            if !store.isBootstrapped {
+            if store.isStorageUnavailable {
+                StorageUnavailableView(store: store, palette: palette)
+            } else if !store.isBootstrapped {
                 VStack(spacing: NotebookSpacing.md) {
                     MascotView(state: .resting, palette: palette, size: 96)
                     Text(l10n.appName).titleRounded(.subheadline, weight: .semibold).foregroundStyle(
@@ -65,6 +67,11 @@ public struct RootView: View {
             NurseryHaptics.shared.configure(clock: store.clock)
             await store.bootstrap()
             NurseryHaptics.shared.prewarm(enabled: store.preferences.hapticsEnabled)
+        }
+        .onChange(of: store.isStorageUnavailable) { _, unavailable in
+            guard unavailable else { return }
+            (activeCaptureSheet, activeUtilitySheet, pendingUtilitySheet) = (nil, nil, nil)
+            isRhythmSegmentsSheetPresented = false
         }
         .onChange(of: scenePhase) { _, newPhase in
             store.isPrivacyShieldActive = (newPhase != .active)

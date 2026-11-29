@@ -8,6 +8,17 @@ enum UITestScenarioSeeder {
     struct SeedOutcome: Sendable {
         let initialTab: MainTab
         let initialUndoBanner: UndoBannerState?
+        let simulateStorageUnavailable: Bool
+
+        init(
+            initialTab: MainTab,
+            initialUndoBanner: UndoBannerState?,
+            simulateStorageUnavailable: Bool = false
+        ) {
+            self.initialTab = initialTab
+            self.initialUndoBanner = initialUndoBanner
+            self.simulateStorageUnavailable = simulateStorageUnavailable
+        }
     }
 
     static func seed(
@@ -168,6 +179,20 @@ enum UITestScenarioSeeder {
             return SeedOutcome(
                 initialTab: .home,
                 initialUndoBanner: latestEvent.map { .created($0) }
+            )
+
+        case "storageUnavailable", "storage-unavailable":
+            try await seedEmpty(
+                repository: repository,
+                babyId: babyId,
+                hasCompletedOnboarding: true,
+                theme: .day,
+                now: now
+            )
+            return SeedOutcome(
+                initialTab: .home,
+                initialUndoBanner: nil,
+                simulateStorageUnavailable: true
             )
 
         default:

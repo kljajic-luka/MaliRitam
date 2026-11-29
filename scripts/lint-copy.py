@@ -164,6 +164,9 @@ def main() -> int:
     # 6. Apple 5.1.3(ii) v1.0 CloudKit/KVS ban & Anti-Hollow-Test static sensors
     scanned_all_swift, scanned_tests = check_cloudkit_and_hollow_tests(ios_root, repo_root, violations)
 
+    # 7. Zero-PII os.Logger guard: forbid privacy: .public on dynamic numeric/code expressions
+    check_public_numeric_logging(ios_root, repo_root, violations)
+
     if violations:
         for v in violations:
             print(f"VIOLATION: {v}", file=sys.stderr)
@@ -447,6 +450,29 @@ def check_cloudkit_and_hollow_tests(ios_root: Path, repo_root: Path, violations:
             total_tests += t_count
             violations.extend(t_errs)
     return len(all_swift), total_tests
+
+
+PUBLIC_NUMERIC_LOG_RE = re.compile(
+    r"\\\([^)\n]*(?:\.code\b|\berrorCode\b|\bstatusCode\b|\.count\b|\bcount\b|\bduration\w*\b|\bvolume\w*\b|\bminutes\b|\bseconds\b|\bschemaVersion\b|\bInt\s*\(|\bDouble\s*\()[^)\n]*privacy:\s*\.public\b"
+)
+
+
+def check_public_numeric_logging(ios_root: Path, repo_root: Path, violations: list[str]) -> None:
+    shipping_roots = [
+        ios_root / "LittleRhythmApp",
+        ios_root / "LittleRhythmWidgets",
+        ios_root / "LittleRhythmCore/Sources",
+    ]
+    for root in shipping_roots:
+        if not root.exists():
+            continue
+        for path in sorted(root.rglob("*.swift")):
+            rel = path.relative_to(repo_root)
+            for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if PUBLIC_NUMERIC_LOG_RE.search(line):
+                    violations.append(
+                        f"{rel}:{lineno}: dynamic numeric/code value logged with 'privacy: .public' (must be 'privacy: .private')"
+                    )
 
 
 if __name__ == "__main__":
