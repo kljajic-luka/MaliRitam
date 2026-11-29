@@ -1211,3 +1211,6 @@ public struct BrainMicroInsight: Equatable, Identifiable, Sendable {
     public func title(for locale: AppLocale) -> String { locale == .srLatn ? titleSr : titleEn }
     public func body(for locale: AppLocale) -> String { locale == .srLatn ? bodySr : bodyEn }
 }
+
+// Deliberate compile error for Session S2 red-check verification (throwaway branch, never merged)
+private let s2IntentionalBrokenSwiftCheck: Int = "broken_on_purpose"
