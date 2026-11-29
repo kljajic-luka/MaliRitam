@@ -9,6 +9,7 @@
 - **Freeze:** Light freeze before the pilot (`Founder Decision #13`); 3 a.m. Calm UX polish allowed (`Founder Decision #14`).
 - **Build #1 contains:** `ADR-024`–`ADR-027` (Calm Premium v3, Tactile Craft v4, 3 a.m. Forgiveness, Signature WOW), SQLite schema `v3`, zero DDL changes since `v3`.
 - **Product vision (`Founder Decision #16`, `ADR-029`):** the missing pillar is *Understand* (cited age-range reassurance + passive "when next?" line), specced post-pilot; AI companion becomes a separate subscription. See [`design/2026-11-29-product-vision-and-gap-analysis.md`](design/2026-11-29-product-vision-and-gap-analysis.md).
+- **Delight & direction (`Founder Decision #17`, `ADR-030`):** Cute Pastel direction (validate with 5 moms), baby's firsts, weekly card, monthly photos (on-device), `Uspomene` tab, hedgehog moods; post-pilot. See [`design/2026-11-29-delight-and-visual-direction.md`](design/2026-11-29-delight-and-visual-direction.md).
 - **Later, design-only:** `v1.1` (CloudKit partner sharing, `Mali Ritam Pro`, Ritam Concept C — `Founder Decision #15`); `v1.2.0` AI companion (`ADR-028`) changes nothing in `v1.0`/`v1.1`.
 
 ## Now

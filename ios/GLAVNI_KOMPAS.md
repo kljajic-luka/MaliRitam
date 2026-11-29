@@ -154,6 +154,15 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 - **Signal iz prototipa:** sestri se beleženje svidelo, ali je htela da zna „da li je to u redu?“.
 - Detalji: [`../docs/design/2026-11-29-product-vision-and-gap-analysis.md`](../docs/design/2026-11-29-product-vision-and-gap-analysis.md)
 
+## 6b. Sloj radosti i izgled (Odluka osnivača #17 · `ADR-030`, 29. nov 2026)
+
+- **Izgled:** pravac **B · Cute Pastel** (puter, lila, breskva, menta, zaobljena slova, jež u centru), uz proveru sa sestrom i još 4 mame pre izrade.
+- **Ponos bez krivice:** bebini „prvi put“ trenuci, kartica nedelje za Instagram priče, mesečna fotka (jednom mesečno, po želji), knjiga uspomena (`Uspomene`, Pro). Nikakvi nizovi dana.
+- **Fotke:** samo na telefonu + šifrovana rezervna kopija; nikad u vidžetima, AI-ju ili izvozu.
+- **Tabovi:** `Početna · Ritam · Nauka · Uspomene` (istorija prelazi u `Ritam`).
+- **Učenje:** razgovori uživo sa mamama umesto analitike; i dalje „Data Not Collected“.
+- Dizajn: https://claude.ai/artifact/Ec6zc9JSJnh215Sa4DcfFb · detalji: [`../docs/design/2026-11-29-delight-and-visual-direction.md`](../docs/design/2026-11-29-delight-and-visual-direction.md)
+
 ## 7. Parking za posle verzije 1.0 (zaključan raspored po talasima — `ADR-022`, `ADR-023`, `ADR-026`, `ADR-027` i `ADR-028`)
 
 Verzija `1.0.0` (sa `WOW-001`–`004` po `ADR-027`) ostaje zaključana za TestFlight i pilot sa mamama (4–6 nedelja besplatnog prozora za prve ocene). Sve istražene potrebe mama iz sveta raspoređene su u 4 mirna, strogo dozirana talasa u [Specifikaciji 08](docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md):
