@@ -1,6 +1,6 @@
 # Baby Sensing Horizon — "The feedback a baby can't speak" (2026-11-29)
 
-> **Status:** Exploration only (brainstorm, **not** a decision, no ADR). Docs-only. Zero change to Build #1, `v1.1`, or `v1.2` scope. Anything here that touches privacy (`AGENTS.md` invariant 1) or clinical copy (invariant 6) needs a future Founder Decision + ADR before any code.
+> **Status:** Direction accepted (`Founder Decision #21`, [`ADR-033`](../../ios/DECISIONS.md)); started as an exploration brainstorm. Docs-only. Zero change to Build #1, `v1.1`, or `v1.2` scope. Any spec or code still needs its own plan and approval.
 > **Read with:** [`2026-11-29-product-vision-and-gap-analysis.md`](2026-11-29-product-vision-and-gap-analysis.md) (`Founder Decision #16`) · [`2026-11-27-calm-ai-companion-v120.md`](2026-11-27-calm-ai-companion-v120.md) · [`ios/docs/04-CLINICAL-COPY-AND-COMPLIANCE.md`](../../ios/docs/04-CLINICAL-COPY-AND-COMPLIANCE.md)
 
 ## 1. The idea (founder's words, condensed)
@@ -65,7 +65,7 @@ Digest: [`../research/2026-11-29-infant-sensor-feasibility-digest.md`](../resear
 **Recommendation (Claude, for the founder to decide):** accept the shift from "baby wearable" to "nursery & rhythm sense-making". Record a firm red line: **no infant vital-sign display, illness, pain or mood inference, and no cry translation**. Place Phase 1 after `v1.2`. Still open: whether the cry-onset listener feels calm or intrusive to real moms (test it in the pilot interviews).
 
 ## 6. Next step (when the founder chooses)
-1. Founder decides §5 → record as a Founder Decision + ADR (docs-only PR).
+1. ✅ Decided 2026-11-29 (`Founder Decision #21`, `ADR-033`). Quiet Listener: test with pilot moms first.
 2. Before any code: verify the digest's key regulatory and study claims against primary sources.
 3. Keep this post-`v1.2`. Nothing in the pilot or Build #1 changes.
 
