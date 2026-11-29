@@ -2,7 +2,7 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md)
 
-- **Handoff:** 2026-11-29 · Account C · branch `docs/s1-governance-and-decisions` (Session S1) · base `origin/main` (`756b7b2`)
+- **Handoff:** 2026-11-29 · Account C · PR `#82` merged (`docs/s1-governance-and-decisions` -> `main`, Session S1)
 - **Hardware:** iPad + iPhone only (no MacBook — never ask the Product Owner for local Mac/Xcode commands).
 
 ## Completed (Session S1 — Governance & Decisions)

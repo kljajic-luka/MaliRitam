@@ -39,7 +39,7 @@ The only things you ever do by hand are marked **🧑 Founder (iPad Safari)**.
 
 | Session | Account | Status | PR |
 |---|---|---|---|
-| S1 Governance & decisions | C | 🔄 PR ready (awaiting approval) | Pending PR |
+| S1 Governance & decisions | C | ✅ Done | #82 |
 | S2 Codemagic required PR check | C | ⏳ Next | — |
 | S3 No silent in-memory fallback | B | Waiting | — |
 | S4 Device backup inclusion (`ADR-029`) | B | Waiting | — |

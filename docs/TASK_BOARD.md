@@ -4,20 +4,20 @@
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
 - **Last Updated (UTC):** `2026-11-29`
-- **Verified `main` Head:** Includes `#77` (feed-saved confirmation), `#72` (`CALM-UX-003`), `#78` (Premium Polish Session 2), `#79` (docs diet), `#80` (`CALM-UX-004` PR-D + PR-E), and `#81` (`Five-of-Five Roadmap`) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
+- **Verified `main` Head:** Includes `#77` (feed-saved confirmation), `#72` (`CALM-UX-003`), `#78` (Premium Polish Session 2), `#79` (docs diet), `#80` (`CALM-UX-004`), `#81` (`Five-of-Five Roadmap`), and `#82` (`Roadmap S1` governance/decisions) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(Opening)* | `docs/s1-governance-and-decisions` | **Account C** *(Roadmap S1)* | `ADR-029`, `Founder Decision #16`, `D3`/`D5` ADR notes, `D4` Data-safety checklist, drift fixes + `check-docs-drift.py` guards, `CLAUDE.md` + `.claude/settings.json`, `setup-linux-swift.sh` `core.hooksPath` | Local checks verified; opening PR |
 | **#67** | `feat/swift-playgrounds-ipad-export` | *(Parked Draft)* | Swift Playgrounds 4.7 export — parked (TestFlight is the real path; excludes widgets/App Group and adds conditional-compile branches) | Draft (Parked) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#82** | *(squash)* | **Account C** *(Roadmap S1)* | **MERGED** — Recorded `ADR-029` (device backup inclusion, amends `ADR-004`), `Founder Decision #16` (`D2` required Codemagic Swift PR gate), `D3`/`D5` notes (`ADR-028`/`ADR-022`), `D4` Data-safety checklist in `independent-review` + `AGENTS.md`, drift fixes (`Dnevna nega`, `ADR-029`, `2-step onboarding`, `README.md` `docs/`) + `check-docs-drift.py` guards, `CLAUDE.md` + `.claude/settings.json` + `setup-linux-swift.sh` `core.hooksPath` + `test-hooks.py` coverage (`0` Swift changes). |
 | **#80** | `756b7b2` | **Account A** *(CALM-UX-004 · PR-D + PR-E)* | **MERGED** — Stale `> 24 h` feed hero (`@Test`), remaining Zapisi care row l10n, `"Pozdrav od nas."` + proofreader flag, 1-line empty Home, `HistoryFilterBar` peek; Account C `APPROVE` (`40/40`), `0` DDL. |
 | **#81** | `36d9e4a` | **Account C** *(Five-of-Five Roadmap)* | **MERGED** — Approved `docs/plans/2026-11-29-five-of-five-roadmap.md` (`S1`–`S8` + `L1`–`L6` and Decisions `D1`–`D5`). |
 | **#77** | `c28a23e` | **Account A** *(Feed Saved Confirmation)* | **MERGED** — Specific Undo capsule confirmation (`Hranjenje je sačuvano` / `Feed saved`) + VoiceOver parity + no-multiplier guard + UI tests ([design spec](design/2026-11-28-feed-saved-confirmation.md)); rebased cleanly onto `#72`/`#78`/`#79`; Account C `APPROVE` (`40/40`), `0` DDL. |
