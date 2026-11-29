@@ -114,6 +114,35 @@ def validate_agents_budget(agents_path: Path, max_lines: int = AGENTS_MAX_LINES)
     return []
 
 
+def validate_agents_invariants(agents_path: Path) -> list[str]:
+    """Prevent reintroduction of fixed governance drift in AGENTS.md."""
+    if not agents_path.exists():
+        return []
+    text = agents_path.read_text(encoding="utf-8")
+    errors: list[str] = []
+    if "Nega i terapija" in text:
+        errors.append(
+            f"{agents_path.name} still references legacy 'Nega i terapija' copy (use 'Dnevna nega' with internal enum unchanged)"
+        )
+    if "isExcludedFromBackup = true" in text:
+        errors.append(
+            f"{agents_path.name} still states primary DB 'isExcludedFromBackup = true' (superseded by ADR-032 device backup inclusion)"
+        )
+    return errors
+
+
+def validate_changelog_unreleased(changelog_path: Path) -> list[str]:
+    if not changelog_path.exists():
+        return []
+    cl_text = changelog_path.read_text(encoding="utf-8")
+    if "## [Unreleased]" not in cl_text:
+        return ["ios/CHANGELOG.md is missing a '## [Unreleased]' heading"]
+    unreleased_body = cl_text.split("## [Unreleased]", 1)[1].split("\n## [", 1)[0]
+    if "3-step onboarding" in unreleased_body:
+        return ["ios/CHANGELOG.md [Unreleased] still mentions '3-step onboarding' (onboarding is 2-step per PR #78)"]
+    return []
+
+
 def validate_rule_frontmatter(rule: Path, repo_root: Path) -> list[str]:
     errors: list[str] = []
     rel = rule.relative_to(repo_root) if rule.is_relative_to(repo_root) else rule
@@ -164,6 +193,7 @@ def main() -> int:
 
     required_docs = [
         "AGENTS.md",
+        "CLAUDE.md",
         "README.md",
         "docs/PROJECT_STATE.md",
         "docs/HANDOFF.md",
@@ -180,15 +210,13 @@ def main() -> int:
         if not p.exists() or p.stat().st_size == 0:
             errors.append(f"Missing or empty required doc: {rel}")
 
-    # AGENTS.md line cap (<= 100 lines)
-    errors.extend(validate_agents_budget(repo_root / "AGENTS.md"))
+    # AGENTS.md line cap (<= 100 lines) & invariant drift checks
+    agents_path = repo_root / "AGENTS.md"
+    errors.extend(validate_agents_budget(agents_path))
+    errors.extend(validate_agents_invariants(agents_path))
 
-    # Keep a Changelog Unreleased heading
-    changelog_path = repo_root / "ios/CHANGELOG.md"
-    if changelog_path.exists():
-        cl_text = changelog_path.read_text(encoding="utf-8")
-        if "## [Unreleased]" not in cl_text:
-            errors.append("ios/CHANGELOG.md is missing a '## [Unreleased]' heading")
+    # Keep a Changelog Unreleased heading & drift check
+    errors.extend(validate_changelog_unreleased(repo_root / "ios/CHANGELOG.md"))
 
     # Relative markdown link validation
     for rel in [
@@ -227,7 +255,7 @@ def main() -> int:
         for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
             errors.extend(validate_skill_frontmatter(skill_md, repo_root))
 
-    # .agents/hooks.json validation
+    # .agents/hooks.json & .claude/settings.json validation
     hooks_path = repo_root / ".agents/hooks.json"
     if hooks_path.exists():
         try:
@@ -236,6 +264,15 @@ def main() -> int:
             errors.append(f".agents/hooks.json invalid JSON: {exc}")
     else:
         errors.append("Missing .agents/hooks.json")
+
+    claude_settings_path = repo_root / ".claude/settings.json"
+    if claude_settings_path.exists():
+        try:
+            json.loads(claude_settings_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f".claude/settings.json invalid JSON: {exc}")
+    else:
+        errors.append("Missing .claude/settings.json")
 
     if args.base and args.base != "0000000000000000000000000000000000000000":
         errors.extend(check_diff_invariants(repo_root, args.base))
@@ -246,7 +283,7 @@ def main() -> int:
         print(f"FAIL [check-docs-drift]: {len(errors)} drift issue(s) found.", file=sys.stderr)
         return 1
 
-    print("PASS [check-docs-drift]: docs, links, CHANGELOG [Unreleased], AGENTS.md <=100 budget, rules & skills valid.")
+    print("PASS [check-docs-drift]: docs, links, CHANGELOG [Unreleased], AGENTS.md <=100 & invariants, rules, skills & hooks valid.")
     return 0
 
 

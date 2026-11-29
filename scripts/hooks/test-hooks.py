@@ -172,6 +172,10 @@ def test_guard_hook() -> int:
         ("deny .. traversal (run_command)", json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "cat ios/../legacy-web/package.json"}}}), "deny"),
         ("ask gh pr merge --admin", json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "gh pr merge 26 --squash --admin --delete-branch"}}}), "ask"),
         ("allow normal gh pr list", json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "gh pr list --state open"}}}), "allow"),
+        # Claude Code payload format (tool_name + tool_input)
+        ("claude deny legacy-web Read", json.dumps({"tool_name": "Read", "tool_input": {"file_path": "/repo/legacy-web/package.json"}}), "deny"),
+        ("claude deny Bash git push --force", json.dumps({"tool_name": "Bash", "tool_input": {"command": "git push --force origin feat/x"}}), "deny"),
+        ("claude allow Bash swift test", json.dumps({"tool_name": "Bash", "tool_input": {"command": "swift test --package-path ios/LittleRhythmCore"}}), "allow"),
     ]
 
     for label, payload, expected in cases:
@@ -236,7 +240,10 @@ def test_stop_hook() -> int:
             {**base_env, "MALI_RITAM_TEST_CHANGED_FILES": "", "MALI_RITAM_TEST_COMMITTED_FILES": "ios/LittleRhythmApp/Views/FeedbackSheet.swift\ndocs/HANDOFF.md\n"},
         )["decision"] == "allow"
 
-    return 7
+        # 7. Claude Code session_id payload triggers Stop nudge on stale iOS changes
+        assert run_hook(STOP, json.dumps({"session_id": "claude-session-1"}), stale_env)["decision"] == "continue"
+
+    return 8
 
 
 def test_quiet_check_failure_propagation() -> int:
@@ -277,7 +284,7 @@ def test_static_sensors() -> int:
     assert any("empty catch" in e for e in lint_copy.check_hollow_tests_source("@Test\nfunc s() { do { try f() } catch {}\n#expect(1 == 1) }\n", "ios/Tests/A.swift")[1])
     assert not lint_copy.check_hollow_tests_source("func assertH(_ x: Int) { #expect(x > 0) }\n@Test\nfunc ok() { assertH(2) }\n", "ios/Tests/A.swift")[1]
 
-    # 3. Context budget (AGENTS.md <= 100) & YAML frontmatter trigger guard
+    # 3. Context budget (AGENTS.md <= 100), invariant drift guards & YAML frontmatter trigger guard
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
         for name, body, expect_err in [
@@ -287,6 +294,27 @@ def test_static_sensors() -> int:
             p = tmp / name
             p.write_text(body, encoding="utf-8")
             assert bool(docs_drift.validate_agents_budget(p)) is expect_err
+
+        for name, body, expected_sub in [
+            ("legacy_care.md", "Private Nega i terapija stays local.\n", "Nega i terapija"),
+            ("legacy_excl.md", "Primary DB keeps isExcludedFromBackup = true.\n", "isExcludedFromBackup = true"),
+            ("clean_agents.md", "Private Dnevna nega stays local; ADR-032 backup inclusion.\n", ""),
+        ]:
+            p = tmp / name
+            p.write_text(body, encoding="utf-8")
+            errs = docs_drift.validate_agents_invariants(p)
+            if expected_sub:
+                assert any(expected_sub in e for e in errs), f"Expected drift error '{expected_sub}', got {errs}"
+            else:
+                assert not errs, f"Unexpected invariant drift errors: {errs}"
+
+        bad_cl = tmp / "CHANGELOG.md"
+        bad_cl.write_text("## [Unreleased]\n- Hedgehog mascot and a 3-step onboarding.\n", encoding="utf-8")
+        assert any("3-step onboarding" in e for e in docs_drift.validate_changelog_unreleased(bad_cl))
+        good_cl = tmp / "CHANGELOG_OK.md"
+        good_cl.write_text("## [Unreleased]\n- Hedgehog mascot and a 2-step onboarding.\n", encoding="utf-8")
+        assert not docs_drift.validate_changelog_unreleased(good_cl)
+
         for name, fm, expect_err in [
             ("bad.md", "---\ntrigger: alwaysOn\ndescription: bad\n---\nBody\n", True),
             ("camel.md", "---\nalwaysOn: true\ntrigger: always_on\ndescription: bad\n---\nBody\n", True),
@@ -406,7 +434,21 @@ def test_static_sensors() -> int:
                     assert not cmd.startswith("./"), f"Non-portable './' in {hook_name} command: {cmd}"
                     assert "python" in cmd, f"Missing portable python runner in {hook_name} command: {cmd}"
 
-    return 21
+    # 6. Claude Code hook config (.claude/settings.json + CLAUDE.md) sensor
+    claude_md = REPO_ROOT / "CLAUDE.md"
+    assert claude_md.exists() and "AGENTS.md" in claude_md.read_text(encoding="utf-8"), "CLAUDE.md must reference AGENTS.md"
+    claude_settings = json.loads((REPO_ROOT / ".claude/settings.json").read_text(encoding="utf-8"))
+    claude_hooks = claude_settings.get("hooks", {})
+    for ev, expected_script in (("PreToolUse", "scripts/hooks/guard-paths.py"), ("Stop", "scripts/hooks/stop-handoff.py")):
+        entries = claude_hooks.get(ev, [])
+        assert entries, f"Missing {ev} entries in .claude/settings.json"
+        cmds = [h.get("command", "") for entry in entries for h in entry.get("hooks", [])]
+        assert any(expected_script in cmd for cmd in cmds), f"Missing {expected_script} in .claude/settings.json {ev}"
+        for cmd in cmds:
+            assert not cmd.startswith("./"), f"Non-portable './' in .claude/settings.json {ev} command: {cmd}"
+            assert "python" in cmd, f"Missing portable python runner in .claude/settings.json {ev} command: {cmd}"
+
+    return 27
 
 
 def main() -> int:

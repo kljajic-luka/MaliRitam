@@ -13,7 +13,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Calm night-time first launch ("Dan N na ovom svetu" / "Day N in this world") when the app is first opened between 23:00 and 05:00 (`ADR-027`).
 - Sunrise/sunset rim on the Ritam clock, computed on device with no location permission (`ADR-027`).
 - Export the Ritam day as a transparent sticker or a matte postcard image (`ADR-027`).
-- Hedgehog mascot and a 3-step onboarding with a clear local-only privacy promise (`ADR-024`).
+- Hedgehog mascot and a 2-step onboarding with a clear local-only privacy promise (`ADR-024`).
 - Sculpted, sound-free haptics that soften automatically at night, controlled by one "Taktilni odziv" setting (`ADR-025`).
 - 15-second, email-free feedback sheet with an optional anonymous usage summary you can preview before sharing.
 - "Last backup" indicator and a calm reminder before moving to a new phone (`ADR-020`).
@@ -37,7 +37,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Početna active sleep and nursing timers now share one quiet live surface with the newest timer on top, a `Leva | Desna` toggle on the digits line, Night Calm tonal main buttons, a compact `•••` sheet with lossless Undo on discard, and duplicate Danas signals hidden while timers run (`CALM-UX-003`, PR #72).
 - Feed saves (quick log, earlier time, and nursing timer) now confirm as "Hranjenje je sačuvano · Poništi" / "Feed saved · Undo" in the Undo capsule and VoiceOver announcement without a coalescing count (PR #77).
 - Calm copy, stale feed hero & Zapisi filter peek: feeds older than 24 hours show a quiet date (e.g. "23. nov u 16:21") without the start/end qualifier, empty Home shows one calm hint instead of two, postcard greeting softens to "Pozdrav od nas.", remaining Zapisi care row labels are localized, and Zapisi filter chips now use individual pills with a trailing peek (`CALM-UX-004`, PR-D + PR-E).
-- Premium Polish Session 3: Settings restyled as a native grouped iOS list with `UtilitySheets.swift` split into compact modular files, a warm "Poruka autoru" / "Note to the maker" flow with an opt-in full-preview device footer (zero baby data), dedicated private on-device friction counters (`UXFrictionCounters.json`, 14-day rolling day/night aggregates, complete protection, backup-excluded, wiped on Erase, hooked into review-prompt suppression), and a preview-first "Kopiraj anonimni sažetak" / "Copy anonymous summary" row in Settings (`ADR-032`).
+- Premium Polish Session 3: Settings restyled as a native grouped iOS list with `UtilitySheets.swift` split into compact modular files, a warm "Poruka autoru" / "Note to the maker" flow with an opt-in full-preview device footer (zero baby data), dedicated private on-device friction counters (`UXFrictionCounters.json`, 14-day rolling day/night aggregates, complete protection, backup-excluded, wiped on Erase, hooked into review-prompt suppression), and a preview-first "Kopiraj anonimni sažetak" / "Copy anonymous summary" row in Settings (`ADR-033`).
 
 ### Fixed
 - Ritam sleep arcs now line up with the clock ring, and Day-mode sleep color is easier to tell apart (`CALM-UX-002`).

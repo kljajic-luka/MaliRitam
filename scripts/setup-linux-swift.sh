@@ -17,6 +17,15 @@ fi
 
 ARCH="$(uname -m)"
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+configure_git_hooks() {
+  if command -v git >/dev/null 2>&1 && git -C "${REPO_ROOT}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git -C "${REPO_ROOT}" config core.hooksPath .githooks
+    echo "==> Configured git core.hooksPath -> .githooks"
+  fi
+}
+
 install_swiftlint() {
   local swiftlint_bin="${LOCAL_BIN_DIR}/swiftlint"
   if [[ -x "${swiftlint_bin}" ]]; then
@@ -63,6 +72,7 @@ if [[ -x "${SWIFT_BIN_DIR}/swift" ]] && [[ -f /usr/include/sqlite3.h ]]; then
   echo "Swift ${SWIFT_VERSION} is already installed at ${INSTALL_ROOT}:"
   "${SWIFT_BIN_DIR}/swift" --version
   install_swiftlint
+  configure_git_hooks
   exit 0
 fi
 
@@ -122,4 +132,5 @@ fi
 echo "==> Installed Swift toolchain:"
 "${SWIFT_BIN_DIR}/swift" --version
 install_swiftlint
+configure_git_hooks
 echo "==> Add to current shell if needed: ${EXPORT_LINE}"

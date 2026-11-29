@@ -3,7 +3,7 @@ import Testing
 
 @testable import LittleRhythmCore
 
-@Suite("Premium Polish Session 3 — Friction JSON Store, Device Footer, Review Hook & Settings Split (ADR-032)")
+@Suite("Premium Polish Session 3 — Friction JSON Store, Device Footer, Review Hook & Settings Split (ADR-033)")
 struct UXFrictionStoreTests {
     private let belgrade = SyntheticFixtures.belgradeTZ
 
