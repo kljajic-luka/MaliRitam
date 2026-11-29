@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 scripts/hooks/guard-paths.py || python scripts/hooks/guard-paths.py",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard-paths.py\" || python \"$CLAUDE_PROJECT_DIR/scripts/hooks/guard-paths.py\"",
             "timeout": 5
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 scripts/hooks/stop-handoff.py || python scripts/hooks/stop-handoff.py",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/stop-handoff.py\" || python \"$CLAUDE_PROJECT_DIR/scripts/hooks/stop-handoff.py\"",
             "timeout": 10
           }
         ]
