@@ -118,8 +118,17 @@ extension L10n {
     public var undoDeletedBannerText: String { pick("Zapis je obrisan", "Entry deleted") }
     public var careDeletedBannerText: String { pick("Unos nege je obrisan", "Care entry deleted") }
     public var undoDeletedAction: String { pick("Vrati", "Undo") }
+    public var undoTimerDiscardedBannerText: String { pick("Tajmer je odbačen", "Timer discarded") }
     public var undoCreatedVoiceOverAnnouncement: String { pick("Unos je poništen", "Entry undone") }
     public var undoDeletedVoiceOverAnnouncement: String { pick("Zapis je vraćen", "Entry restored") }
+    public var undoTimerRestoredVoiceOverAnnouncement: String { pick("Tajmer je vraćen", "Timer restored") }
+    public var sleepStopShortAction: String { pick("Zaustavi", "Stop") }
+    public var sleepAdjustStartTimeFullAction: String { pick("Ispravi vreme početka", "Adjust start time") }
+    public var sleepWhereLabel: String { pick("Gde spava", "Where sleeping") }
+    public var liveTimerSincePrefix: String { pick("od", "since") }
+    public var liveTimerTotalPrefix: String { pick("ukupno", "total") }
+    public var liveTimerMoreOptionsLabel: String { pick("Više opcija", "More options") }
+    public var liveTimerNursingTitle: String { pick("Dojenje", "Nursing") }
     public var undoBannerText: String { undoDeletedBannerText }
     public var undoAction: String { undoDeletedAction }
 
@@ -131,6 +140,8 @@ extension L10n {
             return undoDeletedBannerText
         case .careDeleted:
             return careDeletedBannerText
+        case .sleepTimerDiscarded, .feedTimerDiscarded:
+            return undoTimerDiscardedBannerText
         }
     }
 
@@ -138,7 +149,7 @@ extension L10n {
         switch state {
         case .created, .careCreated:
             return undoCreatedAction
-        case .deleted, .careDeleted:
+        case .deleted, .careDeleted, .sleepTimerDiscarded, .feedTimerDiscarded:
             return undoDeletedAction
         }
     }

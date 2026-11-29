@@ -33,6 +33,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Landing page reworked: one-sentence hero, readable feature cards, honest "Uskoro na App Store-u" label.
 - Developer tooling: modular `LittleRhythmCore` (`ADR-018`), XcodeGen project (`ADR-019`), large files split, tiered low-cost CI, AI-agent guardrail hooks and docs.
 - Premium Polish Session 2: 2-step onboarding under 30 s with a one-time Feed-pad hint on Home and CSV import moved to Settings; Zapisi sticky day headers with facts-only totals, aligned monospaced times, swipe Delete into immediate Undo, and a quiet "—" line for empty days; Nauka title list with neutral age tags opening a dedicated reading page with citations and non-medical reminders always visible (PR #78).
+- Početna active sleep and nursing timers now share one quiet live surface with the newest timer on top, a `Leva | Desna` toggle on the digits line, Night Calm tonal main buttons, a compact `•••` sheet with lossless Undo on discard, and duplicate Danas signals hidden while timers run (`CALM-UX-003`, PR #72).
 
 ### Fixed
 - Ritam sleep arcs now line up with the clock ring, and Day-mode sleep color is easier to tell apart (`CALM-UX-002`).

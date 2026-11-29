@@ -298,7 +298,7 @@ public actor EventService {
             now: now
         )
         if mergedNote != nil {
-            if case var .sleep(details) = saved.payload {
+            if case .sleep(var details) = saved.payload {
                 details.note = mergedNote
                 saved.payload = .sleep(details)
                 saved = try await repository.updateEvent(saved)
@@ -378,7 +378,8 @@ public actor EventService {
         guard let draft = try await repository.fetchActiveFeedDraft() else {
             throw StorageError.noActiveFeedDraft
         }
-        let updated = draft.isPaused ? draft.resuming(at: now, monotonic: sample) : draft.pausing(at: now, monotonic: sample)
+        let updated =
+            draft.isPaused ? draft.resuming(at: now, monotonic: sample) : draft.pausing(at: now, monotonic: sample)
         try await repository.updateActiveFeedDraft(updated)
         return updated
     }
@@ -442,6 +443,16 @@ public actor EventService {
             try? await syncWidgetProjection()
         }
         return restored
+    }
+
+    public func restoreSleepTimer(_ draft: ActiveSleepDraft) async throws {
+        try await repository.saveActiveSleepDraft(draft)
+        try? await syncWidgetProjection()
+    }
+
+    public func restoreFeedTimer(_ draft: ActiveFeedDraft) async throws {
+        try await repository.saveActiveFeedDraft(draft)
+        try? await syncWidgetProjection()
     }
 
     @discardableResult
@@ -650,7 +661,8 @@ public actor EventService {
         async let prefsTask = repository.loadPreferences()
         async let babyTask = repository.fetchActiveBaby()
         let (prefs, baby) = try await (prefsTask, babyTask)
-        let allEvents = try await repository.fetchActiveEvents(babyId: prefs.activeBabyId, kind: nil, from: nil, to: nil)
+        let allEvents = try await repository.fetchActiveEvents(
+            babyId: prefs.activeBabyId, kind: nil, from: nil, to: nil)
 
         let eventsToExport: [BabyEvent]
         if let range {

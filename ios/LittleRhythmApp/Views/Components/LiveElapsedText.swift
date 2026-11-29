@@ -32,47 +32,54 @@ struct LiveSleepElapsedText: View {
     }
 }
 
-/// Lightweight ADR-025 leaf view isolating `1.0 s` active nursing ticks on `HomeActiveFeedStrip`.
-struct LiveFeedStripElapsedReadout: View {
+/// Lightweight ADR-025 leaf view isolating `1.0 s` active-side nursing digits on `HomeActiveFeedStrip` (R1).
+struct LiveFeedActiveSideElapsedText: View {
     let draft: ActiveFeedDraft
     let store: AppStore
     let palette: NurseryPalette
     let locale: AppLocale
-    let activeSideTitle: String
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    var textStyle: Font.TextStyle = .largeTitle
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: draft.isPaused ? 60.0 : 1.0)) { context in
             let counts = draft.elapsedSeconds(at: context.date, monotonic: store.currentMonotonicSample())
             let activeSeconds = draft.activeSide == .right ? counts.right : counts.left
             let activeClockText = formatMinutesSeconds(activeSeconds)
-            let totalClockText = formatMinutesSeconds(counts.total)
-            let spokenTotal = SerbianFormatter.formatDuration(seconds: TimeInterval(counts.total), locale: locale)
+            let spokenActive = SerbianFormatter.formatDuration(seconds: TimeInterval(activeSeconds), locale: locale)
 
-            VStack(
-                alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing,
-                spacing: NotebookSpacing.xxs
-            ) {
-                Text("\(activeSideTitle): \(activeClockText)")
-                    .number(.title3, weight: .semibold)
-                    .foregroundStyle(palette.primaryText)
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .contentTransition(.identity)
-                Text("\(store.l10n.feedTotalLabel): \(totalClockText)")
-                    .font(.footnote)
-                    .monospacedDigit()
-                    .foregroundStyle(palette.secondaryText)
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .contentTransition(.identity)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(
-                "\(activeSideTitle): \(activeClockText), \(store.l10n.feedTotalLabel): \(totalClockText)"
+            Text(activeClockText)
+                .heroNumber(textStyle, weight: .bold)
+                .foregroundStyle(palette.primaryText)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .contentTransition(.identity)
+                .accessibilityValue(spokenActive)
+        }
+    }
+}
+
+/// Lightweight ADR-025 leaf view isolating `1.0 s` total nursing readout in the compact row header.
+struct LiveFeedTrailingMetaText: View {
+    let draft: ActiveFeedDraft
+    let store: AppStore
+    let palette: NurseryPalette
+    let startedClock: String
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: draft.isPaused ? 60.0 : 1.0)) { context in
+            let counts = draft.elapsedSeconds(at: context.date, monotonic: store.currentMonotonicSample())
+            let totalClockText = formatMinutesSeconds(counts.total)
+
+            Text(
+                "\(store.l10n.liveTimerSincePrefix) \(startedClock) · "
+                    + "\(store.l10n.liveTimerTotalPrefix) \(totalClockText)"
             )
-            .accessibilityValue(spokenTotal)
+            .font(.subheadline)
+            .monospacedDigit()
+            .foregroundStyle(palette.secondaryText)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .contentTransition(.identity)
         }
     }
 }

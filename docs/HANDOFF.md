@@ -1,25 +1,25 @@
 # Session Handoff (Single-Session Hard-Stop Checkpoint)
 
-> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Feed confirmation design](design/2026-11-28-feed-saved-confirmation.md)
+> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Calm UX audit](design/2026-11-28-calm-ux-audit-and-decisions.md)
 
-- **Handoff** 2026-11-29 · Account A · PR #78 (`feat/premium-polish-session-2`, base `aa4b4f7`)
+- **Handoff** 2026-11-29 · Account A · PR #72 (`feat/home-compact-live-strip`, `CALM-UX-003`, rebased on `3bb9eac`)
 - **Hardware** iPad + iPhone only. Use cloud simulator evidence and TestFlight for physical-device checks when available.
 
 ## Completed
 
-Shipped **Premium Polish Session 2** in [PR #78](https://github.com/kljajic-luka/MaliRitam/pull/78) (zero DDL; Account C independently reviewed and approved `39/40` after fixing 4 findings):
-- **Onboarding (2 steps under 30 s):** merged Welcome + local-only Privacy into Step 1 while keeping the `ADR-027` Circadian Welcome and `23:00–04:59` Night v3 behavior; Step 2 holds optional nickname + birth date; landing on empty Home shows one dismissible one-time Feed-pad hint (`UserPreferences.hasSeenFeedPadHint`, backward-compatible); Nara/Huckleberry CSV import moved to Settings (`settings.importCSV`).
-- **Zapisi (`Log`):** sticky day headers with pure facts-only daily totals (`HistoryDayFacts`), Dynamic-Type-scaled aligned monospaced time column (`HistoryTimeColumn`), swipe/menu Delete going straight into the floating Undo capsule with post-commit Night-clamped haptics only, and one quiet `"—"` line for empty gap days under `.all`.
-- **Nauka (`Science`):** scannable list of titles with neutral bilingual age tags (`ScienceArticleAgeTag`) opening a dedicated reading page (`NaukaArticleDetailView`) with citations and non-medical reminders always shown and existing `ScienceCatalog.swift` article copy untouched.
-- **New bilingual copy (`sr-Latn` Ekavica + `en`):** 12 new `Localizable.xcstrings` keys plus `HistoryDayFacts` summary labels flagged in PR #78 for the Serbian proofreader.
+Shipped **PR-C (`CALM-UX-003`: Home compact live timer surface)** in [PR #72](https://github.com/kljajic-luka/MaliRitam/pull/72) (zero DDL; Account C independently reviewed, blocking & minor findings fixed):
+- **Unified quiet surface (`HomeLiveTimerSurface.swift`):** Running Sleep and Nursing timers share one `elevatedSurface` container (`20 pt` radius, `0.5 pt` hairline, static `7 pt` category ink dots, zero colored outlines or pulsing dots).
+- **Newest-on-top ordering & R1 digits (`HomeLiveTimerOrdering.swift`, `LiveElapsedText.swift`, `HomeActiveSleepStrip.swift`, `HomeActiveFeedStrip.swift`):** Most recently started timer sits on top at `.largeTitle` rounded bold, older below at `.title2`; 1 Hz digits stay on their own line (`.contentTransition(.identity)`); `Leva | Desna` segmented toggle sits on the nursing digits line and stacks below at AX5.
+- **Compact `•••` sheets + lossless Undo (`HomeLiveTimerMenuSheet.swift`, `EventService.swift`, `AppStore.swift`, `UndoBannerView.swift`, `CalmReviewPromptModifier.swift`):** Sleep location chips, `"Ispravi vreme početka"` (deferred on `onDismiss`), Nursing `Pauziraj/Nastavi`, and separated warning-ink discard backed by lossless `restoreSleepTimer`/`restoreFeedTimer` Undo + VoiceOver custom actions.
+- **Night Calm tonal main buttons & Rule R2 (`NurseryTheme.swift`, `NurseryButtonStyles.swift`, `HomeDanasBlock.swift`, `scripts/lint-copy.py`):** Tonal dark fill + mint text + `0.5 pt` rim during `21:00–07:00` (WCAG AA checked in `lint-copy.py`); Danas hides the sleep row while sleep runs and collapses `"Poslednji podoj"` into a quiet row while nursing runs.
 
 ## Verification
 
-- **PASS** Linux unified gate (`./scripts/check.sh --base origin/main`): `LittleRhythmCore` Swift Testing suite (including `PremiumPolishSession2Tests`), bilingual copy/WCAG/privacy/export compliance linter, docs drift, hook & static sensor suite, static site gate, `swift-format`, and strict `SwiftLint`.
-- **PASS** Account C fresh-context independent review (`APPROVE`, `39/40`).
-- **BLOCKED (no Mac — iPad/iPhone only)** `xcodebuild`, iOS Simulator `XCUITest`, `performAccessibilityAudit()`, Codemagic visual/video captures, and macOS-only `RhythmBackup` / `CoreTestRunner`.
-- **BLOCKED (needs TestFlight on iPhone)** Real-device CoreHaptics feel, 3 a.m. OLED glare comfort, and one-thumb ergonomics.
+- **PASS** Linux unified gate (`./scripts/check.sh --base origin/main`): `LittleRhythmCore` Swift Testing suite (including `HomeLiveTimerOrderingTests`), bilingual copy/WCAG/privacy/export compliance linter, docs drift, hook & static sensor suite, static site gate, `swift-format`, strict `SwiftLint`, and `swiftc -parse -swift-version 6`.
+- **PASS** Account C fresh-context independent review (all 2 blocking & 2 minor findings fixed and re-verified).
+- **BLOCKED (no Mac — iPad/iPhone only)** `xcodebuild`, iOS Simulator `XCUITest`, `performAccessibilityAudit()`, Codemagic simulator captures (both timers Night + Day, `•••` sheet open, after `Zaustavi` with Undo visible, AX5, Reduce Motion).
+- **BLOCKED (needs TestFlight on iPhone)** Real-device 3 a.m. one-thumb reach and OLED glare comfort of Night Calm tonal buttons.
 
 ## Next single mission
 
-**Account A — Premium Polish Session 3:** Check open [PR #72](https://github.com/kljajic-luka/MaliRitam/pull/72) and [PR #77](https://github.com/kljajic-luka/MaliRitam/pull/77) first (both touch shared Home / Undo / `Localizable.xcstrings` paths), then execute the next single Calm UX / Premium Polish Session 3 PR (PR-D `calm-copy-and-stale-hero` + PR-E `zapisi-filter-peek`, or the next approved polish slice on [TASK_BOARD.md](TASK_BOARD.md)) with plan-first approval, zero DDL, Linux gates, and Account C review.
+**Account A — S4 (`PR-D` `calm-copy-and-stale-hero`):** Implement [`docs/design/2026-11-28-calm-ux-audit-and-decisions.md`](design/2026-11-28-calm-ux-audit-and-decisions.md) §1 PR-D (stale feed `> 24 h` quiet absolute date at `.title2` + `@Test` in `HomeDanasSummary`, localize `"Privatno"` / `"Arhivirano"` in `Localizable.xcstrings`, soften postcard `"Pozdrav od nas."`, 1-line empty Home copy; optionally fold PR-E `zapisi-filter-peek`). Check open PR #77 first if touching shared Undo/Home paths.

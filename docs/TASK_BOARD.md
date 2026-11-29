@@ -4,7 +4,7 @@
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
 - **Last Updated (UTC):** `2026-11-29`
-- **Verified `main` Head:** Includes `#78` (Premium Polish Session 2) and `#79` (docs diet) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
+- **Verified `main` Head:** Includes `#72` (`CALM-UX-003` compact live timer surface), `#78` (Premium Polish Session 2), and `#79` (docs diet) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
@@ -12,14 +12,14 @@
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
 | **#77** | `codex/feed-saved-confirmation` | **Account A** | Confirm saved feeds in Undo capsule (`docs/design/2026-11-28-feed-saved-confirmation.md`) | Open (overlaps `Localizable.xcstrings`/`AppStore.swift`) |
-| **#72** | `feat/home-compact-live-strip` | **Account A** *(CALM-UX-003)* | Compact single-surface live timers & Rule R2 on Home | Open (overlaps `HomeView.swift`/`Localizable.xcstrings`) |
 | **#67** | `feat/swift-playgrounds-ipad-export` | *(Parked Draft)* | Swift Playgrounds 4.7 export — parked (TestFlight is the real path; excludes widgets/App Group and adds conditional-compile branches) | Draft (Parked) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
-| **#78** | `feat/premium-polish-session-2` | **Account A** *(Premium Polish Session 2)* | **MERGED** — 2-step onboarding (< 30 s, merged ADR-027 Circadian Welcome + local privacy, optional name + birth date, one-time Feed-pad hint via `UserPreferences.hasSeenFeedPadHint`, CSV import moved to Settings `settings.importCSV`), Zapisi sticky day headers with facts-only totals + `@ScaledMetric` aligned monospaced time column + swipe Delete into immediate Undo + quiet `"—"` empty gap days under `.all`, Nauka title/age-tag list -> dedicated reading page with always-visible citations & non-medical reminders (article copy verbatim), 12 new bilingual keys flagged for proofreader, `PremiumPolishSession2Tests`, Account C `APPROVE` (`39/40`), `0` DDL. |
+| **#72** | `feat/home-compact-live-strip` | **Account A** *(CALM-UX-003 · PR-C)* | **MERGED** — `Founder Decision #14` PR-C: unified `HomeLiveTimerSurface` (`elevatedSurface`, `20 pt` radius, `0.5 pt` hairline, static `7 pt` dots), pure `HomeLiveTimerOrdering` + lossless `restoreSleepTimer`/`restoreFeedTimer` Undo, R1 own-line digits + `Leva \| Desna` toggle (`AX5` stacked), `48×48` `[•••]` sheets (`HomeLiveTimerMenuSheet`), Night Calm `21:00–07:00` tonal main buttons (WCAG AA checked in `lint-copy.py`), Rule R2 in `HomeDanasBlock`, `0` DDL. |
+| **#78** | `3bb9eac` | **Account A** *(Premium Polish Session 2)* | **MERGED** — 2-step onboarding (< 30 s, merged ADR-027 Circadian Welcome + local privacy, optional name + birth date, one-time Feed-pad hint via `UserPreferences.hasSeenFeedPadHint`, CSV import moved to Settings `settings.importCSV`), Zapisi sticky day headers with facts-only totals + `@ScaledMetric` aligned monospaced time column + swipe Delete into immediate Undo + quiet `"—"` empty gap days under `.all`, Nauka title/age-tag list -> dedicated reading page with always-visible citations & non-medical reminders (article copy verbatim), 12 new bilingual keys flagged for proofreader, `PremiumPolishSession2Tests`, Account C `APPROVE` (`39/40`), `0` DDL. |
 | **#79** | `aa4b4f7` | **Account C** *(Docs Diet)* | **MERGED** — One-screen `PROJECT_STATE.md`, one-line `CHANGELOG.md` `[Unreleased]`, no volatile counts in living docs. |
 | **#71** | `2e4449f` | **Account A** *(CALM-UX-002 · PR-B)* | **MERGED** — `Founder Decision #14` PR-B: pure `RhythmClockRingLayout` + tests, explicit `center` + `side × side` framing across `RhythmRadialClockView` & `RhythmClockCanvas`, Day `chartDaySleep` `#4F8F7A`, and chart-on-`background` guard in `scripts/lint-copy.py` (`0` DDL). |
 | **#69** | `34102ec` | **Account A** *(UX P0 Bugfix Sweep · PR-A)* | **MERGED** — `Founder Decision #14` PR-A: `.contentTransition(.identity)` + `.lineLimit(1).fixedSize` + `.layoutPriority(1)` on 1 Hz live timers (`LiveElapsedText`, `HomeActiveSleepStrip`, `HomeActiveFeedStrip`), `l10n.notePlaceholder` in `CaptureNoteInputSection` across 5 sheets, removed blank `52 pt` mascot slot in `NaukaView`, and dropped redundant freshness suffix on resumable `HomeRecentEntriesSection` rows (`0` DDL, `0` new keys). |

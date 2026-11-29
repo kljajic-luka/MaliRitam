@@ -41,7 +41,7 @@ struct CalmReviewPromptModifier: ViewModifier {
                 switch nextBanner {
                 case .created, .careCreated:
                     scheduleCalmReviewPromptIfEligible()
-                case .deleted, .careDeleted:
+                case .deleted, .careDeleted, .sleepTimerDiscarded, .feedTimerDiscarded:
                     cancelPendingReviewPrompt()
                 case nil:
                     break

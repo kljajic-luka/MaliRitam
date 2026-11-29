@@ -1,0 +1,89 @@
+import LittleRhythmCore
+import SwiftUI
+
+/// Identifies which timer's compact `•••` sheet is presented from `HomeLiveTimerSurface`.
+enum HomeLiveTimerMenuKind: String, Identifiable {
+    case sleep, feed
+    var id: String { rawValue }
+}
+
+/// Single calm `elevatedSurface` container hosting running Home timers (`CALM-UX-003`).
+struct HomeLiveTimerSurface: View {
+    @Bindable var store: AppStore
+    let palette: NurseryPalette
+    let now: Date
+    let timeZone: TimeZone
+    let locale: AppLocale
+    let onOpenEditActiveSleep: () -> Void
+
+    @State private var activeMenu: HomeLiveTimerMenuKind?
+    @State private var pendingEditActiveSleep = false
+
+    var body: some View {
+        let slots = HomeLiveTimerOrdering.orderedSlots(
+            sleepStartedAt: store.home.activeSleep?.startedAtUtc,
+            feedStartedAt: store.home.activeFeed?.startedAtUtc
+        )
+        let useNightTonal = HomeLiveTimerOrdering.usesNightTonalMainButton(
+            date: now, timeZone: timeZone, resolvedTheme: palette.resolvedTheme
+        )
+
+        if !slots.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
+                    if index > 0 {
+                        NotebookHairlineDivider(palette: palette).padding(.vertical, NotebookSpacing.md)
+                    }
+                    timerRow(for: slot, useNightTonal: useNightTonal)
+                }
+            }
+            .padding(NotebookSpacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
+                    .fill(palette.elevatedSurface)
+            )
+            .accessibilityIdentifier("home.liveTimerSurface")
+            .sheet(item: $activeMenu, onDismiss: handleMenuDismiss) { menu in
+                HomeLiveTimerMenuSheet(
+                    kind: menu, store: store, palette: palette, timeZone: timeZone,
+                    onOpenEditActiveSleep: { pendingEditActiveSleep = true }
+                )
+                .presentationDetents([.height(menu == .sleep ? 340 : 210), .medium])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(palette.background)
+                .tint(palette.accent)
+                .hapticsEnabled(store.preferences.hapticsEnabled)
+                .motionClock(store.clock)
+            }
+        }
+    }
+
+    private func handleMenuDismiss() {
+        guard pendingEditActiveSleep else { return }
+        pendingEditActiveSleep = false
+        onOpenEditActiveSleep()
+    }
+
+    @ViewBuilder
+    private func timerRow(for slot: HomeLiveTimerSlot, useNightTonal: Bool) -> some View {
+        switch slot.kind {
+        case .sleep:
+            if let sleepDraft = store.home.activeSleep {
+                HomeActiveSleepStrip(
+                    draft: sleepDraft, store: store, palette: palette, now: now, timeZone: timeZone,
+                    locale: locale, isPrimary: slot.isPrimary, useNightTonal: useNightTonal,
+                    onOpenMore: { activeMenu = .sleep }, onOpenEditActiveSleep: onOpenEditActiveSleep
+                )
+            }
+        case .feed:
+            if let feedDraft = store.home.activeFeed {
+                HomeActiveFeedStrip(
+                    draft: feedDraft, store: store, palette: palette, now: now, timeZone: timeZone,
+                    locale: locale, isPrimary: slot.isPrimary, useNightTonal: useNightTonal,
+                    onOpenMore: { activeMenu = .feed }
+                )
+            }
+        }
+    }
+}

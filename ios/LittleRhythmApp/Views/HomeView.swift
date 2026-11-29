@@ -121,13 +121,11 @@ public struct HomeView: View {
         let timeZone = store.currentTimeZone
         let locale = store.preferences.preferredLocale
         let summary = store.homeDanasSummary
-        let hasActiveTimer = store.home.activeSleep != nil || store.home.activeFeed != nil
 
         return ScrollView {
             VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
                 topSections(
                     summary: summary,
-                    hasActiveTimer: hasActiveTimer,
                     now: now,
                     timeZone: timeZone,
                     locale: locale
@@ -150,7 +148,6 @@ public struct HomeView: View {
     @ViewBuilder
     private func topSections(
         summary: HomeDanasSummary,
-        hasActiveTimer: Bool,
         now: Date,
         timeZone: TimeZone,
         locale: AppLocale
@@ -164,7 +161,8 @@ public struct HomeView: View {
             volumeUnit: store.babyProfile.volumeUnit,
             l10n: l10n,
             palette: palette,
-            hasActiveTimer: hasActiveTimer,
+            hasActiveSleep: store.home.activeSleep != nil,
+            hasActiveFeed: store.home.activeFeed != nil,
             isSettlingFirstLog: isPlayingFirstLogSettle
         )
         .homeAppearStagger(index: 0, isVisible: hasAppeared)
@@ -202,20 +200,16 @@ public struct HomeView: View {
 
     @ViewBuilder
     private func activeTimerStrips(now: Date, timeZone: TimeZone, locale: AppLocale) -> some View {
-        if let sleepDraft = store.home.activeSleep {
-            HomeActiveSleepStrip(
-                draft: sleepDraft, store: store, palette: palette, now: now,
-                timeZone: timeZone, locale: locale, allowPulse: true
-            ) { onOpenCapture(.editActiveSleep) }
-            .homeAppearStagger(index: 0, isVisible: hasAppeared)
+        HomeLiveTimerSurface(
+            store: store,
+            palette: palette,
+            now: now,
+            timeZone: timeZone,
+            locale: locale
+        ) {
+            onOpenCapture(.editActiveSleep)
         }
-        if let feedDraft = store.home.activeFeed {
-            HomeActiveFeedStrip(
-                draft: feedDraft, store: store, palette: palette, now: now,
-                timeZone: timeZone, locale: locale, allowPulse: store.home.activeSleep == nil
-            )
-            .homeAppearStagger(index: 0, isVisible: hasAppeared)
-        }
+        .homeAppearStagger(index: 0, isVisible: hasAppeared)
     }
 
     @ViewBuilder

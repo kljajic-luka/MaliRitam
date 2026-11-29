@@ -66,12 +66,15 @@ struct HomeDanasBlock: View {
     let volumeUnit: VolumeUnit
     let l10n: L10n
     let palette: NurseryPalette
-    let hasActiveTimer: Bool
+    var hasActiveSleep: Bool = false
+    var hasActiveFeed: Bool = false
     var isSettlingFirstLog: Bool = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
+
+    private var hasActiveTimer: Bool { hasActiveSleep || hasActiveFeed }
 
     private var allowsNumericTransition: Bool {
         MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
@@ -79,8 +82,17 @@ struct HomeDanasBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            heroSection
-                .padding(.bottom, NotebookSpacing.md)
+            if hasActiveFeed {
+                DanasSecondaryRow(
+                    icon: "drop.fill", iconColor: palette.tintFeedInk, title: l10n.actionFeed,
+                    primaryValue: feedCompactRowValue,
+                    todayTag: feedTodayTag,
+                    palette: palette, allowsNumericTransition: allowsNumericTransition
+                )
+            } else {
+                heroSection
+                    .padding(.bottom, NotebookSpacing.md)
+            }
             NotebookHairlineDivider(palette: palette)
             DanasSecondaryRow(
                 icon: "leaf.fill", iconColor: palette.tintDiaperInk, title: l10n.actionDiaper,
@@ -88,15 +100,17 @@ struct HomeDanasBlock: View {
                 todayTag: summary.today.diaperCount.map { "\($0) \(l10n.homeDanasTodaySuffix)" },
                 palette: palette, allowsNumericTransition: allowsNumericTransition
             )
-            NotebookHairlineDivider(palette: palette)
-            DanasSecondaryRow(
-                icon: "moon.zzz.fill", iconColor: palette.tintSleepInk, title: l10n.actionSleep,
-                primaryValue: sleepPrimaryValue,
-                todayTag: summary.today.totalSleepSeconds.map {
-                    "\(l10n.homeDanasCompactDuration(seconds: $0)) \(l10n.homeDanasTodaySuffix)"
-                },
-                palette: palette, allowsNumericTransition: allowsNumericTransition
-            )
+            if !hasActiveSleep {
+                NotebookHairlineDivider(palette: palette)
+                DanasSecondaryRow(
+                    icon: "moon.zzz.fill", iconColor: palette.tintSleepInk, title: l10n.actionSleep,
+                    primaryValue: sleepPrimaryValue,
+                    todayTag: summary.today.totalSleepSeconds.map {
+                        "\(l10n.homeDanasCompactDuration(seconds: $0)) \(l10n.homeDanasTodaySuffix)"
+                    },
+                    palette: palette, allowsNumericTransition: allowsNumericTransition
+                )
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(l10n.homeDanasTitle)
@@ -130,15 +144,10 @@ struct HomeDanasBlock: View {
                 .accessibilityAddTraits(.isHeader)
 
                 if let detailText {
-                    Text(detailText)
-                        .font(.subheadline)
-                        .monospacedDigit()
-                        .foregroundStyle(palette.secondaryText)
+                    Text(detailText).font(.subheadline).monospacedDigit().foregroundStyle(palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if summary.isEmpty {
-                    Text(l10n.homeDanasEmptyHint)
-                        .font(.subheadline)
-                        .foregroundStyle(palette.secondaryText)
+                    Text(l10n.homeDanasEmptyHint).font(.subheadline).foregroundStyle(palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -146,9 +155,7 @@ struct HomeDanasBlock: View {
 
             if (summary.isEmpty || isSettlingFirstLog) && !dynamicTypeSize.isAccessibilitySize {
                 MascotView(
-                    state: isSettlingFirstLog ? .resting : .sleeping,
-                    palette: palette,
-                    size: 56,
+                    state: isSettlingFirstLog ? .resting : .sleeping, palette: palette, size: 56,
                     suppressContinuousMotion: hasActiveTimer || isSettlingFirstLog
                 )
                 .transition(.opacity)
@@ -162,15 +169,10 @@ struct HomeDanasBlock: View {
 
     @ViewBuilder
     private var heroEyebrow: some View {
-        let label = Text(l10n.homeDanasLastFeedPrefix)
-            .font(.subheadline)
-            .foregroundStyle(palette.secondaryText)
+        let label = Text(l10n.homeDanasLastFeedPrefix).font(.subheadline).foregroundStyle(palette.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
         let countTag = feedTodayTag.map { tag in
-            Text(tag)
-                .font(.footnote)
-                .monospacedDigit()
-                .foregroundStyle(palette.secondaryText)
+            Text(tag).font(.footnote).monospacedDigit().foregroundStyle(palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(allowsNumericTransition ? .numericText() : .identity)
                 .motion(.number, value: tag)
@@ -194,6 +196,18 @@ struct HomeDanasBlock: View {
     private var feedHeroValue: String {
         guard let lastFeed = summary.lastFeed else { return "—" }
         return l10n.homeDanasRelativeTime(seconds: lastFeed.elapsedSeconds)
+    }
+
+    private var feedCompactRowValue: String {
+        guard let lastFeed = summary.lastFeed else { return "—" }
+        let relative = l10n.homeDanasRelativeTime(seconds: lastFeed.elapsedSeconds)
+        if let side = lastFeed.breastSide {
+            return "\(relative) · \(l10n.sideName(side))"
+        }
+        if let volumeMl = lastFeed.volumeMl {
+            return "\(relative) · \(SerbianFormatter.formatVolume(ml: volumeMl, unit: volumeUnit, locale: l10n.locale))"
+        }
+        return relative
     }
 
     private var feedTodayTag: String? {
@@ -284,27 +298,18 @@ private struct DanasSecondaryRow: View {
 
     private var iconView: some View {
         Image(systemName: icon)
-            .font(.subheadline.weight(.regular))
-            .symbolRenderingMode(.hierarchical)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .foregroundStyle(iconColor)
-            .frame(minWidth: 20, alignment: .center)
-            .accessibilityHidden(true)
+            .font(.subheadline.weight(.regular)).symbolRenderingMode(.hierarchical)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge).foregroundStyle(iconColor)
+            .frame(minWidth: 20, alignment: .center).accessibilityHidden(true)
     }
 
     private var titleText: some View {
-        Text(title)
-            .font(.subheadline)
-            .foregroundStyle(palette.secondaryText)
-            .fixedSize(horizontal: false, vertical: true)
-            .layoutPriority(1)
+        Text(title).font(.subheadline).foregroundStyle(palette.secondaryText)
+            .fixedSize(horizontal: false, vertical: true).layoutPriority(1)
     }
 
     private var valueText: some View {
-        Text(primaryValue)
-            .font(.body)
-            .monospacedDigit()
-            .foregroundStyle(palette.primaryText)
+        Text(primaryValue).font(.body).monospacedDigit().foregroundStyle(palette.primaryText)
             .fixedSize(horizontal: false, vertical: true)
             .contentTransition(allowsNumericTransition ? .numericText() : .identity)
             .motion(.number, value: primaryValue)
@@ -313,10 +318,7 @@ private struct DanasSecondaryRow: View {
     @ViewBuilder
     private var todayTagText: some View {
         if let todayTag {
-            Text(todayTag)
-                .font(.footnote)
-                .monospacedDigit()
-                .foregroundStyle(palette.secondaryText)
+            Text(todayTag).font(.footnote).monospacedDigit().foregroundStyle(palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

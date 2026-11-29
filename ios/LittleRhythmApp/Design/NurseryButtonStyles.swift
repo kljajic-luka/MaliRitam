@@ -28,17 +28,43 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
     let foregroundColor: Color
     var minHeight: CGFloat = NotebookSpacing.actionRowMinHeight
     var borderColor: Color?
+    var borderWidth: CGFloat = 1
 
     public init(
         backgroundColor: Color,
         foregroundColor: Color,
         minHeight: CGFloat = NotebookSpacing.actionRowMinHeight,
-        borderColor: Color? = nil
+        borderColor: Color? = nil,
+        borderWidth: CGFloat = 1
     ) {
         self.backgroundColor = backgroundColor
         self.foregroundColor = foregroundColor
         self.minHeight = minHeight
         self.borderColor = borderColor
+        self.borderWidth = borderWidth
+    }
+
+    /// Primary live-timer action style: tonal dark fill + accent ink + `0.5 pt` rim during
+    /// Night Calm (`21:00–07:00`), solid accent fill otherwise (`CALM-UX-003` REQ-5).
+    public static func liveTimerAction(
+        palette: NurseryPalette,
+        isTonal: Bool,
+        minHeight: CGFloat = 48
+    ) -> NurseryPrimaryButtonStyle {
+        if isTonal {
+            return NurseryPrimaryButtonStyle(
+                backgroundColor: palette.tonalActionFill,
+                foregroundColor: palette.accent,
+                minHeight: minHeight,
+                borderColor: palette.accent.opacity(0.28),
+                borderWidth: 0.5
+            )
+        }
+        return NurseryPrimaryButtonStyle(
+            backgroundColor: palette.accent,
+            foregroundColor: palette.onAccentText,
+            minHeight: minHeight
+        )
     }
 
     public func makeBody(configuration: Configuration) -> some View {
@@ -47,7 +73,8 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
             backgroundColor: backgroundColor,
             foregroundColor: foregroundColor,
             minHeight: minHeight,
-            borderColor: borderColor
+            borderColor: borderColor,
+            borderWidth: borderWidth
         )
     }
 
@@ -59,6 +86,7 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
         let foregroundColor: Color
         let minHeight: CGFloat
         let borderColor: Color?
+        let borderWidth: CGFloat
 
         var body: some View {
             let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
@@ -74,7 +102,7 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
                 .frame(maxWidth: .infinity, minHeight: minHeight)
                 .background(shape.fill(backgroundColor))
                 .overlay(
-                    shape.stroke(borderColor ?? Color.clear, lineWidth: borderColor == nil ? 0 : 1)
+                    shape.strokeBorder(borderColor ?? Color.clear, lineWidth: borderColor == nil ? 0 : borderWidth)
                 )
                 .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
                 .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)

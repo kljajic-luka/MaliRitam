@@ -1,6 +1,7 @@
 import LittleRhythmCore
 import SwiftUI
 
+/// Compact live nursing row inside `HomeLiveTimerSurface` (`CALM-UX-003` REQ-1..REQ-5).
 struct HomeActiveFeedStrip: View {
     let draft: ActiveFeedDraft
     @Bindable var store: AppStore
@@ -8,23 +9,25 @@ struct HomeActiveFeedStrip: View {
     let now: Date
     let timeZone: TimeZone
     let locale: AppLocale
-    var allowPulse: Bool = true
+    let isPrimary: Bool
+    let useNightTonal: Bool
+    let onOpenMore: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
 
     private var l10n: L10n { store.l10n }
 
     var body: some View {
         let monotonic = store.currentMonotonicSample()
         let startedClock = SerbianFormatter.formatClock24(draft.startedAtUtc, in: timeZone)
-        let activeSideTitle = draft.activeSide == .right ? l10n.sideRight : l10n.sideLeft
-        let otherSide: BreastSide = draft.activeSide == .right ? .left : .right
-        let otherSideTitle = otherSide == .right ? l10n.sideRight : l10n.sideLeft
         let resumedMeta = store.activeResumedFeedMeta
+        let isResumed = resumedMeta != nil
 
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            headerRow(startedClock: startedClock, activeSideTitle: activeSideTitle)
+            titleRow(startedClock: startedClock)
+
+            digitsAndSideRow
 
             if let resumedMeta, resumedMeta.gapSeconds >= 60 {
                 ResumedTimerGapToggleChip(meta: resumedMeta, kind: .feed, store: store, palette: palette)
@@ -32,48 +35,119 @@ struct HomeActiveFeedStrip: View {
 
             noticeSection(monotonic: monotonic)
 
-            saveFeedButton
-
-            secondaryActions(
-                otherSide: otherSide,
-                otherSideTitle: otherSideTitle,
-                isResumed: resumedMeta != nil
-            )
+            actionRow
         }
-        .nurseryCard(palette: palette, strokeColor: palette.tintFeedInk)
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(
+            named: Text(draft.isPaused ? l10n.feedResumeAction : l10n.feedPauseAction)
+        ) {
+            Task { _ = await store.togglePauseFeedTimer() }
+        }
+        .accessibilityAction(
+            named: Text(isResumed ? l10n.cancelResumeKeepSavedAction : l10n.feedDiscardTimerAction)
+        ) {
+            Task { await store.discardFeedTimer() }
+        }
     }
 
     @ViewBuilder
-    private func headerRow(startedClock: String, activeSideTitle: String) -> some View {
-        let readout = LiveFeedStripElapsedReadout(
+    private func titleRow(startedClock: String) -> some View {
+        let titleLabel = HStack(spacing: NotebookSpacing.xs) {
+            Circle()
+                .fill(palette.tintFeedInk)
+                .frame(width: 7, height: 7)
+                .accessibilityHidden(true)
+            Text(
+                draft.isPaused
+                    ? "\(l10n.liveTimerNursingTitle) · \(l10n.feedPausedBadge)"
+                    : l10n.liveTimerNursingTitle
+            )
+            .titleRounded(.subheadline, weight: .semibold)
+            .foregroundStyle(palette.primaryText)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        let trailingMeta = LiveFeedTrailingMetaText(
+            draft: draft,
+            store: store,
+            palette: palette,
+            startedClock: startedClock
+        )
+
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                titleLabel
+                trailingMeta
+            }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
+                titleLabel
+                Spacer(minLength: NotebookSpacing.xs)
+                trailingMeta
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var digitsAndSideRow: some View {
+        let digits = LiveFeedActiveSideElapsedText(
             draft: draft,
             store: store,
             palette: palette,
             locale: locale,
-            activeSideTitle: activeSideTitle
+            textStyle: isPrimary ? .largeTitle : .title2
         )
 
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                activeFeedHeaderMeta(
-                    startedClock: startedClock,
-                    activeSideTitle: activeSideTitle,
-                    isPaused: draft.isPaused
-                )
-                readout
+                digits
+                sideSegmentedToggle
             }
         } else {
-            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.sm) {
-                activeFeedHeaderMeta(
-                    startedClock: startedClock,
-                    activeSideTitle: activeSideTitle,
-                    isPaused: draft.isPaused
-                )
-                Spacer(minLength: NotebookSpacing.xs)
-                readout
+            HStack(alignment: .center, spacing: NotebookSpacing.sm) {
+                digits
                     .layoutPriority(1)
+                Spacer(minLength: NotebookSpacing.xs)
+                sideSegmentedToggle
             }
         }
+    }
+
+    private var sideSegmentedToggle: some View {
+        let containerShape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+        let trackFill = palette.resolvedTheme == .night ? palette.surface : palette.background
+        return HStack(spacing: 2) {
+            sideSegmentButton(side: .left, title: l10n.sideLeft, identifier: "home.timer.feed.side.left")
+            sideSegmentButton(side: .right, title: l10n.sideRight, identifier: "home.timer.feed.side.right")
+        }
+        .padding(3)
+        .background(containerShape.fill(trackFill))
+        .overlay(
+            containerShape.strokeBorder(palette.border.opacity(0.65), lineWidth: 1 / max(displayScale, 1))
+        )
+        .motion(.select, value: draft.activeSide)
+    }
+
+    private func sideSegmentButton(side: BreastSide, title: String, identifier: String) -> some View {
+        let isSelected = draft.activeSide == side
+        let segmentShape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius - 2, style: .continuous)
+        let activeFill = palette.resolvedTheme == .night ? palette.background : palette.surface
+        return Button {
+            guard !isSelected else { return }
+            Task { _ = await store.switchFeedTimerSide(to: side) }
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                .foregroundStyle(isSelected ? palette.primaryText : palette.secondaryText)
+                .padding(.horizontal, NotebookSpacing.sm)
+                .frame(minHeight: NotebookSpacing.minHitTarget)
+                .background(
+                    segmentShape.fill(isSelected ? activeFill : Color.clear)
+                )
+        }
+        .buttonStyle(PressableButtonStyle())
+        .disabled(store.isSubmitting)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier(identifier)
     }
 
     @ViewBuilder
@@ -85,144 +159,29 @@ struct HomeActiveFeedStrip: View {
         }
     }
 
-    private var saveFeedButton: some View {
-        Button {
-            Task { _ = await store.stopFeedTimer() }
-        } label: {
-            Text(l10n.feedSaveNursingAction)
-        }
-        .buttonStyle(
-            NurseryPrimaryButtonStyle(
-                backgroundColor: palette.accent,
-                foregroundColor: palette.onAccentText,
-                minHeight: NotebookSpacing.actionRowMinHeight
-            )
-        )
-        .disabled(store.isSubmitting)
-    }
-
-    @ViewBuilder
-    private func secondaryActions(otherSide: BreastSide, otherSideTitle: String, isResumed: Bool) -> some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(spacing: NotebookSpacing.xs) {
-                switchFeedSideButton(otherSide: otherSide, otherSideTitle: otherSideTitle)
-                pauseFeedButton(isPaused: draft.isPaused)
-                discardFeedButton(isResumed: isResumed)
+    private var actionRow: some View {
+        HStack(spacing: NotebookSpacing.xs) {
+            Button {
+                Task { _ = await store.stopFeedTimer() }
+            } label: {
+                Text(l10n.feedSaveNursingAction)
             }
-        } else if isResumed {
-            VStack(spacing: NotebookSpacing.xs) {
-                HStack(spacing: NotebookSpacing.xs) {
-                    switchFeedSideButton(otherSide: otherSide, otherSideTitle: otherSideTitle)
-                    pauseFeedButton(isPaused: draft.isPaused)
-                }
-                discardFeedButton(isResumed: true)
-            }
-        } else {
-            HStack(spacing: NotebookSpacing.xs) {
-                switchFeedSideButton(otherSide: otherSide, otherSideTitle: otherSideTitle)
-                pauseFeedButton(isPaused: draft.isPaused)
-                discardFeedButton(isResumed: false)
-            }
-        }
-    }
-
-    private func activeFeedHeaderMeta(
-        startedClock: String,
-        activeSideTitle: String,
-        isPaused: Bool
-    ) -> some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-            HStack(spacing: NotebookSpacing.xs) {
-                HomeActivePulseDot(color: palette.tintFeedInk, isActive: allowPulse && !isPaused)
-                Image(systemName: "drop.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(palette.tintFeedInk)
-                    .accessibilityHidden(true)
-                Text(
-                    isPaused
-                        ? "\(l10n.feedInProgressTitle) · \(l10n.feedPausedBadge)"
-                        : l10n.feedInProgressTitle
+            .buttonStyle(
+                NurseryPrimaryButtonStyle.liveTimerAction(
+                    palette: palette,
+                    isTonal: useNightTonal,
+                    minHeight: 48
                 )
-                .titleRounded(.subheadline, weight: .semibold)
-                .foregroundStyle(palette.tintFeedInk)
-                if !isPaused {
-                    LiveActiveReduceMotionBadge(
-                        title: l10n.homeDanasSleepActive,
-                        tint: palette.tintFeedInk,
-                        palette: palette
-                    )
-                }
-            }
+            )
+            .disabled(store.isSubmitting)
+            .accessibilityIdentifier("home.timer.feed.save")
 
-            Text("\(l10n.sleepStartedAtPrefix) \(startedClock) · \(activeSideTitle)")
-                .font(.subheadline)
-                .monospacedDigit()
-                .foregroundStyle(palette.secondaryText)
-        }
-    }
-
-    private func switchFeedSideButton(otherSide: BreastSide, otherSideTitle: String) -> some View {
-        Button {
-            Task { _ = await store.switchFeedTimerSide(to: otherSide) }
-        } label: {
-            Text("\(l10n.feedSwitchToSidePrefix) \(otherSideTitle)")
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(
-            NurseryChipButtonStyle(
+            HomeLiveMoreButton(
+                label: l10n.liveTimerMoreOptionsLabel,
                 palette: palette,
-                isSelected: false,
-                accent: palette.accent
+                action: onOpenMore
             )
-        )
-        .disabled(store.isSubmitting)
-    }
-
-    private func pauseFeedButton(isPaused: Bool) -> some View {
-        Button {
-            Task { _ = await store.togglePauseFeedTimer() }
-        } label: {
-            Label {
-                Text(isPaused ? l10n.feedResumeAction : l10n.feedPauseAction)
-            } icon: {
-                Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                    .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace.downUp.byLayer))
-            }
-            .frame(maxWidth: .infinity)
+            .accessibilityIdentifier("home.timer.feed.more")
         }
-        .buttonStyle(
-            NurseryChipButtonStyle(
-                palette: palette,
-                isSelected: isPaused,
-                accent: palette.accent
-            )
-        )
-        .motion(.select, value: isPaused)
-        .disabled(store.isSubmitting)
-    }
-
-    private func discardFeedButton(isResumed: Bool) -> some View {
-        Button {
-            Task { await store.discardFeedTimer() }
-        } label: {
-            Text(isResumed ? l10n.cancelResumeKeepSavedAction : l10n.feedDiscardTimerAction)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.warningAccent)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
-                .padding(.horizontal, NotebookSpacing.sm)
-                .padding(.vertical, NotebookSpacing.xs)
-                .background(
-                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                        .fill(palette.elevatedSurface)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                        .stroke(palette.border, lineWidth: 1)
-                )
-        }
-        .buttonStyle(PressableButtonStyle())
-        .disabled(store.isSubmitting)
     }
 }
