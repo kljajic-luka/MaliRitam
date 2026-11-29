@@ -51,7 +51,7 @@ struct HomeLiveTimerSurface: View {
                 )
                 .presentationDetents([.height(menu == .sleep ? 340 : 210), .medium])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(palette.background)
+                .ritamSheetPresentation(palette: palette)
                 .tint(palette.accent)
                 .hapticsEnabled(store.preferences.hapticsEnabled)
                 .motionClock(store.clock)

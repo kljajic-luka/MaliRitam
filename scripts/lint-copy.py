@@ -323,6 +323,32 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                         f"{tint_ink} on surface is {ratio:.2f}:1 (< 3.00:1)"
                     )
 
+        # ADR-034 interactive log-pad edges: default edge must stay distinct from fill,
+        # and Increase Contrast edge must meet >= 3.0:1 against both pad fill and canvas.
+        for pad_fill, pad_edge, pad_hc in (
+            ("padFeedFill", "padFeedEdge", "padFeedHighContrastEdge"),
+            ("padDiaperFill", "padDiaperEdge", "padDiaperHighContrastEdge"),
+            ("padSleepFill", "padSleepEdge", "padSleepHighContrastEdge"),
+        ):
+            if pad_fill in tokens and pad_edge in tokens and tokens[pad_edge] == tokens[pad_fill]:
+                violations.append(f"NurseryPalette.{theme}: {pad_edge} must differ from {pad_fill}")
+            if pad_hc in tokens and pad_fill in tokens:
+                ratio = _contrast_ratio(tokens[pad_hc], tokens[pad_fill])
+                checked += 1
+                if ratio < 3.0:
+                    violations.append(
+                        f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
+                        f"{pad_hc} on {pad_fill} is {ratio:.2f}:1 (< 3.00:1)"
+                    )
+            if pad_hc in tokens and "background" in tokens:
+                ratio = _contrast_ratio(tokens[pad_hc], tokens["background"])
+                checked += 1
+                if ratio < 3.0:
+                    violations.append(
+                        f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
+                        f"{pad_hc} on background is {ratio:.2f}:1 (< 3.00:1)"
+                    )
+
     core_tokens_path = ios_root / "LittleRhythmCore/Sources/RhythmDomain/DesignTokens.swift"
     if core_tokens_path.exists() and "day" in palettes and "night" in palettes:
         core_src = core_tokens_path.read_text(encoding="utf-8")
@@ -340,6 +366,42 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                     violations.append(
                         f"DesignTokens.swift ({theme}) token '{key}' {rgb} drifted from NurseryTheme.swift {palettes[theme][key]}"
                     )
+        # Verify sRGB-composited Increase Contrast card/sheet/floating edges >= 3.0:1
+        for theme, const_name, edges, targets in (
+            (
+                "day",
+                "dayIncreasedContrastEdgeOpacity",
+                ["primaryText", "tintFeedInk", "tintDiaperInk", "tintSleepInk", "tintDelightInk"],
+                ["surface", "floatingFallbackSurface", "background"],
+            ),
+            (
+                "night",
+                "nightIncreasedContrastEdgeOpacity",
+                ["cardRimHex"],
+                ["surface", "elevatedSurface", "floatingFallbackSurface", "background"],
+            ),
+        ):
+            op_match = re.search(rf"{const_name}:\s*Double\s*=\s*([0-9.]+)", core_src)
+            if not op_match:
+                violations.append(f"DesignTokens.swift: missing {const_name}")
+                continue
+            alpha = float(op_match.group(1))
+            for edge_key in edges:
+                edge_rgb = _hex_to_rgb("E4E6E1") if edge_key == "cardRimHex" else palettes[theme].get(edge_key)
+                if edge_rgb is None:
+                    continue
+                for bg_key in targets:
+                    if bg_key not in palettes[theme]:
+                        continue
+                    bg_rgb = palettes[theme][bg_key]
+                    blended = tuple(round(edge_rgb[i] * alpha + bg_rgb[i] * (1.0 - alpha)) for i in range(3))
+                    ratio = _contrast_ratio(blended, bg_rgb)
+                    checked += 1
+                    if ratio < 3.0:
+                        violations.append(
+                            f"WCAG Increase Contrast edge failure in {theme}: "
+                            f"{edge_key}@{alpha:.2f} over {bg_key} is {ratio:.2f}:1 (< 3.00:1)"
+                        )
 
     if widget_path.exists() and "day" in palettes and "night" in palettes:
         widget_src = widget_path.read_text(encoding="utf-8")

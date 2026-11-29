@@ -242,7 +242,7 @@ public struct HistoryView: View {
         content
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
-            .presentationBackground(palette.background)
+            .ritamSheetPresentation(palette: palette)
             .tint(palette.accent)
             .hapticsEnabled(store.preferences.hapticsEnabled)
             .motionClock(store.clock)

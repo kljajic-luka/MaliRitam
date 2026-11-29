@@ -31,21 +31,10 @@ public struct NurseryPalette: Sendable {
     public let tintDelight: Color
     public let tintDelightInk: Color
 
-    // Thumb-zone log pad fills, edges, and inks (`ADR-034`, Spec §1)
-    public let padFeedFill: Color
-    public let padFeedEdge: Color
-    public let padFeedInk: Color
-    public let padDiaperFill: Color
-    public let padDiaperEdge: Color
-    public let padDiaperInk: Color
-    public let padSleepFill: Color
-    public let padSleepEdge: Color
-    public let padSleepInk: Color
-
-    // Hairline and Night L1/L2 surface rims (`ADR-034`, Spec §1 & §3)
-    public let hairline: Color
-    public let cardRim: Color
-    public let sheetRim: Color
+    // Thumb-zone log pad fills, edges, high-contrast edges, and inks (`ADR-034`, Spec §1)
+    public let padFeedFill, padFeedEdge, padFeedHighContrastEdge, padFeedInk: Color
+    public let padDiaperFill, padDiaperEdge, padDiaperHighContrastEdge, padDiaperInk: Color
+    public let padSleepFill, padSleepEdge, padSleepHighContrastEdge, padSleepInk: Color
 
     // Disciplined data-visualization tones (`Ritam` charts only)
     public let chartDaySleep: Color
@@ -55,9 +44,12 @@ public struct NurseryPalette: Sendable {
     public let chartDiaperWet: Color
     public let chartDiaperDirty: Color
 
-    public var colorScheme: ColorScheme {
-        resolvedTheme == .night ? .dark : .light
-    }
+    private var surfaceTokens: RitamSurfaceTokens { RitamSurfaceTokens.tokens(for: resolvedTheme) }
+    public var colorScheme: ColorScheme { resolvedTheme == .night ? .dark : .light }
+    public var sheetBackground: Color { resolvedTheme == .night ? elevatedSurface : background }
+    public var hairline: Color { Color(hex: surfaceTokens.hairlineHex, alpha: surfaceTokens.hairlineOpacity) }
+    public var cardRim: Color { Color(hex: surfaceTokens.cardRimHex, alpha: surfaceTokens.cardRimOpacity) }
+    public var sheetRim: Color { Color(hex: surfaceTokens.cardRimHex, alpha: surfaceTokens.sheetRimOpacity) }
 
     public static let day = NurseryPalette(
         resolvedTheme: .day,
@@ -85,16 +77,16 @@ public struct NurseryPalette: Sendable {
         tintDelightInk: Color(hex: 0x6B4E00),
         padFeedFill: Color(hex: 0xF8DACA),
         padFeedEdge: Color(hex: 0xECC0A8),
+        padFeedHighContrastEdge: Color(hex: 0x7A3518),
         padFeedInk: Color(hex: 0x7A3518),
         padDiaperFill: Color(hex: 0xCDE6D7),
         padDiaperEdge: Color(hex: 0xA8D2B9),
+        padDiaperHighContrastEdge: Color(hex: 0x1F5B45),
         padDiaperInk: Color(hex: 0x1F5B45),
         padSleepFill: Color(hex: 0xDFD8F0),
         padSleepEdge: Color(hex: 0xC3B8E2),
+        padSleepHighContrastEdge: Color(hex: 0x4B3F78),
         padSleepInk: Color(hex: 0x4B3F78),
-        hairline: Color(hex: 0x2D2433, alpha: 0.10),
-        cardRim: Color(hex: 0x2D2433, alpha: 0.14),
-        sheetRim: Color(hex: 0x2D2433, alpha: 0.10),
         chartDaySleep: Color(hex: 0x7A6CAE),
         chartNightSleep: Color(hex: 0x4B3F78),
         chartFeedMarker: Color(hex: 0xB0603A),
@@ -129,16 +121,16 @@ public struct NurseryPalette: Sendable {
         tintDelightInk: Color(hex: 0xE8D9A8),
         padFeedFill: Color(hex: 0x2A2420),
         padFeedEdge: Color(hex: 0xE5C3A6),
+        padFeedHighContrastEdge: Color(hex: 0xE5C3A6),
         padFeedInk: Color(hex: 0xE5C3A6),
         padDiaperFill: Color(hex: 0x1B2420),
         padDiaperEdge: Color(hex: 0xA9C9B4),
+        padDiaperHighContrastEdge: Color(hex: 0xA9C9B4),
         padDiaperInk: Color(hex: 0xA9C9B4),
         padSleepFill: Color(hex: 0x26223A),
         padSleepEdge: Color(hex: 0xCFC6EA),
+        padSleepHighContrastEdge: Color(hex: 0xCFC6EA),
         padSleepInk: Color(hex: 0xCFC6EA),
-        hairline: Color(hex: 0xE4E6E1, alpha: 0.07),
-        cardRim: Color(hex: 0xE4E6E1, alpha: 0.07),
-        sheetRim: Color(hex: 0xE4E6E1, alpha: 0.10),
         chartDaySleep: Color(hex: 0xBDB3DA),
         chartNightSleep: Color(hex: 0x958BB8),
         chartFeedMarker: Color(hex: 0xE5C3A6),
@@ -147,9 +139,7 @@ public struct NurseryPalette: Sendable {
         chartDiaperDirty: Color(hex: 0xD4A584)
     )
 
-    public static func palette(for theme: ResolvedTheme) -> NurseryPalette {
-        theme == .day ? .day : .night
-    }
+    public static func palette(for theme: ResolvedTheme) -> NurseryPalette { theme == .day ? .day : .night }
 
     public func accent(for kind: EventKind) -> Color {
         switch kind {
@@ -178,32 +168,29 @@ public struct NurseryPalette: Sendable {
         }
     }
 
-    public func padFill(for kind: EventKind) -> Color {
+    public func padTokens(for kind: EventKind, increasedContrast: Bool = false) -> NurseryPadTokens {
         switch kind {
-        case .feed: return padFeedFill
-        case .diaper: return padDiaperFill
-        case .sleep: return padSleepFill
-        case .tummyTime: return tintDelight
+        case .feed:
+            return .init(
+                fill: padFeedFill, edge: increasedContrast ? padFeedHighContrastEdge : padFeedEdge, ink: padFeedInk
+            )
+        case .diaper:
+            return .init(
+                fill: padDiaperFill, edge: increasedContrast ? padDiaperHighContrastEdge : padDiaperEdge,
+                ink: padDiaperInk
+            )
+        case .sleep:
+            return .init(
+                fill: padSleepFill, edge: increasedContrast ? padSleepHighContrastEdge : padSleepEdge, ink: padSleepInk
+            )
+        case .tummyTime:
+            return .init(fill: tintDelight, edge: tintDelightInk, ink: tintDelightInk)
         }
     }
+}
 
-    public func padEdge(for kind: EventKind) -> Color {
-        switch kind {
-        case .feed: return padFeedEdge
-        case .diaper: return padDiaperEdge
-        case .sleep: return padSleepEdge
-        case .tummyTime: return tintDelightInk
-        }
-    }
-
-    public func padInk(for kind: EventKind) -> Color {
-        switch kind {
-        case .feed: return padFeedInk
-        case .diaper: return padDiaperInk
-        case .sleep: return padSleepInk
-        case .tummyTime: return tintDelightInk
-        }
-    }
+public struct NurseryPadTokens: Sendable {
+    public let fill, edge, ink: Color
 }
 
 /// Strict spacing, hit-target, and concentric corner-radius scale (`ADR-024`, `ADR-034`).
