@@ -95,6 +95,9 @@ Zadržavamo sva 4 ekrana aplikacije, ali mamama **ne** dajemo dugačke liste zad
 3. **Šta ti je stvarno korisno:** Koji deo aplikacije si najviše otvarala u prvih 7 dana (`Početna`, `Ritam`, `Nauka`, `Zapisi` ili deljenje `Za smenu` / `Razglednica`)?
 4. **Jedna stvar za popravku:** Ako bismo sutra smeli da popravimo samo jednu sitnicu za tebe, šta bi to bilo?
 
+### Najvažnije pitanje (Odluka osnivača #16)
+- **Da li te je aplikacija smirila?** I: *Koji broj si želela da ti neko objasni („da li je ovo u redu?“)?*
+
 ### Posle 21 dana (završni kratki upitnik)
 1. **Navika i poverenje:** Da li bi nastavila da koristiš Mali Ritam i preporučila ga drugarici koja uskoro dobija bebu? Zašto da ili zašto ne?
 2. **Deljenje sa porodicom:** Da li si koristila `Za smenu`, `Za pregled` ili `Dnevnu razglednicu` — i kako je reagovao partner, baka ili pedijatar?
@@ -141,6 +144,16 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ---
 
+## 6a. Vizija proizvoda (Odluka osnivača #16 · `ADR-029`, 29. nov 2026)
+
+- **Tri stuba:** *Beleži* (gotovo) · *Razumi* (nedostaje — glavna praznina) · *Pitaj* (AI, `v1.2`).
+- **Umirivanje kroz uzrasne raspone:** broj bebe + objavljeni raspon za uzrast + izvor (npr. NSF: 14–17 h sna za 0–3 meseca). I dalje bez presuda („sve je u redu“), bez ocena, nizova i alarma. Svaki raspon pregleda pedijatar.
+- **„Kada sledeće?“:** tiha rečenica na `Početna` („budna 1 h 10 min · bebe ovog uzrasta često postanu pospane posle 60–90 min“), bez obaveštenja.
+- **Hranjenje:** podržavamo dojenje, adaptirano mleko i kombinovano podjednako — bez osude.
+- **AI saputnik:** posebna mala pretplata (menja `ADR-028`); osnova besplatna, Pro jednokratan, 24 vodiča za noćne strahove besplatna. Pre AI u EU: konsultacija o medicinskim uređajima (MDR).
+- **Signal iz prototipa:** sestri se beleženje svidelo, ali je htela da zna „da li je to u redu?“.
+- Detalji: [`../docs/design/2026-11-29-product-vision-and-gap-analysis.md`](../docs/design/2026-11-29-product-vision-and-gap-analysis.md)
+
 ## 7. Parking za posle verzije 1.0 (zaključan raspored po talasima — `ADR-022`, `ADR-023`, `ADR-026`, `ADR-027` i `ADR-028`)
 
 Verzija `1.0.0` (sa `WOW-001`–`004` po `ADR-027`) ostaje zaključana za TestFlight i pilot sa mamama (4–6 nedelja besplatnog prozora za prve ocene). Sve istražene potrebe mama iz sveta raspoređene su u 4 mirna, strogo dozirana talasa u [Specifikaciji 08](docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md):
@@ -150,6 +163,6 @@ Verzija `1.0.0` (sa `WOW-001`–`004` po `ADR-027`) ostaje zaključana za TestFl
    - **Jednokratni porodični `Mali Ritam Pro` (`$9.99 USD` RS / `€24.99` EU / `$24.99` SAD, *Data Not Collected*):** Rutinska iCloud (`CKShare`) sinhronizacija između dva iPhone-a (samo hranjenje, spavanje i pelene — privatne beleške nikad ne idu na oblak), pregled izmuzanja/zaliha i težine novorođenčeta, `30–365` dana Ritma + prstenovi rasta za štampu, 1-strani PDF za pedijatra (sa automatski ubačenim pitanjima za lekara i 1 besplatnim probnim PDF-om), blizanci/više beba uz uporedni prikaz, šabloni za smenu (`Tata`, `Baka`, `Dadilja`) i topla ćilibarna noćna tema + opcioni dnevni papirni šejder proverenog kontrasta (`watchOS` ostaje van `1.1.0`).
 2. **Talas 2 — Verzija `1.2.0` (*Nauka 24/7, objedinjeni Mirni AI saputnik i briga o mami — `ADR-027` + `ADR-028`*):**
    - **Besplatno zauvek za sve mame (`0` podataka napušta telefon):** Objedinjeni brzi vodič od **24 najčešća pitanja i noćna straha** u `Nauka` (100% bez interneta, uz potpis pedijatra i patronažne sestre + trenutni `0 s` sigurnosni zid za znake uzbune), deljive **Nežne naučne kartice za porodicu i bake** za Viber/WhatsApp (*voda/čaj pre 6m, promaja i utopljavanje, široki povoj, bezbedan krevetac*), strogo privatni **Mamin mirni kutak** (oporavak posle porođaja/carskog reza + 1-dodir *„Tihi signal“* poruka partneru, potpuno zaključan na telefonu kao `Dnevna nega`), brzi čipovi za beleške u 1 dodir i nova dnevna stanja ježića (`morningStretch`/`tuckedLeaf` + dnevni dodir ježića).
-   - **Uključeno u jednokratni `Mali Ritam Pro` bez doplate (`ADR-028`):** **Mirni AI saputnik 24/7** sa tihim glasovnim mikrofonom i transkripcijom (srpska ekavica preko Cloudflare Whisper-a bez čuvanja zvuka + engleski direktno na telefonu, uz svestan ručni klik na `Pitaj`), pametnim čipovima i kratkim poljem za pitanje — čita samo anonimne brojeve i 5-dnevne/7-dnevne obrasce same bebe (nikad ime bebe, beleške ni `Dnevnu negu`), odmah prikazuje pilulu transparentnosti + uspavanog/čitalačkog ježića dok slaže jednu mirnu 3-delnu karticu (Gemini 2.5 Flash uz GPT-4.1-mini rezervu, fer granica `15/dan · 100/mes` uz automatski oflajn povratak) i čisto prelazi App Store oznaku na *„Data Not Linked to You“* uz jednokratnu jasnu saglasnost i regionalni prekidač za bezbedan pilot.
+   - **Posebna mala AI pretplata (`ADR-029` menja `ADR-028`; ranije: uključeno u Pro bez doplate):** **Mirni AI saputnik 24/7** sa tihim glasovnim mikrofonom i transkripcijom (srpska ekavica preko Cloudflare Whisper-a bez čuvanja zvuka + engleski direktno na telefonu, uz svestan ručni klik na `Pitaj`), pametnim čipovima i kratkim poljem za pitanje — čita samo anonimne brojeve i 5-dnevne/7-dnevne obrasce same bebe (nikad ime bebe, beleške ni `Dnevnu negu`), odmah prikazuje pilulu transparentnosti + uspavanog/čitalačkog ježića dok slaže jednu mirnu 3-delnu karticu (Gemini 2.5 Flash uz GPT-4.1-mini rezervu, fer granica `15/dan · 100/mes` uz automatski oflajn povratak) i čisto prelazi App Store oznaku na *„Data Not Linked to You“* uz jednokratnu jasnu saglasnost i regionalni prekidač za bezbedan pilot.
 3. **Talas 3 — Verzija `1.3.0` (*Od 5. do 18. meseca i opcioni Apple Watch*):** Privremeni režim **Pojačano praćenje i udobnost** za dane sa temperaturom (čisto činjenična temperatura, mokre pelene i lične beleške — **nula doziranja lekova i nula alarma**), mirni dnevnik **Prve hrane i 9 glavnih alergena** (osnovni dnevnik i zaključavanje namirnice posle reakcije besplatni; 1-strani PDF za alergologa u `Pro`), povezano beleženje trostrukog hranjenja (`dojenje + dohrana + pumpica`) i opcioni `watchOS` dodatak u `Pro`.
 4. **Talas 4 — Verzija `1.4.0` i uslovna `2.0.0`:** Štampana porodična knjiga uspomena za 1. rođendan (*Boshi Techo* PDF u `Pro` na samom telefonu, bez čuvanja slika u bazi), a `v2.0` (`Stage D` deljenje između iPhone i Android telefona uz *PiyoSup* kodove za bake/dadilje) gradi se **isključivo ako se ispune sva 3 stroga uslova**: `>= 12.000–15.000` mesečno aktivnih korisnika, potvrđen cenovni test i otvoren srpski `d.o.o.`.
