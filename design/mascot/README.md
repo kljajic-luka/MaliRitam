@@ -3,6 +3,8 @@
 > **Status:** Character direction **LOCKED** (Founder Decision #3 & #11, `2026-11-25`, [`ADR-024`](../../ios/DECISIONS.md)). **Shipped in Session 11 (`PREMIUM-UI-011`):** all 16 required Day/Night transparent PNG imagesets (`mascot_<state>_<day|night>.imageset`, `@2x`/`@3x`, `46–80 KB` each, `953.9 KB` / `0.93 MB` total <= `2.0 MB` budget) are integrated under `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/` and rendered by `MascotView.swift`. Optional `peek` was skipped for Build #2 per Session 11 Founder Gate.
 > **Session 1 Scope Note (historical):** Documentation and pipeline contract only were committed in Session 1. Raw source JPEGs are preserved as staging masters in [`incoming/`](incoming/) (never bundled into the app target).
 
+> **Build #1 redesign (`ADR-034`, 2026-11-29):** the hedgehog becomes a layered rig with a belly warp and AI-made one-shot clips (12 fps frame sequences); mascot budget raised to **≤ 10 MB**; Home keeps the small hedgehog after the first entry. Art brief: [`2026-11-29-build1-art-and-animation-brief.md`](2026-11-29-build1-art-and-animation-brief.md); behaviour: [`../../docs/design/2026-11-29-build1-premium-redesign-spec.md`](../../docs/design/2026-11-29-build1-premium-redesign-spec.md) §7. Where this README conflicts, `ADR-034` wins.
+
 ---
 
 ## 1. Locked Character Brief — Gouache Hedgehog 02
