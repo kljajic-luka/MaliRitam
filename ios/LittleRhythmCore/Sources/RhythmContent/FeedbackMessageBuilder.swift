@@ -28,6 +28,43 @@ public enum FeedbackMessageBuilder {
         }
     }
 
+    public static func resolvedThemeTitle(_ theme: ResolvedTheme, locale: AppLocale) -> String {
+        switch theme {
+        case .day:
+            return locale == .srLatn ? "Dan (Jutarnji lan)" : "Day (Morning Linen)"
+        case .night:
+            return locale == .srLatn ? "Noć (Noćni mir)" : "Night (Night Calm)"
+        }
+    }
+
+    public static func formatDeviceFooter(
+        _ footer: FeedbackDeviceFooter,
+        locale: AppLocale
+    ) -> String {
+        let isSerbian = locale == .srLatn
+        let reduceMotionValue =
+            isSerbian
+            ? (footer.reduceMotionEnabled ? "uključeno" : "isključeno")
+            : (footer.reduceMotionEnabled ? "on" : "off")
+        let themeValue = resolvedThemeTitle(footer.resolvedTheme, locale: locale)
+
+        return [
+            isSerbian
+                ? "Podaci o uređaju (bez podataka o bebi):"
+                : "Device details (no baby data):",
+            isSerbian ? "- Aplikacija: \(footer.appVersionBuild)" : "- App: \(footer.appVersionBuild)",
+            isSerbian ? "- iOS: \(footer.iosVersion)" : "- iOS: \(footer.iosVersion)",
+            isSerbian ? "- Model: \(footer.deviceModel)" : "- Model: \(footer.deviceModel)",
+            isSerbian
+                ? "- Veličina teksta: \(footer.dynamicTypeSize)"
+                : "- Dynamic Type: \(footer.dynamicTypeSize)",
+            isSerbian
+                ? "- Smanjeni pokreti: \(reduceMotionValue)"
+                : "- Reduce Motion: \(reduceMotionValue)",
+            isSerbian ? "- Prikaz: \(themeValue)" : "- Appearance: \(themeValue)",
+        ].joined(separator: "\n")
+    }
+
     public static func formatAnonymousSummary(
         _ summary: AnonymousFeatureSummary,
         locale: AppLocale
@@ -50,19 +87,31 @@ public enum FeedbackMessageBuilder {
         return (headerLines + featureFlagLines(summary, locale: locale) + [uxLine]).joined(separator: "\n")
     }
 
+    public static func formatStandaloneAnonymousSummary(
+        _ summary: AnonymousFeatureSummary,
+        deviceFooter: FeedbackDeviceFooter? = nil,
+        locale: AppLocale
+    ) -> String {
+        var blocks = [formatAnonymousSummary(summary, locale: locale)]
+        if let deviceFooter {
+            blocks.append(formatDeviceFooter(deviceFooter, locale: locale))
+        }
+        return blocks.joined(separator: "\n\n")
+    }
+
     public static func uxHealthLine(_ totals: UXFrictionTotals, locale: AppLocale) -> String {
         if locale == .srLatn {
             return "- UX zdravlje (14d): poništi \(totals.rapidUndoCount)"
                 + " · napušteno \(totals.sheetAbandonCount)"
                 + " · brza izmena \(totals.immediateEditCount)"
                 + " · dupli dodir \(totals.doubleTapDebounceCount)"
-                + " · noć \(totals.nightFrictionCount)"
+                + " · dan \(totals.dayFrictionCount) / noć \(totals.nightFrictionCount)"
         }
         return "- UX health (14d): undo \(totals.rapidUndoCount)"
             + " · abandon \(totals.sheetAbandonCount)"
             + " · quick edit \(totals.immediateEditCount)"
             + " · double-tap \(totals.doubleTapDebounceCount)"
-            + " · night \(totals.nightFrictionCount)"
+            + " · day \(totals.dayFrictionCount) / night \(totals.nightFrictionCount)"
     }
 
     public static func buildMessage(
@@ -70,6 +119,8 @@ public enum FeedbackMessageBuilder {
         userNote: String?,
         includeSummary: Bool,
         summary: AnonymousFeatureSummary,
+        includeDeviceFooter: Bool = false,
+        deviceFooter: FeedbackDeviceFooter? = nil,
         locale: AppLocale
     ) -> String {
         var lines: [String] = [
@@ -87,6 +138,11 @@ public enum FeedbackMessageBuilder {
                 let label = locale == .srLatn ? "Poruka" : "Note"
                 lines.append("\(label): \(trimmed)")
             }
+        }
+
+        if includeDeviceFooter, let deviceFooter {
+            lines.append("")
+            lines.append(formatDeviceFooter(deviceFooter, locale: locale))
         }
 
         if includeSummary {

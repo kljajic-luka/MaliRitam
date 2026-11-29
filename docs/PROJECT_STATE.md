@@ -7,13 +7,13 @@
 - **Last updated (UTC):** `2026-11-29`
 - **Release target:** `v1.0.0` → TestFlight **Build #1** (target: Apple approval + ~5 days) → founder iPhone 3–5 nights → **Wave 1** (5 close moms) → pediatrician skim of `Nauka` → **Wave 2** (10–15 moms, January) → App Store in Serbia/Balkans first. US/UK/EU/CH debut waits for `v1.1`.
 - **Freeze:** Light freeze before the pilot (`Founder Decision #13`); 3 a.m. Calm UX polish allowed (`Founder Decision #14`).
-- **Build #1 contains:** `ADR-024`–`ADR-027` (Calm Premium v3, Tactile Craft v4, 3 a.m. Forgiveness, Signature WOW), SQLite schema `v3`, zero DDL changes since `v3`.
+- **Build #1 contains:** `ADR-024`–`ADR-027` + `ADR-029` (Calm Premium v3, Tactile Craft v4, 3 a.m. Forgiveness, Signature WOW, private `UXFrictionCounters.json`), SQLite schema `v3`, zero DDL changes since `v3`.
 - **Later, design-only:** `v1.1` (CloudKit partner sharing, `Mali Ritam Pro`, Ritam Concept C — `Founder Decision #15`); `v1.2.0` AI companion (`ADR-028`) changes nothing in `v1.0`/`v1.1`.
 
 ## Now
 
-1. **Calm UX & Premium Polish wave (Account A):** `Founder Decision #14` (`PR-A` `#69`, `PR-B` `#71`, `PR-C` `#72`, `PR-D + PR-E` `CALM-UX-004`), feed-saved confirmation (`#77`), and Premium Polish Session 2 (`#78`) ready/landed; next: pre-pilot readiness queue (`#2`–`#5`) and any agreed post-review polish.
-2. **Pre-pilot queue (`Founder Decision #13`, items #2–#5):** calm backup nudge + welcome warning (A), MetricKit crash signature in diagnostics (B/A), pilot kit + TestFlight metadata in `docs/pilot/` (C), privacy-page support-inbox fix (C).
+1. **Calm UX & Premium Polish wave (Account A):** `Founder Decision #14` (`PR-A` `#69`, `PR-B` `#71`, `PR-C` `#72`, `PR-D + PR-E` `#80`), feed-saved confirmation (`#77`), Premium Polish Session 2 (`#78`), and Premium Polish Session 3 (`feat/premium-polish-session-3`: Settings split & native grouped list, Note to the maker opt-in device footer, `ADR-029` `UXFrictionCounters.json` + anonymous summary copy + review-prompt hook) implemented/in review.
+2. **Pre-pilot & Build #1 readiness queue (`Founder Decision #13` + `docs/plans/2026-11-29-five-of-five-roadmap.md`):** calm backup nudge + welcome warning (A), MetricKit/OSLog pilot diagnostics (B/A), pilot kit + TestFlight metadata in `docs/pilot/` (C), release traceability & App Manager key (C), and privacy-page support-inbox fix (C).
 3. **Build #1:** after Apple approval, iPad Safari setup per [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1 (App Name, Bundle IDs/App Group, 7 GitHub Secrets, `site/` deploy) → run `.github/workflows/testflight-upload.yml`.
 
 ## Blockers

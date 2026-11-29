@@ -164,7 +164,8 @@ public struct AnonymousFeatureSummary: Equatable, Sendable {
         events: [BabyEvent],
         activeTimers: FeedbackActiveTimers = FeedbackActiveTimers(),
         timeZone: TimeZone,
-        now: Date = Date()
+        now: Date = Date(),
+        uxFrictionOverride: UXFrictionTotals? = nil
     ) -> AnonymousFeatureSummary {
         let activeDays = FeedbackPromptEligibility.countActiveLoggedDays(events: events, timeZone: timeZone)
         let usage = preferences.feedbackFeatureUsage
@@ -191,7 +192,7 @@ public struct AnonymousFeatureSummary: Equatable, Sendable {
             usedHandoff: usage.usedHandoff,
             usedCheckup: usage.usedCheckup,
             usedBackup: usage.usedBackup || preferences.lastBackupExportedAtUtc != nil,
-            uxFriction: preferences.uxFrictionTracker.totals(asOf: now, timeZone: timeZone)
+            uxFriction: uxFrictionOverride ?? preferences.uxFrictionTracker.totals(asOf: now, timeZone: timeZone)
         )
     }
 }

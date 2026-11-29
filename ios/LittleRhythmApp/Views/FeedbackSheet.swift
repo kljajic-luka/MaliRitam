@@ -5,8 +5,8 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Warm, 15-second, zero-login, 100% offline-safe feedback sheet using native iOS ShareLink.
-/// Keeps `"Data Not Collected"`, zero third-party SDKs, and Quiet Bedside Notebook calm intact.
+/// Warm, 15-second, zero-login, 100% offline-safe "Note to the maker" sheet using native iOS ShareLink.
+/// Keeps `"Data Not Collected"`, opt-in full-preview device footer (`16.11`), and Quiet Bedside Notebook calm intact.
 public struct FeedbackSheet: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -18,6 +18,7 @@ public struct FeedbackSheet: View {
 
     @State private var selectedTopic: FeedbackTopic?
     @State private var optionalNote: String = ""
+    @State private var includeDeviceFooter: Bool = false
     @State private var includeAnonymousSummary: Bool = false
     @State private var isPreviewExpanded: Bool = false
     @State private var copiedConfirmation: Bool = false
@@ -37,18 +38,29 @@ public struct FeedbackSheet: View {
         cachedSummary ?? store.buildAnonymousFeatureSummary()
     }
 
+    private var currentDeviceFooter: FeedbackDeviceFooter {
+        store.buildFeedbackDeviceFooter(
+            dynamicTypeSize: dynamicTypeSize,
+            reduceMotion: reduceMotion,
+            resolvedTheme: palette.resolvedTheme
+        )
+    }
+
     private var shareableMessageText: String {
         FeedbackMessageBuilder.buildMessage(
             topic: selectedTopic,
             userNote: optionalNote,
             includeSummary: includeAnonymousSummary,
             summary: resolvedSummary,
+            includeDeviceFooter: includeDeviceFooter,
+            deviceFooter: currentDeviceFooter,
             locale: locale
         )
     }
 
     public var body: some View {
         let messageText = shareableMessageText
+        let deviceFooterText = FeedbackMessageBuilder.formatDeviceFooter(currentDeviceFooter, locale: locale)
 
         NavigationStack {
             ScrollView {
@@ -56,8 +68,22 @@ public struct FeedbackSheet: View {
                     makerReassuranceCard
                     topicPickerSection
                     optionalNoteSection
+                    FeedbackDeviceFooterSection(
+                        l10n: l10n,
+                        palette: palette,
+                        deviceFooterText: deviceFooterText,
+                        includeDeviceFooter: $includeDeviceFooter
+                    )
                     anonymousSummarySection(previewText: messageText)
-                    actionButtonsSection(messageText: messageText)
+                    FeedbackActionButtonsSection(
+                        l10n: l10n,
+                        palette: palette,
+                        messageText: messageText,
+                        copiedConfirmation: copiedConfirmation,
+                        copyHapticCount: copyHapticCount
+                    ) {
+                        copyFeedbackMessage(messageText)
+                    }
                     feedbackBoardLinkSection
                 }
                 .padding(.horizontal, NotebookSpacing.screenInset)
@@ -92,8 +118,6 @@ public struct FeedbackSheet: View {
     }
 }
 
-// MARK: - Sections
-
 extension FeedbackSheet {
     private var makerReassuranceCard: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -120,9 +144,7 @@ extension FeedbackSheet {
 
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: NotebookSpacing.xs) {
-                    ForEach(FeedbackTopic.allCases) { topic in
-                        topicChip(topic)
-                    }
+                    ForEach(FeedbackTopic.allCases) { topic in topicChip(topic) }
                 }
             } else {
                 LazyVGrid(
@@ -132,9 +154,7 @@ extension FeedbackSheet {
                     ],
                     spacing: NotebookSpacing.xs
                 ) {
-                    ForEach(FeedbackTopic.allCases) { topic in
-                        topicChip(topic)
-                    }
+                    ForEach(FeedbackTopic.allCases) { topic in topicChip(topic) }
                 }
             }
         }
@@ -162,6 +182,7 @@ extension FeedbackSheet {
                 .foregroundStyle(palette.secondaryText)
 
             notebookTextField(l10n.feedbackNotePlaceholder, text: $optionalNote, palette: palette, axis: .horizontal)
+                .accessibilityLabel(l10n.feedbackNoteSectionTitle)
         }
     }
 
@@ -176,9 +197,7 @@ extension FeedbackSheet {
                 .foregroundStyle(palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if includeAnonymousSummary {
-                uxHealthSnapshotBox
-            }
+            if includeAnonymousSummary { uxHealthSnapshotBox }
 
             NotebookHairlineDivider(palette: palette)
 
@@ -232,54 +251,6 @@ extension FeedbackSheet {
         )
         .accessibilityIdentifier("feedback.uxHealthLine")
         .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
-    }
-
-    private func actionButtonsSection(messageText: String) -> some View {
-        VStack(spacing: NotebookSpacing.sm) {
-            ShareLink(item: messageText) {
-                Label {
-                    Text(l10n.feedbackShareAction)
-                } icon: {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.headline.weight(.semibold))
-                }
-                .font(.headline.weight(.semibold))
-                .foregroundStyle(palette.onAccentText)
-                .multilineTextAlignment(.center)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
-                .padding(.horizontal, NotebookSpacing.md)
-                .padding(.vertical, NotebookSpacing.sm)
-                .background(
-                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                        .fill(palette.accent)
-                )
-            }
-            .buttonStyle(PressableButtonStyle())
-
-            Button {
-                copyFeedbackMessage(messageText)
-            } label: {
-                Label {
-                    Text(copiedConfirmation ? l10n.feedbackCopiedConfirmation : l10n.feedbackCopyAction)
-                } icon: {
-                    Image(systemName: copiedConfirmation ? "checkmark" : "doc.on.doc")
-                        .font(.headline.weight(.semibold))
-                        .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace.downUp.byLayer))
-                }
-                .frame(maxWidth: .infinity, alignment: .center)
-            }
-            .buttonStyle(
-                NotebookSecondaryActionRowStyle(
-                    palette: palette,
-                    minHeight: NotebookSpacing.actionRowMinHeight,
-                    foregroundColor: palette.accent
-                )
-            )
-            .motion(.select, value: copiedConfirmation)
-            .haptic(.selection, trigger: copyHapticCount)
-        }
     }
 
     @ViewBuilder

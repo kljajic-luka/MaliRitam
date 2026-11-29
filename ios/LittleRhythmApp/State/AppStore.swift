@@ -79,6 +79,7 @@ public final class AppStore {
     var service: EventService
     var careService: CareTherapyService?
     var repository: (any EventRepository & CareRepository)?
+    var uxFrictionStore: UXFrictionStore?
     let clock: any Clock
     let haptics: NurseryHaptics
     private let liveActivity: SleepLiveActivityController
@@ -88,6 +89,7 @@ public final class AppStore {
     public var focusedScienceArticleId: ScienceArticleID? = nil
 
     public private(set) var preferences: UserPreferences
+    public private(set) var uxFrictionTracker: UXFrictionTracker = UXFrictionTracker()
     public private(set) var babyProfile: BabyProfile
     public private(set) var developmentalStage: DevelopmentalStage?
     public private(set) var currentSchemaVersion: Int = 3
@@ -127,6 +129,7 @@ public final class AppStore {
         service: EventService,
         careService: CareTherapyService? = nil,
         repository: (any EventRepository & CareRepository)? = nil,
+        uxFrictionStore: UXFrictionStore? = nil,
         clock: any Clock = SystemClock(),
         haptics: NurseryHaptics? = nil,
         liveActivity: SleepLiveActivityController? = nil,
@@ -135,6 +138,7 @@ public final class AppStore {
         self.service = service
         self.careService = careService
         self.repository = repository
+        self.uxFrictionStore = uxFrictionStore ?? service.uxFrictionStore
         self.clock = clock
         self.haptics = haptics ?? NurseryHaptics()
         self.liveActivity = liveActivity ?? SleepLiveActivityController()
@@ -344,6 +348,7 @@ public final class AppStore {
             let tz = clock.timeZone
 
             preferences = prefs
+            await syncUXFrictionStoreAfterReload(legacyPreferences: prefs, at: now, timeZone: tz)
             babyProfile = profile
             developmentalStage = RhythmEngine.developmentalStage(
                 birthDateIso: profile.birthDateIso,
@@ -1400,6 +1405,7 @@ public final class AppStore {
 
         do {
             try await service.eraseAllData()
+            resetUXFrictionTrackerInMemory()
             DatabaseLocator.purgeTemporaryExportFiles()
             DatabaseLocator.purgeVisualExportTempFiles()
             pendingFirstLogSettle = false
@@ -1437,7 +1443,11 @@ public final class AppStore {
     func recordError(_ error: Error, category: DiagnosticCategory, operation: String) {
         DiagnosticsManager.shared.logError(category, operation: operation, error: error)
         lastErrorMessage = l10n.errorMessage(for: error)
-        Task { await recordUXFriction(.appError) }
+        if case ValidationError.duplicateSubmission = error {
+            Task { await recordUXFriction(.doubleTapDebounce) }
+        } else {
+            Task { await recordUXFriction(.appError) }
+        }
     }
 
     private func playUndoRewindHaptic() {
@@ -1490,6 +1500,14 @@ public final class AppStore {
 
     func mutatePreferencesInMemory(_ mutate: (inout UserPreferences) -> Void) {
         mutate(&preferences)
+    }
+
+    func replaceUXFrictionTrackerInMemory(_ next: UXFrictionTracker) {
+        uxFrictionTracker = next
+    }
+
+    func mutateUXFrictionTrackerInMemory(_ mutate: (inout UXFrictionTracker) -> Void) {
+        mutate(&uxFrictionTracker)
     }
 
     func postAccessibilityAnnouncement(_ text: String, delayMilliseconds: UInt64 = 0) {

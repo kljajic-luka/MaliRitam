@@ -5,7 +5,7 @@ extension L10n {
     // MARK: - Seamless Zero-SDK Feedback Loop
 
     public var feedbackSheetTitle: String {
-        pick("Pošalji utisak", "Send feedback")
+        pick("Poruka autoru", "Note to the maker")
     }
 
     public var feedbackMakerHeaderTitle: String {
@@ -39,6 +39,30 @@ extension L10n {
 
     public var feedbackNotePlaceholder: String {
         pick("Jedna rečenica ili ostavi prazno...", "One sentence, or leave blank...")
+    }
+
+    public var feedbackAttachDeviceFooterToggle: String {
+        pick("Dodaj podatke o uređaju", "Include device footer")
+    }
+
+    public var feedbackAttachDeviceFooterCaption: String {
+        pick(
+            """
+            Samo verzija aplikacije, iOS, model uređaja, veličina teksta, smanjeni pokreti \
+            i tema — bez ikakvih podataka o bebi.
+            """,
+            """
+            Only app version, iOS, device model, Dynamic Type, Reduce Motion, \
+            and Day/Night theme — zero baby data.
+            """
+        )
+    }
+
+    public var feedbackDeviceFooterPreviewTitle: String {
+        pick(
+            "Podaci o uređaju koji će biti dodati (ceo tekst):",
+            "Device footer that will be attached (shown in full):"
+        )
     }
 
     public var feedbackAttachSummaryToggle: String {
@@ -86,7 +110,7 @@ extension L10n {
     }
 
     public var settingsFeedbackRowTitle: String {
-        pick("Pošalji utisak autoru", "Share feedback with the maker")
+        pick("Poruka autoru", "Note to the maker")
     }
 
     public var settingsFeedbackRowSubtitle: String {

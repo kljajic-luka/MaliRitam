@@ -743,11 +743,12 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         return Self.clampedBottleVolumeMl(lastBottleVolumeMl)
     }
 
-    /// Returns a copy with transient resumed-timer metadata stripped for persistent backups.
+    /// Returns a copy with transient resumed-timer metadata and local friction counters stripped for backups.
     public func strippedForBackup() -> UserPreferences {
         var copy = self
         copy.resumedFeedMeta = nil
         copy.resumedSleepMeta = nil
+        copy.uxFrictionTracker = UXFrictionTracker()
         return copy
     }
 

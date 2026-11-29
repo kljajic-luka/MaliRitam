@@ -1,28 +1,23 @@
 # Session Handoff (Single-Session Hard-Stop Checkpoint)
 
-> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Calm UX audit](design/2026-11-28-calm-ux-audit-and-decisions.md)
+> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [ADRs](../ios/DECISIONS.md)
 
-- **Handoff:** 2026-11-29 · Account A · branch `feat/calm-copy-stale-hero-and-filter-peek` (`CALM-UX-004`) · base `origin/main` (`c28a23e`)
+- **Handoff:** 2026-11-29 · Account A · branch `feat/premium-polish-session-3` · base `origin/main` (`756b7b2`)
 - **Hardware:** iPad + iPhone only (no MacBook — never ask the Product Owner for local Mac/Xcode commands).
 
 ## Completed
 
-1. **PR #77 (`c28a23e`, merged):** Rebased `codex/feed-saved-confirmation` cleanly onto `#72` / `#78` / `#79`, verified `./scripts/check.sh --base origin/main`, and squash-merged to `main`.
-2. **PR-D + PR-E (`feat/calm-copy-stale-hero-and-filter-peek`, `CALM-UX-004`, zero DDL):**
-   - **D1 Stale hero (`> 24 h`):** Added pure `HomeFeedHeroPresentation` + `HomeDanasSummary.feedHeroPresentation()` (`RhythmDomain`), `SerbianFormatter.formatAbsoluteShortDateTime(_:referenceDate:displayTimeZone:locale:)` (`"23. nov u 16:21"` / `"Nov 23 at 16:21"`, bypassing `"juče"`), `@Test` coverage in `CalmCopyAndStaleHeroTests`, and `.title2` stale rendering in `HomeDanasBlock` (hiding the start/end qualifier, disabling `.numericText()` on stale dates across both hero and Rule R2 compact feed rows).
-   - **D2 Zapisi care row localization:** Confirmed PR #78 already moved `"Privatno"` and `"Arhivirano"` into `Localizable.xcstrings`, localized the last two `pick(...)` strings (`history.care.verbGiving` / `history.care.verbApplying`) in `HistoryTimelineRows.swift`, and removed `HistoryTimelineRows.swift` from `pick_allowlist` in `scripts/lint-copy.py`.
-   - **D3 Postcard punctuation:** Changed `"Pozdrav od nas!"` to `"Pozdrav od nas."` across all 3 branches of `FamilyPostcardFormatter.swift` (with SwiftLint-clean helpers), added `@Test` assertions in `CalmCopyAndStaleHeroTests`, and synced + flagged it for the Serbian proofreader in `ios/CLINICAL_AND_COPY_REVIEW_PACK.md` §5.3.
-   - **D4 Single empty-Home line:** Removed duplicate `homeDanasEmptyHint` (`"Još nema unosa za danas."`) from `HomeDanasBlock.swift`, keeping the single actionable hint under `"Poslednji zapisi"` (preserving existing UI tests).
-   - **PR-E Zapisi filter peek:** Dropped the outer clipping capsule in `HistoryFilterBar.swift`, gave each chip its own `surface` capsule + `strokeBorder` beneath the sliding accent pill, and added `.contentMargins` (`20 pt` leading / `32 pt` trailing) so the trailing chip visibly peeks.
+1. **Settings Split & Native Grouped List (`16.9`):** Removed `UtilitySheets.swift` and split into modular `<= 300`-line files (`ShiftHandoffSheet.swift`, `CheckupSheet.swift`, `Settings/SettingsSheet.swift` + section/sheet files); restyled Settings as native `.listStyle(.insetGrouped)` with `.textCase(nil)` headers and Day/Night v3 palette; migrated all inline `pick(...)` strings into `Localizable.xcstrings` (`L10n+SettingsSections.swift`) and removed `UtilitySheets.swift` from `scripts/lint-copy.py` `pick_allowlist`.
+2. **Note to the Maker + Opt-In Device Footer (`16.11`):** Restyled `SettingsSupportSection` `"Poruka autoru"` / `"Note to the maker"` row opening `FeedbackSheet`, added pure `FeedbackDeviceFooter` + `@MainActor FeedbackDeviceEnvironment`, and added opt-in `FeedbackDeviceFooterSection` (default OFF, full verbatim preview when ON, zero baby data).
+3. **On-Device Friction JSON Store + Review Hook + `ADR-029` (`16.12`):** Added `UXFrictionStore` (`Application Support/LittleRhythm/UXFrictionCounters.json`, `0o700` dir, `0o600` file, atomic `fsync`+rename, `FileProtectionType.complete`, `isExcludedFromBackup = true`, rolling 14-day day/night split, wiped on `EventService.eraseAllData()`), wired `ReviewPromptEligibility` suppression (`< 48 h` + `>= 3` rolling rapid undos) and `ValidationError.duplicateSubmission` -> `.doubleTapDebounce`, added `"Kopiraj anonimni sažetak"` / `"Copy anonymous summary"` (`SettingsAnonymousSummarySheet`), and recorded `ADR-029` in `ios/DECISIONS.md` (`"Data Not Collected"` intact, zero SQLite DDL).
 
 ## Verification
 
-- **PASS (Linux devbox):** `./scripts/check.sh --base origin/main`, `python3 scripts/check-docs-drift.py --base origin/main`, and `swiftc -parse -swift-version 6` across all modified/added Swift files (run `./scripts/check.sh` for live counts).
-- **PASS (Fresh-Context Account C `/independent-review` + `/premium-ui` rubric):** **`APPROVE WITH MINOR NOTES` (`40/40`)** — all 3 minor notes resolved (`CalmCopyAndStaleHeroTests` citations, pre-merge status wording, and Rule R2 compact-row stale `allowsNumericTransition` guard).
-- **BLOCKED (no Mac — iPad/iPhone only):** `xcodebuild`, iOS Simulator `XCUITest`, `performAccessibilityAudit()`, Codemagic simulator captures, and macOS-only `RhythmBackup` / `CoreTestRunner`.
-- **BLOCKED (needs TestFlight on iPhone):** Real-device 3 a.m. glare, haptic feel, and one-thumb ergonomics.
+- **PASS (WSL Ubuntu Swift `6.3.2`):** `./scripts/check.sh --base origin/main` (`exit 0`), `python3 scripts/check-docs-drift.py --base origin/main`, `swiftc -parse -swift-version 6` across all modified/added Swift files, and `scan_swift_metrics.py` confirming every split/refactored file stays `<= 300` lines (run `./scripts/check.sh` for live counts).
+- **PASS (Fresh-Context Account C `/independent-review` + `/premium-ui` rubric):** **`APPROVE` (`39/40`)** — all blocking findings (`@MainActor FeedbackDeviceEnvironment`, separate native `List` rows in `SettingsDiagnosticsHelpSection` & `SettingsComfortPrivacySection`) and all minor notes verified resolved directly on disk.
+- **BLOCKED (no Mac — iPad/iPhone only):** `xcodebuild`, iOS Simulator `XCUITest` (`SettingsAndFeedbackUITests`), `performAccessibilityAudit()`, Codemagic simulator captures, and macOS-only `RhythmBackup`.
+- **BLOCKED (needs TestFlight on iPhone):** Physical iPhone 3 a.m. Night glare, touch isolation, one-thumb reach, haptic feel, and live VoiceOver check.
 
 ## Next Single Mission
 
-1. **Docs PR:** Commit `docs/design/2026-11-28-premium-polish-wave-plan.md` and append Founder Decision #16 to `docs/FOUNDER_DECISIONS.md` once the file text is provided in chat.
-2. **Pre-Pilot Queue (`Founder Decision #13`, items `#2`–`#5`):** See [`docs/TASK_BOARD.md`](TASK_BOARD.md). Also update `LittleRhythmVisualQATests.swift` lines 54 & 73 (`"Spavanje je u toku"` / `"Dojenje u toku"` removed by PR #72) before the next Codemagic visual QA capture run.
+- TestFlight Build #1 readiness (follow `docs/plans/2026-11-29-five-of-five-roadmap.md` pre-pilot queue & `ios/QA_DEVICE_RUNBOOK.md` §1 once Apple Developer approval lands).

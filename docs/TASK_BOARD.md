@@ -4,20 +4,22 @@
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
 - **Last Updated (UTC):** `2026-11-29`
-- **Verified `main` Head:** Includes `#77` (feed-saved confirmation), `#72` (`CALM-UX-003` compact live timer surface), `#78` (Premium Polish Session 2), `#79` (docs diet), plus `PR-D + PR-E` (`feat/calm-copy-stale-hero-and-filter-peek`) in review — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
+- **Verified `main` Head:** Includes `#77` (feed-saved confirmation), `#72` (`CALM-UX-003`), `#78` (Premium Polish Session 2), `#79` (docs diet), `#80` (`CALM-UX-004`), `#81` (five-of-five roadmap), plus `feat/premium-polish-session-3` (Session 3) in review — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(Opening)* | `feat/calm-copy-stale-hero-and-filter-peek` | **Account A** *(CALM-UX-004 · PR-D + PR-E)* | Stale `> 24 h` feed hero (`@Test`), remaining Zapisi care row l10n, `"Pozdrav od nas."` + proofreader flag, 1-line empty Home, `HistoryFilterBar` peek | Verifying & requesting Account C review |
+| *(Pending merge approval)* | `feat/premium-polish-session-3` | **Account A** *(Premium Polish Session 3)* | Split `UtilitySheets.swift` (`<= 300` lines/file) + native grouped iOS Settings list, `"Poruka autoru"` / `"Note to the maker"` opt-in full-preview device footer, private `UXFrictionCounters.json` store (`ADR-029`, day/night split, complete protection, backup-excluded, wiped on Erase, review-prompt suppression), and preview-first `"Kopiraj anonimni sažetak"` row | Account C `APPROVE` (`39/40`); awaiting Founder merge approval |
 | **#67** | `feat/swift-playgrounds-ipad-export` | *(Parked Draft)* | Swift Playgrounds 4.7 export — parked (TestFlight is the real path; excludes widgets/App Group and adds conditional-compile branches) | Draft (Parked) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#81** | `36d9e4a` | **Account C** *(Audit Roadmap)* | **MERGED** — Five-of-five roadmap from 2026-11-29 architecture audit (`docs/plans/2026-11-29-five-of-five-roadmap.md`). |
+| **#80** | `756b7b2` | **Account A** *(CALM-UX-004 · PR-D + PR-E)* | **MERGED** — Stale `> 24 h` feed hero (`@Test`), remaining Zapisi care row l10n, `"Pozdrav od nas."` + proofreader flag, 1-line empty Home, `HistoryFilterBar` peek (`0` DDL). |
 | **#77** | `c28a23e` | **Account A** *(Feed Saved Confirmation)* | **MERGED** — Specific Undo capsule confirmation (`Hranjenje je sačuvano` / `Feed saved`) + VoiceOver parity + no-multiplier guard + UI tests ([design spec](design/2026-11-28-feed-saved-confirmation.md)); rebased cleanly onto `#72`/`#78`/`#79`; Account C `APPROVE` (`40/40`), `0` DDL. |
 | **#72** | `3e90bb3` | **Account A** *(CALM-UX-003 · PR-C)* | **MERGED** — `Founder Decision #14` PR-C: unified `HomeLiveTimerSurface` (`elevatedSurface`, `20 pt` radius, `0.5 pt` hairline, static `7 pt` dots), pure `HomeLiveTimerOrdering` + lossless `restoreSleepTimer`/`restoreFeedTimer` Undo, R1 own-line digits + `Leva \| Desna` toggle (`AX5` stacked), `48×48` `[•••]` sheets (`HomeLiveTimerMenuSheet`), Night Calm `21:00–07:00` tonal main buttons (WCAG AA checked in `lint-copy.py`), Rule R2 in `HomeDanasBlock`, `0` DDL. |
 | **#78** | `3bb9eac` | **Account A** *(Premium Polish Session 2)* | **MERGED** — 2-step onboarding (< 30 s, merged ADR-027 Circadian Welcome + local privacy, optional name + birth date, one-time Feed-pad hint via `UserPreferences.hasSeenFeedPadHint`, CSV import moved to Settings `settings.importCSV`), Zapisi sticky day headers with facts-only totals + `@ScaledMetric` aligned monospaced time column + swipe Delete into immediate Undo + quiet `"—"` empty gap days under `.all`, Nauka title/age-tag list -> dedicated reading page with always-visible citations & non-medical reminders (article copy verbatim), 12 new bilingual keys flagged for proofreader, `PremiumPolishSession2Tests`, Account C `APPROVE` (`39/40`), `0` DDL. |
@@ -65,7 +67,7 @@
 
 1. **Pre-Pilot Queue (`#2`–`#5`):** Calm backup nudge + welcome warning (`Account A`), MetricKit crash signature (`Account B/A`), pilot kit + TestFlight metadata in `docs/pilot/` with §1 Ritam & Day-7 caregiver questions (`Account C`), privacy-page support-inbox fix (`Account C`).
 2. **TestFlight Build #1 (`Apple approval + ~5 days`, `Account C` + Founder iPad Safari):** Upon Apple approval (contact Support ~4 Dec if pending) & `~1 Dec` Actions reset -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone `3–5` nights -> **Wave 1** (`5` close moms) -> pediatrician skim of `Nauka` -> **Wave 2** (`10–15` moms in January; success criteria: `0` data loss, `>= 60%` logging Day 14, `>= 70%` at 3 a.m.).
-3. **Post-Pilot (`Founder Decision #15`):** `/brainstorm` spec + ADR for **Ritam Concept C** (amending #11 solar rim to exports only, superseding v1.1 Clock Scrub loupe, keeping midnight as counting boundary), plus deferred file splits (`UtilitySheets.swift`), CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.
+3. **Post-Pilot (`Founder Decision #15`):** `/brainstorm` spec + ADR for **Ritam Concept C** (amending #11 solar rim to exports only, superseding v1.1 Clock Scrub loupe, keeping midnight as counting boundary), plus remaining deferred file splits (`AppStore.swift`, `CareTherapyViews.swift`, `BackupImportSheets.swift`), CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.
 
 ## Account Lane Ownership
 

@@ -18,12 +18,15 @@ public struct SettingsNightHelpersSection: View {
         self.store = store
     }
 
+    private var l10n: L10n { L10n(locale: locale) }
+
     public var body: some View {
         let tips = NightHelperTipsCatalog.tips(for: locale)
 
-        VStack(alignment: .leading, spacing: NotebookSpacing.md) {
+        Section {
             if let store {
-                forgivenessControlsCard(store: store)
+                feedAnchorRow(store: store)
+                manualStepRow(store: store)
             }
 
             DisclosureGroup(isExpanded: $isExpanded) {
@@ -35,7 +38,7 @@ public struct SettingsNightHelpersSection: View {
                         tipBlock(tip)
                     }
                 }
-                .padding(.top, NotebookSpacing.sm)
+                .padding(.top, NotebookSpacing.xs)
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
                     Image(systemName: "moon.stars")
@@ -45,7 +48,7 @@ public struct SettingsNightHelpersSection: View {
                         .accessibilityHidden(true)
 
                     Text(title)
-                        .titleRounded(.subheadline)
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(palette.primaryText)
                         .multilineTextAlignment(.leading)
                         .lineLimit(nil)
@@ -55,55 +58,62 @@ public struct SettingsNightHelpersSection: View {
             }
             .tint(palette.accent)
             .motion(.appear, value: isExpanded)
-            .padding(NotebookSpacing.md)
-            .notebookLedgerSurface(palette: palette)
+            .listRowBackground(palette.surface)
+            .listRowSeparatorTint(palette.border)
+        } header: {
+            Text(l10n.settingsNightHelpersSectionTitle)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(palette.secondaryText)
+                .textCase(nil)
         }
     }
 
-    private func forgivenessControlsCard(store: AppStore) -> some View {
-        let l10n = store.l10n
+    private func feedAnchorRow(store: AppStore) -> some View {
         let anchorBinding = Binding<FeedTimestampAnchor>(
             get: { store.preferences.feedTimestampAnchor },
             set: { newValue in Task { _ = await store.updateFeedTimestampAnchor(newValue) } }
         )
+
+        return VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
+            Text(store.l10n.settingsFeedAnchorTitle)
+                .font(.subheadline)
+                .foregroundStyle(palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Picker(store.l10n.settingsFeedAnchorTitle, selection: anchorBinding) {
+                Text(store.l10n.settingsFeedAnchorStart).tag(FeedTimestampAnchor.start)
+                Text(store.l10n.settingsFeedAnchorEnd).tag(FeedTimestampAnchor.end)
+            }
+            .pickerStyle(.segmented)
+            .haptic(.selection, trigger: store.preferences.feedTimestampAnchor)
+            .accessibilityIdentifier("settings.feedTimestampAnchor")
+        }
+        .padding(.vertical, NotebookSpacing.xxs)
+        .listRowBackground(palette.surface)
+        .listRowSeparatorTint(palette.border)
+    }
+
+    private func manualStepRow(store: AppStore) -> some View {
         let stepBinding = Binding<Int>(
             get: { UserPreferences.clampedManualTimeStepMinutes(store.preferences.manualTimeStepMinutes) },
             set: { newValue in Task { _ = await store.updateManualTimeStepMinutes(newValue) } }
         )
 
-        return VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                Text(l10n.settingsFeedAnchorTitle)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(palette.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Picker(l10n.settingsFeedAnchorTitle, selection: anchorBinding) {
-                    Text(l10n.settingsFeedAnchorStart).tag(FeedTimestampAnchor.start)
-                    Text(l10n.settingsFeedAnchorEnd).tag(FeedTimestampAnchor.end)
-                }
-                .pickerStyle(.segmented)
-                .haptic(.selection, trigger: store.preferences.feedTimestampAnchor)
-                .accessibilityIdentifier("settings.feedTimestampAnchor")
+        return VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
+            Text(store.l10n.settingsManualTimeStepTitle)
+                .font(.subheadline)
+                .foregroundStyle(palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Picker(store.l10n.settingsManualTimeStepTitle, selection: stepBinding) {
+                Text("5 min").tag(5)
+                Text("1 min").tag(1)
             }
-
-            NotebookHairlineDivider(palette: palette)
-
-            VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                Text(l10n.settingsManualTimeStepTitle)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(palette.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Picker(l10n.settingsManualTimeStepTitle, selection: stepBinding) {
-                    Text("5 min").tag(5)
-                    Text("1 min").tag(1)
-                }
-                .pickerStyle(.segmented)
-                .haptic(.selection, trigger: store.preferences.manualTimeStepMinutes)
-                .accessibilityIdentifier("settings.manualTimeStep")
-            }
+            .pickerStyle(.segmented)
+            .haptic(.selection, trigger: store.preferences.manualTimeStepMinutes)
+            .accessibilityIdentifier("settings.manualTimeStep")
         }
-        .padding(NotebookSpacing.md)
-        .notebookLedgerSurface(palette: palette)
+        .padding(.vertical, NotebookSpacing.xxs)
+        .listRowBackground(palette.surface)
+        .listRowSeparatorTint(palette.border)
     }
 
     private func tipBlock(_ tip: NightHelperTipsCatalog) -> some View {

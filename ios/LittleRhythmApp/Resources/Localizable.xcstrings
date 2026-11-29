@@ -1824,6 +1824,23 @@
         }
       }
     },
+    "checkup.displayTimeZoneNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display time zone: %@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vremenska zona prikaza: %@."
+          }
+        }
+      }
+    },
     "checkup.empty": {
       "extractionState": "manual",
       "localizations": {
@@ -1888,6 +1905,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Poslednja 3 dana"
+          }
+        }
+      }
+    },
+    "common.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopirano"
+          }
+        }
+      }
+    },
+    "common.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiraj"
           }
         }
       }
@@ -3439,6 +3490,40 @@
         }
       }
     },
+    "feedback.attachDeviceFooterCaption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only app version, iOS, device model, Dynamic Type, Reduce Motion, and Day/Night theme — zero baby data."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo verzija aplikacije, iOS, model uređaja, veličina teksta, smanjeni pokreti i tema — bez ikakvih podataka o bebi."
+          }
+        }
+      }
+    },
+    "feedback.attachDeviceFooterToggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include device footer"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj podatke o uređaju"
+          }
+        }
+      }
+    },
     "feedback.attachSummaryCaption": {
       "extractionState": "manual",
       "localizations": {
@@ -3520,6 +3605,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopiraj poruku"
+          }
+        }
+      }
+    },
+    "feedback.deviceFooterPreviewTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device footer that will be attached (shown in full):"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podaci o uređaju koji će biti dodati (ceo tekst):"
           }
         }
       }
@@ -3734,13 +3836,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share feedback with the maker"
+            "value": "Note to the maker"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pošalji utisak autoru"
+            "value": "Poruka autoru"
           }
         }
       }
@@ -3768,13 +3870,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send feedback"
+            "value": "Note to the maker"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pošalji utisak"
+            "value": "Poruka autoru"
           }
         }
       }
@@ -3881,6 +3983,23 @@
         }
       }
     },
+    "handoff.copyAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy handoff text"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiraj tekst za smenu"
+          }
+        }
+      }
+    },
     "handoff.disclaimer": {
       "extractionState": "manual",
       "localizations": {
@@ -3894,6 +4013,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ovo su samo zabeleženi unosi, ne ceo pregled dana."
+          }
+        }
+      }
+    },
+    "handoff.feedInProgressLocal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feed in progress (local timer running on this phone)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dojenje u toku (tajmer aktivan na ovom telefonu)"
           }
         }
       }
@@ -3931,6 +4067,23 @@
         }
       },
       "extractionState": "manual"
+    },
+    "handoff.privateCareExcluded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Private care records and notes are never included."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privatna evidencija nege i beleške se ne dele."
+          }
+        }
+      }
     },
     "handoff.recent.empty": {
       "extractionState": "manual",
@@ -6418,6 +6571,125 @@
         }
       }
     },
+    "settings.anonymousSummary.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymous summary copied"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonimni sažetak je kopiran"
+          }
+        }
+      }
+    },
+    "settings.anonymousSummary.copyAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy anonymous summary"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiraj anonimni sažetak"
+          }
+        }
+      }
+    },
+    "settings.anonymousSummary.notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing leaves this phone unless you choose to copy or share this text. Zero names, dates, notes, or daily care logs."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ništa ne napušta telefon osim ako ne kopiraš ili ne podeliš ovaj tekst. Bez imena, datuma, beleški i Dnevne nege."
+          }
+        }
+      }
+    },
+    "settings.anonymousSummary.rowSubtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14-day aggregate counters with zero baby data — shown in full before copying"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zbirni 14-dnevni brojači bez podataka o bebi — ceo tekst se prikazuje pre kopiranja"
+          }
+        }
+      }
+    },
+    "settings.anonymousSummary.rowTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy anonymous summary"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiraj anonimni sažetak"
+          }
+        }
+      }
+    },
+    "settings.anonymousSummary.shareAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share summary"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podeli sažetak"
+          }
+        }
+      }
+    },
+    "settings.anonymousSummary.sheetTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymous summary"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonimni sažetak"
+          }
+        }
+      }
+    },
     "settings.appearance.section": {
       "localizations": {
         "en": {
@@ -6469,6 +6741,125 @@
       },
       "extractionState": "manual"
     },
+    "settings.comfort.brainInsights": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brain micro-insights on Home"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikro-uvidi o razvoju mozga na Početnoj"
+          }
+        }
+      }
+    },
+    "settings.comfort.caregiverLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional local caregiver label (up to 32 chars)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciono ime osobe koja beleži (do 32 znaka)"
+          }
+        }
+      }
+    },
+    "settings.comfort.caregiverPlaceholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Mom, Dad"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Npr. Mama, Tata"
+          }
+        }
+      }
+    },
+    "settings.comfort.feedLiveActivity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock Screen nursing timer"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tajmer dojenja na zaključanom ekranu"
+          }
+        }
+      }
+    },
+    "settings.comfort.feedLiveActivityCaption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Displays only neutral side and elapsed time (\"Nursing · Left\"), without baby nickname or notes."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikazuje samo neutralnu stranu i vreme („Dojenje · Leva“), bez imena bebe i beleški."
+          }
+        }
+      }
+    },
+    "settings.comfort.homeWidget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Screen latest-records widget"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidžet poslednjih zapisa na početnom ekranu"
+          }
+        }
+      }
+    },
+    "settings.comfort.homeWidgetCaption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shares only 3 latest timestamps (feed, diaper, sleep) — zero baby name, zero notes, and zero private care items."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deli isključivo 3 poslednja vremena (hranjenje, pelena, spavanje) — bez imena bebe, beleški i privatne evidencije nege."
+          }
+        }
+      }
+    },
     "settings.comfort.section": {
       "localizations": {
         "en": {
@@ -6486,6 +6877,23 @@
       },
       "extractionState": "manual"
     },
+    "settings.comfort.tummyTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Tummy time on Home"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prikaži Vreme na stomaku na Početnoj"
+          }
+        }
+      }
+    },
     "settings.danger.section": {
       "localizations": {
         "en": {
@@ -6502,6 +6910,74 @@
         }
       },
       "extractionState": "manual"
+    },
+    "settings.diagnostics.haloBeba": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halo Beba (UNICEF Serbia)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halo Beba (UNICEF Srbija)"
+          }
+        }
+      }
+    },
+    "settings.diagnostics.prepareAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare zero-PII diagnostic bundle"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripremi dijagnostički paket (bez ličnih podataka)"
+          }
+        }
+      }
+    },
+    "settings.diagnostics.section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostics & medical help"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dijagnostika i medicinska pomoć"
+          }
+        }
+      }
+    },
+    "settings.diagnostics.shareAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share diagnostics"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podeli dijagnostiku"
+          }
+        }
+      }
     },
     "settings.erase.action": {
       "extractionState": "manual",
@@ -6567,6 +7043,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obrisati sve lokalne zapise?"
+          }
+        }
+      }
+    },
+    "settings.erase.continueAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavi"
+          }
+        }
+      }
+    },
+    "settings.erase.finalBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All records, profile details, care items, local counters, and active timers will be permanently erased from this phone."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svi zapisi, profil, stavke nege, lokalni brojači i aktivni tajmeri biće trajno obrisani sa ovog telefona."
+          }
+        }
+      }
+    },
+    "settings.erase.finalTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm permanent erasure"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potvrdi trajno brisanje"
           }
         }
       }
@@ -6842,6 +7369,23 @@
       },
       "extractionState": "manual"
     },
+    "settings.nightHelpers.section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night logging & helpers"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noćni unos i prečice"
+          }
+        }
+      }
+    },
     "settings.nightHelpers.title": {
       "extractionState": "manual",
       "localizations": {
@@ -6855,6 +7399,363 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pomoćnici u 3 ujutru (vidžet i Siri)"
+          }
+        }
+      }
+    },
+    "settings.profile.birthDateLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birth date"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum rođenja"
+          }
+        }
+      }
+    },
+    "settings.profile.birthDateToggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set birth date (optional)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unesi datum rođenja (opciono)"
+          }
+        }
+      }
+    },
+    "settings.profile.feedingBreastfeeding": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breastfeeding"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dojenje"
+          }
+        }
+      }
+    },
+    "settings.profile.feedingCombo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combined"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kombinovano"
+          }
+        }
+      }
+    },
+    "settings.profile.feedingFocusLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feeding focus (optional)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Način ishrane (opciono)"
+          }
+        }
+      }
+    },
+    "settings.profile.feedingFormula": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formula"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flašica"
+          }
+        }
+      }
+    },
+    "settings.profile.saveAction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save profile"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sačuvaj profil"
+          }
+        }
+      }
+    },
+    "settings.profile.savedFeedback": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile saved"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil je sačuvan"
+          }
+        }
+      }
+    },
+    "settings.profile.section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baby profile (optional)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil bebe (opciono)"
+          }
+        }
+      }
+    },
+    "settings.profile.stageFooter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helps highlight the matching sleep stage inside the Rhythm tab."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomaže da se u kartici Ritam istakne odgovarajuća razvojna faza sna."
+          }
+        }
+      }
+    },
+    "settings.profile.stageLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developmental stage (optional)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Razvojna faza (opciono)"
+          }
+        }
+      }
+    },
+    "settings.profile.stageMonth1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month 1"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. mesec"
+          }
+        }
+      }
+    },
+    "settings.profile.stageMonths3To4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Months 3–4"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3–4. mesec"
+          }
+        }
+      }
+    },
+    "settings.profile.stageMonths8To12": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Months 8–12"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8–12. mesec"
+          }
+        }
+      }
+    },
+    "settings.profile.stageNotSet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nije izabrano"
+          }
+        }
+      }
+    },
+    "settings.profile.volumeUnitLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume unit"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedinica zapremine"
+          }
+        }
+      }
+    },
+    "settings.sharingBackup.backupImportRow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup & import"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezervna kopija i uvoz"
+          }
+        }
+      }
+    },
+    "settings.sharingBackup.pollSubtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brief 2-question external poll (iPhone / Android)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kratka spoljna anketa od 2 pitanja (iPhone / Android)"
+          }
+        }
+      }
+    },
+    "settings.sharingBackup.pollTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help shape version 2.0 · 20 seconds"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomozi nam za verziju 2.0 · 20 sekundi"
+          }
+        }
+      }
+    },
+    "settings.sharingBackup.section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postcard, backups & import"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Razglednica, kopije i uvoz"
+          }
+        }
+      }
+    },
+    "settings.support.section": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support & feedback"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podrška i utisci"
           }
         }
       }

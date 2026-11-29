@@ -17,6 +17,7 @@ public enum DatabaseLocator {
     public static let appGroupInfoPlistKey = "LittleRhythmAppGroupIdentifier"
     public static let widgetProjectionFilename = "WidgetProjection.json"
     public static let pendingIntentSpoolFilename = "PendingIntentOps.jsonl"
+    public static let uxFrictionStoreFilename = "UXFrictionCounters.json"
 
     public static func defaultDatabaseURL() throws -> URL {
         let appSupport = try FileManager.default.url(
@@ -40,6 +41,17 @@ public enum DatabaseLocator {
     public static func defaultPendingIntentSpoolURL() throws -> URL {
         let databaseURL = try defaultDatabaseURL()
         return pendingIntentSpoolURL(forDatabaseURL: databaseURL)
+    }
+
+    public static func uxFrictionStoreURL(forDatabaseURL databaseURL: URL) -> URL {
+        databaseURL
+            .deletingLastPathComponent()
+            .appendingPathComponent(uxFrictionStoreFilename, isDirectory: false)
+    }
+
+    public static func defaultUXFrictionStoreURL() throws -> URL {
+        let databaseURL = try defaultDatabaseURL()
+        return uxFrictionStoreURL(forDatabaseURL: databaseURL)
     }
 
     public static func exportTempDirectoryURL() -> URL {

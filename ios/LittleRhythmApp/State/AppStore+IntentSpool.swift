@@ -17,6 +17,7 @@ extension AppStore {
                     service: components.service,
                     careService: components.careService,
                     repository: components.repository,
+                    uxFrictionStore: components.uxFrictionStore,
                     clock: clock
                 )
                 store.startProtectedDataUnlockMonitor()
@@ -53,6 +54,7 @@ extension AppStore {
             service = components.service
             careService = components.careService
             repository = components.repository
+            uxFrictionStore = components.uxFrictionStore
             pendingPersistentDatabaseURL = nil
             lastErrorMessage = nil
             DiagnosticsManager.shared.storage.info("Reconnected persistent SQLite store after device unlock")
@@ -147,6 +149,7 @@ extension AppStore {
         let repository: SQLiteEventStore
         let service: EventService
         let careService: CareTherapyService
+        let uxFrictionStore: UXFrictionStore
     }
 
     private static func makeOnDiskComponents(
@@ -156,19 +159,27 @@ extension AppStore {
         let repository = try SQLiteEventStore(databaseURL: databaseURL)
         let spoolURL = DatabaseLocator.pendingIntentSpoolURL(forDatabaseURL: databaseURL)
         let spool = PendingIntentSpool.shared(for: spoolURL)
+        let frictionURL = DatabaseLocator.uxFrictionStoreURL(forDatabaseURL: databaseURL)
+        let uxFrictionStore = UXFrictionStore.shared(for: frictionURL)
         let widgetStore = WidgetProjectionStore()
         let service = EventService(
             repository: repository,
             clock: clock,
             widgetProjectionStore: widgetStore,
-            intentSpool: spool
+            intentSpool: spool,
+            uxFrictionStore: uxFrictionStore
         )
         let careService = CareTherapyService(
             repository: repository,
             eventRepository: repository,
             clock: clock
         )
-        return OnDiskComponents(repository: repository, service: service, careService: careService)
+        return OnDiskComponents(
+            repository: repository,
+            service: service,
+            careService: careService,
+            uxFrictionStore: uxFrictionStore
+        )
     }
 
     private static func makeInMemoryFallbackStore(

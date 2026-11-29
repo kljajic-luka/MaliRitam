@@ -1,7 +1,7 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Permanent, un-gated support and App Store review rows at the top of Settings
+/// Permanent, un-gated "Note to the maker" and App Store review rows at the top of Settings
 /// (Guidelines 5.6.1, 3.2.2, 5.6.3 — zero sentiment gating; review row hides cleanly
 /// until a numeric App Store ID is configured so TestFlight never shows a dead link).
 public struct SettingsSupportSection: View {
@@ -23,40 +23,54 @@ public struct SettingsSupportSection: View {
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
+        Section {
             Button(action: onOpenFeedback) {
                 rowContent(
+                    leadingSymbol: "envelope",
                     title: l10n.settingsFeedbackRowTitle,
                     subtitle: l10n.settingsFeedbackRowSubtitle,
                     trailingSymbol: "chevron.right"
                 )
             }
-            .buttonStyle(PressableButtonStyle())
             .accessibilityIdentifier("settings.feedback.row")
+            .listRowBackground(palette.surface)
+            .listRowSeparatorTint(palette.border)
 
             if let reviewURL = appStoreWriteReviewURL {
-                NotebookHairlineDivider(palette: palette)
-
                 Link(destination: reviewURL) {
                     rowContent(
+                        leadingSymbol: "star",
                         title: l10n.settingsRateAppStoreTitle,
                         subtitle: l10n.settingsRateAppStoreSubtitle,
                         trailingSymbol: "arrow.up.right"
                     )
                 }
-                .buttonStyle(PressableButtonStyle())
                 .accessibilityIdentifier("settings.rateAppStore.row")
+                .listRowBackground(palette.surface)
+                .listRowSeparatorTint(palette.border)
             }
+        } header: {
+            Text(l10n.settingsSupportSectionTitle)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(palette.secondaryText)
+                .textCase(nil)
         }
-        .notebookLedgerSurface(palette: palette)
     }
 
     private func rowContent(
+        leadingSymbol: String,
         title: String,
         subtitle: String,
         trailingSymbol: String
     ) -> some View {
         HStack(spacing: NotebookSpacing.sm) {
+            Image(systemName: leadingSymbol)
+                .font(.subheadline.weight(.regular))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(palette.accent)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
@@ -77,8 +91,7 @@ public struct SettingsSupportSection: View {
                 .foregroundStyle(palette.accent)
                 .accessibilityHidden(true)
         }
-        .padding(.horizontal, NotebookSpacing.md)
-        .padding(.vertical, NotebookSpacing.sm)
+        .padding(.vertical, NotebookSpacing.xxs)
         .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight, alignment: .leading)
         .contentShape(Rectangle())
     }

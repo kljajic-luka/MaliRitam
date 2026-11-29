@@ -12,6 +12,7 @@ public actor EventService {
     private var doubleTapGuard: DoubleTapGuard
     private let widgetProjectionStore: WidgetProjectionStore?
     let intentSpool: PendingIntentSpool?
+    public let uxFrictionStore: UXFrictionStore?
     private let entitlementService: any EntitlementProviding
     private let syncEngine: any SyncEngine
 
@@ -23,7 +24,8 @@ public actor EventService {
         widgetProjectionStore: WidgetProjectionStore? = nil,
         entitlementService: any EntitlementProviding = FreeCoreEntitlementService(),
         syncEngine: any SyncEngine = LocalOnlySyncEngine(),
-        intentSpool: PendingIntentSpool? = nil
+        intentSpool: PendingIntentSpool? = nil,
+        uxFrictionStore: UXFrictionStore? = nil
     ) {
         self.repository = repository
         self.clock = clock
@@ -33,6 +35,7 @@ public actor EventService {
         self.entitlementService = entitlementService
         self.syncEngine = syncEngine
         self.intentSpool = intentSpool
+        self.uxFrictionStore = uxFrictionStore
     }
 
     // MARK: - Logging Actions
@@ -689,6 +692,7 @@ public actor EventService {
     public func eraseAllData() async throws {
         try await repository.eraseAllData()
         await intentSpool?.purge()
+        await uxFrictionStore?.purge()
         try? await widgetProjectionStore?.purge()
         try? await syncEngine.resetLocalSyncState()
     }

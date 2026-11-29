@@ -118,7 +118,7 @@ def main() -> int:
         "Nauka/NaukaArticleCard.swift", "Nauka/NaukaSafeSleepBlock.swift", "RhythmRadialClockView.swift",
         "Ritam/RhythmDaySelector.swift", "Ritam/RhythmFeedAndDiaperCharts.swift",
         "Ritam/RhythmSelectedDayBreakdown.swift", "Ritam/RhythmStageTimeline.swift",
-        "Ritam/RhythmWeeklyCharts.swift", "UtilitySheets.swift",
+        "Ritam/RhythmWeeklyCharts.swift",
     }
     views_root = ios_root / "LittleRhythmApp/Views"
     for path in sorted(views_root.rglob("*.swift")):

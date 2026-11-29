@@ -56,11 +56,11 @@ struct PublicSiteLinksTests {
         #expect(legalSection.contains("LittleRhythmPublicLinks.privacyPolicyURL"))
         #expect(legalSection.contains("LittleRhythmPublicLinks.termsOfUseURL"))
 
-        let utilitySheets = try String(
-            contentsOf: iosRoot.appendingPathComponent("LittleRhythmApp/Views/UtilitySheets.swift"),
+        let settingsSheet = try String(
+            contentsOf: iosRoot.appendingPathComponent("LittleRhythmApp/Views/Settings/SettingsSheet.swift"),
             encoding: .utf8
         )
-        #expect(utilitySheets.contains("SettingsLegalLinksSection("))
+        #expect(settingsSheet.contains("SettingsLegalLinksSection("))
 
         let catalog = try String(
             contentsOf: iosRoot.appendingPathComponent("LittleRhythmApp/Resources/Localizable.xcstrings"),

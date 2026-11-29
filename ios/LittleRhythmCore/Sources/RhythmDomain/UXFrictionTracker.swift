@@ -1,6 +1,6 @@
 import Foundation
 
-/// Zero-PII local UX friction categories tracked in a rolling 14-day window (ADR-025).
+/// Zero-PII local UX friction categories tracked in a rolling 14-day window (`ADR-025`, `ADR-029`).
 public enum UXFrictionKind: String, CaseIterable, Codable, Sendable {
     case rapidUndo, sheetAbandon, immediateEdit, doubleTapDebounce, nightFriction, appError
 }
@@ -12,45 +12,60 @@ public struct UXFrictionDayBucket: Equatable, Codable, Sendable {
     public var sheetAbandon: Int = 0
     public var immediateEdit: Int = 0
     public var doubleTapDebounce: Int = 0
+    public var dayFriction: Int = 0
     public var nightFriction: Int = 0
 
     public init(
-        dayEpoch: Int, rapidUndo: Int = 0, sheetAbandon: Int = 0,
-        immediateEdit: Int = 0, doubleTapDebounce: Int = 0, nightFriction: Int = 0
+        dayEpoch: Int, rapidUndo: Int = 0, sheetAbandon: Int = 0, immediateEdit: Int = 0,
+        doubleTapDebounce: Int = 0, dayFriction: Int = 0, nightFriction: Int = 0
     ) {
         self.dayEpoch = dayEpoch
         self.rapidUndo = rapidUndo
         self.sheetAbandon = sheetAbandon
         self.immediateEdit = immediateEdit
         self.doubleTapDebounce = doubleTapDebounce
+        self.dayFriction = dayFriction
         self.nightFriction = nightFriction
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.dayEpoch = try container.decode(Int.self, forKey: .dayEpoch)
+        self.rapidUndo = max(0, try container.decodeIfPresent(Int.self, forKey: .rapidUndo) ?? 0)
+        self.sheetAbandon = max(0, try container.decodeIfPresent(Int.self, forKey: .sheetAbandon) ?? 0)
+        self.immediateEdit = max(0, try container.decodeIfPresent(Int.self, forKey: .immediateEdit) ?? 0)
+        self.doubleTapDebounce = max(0, try container.decodeIfPresent(Int.self, forKey: .doubleTapDebounce) ?? 0)
+        self.dayFriction = max(0, try container.decodeIfPresent(Int.self, forKey: .dayFriction) ?? 0)
+        self.nightFriction = max(0, try container.decodeIfPresent(Int.self, forKey: .nightFriction) ?? 0)
     }
 }
 
-/// Rolling 14-day zero-PII UX Health totals previewed in FeedbackSheet and used for review suppression.
+/// Rolling 14-day zero-PII UX Health totals previewed before copying/sharing and used for review suppression.
 public struct UXFrictionTotals: Equatable, Sendable {
     public let rapidUndoCount: Int
     public let sheetAbandonCount: Int
     public let immediateEditCount: Int
     public let doubleTapDebounceCount: Int
+    public let dayFrictionCount: Int
     public let nightFrictionCount: Int
     public let lastFrictionDayEpoch: Int?
     public let lastFrictionHourEpoch: Int?
 
     public static let empty = UXFrictionTotals(
-        rapidUndoCount: 0, sheetAbandonCount: 0, immediateEditCount: 0,
-        doubleTapDebounceCount: 0, nightFrictionCount: 0, lastFrictionDayEpoch: nil, lastFrictionHourEpoch: nil
+        rapidUndoCount: 0, sheetAbandonCount: 0, immediateEditCount: 0, doubleTapDebounceCount: 0,
+        dayFrictionCount: 0, nightFrictionCount: 0, lastFrictionDayEpoch: nil, lastFrictionHourEpoch: nil
     )
 
     public init(
-        rapidUndoCount: Int, sheetAbandonCount: Int, immediateEditCount: Int,
-        doubleTapDebounceCount: Int, nightFrictionCount: Int,
+        rapidUndoCount: Int, sheetAbandonCount: Int, immediateEditCount: Int, doubleTapDebounceCount: Int,
+        dayFrictionCount: Int = 0, nightFrictionCount: Int,
         lastFrictionDayEpoch: Int?, lastFrictionHourEpoch: Int?
     ) {
         self.rapidUndoCount = rapidUndoCount
         self.sheetAbandonCount = sheetAbandonCount
         self.immediateEditCount = immediateEditCount
         self.doubleTapDebounceCount = doubleTapDebounceCount
+        self.dayFrictionCount = dayFrictionCount
         self.nightFrictionCount = nightFrictionCount
         self.lastFrictionDayEpoch = lastFrictionDayEpoch
         self.lastFrictionHourEpoch = lastFrictionHourEpoch
@@ -62,12 +77,16 @@ public struct UXFrictionTotals: Equatable, Sendable {
     }
 }
 
-/// Compact rolling 14-day local friction store persisted inside `UserPreferences` (wiped on `eraseAllData()`).
+/// Compact rolling 14-day local friction store persisted in private `UXFrictionCounters.json` (`ADR-029`).
 public struct UXFrictionTracker: Equatable, Codable, Sendable {
     public static let rollingWindowDays: Int = 14
     public var buckets: [UXFrictionDayBucket]
     public var lastFrictionDayEpoch: Int?
     public var lastFrictionHourEpoch: Int?
+
+    public var isEmpty: Bool {
+        buckets.isEmpty && lastFrictionDayEpoch == nil && lastFrictionHourEpoch == nil
+    }
 
     public init(
         buckets: [UXFrictionDayBucket] = [],
@@ -95,6 +114,34 @@ public struct UXFrictionTracker: Equatable, Codable, Sendable {
 
     public static func utcHourEpoch(for date: Date) -> Int { Int(floor(date.timeIntervalSince1970 / 3_600.0)) }
 
+    public mutating func prune(asOf now: Date, timeZone: TimeZone) {
+        let minDay = Self.localDayEpoch(for: now, timeZone: timeZone) - (Self.rollingWindowDays - 1)
+        buckets.removeAll { $0.dayEpoch < minDay }
+    }
+
+    public mutating func merge(from other: UXFrictionTracker, asOf now: Date, timeZone: TimeZone) {
+        for bucket in other.buckets {
+            if let idx = buckets.firstIndex(where: { $0.dayEpoch == bucket.dayEpoch }) {
+                buckets[idx].rapidUndo += bucket.rapidUndo
+                buckets[idx].sheetAbandon += bucket.sheetAbandon
+                buckets[idx].immediateEdit += bucket.immediateEdit
+                buckets[idx].doubleTapDebounce += bucket.doubleTapDebounce
+                buckets[idx].dayFriction += bucket.dayFriction
+                buckets[idx].nightFriction += bucket.nightFriction
+            } else {
+                buckets.append(bucket)
+            }
+        }
+        buckets.sort { $0.dayEpoch < $1.dayEpoch }
+        if let otherDay = other.lastFrictionDayEpoch {
+            lastFrictionDayEpoch = max(lastFrictionDayEpoch ?? otherDay, otherDay)
+        }
+        if let otherHour = other.lastFrictionHourEpoch {
+            lastFrictionHourEpoch = max(lastFrictionHourEpoch ?? otherHour, otherHour)
+        }
+        prune(asOf: now, timeZone: timeZone)
+    }
+
     public mutating func record(_ kind: UXFrictionKind, at now: Date, timeZone: TimeZone) {
         let dayEpoch = Self.localDayEpoch(for: now, timeZone: timeZone)
         buckets.removeAll { $0.dayEpoch < dayEpoch - (Self.rollingWindowDays - 1) }
@@ -106,16 +153,28 @@ public struct UXFrictionTracker: Equatable, Codable, Sendable {
             buckets.append(UXFrictionDayBucket(dayEpoch: dayEpoch))
         }
         guard let idx = buckets.firstIndex(where: { $0.dayEpoch == dayEpoch }) else { return }
+        incrementBucket(&buckets[idx], for: kind, at: now, timeZone: timeZone)
+    }
+
+    private func incrementBucket(
+        _ bucket: inout UXFrictionDayBucket,
+        for kind: UXFrictionKind,
+        at now: Date,
+        timeZone: TimeZone
+    ) {
         switch kind {
-        case .rapidUndo: buckets[idx].rapidUndo += 1
-        case .sheetAbandon: buckets[idx].sheetAbandon += 1
-        case .immediateEdit: buckets[idx].immediateEdit += 1
-        case .doubleTapDebounce: buckets[idx].doubleTapDebounce += 1
-        case .nightFriction: buckets[idx].nightFriction += 1
-        case .appError: break
+        case .rapidUndo: bucket.rapidUndo += 1
+        case .sheetAbandon: bucket.sheetAbandon += 1
+        case .immediateEdit: bucket.immediateEdit += 1
+        case .doubleTapDebounce: bucket.doubleTapDebounce += 1
+        case .nightFriction: bucket.nightFriction += 1
+        case .appError: return
         }
-        if kind != .nightFriction && MotionResolver.isNightCalm(date: now, timeZone: timeZone) {
-            buckets[idx].nightFriction += 1
+        guard kind != .nightFriction else { return }
+        if MotionResolver.isNightCalm(date: now, timeZone: timeZone) {
+            bucket.nightFriction += 1
+        } else {
+            bucket.dayFriction += 1
         }
     }
 
@@ -127,6 +186,7 @@ public struct UXFrictionTracker: Equatable, Codable, Sendable {
             sheetAbandonCount: active.reduce(0) { $0 + $1.sheetAbandon },
             immediateEditCount: active.reduce(0) { $0 + $1.immediateEdit },
             doubleTapDebounceCount: active.reduce(0) { $0 + $1.doubleTapDebounce },
+            dayFrictionCount: active.reduce(0) { $0 + $1.dayFriction },
             nightFrictionCount: active.reduce(0) { $0 + $1.nightFriction },
             lastFrictionDayEpoch: lastFrictionDayEpoch,
             lastFrictionHourEpoch: lastFrictionHourEpoch
@@ -142,6 +202,7 @@ public struct ReviewPromptInput: Equatable, Sendable {
     public let timeZone: TimeZone
     public let hasActiveTimers: Bool
     public let hoursSinceLastFrictionOrError: Int?
+    public let recentRapidUndoCount: Int
     public let daysSinceLastPrompt: Int?
     public let lastPromptedVersion: String?
     public let currentVersion: String
@@ -149,8 +210,9 @@ public struct ReviewPromptInput: Equatable, Sendable {
 
     public init(
         activeLoggedDays: Int, totalActiveEvents: Int, now: Date, timeZone: TimeZone,
-        hasActiveTimers: Bool, hoursSinceLastFrictionOrError: Int?, daysSinceLastPrompt: Int?,
-        lastPromptedVersion: String?, currentVersion: String, isTestFlightOrDebug: Bool
+        hasActiveTimers: Bool, hoursSinceLastFrictionOrError: Int?, recentRapidUndoCount: Int = 0,
+        daysSinceLastPrompt: Int?, lastPromptedVersion: String?,
+        currentVersion: String, isTestFlightOrDebug: Bool
     ) {
         self.activeLoggedDays = activeLoggedDays
         self.totalActiveEvents = totalActiveEvents
@@ -158,6 +220,7 @@ public struct ReviewPromptInput: Equatable, Sendable {
         self.timeZone = timeZone
         self.hasActiveTimers = hasActiveTimers
         self.hoursSinceLastFrictionOrError = hoursSinceLastFrictionOrError
+        self.recentRapidUndoCount = recentRapidUndoCount
         self.daysSinceLastPrompt = daysSinceLastPrompt
         self.lastPromptedVersion = lastPromptedVersion
         self.currentVersion = currentVersion
@@ -172,6 +235,7 @@ public enum ReviewPromptEligibility {
     public static let daytimeStartHour: Int = 9
     public static let daytimeEndHourExclusive: Int = 19
     public static let minimumFrictionFreeHours: Int = 48
+    public static let maxRollingRapidUndos: Int = 3
     public static let minimumPromptCooldownDays: Int = 90
 
     public static func isDaytimeWindow(now: Date, timeZone: TimeZone) -> Bool {
@@ -203,6 +267,7 @@ public enum ReviewPromptEligibility {
                 timeZone: context.timeZone,
                 hasActiveTimers: context.hasActiveTimers,
                 hoursSinceLastFrictionOrError: context.hoursSinceLastFrictionOrError,
+                recentRapidUndoCount: context.recentRapidUndoCount,
                 daysSinceLastPrompt: context.daysSinceLastPrompt,
                 lastPromptedVersion: context.lastPromptedVersion,
                 currentVersion: context.currentVersion,
@@ -215,6 +280,7 @@ public enum ReviewPromptEligibility {
         guard !input.isTestFlightOrDebug, !input.hasActiveTimers,
             input.activeLoggedDays >= minimumActiveDays,
             input.totalActiveEvents >= minimumTotalActiveEvents,
+            input.recentRapidUndoCount < maxRollingRapidUndos,
             isDaytimeWindow(now: input.now, timeZone: input.timeZone)
         else { return false }
         if let hours = input.hoursSinceLastFrictionOrError, hours < minimumFrictionFreeHours { return false }

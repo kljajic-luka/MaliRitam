@@ -12,20 +12,17 @@ public struct SettingsLegalLinksSection: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            Text(l10n.settingsLegalSection)
-                .titleRounded(.subheadline)
-                .foregroundStyle(palette.secondaryText)
-
-            if let privacyURL = LittleRhythmPublicLinks.privacyPolicyURL,
-                let termsURL = LittleRhythmPublicLinks.termsOfUseURL
-            {
-                VStack(spacing: 0) {
-                    legalLinkRow(title: l10n.settingsPrivacyPolicyLink, destination: privacyURL)
-                    NotebookHairlineDivider(palette: palette)
-                    legalLinkRow(title: l10n.settingsTermsOfUseLink, destination: termsURL)
-                }
-                .notebookLedgerSurface(palette: palette)
+        if let privacyURL = LittleRhythmPublicLinks.privacyPolicyURL,
+            let termsURL = LittleRhythmPublicLinks.termsOfUseURL
+        {
+            Section {
+                legalLinkRow(title: l10n.settingsPrivacyPolicyLink, destination: privacyURL)
+                legalLinkRow(title: l10n.settingsTermsOfUseLink, destination: termsURL)
+            } header: {
+                Text(l10n.settingsLegalSection)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(palette.secondaryText)
+                    .textCase(nil)
             }
         }
     }
@@ -45,10 +42,10 @@ public struct SettingsLegalLinksSection: View {
                     .foregroundStyle(palette.accent)
                     .accessibilityHidden(true)
             }
-            .padding(.horizontal, NotebookSpacing.md)
-            .padding(.vertical, NotebookSpacing.sm)
             .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
             .contentShape(Rectangle())
         }
+        .listRowBackground(palette.surface)
+        .listRowSeparatorTint(palette.border)
     }
 }

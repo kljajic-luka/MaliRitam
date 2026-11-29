@@ -1,5 +1,6 @@
 import Foundation
 import LittleRhythmCore
+import SwiftUI
 
 extension AppStore {
     private static let defaultFeedbackBoardURLString = "https://maliritam.com/feedback"
@@ -87,23 +88,76 @@ extension AppStore {
 
     /// Builds the opt-in, user-previewed, strictly zero-PII anonymous feature summary.
     public func buildAnonymousFeatureSummary() -> AnonymousFeatureSummary {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        let now = clock.now
+        let timeZone = currentTimeZone
         return AnonymousFeatureSummary.build(
-            appVersion: "\(version) (\(build))",
+            appVersion: FeedbackDeviceEnvironment.currentAppVersionBuild(),
             preferences: preferences,
             events: history,
             activeTimers: FeedbackActiveTimers(
                 hasActiveSleep: home.activeSleep != nil,
                 hasActiveFeed: home.activeFeed != nil
             ),
-            timeZone: currentTimeZone,
-            now: clock.now
+            timeZone: timeZone,
+            now: now,
+            uxFrictionOverride: uxFrictionTracker.totals(asOf: now, timeZone: timeZone)
+        )
+    }
+
+    /// Builds the opt-in, strictly zero-PII device footer previewed in full before sending (`16.11`).
+    public func buildFeedbackDeviceFooter(
+        dynamicTypeSize: DynamicTypeSize,
+        reduceMotion: Bool,
+        resolvedTheme: ResolvedTheme
+    ) -> FeedbackDeviceFooter {
+        FeedbackDeviceEnvironment.buildFooter(
+            dynamicTypeSize: dynamicTypeSize,
+            reduceMotion: reduceMotion,
+            resolvedTheme: resolvedTheme
         )
     }
 
     public func announceFeedbackCopied() {
         postAccessibilityAnnouncement(l10n.feedbackCopiedConfirmation)
+    }
+
+    public func announceAnonymousSummaryCopied() {
+        postAccessibilityAnnouncement(l10n.settingsAnonymousSummaryCopied)
+    }
+
+    func resetUXFrictionTrackerInMemory() {
+        replaceUXFrictionTrackerInMemory(UXFrictionTracker())
+    }
+
+    func syncUXFrictionStoreAfterReload(
+        legacyPreferences: UserPreferences,
+        at now: Date,
+        timeZone: TimeZone
+    ) async {
+        guard let uxFrictionStore else {
+            if uxFrictionTracker.isEmpty && !legacyPreferences.uxFrictionTracker.isEmpty {
+                replaceUXFrictionTrackerInMemory(legacyPreferences.uxFrictionTracker)
+            }
+            return
+        }
+        if !legacyPreferences.uxFrictionTracker.isEmpty {
+            do {
+                let merged = try await uxFrictionStore.mergeLegacyIfNeeded(
+                    legacyPreferences.uxFrictionTracker,
+                    asOf: now,
+                    timeZone: timeZone
+                )
+                replaceUXFrictionTrackerInMemory(merged)
+                await persistPreferencesMutation(operation: "clearLegacyUXFriction") {
+                    $0.uxFrictionTracker = UXFrictionTracker()
+                }
+                return
+            } catch {
+                DiagnosticsManager.shared.logError(.storage, operation: "mergeLegacyUXFriction", error: error)
+            }
+        }
+        let loaded = await uxFrictionStore.load()
+        replaceUXFrictionTrackerInMemory(loaded)
     }
 
     private func persistPreferencesMutation(
@@ -126,11 +180,19 @@ extension AppStore {
         await persistPreferencesMutation(operation: "recordLastBottleVolumeMl") { $0.lastBottleVolumeMl = clamped }
     }
 
+    /// Persists rolling 14-day aggregate friction signals to private `UXFrictionCounters.json` (`ADR-029`).
     public func recordUXFriction(_ kind: UXFrictionKind, at now: Date? = nil) async {
         let timestamp = now ?? clock.now
         let timeZone = currentTimeZone
-        await persistPreferencesMutation(operation: "recordUXFriction") {
-            $0.uxFrictionTracker.record(kind, at: timestamp, timeZone: timeZone)
+        mutateUXFrictionTrackerInMemory {
+            $0.record(kind, at: timestamp, timeZone: timeZone)
+        }
+        guard let uxFrictionStore else { return }
+        do {
+            let persisted = try await uxFrictionStore.record(kind, at: timestamp, timeZone: timeZone)
+            replaceUXFrictionTrackerInMemory(persisted)
+        } catch {
+            DiagnosticsManager.shared.logError(.storage, operation: "recordUXFriction", error: error)
         }
     }
 
@@ -156,20 +218,24 @@ extension AppStore {
         isTestFlightOrDebug: Bool = AppStore.isTestFlightOrDebugBuild
     ) -> Bool {
         let totalActiveEvents = ReviewPromptEligibility.countNativeActiveEvents(history)
-        let totals = preferences.uxFrictionTracker.totals(asOf: now, timeZone: currentTimeZone)
+        let totals = uxFrictionTracker.totals(asOf: now, timeZone: currentTimeZone)
         let daysSinceLastPrompt = preferences.lastReviewPromptedDayEpoch.map {
             max(0, UXFrictionTracker.localDayEpoch(for: now, timeZone: currentTimeZone) - $0)
         }
         let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
         return ReviewPromptEligibility.isEligible(
             ReviewPromptInput(
-                activeLoggedDays: activeLoggedDaysCount, totalActiveEvents: totalActiveEvents,
-                now: now, timeZone: currentTimeZone,
+                activeLoggedDays: activeLoggedDaysCount,
+                totalActiveEvents: totalActiveEvents,
+                now: now,
+                timeZone: currentTimeZone,
                 hasActiveTimers: home.activeSleep != nil || home.activeFeed != nil,
                 hoursSinceLastFrictionOrError: totals.hoursSinceLastFriction(at: now),
+                recentRapidUndoCount: totals.rapidUndoCount,
                 daysSinceLastPrompt: daysSinceLastPrompt,
                 lastPromptedVersion: preferences.lastReviewPromptedVersion,
-                currentVersion: currentVersion, isTestFlightOrDebug: isTestFlightOrDebug
+                currentVersion: currentVersion,
+                isTestFlightOrDebug: isTestFlightOrDebug
             )
         )
     }
