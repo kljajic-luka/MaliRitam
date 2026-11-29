@@ -1,26 +1,27 @@
 # Session Handoff (Single-Session Hard-Stop Checkpoint)
 
-> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Feel-spec gap audit](design/2026-11-29-feel-spec-gap-audit.md) · [Design system](../ios/docs/03-DESIGN-SYSTEM-QUIET-NOTEBOOK.md)
+> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md)
 
-- **Handoff:** 2026-11-29 · Account A (Build #1 Pastel skin) · branch `claude/serene-hawking-xg0pfy`
+- **Handoff:** 2026-11-29 · Account C · PR `#82` merged (`docs/s1-governance-and-decisions` -> `main`, Session S1; rebased onto `#84`–`#87` Pastel skin)
 - **Hardware:** iPad + iPhone only (no MacBook — never ask the Product Owner for local Mac/Xcode commands).
 
-## Completed (PR #87, `Founder Decision #19` · `ADR-031` · gap audit §3.1)
+## Completed (Session S1 — Governance & Decisions)
 
-1. **Day softened Pastel tokens** (`NurseryTheme.swift`, `LatestLedgerWidget.swift`, `LittleRhythmApp.swift` segmented control, `RitamExportCanvasViews.swift` tiles): cream `#FFF7EE`, ink `#2D2433`, muted `#5E5168`, plum accent `#5A3D6B`, category pairs sleep `#ECE8F5`/`#4B3F78`, feed `#FBE6DA`/`#8A3F1F`, diaper `#E1EFE7`/`#1F5B45`, new `tintDelight` `#FBF0CC`/`#6B4E00` (tummy time). `#216052` retired; `scripts/lint-copy.py` now fails on it in app/widget Swift.
-2. **Night v3 dusty accents:** `#101413` / `#E4E6E1` kept; lavender `#BDB3DA` (accent, sleep, Sleep Live Activity), sand `#E5C3A6` on `#2A2420` (feed, Feed Live Activity), muted sage `#A9C2AE` (diaper).
-3. **Night `Sačuvaj podoj` / `Završi san` contrast:** `NurseryPrimaryButtonStyle.liveTimerAction` takes `kind:`; Night Calm tonal buttons use their category tint + ink (sand on `#2A2420` = 9.25:1, lavender on `#24222E` = 7.91:1); filled buttons use the category accent + `onAccentText`. Lint now checks tint ink as text (`>= 4.5:1`), category accents on all surfaces and `onAccentText` on category accents.
-4. **Calm copy:** last exclamation mark removed (English family postcard greeting); postcard share text now uses the same world-day age label as Home and the postcard sheet (one age format).
-5. Docs synced: design system §1.1–1.2 tables, `ARCHITECTURE.md`, `ios/docs/README.md`, `.agents` palette references, `CHANGELOG.md`, `PROJECT_STATE.md`, `TASK_BOARD.md`, `GLAVNI_KOMPAS.md`.
+1. **Architecture & Founder Decisions (`D1`–`D5`):**
+   - Added **`ADR-032`** in [`ios/DECISIONS.md`](../ios/DECISIONS.md) (originally slotted `ADR-029` prior to `#84`–`#86`: primary SQLite DB included in iOS device/iCloud backup with `FileProtectionType.complete` unchanged, superseding the backup-exclusion half of `ADR-004` while keeping snapshots, temp exports, `PendingIntentOps.jsonl`, `WidgetProjection.json`, and future `Diagnostics/` excluded; implementation lands in Session S4).
+   - Added **`Founder Decision #20`** (originally slotted `#16` prior to `#84`–`#86`; `D2`: required Codemagic compile + core test check on Swift/Xcode PRs with zero `--admin` bypass; docs/site-only PRs still agent-mergeable) to [`docs/FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) and synced the Zero Manual Chores rule in [`AGENTS.md`](../AGENTS.md).
+   - Appended the **`D3`** invariant-precedence note to **`ADR-028`** (`v1.0`/`v1.1` zero-network and `"Data Not Collected"` invariants win until a `v1.2` implementation ADR supersedes them) and the **`D5`** least-privilege amendment to **`ADR-022`** (App Store Connect API key downgraded from `Admin` to `App Manager`).
+   - Added the **`D4` Data-safety checklist** to [`.agents/skills/independent-review/SKILL.md`](../.agents/skills/independent-review/SKILL.md) and referenced it from [`AGENTS.md`](../AGENTS.md).
+2. **Governance Drift Fixes & Tool-Agnostic Guard Hooks:**
+   - Fixed drift in [`AGENTS.md`](../AGENTS.md) (`Dnevna nega` with internal `'medication'` enum unchanged; `ADR-032` primary DB backup inclusion; stayed well under the `100`-line budget), [`ios/CHANGELOG.md`](../ios/CHANGELOG.md) (`2-step onboarding`), and [`README.md`](../README.md) (`docs/` layout description).
+   - Added [`CLAUDE.md`](../CLAUDE.md) (`Read AGENTS.md`), [`.claude/settings.json`](../.claude/settings.json) wiring `scripts/hooks/guard-paths.py` (`PreToolUse`) and `stop-handoff.py` (`Stop`), and `git config core.hooksPath .githooks` inside [`scripts/setup-linux-swift.sh`](../scripts/setup-linux-swift.sh).
+   - Taught [`scripts/check-docs-drift.py`](../scripts/check-docs-drift.py) to reject `Nega i terapija` or `isExcludedFromBackup = true` in `AGENTS.md` (and `3-step onboarding` in `ios/CHANGELOG.md` `[Unreleased]`, plus validate `CLAUDE.md` and `.claude/settings.json`), and covered the Claude hook config & drift sensors in [`scripts/hooks/test-hooks.py`](../scripts/hooks/test-hooks.py).
 
 ## Verification
 
-- **PASS (Linux devbox):** `./scripts/check.sh`, `python3 scripts/lint-copy.py`, `python3 scripts/check-docs-drift.py`, `python3 scripts/hooks/test-hooks.py` (new retired-color sensor).
-- **BLOCKED (no Mac — iPad/iPhone only):** Xcode build, simulator/device visual check, SwiftLint/swift-format, `swift test` (Linux Swift install also failed here: `download.swift.org` denied by this cloud environment's network policy). macOS CI quota resets ~1 Dec 2026 — run Tier 3–4 then.
-- **Not done (out of scope):** dropping decorative tints under `colorSchemeContrast == .increased`, compact age pill (`"6 ned 2 d"`, arrives with the post-pilot age pill).
+- **PASS (Linux devbox):** `./scripts/check.sh --base origin/main` (includes `lint-copy.py`, `check-docs-drift.py`, `test-hooks.py`, `check-site.py`, and `LittleRhythmCore` Linux test suites).
+- **BLOCKED (no Mac — iPad/iPhone only):** `RhythmBackup` (`CryptoKit`/`CommonCrypto`), `xcodebuild`, `XCUITest`, and physical iPhone checks (no Swift files modified in this PR).
 
 ## Next Single Mission
 
-1. **Review + merge this PR (`Account C`):** independent review; after ~1 Dec run the macOS build/tests before Build #1.
-2. **Pre-Pilot Queue (`Founder Decision #13`, items `#2`–`#5`):** see [`TASK_BOARD.md`](TASK_BOARD.md).
-3. **Note:** Founder Decision row **`#18`** remains reserved.
+- **Session S2 (Account C · CI only):** Run `Account C — Run Session S2 of docs/plans/2026-11-29-five-of-five-roadmap.md.` (add `ios-pr-check` workflow to `codemagic.yaml` and wire the required check into `Protect main` after Founder connects the Codemagic GitHub app from iPad Safari).

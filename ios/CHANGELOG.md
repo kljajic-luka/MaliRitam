@@ -13,7 +13,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Calm night-time first launch ("Dan N na ovom svetu" / "Day N in this world") when the app is first opened between 23:00 and 05:00 (`ADR-027`).
 - Sunrise/sunset rim on the Ritam clock, computed on device with no location permission (`ADR-027`).
 - Export the Ritam day as a transparent sticker or a matte postcard image (`ADR-027`).
-- Hedgehog mascot and a 3-step onboarding with a clear local-only privacy promise (`ADR-024`).
+- Hedgehog mascot and a 2-step onboarding with a clear local-only privacy promise (`ADR-024`).
 - Sculpted, sound-free haptics that soften automatically at night, controlled by one "Taktilni odziv" setting (`ADR-025`).
 - 15-second, email-free feedback sheet with an optional anonymous usage summary you can preview before sharing.
 - "Last backup" indicator and a calm reminder before moving to a new phone (`ADR-020`).
