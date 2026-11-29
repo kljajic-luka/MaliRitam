@@ -24,9 +24,9 @@
 
 | Session | Goal (one line) | Suggested tool · Reviewer | Depends on | Status | PR |
 |---|---|---|---|---|---|
-| R0 | Record decisions + this plan (docs only) | Claude Code · founder | — | ✅ This PR | — |
-| R1 | Colour, depth, grain and type foundations | Antigravity · Codex | R0 | ⏳ Next | — |
-| R2 | Motion tokens + 6 haptic patterns | Codex · Claude Code | R0 | Waiting | — |
+| R0 | Record decisions + this plan (docs only) | Claude Code · founder | — | ✅ Merged | #94 |
+| R1 | Colour, depth, grain and type foundations | Antigravity · Codex | R0 | ✅ Merged | #95 |
+| R2 | Motion tokens + 6 haptic patterns | Codex · Claude Code | R0 | ⏳ Next | — |
 | R3 | Live Activity 8-hour rule + Lock Screen hedgehog | Codex · Claude Code | R0 | Waiting | — |
 | R4 | Art intake & processing (batch 1: stills + icon; batch 2: clips) | Claude Code · founder (visual) | art from founder | Waiting for art | — |
 | R5 | Home redesign (thumb zone, hero, bubble, night toggle) | Claude Code · Codex | R1, R2 | Waiting | — |
@@ -36,7 +36,7 @@
 | R9 | Onboarding, Nauka reading, copy/plural + accessibility sweep | Antigravity · Codex (+ ChatGPT proofread) | R5, R6 | Waiting | — |
 | R10 | Premium audit & polish gate → hand to S8 | Claude Code · founder (iPhone) | all above | Waiting | — |
 
-**Recommended overall order (one at a time):** R0 → R1 → R2 → R3 → S3 → S4 → R5 → R4 (as soon as art is ready; it can jump the queue) → R6 → R7 → R8 → R9 → S5 → S6 → S7 → R10 → S8 → TestFlight Build #1. That's about 16 sessions; at 1–2 per day it's roughly the approved ~2-week slip.
+**Recommended overall order (one at a time):** R0 (#94 ✅) → R1 (#95 ✅) → S3 (#93 ✅) → **R2** → R3 → S4 → R5 → R4 (as soon as art is ready; it can jump the queue) → R6 → R7 → R8 → R9 → S5 → S6 → S7 → R10 → S8 → TestFlight Build #1. That's about 13 sessions remaining; at 1–2 per day it fits the approved ~2-week slip.
 
 **Why these tools:** Codex fits well-fenced Swift + Core-test work (R2, R3, R7). Antigravity/Gemini fits visual/UI passes with live previews (R1, R8, R9). Claude Code runs Python/Linux image processing and edits the design canvas, so it takes art intake (R4), the hardest UI (R5, R6) and the audit (R10). ChatGPT/Gemini chat: art generation, `sr-Latn` proofreading and second-opinion reviews. Any capable tool may swap in; the reviewer must differ from the author.
 
