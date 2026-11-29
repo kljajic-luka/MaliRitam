@@ -3,21 +3,25 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-28T13:25:00Z`
-- **Verified `main` Head:** `#63` (`a2a41f7`) + `#64` (`62d1390`) + `#65` (`223516b`) + `#66` + `#69` (`34102ec`, PR-A) + **PR-B (`fix/ritam-arc-and-day-color`, `CALM-UX-002`)** — **`151/151` tests across `28` suites, `419/419` bilingual keys, `50` CLI harness checks, `54/54` WCAG pairs (+ chart-on-linen guard), `63/63` hook & sensor tests, `check-site.py` PASS, `SQLite v3` zero-DDL intact**
+- **Last Updated (UTC):** `2026-11-29`
+- **Verified `main` Head:** Includes `#78` (Premium Polish Session 2) and `#79` (docs diet) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
+| **#77** | `codex/feed-saved-confirmation` | **Account A** | Confirm saved feeds in Undo capsule (`docs/design/2026-11-28-feed-saved-confirmation.md`) | Open (overlaps `Localizable.xcstrings`/`AppStore.swift`) |
+| **#72** | `feat/home-compact-live-strip` | **Account A** *(CALM-UX-003)* | Compact single-surface live timers & Rule R2 on Home | Open (overlaps `HomeView.swift`/`Localizable.xcstrings`) |
 | **#67** | `feat/swift-playgrounds-ipad-export` | *(Parked Draft)* | Swift Playgrounds 4.7 export — parked (TestFlight is the real path; excludes widgets/App Group and adds conditional-compile branches) | Draft (Parked) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
-| **PR-B** | `fix/ritam-arc-and-day-color` | **Account A** *(CALM-UX-002)* | **READY FOR REVIEW / MERGE** — `Founder Decision #14` PR-B: pure `RhythmClockRingLayout` + `RhythmClockRingLayoutTests` (`151/151` tests), explicit `center` + `side × side` framing across `RhythmRadialClockView` & `RhythmClockCanvas`, Day `chartDaySleep` `#4F8F7A` (`3.45:1` on linen, `3.66:1` on surface, `2.23:1` vs `#3B505C` night sleep; Night unchanged), and chart-on-`background` guard in `scripts/lint-copy.py` (`0` DDL). |
+| **#78** | `feat/premium-polish-session-2` | **Account A** *(Premium Polish Session 2)* | **MERGED** — 2-step onboarding (< 30 s, merged ADR-027 Circadian Welcome + local privacy, optional name + birth date, one-time Feed-pad hint via `UserPreferences.hasSeenFeedPadHint`, CSV import moved to Settings `settings.importCSV`), Zapisi sticky day headers with facts-only totals + `@ScaledMetric` aligned monospaced time column + swipe Delete into immediate Undo + quiet `"—"` empty gap days under `.all`, Nauka title/age-tag list -> dedicated reading page with always-visible citations & non-medical reminders (article copy verbatim), 12 new bilingual keys flagged for proofreader, `PremiumPolishSession2Tests`, Account C `APPROVE` (`39/40`), `0` DDL. |
+| **#79** | `aa4b4f7` | **Account C** *(Docs Diet)* | **MERGED** — One-screen `PROJECT_STATE.md`, one-line `CHANGELOG.md` `[Unreleased]`, no volatile counts in living docs. |
+| **#71** | `2e4449f` | **Account A** *(CALM-UX-002 · PR-B)* | **MERGED** — `Founder Decision #14` PR-B: pure `RhythmClockRingLayout` + tests, explicit `center` + `side × side` framing across `RhythmRadialClockView` & `RhythmClockCanvas`, Day `chartDaySleep` `#4F8F7A`, and chart-on-`background` guard in `scripts/lint-copy.py` (`0` DDL). |
 | **#69** | `34102ec` | **Account A** *(UX P0 Bugfix Sweep · PR-A)* | **MERGED** — `Founder Decision #14` PR-A: `.contentTransition(.identity)` + `.lineLimit(1).fixedSize` + `.layoutPriority(1)` on 1 Hz live timers (`LiveElapsedText`, `HomeActiveSleepStrip`, `HomeActiveFeedStrip`), `l10n.notePlaceholder` in `CaptureNoteInputSection` across 5 sheets, removed blank `52 pt` mascot slot in `NaukaView`, and dropped redundant freshness suffix on resumable `HomeRecentEntriesSection` rows (`0` DDL, `0` new keys). |
 | **#65** | `223516b` | **Account A** *(AppStore Fix)* | **MERGED** — Fixed `AppStore.swift:485` `Int` to `Double` conversion for `recordLastBottleVolumeMl(_:)`. |
 | **#64** | `62d1390` | **Account A** *(CI / Compile / XCUITest)* | **MERGED** — Fixed Xcode 26 / Swift 6 compile issues, XCUITest timing & `codemagic.yaml` runner hardening. |

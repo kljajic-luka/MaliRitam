@@ -1,6 +1,8 @@
-# Mali Ritam / Little Rhythm — Phase 0/1 Structural Audit Baseline
+# Mali Ritam / Little Rhythm — Phase 0/1 Structural Audit Baseline (Frozen Snapshot)
 
-> **Snapshot Reference:** Captured against pre-audit safety tag `v0.9.0-pre-audit` (`9b9c5ac`) on `2026-11-23` using `.agents/skills/audit-module/scripts/scan_swift_metrics.py`. Archive this file once Phase 3 splits all >400-line files and Phase 4 promotes full-tree `--strict` gates.
+> **Frozen historical snapshot** captured against pre-audit safety tag `v0.9.0-pre-audit` (`9b9c5ac`) on `2026-11-23`. The numbers and file paths below describe the code **as it was then** and are intentionally never updated.
+>
+> **For current numbers, do not read this file — run:** `python3 .agents/skills/audit-module/scripts/scan_swift_metrics.py ios` (oversized files, force unwraps, `print`, `swiftlint:disable`, `SQLite3` imports) and `./scripts/check.sh` (tests, bilingual keys, contrast pairs). Open split work is tracked in [`TECH_DEBT.md`](TECH_DEBT.md).
 
 ## Summary Metrics
 

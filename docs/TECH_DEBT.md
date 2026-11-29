@@ -25,13 +25,10 @@
 
 ## Medium Priority (Phase 3 — Split Oversized Swift Files + Dead-Code Sweep)
 
-- **[IN PROGRESS · Phase 3E · AI Quota & Maintainability] Split `21` -> `17` remaining Swift files over 400 lines (internal hygiene only; does not block TestFlight):**
-  - Full ranked inventory tracked in [`docs/AUDIT_BASELINE.md`](AUDIT_BASELINE.md).
-  - **Done (Phase 3A):** `SQLiteEventStore.swift` (`2,893` lines -> `17` cohesive `<= 268`-line files under `RhythmStorage/`).
-  - **Done (Phase 3C):** `NurseryTheme.swift` (`1,244` lines -> `9` cohesive `<= 208`-line Design/L10n files + iOS 26 Dynamic Type button clipping fix).
-  - **Done (Phase 3D):** `CaptureSheets.swift` (`1,387` lines -> `8` cohesive `<= 287`-line Views files + AX5 capture-sheet detent/wrapping fix, iOS 26 Liquid Glass Cancel fix, and Tier 2 Linux Swift `6.3.2` bump).
-  - **Done (Phase 3E):** `HistoryView.swift` (`1,484` lines -> `10` cohesive `<= 246`-line Views files under `ios/LittleRhythmApp/Views/` with zero `.xcodeproj` edits via XcodeGen).
-  - Next optional `$0` Linux priority splits: `UtilitySheets.swift` (1,521), `HomeView.swift` (1,446), `AppStore.swift` (1,327), `Models.swift` (1,120).
+- **[IN PROGRESS · Phase 3 · Maintainability] Split the remaining Swift files over 400 lines (internal hygiene only; does not block TestFlight; parked until after the pilot per `Founder Decision #13`):**
+  - Live list and line counts: `python3 .agents/skills/audit-module/scripts/scan_swift_metrics.py ios` (never copy counts into this file — they go stale).
+  - Already split: `SQLiteEventStore`, `NurseryTheme`, `CaptureSheets`, `HistoryView`, `HomeView`, `RitamView`, `RhythmRadialClockView`, `NaukaView` (see `ios/CHANGELOG.md` and git history).
+  - Next priority after the pilot: `AppStore.swift` (central `@Observable` store; split into per-feature stores or use cases: feed, sleep, backup/import, care), then `UtilitySheets.swift`, `Models.swift`, `CareTherapyViews.swift`, `BackupImportSheets.swift`.
 - **[P2 · Dead Code] Run `outskirts scan --strict --config ios/.outskirts.yml` after each module split:**
   - Prune unreachable helpers and stale view code left behind during refactoring.
 - **[DONE · Phase 3B · Project Generation (`ADR-019`)] Transition `ios/LittleRhythm.xcodeproj` to gitignored XcodeGen output:**
@@ -39,6 +36,7 @@
 
 ## Low Priority / Release Gates (Phase 4 & Post-v1.0 Parking)
 
+- **[P2 · CI Gap] No automatic iOS app compile on PRs or `main`:** macOS Tiers 3/4 are `workflow_dispatch`-only for budget reasons, so a PR can merge without the app target ever compiling (as `#64`/`#65` had to fix). Add a compile-only Codemagic or `macos-26` job on merges to `main` once the Actions quota allows.
 - **[P3 · Phase 4 Gate] Promote full-tree `--strict` lint & format (`./scripts/check.sh --all`):**
   - Flip CI from changed-file strict checking to entire `ios/` tree strict checking once Phase 3 reaches 0 files >400 lines.
 - **[P3 · Platform Deadline] Verify Xcode 27.1+ / iOS 27 SDK & automate `iPhone Duo` screenshots (`1398 × 2034`, `2007 × 2853`) before April 2027:**
