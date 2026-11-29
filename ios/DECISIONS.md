@@ -382,3 +382,17 @@
   5. **AI companion becomes a separate low-priced subscription** (amends `ADR-028` §2). Core stays free; `Mali Ritam Pro` stays one-time; offline Panic Decoder cards stay free. Model choice is deferred to build time. An EU medical-device (MDR Rule 11) consultation is a human gate before any EU AI release. All other `ADR-028` safety and privacy clauses are unchanged.
 - **Consequences:** Closes the main gap between vision and product without touching Build #1, SQLite `v3`, or the pre-pilot light freeze. Makes the AI's unit economics sustainable. Adds clinical review load for ranges and feeding cards.
 
+## ADR-030 — Delight Layer, Cute Pastel Direction, On-Device Baby Photos & `Uspomene` Tab
+
+- **Date:** `2026-11-29`
+- **Status:** Accepted (`Founder Decision #17`; post-pilot; amends `ADR-024` palette/illustration direction for the post-pilot redesign and `ADR-023`'s "zero photos stored" clause; canonical doc [`../docs/design/2026-11-29-delight-and-visual-direction.md`](../docs/design/2026-11-29-delight-and-visual-direction.md))
+- **Context:** Adoption is driven by beauty, pride and shareability as much as utility. The calm UI lacks a "cute and proud" layer, and shareable moments are the only growth loop compatible with zero SDKs and `"Data Not Collected"`.
+- **Decision:**
+  1. **Direction B (Cute Pastel)** is the leading post-pilot visual direction, subject to a 5-mom A/B/C check. Contrast rules and the dark Night variant stay mandatory; `ADR-024` motion/haptics/Reduce Motion rules are unchanged.
+  2. **Pride without guilt:** baby's firsts, weekly Rhythm Card, monthly photo moment (max one offer per month, silent dismissal), keepsake journal. Streaks and consistency rewards stay banned.
+  3. **Baby photos** are stored on-device with primary-database file protection and included in the encrypted backup. They are never written to the App Group, widgets, Live Activities, AI payloads, CSV exports or `Za smenu`, and leave the phone only via a parent-initiated share.
+  4. **Tab bar** becomes `Početna · Ritam · Nauka · Uspomene`; the history list moves inside `Ritam` (final placement in the Concept C spec).
+  5. **Hedgehog** becomes a living companion with seven moods; it follows the baby and never judges the parent.
+  6. **Monetization:** logging and core delight stay free; Pro (one-time) carries the journal/book, extra card styles, outfits and partner sync; AI remains a separate subscription (`ADR-029`). Zero analytics SDKs; learning via onboarding calls and `FeedbackSheet`.
+- **Consequences:** Adds a shareable growth loop without tracking. Requires a photo storage/backup-size spec, new mascot artwork, and a contrast-checked pastel palette before implementation. Build #1 is untouched.
+
