@@ -50,9 +50,23 @@ Example outputs (illustrative, unvalidated):
 ## 4. Open questions for research
 See the deep research prompt in Appendix A. It is self-contained and can be pasted into an external research engine with no repo access.
 
-## 5. Next step (when the founder chooses)
-1. Run the Appendix A research and save the report under `docs/research/`.
-2. Write a short follow-up: a recommended first integration, a privacy path and a regulatory stance. Then decide it as a Founder Decision + ADR.
+## 5. Research outcome (2026-11-29)
+
+Digest: [`../research/2026-11-29-infant-sensor-feasibility-digest.md`](../research/2026-11-29-infant-sensor-feasibility-digest.md) (full PDF alongside it).
+
+**Short version:** the baby vital-sign wearable path is closed for 2026–2027. No vendor offers local or open data access, the FDA, EU MDR and ALIMS treat infant vital-sign display as a medical device, and "cry translation", hunger and mood detection don't hold up scientifically. The realistic path that respects our privacy and copy rules is **"Nursery & Rhythm sense-making"**:
+
+| Phase | What | Hardware | Privacy |
+|---|---|---|---|
+| 1 | Nursery temp, humidity and light context on each logged sleep; 10-second white-noise loudness check; optional nap cry-onset listener (onset times only, no audio kept); the baby's own 7-day bands beside published ranges | HomeKit/Matter sensors, RuuviTag, iPhone mic | 100% on-device, "Data Not Collected" |
+| 2 | Local Bluetooth baby scale; CSV import from other trackers | Beurer BY 90 (after a protocol check) | On-device |
+| 3 (2028) | Optional EU Data Act sleep-timing summaries from camera or mat vendors, never vitals | Vendor partnership | Opt-in cloud module, consent-gated |
+
+**Recommendation (Claude, for the founder to decide):** accept the shift from "baby wearable" to "nursery & rhythm sense-making". Record a firm red line: **no infant vital-sign display, illness, pain or mood inference, and no cry translation**. Place Phase 1 after `v1.2`. Still open: whether the cry-onset listener feels calm or intrusive to real moms (test it in the pilot interviews).
+
+## 6. Next step (when the founder chooses)
+1. Founder decides §5 → record as a Founder Decision + ADR (docs-only PR).
+2. Before any code: verify the digest's key regulatory and study claims against primary sources.
 3. Keep this post-`v1.2`. Nothing in the pilot or Build #1 changes.
 
 ---
