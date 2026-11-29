@@ -133,7 +133,7 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ### Tehničke reference (za arhitektu i buduće izmene — ne moraš ih čitati svake nedelje)
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Kako su složeni delovi aplikacije.
-- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-028`, uključujući `ADR-024` Mirni premijum, `ADR-025` Taktilne finese v4, `ADR-026` oproštaj grešaka u 3 ujutru, `ADR-027` WOW talas i `ADR-028` Mirni AI saputnik za `v1.2.0`).
+- [DECISIONS.md](DECISIONS.md) — Zapisnik svih ključnih odluka od početka projekta (`ADR-001` do `ADR-031`, uključujući `ADR-024` Mirni premijum, `ADR-025` Taktilne finese v4, `ADR-026` oproštaj grešaka u 3 ujutru, `ADR-027` WOW talas, `ADR-028` Mirni AI saputnik za `v1.2.0` i `ADR-029`–`ADR-031` viziju i sloj radosti za posle pilota).
 - [THREAT_MODEL.md](THREAT_MODEL.md) — Spisak bezbednosnih rizika i kako su zaštićeni.
 - [COPY_GLOSSARY_SR.md](COPY_GLOSSARY_SR.md) — Rečnik dozvoljenih i zabranjenih izraza na srpskom i engleskom.
 - [CHANGELOG.md](CHANGELOG.md) — Istorija završenih verzija.
@@ -156,12 +156,19 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ## 6b. Sloj radosti i izgled (Odluka osnivača #17 · `ADR-030`, 29. nov 2026)
 
-- **Izgled:** pravac **B · Cute Pastel** (puter, lila, breskva, menta, zaobljena slova, jež u centru), uz proveru sa sestrom i još 4 mame pre izrade.
+- **Izgled:** pravac **B · Cute Pastel** (puter, lila, breskva, menta, zaobljena slova, jež u centru), uz proveru sa sestrom i još 4 mame.
 - **Ponos bez krivice:** bebini „prvi put“ trenuci, kartica nedelje za Instagram priče, mesečna fotka (jednom mesečno, po želji), knjiga uspomena (`Uspomene`, Pro). Nikakvi nizovi dana.
 - **Fotke:** samo na telefonu + šifrovana rezervna kopija; nikad u vidžetima, AI-ju ili izvozu.
 - **Tabovi:** `Početna · Ritam · Nauka · Uspomene` (istorija prelazi u `Ritam`).
 - **Učenje:** razgovori uživo sa mamama umesto analitike; i dalje „Data Not Collected“.
 - Dizajn: https://claude.ai/artifact/Ec6zc9JSJnh215Sa4DcfFb · detalji: [`../docs/design/2026-11-29-delight-and-visual-direction.md`](../docs/design/2026-11-29-delight-and-visual-direction.md)
+
+## 6c. Fini osećaj po ekranima i Pastel izgled za Build #1 (Odluka osnivača #19 · `ADR-031`, 29. nov 2026; #18 ostaje rezervisan)
+
+- **Pastel izgled ulazi u Build #1 (izmena Odluke #13 i `ADR-030`):** u TestFlight **Build #1** ulazi ublaženi pastel za dan (zelena `#216052` se povlači iz interfejsa), Night v3 `#101413` sa postojećim tekstom `#E4E6E1` i zagasitim lila/peščanim/žalfija akcentima, popravka kontrasta noćnih dugmadi `Hranjenje` / `Završi san` i miran ton teksta (bez uzvičnika, jedan format uzrasta). Provera sa 5 mama je samo provera utiska, ne rampa; noćni mir ostaje `21:00–07:00`.
+- **Van Build #1 (posle potpisa pedijatra / posle pilota):** rasponi za uzrast iza dugmeta **„Zašto?“** (čekaju pregled pedijatra pre Talasa 2), `Uspomene` i fotke, proslava rekorda sna, nedeljna kartica, `Ritam` Koncept C (`Odluka #15`, bez stubičastih grafika) i `Pitaj` (`v1.2`, posebna pretplata).
+- **Brojevi, izvori, prsten i rekordi sna (pravila za dalje):** `Početna` prikazuje samo brojeve, a izvori se sklapaju iza dodira samo na `Početna`, u podacima na `Ritam` i u noćnom pregledu — sve razvojne kartice (`Nauka`, neutralni `Obrazac nedelje`, `Prvi put`, mesečna fotka i `Pitaj`) zadržavaju jednu vidljivu liniju izvora i napomenu da aplikacija nije medicinski savet. Noćni prsten je statičan; proslava najdužeg sna važi samo danju, najviše jednom u 14 dana, za `>= 30 min` duži san i uz prekidač za isključivanje; ježić je dozvoljen i na vidžetima, StandBy prikazu i Aktivnostima uživo.
+- Detalji: [`../docs/design/2026-11-29-feel-spec-gap-audit.md`](../docs/design/2026-11-29-feel-spec-gap-audit.md) · kanvas: https://claude.ai/artifact/Ec6zc9JSJnh215Sa4DcfFb#page-pastelb
 
 ## 7. Parking za posle verzije 1.0 (zaključan raspored po talasima — `ADR-022`, `ADR-023`, `ADR-026`, `ADR-027` i `ADR-028`)
 
