@@ -12,8 +12,8 @@ struct CheckerboardBackdropView: View {
 
     var body: some View {
         Canvas { context, size in
-            let lightTile = theme == .night ? Color(hex: 0x1D2422) : Color(hex: 0xF7F4EF)
-            let darkTile = theme == .night ? Color(hex: 0x161B1A) : Color(hex: 0xEFEAE1)
+            let lightTile = theme == .night ? Color(hex: 0x1D2422) : Color(hex: 0xFFF7EE)
+            let darkTile = theme == .night ? Color(hex: 0x161B1A) : Color(hex: 0xF7EDE1)
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(darkTile))
 
             let step: CGFloat = 12.0

@@ -385,6 +385,16 @@ def test_static_sensors() -> int:
         lint_copy.check_palette_contrast(ios_tmp, v_half)
         assert any("incomplete category tint pair" in e for e in v_half), f"Missing incomplete tint pair failure: {v_half}"
 
+        # 4e. ADR-031 retired #216052 botanical green in UI sources -> fails clearly; clean source passes
+        theme_file.write_text(make_theme(), encoding="utf-8")
+        v_retired: list[str] = []
+        lint_copy.check_retired_ui_colors(ios_tmp, v_retired)
+        assert any("retired #216052" in e for e in v_retired), f"Missing retired #216052 failure: {v_retired}"
+        theme_file.write_text(make_theme().replace("0x216052", "0x5A3D6B"), encoding="utf-8")
+        v_clean: list[str] = []
+        lint_copy.check_retired_ui_colors(ios_tmp, v_clean)
+        assert not v_clean, f"Unexpected retired-color failure on clean source: {v_clean}"
+
     # 5. .agents/hooks.json cross-platform command sensor (prevents shebang-dependent './' on Windows)
     hooks_data = json.loads((REPO_ROOT / ".agents/hooks.json").read_text(encoding="utf-8"))
     assert hooks_data, "Missing or empty .agents/hooks.json"
@@ -396,7 +406,7 @@ def test_static_sensors() -> int:
                     assert not cmd.startswith("./"), f"Non-portable './' in {hook_name} command: {cmd}"
                     assert "python" in cmd, f"Missing portable python runner in {hook_name} command: {cmd}"
 
-    return 20
+    return 21
 
 
 def main() -> int:

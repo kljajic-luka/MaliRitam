@@ -111,6 +111,7 @@ struct HomeActiveSleepStrip: View {
             .buttonStyle(
                 NurseryPrimaryButtonStyle.liveTimerAction(
                     palette: palette,
+                    kind: .sleep,
                     isTonal: useNightTonal,
                     minHeight: 48
                 )

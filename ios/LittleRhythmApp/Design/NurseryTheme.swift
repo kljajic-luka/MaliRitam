@@ -1,8 +1,8 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Calm Premium (v3, ADR-024) visual palette for Day (`Jutarnji lan`) and
-/// Night v3 (`Noćni mir`), meeting >= 4.5:1 text and >= 3:1 UI/tint contrast.
+/// Softened Pastel Day (warm cream + plum ink, ADR-031) and Night v3 (`Noćni mir`,
+/// `#101413` + dusty accents) palettes, meeting >= 4.5:1 text and >= 3:1 chart contrast.
 public struct NurseryPalette: Sendable {
     public let resolvedTheme: ResolvedTheme
     public let background: Color
@@ -26,6 +26,9 @@ public struct NurseryPalette: Sendable {
     public let tintDiaperInk: Color
     public let tintSleep: Color
     public let tintSleepInk: Color
+    // Butter "delight" highlight pair (tummy time & gentle highlights, ADR-031)
+    public let tintDelight: Color
+    public let tintDelightInk: Color
 
     // Disciplined data-visualization tones (`Ritam` charts only)
     public let chartDaySleep: Color
@@ -41,31 +44,33 @@ public struct NurseryPalette: Sendable {
 
     public static let day = NurseryPalette(
         resolvedTheme: .day,
-        background: Color(hex: 0xF7F4EF),
-        surface: Color(hex: 0xFCFBF8),
-        elevatedSurface: Color(hex: 0xEFEAE1),
-        border: Color(hex: 0xDDD5C7),
-        primaryText: Color(hex: 0x212B2A),
-        secondaryText: Color(hex: 0x3B4D49),
-        accent: Color(hex: 0x216052),
-        feedAccent: Color(hex: 0x216052),
-        diaperAccent: Color(hex: 0x216052),
-        sleepAccent: Color(hex: 0x216052),
+        background: Color(hex: 0xFFF7EE),
+        surface: Color(hex: 0xFFFCF8),
+        elevatedSurface: Color(hex: 0xF7EDE1),
+        border: Color(hex: 0xE6D8CA),
+        primaryText: Color(hex: 0x2D2433),
+        secondaryText: Color(hex: 0x5E5168),
+        accent: Color(hex: 0x5A3D6B),
+        feedAccent: Color(hex: 0x8A3F1F),
+        diaperAccent: Color(hex: 0x1F5B45),
+        sleepAccent: Color(hex: 0x4B3F78),
         warningAccent: Color(hex: 0x9E3B2B),
         onAccentText: Color(hex: 0xFFFFFF),
-        tonalActionFill: Color(hex: 0xE2ECE7),
-        tintFeed: Color(hex: 0xF2E7E0),
-        tintFeedInk: Color(hex: 0x944926),
-        tintDiaper: Color(hex: 0xE2ECE7),
-        tintDiaperInk: Color(hex: 0x216052),
-        tintSleep: Color(hex: 0xE4E9EE),
-        tintSleepInk: Color(hex: 0x3B505C),
-        chartDaySleep: Color(hex: 0x4F8F7A),
-        chartNightSleep: Color(hex: 0x3B505C),
-        chartFeedMarker: Color(hex: 0xA85832),
-        chartNightBand: Color(hex: 0x3B505C, alpha: 0.10),
-        chartDiaperWet: Color(hex: 0x216052),
-        chartDiaperDirty: Color(hex: 0xA85832)
+        tonalActionFill: Color(hex: 0xECE8F5),
+        tintFeed: Color(hex: 0xFBE6DA),
+        tintFeedInk: Color(hex: 0x8A3F1F),
+        tintDiaper: Color(hex: 0xE1EFE7),
+        tintDiaperInk: Color(hex: 0x1F5B45),
+        tintSleep: Color(hex: 0xECE8F5),
+        tintSleepInk: Color(hex: 0x4B3F78),
+        tintDelight: Color(hex: 0xFBF0CC),
+        tintDelightInk: Color(hex: 0x6B4E00),
+        chartDaySleep: Color(hex: 0x7A6CAE),
+        chartNightSleep: Color(hex: 0x4B3F78),
+        chartFeedMarker: Color(hex: 0xB0603A),
+        chartNightBand: Color(hex: 0x4B3F78, alpha: 0.10),
+        chartDiaperWet: Color(hex: 0x3F7D64),
+        chartDiaperDirty: Color(hex: 0xA0643C)
     )
 
     public static let night = NurseryPalette(
@@ -76,25 +81,27 @@ public struct NurseryPalette: Sendable {
         border: Color(hex: 0x2C3532),
         primaryText: Color(hex: 0xE4E6E1),
         secondaryText: Color(hex: 0xA3AEA7),
-        accent: Color(hex: 0x98D1BA),
-        feedAccent: Color(hex: 0x98D1BA),
-        diaperAccent: Color(hex: 0x98D1BA),
-        sleepAccent: Color(hex: 0x98D1BA),
+        accent: Color(hex: 0xBDB3DA),
+        feedAccent: Color(hex: 0xE5C3A6),
+        diaperAccent: Color(hex: 0xA9C2AE),
+        sleepAccent: Color(hex: 0xBDB3DA),
         warningAccent: Color(hex: 0xE08A79),
         onAccentText: Color(hex: 0x101413),
-        tonalActionFill: Color(hex: 0x1E352E),
-        tintFeed: Color(hex: 0x2E2B25),
-        tintFeedInk: Color(hex: 0xE29E78),
-        tintDiaper: Color(hex: 0x26312D),
-        tintDiaperInk: Color(hex: 0x98D1BA),
-        tintSleep: Color(hex: 0x232B30),
-        tintSleepInk: Color(hex: 0x8BA9BC),
-        chartDaySleep: Color(hex: 0x98D1BA),
-        chartNightSleep: Color(hex: 0x8BA9BC),
-        chartFeedMarker: Color(hex: 0xE29E78),
-        chartNightBand: Color(hex: 0x8BA9BC, alpha: 0.12),
-        chartDiaperWet: Color(hex: 0x98D1BA),
-        chartDiaperDirty: Color(hex: 0xE29E78)
+        tonalActionFill: Color(hex: 0x24222E),
+        tintFeed: Color(hex: 0x2A2420),
+        tintFeedInk: Color(hex: 0xE5C3A6),
+        tintDiaper: Color(hex: 0x1F2A25),
+        tintDiaperInk: Color(hex: 0xA9C2AE),
+        tintSleep: Color(hex: 0x24222E),
+        tintSleepInk: Color(hex: 0xBDB3DA),
+        tintDelight: Color(hex: 0x29261C),
+        tintDelightInk: Color(hex: 0xE3CF94),
+        chartDaySleep: Color(hex: 0xBDB3DA),
+        chartNightSleep: Color(hex: 0x958BB8),
+        chartFeedMarker: Color(hex: 0xE5C3A6),
+        chartNightBand: Color(hex: 0x958BB8, alpha: 0.12),
+        chartDiaperWet: Color(hex: 0xA9C2AE),
+        chartDiaperDirty: Color(hex: 0xD4A584)
     )
 
     public static func palette(for theme: ResolvedTheme) -> NurseryPalette {
@@ -115,7 +122,7 @@ public struct NurseryPalette: Sendable {
         case .feed: return tintFeed
         case .diaper: return tintDiaper
         case .sleep: return tintSleep
-        case .tummyTime: return elevatedSurface
+        case .tummyTime: return tintDelight
         }
     }
 
@@ -124,7 +131,7 @@ public struct NurseryPalette: Sendable {
         case .feed: return tintFeedInk
         case .diaper: return tintDiaperInk
         case .sleep: return tintSleepInk
-        case .tummyTime: return accent
+        case .tummyTime: return tintDelightInk
         }
     }
 }

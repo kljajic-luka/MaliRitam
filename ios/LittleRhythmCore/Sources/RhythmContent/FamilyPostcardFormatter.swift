@@ -28,7 +28,7 @@ public enum FamilyPostcardFormatter {
         case .srLatn:
             return "Pozdrav od nas. Kratki pregled \(subject)\(ageSuffix) u poslednja 24 sata: \(summary)."
         case .en:
-            return "Warm hello from us! A brief note \(subject)\(ageSuffix) over the last 24 hours: \(summary)."
+            return "A warm hello from us. A brief note \(subject)\(ageSuffix) over the last 24 hours: \(summary)."
         }
     }
 
@@ -53,7 +53,7 @@ public enum FamilyPostcardFormatter {
                 "Pozdrav od nas. Kratki pregled \(subject)\(ageSuffix) za poslednja 24 sata: još nema zabeleženih unosa."
         case .en:
             return
-                "Warm hello from us! A brief note \(subject)\(ageSuffix) for the last 24 hours: no recorded entries yet."
+                "A warm hello from us. A brief note \(subject)\(ageSuffix) for the last 24 hours: no recorded entries yet."
         }
     }
 
