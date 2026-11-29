@@ -168,9 +168,10 @@ struct UndoToastHost: View {
     }
 }
 
-/// Calm floating thumb-zone Undo capsule (`Sačuvano` · `Poništi`) shown after durable commits or deletes.
-/// Uses `#available(iOS 26, *)` `.glassEffect(.regular, in: .capsule)` with Night v3 / Day opaque hairline
-/// capsule fallback on iOS 17–25. Preserves exact `"Sačuvano"` and `"Poništi"` / `"Undo"` selectors.
+/// Calm floating thumb-zone Undo capsule (`Hranjenje je sačuvano` / `Sačuvano` · `Poništi`)
+/// shown after durable commits or deletes. Uses `#available(iOS 26, *)` `.glassEffect(.regular, in: .capsule)`
+/// with Night v3 / Day opaque hairline capsule fallback on iOS 17–25.
+/// Preserves `"Hranjenje je sačuvano"`, `"Sačuvano"`, and `"Poništi"` / `"Undo"` selectors.
 struct UndoBannerView: View {
     let undoBanner: UndoBannerState
     var coalescedCount: Int = 1
@@ -189,6 +190,17 @@ struct UndoBannerView: View {
         }
     }
 
+    private var isFeedCreatedState: Bool {
+        if case .created(let event) = undoBanner {
+            return event.kind == .feed
+        }
+        return false
+    }
+
+    private var showsCoalescedCount: Bool {
+        coalescedCount > 1 && !isFeedCreatedState
+    }
+
     var body: some View {
         toastSurface {
             Group {
@@ -201,9 +213,11 @@ struct UndoBannerView: View {
                 } else {
                     HStack(spacing: NotebookSpacing.sm) {
                         statusHeader
-                        Spacer(minLength: NotebookSpacing.xs)
+                        Spacer(minLength: 0)
                         undoButton
+                            .layoutPriority(1)
                     }
+                    .padding(.vertical, NotebookSpacing.xxs)
                 }
             }
             .padding(.horizontal, NotebookSpacing.md)
@@ -248,9 +262,10 @@ struct UndoBannerView: View {
             Text(l10n.undoBannerTitle(for: undoBanner))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(palette.primaryText)
+                .multilineTextAlignment(.leading)
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
-            if coalescedCount > 1 {
+            if showsCoalescedCount {
                 Text("×\(coalescedCount)")
                     .font(.caption.weight(.semibold))
                     .monospacedDigit()

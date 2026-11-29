@@ -4,21 +4,21 @@
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
 - **Last Updated (UTC):** `2026-11-29`
-- **Verified `main` Head:** Includes `#72` (`CALM-UX-003` compact live timer surface), `#78` (Premium Polish Session 2), and `#79` (docs diet) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
+- **Verified `main` Head:** Includes `#77` (feed-saved confirmation), `#72` (`CALM-UX-003` compact live timer surface), `#78` (Premium Polish Session 2), and `#79` (docs diet) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **#77** | `codex/feed-saved-confirmation` | **Account A** | Confirm saved feeds in Undo capsule (`docs/design/2026-11-28-feed-saved-confirmation.md`) | Open (overlaps `Localizable.xcstrings`/`AppStore.swift`) |
 | **#67** | `feat/swift-playgrounds-ipad-export` | *(Parked Draft)* | Swift Playgrounds 4.7 export — parked (TestFlight is the real path; excludes widgets/App Group and adds conditional-compile branches) | Draft (Parked) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
-| **#72** | `feat/home-compact-live-strip` | **Account A** *(CALM-UX-003 · PR-C)* | **MERGED** — `Founder Decision #14` PR-C: unified `HomeLiveTimerSurface` (`elevatedSurface`, `20 pt` radius, `0.5 pt` hairline, static `7 pt` dots), pure `HomeLiveTimerOrdering` + lossless `restoreSleepTimer`/`restoreFeedTimer` Undo, R1 own-line digits + `Leva \| Desna` toggle (`AX5` stacked), `48×48` `[•••]` sheets (`HomeLiveTimerMenuSheet`), Night Calm `21:00–07:00` tonal main buttons (WCAG AA checked in `lint-copy.py`), Rule R2 in `HomeDanasBlock`, `0` DDL. |
+| **#77** | `codex/feed-saved-confirmation` | **Account A** *(Feed Saved Confirmation)* | **MERGED** — Specific Undo capsule confirmation (`Hranjenje je sačuvano` / `Feed saved`) + VoiceOver parity + no-multiplier guard + UI tests ([design spec](design/2026-11-28-feed-saved-confirmation.md)); rebased cleanly onto `#72`/`#78`/`#79`; Account C `APPROVE` (`40/40`), `0` DDL. |
+| **#72** | `3e90bb3` | **Account A** *(CALM-UX-003 · PR-C)* | **MERGED** — `Founder Decision #14` PR-C: unified `HomeLiveTimerSurface` (`elevatedSurface`, `20 pt` radius, `0.5 pt` hairline, static `7 pt` dots), pure `HomeLiveTimerOrdering` + lossless `restoreSleepTimer`/`restoreFeedTimer` Undo, R1 own-line digits + `Leva \| Desna` toggle (`AX5` stacked), `48×48` `[•••]` sheets (`HomeLiveTimerMenuSheet`), Night Calm `21:00–07:00` tonal main buttons (WCAG AA checked in `lint-copy.py`), Rule R2 in `HomeDanasBlock`, `0` DDL. |
 | **#78** | `3bb9eac` | **Account A** *(Premium Polish Session 2)* | **MERGED** — 2-step onboarding (< 30 s, merged ADR-027 Circadian Welcome + local privacy, optional name + birth date, one-time Feed-pad hint via `UserPreferences.hasSeenFeedPadHint`, CSV import moved to Settings `settings.importCSV`), Zapisi sticky day headers with facts-only totals + `@ScaledMetric` aligned monospaced time column + swipe Delete into immediate Undo + quiet `"—"` empty gap days under `.all`, Nauka title/age-tag list -> dedicated reading page with always-visible citations & non-medical reminders (article copy verbatim), 12 new bilingual keys flagged for proofreader, `PremiumPolishSession2Tests`, Account C `APPROVE` (`39/40`), `0` DDL. |
 | **#79** | `aa4b4f7` | **Account C** *(Docs Diet)* | **MERGED** — One-screen `PROJECT_STATE.md`, one-line `CHANGELOG.md` `[Unreleased]`, no volatile counts in living docs. |
 | **#71** | `2e4449f` | **Account A** *(CALM-UX-002 · PR-B)* | **MERGED** — `Founder Decision #14` PR-B: pure `RhythmClockRingLayout` + tests, explicit `center` + `side × side` framing across `RhythmRadialClockView` & `RhythmClockCanvas`, Day `chartDaySleep` `#4F8F7A`, and chart-on-`background` guard in `scripts/lint-copy.py` (`0` DDL). |
@@ -62,15 +62,10 @@
 
 ## Single-Mission Next Queue (Pick ONE Chat at a Time — Light Freeze `Founder Decision #13` + `#14`)
 
-1. **PR-B (`Account A`) — `ritam-arc-and-color-fix`:** Explicit `center` + `side × side` arc framing + pure geometry `@Test`, plus lighter sage Day `chartDaySleep` (`#4F8F7A` candidate, `>= 3:1` in `lint-copy.py`).
-2. **PR-C (`Account A`) — `home-compact-live-strip`:** Single `elevatedSurface` live strip, digits on own line (`R1`), `Leva | Desna` toggle on nursing digits line, `[Zaustavi]`/`[Sačuvaj podoj]` + `48×48` `[•••]` sheet, newest-timer-on-top with larger digits, Night `21:00–07:00` tonal main buttons, and Rule `R2` on Home.
-3. **PR-D (`Account A`) — `calm-copy-and-stale-hero`:** Stale feed `> 24 h` quiet absolute date at `.title2` (`@Test`), localize `"Privatno"`/`"Arhivirano"`, `"Pozdrav od nas."`, 1-line empty Home.
-4. **PR-E (`Account A`) — `zapisi-filter-peek`:** Per-chip backgrounds + trailing peek margins on `HistoryFilterBar` (may fold into PR-D).
-5. **Pre-Pilot Queue (`#2`–`#5`):** Calm backup nudge + welcome warning (`Account A`), MetricKit crash signature (`Account B/A`), pilot kit + TestFlight metadata in `docs/pilot/` with §1 Ritam & Day-7 caregiver questions (`Account C`), privacy-page support-inbox fix (`Account C`).
-6. **TestFlight Build #1 (`Apple approval + ~5 days`, `Account C` + Founder iPad Safari):** Upon Apple approval (contact Support ~4 Dec if pending) & `~1 Dec` Actions reset -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone `3–5` nights -> **Wave 1** (`5` close moms) -> pediatrician skim of `Nauka` -> **Wave 2** (`10–15` moms in January; success criteria: `0` data loss, `>= 60%` logging Day 14, `>= 70%` at 3 a.m.).
-7. **Post-Pilot (`Founder Decision #15`):** `/brainstorm` spec + ADR for **Ritam Concept C** (amending #11 solar rim to exports only, superseding v1.1 Clock Scrub loupe, keeping midnight as counting boundary), plus deferred file splits (`UtilitySheets.swift`), CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.
-
-**Approved small polish (Account A) — [Feed saved confirmation](design/2026-11-28-feed-saved-confirmation.md)**. Use the existing Undo capsule to confirm completed feed saves in both languages. Check PR #72 before touching shared capture or Undo code.
+1. **PR-D + PR-E (`Account A`) — `calm-copy-and-stale-hero` + `zapisi-filter-peek`:** Stale feed `> 24 h` quiet absolute date at `.title2` (`@Test`), localize remaining `HistoryTimelineRows` labels, `"Pozdrav od nas."`, 1-line empty Home, and `HistoryFilterBar` per-chip pills + trailing peek margins.
+2. **Pre-Pilot Queue (`#2`–`#5`):** Calm backup nudge + welcome warning (`Account A`), MetricKit crash signature (`Account B/A`), pilot kit + TestFlight metadata in `docs/pilot/` with §1 Ritam & Day-7 caregiver questions (`Account C`), privacy-page support-inbox fix (`Account C`).
+3. **TestFlight Build #1 (`Apple approval + ~5 days`, `Account C` + Founder iPad Safari):** Upon Apple approval (contact Support ~4 Dec if pending) & `~1 Dec` Actions reset -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone `3–5` nights -> **Wave 1** (`5` close moms) -> pediatrician skim of `Nauka` -> **Wave 2** (`10–15` moms in January; success criteria: `0` data loss, `>= 60%` logging Day 14, `>= 70%` at 3 a.m.).
+4. **Post-Pilot (`Founder Decision #15`):** `/brainstorm` spec + ADR for **Ritam Concept C** (amending #11 solar rim to exports only, superseding v1.1 Clock Scrub loupe, keeping midnight as counting boundary), plus deferred file splits (`UtilitySheets.swift`), CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.
 
 ## Account Lane Ownership
 
