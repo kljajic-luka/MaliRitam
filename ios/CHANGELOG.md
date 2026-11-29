@@ -35,6 +35,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Premium Polish Session 2: 2-step onboarding under 30 s with a one-time Feed-pad hint on Home and CSV import moved to Settings; Zapisi sticky day headers with facts-only totals, aligned monospaced times, swipe Delete into immediate Undo, and a quiet "—" line for empty days; Nauka title list with neutral age tags opening a dedicated reading page with citations and non-medical reminders always visible (PR #78).
 - Početna active sleep and nursing timers now share one quiet live surface with the newest timer on top, a `Leva | Desna` toggle on the digits line, Night Calm tonal main buttons, a compact `•••` sheet with lossless Undo on discard, and duplicate Danas signals hidden while timers run (`CALM-UX-003`, PR #72).
 - Feed saves (quick log, earlier time, and nursing timer) now confirm as "Hranjenje je sačuvano · Poništi" / "Feed saved · Undo" in the Undo capsule and VoiceOver announcement without a coalescing count (PR #77).
+- Calm copy, stale feed hero & Zapisi filter peek: feeds older than 24 hours show a quiet date (e.g. "23. nov u 16:21") without the start/end qualifier, empty Home shows one calm hint instead of two, postcard greeting softens to "Pozdrav od nas.", remaining Zapisi care row labels are localized, and Zapisi filter chips now use individual pills with a trailing peek (`CALM-UX-004`, PR-D + PR-E).
 
 ### Fixed
 - Ritam sleep arcs now line up with the clock ring, and Day-mode sleep color is easier to tell apart (`CALM-UX-002`).

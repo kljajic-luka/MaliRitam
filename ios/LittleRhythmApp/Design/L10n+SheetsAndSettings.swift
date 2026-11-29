@@ -45,6 +45,8 @@ extension L10n {
     }
     public var historyCarePrivateBadge: String { pick("Privatno", "Private") }
     public var historyCareArchivedBadge: String { pick("Arhivirano", "Archived") }
+    public var historyCareVerbGiving: String { pick("Davanje", "Given") }
+    public var historyCareVerbApplying: String { pick("Nanošenje", "Applied") }
     public var settingsImportCSVTitle: String {
         pick("Uvezi zapise iz Nara / Huckleberry CSV", "Import logs from Nara / Huckleberry CSV")
     }

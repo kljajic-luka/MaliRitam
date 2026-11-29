@@ -350,6 +350,36 @@ public enum SerbianFormatter {
         return base
     }
 
+    /// Quiet absolute date/time without "danas"/"juče" shortcuts (e.g. `"23. nov u 16:21"` / `"Nov 23 at 16:21"`).
+    public static func formatAbsoluteShortDateTime(
+        _ date: Date,
+        referenceDate: Date,
+        displayTimeZone: TimeZone,
+        locale: AppLocale = .srLatn
+    ) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = displayTimeZone
+        let clock = formatClock24(date, in: displayTimeZone)
+        let comps = calendar.dateComponents([.year, .month, .day], from: date)
+        let refComps = calendar.dateComponents([.year], from: referenceDate)
+        guard let year = comps.year, let month = comps.month, let day = comps.day else {
+            return clock
+        }
+        let monthIndex = max(0, min(11, month - 1))
+        switch locale {
+        case .srLatn:
+            if year == refComps.year {
+                return "\(day). \(monthsSr[monthIndex]) u \(clock)"
+            }
+            return String(format: "%02d.%02d.%04d. u %@", day, month, year, clock)
+        case .en:
+            if year == refComps.year {
+                return "\(monthsEn[monthIndex]) \(day) at \(clock)"
+            }
+            return String(format: "%04d-%02d-%02d at %@", year, month, day, clock)
+        }
+    }
+
     public static func formatRelativeFreshness(
         from past: Date,
         to now: Date,

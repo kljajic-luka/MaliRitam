@@ -159,6 +159,7 @@ public struct HomeView: View {
         HomeDanasBlock(
             summary: summary,
             volumeUnit: store.babyProfile.volumeUnit,
+            timeZone: timeZone,
             l10n: l10n,
             palette: palette,
             hasActiveSleep: store.home.activeSleep != nil,

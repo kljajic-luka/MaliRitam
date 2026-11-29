@@ -11,168 +11,164 @@ public enum FamilyPostcardFormatter {
         optionalNickname: String? = nil,
         optionalAgeLabel: String? = nil
     ) -> String {
-        let cleanNick = optionalNickname?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let cleanAge = optionalAgeLabel?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let subject = resolveSubject(optionalNickname: optionalNickname, locale: locale)
+        let ageSuffix = resolveAgeSuffix(optionalAgeLabel)
 
-        let subjectSr: String
-        let subjectEn: String
-        if let cleanNick, !cleanNick.isEmpty {
-            subjectSr = "za bebu \(cleanNick)"
-            subjectEn = "for \(cleanNick)"
-        } else {
-            subjectSr = "za našu bebu"
-            subjectEn = "from us"
+        guard snapshot.hasAnyRecords else {
+            return formatEmptyMessage(subject: subject, ageSuffix: ageSuffix, locale: locale)
         }
 
-        let ageSuffix: String
-        if let cleanAge, !cleanAge.isEmpty {
-            ageSuffix = " (\(cleanAge))"
-        } else {
-            ageSuffix = ""
-        }
-
-        if !snapshot.hasAnyRecords {
-            switch locale {
-            case .srLatn:
-                return
-                    "Pozdrav od nas! Kratki pregled \(subjectSr)\(ageSuffix) za poslednja 24 sata: još nema zabeleženih unosa."
-            case .en:
-                return
-                    "Warm hello from us! A brief note \(subjectEn)\(ageSuffix) for the last 24 hours: no recorded entries yet."
-            }
-        }
-
-        var parts: [String] = []
-
-        if snapshot.totalSleepSeconds24h >= 60 {
-            let dur = SerbianFormatter.formatDuration(seconds: snapshot.totalSleepSeconds24h, locale: locale)
-            switch locale {
-            case .srLatn:
-                parts.append("zabeleženo \(dur) sna")
-            case .en:
-                parts.append("\(dur) of recorded sleep")
-            }
-        } else if snapshot.isSleepActive {
-            switch locale {
-            case .srLatn:
-                parts.append("spavanje trenutno traje")
-            case .en:
-                parts.append("sleep currently in progress")
-            }
-        } else if snapshot.totalSleepSeconds24h > 0 {
-            let dur = SerbianFormatter.formatDuration(seconds: snapshot.totalSleepSeconds24h, locale: locale)
-            switch locale {
-            case .srLatn:
-                parts.append("zabeleženo \(dur) sna")
-            case .en:
-                parts.append("\(dur) of recorded sleep")
-            }
-        }
-
-        if snapshot.feedCount24h > 0 {
-            let feedPart: String
-            switch locale {
-            case .srLatn:
-                feedPart = SerbianFormatter.formatPlural(
-                    count: snapshot.feedCount24h,
-                    one: "zabeleženo hranjenje",
-                    few: "zabeležena hranjenja",
-                    many: "zabeleženih hranjenja"
-                )
-            case .en:
-                feedPart =
-                    snapshot.feedCount24h == 1
-                    ? "1 recorded feed"
-                    : "\(snapshot.feedCount24h) recorded feeds"
-            }
-            if snapshot.bottleVolumeMl24h > 0 {
-                let volStr = SerbianFormatter.formatVolume(
-                    ml: snapshot.bottleVolumeMl24h, unit: volumeUnit, locale: locale)
-                let bottleSuffix = locale == .srLatn ? "\(volStr) na flašicu" : "\(volStr) by bottle"
-                parts.append("\(feedPart) (\(bottleSuffix))")
-            } else {
-                parts.append(feedPart)
-            }
-        }
-
-        var diaperClauses: [String] = []
-        if snapshot.wetDiaperCount24h > 0 {
-            switch locale {
-            case .srLatn:
-                diaperClauses.append(
-                    SerbianFormatter.formatPlural(
-                        count: snapshot.wetDiaperCount24h,
-                        one: "mokra pelena",
-                        few: "mokre pelene",
-                        many: "mokrih pelena"
-                    ))
-            case .en:
-                diaperClauses.append(
-                    snapshot.wetDiaperCount24h == 1 ? "1 wet diaper" : "\(snapshot.wetDiaperCount24h) wet diapers")
-            }
-        }
-        if snapshot.dirtyDiaperCount24h > 0 {
-            switch locale {
-            case .srLatn:
-                diaperClauses.append(
-                    SerbianFormatter.formatPlural(
-                        count: snapshot.dirtyDiaperCount24h,
-                        one: "prljava pelena",
-                        few: "prljave pelene",
-                        many: "prljavih pelena"
-                    ))
-            case .en:
-                diaperClauses.append(
-                    snapshot.dirtyDiaperCount24h == 1
-                        ? "1 dirty diaper" : "\(snapshot.dirtyDiaperCount24h) dirty diapers")
-            }
-        }
-        if snapshot.unspecifiedDiaperCount24h > 0 && diaperClauses.isEmpty {
-            switch locale {
-            case .srLatn:
-                diaperClauses.append(
-                    SerbianFormatter.formatPlural(
-                        count: snapshot.unspecifiedDiaperCount24h,
-                        one: "zabeležena pelena",
-                        few: "zabeležene pelene",
-                        many: "zabeleženih pelena"
-                    ))
-            case .en:
-                diaperClauses.append(
-                    snapshot.unspecifiedDiaperCount24h == 1
-                        ? "1 recorded diaper" : "\(snapshot.unspecifiedDiaperCount24h) recorded diapers")
-            }
-        }
-        if !diaperClauses.isEmpty {
-            parts.append(diaperClauses.joined(separator: locale == .srLatn ? " i " : " and "))
-        }
-
-        if snapshot.tummyTimeMinutes24h > 0 {
-            switch locale {
-            case .srLatn:
-                parts.append("\(snapshot.tummyTimeMinutes24h) min na stomaku")
-            case .en:
-                parts.append("\(snapshot.tummyTimeMinutes24h) min of tummy time")
-            }
-        }
-
-        if parts.isEmpty {
-            switch locale {
-            case .srLatn:
-                return
-                    "Pozdrav od nas! Kratki pregled \(subjectSr)\(ageSuffix) za poslednja 24 sata: još nema zabeleženih unosa."
-            case .en:
-                return
-                    "Warm hello from us! A brief note \(subjectEn)\(ageSuffix) for the last 24 hours: no recorded entries yet."
-            }
+        let parts = collectSummaryParts(snapshot: snapshot, locale: locale, volumeUnit: volumeUnit)
+        guard !parts.isEmpty else {
+            return formatEmptyMessage(subject: subject, ageSuffix: ageSuffix, locale: locale)
         }
 
         let summary = parts.joined(separator: ", ")
         switch locale {
         case .srLatn:
-            return "Pozdrav od nas! Kratki pregled \(subjectSr)\(ageSuffix) u poslednja 24 sata: \(summary)."
+            return "Pozdrav od nas. Kratki pregled \(subject)\(ageSuffix) u poslednja 24 sata: \(summary)."
         case .en:
-            return "Warm hello from us! A brief note \(subjectEn)\(ageSuffix) over the last 24 hours: \(summary)."
+            return "Warm hello from us! A brief note \(subject)\(ageSuffix) over the last 24 hours: \(summary)."
+        }
+    }
+
+    private static func resolveSubject(optionalNickname: String?, locale: AppLocale) -> String {
+        if let clean = optionalNickname?.trimmingCharacters(in: .whitespacesAndNewlines), !clean.isEmpty {
+            return locale == .srLatn ? "za bebu \(clean)" : "for \(clean)"
+        }
+        return locale == .srLatn ? "za našu bebu" : "from us"
+    }
+
+    private static func resolveAgeSuffix(_ optionalAgeLabel: String?) -> String {
+        if let clean = optionalAgeLabel?.trimmingCharacters(in: .whitespacesAndNewlines), !clean.isEmpty {
+            return " (\(clean))"
+        }
+        return ""
+    }
+
+    private static func formatEmptyMessage(subject: String, ageSuffix: String, locale: AppLocale) -> String {
+        switch locale {
+        case .srLatn:
+            return
+                "Pozdrav od nas. Kratki pregled \(subject)\(ageSuffix) za poslednja 24 sata: još nema zabeleženih unosa."
+        case .en:
+            return
+                "Warm hello from us! A brief note \(subject)\(ageSuffix) for the last 24 hours: no recorded entries yet."
+        }
+    }
+
+    private static func collectSummaryParts(
+        snapshot: FamilyPostcardSnapshot,
+        locale: AppLocale,
+        volumeUnit: VolumeUnit
+    ) -> [String] {
+        var parts: [String] = []
+        if let sleepClause = formatSleepClause(snapshot: snapshot, locale: locale) {
+            parts.append(sleepClause)
+        }
+        if let feedClause = formatFeedClause(snapshot: snapshot, locale: locale, volumeUnit: volumeUnit) {
+            parts.append(feedClause)
+        }
+        if let diaperClause = formatDiaperClause(snapshot: snapshot, locale: locale) {
+            parts.append(diaperClause)
+        }
+        if snapshot.tummyTimeMinutes24h > 0 {
+            let tummyClause =
+                locale == .srLatn
+                ? "\(snapshot.tummyTimeMinutes24h) min na stomaku"
+                : "\(snapshot.tummyTimeMinutes24h) min of tummy time"
+            parts.append(tummyClause)
+        }
+        return parts
+    }
+
+    private static func formatSleepClause(snapshot: FamilyPostcardSnapshot, locale: AppLocale) -> String? {
+        if snapshot.totalSleepSeconds24h >= 60 {
+            return formatSleepDuration(seconds: snapshot.totalSleepSeconds24h, locale: locale)
+        }
+        if snapshot.isSleepActive {
+            return locale == .srLatn ? "spavanje trenutno traje" : "sleep currently in progress"
+        }
+        if snapshot.totalSleepSeconds24h > 0 {
+            return formatSleepDuration(seconds: snapshot.totalSleepSeconds24h, locale: locale)
+        }
+        return nil
+    }
+
+    private static func formatSleepDuration(seconds: TimeInterval, locale: AppLocale) -> String {
+        let dur = SerbianFormatter.formatDuration(seconds: seconds, locale: locale)
+        return locale == .srLatn ? "zabeleženo \(dur) sna" : "\(dur) of recorded sleep"
+    }
+
+    private static func formatFeedClause(
+        snapshot: FamilyPostcardSnapshot,
+        locale: AppLocale,
+        volumeUnit: VolumeUnit
+    ) -> String? {
+        guard snapshot.feedCount24h > 0 else { return nil }
+        let feedPart: String
+        switch locale {
+        case .srLatn:
+            feedPart = SerbianFormatter.formatPlural(
+                count: snapshot.feedCount24h,
+                one: "zabeleženo hranjenje",
+                few: "zabeležena hranjenja",
+                many: "zabeleženih hranjenja"
+            )
+        case .en:
+            feedPart = snapshot.feedCount24h == 1 ? "1 recorded feed" : "\(snapshot.feedCount24h) recorded feeds"
+        }
+        guard snapshot.bottleVolumeMl24h > 0 else { return feedPart }
+        let volStr = SerbianFormatter.formatVolume(ml: snapshot.bottleVolumeMl24h, unit: volumeUnit, locale: locale)
+        let bottleSuffix = locale == .srLatn ? "\(volStr) na flašicu" : "\(volStr) by bottle"
+        return "\(feedPart) (\(bottleSuffix))"
+    }
+
+    private static func formatDiaperClause(snapshot: FamilyPostcardSnapshot, locale: AppLocale) -> String? {
+        var clauses: [String] = []
+        if snapshot.wetDiaperCount24h > 0 {
+            clauses.append(formatWetDiapers(snapshot.wetDiaperCount24h, locale: locale))
+        }
+        if snapshot.dirtyDiaperCount24h > 0 {
+            clauses.append(formatDirtyDiapers(snapshot.dirtyDiaperCount24h, locale: locale))
+        }
+        if snapshot.unspecifiedDiaperCount24h > 0 && clauses.isEmpty {
+            clauses.append(formatUnspecifiedDiapers(snapshot.unspecifiedDiaperCount24h, locale: locale))
+        }
+        guard !clauses.isEmpty else { return nil }
+        return clauses.joined(separator: locale == .srLatn ? " i " : " and ")
+    }
+
+    private static func formatWetDiapers(_ count: Int, locale: AppLocale) -> String {
+        switch locale {
+        case .srLatn:
+            return SerbianFormatter.formatPlural(
+                count: count, one: "mokra pelena", few: "mokre pelene", many: "mokrih pelena"
+            )
+        case .en:
+            return count == 1 ? "1 wet diaper" : "\(count) wet diapers"
+        }
+    }
+
+    private static func formatDirtyDiapers(_ count: Int, locale: AppLocale) -> String {
+        switch locale {
+        case .srLatn:
+            return SerbianFormatter.formatPlural(
+                count: count, one: "prljava pelena", few: "prljave pelene", many: "prljavih pelena"
+            )
+        case .en:
+            return count == 1 ? "1 dirty diaper" : "\(count) dirty diapers"
+        }
+    }
+
+    private static func formatUnspecifiedDiapers(_ count: Int, locale: AppLocale) -> String {
+        switch locale {
+        case .srLatn:
+            return SerbianFormatter.formatPlural(
+                count: count, one: "zabeležena pelena", few: "zabeležene pelene", many: "zabeleženih pelena"
+            )
+        case .en:
+            return count == 1 ? "1 recorded diaper" : "\(count) recorded diapers"
         }
     }
 }

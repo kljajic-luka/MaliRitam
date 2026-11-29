@@ -162,10 +162,6 @@ struct HistoryCareRow: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private func pick(_ serbian: String, _ english: String) -> String {
-        locale == .srLatn ? serbian : english
-    }
-
     var body: some View {
         HStack(alignment: .top, spacing: NotebookSpacing.xs) {
             Button(action: onEdit) {
@@ -252,7 +248,7 @@ struct HistoryCareRow: View {
     }
 
     private var summaryText: String {
-        let verbLabel = entry.actionVerb == .giving ? pick("Davanje", "Given") : pick("Nanošenje", "Applied")
+        let verbLabel = entry.actionVerb == .giving ? l10n.historyCareVerbGiving : l10n.historyCareVerbApplying
         var detailParts = [entry.itemNameSnapshot, verbLabel]
         if let loggedBy = entry.loggedByName?.trimmingCharacters(in: .whitespacesAndNewlines), !loggedBy.isEmpty {
             detailParts.append(loggedBy)

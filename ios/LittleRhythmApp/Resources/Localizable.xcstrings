@@ -4049,6 +4049,40 @@
         }
       }
     },
+    "history.care.verbApplying": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applied"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nanošenje"
+          }
+        }
+      }
+    },
+    "history.care.verbGiving": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Given"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davanje"
+          }
+        }
+      }
+    },
     "history.delete.confirmMessage": {
       "extractionState": "manual",
       "localizations": {
