@@ -10,6 +10,7 @@ public struct LittleRhythmApp: App {
 
     public init() {
         DiagnosticsManager.shared.start()
+        Self.configureNavigationBarAppearance()
         Self.configureSegmentedControlAppearance()
     }
 
@@ -19,23 +20,47 @@ public struct LittleRhythmApp: App {
         }
     }
 
+    #if canImport(UIKit)
+    private static func dynamicColor(darkHex: UInt32, lightHex: UInt32) -> UIColor {
+        UIColor { traits in
+            let hex = traits.userInterfaceStyle == .dark ? darkHex : lightHex
+            let red = CGFloat((hex >> 16) & 0xFF) / 255.0
+            let green = CGFloat((hex >> 8) & 0xFF) / 255.0
+            return UIColor(red: red, green: green, blue: CGFloat(hex & 0xFF) / 255.0, alpha: 1.0)
+        }
+    }
+    #endif
+
+    private static func configureNavigationBarAppearance() {
+        #if canImport(UIKit)
+        let inkColor = dynamicColor(darkHex: 0xD2CEC4, lightHex: 0x2D2433)
+        let backgroundColor = dynamicColor(darkHex: 0x101413, lightHex: 0xFFF7EE)
+        let standard = UINavigationBarAppearance()
+        standard.configureWithDefaultBackground()
+        (standard.backgroundColor, standard.shadowColor) = (backgroundColor, .clear)
+        (standard.titleTextAttributes, standard.largeTitleTextAttributes) = (
+            [.foregroundColor: inkColor], [.foregroundColor: inkColor]
+        )
+        let scrollEdge = UINavigationBarAppearance()
+        scrollEdge.configureWithTransparentBackground()
+        (scrollEdge.titleTextAttributes, scrollEdge.largeTitleTextAttributes) = (
+            [.foregroundColor: inkColor], [.foregroundColor: inkColor]
+        )
+        let navBar = UINavigationBar.appearance()
+        (navBar.standardAppearance, navBar.compactAppearance, navBar.scrollEdgeAppearance) = (
+            standard, standard, scrollEdge
+        )
+        (navBar.titleTextAttributes, navBar.largeTitleTextAttributes) = (
+            [.foregroundColor: inkColor], [.foregroundColor: inkColor]
+        )
+        #endif
+    }
+
     private static func configureSegmentedControlAppearance() {
         #if canImport(UIKit)
-        let normalColor = UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 228.0 / 255.0, green: 230.0 / 255.0, blue: 225.0 / 255.0, alpha: 1.0)  // #E4E6E1
-                : UIColor(red: 45.0 / 255.0, green: 36.0 / 255.0, blue: 51.0 / 255.0, alpha: 1.0)  // #2D2433
-        }
-        let selectedColor = UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 19.0 / 255.0, alpha: 1.0)  // #101413
-                : UIColor.white
-        }
-        let selectedTint = UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 189.0 / 255.0, green: 179.0 / 255.0, blue: 218.0 / 255.0, alpha: 1.0)  // #BDB3DA
-                : UIColor(red: 90.0 / 255.0, green: 61.0 / 255.0, blue: 107.0 / 255.0, alpha: 1.0)  // #5A3D6B
-        }
+        let normalColor = dynamicColor(darkHex: 0xD2CEC4, lightHex: 0x2D2433)
+        let selectedColor = dynamicColor(darkHex: 0x101413, lightHex: 0xFFFFFF)
+        let selectedTint = dynamicColor(darkHex: 0xBDB3DA, lightHex: 0x5A3D6B)
         let appearance = UISegmentedControl.appearance()
         appearance.selectedSegmentTintColor = selectedTint
         appearance.setTitleTextAttributes([.foregroundColor: normalColor], for: .normal)

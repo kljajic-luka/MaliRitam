@@ -12,7 +12,7 @@ public struct NotebookHairlineDivider: View {
 
     public var body: some View {
         Rectangle()
-            .fill(palette.border)
+            .fill(palette.hairline)
             .frame(height: 1.0 / max(displayScale, 1.0))
     }
 }
@@ -26,9 +26,8 @@ public struct NotebookLedgerSurfaceModifier: ViewModifier {
     public func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         content
-            .background(shape.fill(palette.surface))
-            .overlay(shape.stroke(strokeColor ?? palette.border, lineWidth: 1))
             .clipShape(shape)
+            .ritamCardSurface(palette: palette, cornerRadius: cornerRadius, strokeColor: strokeColor)
     }
 }
 
@@ -39,11 +38,9 @@ public struct NurseryCardModifier: ViewModifier {
     var strokeColor: Color?
 
     public func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         content
             .padding(NotebookSpacing.md)
-            .background(shape.fill(palette.surface))
-            .overlay(shape.stroke(strokeColor ?? palette.border, lineWidth: 1))
+            .ritamCardSurface(palette: palette, cornerRadius: cornerRadius, strokeColor: strokeColor)
     }
 }
 

@@ -181,7 +181,6 @@ struct UndoBannerView: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.displayScale) private var displayScale
 
     private var isCreationState: Bool {
         switch undoBanner {
@@ -227,26 +226,13 @@ struct UndoBannerView: View {
 
     @ViewBuilder
     private func toastSurface<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        let hairline = 1 / max(displayScale, 1)
         if dynamicTypeSize.isAccessibilitySize {
-            let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
-            if #available(iOS 26, *) {
-                content()
-                    .glassEffect(.regular, in: shape)
-            } else {
-                content()
-                    .background(shape.fill(palette.elevatedSurface))
-                    .overlay(shape.stroke(palette.border, lineWidth: hairline))
-            }
+            let shape = RoundedRectangle(cornerRadius: NotebookSpacing.tileCornerRadius, style: .continuous)
+            content()
+                .ritamFloatingSurface(palette: palette, in: shape)
         } else {
-            if #available(iOS 26, *) {
-                content()
-                    .glassEffect(.regular, in: .capsule)
-            } else {
-                content()
-                    .background(Capsule().fill(palette.elevatedSurface))
-                    .overlay(Capsule().stroke(palette.border, lineWidth: hairline))
-            }
+            content()
+                .ritamFloatingSurface(palette: palette)
         }
     }
 

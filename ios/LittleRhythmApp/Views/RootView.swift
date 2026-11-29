@@ -147,7 +147,7 @@ extension RootView {
 
     private func styledSheet<Content: View>(_ content: Content) -> some View {
         content
-            .presentationBackground(palette.background)
+            .ritamSheetPresentation(palette: palette)
             .tint(palette.accent)
             .hapticsEnabled(store.preferences.hapticsEnabled)
             .motionClock(store.clock)

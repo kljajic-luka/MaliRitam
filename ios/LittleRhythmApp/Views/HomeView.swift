@@ -82,7 +82,7 @@ public struct HomeView: View {
             CareQuickCustomLogSheet(item: item, store: store, palette: palette)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(palette.background)
+                .ritamSheetPresentation(palette: palette)
                 .tint(palette.accent)
                 .hapticsEnabled(store.preferences.hapticsEnabled)
                 .motionClock(store.clock)
@@ -91,7 +91,7 @@ public struct HomeView: View {
             TummyTimeCustomLogSheet(store: store, palette: palette)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(palette.background)
+                .ritamSheetPresentation(palette: palette)
                 .tint(palette.accent)
                 .hapticsEnabled(store.preferences.hapticsEnabled)
                 .motionClock(store.clock)
@@ -142,7 +142,7 @@ public struct HomeView: View {
             .padding(.top, NotebookSpacing.md)
             .padding(.bottom, NotebookSpacing.xl)
         }
-        .background(palette.background)
+        .ritamCanvasBackground(palette: palette)
     }
 
     @ViewBuilder

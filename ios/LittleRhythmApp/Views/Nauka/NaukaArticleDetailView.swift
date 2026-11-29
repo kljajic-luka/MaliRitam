@@ -11,6 +11,7 @@ struct NaukaArticleDetailView: View {
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var readingLineSpacing: CGFloat = 5
 
     private var estimatedMinutes: Int {
         NaukaArticleCard.estimatedReadingMinutes(for: article, locale: locale)
@@ -33,7 +34,7 @@ struct NaukaArticleDetailView: View {
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.vertical, NotebookSpacing.md)
         }
-        .background(palette.background)
+        .ritamCanvasBackground(palette: palette)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -96,9 +97,9 @@ struct NaukaArticleDetailView: View {
         VStack(alignment: .leading, spacing: NotebookSpacing.md) {
             ForEach(Array(article.paragraphs(for: locale).enumerated()), id: \.offset) { _, paragraph in
                 Text(paragraph)
-                    .font(.body)
+                    .articleBodySerif()
                     .foregroundStyle(palette.primaryText)
-                    .lineSpacing(4)
+                    .lineSpacing(readingLineSpacing)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -57,7 +57,7 @@ public struct OnboardingView: View {
             bottomActions.padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.top, NotebookSpacing.sm).padding(.bottom, NotebookSpacing.lg)
         }
-        .background(palette.background.ignoresSafeArea())
+        .ritamCanvasBackground(palette: palette)
         .haptic(.selection, trigger: step)
         .onAppear { birthDateDraft = store.currentNow }
     }

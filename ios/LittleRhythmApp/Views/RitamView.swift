@@ -75,14 +75,14 @@ public struct RitamView: View {
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.vertical, NotebookSpacing.md)
         }
-        .background(palette.background)
+        .ritamCanvasBackground(palette: palette)
         .haptic(.selection, trigger: segmentsOpenHapticCount)
         .sheet(item: $segmentsSheetDay) { day in
             RhythmDaySegmentsSheet(
                 day: day, l10n: store.l10n, palette: palette, locale: locale, now: now, timeZone: timeZone
             )
             .presentationDetents([.medium, .large])
-            .presentationBackground(palette.background)
+            .ritamSheetPresentation(palette: palette)
             .hapticsEnabled(store.preferences.hapticsEnabled)
             .motionClock(store.clock)
         }
@@ -94,7 +94,7 @@ public struct RitamView: View {
         }
         .sheet(isPresented: $isShareSheetPresented) {
             FamilyPostcardSheet(store: store, palette: palette)
-                .presentationBackground(palette.background)
+                .ritamSheetPresentation(palette: palette)
                 .tint(palette.accent)
                 .hapticsEnabled(store.preferences.hapticsEnabled)
                 .motionClock(store.clock)

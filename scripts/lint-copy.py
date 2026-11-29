@@ -223,8 +223,11 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
         text_fgs = ["primaryText", "secondaryText", "accent", "warningAccent"]
         # ADR-031 per-category accents are optional (present since the Build #1 Pastel skin)
         text_fgs += [t for t in ("feedAccent", "diaperAccent", "sleepAccent") if t in tokens]
+        surfaces = ["background", "surface", "elevatedSurface"]
+        if "floatingFallbackSurface" in tokens:
+            surfaces.append("floatingFallbackSurface")
         for fg in text_fgs:
-            for bg in ("background", "surface", "elevatedSurface"):
+            for bg in surfaces:
                 if fg not in tokens or bg not in tokens:
                     violations.append(f"NurseryTheme.{theme}: missing color token '{fg}' or '{bg}'")
                     continue
@@ -277,12 +280,15 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                         f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
                         f"{chart_token} on background is {bg_ratio:.2f}:1 (< 3.00:1)"
                     )
-        # ADR-024 soft category tints (skipped silently while both halves are absent before Session 5)
+        # ADR-024 / ADR-034 soft category tints and thumb-zone log pad pairs (all text >= 4.5:1)
         for tint_bg, tint_ink in (
             ("tintFeed", "tintFeedInk"),
             ("tintDiaper", "tintDiaperInk"),
             ("tintSleep", "tintSleepInk"),
             ("tintDelight", "tintDelightInk"),
+            ("padFeedFill", "padFeedInk"),
+            ("padDiaperFill", "padDiaperInk"),
+            ("padSleepFill", "padSleepInk"),
         ):
             has_bg, has_ink = tint_bg in tokens, tint_ink in tokens
             if has_bg != has_ink:
@@ -300,7 +306,7 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                         f"primaryText on {tint_bg} is {ratio:.2f}:1 (< 4.50:1)"
                     )
             if has_ink and has_bg:
-                # Tint ink is also text (pad subtitles, Night Calm tonal live-timer buttons, ADR-031)
+                # Tint & pad ink is rendered as text (pad labels, Night Calm tonal live-timer buttons, ADR-031/034)
                 ratio = _contrast_ratio(tokens[tint_ink], tokens[tint_bg])
                 checked += 1
                 if ratio < 4.5:
@@ -316,6 +322,86 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                         f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
                         f"{tint_ink} on surface is {ratio:.2f}:1 (< 3.00:1)"
                     )
+
+        # ADR-034 interactive log-pad edges: default edge must stay distinct from fill,
+        # and Increase Contrast edge must meet >= 3.0:1 against both pad fill and canvas.
+        for pad_fill, pad_edge, pad_hc in (
+            ("padFeedFill", "padFeedEdge", "padFeedHighContrastEdge"),
+            ("padDiaperFill", "padDiaperEdge", "padDiaperHighContrastEdge"),
+            ("padSleepFill", "padSleepEdge", "padSleepHighContrastEdge"),
+        ):
+            if pad_fill in tokens and pad_edge in tokens and tokens[pad_edge] == tokens[pad_fill]:
+                violations.append(f"NurseryPalette.{theme}: {pad_edge} must differ from {pad_fill}")
+            if pad_hc in tokens and pad_fill in tokens:
+                ratio = _contrast_ratio(tokens[pad_hc], tokens[pad_fill])
+                checked += 1
+                if ratio < 3.0:
+                    violations.append(
+                        f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
+                        f"{pad_hc} on {pad_fill} is {ratio:.2f}:1 (< 3.00:1)"
+                    )
+            if pad_hc in tokens and "background" in tokens:
+                ratio = _contrast_ratio(tokens[pad_hc], tokens["background"])
+                checked += 1
+                if ratio < 3.0:
+                    violations.append(
+                        f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
+                        f"{pad_hc} on background is {ratio:.2f}:1 (< 3.00:1)"
+                    )
+
+    core_tokens_path = ios_root / "LittleRhythmCore/Sources/RhythmDomain/DesignTokens.swift"
+    if core_tokens_path.exists() and "day" in palettes and "night" in palettes:
+        core_src = core_tokens_path.read_text(encoding="utf-8")
+        for theme in ("day", "night"):
+            core_match = re.search(rf"public static let {theme} = RitamSurfaceTokens\((.*?)\n    \)", core_src, re.S)
+            if not core_match:
+                violations.append(f"DesignTokens.swift: missing RitamSurfaceTokens.{theme}")
+                continue
+            core_tokens = {
+                k: _hex_to_rgb(hx)
+                for k, hx in re.findall(r"(\w+):\s*0x([0-9A-Fa-f]{6})", core_match.group(1))
+            }
+            for key, rgb in core_tokens.items():
+                if key in palettes[theme] and palettes[theme][key] != rgb:
+                    violations.append(
+                        f"DesignTokens.swift ({theme}) token '{key}' {rgb} drifted from NurseryTheme.swift {palettes[theme][key]}"
+                    )
+        # Verify sRGB-composited Increase Contrast card/sheet/floating edges >= 3.0:1
+        for theme, const_name, edges, targets in (
+            (
+                "day",
+                "dayIncreasedContrastEdgeOpacity",
+                ["primaryText", "tintFeedInk", "tintDiaperInk", "tintSleepInk", "tintDelightInk"],
+                ["surface", "floatingFallbackSurface", "background"],
+            ),
+            (
+                "night",
+                "nightIncreasedContrastEdgeOpacity",
+                ["cardRimHex"],
+                ["surface", "elevatedSurface", "floatingFallbackSurface", "background"],
+            ),
+        ):
+            op_match = re.search(rf"{const_name}:\s*Double\s*=\s*([0-9.]+)", core_src)
+            if not op_match:
+                violations.append(f"DesignTokens.swift: missing {const_name}")
+                continue
+            alpha = float(op_match.group(1))
+            for edge_key in edges:
+                edge_rgb = _hex_to_rgb("E4E6E1") if edge_key == "cardRimHex" else palettes[theme].get(edge_key)
+                if edge_rgb is None:
+                    continue
+                for bg_key in targets:
+                    if bg_key not in palettes[theme]:
+                        continue
+                    bg_rgb = palettes[theme][bg_key]
+                    blended = tuple(round(edge_rgb[i] * alpha + bg_rgb[i] * (1.0 - alpha)) for i in range(3))
+                    ratio = _contrast_ratio(blended, bg_rgb)
+                    checked += 1
+                    if ratio < 3.0:
+                        violations.append(
+                            f"WCAG Increase Contrast edge failure in {theme}: "
+                            f"{edge_key}@{alpha:.2f} over {bg_key} is {ratio:.2f}:1 (< 3.00:1)"
+                        )
 
     if widget_path.exists() and "day" in palettes and "night" in palettes:
         widget_src = widget_path.read_text(encoding="utf-8")

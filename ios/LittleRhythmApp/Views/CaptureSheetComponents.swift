@@ -98,10 +98,11 @@ struct CaptureSheetScaffold<Content: View>: View {
                 .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.vertical, NotebookSpacing.md)
             }
-            .background(palette.background)
+            .background(palette.sheetBackground)
             .navigationTitle(title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(palette.sheetBackground, for: .navigationBar)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
