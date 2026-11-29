@@ -4,19 +4,21 @@
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
 - **Last Updated (UTC):** `2026-11-29`
-- **Verified `main` Head:** Includes `#77`, `#72`, `#78`, `#79`, `#80`, `#81`, `#84`–`#87` (`Pastel skin` `ADR-031`), and `#82` (`Roadmap S1` governance/decisions) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
-- **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; simulator visual/video preview wired in `codemagic.yaml`)**
+- **Verified `main` Head:** Includes `#77`, `#72`, `#78`, `#79`, `#80`, `#81`, `#84`–`#87` (`Pastel skin` `ADR-031`), `#82` (`Roadmap S1`), `#88`, `#89`, and `#90` (`Roadmap S2` required Codemagic PR check) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
+- **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; automatic PR compile/tests & manual simulator previews wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
+| **#83** | `feat/premium-polish-session-3` | **Account A/B** | Premium Polish Session 3 — native grouped Settings, Note to the maker device footer & `UXFrictionStore` | Open |
 | **#67** | `feat/swift-playgrounds-ipad-export` | *(Parked Draft)* | Swift Playgrounds 4.7 export — parked (TestFlight is the real path; excludes widgets/App Group and adds conditional-compile branches) | Draft (Parked) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#90** | *(squash)* | **Account C** *(Roadmap S2)* | **MERGED** — Added automatic `ios-pr-check` (`Mali Ritam — iOS PR Check`) to `codemagic.yaml` (XcodeGen, Debug + Release compile, 5-module `swift test` incl. `RhythmBackup`, diff-scoped strict SwiftLint, `audit_copy_and_release.sh`, docs/site fast-pass, SwiftPM cache, `cancel_previous_builds: true`; `ios-screenshots` kept manual), verified green on `#90` and red on throwaway broken-Swift `#91` (closed/deleted), enforced as required check in `Protect main` (`id: 27902161`), documented in `ios/docs/05-…`, and closed CI gap in `docs/TECH_DEBT.md` (`0` Swift changes). |
 | **#82** | *(squash)* | **Account C** *(Roadmap S1)* | **MERGED** — Recorded `ADR-032` (device backup inclusion, amends `ADR-004`), `Founder Decision #20` (`D2` required Codemagic Swift PR gate), `D3`/`D5` notes (`ADR-028`/`ADR-022`), `D4` Data-safety checklist in `independent-review` + `AGENTS.md`, drift fixes (`Dnevna nega`, `ADR-032`, `2-step onboarding`, `README.md` `docs/`) + `check-docs-drift.py` guards, `CLAUDE.md` + `.claude/settings.json` + `setup-linux-swift.sh` `core.hooksPath` + `test-hooks.py` coverage (`0` Swift changes). |
 | **#87** | `82c9fa1` | **Account A** *(Build #1 Pastel skin · `FD #19` / `ADR-031`)* | **MERGED** — Softened Day pastel tokens (`#216052` retired + lint guard), Night v3 dusty lavender/sand/sage accents, per-category Night Calm `Sačuvaj podoj` / `Završi san` buttons `>= 4.5:1`, tint ink-as-text lint raised to `4.5:1`, zero exclamation marks, one age format (`0` DDL). |
 | **#86** | `9a43eb9` | **Account C** *(Feel Spec Gap Audit · `FD #19` / `ADR-031`)* | **MERGED** — 29 Nov feel-spec gap audit, Build #1 Pastel skin authorization, `Founder Decision #19` (`#18` reserved) & `ADR-031`. |

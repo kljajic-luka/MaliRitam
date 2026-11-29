@@ -14,20 +14,20 @@
 
 ## Now
 
-1. **Five-of-Five Pre-Pilot Roadmap (`docs/plans/2026-11-29-five-of-five-roadmap.md`):** `S1` (`#82`, governance & decisions `D1`–`D5`) complete (`ADR-032`, `Founder Decision #20`) -> next: `S2` (required Codemagic PR check) -> `S3`–`S8` before TestFlight Build #1 (`Pastel skin` `#87` & `CALM-UX-004` `#80` merged).
+1. **Five-of-Five Pre-Pilot Roadmap (`docs/plans/2026-11-29-five-of-five-roadmap.md`):** `S1` (`#82`, governance & decisions `D1`–`D5`) and `S2` (`#90`, required Codemagic `Mali Ritam — iOS PR Check` enforced in `Protect main`) complete -> next: `S3` (no silent in-memory fallback) -> `S4`–`S8` before TestFlight Build #1 (`Pastel skin` `#87` & `CALM-UX-004` `#80` merged).
 2. **Pre-pilot queue (`Founder Decision #13`, items #2–#5 + Roadmap `S3`–`S7`):** no silent in-memory fallback (`S3`), `ADR-032` device backup inclusion (`S4`), calm backup nudge + welcome warning (`S5`), MetricKit + OSLog diagnostics (`S6`), release traceability & App Manager key (`S7`), pilot kit + privacy support inbox.
 3. **Build #1:** after Apple approval and `S8` pilot-readiness gate, iPad Safari setup per [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1 (App Name, Bundle IDs/App Group, 7 GitHub Secrets, `site/` deploy) → run `.github/workflows/testflight-upload.yml`.
 
 ## Blockers
 
 - **Apple Developer Program** (`$99/yr`, Individual): paid, waiting on Apple approval. Contact Apple Developer Support if still pending around `4 Dec 2026`.
-- **GitHub Actions minutes:** `$0` spending limit until ~`1 Dec 2026`; PR checks may fail to start (billing, not a test failure). Simulator previews via `codemagic.yaml`.
+- **GitHub Actions minutes:** `$0` spending limit until ~`1 Dec 2026`; PR checks may fail to start (billing, not a test failure). Automatic Swift PR checks & simulator previews run via `codemagic.yaml`.
 - **Hardware:** iPad + iPhone only (no Mac). Mac-only checks are `BLOCKED (no Mac — iPad/iPhone only)`; never ask the Product Owner to run Mac commands.
 
 ## Toolchain & governance
 
 - Swift 6 language mode, `SWIFT_STRICT_CONCURRENCY = complete`, iOS 17.0+, Xcode `26.6` on `macos-26`, XcodeGen (`ios/project.yml` is the source of truth), Linux Swift `6.3.2` devbox via `./scripts/setup-linux-swift.sh` (also sets `core.hooksPath .githooks`).
-- CI: Tier 1–2 (Linux) automatic; Tier 3–4 (macOS) manual `workflow_dispatch` only — Codemagic required PR check wired in `S2` (`Founder Decision #20`); see [`TECH_DEBT.md`](TECH_DEBT.md).
-- `main` ruleset `Protect main (Solo GitHub Flow)` (id `27902161`): PR required, squash only, linear history, no force push; `Founder Decision #20`: docs/site-only PRs may be admin-merged after approval, while Swift/Xcode PRs require Codemagic green with zero bypass.
+- CI: Codemagic `Mali Ritam — iOS PR Check` (`ios-pr-check`) runs automatically on every PR to `main` (required in `Protect main` per `Founder Decision #20`, fast-pass on docs/site-only diffs); GitHub Tier 1–2 (Linux) automatic; Tier 4 / Codemagic `ios-screenshots` manual; see [`TECH_DEBT.md`](TECH_DEBT.md).
+- `main` ruleset `Protect main (Solo GitHub Flow)` (id `27902161`): PR required, squash only, linear history, no force push, `Mali Ritam — iOS PR Check` required; `Founder Decision #20`: docs/site-only PRs may be admin-merged after approval, while Swift/Xcode PRs require Codemagic green with zero bypass.
 - Safety tag: `v0.9.0-pre-audit` (`9b9c5ac`). First release tag will be Build #1.
 - Invariants: see [`AGENTS.md`](../AGENTS.md) (privacy, `ADR-032` database protection, widget boundary, logging, copy, D4 data-safety checklist) — not repeated here.

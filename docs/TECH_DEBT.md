@@ -36,7 +36,7 @@
 
 ## Low Priority / Release Gates (Phase 4 & Post-v1.0 Parking)
 
-- **[IN PROGRESS · S2 · CI Gap] Automatic iOS app compile on PRs (`codemagic.yaml` `ios-pr-check`):** Added automatic `ios-pr-check` workflow (XcodeGen, Debug + Release compile, full 5-module `swift test`, strict SwiftLint, `audit_copy_and_release.sh`, docs/site fast-pass) per `Founder Decision #20`; closes to `[DONE]` once the Codemagic GitHub app reports green on the test PR and red on a throwaway broken-Swift check.
+- **[DONE · S2 · PR #90] Automatic iOS app compile & core tests on PRs (`codemagic.yaml` `ios-pr-check`):** Added automatic `Mali Ritam — iOS PR Check` workflow (XcodeGen, Debug + Release compile, full 5-module `swift test`, diff-scoped strict SwiftLint, `audit_copy_and_release.sh`, docs/site fast-pass, SwiftPM cache, `cancel_previous_builds: true`) per `Founder Decision #20`, verified green on `#90` and red on throwaway broken-Swift `#91`, and enforced as a required check in `Protect main` (`id: 27902161`).
 - **[P3 · Phase 4 Gate] Promote full-tree `--strict` lint & format (`./scripts/check.sh --all`):**
   - Flip CI from changed-file strict checking to entire `ios/` tree strict checking once Phase 3 reaches 0 files >400 lines.
 - **[P3 · Platform Deadline] Verify Xcode 27.1+ / iOS 27 SDK & automate `iPhone Duo` screenshots (`1398 × 2034`, `2007 × 2853`) before April 2027:**
