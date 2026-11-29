@@ -127,3 +127,63 @@ workflows:
       - ios/qa-artifacts/screenshots/*.png
       - ios/qa-artifacts/motion/*.mp4
       - ios/qa-artifacts/logs/*.log
+
+  ios-sideload:
+    name: Mali Ritam Trial — Unsigned iPhone IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      vars:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+    scripts:
+      - name: Generate Xcode project
+        script: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          ./scripts/gen-xcodeproj.sh
+      - name: Build and package the iPhone trial
+        script: |
+          set -euo pipefail
+          workspace="$(mktemp -d)"
+          artifact_dir="$PWD/build/sideload"
+          bundle_id="com.kljaja.littlerhythm.sideload"
+          mkdir -p "$artifact_dir" "$workspace/Payload"
+
+          xcodebuild build \
+            -project ios/LittleRhythm.xcodeproj \
+            -scheme LittleRhythmApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$workspace/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_ENTITLEMENTS= \
+            "LR_APP_BUNDLE_ID=$bundle_id" \
+            "LR_WIDGETS_BUNDLE_ID=$bundle_id.widgets" \
+            'INFOPLIST_KEY_CFBundleDisplayName=Mali Ritam Trial' \
+            INFOPLIST_KEY_NSSupportsLiveActivities=NO \
+            2>&1 | tee "$artifact_dir/xcodebuild.log"
+
+          app="$workspace/Payload/LittleRhythmApp.app"
+          ditto "$workspace/DerivedData/Build/Products/Release-iphoneos/LittleRhythmApp.app" "$app"
+          # The trial installs only the app and uses its own local data container.
+          if [[ -d "$app/PlugIns" ]]; then
+            mv "$app/PlugIns" "$workspace/ExcludedPlugIns"
+          fi
+
+          plist="$app/Info.plist"
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist")" == "$bundle_id" ]]
+          [[ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$plist")" == iPhoneOS ]]
+          [[ -x "$app/LittleRhythmApp" ]]
+          [[ ! -e "$app/embedded.mobileprovision" && ! -e "$app/_CodeSignature" ]]
+
+          ipa="$artifact_dir/MaliRitam-Trial-unsigned.ipa"
+          (cd "$workspace" && ditto -c -k --keepParent Payload "$ipa")
+          unzip -tq "$ipa"
+    artifacts:
+      - build/sideload/MaliRitam-Trial-unsigned.ipa
+      - build/sideload/xcodebuild.log
