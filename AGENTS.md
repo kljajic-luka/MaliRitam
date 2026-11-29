@@ -42,6 +42,7 @@ The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER rea
 - `ios/DECISIONS.md` — Immutable ADR log (`ADR-001`..`ADR-024+`; see `ADR-024` for the Calm Premium v3 design contract).
 - `ios/ARCHITECTURE.md` & `ios/docs/README.md` (`01`–`07`) — Canonical architecture & product specs (UI sessions must also read `.agents/skills/premium-ui/SKILL.md` and `design/mascot/README.md`).
 - `ios/CHANGELOG.md` — Curated Keep a Changelog history (`[Unreleased]` for pending changes).
+- **No volatile numbers in docs:** never copy test, key, file, or line counts into living docs (they drift); point to `./scripts/check.sh` or `scan_swift_metrics.py` instead. `ios/CHANGELOG.md` entries are one user-readable line each; detail belongs in the PR/ADR.
 - External research and playbooks are reference only — ADR numbers win; on conflict, ask, never implement the external number.
 
 ## Mandatory Session Workflow
