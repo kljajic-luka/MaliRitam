@@ -223,8 +223,11 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
         text_fgs = ["primaryText", "secondaryText", "accent", "warningAccent"]
         # ADR-031 per-category accents are optional (present since the Build #1 Pastel skin)
         text_fgs += [t for t in ("feedAccent", "diaperAccent", "sleepAccent") if t in tokens]
+        surfaces = ["background", "surface", "elevatedSurface"]
+        if "floatingFallbackSurface" in tokens:
+            surfaces.append("floatingFallbackSurface")
         for fg in text_fgs:
-            for bg in ("background", "surface", "elevatedSurface"):
+            for bg in surfaces:
                 if fg not in tokens or bg not in tokens:
                     violations.append(f"NurseryTheme.{theme}: missing color token '{fg}' or '{bg}'")
                     continue
@@ -277,12 +280,15 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                         f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
                         f"{chart_token} on background is {bg_ratio:.2f}:1 (< 3.00:1)"
                     )
-        # ADR-024 soft category tints (skipped silently while both halves are absent before Session 5)
+        # ADR-024 / ADR-034 soft category tints and thumb-zone log pad pairs (all text >= 4.5:1)
         for tint_bg, tint_ink in (
             ("tintFeed", "tintFeedInk"),
             ("tintDiaper", "tintDiaperInk"),
             ("tintSleep", "tintSleepInk"),
             ("tintDelight", "tintDelightInk"),
+            ("padFeedFill", "padFeedInk"),
+            ("padDiaperFill", "padDiaperInk"),
+            ("padSleepFill", "padSleepInk"),
         ):
             has_bg, has_ink = tint_bg in tokens, tint_ink in tokens
             if has_bg != has_ink:
@@ -300,7 +306,7 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                         f"primaryText on {tint_bg} is {ratio:.2f}:1 (< 4.50:1)"
                     )
             if has_ink and has_bg:
-                # Tint ink is also text (pad subtitles, Night Calm tonal live-timer buttons, ADR-031)
+                # Tint & pad ink is rendered as text (pad labels, Night Calm tonal live-timer buttons, ADR-031/034)
                 ratio = _contrast_ratio(tokens[tint_ink], tokens[tint_bg])
                 checked += 1
                 if ratio < 4.5:
@@ -315,6 +321,24 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                     violations.append(
                         f"WCAG non-text contrast failure in NurseryPalette.{theme}: "
                         f"{tint_ink} on surface is {ratio:.2f}:1 (< 3.00:1)"
+                    )
+
+    core_tokens_path = ios_root / "LittleRhythmCore/Sources/RhythmDomain/DesignTokens.swift"
+    if core_tokens_path.exists() and "day" in palettes and "night" in palettes:
+        core_src = core_tokens_path.read_text(encoding="utf-8")
+        for theme in ("day", "night"):
+            core_match = re.search(rf"public static let {theme} = RitamSurfaceTokens\((.*?)\n    \)", core_src, re.S)
+            if not core_match:
+                violations.append(f"DesignTokens.swift: missing RitamSurfaceTokens.{theme}")
+                continue
+            core_tokens = {
+                k: _hex_to_rgb(hx)
+                for k, hx in re.findall(r"(\w+):\s*0x([0-9A-Fa-f]{6})", core_match.group(1))
+            }
+            for key, rgb in core_tokens.items():
+                if key in palettes[theme] and palettes[theme][key] != rgb:
+                    violations.append(
+                        f"DesignTokens.swift ({theme}) token '{key}' {rgb} drifted from NurseryTheme.swift {palettes[theme][key]}"
                     )
 
     if widget_path.exists() and "day" in palettes and "night" in palettes:

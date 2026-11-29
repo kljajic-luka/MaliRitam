@@ -58,16 +58,16 @@ private struct WidgetNotebookPalette {
         if colorScheme == .dark {
             return WidgetNotebookPalette(
                 background: Color(red: 16.0 / 255.0, green: 20.0 / 255.0, blue: 19.0 / 255.0),  // #101413
-                surface: Color(red: 22.0 / 255.0, green: 27.0 / 255.0, blue: 26.0 / 255.0),  // #161B1A
-                primaryText: Color(red: 228.0 / 255.0, green: 230.0 / 255.0, blue: 225.0 / 255.0),  // #E4E6E1
-                secondaryText: Color(red: 163.0 / 255.0, green: 174.0 / 255.0, blue: 167.0 / 255.0),  // #A3AEA7
+                surface: Color(red: 26.0 / 255.0, green: 31.0 / 255.0, blue: 30.0 / 255.0),  // #1A1F1E
+                primaryText: Color(red: 210.0 / 255.0, green: 206.0 / 255.0, blue: 196.0 / 255.0),  // #D2CEC4
+                secondaryText: Color(red: 168.0 / 255.0, green: 165.0 / 255.0, blue: 158.0 / 255.0),  // #A8A59E
                 accent: Color(red: 189.0 / 255.0, green: 179.0 / 255.0, blue: 218.0 / 255.0),  // #BDB3DA
                 border: Color(red: 44.0 / 255.0, green: 53.0 / 255.0, blue: 50.0 / 255.0)  // #2C3532
             )
         }
         return WidgetNotebookPalette(
             background: Color(red: 255.0 / 255.0, green: 247.0 / 255.0, blue: 238.0 / 255.0),  // #FFF7EE
-            surface: Color(red: 255.0 / 255.0, green: 252.0 / 255.0, blue: 248.0 / 255.0),  // #FFFCF8
+            surface: Color(red: 255.0 / 255.0, green: 255.0 / 255.0, blue: 255.0 / 255.0),  // #FFFFFF
             primaryText: Color(red: 45.0 / 255.0, green: 36.0 / 255.0, blue: 51.0 / 255.0),  // #2D2433
             secondaryText: Color(red: 94.0 / 255.0, green: 81.0 / 255.0, blue: 104.0 / 255.0),  // #5E5168
             accent: Color(red: 90.0 / 255.0, green: 61.0 / 255.0, blue: 107.0 / 255.0),  // #5A3D6B

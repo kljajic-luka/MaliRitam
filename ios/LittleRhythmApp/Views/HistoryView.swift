@@ -40,7 +40,7 @@ public struct HistoryView: View {
             HistoryFilterBar(selectedFilter: $store.historyFilter, l10n: l10n, palette: palette)
             timelineList
         }
-        .background(palette.background)
+        .ritamCanvasBackground(palette: palette)
         .sheet(item: $editingEvent) { event in
             sheetStyled(EventEditSheet(store: store, palette: palette, event: event))
         }
@@ -99,7 +99,7 @@ public struct HistoryView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(palette.background)
+        .background(Color.clear)
         .motion(.appear, value: itemIds)
     }
 

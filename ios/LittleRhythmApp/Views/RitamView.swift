@@ -75,7 +75,7 @@ public struct RitamView: View {
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.vertical, NotebookSpacing.md)
         }
-        .background(palette.background)
+        .ritamCanvasBackground(palette: palette)
         .haptic(.selection, trigger: segmentsOpenHapticCount)
         .sheet(item: $segmentsSheetDay) { day in
             RhythmDaySegmentsSheet(

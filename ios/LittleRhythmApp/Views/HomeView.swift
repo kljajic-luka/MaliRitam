@@ -142,7 +142,7 @@ public struct HomeView: View {
             .padding(.top, NotebookSpacing.md)
             .padding(.bottom, NotebookSpacing.xl)
         }
-        .background(palette.background)
+        .ritamCanvasBackground(palette: palette)
     }
 
     @ViewBuilder

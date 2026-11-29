@@ -38,7 +38,7 @@ public struct NaukaView: View {
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.vertical, NotebookSpacing.md)
         }
-        .background(palette.background)
+        .ritamCanvasBackground(palette: palette)
         .navigationDestination(item: $selectedArticleId) { articleId in
             if let article = ScienceCatalog.articles.first(where: { $0.id == articleId }) {
                 NaukaArticleDetailView(
