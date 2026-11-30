@@ -28,7 +28,7 @@ extension DatabaseLocator {
         #if canImport(Darwin)
         var excludedURL = fileURL
         var values = URLResourceValues()
-        values.isExcludedFromBackup = true
+        values.isExcludedFromBackup = DeviceBackupFileRole.temporaryExport.isExcludedFromBackup
         try? excludedURL.setResourceValues(values)
         #endif
 

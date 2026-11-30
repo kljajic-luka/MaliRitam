@@ -42,6 +42,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Build #1 colour, depth, paper grain, and reading foundations: warmer Night ink (`#D2CEC4`) and tonal rims with zero night shadows, deeper Day feed ink (`#7A3518`) and softer butter (`#F7EED4`), subtle Day paper grain (off at night and with Reduce Transparency), two-layer warm Day card depth, Liquid Glass Reduce Transparency fallback on floating chrome, and New York serif for Nauka article reading (`ADR-034`, Session R1).
 - Quieter, more physical motion and haptics across the app: softer touch-down button presses, calm bounce-free tab and card motion with slower Night Calm timing, and six retuned sound-free haptic patterns plus a gentle hedgehog tap purr (`ADR-034`, Session R2).
 - Overnight sleep Live Activity now switches calmly at 7 h 45 m before iOS's 8-hour limit (showing the sleeping hedgehog and keeping "Završi san" ready while computing the exact duration from the saved start time), with a compact sleeping hedgehog and clamped Dynamic Island timer (`ADR-034`, Session R3).
+- Baby logs are now included in your own encrypted iPhone/iCloud or Finder backup while keeping full lock-screen encryption and "Data Not Collected", while temporary exports, pre-migration snapshots, the lock-screen intent spool, and widget projections remain excluded (`ADR-032`, Session S4).
 
 ### Fixed
 - Ritam sleep arcs now line up with the clock ring, and Day-mode sleep color is easier to tell apart (`CALM-UX-002`).

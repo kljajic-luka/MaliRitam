@@ -1,5 +1,6 @@
 import Foundation
 import RhythmDomain
+import RhythmSharedBridge
 
 #if canImport(SQLite3)
 import SQLite3
@@ -11,8 +12,7 @@ extension SQLiteEventStore {
     static func migrateIfNeeded(
         _ database: OpaquePointer,
         databaseURL: URL? = nil,
-        applyFileProtection: Bool = false,
-        excludeFromBackup: Bool = false
+        applyFileProtection: Bool = false
     ) throws {
         let version = try readUserVersion(database)
         if version == currentSchemaVersion {
@@ -31,7 +31,7 @@ extension SQLiteEventStore {
                 databaseURL: databaseURL,
                 fromVersion: version,
                 applyFileProtection: applyFileProtection,
-                excludeFromBackup: excludeFromBackup
+                excludeFromBackup: DeviceBackupFileRole.preMigrationSnapshot.isExcludedFromBackup
             )
         }
 

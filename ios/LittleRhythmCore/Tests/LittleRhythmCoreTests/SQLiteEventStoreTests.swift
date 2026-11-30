@@ -5,18 +5,19 @@ import Testing
 
 @Suite("SQLiteEventStore")
 struct SQLiteEventStoreTests {
-    @Test("File-backed store initializes schema v3 and marks database excluded from backup")
-    func schemaMigrationAndBackupExclusionOnFileBackedStore() async throws {
+    @Test("File-backed store initializes schema v3 and includes primary database in device backup per ADR-032")
+    func schemaMigrationAndDeviceBackupInclusionOnFileBackedStore() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
         let store = try SQLiteEventStore(databaseURL: dbURL)
         let version = try await store.schemaVersion()
         #expect(version == 3)
+        #expect(store.excludeFromBackup == false)
 
         #if canImport(Darwin)
         let resourceValues = try dbURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
-        #expect(resourceValues.isExcludedFromBackup == true)
+        #expect(resourceValues.isExcludedFromBackup == false)
         #endif
     }
 
@@ -25,18 +26,18 @@ struct SQLiteEventStoreTests {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let t0 = SyntheticFixtures.date(
+        let baseTime = SyntheticFixtures.date(
             in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 2, minute: 15)
         let feedEvent = SyntheticFixtures.makeEvent(
-            occurredAtUtc: t0,
+            occurredAtUtc: baseTime,
             payload: .feed(FeedDetails(method: .breast, breastSide: .left))
         )
         let draft = ActiveSleepDraft(
-            startedAtUtc: t0.addingTimeInterval(600),
+            startedAtUtc: baseTime.addingTimeInterval(600),
             enteredTimeZoneId: SyntheticFixtures.belgradeTZ.identifier,
-            enteredUtcOffsetSeconds: SyntheticFixtures.belgradeTZ.secondsFromGMT(for: t0),
+            enteredUtcOffsetSeconds: SyntheticFixtures.belgradeTZ.secondsFromGMT(for: baseTime),
             tags: [.crib, .activeTwitchy],
-            createdAtUtc: t0.addingTimeInterval(600)
+            createdAtUtc: baseTime.addingTimeInterval(600)
         )
         let prefs = UserPreferences(
             hasCompletedOnboarding: true,
@@ -113,10 +114,10 @@ struct SQLiteEventStoreTests {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let t0 = SyntheticFixtures.date(
+        let baseTime = SyntheticFixtures.date(
             in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 20, hour: 3, minute: 10)
         let original = SyntheticFixtures.makeEvent(
-            occurredAtUtc: t0,
+            occurredAtUtc: baseTime,
             payload: .feed(FeedDetails(method: .bottle, volumeMl: 80))
         )
 
@@ -128,7 +129,7 @@ struct SQLiteEventStoreTests {
             in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 20, hour: 2, minute: 55)
         edited.occurredAtUtc = tEdited
         edited.payload = .feed(FeedDetails(method: .bottle, volumeMl: 95))
-        edited.updatedAtUtc = t0.addingTimeInterval(300)
+        edited.updatedAtUtc = baseTime.addingTimeInterval(300)
 
         let savedEdit = try await store.updateEvent(edited)
         #expect(savedEdit.revision == 2)
@@ -136,13 +137,13 @@ struct SQLiteEventStoreTests {
         #expect(afterEdit.count == 1)
         #expect(afterEdit.first?.occurredAtUtc == tEdited)
 
-        let deleted = try await store.softDeleteEvent(id: original.id, at: t0.addingTimeInterval(400))
+        let deleted = try await store.softDeleteEvent(id: original.id, at: baseTime.addingTimeInterval(400))
         #expect(deleted.isDeleted)
         #expect(deleted.revision == 3)
         let activeAfterDelete = try await store.fetchActiveEvents()
         #expect(activeAfterDelete.isEmpty)
 
-        let restored = try await store.restoreEvent(id: original.id, at: t0.addingTimeInterval(410))
+        let restored = try await store.restoreEvent(id: original.id, at: baseTime.addingTimeInterval(410))
         #expect(!restored.isDeleted)
         #expect(restored.revision == 4)
         let activeAfterRestore = try await store.fetchActiveEvents()
@@ -168,18 +169,12 @@ struct SQLiteEventStoreTests {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let t0 = SyntheticFixtures.date(
+        let baseTime = SyntheticFixtures.date(
             in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 4, minute: 0)
         let draft = ActiveFeedDraft(
-            startedAtUtc: t0,
-            enteredTimeZoneId: SyntheticFixtures.belgradeTZ.identifier,
-            enteredUtcOffsetSeconds: 3600,
-            activeSide: .left,
-            isPaused: false,
-            lastResumedAtUtc: t0,
-            leftAccumulatedSeconds: 0,
-            rightAccumulatedSeconds: 0,
-            createdAtUtc: t0
+            startedAtUtc: baseTime, enteredTimeZoneId: SyntheticFixtures.belgradeTZ.identifier,
+            enteredUtcOffsetSeconds: 3600, activeSide: .left, isPaused: false, lastResumedAtUtc: baseTime,
+            leftAccumulatedSeconds: 0, rightAccumulatedSeconds: 0, createdAtUtc: baseTime
         )
 
         do {
@@ -191,72 +186,55 @@ struct SQLiteEventStoreTests {
         }
 
         let reopened = try SQLiteEventStore(databaseURL: dbURL)
-        let loadedDraft = try await reopened.fetchActiveFeedDraft()
-        #expect(loadedDraft == draft)
+        #expect(try await reopened.fetchActiveFeedDraft() == draft)
 
-        let switched = draft.switchingSide(to: .right, at: t0.addingTimeInterval(120))
+        let switched = draft.switchingSide(to: .right, at: baseTime.addingTimeInterval(120))
         try await reopened.updateActiveFeedDraft(switched)
-        let paused = switched.pausing(at: t0.addingTimeInterval(210))
+        let paused = switched.pausing(at: baseTime.addingTimeInterval(210))
         try await reopened.updateActiveFeedDraft(paused)
 
+        let details = FeedDetails(
+            method: .breast, breastSide: .both, leftDurationSeconds: 120, rightDurationSeconds: 90,
+            endedAtUtc: baseTime.addingTimeInterval(210), note: "Mirno"
+        )
         let committed = try await reopened.commitActiveFeed(
-            details: FeedDetails(
-                method: .breast,
-                breastSide: .both,
-                leftDurationSeconds: 120,
-                rightDurationSeconds: 90,
-                endedAtUtc: t0.addingTimeInterval(210),
-                note: "Mirno"
-            ),
-            occurredAtUtc: t0,
-            newEventId: UUID(),
-            now: t0.addingTimeInterval(210)
+            details: details, occurredAtUtc: baseTime, newEventId: UUID(), now: baseTime.addingTimeInterval(210)
         )
         #expect(try await reopened.fetchActiveFeedDraft() == nil)
-        if case .feed(let details) = committed.payload {
-            #expect(details.leftDurationSeconds == 120)
-            #expect(details.rightDurationSeconds == 90)
-            #expect(details.breastSide == .both)
-            #expect(details.note == "Mirno")
+        if case .feed(let savedDetails) = committed.payload {
+            #expect(savedDetails.leftDurationSeconds == 120 && savedDetails.rightDurationSeconds == 90)
+            #expect(savedDetails.breastSide == .both && savedDetails.note == "Mirno")
         } else {
             Issue.record("Expected feed payload")
         }
     }
+}
 
+extension SQLiteEventStoreTests {
     @Test("BabyProfile and v2 event payloads persist cleanly across reopen")
     func babyProfileAndV2PayloadsPersist() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
-        let t0 = SyntheticFixtures.date(
+        let baseTime = SyntheticFixtures.date(
             in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 9, minute: 0)
         let baby = BabyProfile(
-            id: BabyProfile.defaultBabyId,
-            nickname: "Zvezda",
-            birthDateIso: "2026-10-01",
-            manualStage: .month1,
-            feedingMode: .breastfeeding,
-            volumeUnit: .oz,
-            createdAtUtc: t0,
-            updatedAtUtc: t0
+            id: BabyProfile.defaultBabyId, nickname: "Zvezda", birthDateIso: "2026-10-01",
+            manualStage: .month1, feedingMode: .breastfeeding, volumeUnit: .oz,
+            createdAtUtc: baseTime, updatedAtUtc: baseTime
         )
         let tummy = SyntheticFixtures.makeEvent(
-            occurredAtUtc: t0,
-            payload: .tummyTime(TummyTimeDetails(durationMinutes: 6, note: "Na prostirci"))
+            occurredAtUtc: baseTime, payload: .tummyTime(TummyTimeDetails(durationMinutes: 6, note: "Na prostirci"))
         )
         let diaper = SyntheticFixtures.makeEvent(
-            occurredAtUtc: t0.addingTimeInterval(600),
+            occurredAtUtc: baseTime.addingTimeInterval(600),
             payload: .diaper(DiaperDetails(diaperType: .dirty, stoolNote: .mustard, note: "Posle podoja"))
         )
         let bottle = BabyEvent(
-            occurredAtUtc: t0.addingTimeInterval(1200),
-            enteredTimeZoneId: SyntheticFixtures.belgradeTZ.identifier,
-            enteredUtcOffsetSeconds: 3600,
+            occurredAtUtc: baseTime.addingTimeInterval(1200),
+            enteredTimeZoneId: SyntheticFixtures.belgradeTZ.identifier, enteredUtcOffsetSeconds: 3600,
             payload: .feed(FeedDetails(method: .bottle, bottleContent: .breastMilk, volumeMl: 95, note: "Izdojeno")),
-            createdAtUtc: t0,
-            updatedAtUtc: t0,
-            originDeviceId: "dev-1",
-            legacySourceId: "web:feed-1"
+            createdAtUtc: baseTime, updatedAtUtc: baseTime, originDeviceId: "dev-1", legacySourceId: "web:feed-1"
         )
 
         do {
@@ -269,13 +247,10 @@ struct SQLiteEventStoreTests {
 
         let reopened = try SQLiteEventStore(databaseURL: dbURL)
         let fetchedBaby = try await reopened.fetchActiveBaby()
-        #expect(fetchedBaby.id == baby.id)
-        #expect(fetchedBaby.nickname == "Zvezda")
-        #expect(fetchedBaby.birthDateIso == "2026-10-01")
-        #expect(fetchedBaby.manualStage == .month1)
-        #expect(fetchedBaby.feedingMode == .breastfeeding)
-        #expect(fetchedBaby.volumeUnit == .oz)
-        #expect(fetchedBaby.updatedAtUtc == t0)
+        #expect(fetchedBaby.id == baby.id && fetchedBaby.nickname == "Zvezda")
+        #expect(fetchedBaby.birthDateIso == "2026-10-01" && fetchedBaby.manualStage == .month1)
+        #expect(fetchedBaby.feedingMode == .breastfeeding && fetchedBaby.volumeUnit == .oz)
+        #expect(fetchedBaby.updatedAtUtc == baseTime)
         let fetchedBottle = try await reopened.fetchEvent(
             byLegacySourceId: "web:feed-1", babyId: BabyProfile.defaultBabyId)
         #expect(fetchedBottle == bottle)
@@ -284,9 +259,11 @@ struct SQLiteEventStoreTests {
 
     @Test("Outbox stays empty by default and records atomic outbox_ops when enabled")
     func outboxDormantByDefaultAndAtomicWhenEnabled() async throws {
-        let t0 = SyntheticFixtures.date(
+        let baseTime = SyntheticFixtures.date(
             in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 10, minute: 0)
-        let event = SyntheticFixtures.makeEvent(occurredAtUtc: t0, payload: .diaper(DiaperDetails(diaperType: .wet)))
+        let event = SyntheticFixtures.makeEvent(
+            occurredAtUtc: baseTime, payload: .diaper(DiaperDetails(diaperType: .wet))
+        )
 
         let defaultStore = try SQLiteEventStore(inMemory: true)
         try await defaultStore.saveNewEvent(event)
@@ -294,7 +271,7 @@ struct SQLiteEventStoreTests {
 
         let outboxStore = try SQLiteEventStore(inMemory: true, recordOutboxMutations: true)
         try await outboxStore.saveNewEvent(event)
-        _ = try await outboxStore.softDeleteEvent(id: event.id, at: t0.addingTimeInterval(60))
+        _ = try await outboxStore.softDeleteEvent(id: event.id, at: baseTime.addingTimeInterval(60))
         let ops = try await outboxStore.fetchPendingOutboxOps()
         #expect(ops.count == 2)
         #expect(ops[0].opKind == .upsert)

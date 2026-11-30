@@ -7,6 +7,17 @@ import SQLite3
 import CSQLite
 #endif
 
+/// Active-connection SQLite durability settings queried directly from a live handle.
+public struct SQLiteDurabilityStatus: Equatable, Sendable {
+    public let journalMode: String
+    public let synchronousMode: Int
+
+    public init(journalMode: String, synchronousMode: Int) {
+        self.journalMode = journalMode
+        self.synchronousMode = synchronousMode
+    }
+}
+
 extension SQLiteEventStore {
     static func configureConnection(_ database: OpaquePointer) throws {
         try executeRaw("PRAGMA journal_mode = WAL;", on: database)
@@ -26,6 +37,32 @@ extension SQLiteEventStore {
             throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
         }
         return Int(sqlite3_column_int(statement, 0))
+    }
+
+    static func readSingleIntPragma(_ pragmaSQL: String, on database: OpaquePointer) throws -> Int {
+        var statement: OpaquePointer?
+        let prepCode = sqlite3_prepare_v2(database, pragmaSQL, -1, &statement, nil)
+        guard prepCode == SQLITE_OK, let statement else {
+            throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
+        }
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_step(statement) == SQLITE_ROW else {
+            throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
+        }
+        return Int(sqlite3_column_int(statement, 0))
+    }
+
+    static func readSingleTextPragma(_ pragmaSQL: String, on database: OpaquePointer) throws -> String {
+        var statement: OpaquePointer?
+        let prepCode = sqlite3_prepare_v2(database, pragmaSQL, -1, &statement, nil)
+        guard prepCode == SQLITE_OK, let statement else {
+            throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
+        }
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_step(statement) == SQLITE_ROW, let textPointer = sqlite3_column_text(statement, 0) else {
+            throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
+        }
+        return String(cString: textPointer)
     }
 
     static func checkForeignKeys(on database: OpaquePointer) throws {
@@ -48,7 +85,8 @@ extension SQLiteEventStore {
 
     static func ensurePrivateParentDirectory(
         for databaseURL: URL,
-        applyFileProtection: Bool
+        applyFileProtection: Bool,
+        excludeFromBackup: Bool = false
     ) throws {
         let directoryURL = databaseURL.deletingLastPathComponent()
         var attributes: [FileAttributeKey: Any] = [.posixPermissions: 0o700]
@@ -68,6 +106,19 @@ extension SQLiteEventStore {
             [.posixPermissions: 0o700],
             ofItemAtPath: directoryURL.path
         )
+        #if canImport(Darwin)
+        if !excludeFromBackup {
+            var dirURL = directoryURL
+            dirURL.removeCachedResourceValue(forKey: .isExcludedFromBackupKey)
+            if (try? dirURL.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup) == true {
+                var values = URLResourceValues()
+                values.isExcludedFromBackup = false
+                try? dirURL.setResourceValues(values)
+            }
+        }
+        #else
+        _ = excludeFromBackup
+        #endif
     }
 
     static func applySecurityAttributes(
@@ -90,25 +141,23 @@ extension SQLiteEventStore {
                 continue
             }
 
-            try applyBackupExclusion(to: fileURL, excludeFromBackup: excludeFromBackup)
+            try applyBackupPolicy(to: fileURL, excludeFromBackup: excludeFromBackup)
             try applyCompleteFileProtection(to: fileURL, applyFileProtection: applyFileProtection)
         }
     }
 
-    private static func applyBackupExclusion(
+    private static func applyBackupPolicy(
         to fileURL: URL,
         excludeFromBackup: Bool
     ) throws {
         #if canImport(Darwin)
-        if excludeFromBackup {
-            var targetURL = fileURL
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            do {
-                try targetURL.setResourceValues(values)
-            } catch {
-                throw StorageError.backupExclusionFailed(error.localizedDescription)
-            }
+        var targetURL = fileURL
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = excludeFromBackup
+        do {
+            try targetURL.setResourceValues(values)
+        } catch {
+            throw StorageError.backupExclusionFailed(error.localizedDescription)
         }
         #else
         _ = (fileURL, excludeFromBackup)

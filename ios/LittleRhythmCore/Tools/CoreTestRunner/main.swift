@@ -293,14 +293,89 @@ private enum CoreTestRunner {
 
         // MARK: - 2. SQLiteEventStore (4 checks)
 
-        register("sqlite_schema_v2_and_backup_exclusion") {
+        register("sqlite_schema_v3_and_backup_policy") {
+            func isExcluded(_ url: URL) throws -> Bool? {
+                var target = url
+                target.removeCachedResourceValue(forKey: .isExcludedFromBackupKey)
+                return try target.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+            }
+
             let (dir, dbURL) = Fixtures.makeTempDB()
             defer { try? FileManager.default.removeItem(at: dir) }
+            let now = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 30, hour: 2, minute: 30)
+            _ = try CLIFrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
 
-            let store = try SQLiteEventStore(databaseURL: dbURL)
-            try checkEqual(try await store.schemaVersion(), 3, "schemaVersion")
-            let vals = try dbURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
-            try checkEqual(vals.isExcludedFromBackup, true, "isExcludedFromBackup")
+            do {
+                let store = try SQLiteEventStore(databaseURL: dbURL)
+                try checkEqual(try await store.schemaVersion(), 3, "schemaVersion")
+                let durability = try await store.durabilityStatus()
+                try checkEqual(durability.journalMode.lowercased(), "wal", "live WAL mode")
+                try checkEqual(durability.synchronousMode, 2, "live PRAGMA synchronous = FULL")
+                try await store.saveNewEvent(
+                    Fixtures.makeEvent(occurredAtUtc: now, payload: .diaper(DiaperDetails(diaperType: .wet)))
+                )
+                try checkEqual(try isExcluded(dbURL), false, "ADR-032 primary DB included")
+                try check(FileManager.default.fileExists(atPath: dbURL.path + "-wal"), "ADR-032 WAL sidecar exists")
+                for suffix in ["-wal", "-shm"] {
+                    let sidecar = URL(fileURLWithPath: dbURL.path + suffix)
+                    if FileManager.default.fileExists(atPath: sidecar.path) {
+                        try checkEqual(try isExcluded(sidecar), false, "ADR-032 sidecar \(suffix) included")
+                    }
+                }
+            }
+
+            let (crashDir, crashDBURL) = Fixtures.makeTempDB()
+            defer { try? FileManager.default.removeItem(at: crashDir) }
+            do {
+                let legacy = try SQLiteEventStore(databaseURL: dbURL, excludeFromBackup: true)
+                let legacyEvent = Fixtures.makeEvent(
+                    occurredAtUtc: now.addingTimeInterval(60),
+                    payload: .diaper(DiaperDetails(diaperType: .dirty))
+                )
+                try await legacy.saveNewEvent(legacyEvent)
+                try check(FileManager.default.fileExists(atPath: dbURL.path + "-wal"), "legacy WAL exists while open")
+                try FileManager.default.createDirectory(at: crashDir, withIntermediateDirectories: true)
+                for suffix in ["", "-wal", "-shm"] {
+                    let src = URL(fileURLWithPath: dbURL.path + suffix)
+                    let dst = URL(fileURLWithPath: crashDBURL.path + suffix)
+                    if FileManager.default.fileExists(atPath: src.path) {
+                        try FileManager.default.copyItem(at: src, to: dst)
+                        var excludedDst = dst
+                        var vals = URLResourceValues()
+                        vals.isExcludedFromBackup = true
+                        try excludedDst.setResourceValues(vals)
+                        try checkEqual(try isExcluded(dst), true, "legacy pre-crash\(suffix) excluded")
+                    }
+                }
+            }
+            let reopened = try SQLiteEventStore(databaseURL: crashDBURL)
+            try checkEqual(try await reopened.schemaVersion(), 3, "post-crash schemaVersion")
+            try checkEqual(try isExcluded(crashDBURL), false, "ADR-032 reopen clears legacy DB exclusion")
+            try check(FileManager.default.fileExists(atPath: crashDBURL.path + "-wal"), "post-crash WAL preserved")
+            for suffix in ["-wal", "-shm"] {
+                let sidecar = URL(fileURLWithPath: crashDBURL.path + suffix)
+                if FileManager.default.fileExists(atPath: sidecar.path) {
+                    try checkEqual(try isExcluded(sidecar), false, "ADR-032 reopen clears legacy \(suffix) exclusion")
+                }
+            }
+
+            let snapURL = SQLiteEventStore.preMigrationSnapshotURL(for: dbURL, fromVersion: 1)
+            try checkEqual(try isExcluded(snapURL), true, "ADR-032 pre-migration snapshot excluded")
+
+            let spoolURL = DatabaseLocator.pendingIntentSpoolURL(forDatabaseURL: dbURL)
+            try await PendingIntentSpool.shared(for: spoolURL).append(PendingIntentOp(kind: .logDiaper, queuedAtUtc: now))
+            try checkEqual(try isExcluded(spoolURL), true, "ADR-032 PendingIntentOps.jsonl excluded")
+            let lockURL = dir.appendingPathComponent("PendingIntentOps.lock", isDirectory: false)
+            try checkEqual(try isExcluded(lockURL), true, "ADR-032 PendingIntentOps.lock excluded")
+
+            let widgetURL = dir.appendingPathComponent("WidgetProjection.json", isDirectory: false)
+            try await WidgetProjectionStore(fileURL: widgetURL).write(
+                WidgetProjection(
+                    locale: .srLatn, babyId: BabyProfile.defaultBabyId, lastFeedUtc: nil, lastDiaperUtc: now,
+                    lastCompletedSleepStartUtc: nil, lastCompletedSleepEndUtc: nil, updatedAtUtc: now
+                )
+            )
+            try checkEqual(try isExcluded(widgetURL), true, "ADR-032 WidgetProjection.json excluded")
         }
 
         register("sqlite_persistence_across_reopen") {

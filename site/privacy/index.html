@@ -41,7 +41,7 @@
         <p class="lead">Mali Ritam · iOS aplikacija</p>
         <!-- Word-for-word from ios/PRIVACY_AND_APP_STORE_PACK.md §1 (sr-Latn). Edit the pack first; scripts/check-site.py enforces parity. -->
         <div class="legal-text" data-pack="sr-privacy">
-    <p class="updated"><strong>Poslednje ažuriranje:</strong> 26. novembar 2026.</p>
+    <p class="updated"><strong>Poslednje ažuriranje:</strong> 30. novembar 2026.</p>
     <p><strong>Mali Ritam</strong> (<em>Little Rhythm</em>) je lokalna iOS aplikacija za beleženje svakodnevnih zapažanja o bebi (hranjenje, dojenje po stranama, pelena, spavanje, vreme na stomaku i privatne lične beleške o dnevnoj nezi), pregled 24-časovnog ritma (Ritam) i opšte razvojne nauke (Nauka). Vaša privatnost je zaštićena samom arhitekturom aplikacije:</p>
     <ol>
       <li>
@@ -59,10 +59,11 @@
         </ul>
       </li>
       <li>
-        <strong>Isključenje iz automatskih iCloud i računarskih rezervnih kopija:</strong>
+        <strong>Uključivanje u vašu šifrovanu iPhone rezervnu kopiju (iCloud / Finder):</strong>
         <ul>
-          <li>Radi sprečavanja neželjenog kopiranja zapisa van uređaja, lokalna baza i privremene datoteke označeni su atributom <code>isExcludedFromBackup = true</code> i ne ulaze u automatske iCloud, Finder ili iTunes kopije.</li>
-          <li><strong>Važna napomena:</strong> Ako izgubite ili zamenite telefon bez prethodnog ručnog izvoza JSON, <code>.mrbak</code> ili CSV rezervne kopije, lokalni zapisi se ne mogu povratiti.</li>
+          <li>Radi očuvanja vaših zapisa pri zameni ili gubitku telefona, lokalna SQLite baza podataka (<code>little-rhythm.sqlite</code>, <code>-wal</code>, <code>-shm</code>) uključena je u vašu sopstvenu šifrovanu iCloud ili Finder/iTunes rezervnu kopiju iPhone-a (<code>isExcludedFromBackup = false</code>), dok zaštita <code>FileProtectionType.complete</code> ostaje aktivna. Mi vaše rezervne kopije nikada ne vidimo niti imamo pristup njima, a oznaka privatnosti ostaje <strong><code>Data Not Collected</code></strong>.</li>
+          <li>Pomoćne i privremene datoteke (snimci pre nadogradnje šeme <code>.pre-v*.bak</code>, privremeni CSV, JSON/<code>.mrbak</code> i vizuelni izvozi, privremeni red akcija sa zaključanog ekrana <code>PendingIntentOps.jsonl</code> i projekcija vidžeta <code>WidgetProjection.json</code>) ostaju isključene iz rezervnih kopija (<code>isExcludedFromBackup = true</code>).</li>
+          <li><strong>Preporuka:</strong> Ako ne koristite iCloud ili Finder rezervne kopije, povremeno izvezite ručnu šifrovanu <code>.mrbak</code> ili <code>.json</code> kopiju kako biste mogli bezbedno da prenesete zapise.</li>
         </ul>
       </li>
       <li>
@@ -115,14 +116,14 @@
         <p class="lead">Little Rhythm · iOS app</p>
         <!-- Word-for-word from ios/PRIVACY_AND_APP_STORE_PACK.md §1 (en). Edit the pack first; scripts/check-site.py enforces parity. -->
         <div class="legal-text" data-pack="en-privacy">
-    <p class="updated"><strong>Last Updated:</strong> November 26, 2026</p>
+    <p class="updated"><strong>Last Updated:</strong> November 30, 2026</p>
     <p><strong>Little Rhythm</strong> (<em>Mali Ritam</em>) is a local-first iOS companion for logging everyday infant observations (feeding, dual-side nursing timer, diapers, sleep, tummy time, and private daily care notes), visualizing 24-hour rhythm patterns (Rhythm), and reading peer-reviewed developmental science (Science). Privacy is enforced by architecture:</p>
     <ol>
       <li>
         <strong>Zero In-App Data Collection ("Data Not Collected" — Non-Controller Posture):</strong>
         <ul>
           <li>Little Rhythm requires no user account, sign-in, email address, or mandatory profile.</li>
-          <li>The app contains zero analytics SDKs, crash-reporting trackers, advertising identifiers, or remote servers. Because zero infant records leave your device unless you explicitly share an export via the iOS Share Sheet, the developer is <strong>not a personal-data controller</strong> for your on-device baby logs under the <strong>Serbian Personal Data Protection Act (ZZPL)</strong> or <strong>EU/UK GDPR</strong>.</li>
+          <li>The app contains zero analytics SDKs, crash-reporting trackers, advertising identifiers, or remote servers. Because zero infant records are sent to the developer or third parties (your entries remain on your iPhone and, if enabled in iOS, in your own encrypted iCloud or Finder backup unless you explicitly share an export via the iOS Share Sheet), the developer is <strong>not a personal-data controller</strong> for your on-device baby logs under the <strong>Serbian Personal Data Protection Act (ZZPL)</strong> or <strong>EU/UK GDPR</strong>.</li>
         </ul>
       </li>
       <li>
@@ -133,10 +134,11 @@
         </ul>
       </li>
       <li>
-        <strong>Exclusion from Automatic Cloud &amp; Desktop Backups (<code>isExcludedFromBackup = true</code>):</strong>
+        <strong>Inclusion in Your Own Encrypted iPhone Backup (iCloud / Finder):</strong>
         <ul>
-          <li>Database files, pre-migration snapshots, widget projections, and temporary exports are excluded from automatic iCloud and Finder/iTunes backups.</li>
-          <li><strong>Important:</strong> Because automatic cloud backups are disabled, records cannot be recovered if your phone is lost or replaced unless you export a manual <code>.json</code>, <code>.mrbak</code>, or <code>.csv</code> backup beforehand.</li>
+          <li>To keep your history safe if you upgrade or lose your phone, your entries in the primary SQLite database (<code>little-rhythm.sqlite</code>, <code>-wal</code>, <code>-shm</code>) are included in your own encrypted iCloud or Finder/iTunes iPhone backup (<code>isExcludedFromBackup = false</code>) while keeping <code>FileProtectionType.complete</code>; we never see or have access to your backups, and our App Store privacy label stays <strong><code>Data Not Collected</code></strong>.</li>
+          <li>Auxiliary and temporary files (pre-migration snapshots <code>.pre-v*.bak</code>, temporary CSV, JSON/<code>.mrbak</code>, and visual exports, the lock-screen intent spool <code>PendingIntentOps.jsonl</code>, and <code>WidgetProjection.json</code>) remain excluded from device backups (<code>isExcludedFromBackup = true</code>).</li>
+          <li><strong>Tip:</strong> If you keep iCloud and desktop device backups turned off, export a manual encrypted <code>.mrbak</code> or <code>.json</code> backup from time to time for portable recovery.</li>
         </ul>
       </li>
       <li>

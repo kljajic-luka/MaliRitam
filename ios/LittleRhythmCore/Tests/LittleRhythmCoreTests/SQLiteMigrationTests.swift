@@ -11,13 +11,14 @@ import CSQLite
 
 @Suite("SQLite v1->v2->v3 Migration")
 struct SQLiteMigrationTests {
-    @Test("Fresh v0 -> v3 bootstrap initializes schema v3, default baby, and backup exclusion")
+    @Test("Fresh v0 -> v3 bootstrap initializes schema v3, default baby, and ADR-032 backup inclusion")
     func freshV0ToV3Bootstrap() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
 
         let store = try SQLiteEventStore(databaseURL: dbURL)
         #expect(try await store.schemaVersion() == 3)
+        #expect(store.excludeFromBackup == false)
 
         let activeBaby = try await store.fetchActiveBaby()
         #expect(activeBaby.id == BabyProfile.defaultBabyId)
@@ -26,13 +27,13 @@ struct SQLiteMigrationTests {
 
         #if canImport(Darwin)
         let resourceValues = try dbURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
-        #expect(resourceValues.isExcludedFromBackup == true)
+        #expect(resourceValues.isExcludedFromBackup == false)
         #endif
 
         // Verify all 9 tables exist via raw SQLite inspection
-        var db: OpaquePointer?
-        #expect(sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
-        defer { if let db { sqlite3_close_v2(db) } }
+        var database: OpaquePointer?
+        #expect(sqlite3_open_v2(dbURL.path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
+        defer { if let database { sqlite3_close_v2(database) } }
 
         let expectedTables: Set<String> = [
             "babies", "events", "active_sleep_draft", "active_feed_draft",
@@ -40,7 +41,8 @@ struct SQLiteMigrationTests {
         ]
         var stmt: OpaquePointer?
         #expect(
-            sqlite3_prepare_v2(db, "SELECT name FROM sqlite_master WHERE type='table';", -1, &stmt, nil) == SQLITE_OK
+            sqlite3_prepare_v2(database, "SELECT name FROM sqlite_master WHERE type='table';", -1, &stmt, nil)
+                == SQLITE_OK
         )
         defer { sqlite3_finalize(stmt) }
 
@@ -170,12 +172,12 @@ struct SQLiteMigrationTests {
         }
 
         // Verify sentinel table & user_version = 99 remain untouched
-        var db: OpaquePointer?
-        #expect(sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
-        defer { if let db { sqlite3_close_v2(db) } }
+        var database: OpaquePointer?
+        #expect(sqlite3_open_v2(dbURL.path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
+        defer { if let database { sqlite3_close_v2(database) } }
 
         var verStmt: OpaquePointer?
-        #expect(sqlite3_prepare_v2(db, "PRAGMA user_version;", -1, &verStmt, nil) == SQLITE_OK)
+        #expect(sqlite3_prepare_v2(database, "PRAGMA user_version;", -1, &verStmt, nil) == SQLITE_OK)
         defer { sqlite3_finalize(verStmt) }
         #expect(sqlite3_step(verStmt) == SQLITE_ROW)
         #expect(sqlite3_column_int(verStmt, 0) == 99)
@@ -183,7 +185,7 @@ struct SQLiteMigrationTests {
         var rowStmt: OpaquePointer?
         #expect(
             sqlite3_prepare_v2(
-                db,
+                database,
                 "SELECT note FROM future_sentinel WHERE id='sentinel-1';",
                 -1,
                 &rowStmt,
@@ -218,18 +220,24 @@ struct SQLiteMigrationTests {
 
         let restoredFrom = try SQLiteEventStore.restoreLatestPreMigrationSnapshot(
             for: dbURL,
-            applyFileProtection: false,
-            excludeFromBackup: false
+            applyFileProtection: false
         )
         #expect(restoredFrom.resolvingSymlinksInPath() == expectedURL.resolvingSymlinksInPath())
 
-        var db: OpaquePointer?
-        #expect(sqlite3_open_v2(dbURL.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
-        defer { if let db { sqlite3_close_v2(db) } }
-        #expect(try queryScalarInt(db, sql: "PRAGMA user_version;") == 1)
-        #expect(try queryScalarInt(db, sql: "SELECT COUNT(*) FROM events;") == 5)
-        #expect(try queryScalarInt(db, sql: "SELECT COUNT(*) FROM active_sleep_draft;") == 1)
-        #expect(try queryScalarInt(db, sql: "SELECT COUNT(*) FROM preferences;") == 1)
+        #if canImport(Darwin)
+        var restoredDBURL = dbURL
+        restoredDBURL.removeCachedResourceValue(forKey: .isExcludedFromBackupKey)
+        let restoredValues = try restoredDBURL.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        #expect(restoredValues.isExcludedFromBackup == false)
+        #endif
+
+        var database: OpaquePointer?
+        #expect(sqlite3_open_v2(dbURL.path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
+        defer { if let database { sqlite3_close_v2(database) } }
+        #expect(try queryScalarInt(database, sql: "PRAGMA user_version;") == 1)
+        #expect(try queryScalarInt(database, sql: "SELECT COUNT(*) FROM events;") == 5)
+        #expect(try queryScalarInt(database, sql: "SELECT COUNT(*) FROM active_sleep_draft;") == 1)
+        #expect(try queryScalarInt(database, sql: "SELECT COUNT(*) FROM preferences;") == 1)
     }
 
     @Test("Pre-migration snapshot listing sorts numerically (v2 before v10) and erase purges all staging files")
@@ -271,8 +279,8 @@ struct SQLiteMigrationTests {
         #expect(decoded.lastBackupExportedAtUtc == nil)
 
         let store = try SQLiteEventStore(inMemory: true)
-        let tz = SyntheticFixtures.belgradeTZ
-        let backupTime = SyntheticFixtures.date(in: tz, year: 2026, month: 11, day: 23, hour: 3)
+        let timeZone = SyntheticFixtures.belgradeTZ
+        let backupTime = SyntheticFixtures.date(in: timeZone, year: 2026, month: 11, day: 23, hour: 3)
         var prefs = decoded
         prefs.lastBackupExportedAtUtc = backupTime
         try await store.savePreferences(prefs)
@@ -281,9 +289,9 @@ struct SQLiteMigrationTests {
         #expect(reloaded.lastBackupExportedAtUtc == backupTime)
     }
 
-    private func queryScalarInt(_ db: OpaquePointer?, sql: String) throws -> Int {
+    private func queryScalarInt(_ database: OpaquePointer?, sql: String) throws -> Int {
         var stmt: OpaquePointer?
-        #expect(sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK)
+        #expect(sqlite3_prepare_v2(database, sql, -1, &stmt, nil) == SQLITE_OK)
         defer { sqlite3_finalize(stmt) }
         #expect(sqlite3_step(stmt) == SQLITE_ROW)
         return Int(sqlite3_column_int(stmt, 0))
