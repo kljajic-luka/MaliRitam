@@ -41,8 +41,8 @@ The only things you ever do by hand are marked **🧑 Founder (iPad Safari)**.
 |---|---|---|---|
 | S1 Governance & decisions | C | ✅ Done | #82 |
 | S2 Codemagic required PR check | C | ✅ Done | #90 |
-| S3 No silent in-memory fallback | B | ⏳ Next | — |
-| S4 Device backup inclusion (`ADR-032`) | B | Waiting | — |
+| S3 No silent in-memory fallback | B | ✅ Done | #93 |
+| S4 Device backup inclusion (`ADR-032`) | B | ⏳ Next | — |
 | S5 Calm backup reminder & welcome line | A | Waiting | — |
 | S6 Pilot diagnostics (MetricKit + logs) | B | Waiting | — |
 | S7 Release traceability & App Manager key | C | Waiting | — |
