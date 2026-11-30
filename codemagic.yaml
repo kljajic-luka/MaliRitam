@@ -17,12 +17,15 @@ workflows:
         - $HOME/Library/Caches/org.swift.swiftpm
     environment:
       xcode: latest
+      groups:
+        - github # secure LR_GITHUB_TOKEN for scripts/ci/cm_pr_failure_comment.sh
       vars:
         HOMEBREW_NO_AUTO_UPDATE: "1"
     scripts:
       - name: Detect PR scope (fast-pass docs/site-only diffs)
         script: |
           set -euo pipefail
+          source scripts/ci/cm_step_log.sh "Detect PR scope (fast-pass docs/site-only diffs)"
           DEST="${CM_PULL_REQUEST_DEST:-main}"
           git fetch --no-tags --depth=50 origin "$DEST" 2>/dev/null || git fetch --no-tags origin "$DEST" || true
           BASE_SHA="$(git merge-base "origin/$DEST" HEAD 2>/dev/null || git rev-parse HEAD~1 2>/dev/null || echo "")"
@@ -45,6 +48,7 @@ workflows:
       - name: Generate Xcode project (XcodeGen)
         script: |
           set -euo pipefail
+          source scripts/ci/cm_step_log.sh "Generate Xcode project (XcodeGen)"
           source /tmp/lr_pr_scope.env
           if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
             echo "Skipped (docs/site-only PR)."
@@ -64,6 +68,7 @@ workflows:
       - name: Build Debug iOS Simulator (unsigned)
         script: |
           set -euo pipefail
+          source scripts/ci/cm_step_log.sh "Build Debug iOS Simulator (unsigned)"
           source /tmp/lr_pr_scope.env
           if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
             echo "Skipped (docs/site-only PR)."
@@ -79,6 +84,7 @@ workflows:
       - name: Run LittleRhythmCore Swift 6 tests (all 5 modules incl. RhythmBackup)
         script: |
           set -euo pipefail
+          source scripts/ci/cm_step_log.sh "Run LittleRhythmCore Swift 6 tests (all 5 modules incl. RhythmBackup)"
           source /tmp/lr_pr_scope.env
           if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
             echo "Skipped (docs/site-only PR)."
@@ -88,6 +94,7 @@ workflows:
       - name: Run strict SwiftLint on changed Swift files
         script: |
           set -euo pipefail
+          source scripts/ci/cm_step_log.sh "Run strict SwiftLint on changed Swift files"
           source /tmp/lr_pr_scope.env
           if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
             echo "Skipped (docs/site-only PR)."
@@ -122,12 +129,17 @@ workflows:
       - name: Run Release build, CLI contract & copy/privacy audit
         script: |
           set -euo pipefail
+          source scripts/ci/cm_step_log.sh "Run Release build, CLI contract & copy/privacy audit"
           source /tmp/lr_pr_scope.env
           if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
             echo "Skipped (docs/site-only PR)."
             exit 0
           fi
           ./ios/scripts/audit_copy_and_release.sh
+    publishing:
+      scripts:
+        - name: Post failure log to the pull request
+          script: ./scripts/ci/cm_pr_failure_comment.sh
 
   # Manual-only simulator visual QA & motion video workflow (never auto-triggered on PRs)
   ios-screenshots:

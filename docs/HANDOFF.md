@@ -1,35 +1,46 @@
 # Session Handoff (Single-Session Hard-Stop Checkpoint)
 
-> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Build #1 redesign plan](plans/2026-11-29-build1-premium-redesign-sessions.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md)
+> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Build #1 redesign plan](plans/2026-11-29-build1-premium-redesign-sessions.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md) · [Founder tracker](https://claude.ai/artifact/GDREWqM7gdKber8LQq4YEg)
 
-- **Handoff:** 2026-11-30 · Claude Code · branch `claude/build1-redesign-r4-b7x52h` off `main` `23cd45f` (**Session R4, batch 1: art intake for stills + icons**)
+- **Handoff:** 2026-11-30 · Claude Code · branch `claude/pr-98-premium-redesign-review-2v1rw6` off `main` `eb0afc5` (**R2 review + merge, CI made fully automatic**)
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
 
-## Completed (Session R4, batch 1)
+## Completed
 
-1. **`scripts/mascot/process_build1_art.py`** (Pillow + numpy, runs on Linux). It covers the magenta key with unmix and despill, alignment that registers scale-matched stills instead of hard-failing, registered and colour-matched eye patches, cleanup of the post-cut ear fringe, one documented night grade, premultiplied export, widget, Live Activity and Tinted variants, the AppIcon, and self-checks (alignment, magenta fringe on `#FFF7EE` and `#101413`, ≤ 10 MB mascot budget).
-2. **Outputs.** Several new locations, all compiled by Codemagic:
-   - Rig layers in `Assets.xcassets/Mascot/Build1/`: `mascot_rig_{idle,base,ear_left,ear_right,eyes_half,eyes_closed,sleep}_{day,night}`.
-   - A new widget-extension catalog, `ios/LittleRhythmWidgets/Assets.xcassets/Mascot/` (widget ≤ 240 px, Live Activity ≤ 120 px, Tinted templates). `project.yml` is unchanged.
-   - `AppIcon.appiconset` now has Any, Dark and the new Tinted slot.
-   - `design/mascot/build1/` holds `manifest.json`, `contact_sheet.png` and the README (decisions, rig contract for R6, re-run steps).
-3. **Founder art decisions:**
-   - **R4 (happy eyes) is rejected for the rig.** The head turns toward profile, so the eyes don't register. Regenerate it as an edit of R1 that changes only the eyes and cheeks.
-   - S2 is not processed (it is a near-duplicate of S1).
-   - P1, P2, R8 and V1–V6 are deferred to R4b. The videos still fail QC.
+1. **R2 (`#98`) merged.** Motion tokens, 6 haptic patterns and the hedgehog purr (spec §4–§5). Independent review: *approve with minor notes*. The follow-ups for R5 are in the next section.
+2. **CI fixed and automatic (`#99`).**
+   - `codemagic.yaml` now downloads the Metal Toolchain, which Xcode 27.2 no longer bundles and `PaperGrain.metal` needs.
+   - Fixed an Xcode 27.2 compile error in `RitamSurfaces.swift`: a statement-form `if #available` inside the `@ViewBuilder` `body`. It had been on `main` since `#95`.
+   - Updated the stale Release-audit contract: `StopSleepLiveActivityIntent` uses iOS 26 `supportedModes { .background }`, not `openAppWhenRun`.
+   - This was the first green full run of `ios-pr-check` (build, Core tests, SwiftLint, Release audit 50/50).
+3. **Codemagic webhook set up by the founder.** `ios-pr-check` now starts automatically on every push to a PR.
+4. **This PR.** On failure, Codemagic posts the failing step's errors as a PR comment (`scripts/ci/cm_pr_failure_comment.sh`), so agents in any tool or account can fix CI from GitHub alone. The session plan now says review is done by a **fresh-context sub-agent of the authoring chat** (founder decision, replacing cross-tool review).
+
+## Open follow-ups (not blocking)
+
+- **R5:**
+  - Undo swipe tick fires at the 24 pt dismiss point; the spec says "25% drag", and `HapticPatternCatalog.shouldFireSwipeDetent` is unused. Pick one and record it.
+  - Tummy-time and `Dnevna nega` saves play `selectTick`, not `logCommit`.
+  - The scrubber detent is now a full `selectTick`; check its feel on the device.
+- **R5–R7 must consume** `tabPillAnimation`, `keepsakeBloom` and `hedgehogPurr`. Nothing uses them yet.
+- **GitHub Actions** Tier 1–4 can't start until the billing/spending limit is fixed. This doesn't affect merges; Codemagic is the gate.
 
 ## Verification
 
-- **PASS (Linux):** `python3 scripts/mascot/process_build1_art.py --src <raw> --check` prints `SELF-CHECK PASS`. R2/R3 eye registration was within 1 px, ring diff ≤ 0.02. Zero magenta-fringe edge pixels. The mascot total is within budget; sizes are in `manifest.json`.
-- **PASS (Linux):** `./scripts/check.sh`. Swift and SwiftLint are `BLOCKED` here because there is no toolchain, and there are no Swift changes.
-- **PENDING:** Codemagic `ios-pr-check` asset-catalog compile, on PR `#97`.
-- **PENDING (founder, iPhone):** approve or reject each item on `design/mascot/build1/contact_sheet.png`.
-- **`BLOCKED (needs device)`:** the AppIcon at 29–60 pt and in Tinted mode on the Home Screen.
+- **PASS (Codemagic `ios-pr-check`):** `#99` head `3344125` and `#98` head `8d2202d`. Both are fully green.
+- **PASS (Linux):** `lint-copy.py`, `check-docs-drift.py`. The failure-comment script was simulated locally with a stubbed `curl` (failing step, passing step, no PR, no token).
+- **PENDING:** the first real failure comment. It posts only when a Codemagic step fails on a PR.
+- **`BLOCKED (needs device)`:** R2 haptic and press feel on a nightstand, Day vs Night Calm. Collected for the R10/S8 founder pass.
 
 ## Next Single Mission
 
-- **Founder:** review the contact sheet and regenerate **R4** as an R1 edit (eyes and cheeks only). Videos: redo V1–V6 per the batch-2 notes in the art README, at 1080×1080, true magenta, exact durations, no audio.
-- **Code:** `Codex — Run Session R2 of docs/plans/2026-11-29-build1-premium-redesign-sessions.md.` R6 can use the rig now. Happy eyes fall back as described in `design/mascot/build1/README.md`.
+- **Code:** `Codex — Run Session R3 of docs/plans/2026-11-29-build1-premium-redesign-sessions.md.`
+- **Founder, in parallel:**
+  - approve batch 1 on iPhone (`design/mascot/build1/contact_sheet.png`);
+  - regenerate **R4** happy eyes as an R1 edit;
+  - redo clips **V3** first, then V1, V2, V5, V6 and V4 (1080×1080, `#FF00FF`, exact durations, no audio), and P1 with blank pages.
+
+  Tick them on the tracker.
 
 ## Do not touch
 
