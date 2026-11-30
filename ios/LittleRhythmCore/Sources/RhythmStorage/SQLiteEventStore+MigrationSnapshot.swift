@@ -1,5 +1,6 @@
 import Foundation
 import RhythmDomain
+import RhythmSharedBridge
 
 #if canImport(Darwin)
 import Darwin
@@ -44,13 +45,13 @@ extension SQLiteEventStore {
     }
 
     /// Creates a WAL-safe SQLite Online Backup snapshot before migrating an existing on-disk database.
-    /// Applies `FileProtectionType.complete` and `isExcludedFromBackup = true` before atomic rename.
+    /// Applies `FileProtectionType.complete` and `isExcludedFromBackup = true` (`ADR-032`) before atomic rename.
     static func createPreMigrationSnapshot(
         from sourceDatabase: OpaquePointer,
         databaseURL: URL,
         fromVersion: Int,
         applyFileProtection: Bool,
-        excludeFromBackup: Bool
+        excludeFromBackup: Bool = DeviceBackupFileRole.preMigrationSnapshot.isExcludedFromBackup
     ) throws {
         let finalURL = preMigrationSnapshotURL(for: databaseURL, fromVersion: fromVersion)
         let tempURL = finalURL.appendingPathExtension("tmp")
@@ -74,12 +75,13 @@ extension SQLiteEventStore {
     }
 
     /// Atomically restores the highest-version pre-migration snapshot back over `databaseURL`.
+    /// Clears the snapshot's backup-exclusion attribute on the restored primary DB per `ADR-032`.
     /// Callers must ensure no live `SQLiteEventStore` connection is open on `databaseURL`.
     @discardableResult
     public static func restoreLatestPreMigrationSnapshot(
         for databaseURL: URL,
         applyFileProtection: Bool = true,
-        excludeFromBackup: Bool = true
+        excludeFromBackup: Bool = DeviceBackupFileRole.primaryDatabase.isExcludedFromBackup
     ) throws -> URL {
         guard let latestSnapshot = listPreMigrationSnapshots(for: databaseURL).last else {
             throw StorageError.openFailed("No pre-migration snapshot available")

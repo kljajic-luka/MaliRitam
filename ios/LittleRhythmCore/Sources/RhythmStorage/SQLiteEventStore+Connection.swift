@@ -48,7 +48,8 @@ extension SQLiteEventStore {
 
     static func ensurePrivateParentDirectory(
         for databaseURL: URL,
-        applyFileProtection: Bool
+        applyFileProtection: Bool,
+        excludeFromBackup: Bool = false
     ) throws {
         let directoryURL = databaseURL.deletingLastPathComponent()
         var attributes: [FileAttributeKey: Any] = [.posixPermissions: 0o700]
@@ -68,6 +69,19 @@ extension SQLiteEventStore {
             [.posixPermissions: 0o700],
             ofItemAtPath: directoryURL.path
         )
+        #if canImport(Darwin)
+        if !excludeFromBackup {
+            var dirURL = directoryURL
+            dirURL.removeCachedResourceValue(forKey: .isExcludedFromBackupKey)
+            if (try? dirURL.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup) == true {
+                var values = URLResourceValues()
+                values.isExcludedFromBackup = false
+                try? dirURL.setResourceValues(values)
+            }
+        }
+        #else
+        _ = excludeFromBackup
+        #endif
     }
 
     static func applySecurityAttributes(
@@ -90,25 +104,23 @@ extension SQLiteEventStore {
                 continue
             }
 
-            try applyBackupExclusion(to: fileURL, excludeFromBackup: excludeFromBackup)
+            try applyBackupPolicy(to: fileURL, excludeFromBackup: excludeFromBackup)
             try applyCompleteFileProtection(to: fileURL, applyFileProtection: applyFileProtection)
         }
     }
 
-    private static func applyBackupExclusion(
+    private static func applyBackupPolicy(
         to fileURL: URL,
         excludeFromBackup: Bool
     ) throws {
         #if canImport(Darwin)
-        if excludeFromBackup {
-            var targetURL = fileURL
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            do {
-                try targetURL.setResourceValues(values)
-            } catch {
-                throw StorageError.backupExclusionFailed(error.localizedDescription)
-            }
+        var targetURL = fileURL
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = excludeFromBackup
+        do {
+            try targetURL.setResourceValues(values)
+        } catch {
+            throw StorageError.backupExclusionFailed(error.localizedDescription)
         }
         #else
         _ = (fileURL, excludeFromBackup)

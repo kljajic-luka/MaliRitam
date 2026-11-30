@@ -1,5 +1,6 @@
 import Foundation
 import RhythmDomain
+import RhythmSharedBridge
 
 #if canImport(SQLite3)
 import SQLite3
@@ -8,7 +9,8 @@ import CSQLite
 #endif
 
 /// Native zero-dependency SQLite store with WAL durability, atomic v1->v2->v3 migration,
-/// backup exclusion, complete iOS file protection, CareRepository, and dormant outbox support.
+/// ADR-032 device backup inclusion (with auxiliary exclusion), complete iOS file protection,
+/// CareRepository, and dormant outbox support.
 public actor SQLiteEventStore: EventRepository, CareRepository {
     static let currentSchemaVersion = 3
     nonisolated(unsafe) static let transientDestructor = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
@@ -16,13 +18,13 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
     nonisolated(unsafe) var databaseHandle: OpaquePointer?
     let databaseURL: URL?
     let applyFileProtection: Bool
-    let excludeFromBackup: Bool
+    public nonisolated let excludeFromBackup: Bool
     let recordOutboxMutations: Bool
 
     public init(
         databaseURL: URL,
         applyFileProtection: Bool = true,
-        excludeFromBackup: Bool = true,
+        excludeFromBackup: Bool = DeviceBackupFileRole.primaryDatabase.isExcludedFromBackup,
         recordOutboxMutations: Bool = false
     ) throws {
         self.databaseURL = databaseURL
@@ -32,7 +34,8 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
 
         try Self.ensurePrivateParentDirectory(
             for: databaseURL,
-            applyFileProtection: applyFileProtection
+            applyFileProtection: applyFileProtection,
+            excludeFromBackup: excludeFromBackup
         )
 
         var handle: OpaquePointer?
@@ -52,8 +55,7 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
             try Self.migrateIfNeeded(
                 openedDatabase,
                 databaseURL: databaseURL,
-                applyFileProtection: applyFileProtection,
-                excludeFromBackup: excludeFromBackup
+                applyFileProtection: applyFileProtection
             )
             try Self.applySecurityAttributes(
                 to: databaseURL,

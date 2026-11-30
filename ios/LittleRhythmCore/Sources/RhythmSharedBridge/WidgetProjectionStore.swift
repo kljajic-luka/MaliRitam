@@ -36,7 +36,7 @@ public actor WidgetProjectionStore {
         #if canImport(Darwin)
         var excludedURL = fileURL
         var values = URLResourceValues()
-        values.isExcludedFromBackup = true
+        values.isExcludedFromBackup = DeviceBackupFileRole.widgetProjection.isExcludedFromBackup
         do {
             try excludedURL.setResourceValues(values)
         } catch {

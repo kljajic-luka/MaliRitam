@@ -8,7 +8,7 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
 
 ### Politika privatnosti, dopunski uslovi i podrška — Mali Ritam (`sr-Latn`)
 
-**Poslednje ažuriranje:** 26. novembar 2026.
+**Poslednje ažuriranje:** 30. novembar 2026.
 
 **Mali Ritam** (*Little Rhythm*) je lokalna iOS aplikacija za beleženje svakodnevnih zapažanja o bebi (hranjenje, dojenje po stranama, pelena, spavanje, vreme na stomaku i privatne lične beleške o dnevnoj nezi), pregled 24-časovnog ritma (`Ritam`) i opšte razvojne nauke (`Nauka`). Vaša privatnost je zaštićena samom arhitekturom aplikacije:
 
@@ -18,9 +18,10 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
 2. **Isključivo lokalno čuvanje i šifrovanje na uređaju (`SQLite v3`):**
    - Svi zapisi, opcioni profil bebe, privatna sekcija `Dnevna nega` i podešavanja čuvaju se isključivo u lokalnoj **SQLite v3** bazi podataka (`WAL` režim, WAL-bezbedni lokalni snimci pre nadogradnje šeme i monotoni tajmeri otporni na promenu sata) u privatnom direktorijumu aplikacije (`0o700`) na vašem iPhone uređaju.
    - Baza podataka i prateće `-wal` / `-shm` datoteke zaštićeni su iOS zaštitom **`FileProtectionType.complete`**, što znači da su šifrovani na nivou operativnog sistema čim se telefon zaključa.
-3. **Isključenje iz automatskih iCloud i računarskih rezervnih kopija:**
-   - Radi sprečavanja neželjenog kopiranja zapisa van uređaja, lokalna baza i privremene datoteke označeni su atributom `isExcludedFromBackup = true` i ne ulaze u automatske iCloud, Finder ili iTunes kopije.
-   - **Važna napomena:** Ako izgubite ili zamenite telefon bez prethodnog ručnog izvoza JSON, `.mrbak` ili CSV rezervne kopije, lokalni zapisi se ne mogu povratiti.
+3. **Uključivanje u vašu šifrovanu iPhone rezervnu kopiju (iCloud / Finder):**
+   - Radi očuvanja vaših zapisa pri zameni ili gubitku telefona, lokalna SQLite baza podataka (`little-rhythm.sqlite`, `-wal`, `-shm`) uključena je u vašu sopstvenu šifrovanu iCloud ili Finder/iTunes rezervnu kopiju iPhone-a (`isExcludedFromBackup = false`), dok zaštita `FileProtectionType.complete` ostaje aktivna. Mi vaše rezervne kopije nikada ne vidimo niti imamo pristup njima, a oznaka privatnosti ostaje **`Data Not Collected`**.
+   - Pomoćne i privremene datoteke (snimci pre nadogradnje šeme `.pre-v*.bak`, privremeni CSV, JSON/`.mrbak` i vizuelni izvozi, privremeni red akcija sa zaključanog ekrana `PendingIntentOps.jsonl` i projekcija vidžeta `WidgetProjection.json`) ostaju isključene iz rezervnih kopija (`isExcludedFromBackup = true`).
+   - **Preporuka:** Ako ne koristite iCloud ili Finder rezervne kopije, povremeno izvezite ručnu šifrovanu `.mrbak` ili `.json` kopiju kako biste mogli bezbedno da prenesete zapise.
 4. **Šifrovane JSON rezervne kopije (`CryptoKit` AES-GCM) i lokalni uvoz (do `25 MB`):**
    - U ekranu **Podešavanja -> Rezervna kopija i uvoz** možete izvesti kompletnu JSON kopiju (`.json`) ili šifrovanu kopiju (`.mrbak`) zaštićenu vašom lozinkom pomoću `CryptoKit` 256-bitnog AES-GCM šifrovanja i PBKDF2-HMAC-SHA256 izvođenja ključa (`600.000` iteracija).
    - Lokalni uvoz iz veb verzije Mali Ritam (`.json`) ili iz drugih aplikacija za praćenje bebe (`.csv`, uz bezbednosno ograničenje veličine datoteke na `25 MB`) izvršava se 100% na vašem telefonu bez slanja datoteka na internet.
@@ -50,19 +51,20 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
 
 ### Privacy Policy, Supplemental Terms & Support — Little Rhythm (`en`)
 
-**Last Updated:** November 26, 2026
+**Last Updated:** November 30, 2026
 
 **Little Rhythm** (*Mali Ritam*) is a local-first iOS companion for logging everyday infant observations (feeding, dual-side nursing timer, diapers, sleep, tummy time, and private daily care notes), visualizing 24-hour rhythm patterns (`Rhythm`), and reading peer-reviewed developmental science (`Science`). Privacy is enforced by architecture:
 
 1. **Zero In-App Data Collection ("Data Not Collected" — Non-Controller Posture):**
    - Little Rhythm requires no user account, sign-in, email address, or mandatory profile.
-   - The app contains zero analytics SDKs, crash-reporting trackers, advertising identifiers, or remote servers. Because zero infant records leave your device unless you explicitly share an export via the iOS Share Sheet, the developer is **not a personal-data controller** for your on-device baby logs under the **Serbian Personal Data Protection Act (ZZPL)** or **EU/UK GDPR**.
+   - The app contains zero analytics SDKs, crash-reporting trackers, advertising identifiers, or remote servers. Because zero infant records are sent to the developer or third parties (your entries remain on your iPhone and, if enabled in iOS, in your own encrypted iCloud or Finder backup unless you explicitly share an export via the iOS Share Sheet), the developer is **not a personal-data controller** for your on-device baby logs under the **Serbian Personal Data Protection Act (ZZPL)** or **EU/UK GDPR**.
 2. **On-Device Encrypted Storage (`SQLite v3` & `FileProtectionType.complete`):**
    - All observations, optional baby profile details, private `Daily care notes`, and preferences are stored locally in an on-device **SQLite v3** WAL database (with WAL-safe pre-migration snapshots and sleep-safe `CLOCK_MONOTONIC_RAW` active timers) inside a private directory (`0o700`).
    - The database and its `-wal` / `-shm` sidecars enforce iOS **`FileProtectionType.complete`**, keeping your records encrypted whenever your iPhone is locked.
-3. **Exclusion from Automatic Cloud & Desktop Backups (`isExcludedFromBackup = true`):**
-   - Database files, pre-migration snapshots, widget projections, and temporary exports are excluded from automatic iCloud and Finder/iTunes backups.
-   - **Important:** Because automatic cloud backups are disabled, records cannot be recovered if your phone is lost or replaced unless you export a manual `.json`, `.mrbak`, or `.csv` backup beforehand.
+3. **Inclusion in Your Own Encrypted iPhone Backup (iCloud / Finder):**
+   - To keep your history safe if you upgrade or lose your phone, your entries in the primary SQLite database (`little-rhythm.sqlite`, `-wal`, `-shm`) are included in your own encrypted iCloud or Finder/iTunes iPhone backup (`isExcludedFromBackup = false`) while keeping `FileProtectionType.complete`; we never see or have access to your backups, and our App Store privacy label stays **`Data Not Collected`**.
+   - Auxiliary and temporary files (pre-migration snapshots `.pre-v*.bak`, temporary CSV, JSON/`.mrbak`, and visual exports, the lock-screen intent spool `PendingIntentOps.jsonl`, and `WidgetProjection.json`) remain excluded from device backups (`isExcludedFromBackup = true`).
+   - **Tip:** If you keep iCloud and desktop device backups turned off, export a manual encrypted `.mrbak` or `.json` backup from time to time for portable recovery.
 4. **Encrypted JSON Backups (`CryptoKit` AES-GCM) & Bounded On-Device Importers (`25 MB`):**
    - In **Settings -> Backup & import**, you can export a portable JSON backup (`.json`) or a passphrase-encrypted backup (`.mrbak`) using `CryptoKit` 256-bit AES-GCM and PBKDF2-HMAC-SHA256 (`600,000` iterations).
    - Importing from the Legacy Mali Ritam Web App (`.json`) or other baby-tracking apps (`.csv`, capped at `25 MB` for memory safety) runs 100% locally on your iPhone.
@@ -150,7 +152,7 @@ Deploy the zero-dependency snippet below as `index.html` on **Cloudflare Pages**
     <p><strong>Mali Ritam</strong> ne prikuplja, ne šalje niti deli nijedan vaš zapis o bebi. Aplikacija radi 100% lokalno na vašem iPhone uređaju, bez naloga, bez analitike i bez udaljenih servera (autor nije rukovalac vašim lokalnim zapisima u smislu ZZPL i GDPR).</p>
     <ul>
       <li><strong>Šifrovanje na uređaju (SQLite v3):</strong> Baza podataka i <code>-wal</code>/<code>-shm</code> datoteke u privatnom direktorijumu (<code>0o700</code>) koriste <code>FileProtectionType.complete</code> i šifrovani su čim je telefon zaključan.</li>
-      <li><strong>Bez automatske iCloud kopije:</strong> Baza nosi oznaku <code>isExcludedFromBackup = true</code>. Za čuvanje kopije van telefona koristite ručni JSON, šifrovani <code>.mrbak</code> (<code>CryptoKit</code> AES-GCM, 600.000 PBKDF2 iteracija) ili CSV izvoz; lokalni uvoz ograničen je na <code>25 MB</code>.</li>
+      <li><strong>Vaša šifrovana iPhone kopija:</strong> Lokalna baza uključena je u vašu sopstvenu šifrovanu iCloud ili Finder kopiju iPhone-a (<code>isExcludedFromBackup = false</code>, autor nikada nema pristup), dok pomoćne i privremene datoteke ostaju isključene (<code>isExcludedFromBackup = true</code>). Za prenosivu kopiju koristite ručni JSON, šifrovani <code>.mrbak</code> (<code>CryptoKit</code> AES-GCM, 600.000 PBKDF2 iteracija) ili CSV izvoz; lokalni uvoz ograničen je na <code>25 MB</code>.</li>
       <li><strong>Privatna dnevna nega:</strong> Lične beleške o nezi ostaju isključivo na telefonu i isključene su iz <em>Za smenu</em>, <em>Za pregled</em>, <em>Dnevne razglednice</em>, CSV izvoza, vidžeta i zaključanog ekrana.</li>
       <li><strong>Zaključani ekran, vidžet i Siri:</strong> Aktivnosti uživo prikazuju samo neutralno vreme, a opcioni vidžet čita samo 3 poslednja vremena (<code>WidgetProjection.json</code>) bez imena bebe i beleški.</li>
       <li><strong>Veb, anketa i e-podrška:</strong> Stranica na Cloudflare Pages ne koristi kolačiće (privremena obrada IP adrese radi bezbednosti uz SCC zaštitu po ZZPL čl. 65 / GDPR čl. 46; opciona anketa od 2 pitanja ne čuva IP). E-poruke podršci čuvaju se u EU i brišu u roku od 90 dana.</li>
@@ -164,7 +166,7 @@ Deploy the zero-dependency snippet below as `index.html` on **Cloudflare Pages**
     <p><strong>Little Rhythm</strong> collects zero personal baby records. Everything stays locally on your iPhone with no account, no analytics SDKs, and no remote servers (non-controller household posture under Serbian ZZPL &amp; GDPR).</p>
     <ul>
       <li><strong>On-Device Encryption (SQLite v3):</strong> Local SQLite v3 WAL files (<code>.sqlite</code>, <code>-wal</code>, <code>-shm</code>) in private storage (<code>0o700</code>) enforce iOS <code>FileProtectionType.complete</code>.</li>
-      <li><strong>Excluded from Cloud Backups:</strong> Storage enforces <code>isExcludedFromBackup = true</code>. Export manual JSON, passphrase-encrypted <code>.mrbak</code> (<code>CryptoKit</code> AES-GCM, 600k PBKDF2), or CSV backups anytime; local imports enforce a <code>25 MB</code> cap.</li>
+      <li><strong>Your Own Encrypted iPhone Backup:</strong> Primary database files are included in your own encrypted iCloud or Finder iPhone backup (<code>isExcludedFromBackup = false</code>; we never see them), while auxiliary and temporary files remain excluded (<code>isExcludedFromBackup = true</code>). Export manual JSON, passphrase-encrypted <code>.mrbak</code> (<code>CryptoKit</code> AES-GCM, 600k PBKDF2), or CSV backups anytime; local imports enforce a <code>25 MB</code> cap.</li>
       <li><strong>Private Daily Care Isolation:</strong> Personal care notes stay strictly local and are excluded from <em>Shift Handoff</em>, <em>For Checkup</em>, <em>Daily Postcard</em>, CSV exports, widgets, and Live Activities.</li>
       <li><strong>Lock Screen, Widget &amp; Siri Privacy:</strong> Live Activities show neutral timer text only; the opt-in Home Widget reads only a sanitized 3-timestamp projection.</li>
       <li><strong>Web, Poll &amp; Support Email:</strong> Served cookie-free on Cloudflare Pages (transient security IP logs under GDPR Art. 46 / ZZPL Art. 65 SCCs; optional 2-question poll drops IPs). EU-hosted support emails are purged within 90 days of resolution.</li>
