@@ -2,17 +2,26 @@ import LittleRhythmCore
 import SwiftUI
 
 public enum CaptureSheetKind: String, Identifiable {
-    case feed, diaper, sleep, editActiveSleep
+    case feed
+    case diaper
+    case sleep
+    case editActiveSleep
     public var id: String { rawValue }
 }
 
 public enum UtilitySheetKind: String, Identifiable {
-    case handoff, checkup, postcard, settings, careManagement, backupImport, feedback
+    case handoff
+    case checkup
+    case postcard
+    case settings
+    case careManagement
+    case backupImport
+    case feedback
     public var id: String { rawValue }
 }
 
-/// Top-level app container resolving theme, onboarding gate, 4 native navigation tabs,
-/// floating Undo capsule, calm daytime StoreKit review trigger, and the App Switcher privacy shield.
+/// Top-level app container resolving theme, onboarding gate, 4 opacity-crossfaded tabs with floating pill bar,
+/// floating Undo capsule above Home pads, calm daytime StoreKit review trigger, and App Switcher privacy shield.
 public struct RootView: View {
     @Bindable var store: AppStore
     @Environment(\.colorScheme) private var systemColorScheme
@@ -25,7 +34,7 @@ public struct RootView: View {
     @State private var activeUtilitySheet: UtilitySheetKind?
     @State private var pendingUtilitySheet: UtilitySheetKind?
     @State private var isRhythmSegmentsSheetPresented: Bool = false
-    @State private var tabBounceCounts: [MainTab: Int] = [:]
+    @State private var homePinnedDockHeight: CGFloat = 0
 
     public init(store: AppStore) { self.store = store }
 
@@ -51,8 +60,8 @@ public struct RootView: View {
             } else if !store.isBootstrapped {
                 VStack(spacing: NotebookSpacing.md) {
                     MascotView(state: .resting, palette: palette, size: 96)
-                    Text(l10n.appName).titleRounded(.subheadline, weight: .semibold).foregroundStyle(
-                        palette.secondaryText)
+                    Text(l10n.appName).titleRounded(.subheadline, weight: .semibold)
+                        .foregroundStyle(palette.secondaryText)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityElement(children: .combine)
             } else if !store.preferences.hasCompletedOnboarding {
@@ -85,10 +94,7 @@ public struct RootView: View {
                 if newPhase == .background { DatabaseLocator.purgeTemporaryExportFiles() }
             }
         }
-        .onChange(of: store.selectedTab) { _, nextTab in
-            store.recordTabVisit(nextTab)
-            if !reduceMotion { tabBounceCounts[nextTab, default: 0] += 1 }
-        }
+        .onChange(of: store.selectedTab) { _, nextTab in store.recordTabVisit(nextTab) }
         .onChange(of: activeUtilitySheet) { _, nextSheet in store.recordUtilitySheetVisit(nextSheet) }
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
             Task { await store.reloadAll() }
@@ -106,58 +112,60 @@ public struct RootView: View {
     }
 
     private var mainShell: some View {
-        TabView(selection: $store.selectedTab) {
-            notebookTab(.home, nav: l10n.appName, title: l10n.tabHome, symbol: "house") {
-                HomeView(
-                    store: store, palette: palette, isCaptureSheetOpen: activeCaptureSheet != nil,
-                    onOpenCapture: openCapture, onOpenUtility: openUtility)
-            }
-            notebookTab(.rhythm, title: l10n.tabRhythm, symbol: "clock") {
-                RitamView(store: store, palette: palette) { isRhythmSegmentsSheetPresented = $0 }
-            }
-            notebookTab(.science, title: l10n.tabScience, symbol: "book") {
-                NaukaView(store: store, palette: palette)
-            }
-            notebookTab(.history, title: l10n.tabHistory, symbol: "list.bullet.rectangle.portrait") {
-                HistoryView(store: store, palette: palette, onOpenCareManagement: { openUtility(.careManagement) })
+        let tabMotion = MotionResolver.resolve(.tab, reduceMotion: reduceMotion, clock: store.clock)
+        return ZStack(alignment: .bottom) {
+            selectedTabView
+                .id(store.selectedTab).transition(.opacity)
+                .animation(tabMotion.animation, value: store.selectedTab)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    Color.clear.frame(height: RitamFloatingTabBar.reservedBottomHeight)
+                }
+                .onPreferenceChange(HomePinnedDockHeightKey.self) { homePinnedDockHeight = $0 }
+
+            RitamFloatingChromeContainer {
+                VStack(spacing: NotebookSpacing.xs) {
+                    UndoToastHost(
+                        store: store, palette: palette,
+                        bottomClearanceOverride: store.selectedTab == .home ? homePinnedDockHeight : 0
+                    )
+                    .zIndex(999)
+                    RitamFloatingTabBar(selectedTab: $store.selectedTab, l10n: l10n, palette: palette)
+                }
             }
         }
         .haptic(.tabChange, trigger: store.selectedTab)
-        .overlay(alignment: .bottom) {
-            UndoToastHost(store: store, palette: palette)
-                .zIndex(999)
+    }
+
+    private var selectedTabView: some View {
+        NavigationStack {
+            switch store.selectedTab {
+            case .home:
+                notebookNavigationChrome(title: "", inlineTitle: true) {
+                    HomeView(
+                        store: store, palette: palette, isCaptureSheetOpen: activeCaptureSheet != nil,
+                        onOpenCapture: openCapture, onOpenUtility: openUtility
+                    )
+                }
+            case .rhythm:
+                notebookNavigationChrome(title: l10n.tabRhythm) {
+                    RitamView(store: store, palette: palette) { isRhythmSegmentsSheetPresented = $0 }
+                }
+            case .science:
+                notebookNavigationChrome(title: l10n.tabScience) { NaukaView(store: store, palette: palette) }
+            case .history:
+                notebookNavigationChrome(title: l10n.tabHistory) {
+                    HistoryView(store: store, palette: palette) { openUtility(.careManagement) }
+                }
+            }
         }
     }
 }
 
 extension RootView {
-    @ViewBuilder
-    private func notebookTab<Content: View>(
-        _ tab: MainTab,
-        nav: String? = nil,
-        title: String,
-        symbol: String,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        NavigationStack { notebookNavigationChrome(title: nav ?? title, content: content) }
-            .tag(tab)
-            .tabItem {
-                Label {
-                    Text(title)
-                } icon: {
-                    Image(systemName: store.selectedTab == tab ? "\(symbol).fill" : symbol)
-                        .symbolEffect(.bounce, value: tabBounceCounts[tab, default: 0])
-                        .accessibilityHidden(true)
-                }
-            }
-    }
-
     private func styledSheet<Content: View>(_ content: Content) -> some View {
-        content
-            .ritamSheetPresentation(palette: palette)
-            .tint(palette.accent)
-            .hapticsEnabled(store.preferences.hapticsEnabled)
-            .motionClock(store.clock)
+        content.ritamSheetPresentation(palette: palette).tint(palette.accent)
+            .hapticsEnabled(store.preferences.hapticsEnabled).motionClock(store.clock)
     }
 
     @ViewBuilder
@@ -178,8 +186,7 @@ extension RootView {
         case .postcard: FamilyPostcardSheet(store: store, palette: palette)
         case .settings:
             SettingsSheet(
-                store: store,
-                palette: palette,
+                store: store, palette: palette,
                 onOpenBackupImport: { switchUtilitySheet(to: .backupImport) },
                 onOpenPostcard: { switchUtilitySheet(to: .postcard) },
                 onOpenFeedback: { switchUtilitySheet(to: .feedback) }
@@ -192,17 +199,24 @@ extension RootView {
 
     @ViewBuilder
     private func notebookNavigationChrome<Content: View>(
-        title: String,
-        @ViewBuilder content: () -> Content
+        title: String, inlineTitle: Bool = false, @ViewBuilder content: () -> Content
     ) -> some View {
         let base = VStack(spacing: 0) {
-            statusBanners
+            if let errorMessage = store.lastErrorMessage {
+                InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
+                    store.dismissError()
+                }
+                .padding(.horizontal, NotebookSpacing.screenInset)
+                .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.xxs)
+                .background(palette.background)
+            }
             content()
         }
         .navigationTitle(title)
         .toolbar { ToolbarItemGroup(placement: trailingToolbarPlacement) { trailingToolbarItems } }
         #if os(iOS)
-        base.navigationBarTitleDisplayMode(.large).toolbarBackground(palette.background, for: .navigationBar)
+        base.navigationBarTitleDisplayMode(inlineTitle ? .inline : .large)
+            .toolbarBackground(palette.background, for: .navigationBar)
         #else
         base
         #endif
@@ -214,11 +228,8 @@ extension RootView {
             Button {
                 openUtility(.handoff)
             } label: {
-                Text(l10n.screenHandoffTitle)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(palette.primaryText)
-                    .lineLimit(1)
-                    .frame(minWidth: 44, minHeight: 44)
+                Text(l10n.screenHandoffTitle).font(.subheadline.weight(.medium)).foregroundStyle(palette.primaryText)
+                    .lineLimit(1).frame(minWidth: 44, minHeight: 44)
             }
         }
         Menu {
@@ -247,11 +258,8 @@ extension RootView {
     }
 
     private func toolbarIcon(_ systemName: String) -> some View {
-        Image(systemName: systemName)
-            .font(.body.weight(.regular))
-            .foregroundStyle(palette.primaryText)
-            .frame(width: 44, height: 44)
-            .accessibilityHidden(true)
+        Image(systemName: systemName).font(.body.weight(.regular)).foregroundStyle(palette.primaryText)
+            .frame(width: 44, height: 44).accessibilityHidden(true)
     }
 
     private func openCapture(_ kind: CaptureSheetKind) {
@@ -262,7 +270,10 @@ extension RootView {
 
     private func openUtility(_ utility: UtilitySheetKind) {
         store.dismissError()
-        resetPostcardDefaultsIfNeeded(for: utility)
+        if utility == .postcard {
+            store.pendingPostcardDay = nil
+            store.pendingPostcardFormat = .text
+        }
         activeUtilitySheet = utility
     }
 
@@ -274,7 +285,10 @@ extension RootView {
 
     private func switchUtilitySheet(to next: UtilitySheetKind) {
         store.dismissError()
-        resetPostcardDefaultsIfNeeded(for: next)
+        if next == .postcard {
+            store.pendingPostcardDay = nil
+            store.pendingPostcardFormat = .text
+        }
         if activeUtilitySheet == nil {
             activeUtilitySheet = next
         } else {
@@ -283,36 +297,12 @@ extension RootView {
         }
     }
 
-    private func resetPostcardDefaultsIfNeeded(for utility: UtilitySheetKind) {
-        guard utility == .postcard else { return }
-        store.pendingPostcardDay = nil
-        store.pendingPostcardFormat = .text
-    }
-
-    private var statusBanners: some View {
-        VStack(spacing: 0) {
-            if let errorMessage = store.lastErrorMessage {
-                InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
-                    store.dismissError()
-                }
-                .padding(.horizontal, NotebookSpacing.screenInset)
-                .padding(.top, NotebookSpacing.xs)
-                .padding(.bottom, NotebookSpacing.xxs)
-                .background(palette.background)
-            }
-        }
-    }
-
     private var privacyShieldOverlay: some View {
         ZStack {
             palette.background.ignoresSafeArea()
             VStack(spacing: NotebookSpacing.sm) {
-                Image(systemName: "moon.stars")
-                    .font(.title2.weight(.regular))
-                    .symbolRenderingMode(.hierarchical)
-                    .imageScale(.large)
-                    .foregroundStyle(palette.accent)
-                    .accessibilityHidden(true)
+                Image(systemName: "moon.stars").font(.title2.weight(.regular)).symbolRenderingMode(.hierarchical)
+                    .imageScale(.large).foregroundStyle(palette.accent).accessibilityHidden(true)
                 Text(l10n.appName).titleRounded(.title2).foregroundStyle(palette.primaryText)
                 Text(l10n.privacyShieldSubtitle).font(.subheadline).foregroundStyle(palette.secondaryText)
             }

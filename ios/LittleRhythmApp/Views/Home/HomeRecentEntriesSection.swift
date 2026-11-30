@@ -11,6 +11,7 @@ struct HomeRecentEntriesSection: View {
     let locale: AppLocale
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var l10n: L10n { store.l10n }
 
@@ -24,10 +25,7 @@ struct HomeRecentEntriesSection: View {
         let resumable = store.resumableTimers
 
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            Text(l10n.homeLedgerTitle)
-                .titleRounded(.headline, weight: .semibold)
-                .foregroundStyle(palette.primaryText)
-                .accessibilityAddTraits(.isHeader)
+            sectionHeader
 
             if entries.isEmpty {
                 if store.homeDanasSummary.isEmpty {
@@ -66,6 +64,35 @@ struct HomeRecentEntriesSection: View {
                 .motion(.appear, value: entryIDs)
             }
         }
+    }
+
+    @ViewBuilder
+    private var sectionHeader: some View {
+        let heading = Text(l10n.homeLedgerTitle).titleRounded(.title3, weight: .semibold)
+            .foregroundStyle(palette.primaryText).accessibilityAddTraits(.isHeader)
+        if dynamicTypeSize >= .accessibility3 {
+            VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                heading
+                allEntriesButton
+            }
+        } else {
+            HStack(alignment: .center, spacing: NotebookSpacing.xs) {
+                heading
+                Spacer(minLength: NotebookSpacing.xs)
+                allEntriesButton
+            }
+        }
+    }
+
+    private var allEntriesButton: some View {
+        Button {
+            store.selectedTab = .history
+        } label: {
+            Text(l10n.homeAllEntriesAction).font(.subheadline.weight(.semibold)).foregroundStyle(palette.accent)
+                .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle()).accessibilityIdentifier("home.recent.allEntries")
     }
 
     private var emptyLedgerRow: some View {

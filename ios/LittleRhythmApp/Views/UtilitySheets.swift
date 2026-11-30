@@ -1010,7 +1010,10 @@ public struct SettingsSheet: View {
     private func themeChip(_ preference: ThemePreference, title: String) -> some View {
         Button {
             Task {
-                _ = await store.updatePreferences { $0.themePreference = preference }
+                _ = await store.updatePreferences {
+                    $0.themePreference = preference
+                    $0.quickThemeOverride = nil
+                }
             }
         } label: {
             Text(title)

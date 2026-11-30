@@ -28,6 +28,8 @@ struct HomeLiveTimerSurface: View {
             date: now, timeZone: timeZone, resolvedTheme: palette.resolvedTheme
         )
 
+        let primaryCategory: EventKind? = slots.first.map { $0.kind == .sleep ? .sleep : .feed }
+
         if !slots.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
@@ -39,9 +41,10 @@ struct HomeLiveTimerSurface: View {
             }
             .padding(NotebookSpacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
-                    .fill(palette.elevatedSurface)
+            .ritamCardSurface(
+                palette: palette,
+                category: primaryCategory,
+                cornerRadius: NotebookSpacing.heroCornerRadius
             )
             .accessibilityIdentifier("home.liveTimerSurface")
             .sheet(item: $activeMenu, onDismiss: handleMenuDismiss) { menu in

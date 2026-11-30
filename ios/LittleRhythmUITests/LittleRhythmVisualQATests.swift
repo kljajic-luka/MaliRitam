@@ -51,7 +51,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
         }
 
         // 04. Home Active Sleep & Feed Timers (Dark)
-        try launchScenario("home-active-timers-dark", waitForText: "Spavanje je u toku") { app in
+        try launchScenario("home-active-timers-dark", waitForText: "Spava") { app in
             attachScreenshot(of: app, named: "04-home-active-sleep-and-feed-dark.png")
         }
 
@@ -70,7 +70,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
 
     private func captureTabAndUtilityScenarios() throws {
         // 06. Feed Sheet Quick & Live Dual-Side Timer (Dark)
-        try launchScenario("home-active-timers-dark", waitForText: "Dojenje u toku") { app in
+        try launchScenario("home-active-timers-dark", waitForText: "Dojenje") { app in
             let feedButton = app.buttons["home.action.feed"]
             XCTAssertTrue(feedButton.waitForExistence(timeout: 3))
             let window = app.windows.firstMatch

@@ -25,9 +25,9 @@ struct HomeActiveFeedStrip: View {
         let isResumed = resumedMeta != nil
 
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            titleRow(startedClock: startedClock)
+            heroHeaderRow(startedClock: startedClock)
 
-            digitsAndSideRow
+            sideSegmentedToggle
 
             if let resumedMeta, resumedMeta.gapSeconds >= 60 {
                 ResumedTimerGapToggleChip(meta: resumedMeta, kind: .feed, store: store, palette: palette)
@@ -51,64 +51,35 @@ struct HomeActiveFeedStrip: View {
     }
 
     @ViewBuilder
-    private func titleRow(startedClock: String) -> some View {
-        let titleLabel = HStack(spacing: NotebookSpacing.xs) {
-            Circle()
-                .fill(palette.tintFeedInk)
-                .frame(width: 7, height: 7)
-                .accessibilityHidden(true)
-            Text(
-                draft.isPaused
-                    ? "\(l10n.liveTimerNursingTitle) · \(l10n.feedPausedBadge)"
-                    : l10n.liveTimerNursingTitle
+    private func heroHeaderRow(startedClock: String) -> some View {
+        let title =
+            draft.isPaused
+            ? "\(l10n.liveTimerNursingTitle) · \(l10n.feedPausedBadge)"
+            : l10n.liveTimerNursingTitle
+        let readout = VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+            HStack(spacing: NotebookSpacing.xs) {
+                Circle().fill(palette.tintFeedInk).frame(width: 7, height: 7).accessibilityHidden(true)
+                Text(title).titleRounded(.subheadline, weight: .semibold).foregroundStyle(palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            LiveFeedActiveSideElapsedText(
+                draft: draft, store: store, palette: palette, locale: locale,
+                textStyle: isPrimary ? .largeTitle : .title2
             )
-            .titleRounded(.subheadline, weight: .semibold)
-            .foregroundStyle(palette.primaryText)
-            .fixedSize(horizontal: false, vertical: true)
+            LiveFeedTrailingMetaText(draft: draft, store: store, palette: palette, startedClock: startedClock)
         }
-        let trailingMeta = LiveFeedTrailingMetaText(
-            draft: draft,
-            store: store,
-            palette: palette,
-            startedClock: startedClock
-        )
+        .frame(maxWidth: .infinity, alignment: .leading)
 
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                titleLabel
-                trailingMeta
+        if isPrimary && dynamicTypeSize < .accessibility3 {
+            HStack(alignment: .center, spacing: NotebookSpacing.md) {
+                HeroHedgehogSlot(
+                    state: palette.resolvedTheme == .night ? .sleeping : .idle,
+                    palette: palette, size: 92, suppressContinuousMotion: true
+                )
+                readout
             }
         } else {
-            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
-                titleLabel
-                Spacer(minLength: NotebookSpacing.xs)
-                trailingMeta
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var digitsAndSideRow: some View {
-        let digits = LiveFeedActiveSideElapsedText(
-            draft: draft,
-            store: store,
-            palette: palette,
-            locale: locale,
-            textStyle: isPrimary ? .largeTitle : .title2
-        )
-
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                digits
-                sideSegmentedToggle
-            }
-        } else {
-            HStack(alignment: .center, spacing: NotebookSpacing.sm) {
-                digits
-                    .layoutPriority(1)
-                Spacer(minLength: NotebookSpacing.xs)
-                sideSegmentedToggle
-            }
+            readout
         }
     }
 
@@ -117,7 +88,9 @@ struct HomeActiveFeedStrip: View {
         let trackFill = palette.resolvedTheme == .night ? palette.surface : palette.background
         return HStack(spacing: 2) {
             sideSegmentButton(side: .left, title: l10n.sideLeft, identifier: "home.timer.feed.side.left")
+                .frame(maxWidth: .infinity)
             sideSegmentButton(side: .right, title: l10n.sideRight, identifier: "home.timer.feed.side.right")
+                .frame(maxWidth: .infinity)
         }
         .padding(3)
         .background(containerShape.fill(trackFill))
@@ -139,7 +112,7 @@ struct HomeActiveFeedStrip: View {
                 .font(.subheadline.weight(isSelected ? .semibold : .regular))
                 .foregroundStyle(isSelected ? palette.primaryText : palette.secondaryText)
                 .padding(.horizontal, NotebookSpacing.sm)
-                .frame(minHeight: NotebookSpacing.minHitTarget)
+                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
                 .background(
                     segmentShape.fill(isSelected ? activeFill : Color.clear)
                 )

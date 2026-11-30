@@ -1,0 +1,41 @@
+import Foundation
+import LittleRhythmCore
+
+extension L10n {
+    // MARK: - Build #1 Home Redesign (R5, Spec §6.1)
+
+    public var homeThemeSwitchToNightAction: String { pick("Prebaci na noćni izgled", "Switch to Night mode") }
+    public var homeThemeSwitchToDayAction: String { pick("Prebaci na dnevni izgled", "Switch to Day mode") }
+    public var homeHeroSinceFeedLabel: String { pick("Od hranjenja", "Since last feed") }
+    public var homeHeroSleepingTitle: String { pick("Spava", "Sleeping") }
+    public var homeHeroBreastLabel: String { pick("Dojka", "Breast") }
+    public var homeDanasSleepTileLabel: String { pick("Spavanje", "Sleep") }
+    public var homeDanasFeedsTileEmptyLabel: String { pick("Hranjenja", "Feeds") }
+    public var homeDanasWetDiapersTileEmptyLabel: String { pick("Mokre pelene", "Wet diapers") }
+    public var homeAllEntriesAction: String { pick("Svi zapisi", "All entries") }
+    public var homeSleepPadStopAction: String { pick("Završi san", "End sleep") }
+
+    public var homePadFeedInputLabels: [String] {
+        locale == .srLatn ? ["Hranjenje", "Podoj", "Bočica"] : ["Feed", "Feeding", "Bottle"]
+    }
+    public var homePadDiaperInputLabels: [String] {
+        locale == .srLatn ? ["Pelena", "Pelene"] : ["Diaper", "Nappy"]
+    }
+    public var homePadSleepInputLabels: [String] {
+        locale == .srLatn ? ["Spavanje", "San"] : ["Sleep", "Nap"]
+    }
+    public var homePadStopSleepInputLabels: [String] {
+        locale == .srLatn ? ["Završi san", "Zaustavi san", "Spavanje"] : ["End sleep", "Stop sleep", "Sleep"]
+    }
+
+    public func homeDanasFeedTileLabel(count: Int) -> String {
+        guard locale == .srLatn else { return count == 1 ? "feed" : "feeds" }
+        return SerbianFormatter.pluralForm(count: count, one: "podoj", few: "podoja", many: "podoja")
+    }
+
+    public func homeDanasWetDiaperTileLabel(count: Int) -> String {
+        guard locale == .srLatn else { return count == 1 ? "wet diaper" : "wet diapers" }
+        return SerbianFormatter.pluralForm(
+            count: count, one: "mokra pelena", few: "mokre pelene", many: "mokrih pelena")
+    }
+}

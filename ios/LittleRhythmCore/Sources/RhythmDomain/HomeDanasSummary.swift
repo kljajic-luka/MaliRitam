@@ -58,19 +58,22 @@ public enum HomeSleepState: Equatable, Sendable {
 public struct HomeTodayCounts: Equatable, Sendable {
     public let feedCount: Int?
     public let diaperCount: Int?
+    public let wetDiaperCount: Int?
     public let totalSleepSeconds: TimeInterval?
     public let tummyTimeMinutes: Int?
 
     public var isEmpty: Bool {
-        feedCount == nil && diaperCount == nil && totalSleepSeconds == nil && tummyTimeMinutes == nil
+        feedCount == nil && diaperCount == nil && wetDiaperCount == nil
+            && totalSleepSeconds == nil && tummyTimeMinutes == nil
     }
 
     public init(
-        feedCount: Int? = nil, diaperCount: Int? = nil,
+        feedCount: Int? = nil, diaperCount: Int? = nil, wetDiaperCount: Int? = nil,
         totalSleepSeconds: TimeInterval? = nil, tummyTimeMinutes: Int? = nil
     ) {
         self.feedCount = feedCount
         self.diaperCount = diaperCount
+        self.wetDiaperCount = wetDiaperCount
         self.totalSleepSeconds = totalSleepSeconds
         self.tummyTimeMinutes = tummyTimeMinutes
     }
@@ -237,6 +240,7 @@ public struct HomeDanasSummary: Equatable, Sendable {
     ) -> HomeTodayCounts {
         var feeds = 0
         var diapers = 0
+        var wetDiapers = 0
         var sleepSec: TimeInterval = 0
         var tummyCount = 0
         var tummyMin = 0
@@ -245,7 +249,11 @@ public struct HomeDanasSummary: Equatable, Sendable {
             let inToday = event.occurredAtUtc >= window.start && event.occurredAtUtc < window.end
             switch event.payload {
             case .feed where inToday: feeds += 1
-            case .diaper where inToday: diapers += 1
+            case .diaper(let details) where inToday:
+                diapers += 1
+                if details.diaperType == .wet || details.diaperType == .both {
+                    wetDiapers += 1
+                }
             case .tummyTime(let details) where inToday:
                 tummyCount += 1
                 tummyMin += max(0, details.durationMinutes)
@@ -260,8 +268,11 @@ public struct HomeDanasSummary: Equatable, Sendable {
             sleepSec += overlapSeconds(span.startedAtUtc, span.endedAtUtc, window.start, window.end)
         }
         return HomeTodayCounts(
-            feedCount: feeds > 0 ? feeds : nil, diaperCount: diapers > 0 ? diapers : nil,
-            totalSleepSeconds: sleepSec > 0 ? sleepSec : nil, tummyTimeMinutes: tummyCount > 0 ? tummyMin : nil
+            feedCount: feeds > 0 ? feeds : nil,
+            diaperCount: diapers > 0 ? diapers : nil,
+            wetDiaperCount: wetDiapers > 0 ? wetDiapers : nil,
+            totalSleepSeconds: sleepSec > 0 ? sleepSec : nil,
+            tummyTimeMinutes: tummyCount > 0 ? tummyMin : nil
         )
     }
 

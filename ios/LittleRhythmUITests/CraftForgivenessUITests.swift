@@ -73,7 +73,7 @@ final class CraftForgivenessUITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 12))
-        XCTAssertTrue(elementContaining(in: app, text: "Poslednji podoj · pre 25 min").waitForExistence(timeout: 5))
+        XCTAssertTrue(elementContaining(in: app, text: "Od hranjenja · 25 min").waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "14:13").exists)
 
         app.buttons["home.action.feed"].tap()
@@ -93,7 +93,7 @@ final class CraftForgivenessUITests: XCTestCase {
         let feedSavedBanner = app.staticTexts["Hranjenje je sačuvano"]
         XCTAssertTrue(feedSavedBanner.waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "14:08").waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Poslednji podoj · pre 25 min").exists)
+        XCTAssertTrue(elementContaining(in: app, text: "Od hranjenja · 25 min").exists)
         XCTAssertTrue(elementContaining(in: app, text: "2 podoja danas").exists)
 
         let undoButton = app.buttons["Poništi"]
@@ -102,7 +102,7 @@ final class CraftForgivenessUITests: XCTestCase {
         waitUntilAbsent(feedSavedBanner)
 
         XCTAssertFalse(elementContaining(in: app, text: "14:08").exists)
-        XCTAssertTrue(elementContaining(in: app, text: "Poslednji podoj · pre 25 min").exists)
+        XCTAssertTrue(elementContaining(in: app, text: "Od hranjenja · 25 min").exists)
         XCTAssertTrue(elementContaining(in: app, text: "1 podoj danas").exists)
         XCTAssertTrue(elementContaining(in: app, text: "14:13").exists)
     }
