@@ -30,7 +30,7 @@
 | R1 | Colour, depth, grain and type foundations | Antigravity · Codex | R0 | ✅ Merged | #95 |
 | R2 | Motion tokens + 6 haptic patterns | Codex · Claude Code | R0 | ✅ Merged | #98 |
 | R3 | Live Activity 8-hour rule + Lock Screen hedgehog | Codex · Claude Code | R0 | ✅ Merged | #101 |
-| R4 | Art intake & processing (batch 1: stills + icon; batch 2: clips) | Claude Code · founder (visual) | art from founder | 🔄 Batch 1 processed, in review (R4 still to regenerate); R4b waits for the video redo | #97 |
+| R4 | Art intake & processing (batch 1: stills + icon; batch 2: clips) | Claude Code · founder (visual) | art from founder | 🔄 Batch 1 processed (#97); R4b: V3/V4 clips processed, in review (V1/V2/V5/V6 → SwiftUI in R6; R4, P1, P2, R8 still open) | #97, R4b PR |
 | R5 | Home redesign (thumb zone, hero, bubble, night toggle) | Claude Code · Codex | R1, R2 | ⏳ Next | — |
 | R6 | Hedgehog engine (rig, belly warp, blink, moods, clips, tap) | Claude Code · Codex | R4 batch 1, R5 | Waiting | — |
 | R7 | Ritam Concept C (may split R7a ring / R7b strip + a11y) | Codex · Claude Code | R1, R2 | Waiting | — |
@@ -84,7 +84,7 @@ Spec, this plan, `FD #22`, `ADR-034`, mascot README note, HANDOFF/TASK_BOARD/PRO
 - Write `scripts/mascot/process_build1_art.py` (Pillow; runs on Linux): magenta key-out with fringe cleanup; scale/floor-line normalization; R-still alignment check (diff outside the edited region below a threshold); eye/ear patch extraction; **night grade** (one documented transform); 12 fps frame extraction from clips (Linux `ffmpeg` if available, else ask the founder for a PNG frame export); HEIC-with-alpha encoding if the toolchain supports it, else optimized PNG; widget (≤ 240 px), Live Activity (≤ 120 px) and Tinted-silhouette variants; AppIcon Any/Dark/Tinted.
 - Commit only processed outputs to `Assets.xcassets/Mascot/` (+ `AppIcon.appiconset`), plus `design/mascot/build1/manifest.json` (file, sha256 of the original, tool, date, decision) and a `contact_sheet.png`.
 - Budget report: total mascot ≤ 10 MB, every imageset listed. Show a review board on the canvas page; the founder approves or rejects each item on iPhone, and rejects go back to step 1 for that item only.
-- Batch 2 is a second small PR (R4b).
+- Batch 2 is a second small PR (R4b). **Scope as run:** only the approved Grok `V3_curl` and `V4_wake` (12 fps HEIC-with-alpha frames on the rig canvas); V1, V2, V5 and V6 are skipped and R6 animates them in SwiftUI from the rig stills. Contract: [`design/mascot/build1/README.md`](../../design/mascot/build1/README.md) → *Clip contract*.
 - **Verify:** script self-checks (alignment, alpha fringe on `#FFF7EE` and `#101413`, budgets) + founder visual approval + Codemagic compile (asset catalog). **Attach:** the art files.
 
 ## R5: Home redesign
