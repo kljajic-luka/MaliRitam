@@ -2,13 +2,14 @@
 
 > **Spec (what to build, every number):** [`../design/2026-11-29-build1-premium-redesign-spec.md`](../design/2026-11-29-build1-premium-redesign-spec.md) · **Decision:** `Founder Decision #22` / `ADR-034` · **Canvas:** https://claude.ai/artifact/Ec6zc9JSJnh215Sa4DcfFb#page-b1 · **Art brief:** [`../../design/mascot/2026-11-29-build1-art-and-animation-brief.md`](../../design/mascot/2026-11-29-build1-art-and-animation-brief.md)
 > Runs alongside the [Five-of-Five Roadmap](2026-11-29-five-of-five-roadmap.md) (S3–S8). S8 (the pilot-readiness gate) now comes **after** R10.
+> **Founder tracker (status, kickoffs, art checklist):** https://claude.ai/artifact/GDREWqM7gdKber8LQq4YEg
 
 ## How to start a session (Product Owner)
 
 1. Open the suggested tool on its **own branch** and paste the one-line kickoff, e.g. `Codex — Run Session R2 of docs/plans/2026-11-29-build1-premium-redesign-sessions.md.` Attach only what the session's **Attach** line says.
 2. **One code session at a time** (`FD #22` item 26). In parallel you may freely: generate art, ask ChatGPT/Gemini to proofread copy, or run a review. None of those touch the repo.
-3. When the agent reports the PR ready, open the **review** in the reviewer tool: `<Reviewer> — Independent review of PR #<n> against docs/design/2026-11-29-build1-premium-redesign-spec.md §9 and .agents/skills/independent-review/SKILL.md.`
-4. Approve in chat. The authoring agent merges (Codemagic `ios-pr-check` must be green, with no bypass for Swift; `FD #20`), ticks the **Progress** table below, updates `docs/HANDOFF.md`, and prints the next kickoff.
+3. Nothing else to paste: the authoring agent runs the review itself through a **fresh-context sub-agent** (see Rules), fixes what it finds, and loops on Codemagic until green.
+4. The authoring agent merges (Codemagic `ios-pr-check` must be green, with no bypass for Swift; `FD #20`), ticks the **Progress** table below, updates `docs/HANDOFF.md`, and prints the next kickoff. **Data-layer sessions (S4) still wait for the founder's explicit "approved" in chat** before merging (`AGENTS.md` workflow step 3).
 
 ## Rules for every session (agents)
 
@@ -17,7 +18,8 @@
 - Put pure logic (eligibility, phases, schedules, state machines, token tables) in `LittleRhythmCore` with `@Test`s so it is verified on Linux.
 - **Verification:** `./scripts/check.sh` (Linux) + `swift test --package-path ios/LittleRhythmCore --parallel` + green Codemagic `ios-pr-check`. Anything that needs a device is listed as `BLOCKED (needs device)` in the PR and collected for the R10/S8 founder iPhone pass. Never claim an unrun check passed.
 - UI PRs include the **Motion & Haptics Spec table** (`.agents/skills/premium-ui/SKILL.md` §5) and screenshots from Codemagic's manual `ios-screenshots` workflow when available.
-- **Cross-tool review is required** (a different tool than the author); the reviewer scores spec §9 and merge needs ≥ 4 on every applicable row.
+- **Review by sub-agent (founder decision, 2026-11-30; replaces cross-tool review):** once the PR is open and Codemagic is green, the authoring chat starts a **fresh-context, read-only sub-agent** (Codex, Antigravity and Claude Code all support this) with: `Independent review of PR #<n> against docs/design/2026-11-29-build1-premium-redesign-spec.md §9 and .agents/skills/independent-review/SKILL.md.` The sub-agent scores spec §9 (merge needs ≥ 4 on every applicable row). The author fixes every finding, re-runs the review if code changed, then merges. Post the verdict as a PR comment.
+- **Codemagic loop (no founder steps):** `ios-pr-check` starts automatically on every push to a PR (GitHub webhook). Never start it by hand or push empty commits. If it fails, Codemagic posts a PR comment with the failing step's error lines (`scripts/ci/cm_pr_failure_comment.sh`); fix the root cause and push. Builds can wait 20–30 min in Codemagic's queue, and GitHub only notifies on failure, so **check the check-run every ~15 min** (`gh api repos/kljajic-luka/MaliRitam/commits/<sha>/check-runs`). Optional deeper logs: Codemagic API (`https://api.codemagic.io/builds?appId=6b082dff2e8d75da74735e33`, header `x-auth-token` from a `CODEMAGIC_API_TOKEN` secret, if your tool has one). GitHub Actions "Tier 1" failures whose annotation says the job was not started because of billing/spending limit are not code failures.
 - End with `✅ MISSION COMPLETE — CLOSE THIS CHAT` + the next kickoff line (`AGENTS.md`).
 
 ## Progress
@@ -26,8 +28,8 @@
 |---|---|---|---|---|---|
 | R0 | Record decisions + this plan (docs only) | Claude Code · founder | — | ✅ Merged | #94 |
 | R1 | Colour, depth, grain and type foundations | Antigravity · Codex | R0 | ✅ Merged | #95 |
-| R2 | Motion tokens + 6 haptic patterns | Codex · Claude Code | R0 | ⏳ Next | — |
-| R3 | Live Activity 8-hour rule + Lock Screen hedgehog | Codex · Claude Code | R0 | Waiting | — |
+| R2 | Motion tokens + 6 haptic patterns | Codex · Claude Code | R0 | ✅ Merged | #98 |
+| R3 | Live Activity 8-hour rule + Lock Screen hedgehog | Codex · Claude Code | R0 | ⏳ Next | — |
 | R4 | Art intake & processing (batch 1: stills + icon; batch 2: clips) | Claude Code · founder (visual) | art from founder | 🔄 Batch 1 processed, in review (R4 still to regenerate); R4b waits for the video redo | #97 |
 | R5 | Home redesign (thumb zone, hero, bubble, night toggle) | Claude Code · Codex | R1, R2 | Waiting | — |
 | R6 | Hedgehog engine (rig, belly warp, blink, moods, clips, tap) | Claude Code · Codex | R4 batch 1, R5 | Waiting | — |
@@ -36,7 +38,7 @@
 | R9 | Onboarding, Nauka reading, copy/plural + accessibility sweep | Antigravity · Codex (+ ChatGPT proofread) | R5, R6 | Waiting | — |
 | R10 | Premium audit & polish gate → hand to S8 | Claude Code · founder (iPhone) | all above | Waiting | — |
 
-**Recommended overall order (one at a time):** R0 (#94 ✅) → R1 (#95 ✅) → S3 (#93 ✅) → **R2** → R3 → S4 → R5 → R4 (as soon as art is ready; it can jump the queue) → R6 → R7 → R8 → R9 → S5 → S6 → S7 → R10 → S8 → TestFlight Build #1. That's about 13 sessions remaining; at 1–2 per day it fits the approved ~2-week slip.
+**Recommended overall order (one at a time):** R0 (#94 ✅) → R1 (#95 ✅) → S3 (#93 ✅) → R2 (#98 ✅; CI made automatic in #99) → **R3** → S4 → R5 → R4 (as soon as art is ready; it can jump the queue) → R6 → R7 → R8 → R9 → S5 → S6 → S7 → R10 → S8 → TestFlight Build #1. That's about 13 sessions remaining; at 1–2 per day it fits the approved ~2-week slip.
 
 **Why these tools:** Codex fits well-fenced Swift + Core-test work (R2, R3, R7). Antigravity/Gemini fits visual/UI passes with live previews (R1, R8, R9). Claude Code runs Python/Linux image processing and edits the design canvas, so it takes art intake (R4), the hardest UI (R5, R6) and the audit (R10). ChatGPT/Gemini chat: art generation, `sr-Latn` proofreading and second-opinion reviews. Any capable tool may swap in; the reviewer must differ from the author.
 
