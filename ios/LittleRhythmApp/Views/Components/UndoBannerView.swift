@@ -3,10 +3,12 @@ import SwiftUI
 
 /// Root-level Spec §4 floating thumb-zone Undo capsule host (`.overlay(alignment: .bottom).zIndex(999)`).
 /// Manages `+110 ms` delayed spring entry, `240/260 ms` bounce-0 exit, upward rubber-banding (`c=0.55, d=60pt`),
-/// downward drag/flick dismiss (`>= 24pt` or `> 110 pt/s`) with `swipeDetent`, timer pause-on-drag, and morphing.
+/// downward drag/flick dismiss (`>= 24pt` = 25% of `96pt` travel, or `> 110 pt/s`) with `swipeDetent`,
+/// timer pause-on-drag, and morphing.
 struct UndoToastHost: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
+    var bottomClearanceOverride: CGFloat?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -17,6 +19,7 @@ struct UndoToastHost: View {
     @State private var dragOffsetY: CGFloat = 0
     @State private var isDragging = false
     @State private var hasFiredDismissDetent = false
+    @State private var previousDismissProgress: Double = 0
     @State private var isMorphPulsing = false
     @State private var lifecycleTask: Task<Void, Never>?
     @State private var pulseTask: Task<Void, Never>?
@@ -26,7 +29,10 @@ struct UndoToastHost: View {
     }
 
     private var bottomClearance: CGFloat {
-        dynamicTypeSize.isAccessibilitySize ? 68 : 62
+        if let bottomClearanceOverride {
+            return bottomClearanceOverride
+        }
+        return dynamicTypeSize.isAccessibilitySize ? 68 : 62
     }
 
     var body: some View {
@@ -78,19 +84,29 @@ struct UndoToastHost: View {
                 if !isDragging {
                     isDragging = true
                     hasFiredDismissDetent = false
+                    previousDismissProgress = 0
                     store.pauseUndoTimer()
                 }
                 let rawY = Double(value.translation.height)
                 dragOffsetY = CGFloat(toastSpec.rubberBandOffset(forRawDragY: rawY))
-                if !hasFiredDismissDetent && rawY >= toastSpec.dismissDragThresholdPoints {
+                let fullTravel =
+                    toastSpec.dismissDragThresholdPoints / HapticPatternCatalog.swipeDetentProgressThreshold
+                let progress = fullTravel > 0 ? max(0, rawY) / fullTravel : 0
+                if !hasFiredDismissDetent
+                    && HapticPatternCatalog.shouldFireSwipeDetent(
+                        previousProgress: previousDismissProgress, currentProgress: progress
+                    )
+                {
                     hasFiredDismissDetent = true
                     NurseryHaptics.shared.playSwipeDetent(enabled: store.preferences.hapticsEnabled, clock: clock)
                 }
+                previousDismissProgress = progress
             }
             .onEnded { value in
                 guard isDragging else { return }
                 isDragging = false
                 hasFiredDismissDetent = false
+                previousDismissProgress = 0
                 let shouldDismiss = toastSpec.shouldDismissOnDragEnd(
                     translationY: Double(value.translation.height),
                     velocityY: Double(value.velocity.height)

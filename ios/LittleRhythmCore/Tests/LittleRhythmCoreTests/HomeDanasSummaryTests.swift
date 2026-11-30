@@ -58,7 +58,10 @@ struct HomeDanasSummaryTests {
         #expect(summary.lastRecordedBreastSide == .right)
         #expect(summary.lastDiaper == expectedDiaper)
         #expect(summary.sleepState == .active(startedAtUtc: activeStart, elapsedSeconds: 40 * 60))
-        #expect(summary.today == HomeTodayCounts(feedCount: 2, diaperCount: 1, totalSleepSeconds: 115 * 60))
+        #expect(
+            summary.today
+                == HomeTodayCounts(feedCount: 2, diaperCount: 1, wetDiaperCount: 1, totalSleepSeconds: 115 * 60)
+        )
     }
 
     @Test("Empty day and soft-deleted events return nil across every field without fake zeros")
@@ -72,7 +75,10 @@ struct HomeDanasSummaryTests {
         let empty = HomeDanasSummary.build(events: [], clock: clock, calendar: makeCal())
         #expect(empty.isEmpty && empty.lastFeed == nil && empty.lastDiaper == nil && empty.sleepState == nil)
         #expect(empty.lastRecordedBreastSide == nil && empty.today.isEmpty)
-        #expect(empty.today.feedCount == nil && empty.today.diaperCount == nil && empty.today.totalSleepSeconds == nil)
+        #expect(
+            empty.today.feedCount == nil && empty.today.diaperCount == nil
+                && empty.today.wetDiaperCount == nil && empty.today.totalSleepSeconds == nil
+        )
         #expect(HomeDanasSummary.build(events: [deleted], clock: clock, calendar: makeCal()) == empty)
     }
 

@@ -28,7 +28,7 @@ struct LiveSleepElapsedText: View {
 
     private func formatHMS(_ seconds: TimeInterval) -> String {
         let total = max(0, Int(seconds.rounded(.down)))
-        return String(format: "%02d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60)
+        return String(format: "%d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60)
     }
 }
 
@@ -77,8 +77,7 @@ struct LiveFeedTrailingMetaText: View {
             .font(.subheadline)
             .monospacedDigit()
             .foregroundStyle(palette.secondaryText)
-            .lineLimit(1)
-            .fixedSize(horizontal: true, vertical: false)
+            .fixedSize(horizontal: false, vertical: true)
             .contentTransition(.identity)
         }
     }

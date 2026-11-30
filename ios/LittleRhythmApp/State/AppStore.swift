@@ -259,7 +259,8 @@ public final class AppStore {
             systemIsDark: systemIsDark,
             now: clock.now,
             timeZone: clock.timeZone,
-            hasCompletedOnboarding: preferences.hasCompletedOnboarding
+            hasCompletedOnboarding: preferences.hasCompletedOnboarding,
+            quickOverride: preferences.quickThemeOverride
         )
     }
 
@@ -479,11 +480,10 @@ public final class AppStore {
 
     public func cycleQuickTheme(systemIsDark: Bool) async {
         guard canPersistUserWrites else { return }
-        let currentlyResolved = resolvedTheme(systemIsDark: systemIsDark)
-        let target: ThemePreference = (currentlyResolved == .night) ? .day : .night
-        _ = await updatePreferences { prefs in
-            prefs.themePreference = target
-        }
+        let nextOverride = ThemeResolver.toggledOverride(
+            preferences: preferences, systemIsDark: systemIsDark, now: clock.now, timeZone: clock.timeZone
+        )
+        _ = await updatePreferences { prefs in prefs.quickThemeOverride = nextOverride }
         haptics.playSoftTick(enabled: preferences.hapticsEnabled)
     }
 
@@ -583,7 +583,7 @@ public final class AppStore {
                 offset: offset,
                 details: TummyTimeDetails(durationMinutes: durationMinutes, note: note)
             )
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            haptics.playLogCommit(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
             postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             advanceMomNoteIfEnabled()
@@ -1121,7 +1121,7 @@ public final class AppStore {
                 bypassDuplicateGuard: bypassDuplicateGuard,
                 idempotencyKey: nil
             )
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            haptics.playLogCommit(enabled: preferences.hapticsEnabled)
             showUndoBanner(.careCreated(entry))
             postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
             await reloadAll()

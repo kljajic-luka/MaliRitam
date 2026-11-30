@@ -5,20 +5,20 @@ import RhythmDomain
 public enum SerbianFormatter {
     private static let monthsSr = [
         "jan", "feb", "mar", "apr", "maj", "jun",
-        "jul", "avg", "sep", "okt", "nov", "dec"
+        "jul", "avg", "sep", "okt", "nov", "dec",
     ]
 
     private static let monthsEn = [
         "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     ]
 
     private static let weekdaysSr = [
-        "Nedelja", "Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota"
+        "Nedelja", "Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota",
     ]
 
     private static let weekdaysEn = [
-        "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
+        "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
     ]
 
     /// Selects the grammatically correct Serbian Slavic plural form:
@@ -177,10 +177,12 @@ public enum SerbianFormatter {
         timeZone: TimeZone,
         locale: AppLocale = .srLatn
     ) -> String? {
-        guard let birthDate = DevelopmentalStage.parseIsoCalendarDate(
-            birthDateIso.trimmingCharacters(in: .whitespacesAndNewlines),
-            in: timeZone
-        ) else {
+        guard
+            let birthDate = DevelopmentalStage.parseIsoCalendarDate(
+                birthDateIso.trimmingCharacters(in: .whitespacesAndNewlines),
+                in: timeZone
+            )
+        else {
             return nil
         }
 
@@ -189,7 +191,8 @@ public enum SerbianFormatter {
         let birthDay = calendar.startOfDay(for: birthDate)
         let today = calendar.startOfDay(for: now)
         guard let days = calendar.dateComponents([.day], from: birthDay, to: today).day,
-              days >= 0 else {
+            days >= 0
+        else {
             return nil
         }
 
@@ -230,10 +233,12 @@ public enum SerbianFormatter {
         timeZone: TimeZone,
         locale: AppLocale = .srLatn
     ) -> String? {
-        guard let birthDate = DevelopmentalStage.parseIsoCalendarDate(
-            birthDateIso.trimmingCharacters(in: .whitespacesAndNewlines),
-            in: timeZone
-        ) else {
+        guard
+            let birthDate = DevelopmentalStage.parseIsoCalendarDate(
+                birthDateIso.trimmingCharacters(in: .whitespacesAndNewlines),
+                in: timeZone
+            )
+        else {
             return nil
         }
 
@@ -242,7 +247,8 @@ public enum SerbianFormatter {
         let birthDay = calendar.startOfDay(for: birthDate)
         let targetDay = calendar.startOfDay(for: now)
         guard let days = calendar.dateComponents([.day], from: birthDay, to: targetDay).day,
-              days >= 0 else {
+            days >= 0
+        else {
             return nil
         }
 
@@ -493,31 +499,34 @@ public enum SerbianFormatter {
             lines.append(titlePrefix)
         }
 
-        lines.append(formatHandoffLine(
-            label: locale == .srLatn ? "Hranjenje" : "Feed",
-            event: snapshot.lastFeed,
-            now: snapshot.generatedAtUtc,
-            displayTimeZone: displayTimeZone,
-            locale: locale,
-            volumeUnit: volumeUnit,
-            feedTimestampAnchor: resolvedFeedAnchor
-        ))
-        lines.append(formatHandoffLine(
-            label: locale == .srLatn ? "Pelena" : "Diaper",
-            event: snapshot.lastDiaper,
-            now: snapshot.generatedAtUtc,
-            displayTimeZone: displayTimeZone,
-            locale: locale,
-            volumeUnit: volumeUnit
-        ))
-        lines.append(formatHandoffLine(
-            label: locale == .srLatn ? "Spavanje" : "Sleep",
-            event: snapshot.lastCompletedSleep,
-            now: snapshot.generatedAtUtc,
-            displayTimeZone: displayTimeZone,
-            locale: locale,
-            volumeUnit: volumeUnit
-        ))
+        lines.append(
+            formatHandoffLine(
+                label: locale == .srLatn ? "Hranjenje" : "Feed",
+                event: snapshot.lastFeed,
+                now: snapshot.generatedAtUtc,
+                displayTimeZone: displayTimeZone,
+                locale: locale,
+                volumeUnit: volumeUnit,
+                feedTimestampAnchor: resolvedFeedAnchor
+            ))
+        lines.append(
+            formatHandoffLine(
+                label: locale == .srLatn ? "Pelena" : "Diaper",
+                event: snapshot.lastDiaper,
+                now: snapshot.generatedAtUtc,
+                displayTimeZone: displayTimeZone,
+                locale: locale,
+                volumeUnit: volumeUnit
+            ))
+        lines.append(
+            formatHandoffLine(
+                label: locale == .srLatn ? "Spavanje" : "Sleep",
+                event: snapshot.lastCompletedSleep,
+                now: snapshot.generatedAtUtc,
+                displayTimeZone: displayTimeZone,
+                locale: locale,
+                volumeUnit: volumeUnit
+            ))
 
         if snapshot.isLocalSleepTimerRunning {
             lines.append(
@@ -643,5 +652,39 @@ public enum SerbianFormatter {
         let timeStr = formatObservationTime(anchoredEvent, now: now, displayTimeZone: displayTimeZone, locale: locale)
         let detail = formatEventSummary(event, locale: locale, volumeUnit: volumeUnit)
         return "• \(label): \(timeStr) (\(detail))"
+    }
+
+    /// Compact duration without conjunctions (`"< 1 min"`, `"45 min"`, `"5 h"`, `"5 h 10 min"`).
+    public static func formatCompactDuration(seconds: TimeInterval) -> String {
+        let clamped = max(0, seconds)
+        if clamped < 60 { return "< 1 min" }
+        let totalMinutes = Int((clamped / 60.0).rounded())
+        let (hours, minutes) = (totalMinutes / 60, totalMinutes % 60)
+        if hours == 0 { return "\(minutes) min" }
+        return minutes == 0 ? "\(hours) h" : "\(hours) h \(minutes) min"
+    }
+
+    /// Formats a strictly factual, judgement-free morning bubble line (`ADR-034`, Spec §6.1).
+    public static func formatMorningBubble(_ summary: MorningSummary, locale: AppLocale = .srLatn) -> String {
+        if let longest = summary.longestSleepSeconds {
+            let duration = formatCompactDuration(seconds: longest)
+            if summary.wakingsCount > 0 {
+                if locale == .srLatn {
+                    let w = formatPlural(count: summary.wakingsCount, one: "buđenje", few: "buđenja", many: "buđenja")
+                    return "Dobro jutro. Noćas \(w), najduži san \(duration)."
+                }
+                let w = summary.wakingsCount == 1 ? "1 waking" : "\(summary.wakingsCount) wakings"
+                return "Good morning. Last night: \(w), longest sleep \(duration)."
+            }
+            return locale == .srLatn
+                ? "Dobro jutro. Noćas najduži san \(duration)."
+                : "Good morning. Last night's longest sleep: \(duration)."
+        }
+        if locale == .srLatn {
+            let feeds = formatPlural(count: summary.nightFeedCount, one: "podoj", few: "podoja", many: "podoja")
+            return "Dobro jutro. Noćas \(feeds)."
+        }
+        let feeds = summary.nightFeedCount == 1 ? "1 feed" : "\(summary.nightFeedCount) feeds"
+        return "Good morning. Last night: \(feeds)."
     }
 }

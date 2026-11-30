@@ -24,4 +24,16 @@ extension AppStore {
             feedTimestampAnchor: preferences.feedTimestampAnchor
         )
     }
+
+    /// Pure morning bubble summary (`07:00..<11:00`, Day only, hidden while a timer runs or without night data).
+    public func morningSummary(resolvedTheme: ResolvedTheme) -> MorningSummary? {
+        MorningSummary.build(
+            events: history,
+            now: clock.now,
+            timeZone: clock.timeZone,
+            resolvedTheme: resolvedTheme,
+            hasActiveTimer: home.activeSleep != nil || home.activeFeed != nil,
+            babyId: preferences.activeBabyId
+        )
+    }
 }

@@ -165,8 +165,8 @@ public struct L10n: Sendable {
     public var homeEmptyLedgerTitle: String { pick("Još nema zabeleženih unosa.", "No entries recorded yet.") }
     public var homeEmptyLedgerHint: String {
         pick(
-            "Dodirni dugme iznad kada poželiš da zabeležiš prvi unos.",
-            "Tap an action above whenever you want to log your first entry."
+            "Dodirni dugme ispod kada poželiš da zabeležiš prvi unos.",
+            "Tap a button below whenever you want to log your first entry."
         )
     }
 

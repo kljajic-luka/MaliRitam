@@ -25,15 +25,7 @@ struct HomeActiveSleepStrip: View {
         let isResumed = resumedMeta != nil
 
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            titleRow(clockText: clockText)
-
-            LiveSleepElapsedText(
-                draft: draft,
-                store: store,
-                palette: palette,
-                locale: locale,
-                textStyle: isPrimary ? .largeTitle : .title2
-            )
+            heroHeaderRow(clockText: clockText)
 
             if let resumedMeta, resumedMeta.gapSeconds >= 60 {
                 ResumedTimerGapToggleChip(meta: resumedMeta, kind: .sleep, store: store, palette: palette)
@@ -56,39 +48,36 @@ struct HomeActiveSleepStrip: View {
 
     private var sleepTitleText: String {
         if let firstTag = draft.tags.first {
-            return "\(l10n.actionSleep) · \(l10n.sleepTagTitle(firstTag))"
+            return "\(l10n.homeHeroSleepingTitle) · \(l10n.sleepTagTitle(firstTag))"
         }
-        return l10n.actionSleep
+        return l10n.homeHeroSleepingTitle
     }
 
     @ViewBuilder
-    private func titleRow(clockText: String) -> some View {
-        let titleLabel = HStack(spacing: NotebookSpacing.xs) {
-            Circle()
-                .fill(palette.tintSleepInk)
-                .frame(width: 7, height: 7)
-                .accessibilityHidden(true)
-            Text(sleepTitleText)
-                .titleRounded(.subheadline, weight: .semibold)
-                .foregroundStyle(palette.primaryText)
-                .fixedSize(horizontal: false, vertical: true)
+    private func heroHeaderRow(clockText: String) -> some View {
+        let readout = VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+            HStack(spacing: NotebookSpacing.xs) {
+                Circle().fill(palette.tintSleepInk).frame(width: 7, height: 7).accessibilityHidden(true)
+                Text(sleepTitleText)
+                    .titleRounded(.subheadline, weight: .semibold).foregroundStyle(palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            LiveSleepElapsedText(
+                draft: draft, store: store, palette: palette, locale: locale,
+                textStyle: isPrimary ? .largeTitle : .title2
+            )
+            Text("\(l10n.liveTimerSincePrefix) \(clockText)")
+                .font(.subheadline).monospacedDigit().foregroundStyle(palette.secondaryText)
         }
-        let sinceLabel = Text("\(l10n.liveTimerSincePrefix) \(clockText)")
-            .font(.subheadline)
-            .monospacedDigit()
-            .foregroundStyle(palette.secondaryText)
+        .frame(maxWidth: .infinity, alignment: .leading)
 
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                titleLabel
-                sinceLabel
+        if isPrimary && dynamicTypeSize < .accessibility3 {
+            HStack(alignment: .center, spacing: NotebookSpacing.md) {
+                HeroHedgehogSlot(state: .sleeping, palette: palette, size: 92, suppressContinuousMotion: true)
+                readout
             }
         } else {
-            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
-                titleLabel
-                Spacer(minLength: NotebookSpacing.xs)
-                sinceLabel
-            }
+            readout
         }
     }
 

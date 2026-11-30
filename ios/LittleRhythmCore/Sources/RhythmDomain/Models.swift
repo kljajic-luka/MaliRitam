@@ -725,6 +725,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var resumedSleepMeta: ResumedTimerSessionMeta?
     public var hasPlayedFirstLogSettle: Bool
     public var hasSeenFeedPadHint: Bool
+    public var quickThemeOverride: QuickThemeOverride?
 
     public static let defaultBottleVolumeMl: Double = 90
     public static let minBottleVolumeMl: Double = 10
@@ -743,11 +744,12 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         return Self.clampedBottleVolumeMl(lastBottleVolumeMl)
     }
 
-    /// Returns a copy with transient resumed-timer metadata stripped for persistent backups.
+    /// Returns a copy with transient resumed-timer metadata and temporary theme overrides stripped for backups.
     public func strippedForBackup() -> UserPreferences {
         var copy = self
         copy.resumedFeedMeta = nil
         copy.resumedSleepMeta = nil
+        copy.quickThemeOverride = nil
         return copy
     }
 
@@ -780,7 +782,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         resumedFeedMeta: ResumedTimerSessionMeta? = nil,
         resumedSleepMeta: ResumedTimerSessionMeta? = nil,
         hasPlayedFirstLogSettle: Bool = false,
-        hasSeenFeedPadHint: Bool = false
+        hasSeenFeedPadHint: Bool = false,
+        quickThemeOverride: QuickThemeOverride? = nil
     ) {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.themePreference = themePreference
@@ -811,6 +814,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.resumedSleepMeta = resumedSleepMeta
         self.hasPlayedFirstLogSettle = hasPlayedFirstLogSettle
         self.hasSeenFeedPadHint = hasSeenFeedPadHint
+        self.quickThemeOverride = quickThemeOverride
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -843,6 +847,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         case resumedSleepMeta
         case hasPlayedFirstLogSettle
         case hasSeenFeedPadHint
+        case quickThemeOverride
     }
 
     public init(from decoder: Decoder) throws {
@@ -884,6 +889,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.hasPlayedFirstLogSettle = try c.decodeIfPresent(Bool.self, forKey: .hasPlayedFirstLogSettle) ?? false
         self.hasSeenFeedPadHint =
             try c.decodeIfPresent(Bool.self, forKey: .hasSeenFeedPadHint) ?? self.hasCompletedOnboarding
+        self.quickThemeOverride = try c.decodeIfPresent(QuickThemeOverride.self, forKey: .quickThemeOverride)
     }
 }
 
