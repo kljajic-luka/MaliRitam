@@ -1,8 +1,9 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Tactile pressable button style driven by the ADR-024 `press` token
-/// (`scale 0.96` with `spring(duration: 0.22, bounce: 0)`; `opacity 0.85` under Reduce Motion).
+/// Tactile pressable button style driven by Spec §4 `press`
+/// (`0.97` / `100 ms` easeOut Day, `0.98` / `120 ms` Night, `0.88` opacity under Reduce Motion,
+/// releasing at `180/220 ms` bounce 0 or `140 ms` easeOut).
 public struct PressableButtonStyle: ButtonStyle {
     public init() {}
     public func makeBody(configuration: Configuration) -> some View { ButtonBody(configuration: configuration) }
@@ -14,9 +15,7 @@ public struct PressableButtonStyle: ButtonStyle {
         var body: some View {
             let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
             configuration.label
-                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
-                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
-                .animation(resolved.animation, value: configuration.isPressed)
+                .tactilePressEffect(isPressed: configuration.isPressed, resolved: resolved)
                 .contentShape(Rectangle())
         }
     }
@@ -108,9 +107,7 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
                 .overlay(
                     shape.strokeBorder(borderColor ?? Color.clear, lineWidth: borderColor == nil ? 0 : borderWidth)
                 )
-                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
-                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
-                .animation(resolved.animation, value: configuration.isPressed)
+                .tactilePressEffect(isPressed: configuration.isPressed, resolved: resolved)
                 .contentShape(shape)
         }
     }
@@ -172,9 +169,7 @@ public struct NotebookSecondaryActionRowStyle: ButtonStyle {
                 .overlay(
                     shape.stroke(borderColor ?? palette.border, lineWidth: 1)
                 )
-                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
-                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
-                .animation(resolved.animation, value: configuration.isPressed)
+                .tactilePressEffect(isPressed: configuration.isPressed, resolved: resolved)
                 .contentShape(shape)
         }
     }
@@ -222,9 +217,7 @@ public struct NurseryChipButtonStyle: ButtonStyle {
                 .overlay(
                     shape.stroke(isSelected ? accent : palette.border, lineWidth: 1)
                 )
-                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
-                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
-                .animation(resolved.animation, value: configuration.isPressed)
+                .tactilePressEffect(isPressed: configuration.isPressed, resolved: resolved)
                 .contentShape(shape)
         }
     }

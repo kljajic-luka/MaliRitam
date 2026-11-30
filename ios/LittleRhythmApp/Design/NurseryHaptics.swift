@@ -5,9 +5,9 @@ import LittleRhythmCore
 import UIKit
 #endif
 
-/// Audio-safe CoreHaptics engine implementing ADR-025 sculpted bedside envelopes
-/// with automatic 21:00–07:00 Night Calm resonance clamping.
-/// Falls back silently when hardware does not support haptics or haptics are disabled.
+/// Audio-safe CoreHaptics engine (`playsHapticsOnly = true`) rendering all Build #1 Spec §5
+/// named envelopes (`HapticPatternCatalog`) with automatic `21:00–07:00` Night Calm clamping.
+/// Falls back silently when hardware does not support haptics or `Taktilni odziv` is disabled.
 @MainActor
 public final class NurseryHaptics {
     public static let shared = NurseryHaptics()
@@ -24,165 +24,78 @@ public final class NurseryHaptics {
         core.prewarm()
     }
 
-    /// Warm Cushioned Lock: 55 ms continuous swell + 60 ms lock transient (5 ms clearance).
-    public func playFeedSaved(enabled: Bool, clock: (any Clock)? = nil) {
+    /// Plays a named Spec §5 haptic envelope resolved for the current clock (Day vs Night Calm).
+    public func play(_ pattern: HapticPatternKind, enabled: Bool, clock: (any Clock)? = nil) {
         guard enabled else { return }
-        let night = isNightCalm(clock: clock)
-        let events = [
-            continuousEvent(
-                time: 0.000,
-                duration: 0.055,
-                intensity: dampedIntensity(0.38, scale: 0.62, night: night),
-                sharpness: clampedSharpness(0.18, maxNight: 0.22, night: night)
-            ),
-            transientEvent(
-                time: 0.060,
-                intensity: dampedIntensity(0.64, scale: 0.62, night: night),
-                sharpness: clampedSharpness(0.28, maxNight: 0.22, night: night)
-            ),
-        ]
-        let curves = [
-            parameterCurve(
-                .hapticIntensityControl,
-                relativeTime: 0.000,
-                points: [(0.000, 0.35), (0.030, 1.00), (0.055, 0.20), (0.059, 1.00)]
-            )
-        ]
-        core.play(events: events, curves: curves)
-    }
-
-    /// Cat-Paw Twin Detent: paired soft transients with wider overnight spacing.
-    public func playDiaperSaved(enabled: Bool, clock: (any Clock)? = nil) {
-        guard enabled else { return }
-        let night = isNightCalm(clock: clock)
-        let events = [
-            transientEvent(
-                time: 0.000,
-                intensity: dampedIntensity(0.46, scale: 0.60, night: night),
-                sharpness: clampedSharpness(0.32, maxNight: 0.25, night: night)
-            ),
-            transientEvent(
-                time: night ? 0.078 : 0.072,
-                intensity: dampedIntensity(0.62, scale: 0.60, night: night),
-                sharpness: clampedSharpness(0.45, maxNight: 0.25, night: night)
-            ),
-        ]
+        let envelope = HapticPatternCatalog.envelope(for: pattern, nightCalm: isNightCalm(clock: clock))
+        let events = envelope.events.map(makeCHHapticEvent(from:))
+        guard !events.isEmpty else { return }
         core.play(events: events, curves: [])
     }
 
-    /// Exhale Settle: 135 ms continuous envelope tapering down in intensity and sharpness.
+    // MARK: - Spec §5 Named Patterns
+
+    public func playSelectTick(enabled: Bool, clock: (any Clock)? = nil) {
+        play(.selectTick, enabled: enabled, clock: clock)
+    }
+
+    public func playLogCommit(enabled: Bool, clock: (any Clock)? = nil) {
+        play(.logCommit, enabled: enabled, clock: clock)
+    }
+
+    public func playTimerLatch(enabled: Bool, clock: (any Clock)? = nil) {
+        play(.timerLatch, enabled: enabled, clock: clock)
+    }
+
+    public func playSwipeDetent(enabled: Bool, clock: (any Clock)? = nil) {
+        play(.swipeDetent, enabled: enabled, clock: clock)
+    }
+
+    public func playUndoSoft(enabled: Bool, clock: (any Clock)? = nil) {
+        play(.undoSoft, enabled: enabled, clock: clock)
+    }
+
+    public func playKeepsakeBloom(enabled: Bool, clock: (any Clock)? = nil) {
+        play(.keepsakeBloom, enabled: enabled, clock: clock)
+    }
+
+    public func playHedgehogPurr(enabled: Bool, clock: (any Clock)? = nil) {
+        play(.hedgehogPurr, enabled: enabled, clock: clock)
+    }
+
+    // MARK: - Semantic Aliases
+
+    public func playFeedSaved(enabled: Bool, clock: (any Clock)? = nil) {
+        play(.logCommit, enabled: enabled, clock: clock)
+    }
+
+    public func playDiaperSaved(enabled: Bool, clock: (any Clock)? = nil) {
+        play(.logCommit, enabled: enabled, clock: clock)
+    }
+
     public func playSleepStarted(enabled: Bool, clock: (any Clock)? = nil) {
-        guard enabled else { return }
-        let night = isNightCalm(clock: clock)
-        let events = [
-            continuousEvent(
-                time: 0.000,
-                duration: 0.135,
-                intensity: dampedIntensity(0.44, scale: 0.58, night: night),
-                sharpness: clampedSharpness(0.24, maxNight: 0.20, night: night)
-            )
-        ]
-        let curves = [
-            parameterCurve(
-                .hapticIntensityControl,
-                relativeTime: 0.000,
-                points: [(0.000, 0.95), (0.060, 0.60), (0.135, 0.00)]
-            ),
-            parameterCurve(
-                .hapticSharpnessControl,
-                relativeTime: 0.000,
-                points: [(0.000, 0.00), (0.135, -0.16)]
-            ),
-        ]
-        core.play(events: events, curves: curves)
+        play(.timerLatch, enabled: enabled, clock: clock)
     }
 
-    /// Gentle Wake Lift: 70 ms rising continuous swell + 76 ms release transient (6 ms clearance).
     public func playSleepStopped(enabled: Bool, clock: (any Clock)? = nil) {
-        guard enabled else { return }
-        let night = isNightCalm(clock: clock)
-        let events = [
-            continuousEvent(
-                time: 0.000,
-                duration: 0.070,
-                intensity: dampedIntensity(0.36, scale: 0.62, night: night),
-                sharpness: clampedSharpness(0.20, maxNight: 0.20, night: night)
-            ),
-            transientEvent(
-                time: 0.076,
-                intensity: dampedIntensity(0.58, scale: 0.62, night: night),
-                sharpness: clampedSharpness(0.42, maxNight: 0.26, night: night)
-            ),
-        ]
-        let curves = [
-            parameterCurve(
-                .hapticIntensityControl,
-                relativeTime: 0.000,
-                points: [(0.000, 0.30), (0.070, 1.00)]
-            ),
-            parameterCurve(
-                .hapticSharpnessControl,
-                relativeTime: 0.000,
-                points: [(0.000, 0.00), (0.070, night ? 0.06 : 0.18), (0.075, 0.00)]
-            ),
-        ]
-        core.play(events: events, curves: curves)
+        play(.logCommit, enabled: enabled, clock: clock)
     }
 
-    /// Reverse Pull-Back: catch transient followed by 88 ms downward pitch-decay continuous tail.
     public func playUndoRewind(enabled: Bool, clock: (any Clock)? = nil) {
-        guard enabled else { return }
-        let night = isNightCalm(clock: clock)
-        let events = [
-            transientEvent(
-                time: 0.000,
-                intensity: dampedIntensity(0.52, scale: 0.62, night: night),
-                sharpness: clampedSharpness(0.46, maxNight: 0.28, night: night)
-            ),
-            continuousEvent(
-                time: 0.024,
-                duration: 0.088,
-                intensity: dampedIntensity(0.42, scale: 0.62, night: night),
-                sharpness: clampedSharpness(0.34, maxNight: 0.28, night: night)
-            ),
-        ]
-        let curves = [
-            parameterCurve(
-                .hapticIntensityControl,
-                relativeTime: 0.024,
-                points: [(0.000, 1.00), (0.088, 0.10)]
-            ),
-            parameterCurve(
-                .hapticSharpnessControl,
-                relativeTime: 0.024,
-                points: [(0.000, 0.00), (0.088, night ? -0.16 : -0.24)]
-            ),
-        ]
-        core.play(events: events, curves: curves)
+        play(.undoSoft, enabled: enabled, clock: clock)
     }
 
-    /// Daytime-only subtle press-in tick reserved exclusively for the 3 primary Home bedside pads.
+    /// Daytime-only subtle press-in tick reserved for the 3 primary Home bedside pads.
     public func playPrimaryPadPressIn(enabled: Bool, clock: (any Clock)? = nil) {
         guard enabled, !isNightCalm(clock: clock) else { return }
-        let events = [transientEvent(time: 0.000, intensity: 0.26, sharpness: 0.18)]
-        core.play(events: events, curves: [])
+        play(.selectTick, enabled: true, clock: clock)
     }
 
-    /// Soft utility confirmation tick with overnight resonance clamping.
     public func playSoftTick(enabled: Bool, clock: (any Clock)? = nil) {
-        guard enabled else { return }
-        let night = isNightCalm(clock: clock)
-        let events = [
-            transientEvent(
-                time: 0.000,
-                intensity: dampedIntensity(0.30, scale: 0.60, night: night),
-                sharpness: clampedSharpness(0.32, maxNight: 0.24, night: night)
-            )
-        ]
-        core.play(events: events, curves: [])
+        play(.selectTick, enabled: enabled, clock: clock)
     }
 
-    /// Frequency-gated (>= 45 ms) whisper detent for the magnetic backfill scrubber.
+    /// Frequency-gated (`>= 45 ms`) selection detent for the magnetic backfill scrubber.
     public func playScrubberDetent(enabled: Bool, clock: (any Clock)? = nil, now: Date? = nil) {
         #if os(iOS)
         guard enabled, !UIAccessibility.isVoiceOverRunning else { return }
@@ -195,59 +108,34 @@ public final class NurseryHaptics {
             if delta >= 0 && delta < 0.045 { return }
         }
         lastScrubberDetentAt = timestamp
-        let night = isNightCalm(clock: clock)
-        let event = transientEvent(time: 0.000, intensity: night ? 0.14 : 0.20, sharpness: night ? 0.16 : 0.24)
-        core.play(events: [event], curves: [])
+        play(.selectTick, enabled: true, clock: clock)
     }
 
     private func isNightCalm(clock: (any Clock)?) -> Bool { MotionResolver.isNightCalm(clock: clock ?? core.clock) }
 
-    private func dampedIntensity(_ value: Float, scale: Float, night: Bool) -> Float {
-        night ? max(0.24, value * scale) : value
-    }
-
-    private func clampedSharpness(_ value: Float, maxNight: Float, night: Bool) -> Float {
-        night ? min(value, maxNight) : value
-    }
-
-    private func transientEvent(time: TimeInterval, intensity: Float, sharpness: Float) -> CHHapticEvent {
-        CHHapticEvent(
-            eventType: .hapticTransient,
-            parameters: [
-                CHHapticEventParameter(parameterID: .hapticIntensity, value: intensity),
-                CHHapticEventParameter(parameterID: .hapticSharpness, value: sharpness),
-            ],
-            relativeTime: time
-        )
-    }
-
-    private func continuousEvent(
-        time: TimeInterval,
-        duration: TimeInterval,
-        intensity: Float,
-        sharpness: Float
-    ) -> CHHapticEvent {
-        CHHapticEvent(
-            eventType: .hapticContinuous,
-            parameters: [
-                CHHapticEventParameter(parameterID: .hapticIntensity, value: intensity),
-                CHHapticEventParameter(parameterID: .hapticSharpness, value: sharpness),
-            ],
-            relativeTime: time,
-            duration: duration
-        )
-    }
-
-    private func parameterCurve(
-        _ id: CHHapticDynamicParameter.ID,
-        relativeTime: TimeInterval,
-        points: [(TimeInterval, Float)]
-    ) -> CHHapticParameterCurve {
-        CHHapticParameterCurve(
-            parameterID: id,
-            controlPoints: points.map { CHHapticParameterCurve.ControlPoint(relativeTime: $0.0, value: $0.1) },
-            relativeTime: relativeTime
-        )
+    private func makeCHHapticEvent(from spec: HapticEventSpec) -> CHHapticEvent {
+        var parameters = [
+            CHHapticEventParameter(parameterID: .hapticIntensity, value: Float(spec.intensity)),
+            CHHapticEventParameter(parameterID: .hapticSharpness, value: Float(spec.sharpness)),
+        ]
+        if let attackTime = spec.attackTime {
+            parameters.append(CHHapticEventParameter(parameterID: .attackTime, value: Float(attackTime)))
+        }
+        switch spec.eventType {
+        case .transient:
+            return CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: parameters,
+                relativeTime: spec.relativeTimeSeconds
+            )
+        case .continuous:
+            return CHHapticEvent(
+                eventType: .hapticContinuous,
+                parameters: parameters,
+                relativeTime: spec.relativeTimeSeconds,
+                duration: spec.durationSeconds
+            )
+        }
     }
 }
 

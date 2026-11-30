@@ -1,9 +1,9 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Root-level ADR-025 floating thumb-zone Undo capsule host (`.overlay(alignment: .bottom).zIndex(999)`).
-/// Manages `+110 ms` delayed spring entry, `180 ms` `.easeOut` exit, upward rubber-banding (`c=0.55, d=60pt`),
-/// downward drag/flick dismiss (`>= 24pt` or `> 110 pt/s`), timer pause-on-drag, and in-place rapid-fire morphing.
+/// Root-level Spec §4 floating thumb-zone Undo capsule host (`.overlay(alignment: .bottom).zIndex(999)`).
+/// Manages `+110 ms` delayed spring entry, `240/260 ms` bounce-0 exit, upward rubber-banding (`c=0.55, d=60pt`),
+/// downward drag/flick dismiss (`>= 24pt` or `> 110 pt/s`) with `swipeDetent`, timer pause-on-drag, and morphing.
 struct UndoToastHost: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -16,6 +16,7 @@ struct UndoToastHost: View {
     @State private var isVisible = false
     @State private var dragOffsetY: CGFloat = 0
     @State private var isDragging = false
+    @State private var hasFiredDismissDetent = false
     @State private var isMorphPulsing = false
     @State private var lifecycleTask: Task<Void, Never>?
     @State private var pulseTask: Task<Void, Never>?
@@ -76,13 +77,20 @@ struct UndoToastHost: View {
                 guard abs(value.translation.height) > 6 || abs(value.translation.width) > 6 else { return }
                 if !isDragging {
                     isDragging = true
+                    hasFiredDismissDetent = false
                     store.pauseUndoTimer()
                 }
-                dragOffsetY = CGFloat(toastSpec.rubberBandOffset(forRawDragY: Double(value.translation.height)))
+                let rawY = Double(value.translation.height)
+                dragOffsetY = CGFloat(toastSpec.rubberBandOffset(forRawDragY: rawY))
+                if !hasFiredDismissDetent && rawY >= toastSpec.dismissDragThresholdPoints {
+                    hasFiredDismissDetent = true
+                    NurseryHaptics.shared.playSwipeDetent(enabled: store.preferences.hapticsEnabled, clock: clock)
+                }
             }
             .onEnded { value in
                 guard isDragging else { return }
                 isDragging = false
+                hasFiredDismissDetent = false
                 let shouldDismiss = toastSpec.shouldDismissOnDragEnd(
                     translationY: Double(value.translation.height),
                     velocityY: Double(value.velocity.height)
@@ -128,8 +136,9 @@ struct UndoToastHost: View {
                 isVisible = false
                 dragOffsetY = reduceMotion ? 0 : 12
             }
+            let exitWaitMs = Int((spec.exitCurve.durationSeconds * 1000).rounded()) + 20
             lifecycleTask = Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(200))
+                try? await Task.sleep(for: .milliseconds(exitWaitMs))
                 guard !Task.isCancelled, store.undoBanner == nil else { return }
                 presentedBanner = nil
                 dragOffsetY = 0

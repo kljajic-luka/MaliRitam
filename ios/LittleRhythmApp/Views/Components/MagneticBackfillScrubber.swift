@@ -120,6 +120,7 @@ struct MagneticBackfillScrubber: View {
                 let thumbX: CGFloat = CGFloat(thumbRatio) * width
                 let pillX = min(max(thumbX, 76), max(76, width - 76))
                 let thumbScale: CGFloat = (isDragging && !reduceMotion) ? 1.08 : 1.0
+                let pressMotion = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
 
                 ZStack(alignment: .leading) {
                     Capsule().fill(palette.border).frame(height: 4)
@@ -135,7 +136,10 @@ struct MagneticBackfillScrubber: View {
                     Circle()
                         .fill(palette.surface).overlay(Circle().stroke(palette.accent, lineWidth: 2.5))
                         .frame(width: 28, height: 28).scaleEffect(thumbScale).position(x: thumbX, y: 32)
-                        .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: isDragging)
+                        .animation(
+                            reduceMotion ? nil : pressMotion.pressAnimation(isPressed: isDragging),
+                            value: isDragging
+                        )
                     if isDragging {
                         Text(readoutText)
                             .titleRounded(.footnote, weight: .semibold).monospacedDigit()

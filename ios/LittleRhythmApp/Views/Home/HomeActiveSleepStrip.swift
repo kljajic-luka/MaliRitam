@@ -184,10 +184,7 @@ struct ResumedTimerGapToggleChip: View {
                 accent: palette.accent
             )
         )
-        .animation(
-            reduceMotion ? .easeInOut(duration: 0.16) : .spring(duration: 0.22, bounce: 0.0),
-            value: meta.includeGap
-        )
+        .motion(.select, value: meta.includeGap)
         .disabled(store.isSubmitting)
         .accessibilityAddTraits(meta.includeGap ? .isSelected : [])
         .accessibilityIdentifier("timer.resumed.gapToggle.\(kind.rawValue)")

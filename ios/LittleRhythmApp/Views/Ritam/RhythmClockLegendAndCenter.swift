@@ -111,9 +111,7 @@ private struct CircularPressableButtonStyle: ButtonStyle {
         var body: some View {
             let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
             configuration.label
-                .scaleEffect(configuration.isPressed ? resolved.scaleOnPress : 1.0)
-                .opacity(configuration.isPressed ? resolved.opacityOnPress : 1.0)
-                .animation(resolved.animation, value: configuration.isPressed)
+                .tactilePressEffect(isPressed: configuration.isPressed, resolved: resolved)
                 .contentShape(Circle())
         }
     }
