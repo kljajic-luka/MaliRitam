@@ -51,6 +51,8 @@ workflows:
             exit 0
           fi
           xcodebuild -version
+          # Newer Xcode releases ship the Metal compiler as a separate download; needed for PaperGrain.metal.
+          xcodebuild -downloadComponent MetalToolchain
           swift --version
           if ! command -v xcodegen >/dev/null 2>&1; then
             brew install xcodegen
@@ -140,6 +142,8 @@ workflows:
       - name: Generate Xcode project
         script: |
           set -euo pipefail
+          # Newer Xcode releases ship the Metal compiler as a separate download; needed for PaperGrain.metal.
+          xcodebuild -downloadComponent MetalToolchain
           if ! command -v xcodegen >/dev/null 2>&1; then
             brew install xcodegen
           fi
