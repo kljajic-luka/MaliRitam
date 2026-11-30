@@ -8,7 +8,6 @@ public enum LiveActivityPhase: String, Codable, Hashable, Sendable {
 
     /// 7 h 45 m (`27_900` s): switch to `.calmFinal` 15 minutes before iOS's 8-hour cutoff.
     public static let calmFinalThresholdSeconds: TimeInterval = (7 * 60 + 45) * 60
-
     /// 8 h 00 m (`28_800` s): iOS maximum active duration before ActivityKit ends a Live Activity.
     public static let systemLiveLimitSeconds: TimeInterval = 8 * 60 * 60
 
@@ -45,9 +44,7 @@ public struct SleepLiveActivitySchedule: Equatable, Sendable {
     }
 
     public static func evaluate(
-        draft: ActiveSleepDraft,
-        at now: Date,
-        monotonic: MonotonicSample? = nil
+        draft: ActiveSleepDraft, at now: Date, monotonic: MonotonicSample? = nil
     ) -> SleepLiveActivitySchedule {
         evaluate(elapsedSeconds: draft.elapsedSeconds(at: now, monotonic: monotonic), at: now)
     }
@@ -59,10 +56,8 @@ public struct SleepLiveActivitySchedule: Equatable, Sendable {
         let transitionDate = anchor.addingTimeInterval(LiveActivityPhase.calmFinalThresholdSeconds)
         let isLive = resolvedPhase == .live
         return SleepLiveActivitySchedule(
-            phase: resolvedPhase,
-            elapsedSeconds: clampedElapsed,
-            timerAnchorUtc: anchor,
-            calmFinalAtUtc: transitionDate,
+            phase: resolvedPhase, elapsedSeconds: clampedElapsed,
+            timerAnchorUtc: anchor, calmFinalAtUtc: transitionDate,
             staleDate: isLive ? transitionDate : nil,
             secondsUntilCalmFinal: isLive ? max(0, LiveActivityPhase.calmFinalThresholdSeconds - clampedElapsed) : nil
         )
@@ -90,8 +85,7 @@ public enum SleepLiveActivityCopy {
 
     public static func calmFinalHeadline(startedClockText: String, locale: AppLocale) -> String {
         locale == .srLatn
-            ? "Spava od \(startedClockText) · više od 8 h"
-            : "Sleeping since \(startedClockText) · over 8 h"
+            ? "Spava od \(startedClockText) · više od 8 h" : "Sleeping since \(startedClockText) · over 8 h"
     }
 
     public static func calmFinalFootnote(locale: AppLocale) -> String {
@@ -102,16 +96,7 @@ public enum SleepLiveActivityCopy {
         "\(calmFinalHeadline(startedClockText: startedClockText, locale: locale)) · \(calmFinalFootnote(locale: locale))"
     }
 
-    public static func neutralTitle(locale: AppLocale) -> String {
-        locale == .srLatn ? "Spavanje" : "Sleep"
-    }
-
-    public static func stopActionLabel(locale: AppLocale) -> String {
-        locale == .srLatn ? "Završi san" : "End sleep"
-    }
-
-    public static func compactOverEightHours(locale: AppLocale) -> String {
-        _ = locale
-        return "8 h+"
-    }
+    public static func neutralTitle(locale: AppLocale) -> String { locale == .srLatn ? "Spavanje" : "Sleep" }
+    public static func stopActionLabel(locale: AppLocale) -> String { locale == .srLatn ? "Završi san" : "End sleep" }
+    public static func compactOverEightHours(locale _: AppLocale) -> String { "8 h+" }
 }

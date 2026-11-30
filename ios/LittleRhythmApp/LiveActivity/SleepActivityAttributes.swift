@@ -29,11 +29,8 @@ public struct SleepActivityAttributes: Codable, Hashable, Sendable {
         public var phase: LiveActivityPhase
 
         public init(
-            startedAtUtc: Date,
-            timerEndAtUtc: Date? = nil,
-            startedClockText: String,
-            localeRaw: String,
-            phase: LiveActivityPhase = .live
+            startedAtUtc: Date, timerEndAtUtc: Date? = nil,
+            startedClockText: String, localeRaw: String, phase: LiveActivityPhase = .live
         ) {
             self.startedAtUtc = startedAtUtc
             self.timerEndAtUtc =

@@ -10,6 +10,7 @@ import ActivityKit
 @MainActor
 public final class SleepLiveActivityController {
     private var calmFinalTransitionTask: Task<Void, Never>?
+    private var syncGeneration: UInt64 = 0
 
     public init() {}
 
@@ -21,6 +22,8 @@ public final class SleepLiveActivityController {
         monotonic: MonotonicSample? = nil,
         scheduleInProcessTransition: Bool = true
     ) async {
+        syncGeneration &+= 1
+        let generation = syncGeneration
         calmFinalTransitionTask?.cancel()
         calmFinalTransitionTask = nil
 
@@ -42,22 +45,26 @@ public final class SleepLiveActivityController {
             phase: schedule.phase
         )
         let content = ActivityContent(state: state, staleDate: schedule.staleDate)
-        if !(await reconcileActivities(draftId: draft.id, phase: schedule.phase, content: content)) {
+        let matched = await reconcileActivities(draftId: draft.id, phase: schedule.phase, content: content)
+        guard syncGeneration == generation else { return }
+        if !matched {
             _ = try? Activity.request(
                 attributes: SleepActivityAttributes(draftId: draft.id),
                 content: content,
                 pushType: nil
             )
         }
+        guard syncGeneration == generation else { return }
         if scheduleInProcessTransition, let delay = schedule.secondsUntilCalmFinal {
-            scheduleCalmFinalUpdate(draftId: draft.id, baseState: state, delaySeconds: delay)
+            scheduleCalmFinalUpdate(draftId: draft.id, generation: generation, baseState: state, delaySeconds: delay)
         }
         #else
-        _ = (activeSleep, preferences, timeZone, now, monotonic, scheduleInProcessTransition)
+        _ = (activeSleep, preferences, timeZone, now, monotonic, scheduleInProcessTransition, generation)
         #endif
     }
 
     public func endAll() async {
+        syncGeneration &+= 1
         calmFinalTransitionTask?.cancel()
         calmFinalTransitionTask = nil
         #if canImport(ActivityKit) && os(iOS)
@@ -69,13 +76,13 @@ public final class SleepLiveActivityController {
 
     #if canImport(ActivityKit) && os(iOS)
     private func reconcileActivities(
-        draftId: UUID,
-        phase: LiveActivityPhase,
+        draftId: UUID, phase: LiveActivityPhase,
         content: ActivityContent<SleepActivityAttributes.ContentState>
     ) async -> Bool {
         var matched = false
         for activity in Activity<SleepActivityAttributes>.activities {
-            guard activity.attributes.draftId == draftId else {
+            if activity.activityState == .dismissed { continue }
+            guard activity.attributes.draftId == draftId, !matched else {
                 await activity.end(nil, dismissalPolicy: .immediate)
                 continue
             }
@@ -98,13 +105,13 @@ public final class SleepLiveActivityController {
     }
 
     private func scheduleCalmFinalUpdate(
-        draftId: UUID,
-        baseState: SleepActivityAttributes.ContentState,
-        delaySeconds: TimeInterval
+        draftId: UUID, generation: UInt64,
+        baseState: SleepActivityAttributes.ContentState, delaySeconds: TimeInterval
     ) {
+        calmFinalTransitionTask?.cancel()
         calmFinalTransitionTask = Task { @MainActor [weak self] in
             if delaySeconds > 0 { try? await Task.sleep(for: .seconds(delaySeconds)) }
-            guard !Task.isCancelled, self != nil else { return }
+            guard !Task.isCancelled, let self, self.syncGeneration == generation else { return }
             var finalState = baseState
             finalState.phase = .calmFinal
             let finalContent = ActivityContent(state: finalState, staleDate: nil)

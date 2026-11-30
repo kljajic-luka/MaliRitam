@@ -19,9 +19,6 @@ struct LiveActivityPhaseTests {
         let start = try utc(2026, 11, 29, 20, 15)
         let justBefore = start.addingTimeInterval(LiveActivityPhase.calmFinalThresholdSeconds - 1)
         let exactCutoff = start.addingTimeInterval(LiveActivityPhase.calmFinalThresholdSeconds)
-        let eightHours = start.addingTimeInterval(LiveActivityPhase.systemLiveLimitSeconds)
-        let nineHours = start.addingTimeInterval(9 * 3600)
-
         let live = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: justBefore)
         #expect(live.phase == .live && live.elapsedSeconds == 27_899 && live.staleDate == exactCutoff)
         #expect(live.secondsUntilCalmFinal == 1 && live.timerInterval == start...exactCutoff)
@@ -30,7 +27,10 @@ struct LiveActivityPhaseTests {
         #expect(atCutoff.phase == .calmFinal && atCutoff.elapsedSeconds == 27_900)
         #expect(atCutoff.staleDate == nil && atCutoff.secondsUntilCalmFinal == nil)
 
-        let atEight = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: eightHours)
+        let atEight = SleepLiveActivitySchedule.evaluate(
+            startedAtUtc: start, at: start.addingTimeInterval(LiveActivityPhase.systemLiveLimitSeconds)
+        )
+        let nineHours = start.addingTimeInterval(9 * 3600)
         let atNine = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: nineHours)
         #expect(atEight.phase == .calmFinal && atEight.elapsedSeconds == 28_800)
         #expect(atNine.phase == .calmFinal && atNine.elapsedSeconds == 32_400)
@@ -57,36 +57,36 @@ struct LiveActivityPhaseTests {
     @Test("Europe/Belgrade DST spring-forward uses real elapsed UTC duration, not shifted wall clock")
     func dstSpringForwardOvernight() throws {
         let belgrade = SyntheticFixtures.belgradeTZ
-        // 2026-03-28 21:15 CET (20:15 UTC); 02:00 CET -> 03:00 CEST. 05:59 CEST is 7h44m real elapsed.
+        // 2026-03-28 21:15 CET -> 05:59 CEST is 7h44m real elapsed (.live); 06:00 CEST is 7h45m (.calmFinal).
         let start = try utc(2026, 3, 28, 20, 15)
-        let at0559Cest = try utc(2026, 3, 29, 3, 59)
-        let at0600Cest = try utc(2026, 3, 29, 4, 0)
-        let at0615Cest = try utc(2026, 3, 29, 4, 15)
+        let at0559 = try utc(2026, 3, 29, 3, 59)
+        let at0600 = try utc(2026, 3, 29, 4, 0)
+        let at0615 = try utc(2026, 3, 29, 4, 15)
 
         #expect(SerbianFormatter.formatClock24(start, in: belgrade) == "21:15")
-        let before = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0559Cest)
-        #expect(before.phase == .live && before.elapsedSeconds == (7 * 60 + 44) * 60 && before.staleDate == at0600Cest)
-        let cutoff = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0600Cest)
+        let before = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0559)
+        #expect(before.phase == .live && before.elapsedSeconds == (7 * 60 + 44) * 60 && before.staleDate == at0600)
+        let cutoff = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0600)
         #expect(cutoff.phase == .calmFinal && cutoff.elapsedSeconds == LiveActivityPhase.calmFinalThresholdSeconds)
-        let atEight = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0615Cest)
+        let atEight = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0615)
         #expect(atEight.phase == .calmFinal && atEight.elapsedSeconds == LiveActivityPhase.systemLiveLimitSeconds)
     }
 
     @Test("Europe/Belgrade DST fall-back uses real elapsed UTC duration across repeated 02:00 hour")
     func dstFallBackOvernight() throws {
         let belgrade = SyntheticFixtures.belgradeTZ
-        // 2026-10-24 21:15 CEST (19:15 UTC); 03:00 CEST -> 02:00 CET. 04:00 CET is 7h45m real elapsed.
+        // 2026-10-24 21:15 CEST -> 03:59 CET is 7h44m real elapsed (.live); 04:00 CET is 7h45m (.calmFinal).
         let start = try utc(2026, 10, 24, 19, 15)
-        let at0359Cet = try utc(2026, 10, 25, 2, 59)
-        let at0400Cet = try utc(2026, 10, 25, 3, 0)
-        let at0515Cet = try utc(2026, 10, 25, 4, 15)
+        let at0359 = try utc(2026, 10, 25, 2, 59)
+        let at0400 = try utc(2026, 10, 25, 3, 0)
+        let at0515 = try utc(2026, 10, 25, 4, 15)
 
         #expect(SerbianFormatter.formatClock24(start, in: belgrade) == "21:15")
-        let before = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0359Cet)
-        #expect(before.phase == .live && before.staleDate == at0400Cet)
-        let cutoff = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0400Cet)
+        let before = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0359)
+        #expect(before.phase == .live && before.staleDate == at0400)
+        let cutoff = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0400)
         #expect(cutoff.phase == .calmFinal && cutoff.elapsedSeconds == LiveActivityPhase.calmFinalThresholdSeconds)
-        let atNine = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0515Cet)
+        let atNine = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: at0515)
         #expect(atNine.phase == .calmFinal && atNine.elapsedSeconds == 9 * 3600)
     }
 
@@ -98,15 +98,12 @@ struct LiveActivityPhaseTests {
             enteredUtcOffsetSeconds: 3600, createdAtUtc: start,
             bootSessionId: "boot-1", startedMonotonicSeconds: 1000.0
         )
-
         let sample = MonotonicSample(bootSessionId: "boot-1", continuousSeconds: 29_800.0)
         let skewed = start.addingTimeInterval(3600)
         let mono = SleepLiveActivitySchedule.evaluate(draft: draft, at: skewed, monotonic: sample)
         #expect(mono.phase == .calmFinal && mono.elapsedSeconds == 28_800)
-
         let postReboot = SleepLiveActivitySchedule.evaluate(draft: draft, at: start.addingTimeInterval(9 * 3600))
         #expect(postReboot.phase == .calmFinal && postReboot.elapsedSeconds == 9 * 3600)
-
         let rolledBack = SleepLiveActivitySchedule.evaluate(startedAtUtc: start, at: start.addingTimeInterval(-30))
         #expect(rolledBack.phase == .live && rolledBack.elapsedSeconds == 0)
         #expect(rolledBack.timerInterval.lowerBound < rolledBack.timerInterval.upperBound)
@@ -123,21 +120,12 @@ struct LiveActivityPhaseTests {
         #expect(SleepLiveActivityLayout.maxPayloadBytes == 4096)
         #expect(SleepLiveActivityLayout.mascotAssetName == "mascot_liveactivity_sleep")
 
-        struct PayloadSample: Codable {
-            let draftId: UUID
-            let startedAtUtc: Date
-            let timerEndAtUtc: Date
-            let startedClockText: String
-            let localeRaw: String
-            let phase: LiveActivityPhase
-        }
-        let sample = PayloadSample(
-            draftId: UUID(), startedAtUtc: try utc(2026, 11, 29, 20, 15),
-            timerEndAtUtc: try utc(2026, 11, 30, 4, 0), startedClockText: "21:15",
-            localeRaw: AppLocale.srLatn.rawValue, phase: .calmFinal
-        )
-        #expect(try JSONEncoder().encode(sample).count < SleepLiveActivityLayout.maxPayloadBytes)
-
+        let payload = [
+            "draftId": UUID().uuidString, "startedAtUtc": "2026-11-29T20:15:00Z",
+            "timerEndAtUtc": "2026-11-30T04:00:00Z", "startedClockText": "21:15",
+            "localeRaw": AppLocale.srLatn.rawValue, "phase": LiveActivityPhase.calmFinal.rawValue,
+        ]
+        #expect(try JSONEncoder().encode(payload).count < SleepLiveActivityLayout.maxPayloadBytes)
         let srLive = SleepLiveActivityCopy.liveStartedBanner(startedClockText: "21:15", locale: .srLatn)
         let enLive = SleepLiveActivityCopy.liveStartedBanner(startedClockText: "21:15", locale: .en)
         let srFinal = SleepLiveActivityCopy.calmFinalBanner(startedClockText: "21:15", locale: .srLatn)
