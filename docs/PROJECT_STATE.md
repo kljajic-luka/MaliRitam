@@ -4,7 +4,7 @@
 >
 > **Human compass (Serbian):** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) · **Baton:** [`HANDOFF.md`](HANDOFF.md) · **PR & lock board:** [`TASK_BOARD.md`](TASK_BOARD.md) · **Founder calls:** [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) · **ADRs:** [`ios/DECISIONS.md`](../ios/DECISIONS.md) · **Debt:** [`TECH_DEBT.md`](TECH_DEBT.md)
 
-- **Last updated (UTC):** `2026-11-29`
+- **Last updated (UTC):** `2026-11-30`
 - **Release target:** `v1.0.0` → TestFlight **Build #1** (target: Apple approval + ~5 days) → founder iPhone 3–5 nights → **Wave 1** (5 close moms) → pediatrician skim of `Nauka` → **Wave 2** (10–15 moms, January) → App Store in Serbia/Balkans first. US/UK/EU/CH debut waits for `v1.1`.
 - **Freeze:** Light freeze (`Founder Decision #13`) is **lifted for design only** by `Founder Decision #22` / `ADR-034`: the **Build #1 Premium Redesign** (sessions R0–R10 in [`plans/2026-11-29-build1-premium-redesign-sessions.md`](plans/2026-11-29-build1-premium-redesign-sessions.md), spec [`design/2026-11-29-build1-premium-redesign-spec.md`](design/2026-11-29-build1-premium-redesign-spec.md)) ships inside Build #1 (≤ ~2-week slip). DB/backup/privacy code stays frozen (SQLite v3, zero DDL).
 - **Build #1 contains:** `ADR-024`–`ADR-027` + `ADR-031` Pastel skin (softened Day pastel tokens with `#216052` retired, Night v3 `#101413` + `#E4E6E1` + dusty accents, night `"Hranjenje"`/`"Završi san"` contrast fix, calm copy + one age format), SQLite schema `v3`, zero DDL changes since `v3`.
@@ -14,7 +14,7 @@
 
 ## Now
 
-0. **Build #1 Premium Redesign (`FD #22`, `ADR-034`):** R0 (`#94`) + R1 (`#95`, colour/depth/grain/New York serif) done → next **R2** (motion tokens + 6 haptic patterns). Order: **R2** → R3 → S4 → R5 → R4 (when the founder's art is ready) → R6 → R7 → R8 → R9 → S5 → S6 → S7 → R10 → S8. One code session at a time; cross-tool review.
+0. **Build #1 Premium Redesign (`FD #22`, `ADR-034`):** R0 (`#94`) + R1 (`#95`, colour/depth/grain/New York serif) done; **R4 batch 1** (stills + icons → rig layers, widget/Live Activity assets, AppIcon; [`design/mascot/build1/`](../design/mascot/build1/README.md)) processed and waiting for founder visual approval. Still open: R4 happy eyes must be regenerated, and R4b waits for the video redo. Next code session **R2** (motion tokens + 6 haptic patterns). Order: **R2** → R3 → S4 → R5 → R4 (when the founder's art is ready) → R6 → R7 → R8 → R9 → S5 → S6 → S7 → R10 → S8. One code session at a time; cross-tool review.
 1. **Five-of-Five Pre-Pilot Roadmap (`docs/plans/2026-11-29-five-of-five-roadmap.md`):** `S1` (`#82`), `S2` (`#90`, required Codemagic `Mali Ritam — iOS PR Check`), and `S3` (`#93`, no silent in-memory fallback) complete -> next roadmap item `S4` (after R2–R3) -> `S5`–`S8` before TestFlight Build #1.
 2. **Pre-pilot queue (`Founder Decision #13`, items #2–#5 + Roadmap `S4`–`S7`):** `ADR-032` device backup inclusion (`S4`), calm backup nudge + welcome warning (`S5`), MetricKit + OSLog diagnostics (`S6`), release traceability & App Manager key (`S7`), pilot kit + privacy support inbox.
 3. **Build #1:** after Apple approval and `S8` pilot-readiness gate, iPad Safari setup per [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1 (App Name, Bundle IDs/App Group, 7 GitHub Secrets, `site/` deploy) → run `.github/workflows/testflight-upload.yml`.

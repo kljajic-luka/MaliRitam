@@ -1,0 +1,677 @@
+#!/usr/bin/env python3
+"""Build #1 hedgehog art intake (Session R4, batch 1: stills + icons).
+
+Turns the founder's raw AI stills (2048 x 2048, flat #FF00FF) and icons into
+checked, budgeted asset-catalog outputs. Linux-friendly: Pillow + numpy only.
+
+Usage:
+    git fetch origin art/build1-raw
+    mkdir -p /tmp/build1-raw && for f in R1 R2 R3 R4 R5 R6 R7 S1 I1_light I2_dark I3_tinted; do
+        git show origin/art/build1-raw:design/mascot/incoming/build1/$f.png > /tmp/build1-raw/$f.png; done
+    python3 scripts/mascot/process_build1_art.py --src /tmp/build1-raw          # write outputs
+    python3 scripts/mascot/process_build1_art.py --src /tmp/build1-raw --check  # self-checks only
+
+Pipeline (each step is one function below):
+  1. key_magenta      colour-difference key on #FF00FF, unmix, despill, speck removal
+  2. align_global     silhouette registration of each R-still to R1 (scale-matched, not
+                      pixel-locked: we align, report drift outside the edit, never hard-fail on it)
+  3. eye_patch        local registration on brows/face around each eye, colour-matched,
+                      feathered patch; hard-fails only when the face itself does not match
+  4. clean_ear        R6/R7 post-cut ears: despill + feather only the cut edges (light
+                      boundary pixels; the real silhouette is closed by the dark outline)
+  5. night_grade      the one documented night transform (see NIGHT_GRADE)
+  6. export           common rig crop, premultiplied downscale, @2x/@3x imagesets,
+                      widget (<= 240 px), Live Activity (<= 120 px), Tinted template, AppIcon
+  7. self-checks      alignment, magenta fringe on #FFF7EE and #101413, budgets
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+import PIL
+
+TOOL_VERSION = "1.0.0"
+REPO = Path(__file__).resolve().parents[2]
+APP_CATALOG = REPO / "ios/LittleRhythmApp/Resources/Assets.xcassets"
+RIG_DIR = APP_CATALOG / "Mascot/Build1"
+ICON_DIR = APP_CATALOG / "AppIcon.appiconset"
+WIDGET_DIR = REPO / "ios/LittleRhythmWidgets/Assets.xcassets/Mascot"
+DESIGN_DIR = REPO / "design/mascot/build1"
+RAW_BRANCH_PATH = "art/build1-raw:design/mascot/incoming/build1/"
+
+MAGENTA = np.array([1.0, 0.0, 1.0])
+DAY_BG = (0xFF, 0xF7, 0xEE)
+NIGHT_BG = (0x10, 0x14, 0x13)
+
+# Rig master canvas: every rig layer and S1 share one square crop of the 2048 frame so
+# floor line, scale and pivots stay identical across layers (brief 1.2).
+RIG_POINT_SIZE = 200  # @2x = 400 px, @3x = 600 px
+WIDGET_PX = (160, 240)  # @2x, @3x (spec: <= 240 px)
+LIVE_ACTIVITY_PX = (80, 120)  # @2x, @3x (spec: <= 120 px)
+ICON_PX = 1024
+
+# Eye regions in R1 2048-px coordinates (measured from R1/R5; centre x, y, radius x, y).
+# The full-opacity core (r < 0.8) covers the open eye of the base completely; the outer
+# 20% feathers into the face. Brows and nose stay outside so the base keeps them.
+EYES = {"left": (1128, 938, 75, 55), "right": (1437, 927, 55, 50)}
+EYE_SEARCH_PX = 12
+EYE_RING_MAX_DIFF = 0.06  # mean |grey diff| around the eyes after local registration
+GLOBAL_MAX_SHIFT_PX = 8
+GLOBAL_MIN_IOU = 0.97
+EAR_FEATHER_PX = 18  # cut-edge feather (2048-px space)
+
+# One night transform for every asset (brief Part 2 "Night versions"): work in linear
+# light; exposure x0.70; soft highlight knee y = x / (1 + 0.5x); warm moonlit tint
+# (R 1.00, G 0.94, B 0.85); 10% desaturation toward luminance.
+NIGHT_GRADE = {"exposure": 0.70, "knee": 0.5, "tint": (1.00, 0.94, 0.85), "desaturate": 0.10}
+
+MAGENTA_EXCESS_LIMIT = 0.06  # min(R,B) - G on edge pixels
+MAGENTA_EDGE_MAX_FRACTION = 0.005
+MASCOT_BUDGET_BYTES = 10 * 1024 * 1024
+
+BATCH1 = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "S1", "I1_light", "I2_dark", "I3_tinted"]
+NOT_IN_BATCH1 = {
+    "S2": "not processed: near-duplicate of S1, not a 2% inhale; R6 warps S1 in code",
+    "P1": "deferred to R4b (batch 2 still); pages have ruled lines",
+    "P2": "deferred to R4b (batch 2 still)",
+    "R8": "deferred to R4b (batch 2 still, V1 rest pose)",
+    "V1_wave": "deferred: fails QC (1280x720, 10 s, pink bg, audio); waits for video redo",
+    "V2_witness": "deferred: fails QC; waits for video redo",
+    "V3_curl": "deferred: fails QC (wrong ending); waits for video redo",
+    "V4_wake": "deferred: fails QC; waits for video redo",
+    "V5_reader": "deferred: fails QC; waits for video redo",
+    "V6_shelter": "deferred: fails QC; waits for video redo",
+}
+
+
+# ---------------------------------------------------------------- helpers
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_rgb(path: Path) -> np.ndarray:
+    return np.asarray(Image.open(path).convert("RGB"), dtype=np.float64) / 255.0
+
+
+def to_image(rgba: np.ndarray) -> Image.Image:
+    arr = np.clip(np.rint(rgba * 255.0), 0, 255).astype(np.uint8)
+    return Image.fromarray(arr, "RGBA" if arr.shape[-1] == 4 else "RGB")
+
+
+def mask_image(mask: np.ndarray) -> Image.Image:
+    return Image.fromarray(np.clip(np.rint(mask * 255), 0, 255).astype(np.uint8), "L")
+
+
+def from_mask_image(img: Image.Image) -> np.ndarray:
+    return np.asarray(img, dtype=np.float64) / 255.0
+
+
+def grow(mask: np.ndarray, px: int) -> np.ndarray:
+    """Binary dilation by roughly px pixels (square structuring element)."""
+    return from_mask_image(mask_image(mask).filter(ImageFilter.MaxFilter(2 * px + 1))) > 0.5
+
+
+def shrink(mask: np.ndarray, px: int) -> np.ndarray:
+    return from_mask_image(mask_image(mask).filter(ImageFilter.MinFilter(2 * px + 1))) > 0.5
+
+
+def blur(mask: np.ndarray, radius: float) -> np.ndarray:
+    return from_mask_image(mask_image(mask).filter(ImageFilter.GaussianBlur(radius)))
+
+
+def smoothstep(x: np.ndarray) -> np.ndarray:
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3 - 2 * x)
+
+
+def grey(rgb: np.ndarray) -> np.ndarray:
+    return rgb[..., 0] * 0.2126 + rgb[..., 1] * 0.7152 + rgb[..., 2] * 0.0722
+
+
+def shift(arr: np.ndarray, dx: int, dy: int) -> np.ndarray:
+    """Translate by (dx, dy) with zero fill."""
+    out = np.zeros_like(arr)
+    h, w = arr.shape[:2]
+    xs, xd = (slice(0, w - dx), slice(dx, w)) if dx >= 0 else (slice(-dx, w), slice(0, w + dx))
+    ys, yd = (slice(0, h - dy), slice(dy, h)) if dy >= 0 else (slice(-dy, h), slice(0, h + dy))
+    out[yd, xd] = arr[ys, xs]
+    return out
+
+
+def bbox(alpha: np.ndarray, thr: float = 0.5) -> tuple[int, int, int, int]:
+    ys, xs = np.nonzero(alpha > thr)
+    return int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())
+
+
+# ---------------------------------------------------------------- 1. key
+
+def key_magenta(rgb: np.ndarray, keep_islands: bool = False) -> np.ndarray:
+    """Colour-difference key. Every character colour has min(R,B) < G; #FF00FF has +1."""
+    m = np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1]
+    alpha = np.clip(1.0 - (m - 0.06) / 0.88, 0.0, 1.0)
+    alpha[alpha < 0.03] = 0.0
+    alpha[alpha > 0.97] = 1.0
+    safe = np.maximum(alpha, 1e-3)[..., None]
+    color = np.clip((rgb - (1.0 - alpha)[..., None] * MAGENTA) / safe, 0.0, 1.0)
+    # Despill: any leftover magenta cast is removed equally from R and B.
+    excess = np.clip(np.minimum(color[..., 0], color[..., 2]) - color[..., 1], 0.0, None)
+    color[..., 0] -= excess
+    color[..., 2] -= excess
+    if not keep_islands:
+        alpha = alpha * main_component(alpha)
+    color[alpha == 0] = 0.0
+    return np.dstack([color, alpha])
+
+
+def main_component(alpha: np.ndarray) -> np.ndarray:
+    """Keep the connected body (flood fill from its deepest point); drop stray flecks."""
+    solid = alpha > 0.02
+    core = shrink(solid, 12)
+    if not core.any():
+        core = solid
+    ys, xs = np.nonzero(core)
+    seed = (int(xs[len(xs) // 2]), int(ys[len(ys) // 2]))
+    img = mask_image(solid.astype(np.float64)).copy()  # fromarray images are read-only views
+    ImageDraw.floodfill(img, seed, 128)
+    return (np.asarray(img) == 128).astype(np.float64)
+
+
+# ---------------------------------------------------------------- 2. global alignment
+
+def align_global(ref_alpha: np.ndarray, alpha: np.ndarray) -> dict:
+    """Integer translation maximising silhouette IoU: coarse (/4) then fine (+-3)."""
+    def iou(a: np.ndarray, b: np.ndarray) -> float:
+        return float((a & b).sum() / max((a | b).sum(), 1))
+
+    ra, ta = ref_alpha > 0.5, alpha > 0.5
+    small_r, small_t = ra[::4, ::4], ta[::4, ::4]
+    best = max(((iou(small_r, shift(small_t, dx, dy)), dx, dy)
+                for dx in range(-6, 7) for dy in range(-6, 7)))
+    cx, cy = best[1] * 4, best[2] * 4
+    best = max(((iou(ra, shift(ta, cx + dx, cy + dy)), cx + dx, cy + dy)
+                for dx in range(-3, 4) for dy in range(-3, 4)))
+    return {"dx": best[1], "dy": best[2], "iou": round(best[0], 4)}
+
+
+def drift_outside(ref: np.ndarray, other: np.ndarray, exclude: np.ndarray) -> float:
+    body = (ref[..., 3] > 0.99) & (other[..., 3] > 0.99) & ~exclude
+    return round(float(np.abs(ref[..., :3] - other[..., :3]).mean(-1)[body].mean()), 4)
+
+
+# ---------------------------------------------------------------- 3. eye patches
+
+def ellipse_r(shape: tuple[int, int], cx: float, cy: float, rx: float, ry: float) -> np.ndarray:
+    yy, xx = np.mgrid[0:shape[0], 0:shape[1]]
+    return np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+
+
+def eye_patch(base: np.ndarray, target: np.ndarray) -> tuple[np.ndarray | None, dict]:
+    """Feathered eye layer from `target`, registered and colour-matched onto `base`."""
+    h, w = base.shape[:2]
+    layer = np.zeros_like(base)
+    report: dict = {}
+    ok = True
+    bg, tg = grey(base[..., :3]), grey(target[..., :3])
+    bg = from_mask_image(mask_image(bg).filter(ImageFilter.GaussianBlur(1.5)))
+    tg = from_mask_image(mask_image(tg).filter(ImageFilter.GaussianBlur(1.5)))
+    for name, (cx, cy, rx, ry) in EYES.items():
+        r = ellipse_r((h, w), cx, cy, rx, ry)
+        # Registration window: everything within 2.2 radii except the eye itself.
+        ring = (r > 1.0) & (r < 2.2) & (base[..., 3] > 0.99)
+        y0, y1 = int(cy - 2.4 * ry), int(cy + 2.4 * ry)
+        x0, x1 = int(cx - 2.4 * rx), int(cx + 2.4 * rx)
+        win = ring[y0:y1, x0:x1]
+        bwin = bg[y0:y1, x0:x1]
+        best = (9.0, 0, 0)
+        for dy in range(-EYE_SEARCH_PX, EYE_SEARCH_PX + 1):
+            for dx in range(-EYE_SEARCH_PX, EYE_SEARCH_PX + 1):
+                twin = tg[y0 - dy:y1 - dy, x0 - dx:x1 - dx]
+                d = float(np.abs(bwin - twin)[win].mean())
+                if d < best[0]:
+                    best = (d, dx, dy)
+        diff, dx, dy = best
+        moved = shift(target, dx, dy)
+        feather = 1.0 - smoothstep((r - 0.8) / 0.2)
+        near = (r > 0.8) & (r < 1.3) & (base[..., 3] > 0.99) & (moved[..., 3] > 0.99)
+        offset = base[..., :3][near].mean(0) - moved[..., :3][near].mean(0)
+        patch_rgb = np.clip(moved[..., :3] + offset, 0.0, 1.0)
+        a = feather * moved[..., 3] * base[..., 3]
+        layer[..., :3] = np.where((a > 0)[..., None], patch_rgb, layer[..., :3])
+        layer[..., 3] = np.maximum(layer[..., 3], a)
+        passed = diff <= EYE_RING_MAX_DIFF and max(abs(dx), abs(dy)) < EYE_SEARCH_PX
+        ok &= passed
+        report[name] = {"dx": dx, "dy": dy, "ring_diff": round(diff, 4),
+                        "colour_offset": [round(float(v), 4) for v in offset], "pass": passed}
+    return (layer if ok else None), report
+
+
+# ---------------------------------------------------------------- 4. ears
+
+def clean_ear(ear: np.ndarray) -> tuple[np.ndarray, dict]:
+    """Feather only the post-cut edges and soften stepped edges.
+
+    The natural ear silhouette is closed by the dark outline, so a boundary pixel that is
+    light (cream stem, peach inner ear, spine flecks) can only be a hand cut from R1. Those
+    cut edges fade over EAR_FEATHER_PX so the stem blends into the head; outline stays crisp.
+    """
+    solid = ear[..., 3] > 0.5
+    boundary = solid & grow(~solid, 2)
+    light = solid & (grey(ear[..., :3]) > 0.40)
+    light = grow(shrink(light, 3), 3)  # opening: drop the thin light antialias rim of the outline
+    cut_front = boundary & light
+    # Distance (in px) from the cut, by repeated 3x3 dilation inside a tight crop.
+    x0, y0, x1, y1 = bbox(ear[..., 3], 0.02)
+    pad = EAR_FEATHER_PX + 4
+    sl = (slice(max(y0 - pad, 0), y1 + pad), slice(max(x0 - pad, 0), x1 + pad))
+    front = cut_front[sl]
+    dist = np.full(front.shape, float(EAR_FEATHER_PX))
+    dist[front] = 0.0
+    reach = front.copy()
+    for step in range(1, EAR_FEATHER_PX + 1):
+        reach = grow(reach, 1)
+        dist[reach & (dist > step)] = step
+    fade = np.ones(ear.shape[:2])
+    fade[sl] = smoothstep(dist / EAR_FEATHER_PX)
+    out = ear.copy()
+    out[..., 3] = ear[..., 3] * fade
+    # Soften hard binary (non-antialiased) natural edges by ~1 px before downscale.
+    out[..., 3] = np.minimum(out[..., 3], blur(out[..., 3], 1.0) * 1.15)
+    out[..., :3][out[..., 3] == 0] = 0.0
+    ys, xs = np.nonzero(cut_front)
+    pivot = (float(xs.mean()), float(ys.mean())) if len(xs) else (float(x0), float(y1))
+    return out, {"cut_edge_px": int(cut_front.sum()), "pivot_2048": [round(pivot[0], 1), round(pivot[1], 1)]}
+
+
+# ---------------------------------------------------------------- 5. night grade
+
+def srgb_to_linear(c: np.ndarray) -> np.ndarray:
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def linear_to_srgb(c: np.ndarray) -> np.ndarray:
+    c = np.clip(c, 0.0, 1.0)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+
+
+def night_grade(rgba: np.ndarray) -> np.ndarray:
+    g = NIGHT_GRADE
+    lin = srgb_to_linear(rgba[..., :3]) * g["exposure"]
+    lin = lin / (1.0 + g["knee"] * lin)
+    lin = lin * np.array(g["tint"])
+    lum = (lin * np.array([0.2126, 0.7152, 0.0722])).sum(-1, keepdims=True)
+    lin = lin * (1 - g["desaturate"]) + lum * g["desaturate"]
+    out = rgba.copy()
+    out[..., :3] = linear_to_srgb(lin)
+    return out
+
+
+# ---------------------------------------------------------------- 6. export
+
+def rig_crop(alphas: list[np.ndarray]) -> tuple[int, int, int, int]:
+    boxes = [bbox(a) for a in alphas]
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+    side = max(x1 - x0, y1 - y0) + 2 * 48
+    side += side % 2
+    cx = (x0 + x1) // 2
+    top = y1 + 48 - side  # floor sits 48 px above the bottom edge of the crop
+    return cx - side // 2, top, cx + side // 2, top + side
+
+
+def resize_premultiplied(rgba: np.ndarray, size: int) -> Image.Image:
+    img = to_image(rgba).convert("RGBa").resize((size, size), Image.LANCZOS)
+    return img.convert("RGBA")
+
+
+def write_png(img: Image.Image, path: Path) -> int:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path, "PNG", optimize=True)
+    return path.stat().st_size
+
+
+def contents(images: list[dict], template: bool = False) -> dict:
+    body: dict = {"images": images, "info": {"author": "xcode", "version": 1}}
+    if template:
+        body["properties"] = {"template-rendering-intent": "template"}
+    return body
+
+
+def write_json(path: Path, body: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(body, indent=2) + "\n")
+
+
+def write_imageset(folder: Path, name: str, variants: dict[str, np.ndarray], sizes: tuple[int, int],
+                   template: bool = False) -> dict:
+    """variants: {"any": rgba} or {"any": day, "dark": night}; sizes = (@2x px, @3x px)."""
+    iset = folder / f"{name}.imageset"
+    images, total = [], 0
+    for appearance, rgba in variants.items():
+        for scale, px in zip(("2x", "3x"), sizes):
+            suffix = "" if appearance == "any" else f"_{appearance}"
+            fname = f"{name}{suffix}@{scale}.png"
+            total += write_png(resize_premultiplied(rgba, px), iset / fname)
+            entry: dict = {"filename": fname, "idiom": "universal", "scale": scale}
+            if appearance == "dark":
+                entry["appearances"] = [{"appearance": "luminosity", "value": "dark"}]
+            images.append(entry)
+    write_json(iset / "Contents.json", contents(images, template))
+    return {"imageset": str(iset.relative_to(REPO)), "bytes": total, "px": list(sizes)}
+
+
+def silhouette(rgba: np.ndarray) -> np.ndarray:
+    """Tinted/accented template: white, alpha keeps a little inner light/dark detail."""
+    light = grey(rgba[..., :3])
+    a = rgba[..., 3] * (0.35 + 0.65 * smoothstep((light - 0.15) / 0.75))
+    return np.dstack([np.ones(rgba.shape[:2] + (3,)), a])
+
+
+def crop(rgba: np.ndarray, box: tuple[int, int, int, int]) -> np.ndarray:
+    x0, y0, x1, y1 = box
+    h, w = rgba.shape[:2]
+    out = np.zeros((y1 - y0, x1 - x0, rgba.shape[2]))
+    sx0, sy0, sx1, sy1 = max(x0, 0), max(y0, 0), min(x1, w), min(y1, h)
+    out[sy0 - y0:sy1 - y0, sx0 - x0:sx1 - x0] = rgba[sy0:sy1, sx0:sx1]
+    return out
+
+
+def composite(layers: list[np.ndarray]) -> np.ndarray:
+    out = np.zeros_like(layers[0])
+    for layer in layers:
+        a = layer[..., 3:4]
+        out_a = a + out[..., 3:4] * (1 - a)
+        rgb = layer[..., :3] * a + out[..., :3] * out[..., 3:4] * (1 - a)
+        out[..., :3] = np.where(out_a > 0, rgb / np.maximum(out_a, 1e-6), 0)
+        out[..., 3:4] = out_a
+    return out
+
+
+def normalise_icon_bg(rgb: np.ndarray, target: tuple[int, int, int], flatten: float) -> tuple[np.ndarray, dict]:
+    """Shift the generated background to the spec colour, flattening its noise."""
+    border = np.concatenate([rgb[:48].reshape(-1, 3), rgb[-48:].reshape(-1, 3),
+                             rgb[:, :48].reshape(-1, 3), rgb[:, -48:].reshape(-1, 3)])
+    bg = np.median(border, 0)
+    noise = float(border.std(0).mean())
+    t = np.array(target) / 255.0
+    d = np.abs(rgb - bg).max(-1)
+    w = 1.0 - smoothstep((d - 0.04) / 0.08)
+    shifted = rgb + (t - bg) * w[..., None]
+    out = shifted * (1 - flatten * w[..., None]) + t * (flatten * w[..., None])
+    return np.clip(out, 0, 1), {"bg_before": "#%02X%02X%02X" % tuple(np.rint(bg * 255).astype(int)),
+                                "bg_after": "#%02X%02X%02X" % target, "bg_noise_before": round(noise, 4)}
+
+
+def subject_width(rgb: np.ndarray, bg: tuple[int, int, int]) -> float:
+    d = np.abs(rgb - np.array(bg) / 255.0).max(-1) > 0.12
+    cols = np.nonzero(d[int(rgb.shape[0] * 0.25):].any(0))[0]
+    return round(float((cols.max() - cols.min()) / rgb.shape[1]), 3) if len(cols) else 0.0
+
+
+# ---------------------------------------------------------------- 7. checks
+
+def fringe_report(rgba_img: Image.Image) -> dict:
+    a = np.asarray(rgba_img, dtype=np.float64) / 255.0
+    alpha = a[..., 3]
+    edge = (alpha > 0.1) & (alpha < 0.9)
+    excess = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]
+    frac_layer = float((excess[edge] > MAGENTA_EXCESS_LIMIT).mean()) if edge.any() else 0.0
+    result = {"edge_px": int(edge.sum()), "layer_magenta_fraction": round(frac_layer, 5)}
+    for label, bgc in (("on_FFF7EE", DAY_BG), ("on_101413", NIGHT_BG)):
+        comp = a[..., :3] * alpha[..., None] + (np.array(bgc) / 255.0) * (1 - alpha[..., None])
+        ex = np.minimum(comp[..., 0], comp[..., 2]) - comp[..., 1]
+        result[label] = round(float((ex[edge] > MAGENTA_EXCESS_LIMIT).mean()) if edge.any() else 0.0, 5)
+    result["pass"] = max(frac_layer, result["on_FFF7EE"], result["on_101413"]) <= MAGENTA_EDGE_MAX_FRACTION
+    return result
+
+
+def tree_bytes(folder: Path) -> int:
+    return sum(p.stat().st_size for p in folder.rglob("*.png")) if folder.exists() else 0
+
+
+# ---------------------------------------------------------------- contact sheet
+
+def tile(img: Image.Image, bgc: tuple[int, int, int], size: int, label: str) -> Image.Image:
+    canvas = Image.new("RGB", (size, size + 22), (255, 255, 255))
+    inner = Image.new("RGBA", (size, size), bgc + (255,))
+    im = img.convert("RGBA").copy()
+    im.thumbnail((size, size), Image.LANCZOS)
+    inner.alpha_composite(im, ((size - im.width) // 2, (size - im.height) // 2))
+    canvas.paste(inner.convert("RGB"), (0, 0))
+    ImageDraw.Draw(canvas).text((4, size + 5), label, fill=(40, 40, 40))
+    return canvas
+
+
+def contact_sheet(rows: list[list[tuple[str, Image.Image, tuple[int, int, int]]]], path: Path) -> None:
+    size, gap = 220, 8
+    cols = max(len(r) for r in rows)
+    sheet = Image.new("RGB", (cols * (size + gap) + gap, len(rows) * (size + 22 + gap) + gap), (236, 233, 228))
+    for ri, row in enumerate(rows):
+        for ci, (label, img, bgc) in enumerate(row):
+            sheet.paste(tile(img, bgc, size, label), (gap + ci * (size + gap), gap + ri * (size + 22 + gap)))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(path, "PNG", optimize=True)
+
+
+# ---------------------------------------------------------------- main
+
+def run(src: Path, check_only: bool, date: str) -> int:
+    missing = [n for n in BATCH1 if not (src / f"{n}.png").exists()]
+    if missing:
+        print(f"FAIL missing sources in {src}: {', '.join(missing)}")
+        return 2
+    hashes = {n: sha256(src / f"{n}.png") for n in BATCH1}
+    raw = {n: load_rgb(src / f"{n}.png") for n in BATCH1}
+    keyed = {n: key_magenta(raw[n]) for n in ["R1", "R2", "R3", "R4", "R5", "S1"]}
+    keyed["R6"] = key_magenta(raw["R6"], keep_islands=False)
+    keyed["R7"] = key_magenta(raw["R7"], keep_islands=False)
+    failures: list[str] = []
+    items: dict[str, dict] = {}
+
+    r1 = keyed["R1"]
+    for n in ["R1", "R2", "R3", "R4", "R5", "S1"]:
+        x0, y0, x1, y1 = bbox(keyed[n][..., 3])
+        items[n] = {"source": RAW_BRANCH_PATH + f"{n}.png", "sha256": hashes[n],
+                    "height_pct": round((y1 - y0) / 20.48, 1), "floor_pct": round(y1 / 20.48, 1),
+                    "centre_x_pct": round((x0 + x1) / 2 / 20.48, 1)}
+
+    # 2. global alignment of R-stills to R1
+    eye_zone = np.zeros(r1.shape[:2], bool)
+    for cx, cy, rx, ry in EYES.values():
+        eye_zone |= ellipse_r(r1.shape[:2], cx, cy, rx, ry) < 1.3
+    aligned = {"R1": r1}
+    for n in ["R2", "R3", "R4", "R5"]:
+        g = align_global(r1[..., 3], keyed[n][..., 3])
+        aligned[n] = shift(keyed[n], g["dx"], g["dy"])
+        g["drift_outside_eyes"] = drift_outside(r1, aligned[n], eye_zone)
+        g["pass"] = max(abs(g["dx"]), abs(g["dy"])) <= GLOBAL_MAX_SHIFT_PX and g["iou"] >= GLOBAL_MIN_IOU
+        items[n]["align_to_R1"] = g
+        if not g["pass"]:
+            failures.append(f"{n}: global alignment to R1 failed {g}")
+
+    base = aligned["R5"]
+
+    # 3. eye patches on the clean plate
+    layers: dict[str, np.ndarray] = {}
+    for n, part in (("R2", "eyes_half"), ("R3", "eyes_closed"), ("R4", "eyes_happy")):
+        layer, rep = eye_patch(base, aligned[n])
+        items[n]["eye_patch"] = rep
+        if layer is None:
+            items[n]["decision"] = ("rejected for rig: face does not register to R1/R5 "
+                                    "(head turned, eyes moved); regenerate as an edit of R1")
+            print(f"REJECT {n}: {rep}")
+        else:
+            layers[part] = layer
+            items[n]["decision"] = "accepted (pending founder visual approval)"
+
+    # 4. ears
+    ear_meta = {}
+    for n, part in (("R6", "ear_left"), ("R7", "ear_right")):
+        ear, meta = clean_ear(keyed[n])
+        layers[part] = ear
+        ear_meta[part] = meta
+        x0, y0, x1, y1 = bbox(keyed[n][..., 3])
+        items[n] = {"source": RAW_BRANCH_PATH + f"{n}.png", "sha256": hashes[n],
+                    "bbox_2048": [x0, y0, x1, y1], **meta,
+                    "decision": "accepted (pending founder visual approval)"}
+
+    layers["base"] = base
+    layers["idle"] = r1
+    layers["sleep"] = keyed["S1"]
+    for n in ("R1", "R5", "S1"):
+        items[n]["decision"] = "accepted (pending founder visual approval)"
+
+    box = rig_crop([r1[..., 3], base[..., 3], keyed["S1"][..., 3]])
+    side = box[2] - box[0]
+
+    def to_rig(px_xy: tuple[float, float]) -> list[float]:
+        return [round((px_xy[0] - box[0]) / side, 4), round((px_xy[1] - box[1]) / side, 4)]
+
+    rig = {k: crop(v, box) for k, v in layers.items()}
+    rig_night = {k: night_grade(v) for k, v in rig.items()}
+
+    outputs: list[dict] = []
+    fringe: dict[str, dict] = {}
+    rig_sizes = (RIG_POINT_SIZE * 2, RIG_POINT_SIZE * 3)
+    source_of = {"base": "R5", "idle": "R1", "sleep": "S1", "ear_left": "R6", "ear_right": "R7",
+                 "eyes_half": "R2", "eyes_closed": "R3", "eyes_happy": "R4"}
+    for part in ["idle", "base", "ear_left", "ear_right", "eyes_half", "eyes_closed", "eyes_happy", "sleep"]:
+        if part not in rig:
+            continue
+        for tod, data in (("day", rig[part]), ("night", rig_night[part])):
+            name = f"mascot_rig_{part}_{tod}"
+            img3 = resize_premultiplied(data, rig_sizes[1])
+            fringe[name] = fringe_report(img3)
+            if not fringe[name]["pass"]:
+                failures.append(f"{name}: magenta fringe {fringe[name]}")
+            if not check_only:
+                info = write_imageset(RIG_DIR, name, {"any": data}, rig_sizes)
+                outputs.append({**info, "name": name, "from": source_of[part], "fringe": fringe[name]})
+
+    # Extension assets (widgets <= 240 px, Live Activity <= 120 px, Tinted template).
+    ext = {
+        "mascot_widget_idle": ({"any": rig["idle"], "dark": rig_night["idle"]}, WIDGET_PX, False, "R1"),
+        "mascot_widget_sleep": ({"any": rig["sleep"], "dark": rig_night["sleep"]}, WIDGET_PX, False, "S1"),
+        "mascot_widget_idle_tinted": ({"any": silhouette(rig["idle"])}, WIDGET_PX, True, "R1"),
+        "mascot_widget_sleep_tinted": ({"any": silhouette(rig["sleep"])}, WIDGET_PX, True, "S1"),
+        "mascot_liveactivity_sleep": ({"any": rig["sleep"], "dark": rig_night["sleep"]}, LIVE_ACTIVITY_PX, False, "S1"),
+    }
+    if not check_only:
+        for name, (variants, sizes, template, src_name) in ext.items():
+            info = write_imageset(WIDGET_DIR, name, variants, sizes, template)
+            outputs.append({**info, "name": name, "from": src_name})
+
+    # AppIcon (2048 -> 1024, spec backgrounds, no alpha).
+    icon_specs = {
+        "I1_light": ("AppIcon-1024.png", DAY_BG, 0.0, None),
+        "I2_dark": ("AppIcon-Dark-1024.png", NIGHT_BG, 0.85, "dark"),
+        "I3_tinted": ("AppIcon-Tinted-1024.png", (0, 0, 0), 0.85, "tinted"),
+    }
+    icon_imgs: dict[str, Image.Image] = {}
+    icon_entries = []
+    for n, (fname, target, flatten, appearance) in icon_specs.items():
+        rgb = raw[n]
+        if n == "I3_tinted":
+            rgb = np.repeat(grey(rgb)[..., None], 3, -1)
+        fixed, meta = normalise_icon_bg(rgb, target, flatten)
+        img = to_image(fixed).resize((ICON_PX, ICON_PX), Image.LANCZOS)
+        if n == "I3_tinted":
+            img = img.convert("L").convert("RGB")
+        icon_imgs[n] = img
+        items[n] = {"source": RAW_BRANCH_PATH + f"{n}.png", "sha256": hashes[n], **meta,
+                    "subject_width_pct": subject_width(fixed, target), "size": [ICON_PX, ICON_PX],
+                    "decision": "accepted (pending founder visual approval)"}
+        entry: dict = {"filename": fname, "idiom": "universal", "platform": "ios", "size": "1024x1024"}
+        if appearance:
+            entry["appearances"] = [{"appearance": "luminosity", "value": appearance}]
+        icon_entries.append(entry)
+        if not check_only:
+            size = write_png(img, ICON_DIR / fname)
+            outputs.append({"name": fname, "imageset": str((ICON_DIR / fname).relative_to(REPO)),
+                            "bytes": size, "from": n})
+    if not check_only:
+        write_json(ICON_DIR / "Contents.json", contents(icon_entries))
+        write_json(RIG_DIR / "Contents.json", {"info": {"author": "xcode", "version": 1}})
+        write_json(WIDGET_DIR.parent / "Contents.json", {"info": {"author": "xcode", "version": 1}})
+        write_json(WIDGET_DIR / "Contents.json", {"info": {"author": "xcode", "version": 1}})
+
+    # Budgets: every mascot PNG the app and its extension ship.
+    mascot_total = tree_bytes(APP_CATALOG / "Mascot") + tree_bytes(WIDGET_DIR)
+    budget = {"mascot_bytes": mascot_total, "limit_bytes": MASCOT_BUDGET_BYTES,
+              "pass": mascot_total <= MASCOT_BUDGET_BYTES,
+              "widget_max_px": max(WIDGET_PX), "live_activity_max_px": max(LIVE_ACTIVITY_PX)}
+    if not budget["pass"]:
+        failures.append(f"budget: {budget}")
+
+    pivots = {part: to_rig(tuple(meta["pivot_2048"])) for part, meta in ear_meta.items()}
+    rig_meta = {
+        "crop_2048": list(box), "point_size": RIG_POINT_SIZE,
+        "floor_y": to_rig((0, bbox(r1[..., 3])[3]))[1],
+        "ear_pivots_unit": pivots,
+        "eye_centres_unit": {k: to_rig((v[0], v[1])) for k, v in EYES.items()},
+        "layer_order": ["base", "ear_left", "ear_right", "eyes_half | eyes_closed | eyes_happy"],
+        "note": "All rig layers share one canvas; draw them at the same frame. idle = R1 still "
+                "(Reduce Motion / static frame); base = R5 clean plate aligned to R1.",
+    }
+
+    for n, why in NOT_IN_BATCH1.items():
+        items[n] = {"decision": why}
+
+    manifest = {
+        "tool": f"scripts/mascot/process_build1_art.py {TOOL_VERSION}",
+        "libs": {"Pillow": PIL.__version__, "numpy": np.__version__},
+        "date": date, "batch": "1 (stills + icons)",
+        "night_grade": NIGHT_GRADE, "rig": rig_meta, "budget": budget,
+        "items": items, "outputs": outputs, "failures": failures,
+        "format_note": "PNG (HEIC with alpha is only needed for clip frames, R4b).",
+    }
+
+    if not check_only:
+        write_json(DESIGN_DIR / "manifest.json", manifest)
+        rows = []
+        rows.append([(f"{p} day", to_image(rig[p]), DAY_BG) for p in ["idle", "base", "ear_left", "ear_right", "sleep"]])
+        rows.append([(f"{p} night", to_image(rig_night[p]), NIGHT_BG) for p in ["idle", "base", "ear_left", "ear_right", "sleep"]])
+        composed = {s: composite([rig["base"], rig["ear_left"], rig["ear_right"]] + ([rig[s]] if s else []))
+                    for s in [None, "eyes_half", "eyes_closed"] + (["eyes_happy"] if "eyes_happy" in rig else [])}
+        rows.append([(f"rig {s or 'open'}", to_image(c), DAY_BG) for s, c in composed.items()]
+                    + [("R1 reference", to_image(rig["idle"]), DAY_BG)])
+        face = (int(side * 0.45), int(side * 0.28), int(side * 0.85), int(side * 0.55))
+        rows.append([(f"face {s or 'open'}", to_image(c).crop(face), DAY_BG) for s, c in composed.items()]
+                    + [("face night closed", to_image(composite([rig_night["base"], rig_night["eyes_closed"]])).crop(face), NIGHT_BG)])
+        rows.append([("icon light", icon_imgs["I1_light"], DAY_BG), ("icon dark", icon_imgs["I2_dark"], NIGHT_BG),
+                     ("icon tinted", icon_imgs["I3_tinted"], (0, 0, 0)),
+                     ("widget tinted", to_image(silhouette(rig["sleep"])), (60, 90, 140)),
+                     ("icon @60px", icon_imgs["I1_light"].resize((60, 60), Image.LANCZOS), DAY_BG)])
+        contact_sheet(rows, DESIGN_DIR / "contact_sheet.png")
+
+    print(json.dumps({"budget": budget, "rig": rig_meta,
+                      "alignment": {n: items[n].get("align_to_R1") for n in ["R2", "R3", "R4", "R5"]},
+                      "eyes": {n: items[n].get("eye_patch") for n in ["R2", "R3", "R4"]},
+                      "fringe_worst": max((v["layer_magenta_fraction"], k) for k, v in fringe.items())},
+                     indent=1))
+    if failures:
+        print("SELF-CHECK FAIL:\n  " + "\n  ".join(failures))
+        return 1
+    print("SELF-CHECK PASS")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--src", type=Path, required=True, help="folder with the raw batch-1 PNGs")
+    ap.add_argument("--check", action="store_true", help="run self-checks without writing outputs")
+    ap.add_argument("--date", default=dt.date.today().isoformat())
+    args = ap.parse_args()
+    return run(args.src, args.check, args.date)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -3,7 +3,7 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-11-29`
+- **Last Updated (UTC):** `2026-11-30`
 - **Verified `main` Head:** Includes `#77`, `#72`, `#78`, `#79`, `#80`, `#81`, `#84`–`#87` (`Pastel skin` `ADR-031`), `#82` (`Roadmap S1`), `#88`, `#89`, `#90` (`Roadmap S2`), `#94` (`Build #1 Redesign R0` `ADR-034`), `#95` (`Build #1 Redesign R1`), and `#93` (`Roadmap S3` no silent in-memory fallback) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; automatic PR compile/tests & manual simulator previews wired in `codemagic.yaml`)**
 
@@ -11,6 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
+| **#97** | `claude/build1-redesign-r4-b7x52h` | **Claude Code** *(Build #1 Redesign R4 batch 1 · `ADR-034`)* | Art intake: `process_build1_art.py`, rig layers `Mascot/Build1/`, widget-extension mascot catalog, AppIcon Any/Dark/Tinted, `design/mascot/build1/` manifest + contact sheet (`0` Swift) | Pushed; founder visual review + Codemagic pending |
 | **#83** | `feat/premium-polish-session-3` | *(Parked — Account A/B)* | Premium Polish Session 3 — native grouped Settings, Note to the maker device footer & `UXFrictionStore` (needs rebase + ADR renumber later) | Parked |
 
 ## Recently Merged PRs
