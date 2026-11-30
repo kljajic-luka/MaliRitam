@@ -89,6 +89,7 @@ core_catalog_files = [
     ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter.swift",
     ios_root / "LittleRhythmCore/Sources/RhythmContent/FamilyPostcardFormatter.swift",
     ios_root / "LittleRhythmCore/Sources/RhythmContent/RitamExportBuilder.swift",
+    ios_root / "LittleRhythmCore/Sources/RhythmSharedBridge/LiveActivityPhase.swift",
 ]
 
 swift_files = [p for sdir in swift_dirs for p in sorted(sdir.rglob("*.swift"))] + core_catalog_files

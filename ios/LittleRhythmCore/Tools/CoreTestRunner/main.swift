@@ -1166,9 +1166,24 @@ private enum CoreTestRunner {
                 "neutralStopLabel",
                 "Button(intent: StopSleepLiveActivityIntent())",
                 "frame(minWidth: 44, minHeight: 44)",
-                "Zaustavi"
+                "timerInterval:",
+                "resolvedDisplayPhase",
+                "compactTrailingMinWidth"
             ] {
                 try check(widgetText.contains(token), "SleepLiveActivityWidget.swift missing '\(token)'")
+            }
+
+            let livePhaseURL = iosRootURL.appendingPathComponent(
+                "LittleRhythmCore/Sources/RhythmSharedBridge/LiveActivityPhase.swift"
+            )
+            let livePhaseText = try String(contentsOf: livePhaseURL, encoding: .utf8)
+            for token in [
+                "mascot_liveactivity_sleep",
+                "Završi san",
+                "više od 8 h",
+                "Tačno vreme vidiš u aplikaciji"
+            ] {
+                try check(livePhaseText.contains(token), "LiveActivityPhase.swift missing '\(token)'")
             }
 
             // v2 (M3/M4) surface contract: dual Live Activities, privacy-safe widget, zero-PII diagnostics,

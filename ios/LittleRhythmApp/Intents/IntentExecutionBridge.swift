@@ -138,7 +138,8 @@ enum IntentExecutionBridge {
             await SleepLiveActivityController().sync(
                 activeSleep: home.activeSleep,
                 preferences: prefs,
-                timeZone: timeZone
+                timeZone: timeZone,
+                scheduleInProcessTransition: false
             )
             await FeedLiveActivityController().sync(
                 activeFeed: home.activeFeed,

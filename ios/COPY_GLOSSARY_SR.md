@@ -57,7 +57,10 @@ All primary user-facing text is **Serbian Ekavica in Latin script (`sr-Latn`)** 
 | `science.header.title` | `Nauka koja donosi mir` | `Science that brings calm` | General developmental science |
 | `science.decoder.title` | `Da li je ovo normalno?` | `Is this normal?` | Interactive Blumberg sleep-behavior reference |
 | `science.disclaimer` | `Opšte naučne informacije o ranom razvoju — nisu zamena za savet pedijatra.` | `General developmental science — not a substitute for pediatric advice.` | Mandatory Layer-2 separation |
-| `liveActivity.sleep.stop` | `Zaustavi` | `Stop` | Neutral Lock Screen Sleep Live Activity action |
+| `liveActivity.sleep.started` | `Spava od %@` | `Sleeping since %@` | Neutral Lock Screen Sleep Live Activity start line (flagged for proofreader, R3) |
+| `liveActivity.sleep.calmFinalHeadline` | `Spava od %@ · više od 8 h` | `Sleeping since %@ · over 8 h` | Calm final Lock Screen line after 7 h 45 m (flagged for proofreader, R3) |
+| `liveActivity.sleep.calmFinalFootnote` | `Tačno vreme vidiš u aplikaciji` | `Exact time is in the app` | Calm final Lock Screen guidance after 7 h 45 m (flagged for proofreader, R3) |
+| `liveActivity.sleep.stop` | `Završi san` | `End sleep` | Neutral Lock Screen Sleep Live Activity action (flagged for proofreader, R3) |
 | `liveActivity.feed.switch` | `Promeni` | `Switch` | Neutral Lock Screen Feed Live Activity side switch |
 | `liveActivity.feed.save` | `Sačuvaj` | `Save` | Neutral Lock Screen Feed Live Activity save action |
 | `handoff.disclaimer` | `Ovo su samo zabeleženi unosi, ne ceo pregled dana.` | `These are recorded observations only, not a complete daily record.` | Required on `Za smenu` & shares |

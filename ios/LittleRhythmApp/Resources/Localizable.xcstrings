@@ -5007,19 +5007,74 @@
         }
       }
     },
-    "liveActivity.sleep.stop": {
+    "liveActivity.sleep.calmFinalFootnote": {
+      "comment": "Flagged for sr-Latn proofreader (Build #1 R3)",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stop"
+            "value": "Exact time is in the app"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaustavi"
+            "value": "Tačno vreme vidiš u aplikaciji"
+          }
+        }
+      }
+    },
+    "liveActivity.sleep.calmFinalHeadline": {
+      "comment": "Flagged for sr-Latn proofreader (Build #1 R3)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleeping since %@ · over 8 h"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spava od %@ · više od 8 h"
+          }
+        }
+      }
+    },
+    "liveActivity.sleep.started": {
+      "comment": "Flagged for sr-Latn proofreader (Build #1 R3)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleeping since %@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spava od %@"
+          }
+        }
+      }
+    },
+    "liveActivity.sleep.stop": {
+      "comment": "Flagged for sr-Latn proofreader (Build #1 R3)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End sleep"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Završi san"
           }
         }
       }
