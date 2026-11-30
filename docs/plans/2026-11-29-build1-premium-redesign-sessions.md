@@ -28,7 +28,7 @@
 | R1 | Colour, depth, grain and type foundations | Antigravity · Codex | R0 | ✅ Merged | #95 |
 | R2 | Motion tokens + 6 haptic patterns | Codex · Claude Code | R0 | ⏳ Next | — |
 | R3 | Live Activity 8-hour rule + Lock Screen hedgehog | Codex · Claude Code | R0 | Waiting | — |
-| R4 | Art intake & processing (batch 1: stills + icon; batch 2: clips) | Claude Code · founder (visual) | art from founder | Waiting for art | — |
+| R4 | Art intake & processing (batch 1: stills + icon; batch 2: clips) | Claude Code · founder (visual) | art from founder | 🔄 Batch 1 processed, in review (R4 still to regenerate); R4b waits for the video redo | branch `claude/build1-redesign-r4-b7x52h` |
 | R5 | Home redesign (thumb zone, hero, bubble, night toggle) | Claude Code · Codex | R1, R2 | Waiting | — |
 | R6 | Hedgehog engine (rig, belly warp, blink, moods, clips, tap) | Claude Code · Codex | R4 batch 1, R5 | Waiting | — |
 | R7 | Ritam Concept C (may split R7a ring / R7b strip + a11y) | Codex · Claude Code | R1, R2 | Waiting | — |

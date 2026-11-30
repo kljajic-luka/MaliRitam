@@ -2,32 +2,35 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Build #1 redesign plan](plans/2026-11-29-build1-premium-redesign-sessions.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md)
 
-- **Handoff:** 2026-11-29 · Antigravity (`Account A` / docs sync `Account C`) · `main` at `35ff889` (**Session R1 `#95` + Roadmap S3 `#93` merged**)
+- **Handoff:** 2026-11-30 · Claude Code · branch `claude/build1-redesign-r4-b7x52h` off `main` `23cd45f` (**Session R4, batch 1: art intake for stills + icons**)
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
 
-## Completed (Session R1 `#95` + Roadmap S3 `#93` + Cleanup)
+## Completed (Session R4, batch 1)
 
-1. **Session R1 (`#95`, commit `a91caed`):** Build #1 colour, depth, paper grain, and `Nauka` New York serif foundations (`ADR-034`, `Founder Decision #22`):
-   - Updated `NurseryPalette` Day/Night tokens (feed ink `#7A3518`, butter `#F7EED4`, surface `#FFFFFF`, Night ink `#D2CEC4`, Night muted `#A8A59E`, Night L1/L2 `#1A1F1E`/`#232927` + rims, thumb-zone log pad fill/edge/high-contrast-edge/ink tokens, floating fallback `#FFFBF6`/`#232927`), `UINavigationBar`/`UISegmentedControl` appearance in `LittleRhythmApp.swift`, and `LatestLedgerWidget.swift` palette parity.
-   - Added pure `RitamSurfaceTokens` & `RitamSurfaceStyleResolver` in `LittleRhythmCore` (`DesignTokens.swift`) with Linux-verified Swift Testing coverage (`DesignTokensTests.swift`), including sRGB-composited Increase Contrast edges (`>= 3.0:1`).
-   - Added `RitamSurfaces.swift` (`ritamCardSurface`, `ritamFloatingSurface` with iOS 26 Liquid Glass + Reduce Transparency fallback, `ritamSheetPresentation` Night L2 `#232927` + `0.5 pt` rim, `ritamPaperGrain` / `ritamCanvasBackground`) + `PaperGrain.metal` (Day only, off at night and with Reduce Transparency), wired across tabs, `UndoBannerView`, `CaptureSheetScaffold`, and shared sheet presenters.
-   - Switched `Nauka` article body paragraphs to New York serif (`.system(.body, design: .serif)`) with scaled line spacing while preserving rounded titles; extended `scripts/lint-copy.py` WCAG AA & Increase Contrast edge audits.
-   - Passed cross-tool independent review (Codex findings fixed in `6de18d3`) and green Codemagic `Mali Ritam — iOS PR Check`.
-2. **Roadmap S3 (`#93`, commit `35ff889`):** No silent in-memory fallback on disk failure (`StorageAvailabilityState`, `StorageUnavailableView`, `canPersistUserWrites` write gates, private `NSError.code` logging + `lint-copy.py` guard, honest `"unknown"` `schemaVersion`). Passed fresh-context independent review + mandatory D4 Data-safety checklist and green Codemagic `Mali Ritam — iOS PR Check`.
-3. **PR Cleanup:** Closed parked Swift Playgrounds draft `#67`; kept `#83` (`feat/premium-polish-session-3`) parked for later.
+1. **`scripts/mascot/process_build1_art.py`** (Pillow + numpy, runs on Linux). It covers the magenta key with unmix and despill, alignment that registers scale-matched stills instead of hard-failing, registered and colour-matched eye patches, cleanup of the post-cut ear fringe, one documented night grade, premultiplied export, widget, Live Activity and Tinted variants, the AppIcon, and self-checks (alignment, magenta fringe on `#FFF7EE` and `#101413`, ≤ 10 MB mascot budget).
+2. **Outputs.** Several new locations, all compiled by Codemagic:
+   - Rig layers in `Assets.xcassets/Mascot/Build1/`: `mascot_rig_{idle,base,ear_left,ear_right,eyes_half,eyes_closed,sleep}_{day,night}`.
+   - A new widget-extension catalog, `ios/LittleRhythmWidgets/Assets.xcassets/Mascot/` (widget ≤ 240 px, Live Activity ≤ 120 px, Tinted templates). `project.yml` is unchanged.
+   - `AppIcon.appiconset` now has Any, Dark and the new Tinted slot.
+   - `design/mascot/build1/` holds `manifest.json`, `contact_sheet.png` and the README (decisions, rig contract for R6, re-run steps).
+3. **Founder art decisions:**
+   - **R4 (happy eyes) is rejected for the rig.** The head turns toward profile, so the eyes don't register. Regenerate it as an edit of R1 that changes only the eyes and cheeks.
+   - S2 is not processed (it is a near-duplicate of S1).
+   - P1, P2, R8 and V1–V6 are deferred to R4b. The videos still fail QC.
 
 ## Verification
 
-- **PASS (Linux on combined `main` `35ff889`):** `./scripts/check.sh` (`lint-copy.py`, `check-docs-drift.py`, `test-hooks.py`, `check-site.py`, strict `swift-format`/`SwiftLint`, and `swift test --package-path ios/LittleRhythmCore --parallel` green).
-- **PASS (macOS CI):** Codemagic `Mali Ritam — iOS PR Check` green on both `#95` (`6de18d3`) and `#93` (`b28554f`) before squash merge (admin override used solely for billing-frozen GitHub Actions Tier 1–3 until ~1 Dec).
-- **`BLOCKED (no Mac — iPad/iPhone only)`:** Manual Codemagic `ios-screenshots` Day/Night/AX5 captures.
-- **`BLOCKED (needs TestFlight on iPhone)`:** Physical iPhone 3 a.m. OLED glare, paper grain feel, and Class A lock/unlock storage recovery (collected for R10/S8 founder iPhone pass).
+- **PASS (Linux):** `python3 scripts/mascot/process_build1_art.py --src <raw> --check` prints `SELF-CHECK PASS`. R2/R3 eye registration was within 1 px, ring diff ≤ 0.02. Zero magenta-fringe edge pixels. The mascot total is within budget; sizes are in `manifest.json`.
+- **PASS (Linux):** `./scripts/check.sh`. Swift and SwiftLint are `BLOCKED` here because there is no toolchain, and there are no Swift changes.
+- **PENDING:** Codemagic `ios-pr-check` asset-catalog compile, once a PR exists.
+- **PENDING (founder, iPhone):** approve or reject each item on `design/mascot/build1/contact_sheet.png`.
+- **`BLOCKED (needs device)`:** the AppIcon at 29–60 pt and in Tinted mode on the Home Screen.
 
 ## Next Single Mission
 
-- **R2 (Codex · reviewer Claude Code):** `Codex — Run Session R2 of docs/plans/2026-11-29-build1-premium-redesign-sessions.md.`
-- **Founder, in parallel:** generate art batch 1 (brief Part 5 priority), check it, keep originals in iCloud Drive → `Mali Ritam/Build1 art/`, then start R4 in Claude Code with the files attached.
+- **Founder:** review the contact sheet and regenerate **R4** as an R1 edit (eyes and cheeks only). Videos: redo V1–V6 per the batch-2 notes in the art README, at 1080×1080, true magenta, exact durations, no audio.
+- **Code:** `Codex — Run Session R2 of docs/plans/2026-11-29-build1-premium-redesign-sessions.md.` R6 can use the rig now. Happy eyes fall back as described in `design/mascot/build1/README.md`.
 
 ## Do not touch
 
-`legacy-web/**`, SQLite schema/storage/backup code (zero DDL), signing secrets.
+`legacy-web/**`, SQLite schema/storage/backup code (zero DDL), signing secrets, raw art (it stays on `art/build1-raw` / iCloud, never on `main`).

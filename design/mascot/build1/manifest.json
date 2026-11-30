@@ -1,0 +1,624 @@
+{
+  "tool": "scripts/mascot/process_build1_art.py 1.0.0",
+  "libs": {
+    "Pillow": "13.0.0",
+    "numpy": "2.5.3"
+  },
+  "date": "2026-11-30",
+  "batch": "1 (stills + icons)",
+  "night_grade": {
+    "exposure": 0.7,
+    "knee": 0.5,
+    "tint": [
+      1.0,
+      0.94,
+      0.85
+    ],
+    "desaturate": 0.1
+  },
+  "rig": {
+    "crop_2048": [
+      202,
+      250,
+      1822,
+      1870
+    ],
+    "point_size": 200,
+    "floor_y": 0.9574,
+    "ear_pivots_unit": {
+      "ear_left": [
+        0.4706,
+        0.3443
+      ],
+      "ear_right": [
+        0.7779,
+        0.3193
+      ]
+    },
+    "eye_centres_unit": {
+      "left": [
+        0.5716,
+        0.4247
+      ],
+      "right": [
+        0.7623,
+        0.4179
+      ]
+    },
+    "layer_order": [
+      "base",
+      "ear_left",
+      "ear_right",
+      "eyes_half | eyes_closed | eyes_happy"
+    ],
+    "note": "All rig layers share one canvas; draw them at the same frame. idle = R1 still (Reduce Motion / static frame); base = R5 clean plate aligned to R1."
+  },
+  "budget": {
+    "mascot_bytes": 4934259,
+    "limit_bytes": 10485760,
+    "pass": true,
+    "widget_max_px": 240,
+    "live_activity_max_px": 120
+  },
+  "items": {
+    "R1": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/R1.png",
+      "sha256": "7f7fdd5af222d965a7b23e26df9f0b8876be6513169328cf90d1bdb0a0fb6d57",
+      "height_pct": 71.8,
+      "floor_pct": 87.9,
+      "centre_x_pct": 50.0,
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "R2": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/R2.png",
+      "sha256": "fb4a74f95a4d4fe7226f565057907e1989c792a2ccc61bb4bbf7584f6663058d",
+      "height_pct": 71.9,
+      "floor_pct": 87.9,
+      "centre_x_pct": 50.0,
+      "align_to_R1": {
+        "dx": 0,
+        "dy": 0,
+        "iou": 0.9986,
+        "drift_outside_eyes": 0.0205,
+        "pass": true
+      },
+      "eye_patch": {
+        "left": {
+          "dx": 0,
+          "dy": 1,
+          "ring_diff": 0.0101,
+          "colour_offset": [
+            0.003,
+            -0.0141,
+            -0.0123
+          ],
+          "pass": true
+        },
+        "right": {
+          "dx": 0,
+          "dy": 0,
+          "ring_diff": 0.0183,
+          "colour_offset": [
+            0.0062,
+            -0.0097,
+            -0.0036
+          ],
+          "pass": true
+        }
+      },
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "R3": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/R3.png",
+      "sha256": "a6313424a158e23649d0eef6eeac02ba6ef70d5e79838e34f80c0b30e8337ddb",
+      "height_pct": 71.8,
+      "floor_pct": 87.9,
+      "centre_x_pct": 50.0,
+      "align_to_R1": {
+        "dx": 0,
+        "dy": 0,
+        "iou": 0.9989,
+        "drift_outside_eyes": 0.0171,
+        "pass": true
+      },
+      "eye_patch": {
+        "left": {
+          "dx": 0,
+          "dy": 0,
+          "ring_diff": 0.0032,
+          "colour_offset": [
+            0.0009,
+            0.0035,
+            0.0074
+          ],
+          "pass": true
+        },
+        "right": {
+          "dx": 0,
+          "dy": 0,
+          "ring_diff": 0.0062,
+          "colour_offset": [
+            -0.0017,
+            0.0013,
+            0.0049
+          ],
+          "pass": true
+        }
+      },
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "R4": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/R4.png",
+      "sha256": "709d1406451e61a114866d7046895ce5a685f2ebb5e91622119f2df0ad0bc1d3",
+      "height_pct": 72.0,
+      "floor_pct": 88.0,
+      "centre_x_pct": 50.0,
+      "align_to_R1": {
+        "dx": -2,
+        "dy": -1,
+        "iou": 0.982,
+        "drift_outside_eyes": 0.0401,
+        "pass": true
+      },
+      "eye_patch": {
+        "left": {
+          "dx": -12,
+          "dy": -12,
+          "ring_diff": 0.066,
+          "colour_offset": [
+            0.0641,
+            0.0787,
+            0.0869
+          ],
+          "pass": false
+        },
+        "right": {
+          "dx": 12,
+          "dy": 12,
+          "ring_diff": 0.1279,
+          "colour_offset": [
+            -0.0,
+            0.0146,
+            0.0348
+          ],
+          "pass": false
+        }
+      },
+      "decision": "rejected for rig: face does not register to R1/R5 (head turned, eyes moved); regenerate as an edit of R1"
+    },
+    "R5": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/R5.png",
+      "sha256": "3ea9f24e7c4381efac4c312c273873a05f5527400b5aebd618bd32322631ed3a",
+      "height_pct": 71.8,
+      "floor_pct": 87.9,
+      "centre_x_pct": 50.0,
+      "align_to_R1": {
+        "dx": 0,
+        "dy": 0,
+        "iou": 0.9935,
+        "drift_outside_eyes": 0.0208,
+        "pass": true
+      },
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "S1": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/S1.png",
+      "sha256": "e39e49fc3ebe9c0b0712dd02128431b323abea56d1ad746fae6fed4b640ab070",
+      "height_pct": 74.4,
+      "floor_pct": 89.0,
+      "centre_x_pct": 49.4,
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "R6": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/R6.png",
+      "sha256": "097dc3f8e70b244d16ae48a9e2c6ba0122db295157fc0dc2885f331012e54f9f",
+      "bbox_2048": [
+        812,
+        663,
+        994,
+        852
+      ],
+      "cut_edge_px": 530,
+      "pivot_2048": [
+        964.4,
+        807.7
+      ],
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "R7": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/R7.png",
+      "sha256": "4be37101c3b8c6e1f99a20e5a35acc1582387aa73baee8118cae1187ea96d794",
+      "bbox_2048": [
+        1457,
+        646,
+        1550,
+        816
+      ],
+      "cut_edge_px": 277,
+      "pivot_2048": [
+        1462.2,
+        767.3
+      ],
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "I1_light": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/I1_light.png",
+      "sha256": "762d0f689aa0c9c23a2e3588708fd27f9161886a8d142398ec1ee656fe6a7751",
+      "bg_before": "#FCF5EA",
+      "bg_after": "#FFF7EE",
+      "bg_noise_before": 0.0027,
+      "subject_width_pct": 0.607,
+      "size": [
+        1024,
+        1024
+      ],
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "I2_dark": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/I2_dark.png",
+      "sha256": "24e024df2f07173269fd0bd969c2f065d99740999ce86ccf504e5171ab90f3b4",
+      "bg_before": "#141817",
+      "bg_after": "#101413",
+      "bg_noise_before": 0.0025,
+      "subject_width_pct": 0.608,
+      "size": [
+        1024,
+        1024
+      ],
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "I3_tinted": {
+      "source": "art/build1-raw:design/mascot/incoming/build1/I3_tinted.png",
+      "sha256": "9c3c9cf3753a35e90ef36b0de2b324472e49031b72f319c7105a42e5f66664f6",
+      "bg_before": "#000000",
+      "bg_after": "#000000",
+      "bg_noise_before": 0.0007,
+      "subject_width_pct": 0.534,
+      "size": [
+        1024,
+        1024
+      ],
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "S2": {
+      "decision": "not processed: near-duplicate of S1, not a 2% inhale; R6 warps S1 in code"
+    },
+    "P1": {
+      "decision": "deferred to R4b (batch 2 still); pages have ruled lines"
+    },
+    "P2": {
+      "decision": "deferred to R4b (batch 2 still)"
+    },
+    "R8": {
+      "decision": "deferred to R4b (batch 2 still, V1 rest pose)"
+    },
+    "V1_wave": {
+      "decision": "deferred: fails QC (1280x720, 10 s, pink bg, audio); waits for video redo"
+    },
+    "V2_witness": {
+      "decision": "deferred: fails QC; waits for video redo"
+    },
+    "V3_curl": {
+      "decision": "deferred: fails QC (wrong ending); waits for video redo"
+    },
+    "V4_wake": {
+      "decision": "deferred: fails QC; waits for video redo"
+    },
+    "V5_reader": {
+      "decision": "deferred: fails QC; waits for video redo"
+    },
+    "V6_shelter": {
+      "decision": "deferred: fails QC; waits for video redo"
+    }
+  },
+  "outputs": [
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_idle_day.imageset",
+      "bytes": 539797,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_idle_day",
+      "from": "R1",
+      "fringe": {
+        "edge_px": 2354,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_idle_night.imageset",
+      "bytes": 474220,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_idle_night",
+      "from": "R1",
+      "fringe": {
+        "edge_px": 2354,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_base_day.imageset",
+      "bytes": 512155,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_base_day",
+      "from": "R5",
+      "fringe": {
+        "edge_px": 2485,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_base_night.imageset",
+      "bytes": 448850,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_base_night",
+      "from": "R5",
+      "fringe": {
+        "edge_px": 2485,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_ear_left_day.imageset",
+      "bytes": 17892,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_ear_left_day",
+      "from": "R6",
+      "fringe": {
+        "edge_px": 514,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_ear_left_night.imageset",
+      "bytes": 16962,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_ear_left_night",
+      "from": "R6",
+      "fringe": {
+        "edge_px": 514,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_ear_right_day.imageset",
+      "bytes": 10811,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_ear_right_day",
+      "from": "R7",
+      "fringe": {
+        "edge_px": 345,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_ear_right_night.imageset",
+      "bytes": 10287,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_ear_right_night",
+      "from": "R7",
+      "fringe": {
+        "edge_px": 345,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_half_day.imageset",
+      "bytes": 15230,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_eyes_half_day",
+      "from": "R2",
+      "fringe": {
+        "edge_px": 647,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_half_night.imageset",
+      "bytes": 14959,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_eyes_half_night",
+      "from": "R2",
+      "fringe": {
+        "edge_px": 647,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_closed_day.imageset",
+      "bytes": 14858,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_eyes_closed_day",
+      "from": "R3",
+      "fringe": {
+        "edge_px": 647,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_closed_night.imageset",
+      "bytes": 14464,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_eyes_closed_night",
+      "from": "R3",
+      "fringe": {
+        "edge_px": 647,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_sleep_day.imageset",
+      "bytes": 661851,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_sleep_day",
+      "from": "S1",
+      "fringe": {
+        "edge_px": 2606,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_sleep_night.imageset",
+      "bytes": 584604,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_sleep_night",
+      "from": "S1",
+      "fringe": {
+        "edge_px": 2606,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmWidgets/Assets.xcassets/Mascot/mascot_widget_idle.imageset",
+      "bytes": 195593,
+      "px": [
+        160,
+        240
+      ],
+      "name": "mascot_widget_idle",
+      "from": "R1"
+    },
+    {
+      "imageset": "ios/LittleRhythmWidgets/Assets.xcassets/Mascot/mascot_widget_sleep.imageset",
+      "bytes": 245422,
+      "px": [
+        160,
+        240
+      ],
+      "name": "mascot_widget_sleep",
+      "from": "S1"
+    },
+    {
+      "imageset": "ios/LittleRhythmWidgets/Assets.xcassets/Mascot/mascot_widget_idle_tinted.imageset",
+      "bytes": 44118,
+      "px": [
+        160,
+        240
+      ],
+      "name": "mascot_widget_idle_tinted",
+      "from": "R1"
+    },
+    {
+      "imageset": "ios/LittleRhythmWidgets/Assets.xcassets/Mascot/mascot_widget_sleep_tinted.imageset",
+      "bytes": 57628,
+      "px": [
+        160,
+        240
+      ],
+      "name": "mascot_widget_sleep_tinted",
+      "from": "S1"
+    },
+    {
+      "imageset": "ios/LittleRhythmWidgets/Assets.xcassets/Mascot/mascot_liveactivity_sleep.imageset",
+      "bytes": 77749,
+      "px": [
+        80,
+        120
+      ],
+      "name": "mascot_liveactivity_sleep",
+      "from": "S1"
+    },
+    {
+      "name": "AppIcon-1024.png",
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "bytes": 831585,
+      "from": "I1_light"
+    },
+    {
+      "name": "AppIcon-Dark-1024.png",
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Dark-1024.png",
+      "bytes": 438887,
+      "from": "I2_dark"
+    },
+    {
+      "name": "AppIcon-Tinted-1024.png",
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Tinted-1024.png",
+      "bytes": 237752,
+      "from": "I3_tinted"
+    }
+  ],
+  "failures": [],
+  "format_note": "PNG (HEIC with alpha is only needed for clip frames, R4b)."
+}
