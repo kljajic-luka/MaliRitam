@@ -22,7 +22,16 @@ extension ResolvedMotionCurve {
     }
 }
 
-extension ResolvedMotion { public var animation: Animation? { curve.swiftUIAnimation } }
+extension ResolvedMotion {
+    public var animation: Animation? { curve.swiftUIAnimation }
+    public var exitAnimation: Animation? { exitCurve?.swiftUIAnimation }
+    public var tabPillAnimation: Animation? { tabPillCurve?.swiftUIAnimation }
+
+    /// Resolves touch-down (`100/120 ms` easeOut) vs release (`180/220 ms` bounce 0; `140 ms` easeOut under RM).
+    public func pressAnimation(isPressed: Bool) -> Animation? {
+        isPressed ? animation : (exitAnimation ?? animation)
+    }
+}
 
 private struct CalmMotionModifier<Value: Equatable>: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -30,7 +39,10 @@ private struct CalmMotionModifier<Value: Equatable>: ViewModifier {
     let token: MotionToken
     let value: Value
     func body(content: Content) -> some View {
-        let animation = MotionResolver.resolve(token, reduceMotion: reduceMotion, clock: clock).animation
+        let resolved = MotionResolver.resolve(token, reduceMotion: reduceMotion, clock: clock)
+        let animation = resolved.animation.map {
+            resolved.entryDelaySeconds > 0 ? $0.delay(resolved.entryDelaySeconds) : $0
+        }
         content.animation(animation, value: value)
     }
 }
@@ -38,6 +50,12 @@ private struct CalmMotionModifier<Value: Equatable>: ViewModifier {
 extension View {
     public func motion<Value: Equatable>(_ token: MotionToken, value: Value) -> some View {
         modifier(CalmMotionModifier(token: token, value: value))
+    }
+
+    public func tactilePressEffect(isPressed: Bool, resolved: ResolvedMotion) -> some View {
+        scaleEffect(isPressed ? resolved.scaleOnPress : 1.0)
+            .opacity(isPressed ? resolved.opacityOnPress : 1.0)
+            .animation(resolved.pressAnimation(isPressed: isPressed), value: isPressed)
     }
 
     public func motionClock(_ clock: any Clock) -> some View { environment(\.motionClock, clock) }

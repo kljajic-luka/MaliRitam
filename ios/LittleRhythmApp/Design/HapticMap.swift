@@ -1,7 +1,7 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Named ADR-024 / ADR-025 tactile events routed through one settings-gated wrapper.
+/// Named Build #1 (`ADR-034`, Spec §5) tactile events routed through one settings-gated wrapper.
 public enum HapticEvent: Hashable, Sendable {
     case selection
     case tabChange
@@ -10,6 +10,9 @@ public enum HapticEvent: Hashable, Sendable {
     case sleepStarted
     case sleepStopped
     case undo
+    case swipeDetent
+    case keepsakeBloom
+    case hedgehogPurr
     case padPressIn
     case scrubberDetent
     case destructiveConfirm
@@ -17,26 +20,36 @@ public enum HapticEvent: Hashable, Sendable {
 
     var sensoryFeedback: SensoryFeedback? {
         switch self {
-        case .selection: return .selection
-        case .tabChange: return .impact(weight: .light)
         case .destructiveConfirm: return .warning
         case .error: return .error
-        case .feedSaved, .diaperSaved, .sleepStarted, .sleepStopped, .undo, .padPressIn, .scrubberDetent: return nil
+        case .selection, .tabChange, .feedSaved, .diaperSaved, .sleepStarted, .sleepStopped,
+            .undo, .swipeDetent, .keepsakeBloom, .hedgehogPurr, .padPressIn, .scrubberDetent:
+            return nil
+        }
+    }
+
+    private var pattern: HapticPatternKind? {
+        switch self {
+        case .selection, .tabChange: return .selectTick
+        case .feedSaved, .diaperSaved, .sleepStopped: return .logCommit
+        case .sleepStarted: return .timerLatch
+        case .undo: return .undoSoft
+        case .swipeDetent: return .swipeDetent
+        case .keepsakeBloom: return .keepsakeBloom
+        case .hedgehogPurr: return .hedgehogPurr
+        case .padPressIn, .scrubberDetent, .destructiveConfirm, .error: return nil
         }
     }
 
     @MainActor
     func playCoreHaptic(using engine: NurseryHaptics, enabled: Bool, clock: (any Clock)? = nil) {
         guard enabled else { return }
-        switch self {
-        case .feedSaved: engine.playFeedSaved(enabled: true, clock: clock)
-        case .diaperSaved: engine.playDiaperSaved(enabled: true, clock: clock)
-        case .sleepStarted: engine.playSleepStarted(enabled: true, clock: clock)
-        case .sleepStopped: engine.playSleepStopped(enabled: true, clock: clock)
-        case .undo: engine.playUndoRewind(enabled: true, clock: clock)
-        case .padPressIn: engine.playPrimaryPadPressIn(enabled: true, clock: clock)
-        case .scrubberDetent: engine.playScrubberDetent(enabled: true, clock: clock)
-        case .selection, .tabChange, .destructiveConfirm, .error: break
+        if let pattern {
+            engine.play(pattern, enabled: true, clock: clock)
+        } else if self == .padPressIn {
+            engine.playPrimaryPadPressIn(enabled: true, clock: clock)
+        } else if self == .scrubberDetent {
+            engine.playScrubberDetent(enabled: true, clock: clock)
         }
     }
 }
