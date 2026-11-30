@@ -24,7 +24,8 @@ struct HomeRedesignR5Tests {
     ) -> MorningSummary? {
         MorningSummary.build(
             events: events, now: belgrade(day: 30, hour: hour, minute: minute),
-            timeZone: belgradeTZ, resolvedTheme: theme, hasActiveTimer: activeTimer
+            timeZone: belgradeTZ, resolvedTheme: theme, hasActiveTimer: activeTimer,
+            babyId: BabyProfile.defaultBabyId
         )
     }
 
@@ -142,6 +143,24 @@ struct HomeRedesignR5Tests {
         )
         let feedOnly = try #require(morning([feedEvent], hour: 8, minute: 15))
         #expect(SerbianFormatter.formatMorningBubble(feedOnly, locale: .srLatn) == "Dobro jutro. Noćas 1 podoj.")
+
+        let fiveWakings = MorningSummary(wakingsCount: 5, longestSleepSeconds: 2 * 3_600, nightFeedCount: 0)
+        #expect(
+            SerbianFormatter.formatMorningBubble(fiveWakings, locale: .srLatn)
+                == "Dobro jutro. Noćas 5 buđenja, najduži san 2 h."
+        )
+        let fiveFeeds = MorningSummary(wakingsCount: 0, longestSleepSeconds: nil, nightFeedCount: 5)
+        #expect(SerbianFormatter.formatMorningBubble(fiveFeeds, locale: .srLatn) == "Dobro jutro. Noćas 5 podoja.")
+
+        var deletedSleep = sleepEvent(
+            start: belgrade(day: 29, hour: 22, minute: 0), end: belgrade(day: 30, hour: 4, minute: 0)
+        )
+        deletedSleep.deletedAtUtc = belgrade(day: 30, hour: 5)
+        let otherBabySleep = sleepEvent(
+            start: belgrade(day: 29, hour: 22, minute: 0), end: belgrade(day: 30, hour: 4, minute: 0),
+            babyId: UUID()
+        )
+        #expect(morning([deletedSleep, otherBabySleep], hour: 8, minute: 15) == nil)
     }
 
     @Test("HomeDanasSummary separates wet diapers (.wet/.both) from dirty-only diapers")

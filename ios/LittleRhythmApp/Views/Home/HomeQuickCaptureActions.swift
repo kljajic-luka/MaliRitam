@@ -24,7 +24,7 @@ struct HomeQuickCaptureActions: View {
     @Environment(\.motionClock) private var clock
 
     var body: some View {
-        let stacked = dynamicTypeSize >= .accessibility3
+        let stacked = dynamicTypeSize.isAccessibilitySize
         let selectMotion = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
         VStack(spacing: 0) {
             NotebookHairlineDivider(palette: palette)
@@ -42,7 +42,7 @@ struct HomeQuickCaptureActions: View {
             .animation(selectMotion.animation, value: showFeedPadHint)
             .padding(.horizontal, NotebookSpacing.screenInset).padding(.vertical, NotebookSpacing.xs)
         }
-        .background(palette.background.opacity(0.96))
+        .background(palette.background)
         .background {
             GeometryReader { proxy in
                 Color.clear.preference(key: HomePinnedDockHeightKey.self, value: proxy.size.height)
@@ -96,7 +96,7 @@ struct HomeQuickCaptureActions: View {
                 title: sleepTitle, tokens: sleepTokens, palette: palette, stacked: stacked
             )
         }
-        .buttonStyle(BedsidePadButtonStyle())
+        .buttonStyle(BedsidePadButtonStyle(playsPressInHaptic: !hasActiveSleep))
         .disabled(hasActiveSleep && isSubmitting)
         .holdForTimerAction(
             isEnabled: !hasActiveSleep, title: l10n.homeStartSleepTimerMenuAction,
@@ -129,7 +129,7 @@ private struct HomeLogPadLabel: View {
                 VStack(spacing: NotebookSpacing.xxs) {
                     iconView
                     Text(title).titleRounded(.subheadline, weight: .bold).foregroundStyle(tokens.ink)
-                        .lineLimit(1).minimumScaleFactor(0.82)
+                        .lineLimit(1).minimumScaleFactor(0.75)
                 }
                 .padding(.horizontal, NotebookSpacing.xs).padding(.vertical, NotebookSpacing.xs)
                 .frame(maxWidth: .infinity, minHeight: BedsideDeckMetrics.padMinHeight)

@@ -148,7 +148,7 @@ struct HomeHeroCard: View {
             if let volumeMl = lastFeed.volumeMl {
                 return SerbianFormatter.formatVolume(ml: volumeMl, unit: volumeUnit, locale: l10n.locale)
             }
-            return summary.lastRecordedBreastSide.map { "\(l10n.homeHeroBreastLabel), \(l10n.sideName($0))" }
+            return summary.lastRecordedBreastSide.map { "\(l10n.feedLastSideMemory) \(l10n.sideName($0))" }
         }
     }
 }

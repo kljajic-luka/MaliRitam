@@ -14,8 +14,8 @@ public struct HomeView: View {
     let isCaptureSheetOpen: Bool
     let onOpenCapture: (CaptureSheetKind) -> Void
     let onOpenUtility: (UtilitySheetKind) -> Void
+    let onToggleTheme: () -> Void
 
-    @Environment(\.colorScheme) private var systemColorScheme
     @State private var hasAppeared = HomeLaunchAppearanceState.hasAnimatedFirstAppear
     @State private var insightIndex = 0
     @State private var isBrainInsightExpanded = true
@@ -27,13 +27,15 @@ public struct HomeView: View {
     public init(
         store: AppStore, palette: NurseryPalette, isCaptureSheetOpen: Bool = false,
         onOpenCapture: @escaping (CaptureSheetKind) -> Void,
-        onOpenUtility: @escaping (UtilitySheetKind) -> Void = { _ in }
+        onOpenUtility: @escaping (UtilitySheetKind) -> Void = { _ in },
+        onToggleTheme: @escaping () -> Void = {}
     ) {
         self.store = store
         self.palette = palette
         self.isCaptureSheetOpen = isCaptureSheetOpen
         self.onOpenCapture = onOpenCapture
         self.onOpenUtility = onOpenUtility
+        self.onToggleTheme = onToggleTheme
     }
 
     private var l10n: L10n { store.l10n }
@@ -103,10 +105,8 @@ public struct HomeView: View {
             VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
                 HomeHeaderBar(
                     title: headerTitle, ageChip: ageChipLabel(now: now, timeZone: timeZone, locale: locale),
-                    l10n: l10n, palette: palette
-                ) {
-                    Task { await store.cycleQuickTheme(systemIsDark: systemColorScheme == .dark) }
-                }
+                    l10n: l10n, palette: palette, onToggleTheme: onToggleTheme
+                )
                 heroSection(
                     summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
                 )
@@ -227,6 +227,14 @@ private struct HomeHeaderBar: View {
     var body: some View {
         let isNight = palette.resolvedTheme == .night
         let toggleLabel = isNight ? l10n.homeThemeSwitchToDayAction : l10n.homeThemeSwitchToNightAction
+        let toggleBorderColor =
+            contrast == .increased
+            ? palette.primaryText.opacity(
+                isNight
+                    ? RitamSurfaceStyleResolver.nightIncreasedContrastEdgeOpacity
+                    : RitamSurfaceStyleResolver.dayIncreasedContrastEdgeOpacity
+            )
+            : palette.hairline
         HStack(alignment: .center, spacing: NotebookSpacing.sm) {
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 Text(title).titleRounded(.title2, weight: .bold).foregroundStyle(palette.primaryText)
@@ -252,10 +260,7 @@ private struct HomeHeaderBar: View {
                     .frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)
                     .background(Circle().fill(palette.surface))
                     .overlay(
-                        Circle().strokeBorder(
-                            palette.hairline.opacity(contrast == .increased ? 2.5 : 1.0),
-                            lineWidth: contrast == .increased ? 1.0 : 0.5
-                        )
+                        Circle().strokeBorder(toggleBorderColor, lineWidth: contrast == .increased ? 1.0 : 0.5)
                     )
             }
             .buttonStyle(PressableButtonStyle())

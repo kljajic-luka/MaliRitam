@@ -99,20 +99,25 @@ struct BedsidePadSurfaceModifier: ViewModifier {
 }
 
 struct BedsidePadButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View { PadBody(configuration: configuration) }
+    var playsPressInHaptic: Bool = true
+
+    func makeBody(configuration: Configuration) -> some View {
+        PadBody(configuration: configuration, playsPressInHaptic: playsPressInHaptic)
+    }
 
     private struct PadBody: View {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.motionClock) private var clock
         @State private var pressInTrigger = 0
         let configuration: Configuration
+        let playsPressInHaptic: Bool
 
         var body: some View {
             let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
             configuration.label
                 .tactilePressEffect(isPressed: configuration.isPressed, resolved: resolved)
                 .onChange(of: configuration.isPressed) { wasPressed, isPressed in
-                    if !wasPressed && isPressed { pressInTrigger += 1 }
+                    if playsPressInHaptic && !wasPressed && isPressed { pressInTrigger += 1 }
                 }
                 .haptic(.padPressIn, trigger: pressInTrigger)
         }

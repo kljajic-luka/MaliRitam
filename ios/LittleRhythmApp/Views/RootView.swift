@@ -2,21 +2,12 @@ import LittleRhythmCore
 import SwiftUI
 
 public enum CaptureSheetKind: String, Identifiable {
-    case feed
-    case diaper
-    case sleep
-    case editActiveSleep
+    case feed, diaper, sleep, editActiveSleep
     public var id: String { rawValue }
 }
 
 public enum UtilitySheetKind: String, Identifiable {
-    case handoff
-    case checkup
-    case postcard
-    case settings
-    case careManagement
-    case backupImport
-    case feedback
+    case handoff, checkup, postcard, settings, careManagement, backupImport, feedback
     public var id: String { rawValue }
 }
 
@@ -35,12 +26,24 @@ public struct RootView: View {
     @State private var pendingUtilitySheet: UtilitySheetKind?
     @State private var isRhythmSegmentsSheetPresented: Bool = false
     @State private var homePinnedDockHeight: CGFloat = 0
+    @State private var floatingTabBarHeight: CGFloat = RitamFloatingTabBar.defaultHeight
+    @State private var unforcedSystemIsDark: Bool?
 
     public init(store: AppStore) { self.store = store }
 
-    private var resolvedTheme: ResolvedTheme { store.resolvedTheme(systemIsDark: systemColorScheme == .dark) }
+    private var effectiveSystemIsDark: Bool { unforcedSystemIsDark ?? (systemColorScheme == .dark) }
+    private var resolvedTheme: ResolvedTheme { store.resolvedTheme(systemIsDark: effectiveSystemIsDark) }
     private var palette: NurseryPalette { NurseryPalette.palette(for: resolvedTheme) }
     private var l10n: L10n { store.l10n }
+    private var forcedColorScheme: ColorScheme? {
+        let hasOverride = store.preferences.quickThemeOverride?.isActive(at: store.currentNow) == true
+        if hasOverride || store.preferences.themePreference != .system { return palette.colorScheme }
+        return (resolvedTheme == .night && !effectiveSystemIsDark) ? .dark : nil
+    }
+    private var homeUndoBottomClearance: CGFloat {
+        let delta = (RitamFloatingTabBar.reservedBottomHeight - floatingTabBarHeight) + NotebookSpacing.sm
+        return max(0, delta + homePinnedDockHeight - NotebookSpacing.xs)
+    }
     private var hasOpenSheet: Bool {
         activeCaptureSheet != nil || activeUtilitySheet != nil || isRhythmSegmentsSheetPresented
     }
@@ -71,7 +74,9 @@ public struct RootView: View {
             }
             if store.isPrivacyShieldActive { privacyShieldOverlay }
         }
-        .preferredColorScheme(palette.colorScheme).tint(palette.accent)
+        .preferredColorScheme(forcedColorScheme).tint(palette.accent)
+        .onAppear { syncUnforcedSystemScheme(systemColorScheme) }
+        .onChange(of: systemColorScheme) { _, next in syncUnforcedSystemScheme(next) }
         .task {
             NurseryHaptics.shared.configure(clock: store.clock)
             await store.bootstrap()
@@ -85,6 +90,7 @@ public struct RootView: View {
         .onChange(of: scenePhase) { _, newPhase in
             store.isPrivacyShieldActive = (newPhase != .active)
             if newPhase == .active {
+                syncUnforcedSystemScheme(systemColorScheme)
                 NurseryHaptics.shared.configure(clock: store.clock)
                 NurseryHaptics.shared.prewarm(enabled: store.preferences.hapticsEnabled)
                 store.resumeUndoTimer()
@@ -127,11 +133,14 @@ public struct RootView: View {
                 VStack(spacing: NotebookSpacing.xs) {
                     UndoToastHost(
                         store: store, palette: palette,
-                        bottomClearanceOverride: store.selectedTab == .home ? homePinnedDockHeight : 0
+                        bottomClearanceOverride: store.selectedTab == .home ? homeUndoBottomClearance : 0
                     )
                     .zIndex(999)
                     RitamFloatingTabBar(selectedTab: $store.selectedTab, l10n: l10n, palette: palette)
                 }
+            }
+            .onPreferenceChange(RitamFloatingTabBarHeightKey.self) { height in
+                if height > 0 { floatingTabBarHeight = height }
             }
         }
         .haptic(.tabChange, trigger: store.selectedTab)
@@ -144,7 +153,7 @@ public struct RootView: View {
                 notebookNavigationChrome(title: "", inlineTitle: true) {
                     HomeView(
                         store: store, palette: palette, isCaptureSheetOpen: activeCaptureSheet != nil,
-                        onOpenCapture: openCapture, onOpenUtility: openUtility
+                        onOpenCapture: openCapture, onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
                     )
                 }
             case .rhythm:
@@ -243,7 +252,7 @@ extension RootView {
                 resolvedTheme == .night ? l10n.themeDayName : l10n.themeNightName,
                 systemImage: resolvedTheme == .night ? "sun.max" : "moon"
             ) {
-                Task { await store.cycleQuickTheme(systemIsDark: systemColorScheme == .dark) }
+                toggleQuickTheme()
             }
         } label: {
             toolbarIcon("ellipsis.circle")
@@ -257,6 +266,12 @@ extension RootView {
         .accessibilityLabel(l10n.screenSettingsTitle)
     }
 
+    private func toggleQuickTheme() { Task { await store.cycleQuickTheme(systemIsDark: effectiveSystemIsDark) } }
+
+    private func syncUnforcedSystemScheme(_ scheme: ColorScheme) {
+        if forcedColorScheme == nil { unforcedSystemIsDark = (scheme == .dark) }
+    }
+
     private func toolbarIcon(_ systemName: String) -> some View {
         Image(systemName: systemName).font(.body.weight(.regular)).foregroundStyle(palette.primaryText)
             .frame(width: 44, height: 44).accessibilityHidden(true)
@@ -264,36 +279,30 @@ extension RootView {
 
     private func openCapture(_ kind: CaptureSheetKind) {
         store.dismissError()
-        captureSheetDetent = .large
-        activeCaptureSheet = kind
+        (captureSheetDetent, activeCaptureSheet) = (.large, kind)
+    }
+
+    private func prepareUtility(_ utility: UtilitySheetKind) {
+        store.dismissError()
+        if utility == .postcard { (store.pendingPostcardDay, store.pendingPostcardFormat) = (nil, .text) }
     }
 
     private func openUtility(_ utility: UtilitySheetKind) {
-        store.dismissError()
-        if utility == .postcard {
-            store.pendingPostcardDay = nil
-            store.pendingPostcardFormat = .text
-        }
+        prepareUtility(utility)
         activeUtilitySheet = utility
     }
 
     private func handleUtilitySheetDismiss() {
         guard let next = pendingUtilitySheet else { return }
-        pendingUtilitySheet = nil
-        activeUtilitySheet = next
+        (pendingUtilitySheet, activeUtilitySheet) = (nil, next)
     }
 
     private func switchUtilitySheet(to next: UtilitySheetKind) {
-        store.dismissError()
-        if next == .postcard {
-            store.pendingPostcardDay = nil
-            store.pendingPostcardFormat = .text
-        }
+        prepareUtility(next)
         if activeUtilitySheet == nil {
             activeUtilitySheet = next
         } else {
-            pendingUtilitySheet = next
-            activeUtilitySheet = nil
+            (pendingUtilitySheet, activeUtilitySheet) = (next, nil)
         }
     }
 

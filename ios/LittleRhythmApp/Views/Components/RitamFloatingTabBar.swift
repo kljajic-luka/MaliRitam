@@ -7,6 +7,12 @@ struct HomePinnedDockHeightKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
+/// Reports the rendered height of `RitamFloatingTabBar` so `RootView` clears pinned Home pads accurately.
+struct RitamFloatingTabBarHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
 /// Groups floating Undo pill and tab bar in `GlassEffectContainer` on iOS 26 (`ADR-034`, Spec §3).
 struct RitamFloatingChromeContainer<Content: View>: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -24,13 +30,13 @@ struct RitamFloatingChromeContainer<Content: View>: View {
 /// Build #1 floating capsule tab bar (`ADR-034`, Spec §1, §3, §4, §6.1) consuming `tabPillAnimation`.
 struct RitamFloatingTabBar: View {
     static let reservedBottomHeight: CGFloat = 76
+    static let defaultHeight: CGFloat = 64
 
     @Binding var selectedTab: MainTab
     let l10n: L10n
     let palette: NurseryPalette
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.motionClock) private var clock
     @Namespace private var tabPillNamespace
 
@@ -54,10 +60,16 @@ struct RitamFloatingTabBar: View {
         HStack(spacing: NotebookSpacing.xxs) {
             ForEach(items) { item in tabButton(item: item, pillAnimation: tabMotion.tabPillAnimation) }
         }
+        .animation(tabMotion.tabPillAnimation, value: selectedTab)
         .padding(NotebookSpacing.xxs)
         .ritamFloatingSurface(palette: palette, in: Capsule())
         .padding(.horizontal, NotebookSpacing.screenInset)
         .padding(.bottom, NotebookSpacing.xs)
+        .background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: RitamFloatingTabBarHeightKey.self, value: proxy.size.height)
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isTabBar)
     }
@@ -72,13 +84,12 @@ struct RitamFloatingTabBar: View {
                 Image(systemName: isSelected ? "\(item.symbol).fill" : item.symbol)
                     .font(.subheadline.weight(isSelected ? .semibold : .regular))
                     .symbolRenderingMode(.hierarchical)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .accessibilityHidden(true)
-                if dynamicTypeSize < .accessibility3 {
-                    Text(item.title)
-                        .font(.footnote.weight(isSelected ? .semibold : .medium))
-                        .lineLimit(1).minimumScaleFactor(0.82)
-                }
+                Text(item.title)
+                    .font(.footnote.weight(isSelected ? .semibold : .medium))
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .lineLimit(1).minimumScaleFactor(0.75)
             }
             .foregroundStyle(isSelected ? palette.tintDelightInk : palette.secondaryText)
             .frame(maxWidth: .infinity, minHeight: 48).padding(.horizontal, NotebookSpacing.xxs)
