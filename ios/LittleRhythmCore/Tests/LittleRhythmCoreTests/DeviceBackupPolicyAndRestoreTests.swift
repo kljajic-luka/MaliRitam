@@ -38,14 +38,15 @@ struct DeviceBackupPolicyAndRestoreTests {
 
         let dirPerms = try FileManager.default.attributesOfItem(atPath: dir.path)[.posixPermissions] as? NSNumber
         #expect((dirPerms?.intValue ?? 0) & 0o777 == 0o700)
-        #expect(try queryPragmaText(at: dbURL, pragma: "journal_mode").lowercased() == "wal")
-        #expect(try queryPragmaInt(at: dbURL, pragma: "synchronous") == 2)
+        let durability = try await store.durabilityStatus()
+        #expect(durability.journalMode.lowercased() == "wal")
+        #expect(durability.synchronousMode == 2)
         #expect(FileManager.default.fileExists(atPath: dbURL.path + "-wal"))
 
         let auxURLs = try await writeAuxiliaryFiles(for: dbURL, in: dir, at: now)
         #if canImport(Darwin)
         #expect(try backupExcludedFlag(at: dbURL) == false)
-        try assertExistingSidecarsBackupFlag(for: dbURL, expectedExcluded: false)
+        try assertSidecarsBackupFlag(for: dbURL, expectedExcluded: false, requireWALExists: true)
         for excludedURL in auxURLs { #expect(try backupExcludedFlag(at: excludedURL) == true) }
         #else
         for excludedURL in auxURLs { #expect(FileManager.default.fileExists(atPath: excludedURL.path)) }
@@ -54,44 +55,48 @@ struct DeviceBackupPolicyAndRestoreTests {
 
     @Test("Legacy pre-S4 excluded install clears isExcludedFromBackup on DB, WAL/SHM & parent dir idempotently")
     func legacyExcludedInstallClearsFlagIdempotentlyOnLaunch() async throws {
-        let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
-        defer { try? FileManager.default.removeItem(at: dir) }
+        let (legacyDir, legacyDBURL) = SyntheticFixtures.makeTempDatabaseURL()
+        let (crashDir, crashDBURL) = SyntheticFixtures.makeTempDatabaseURL()
+        defer { try? FileManager.default.removeItem(at: legacyDir) }
+        defer { try? FileManager.default.removeItem(at: crashDir) }
 
         let now = belgradeDate(day: 30, hour: 3, minute: 10)
         let seeded = SyntheticFixtures.makeEvent(
             occurredAtUtc: now, payload: .feed(FeedDetails(method: .breast, breastSide: .left))
         )
 
+        // Copy DB + uncheckpointed WAL/SHM while legacyStore is STILL open (simulates iOS termination).
         do {
-            let legacyStore = try SQLiteEventStore(databaseURL: dbURL, excludeFromBackup: true)
+            let legacyStore = try SQLiteEventStore(databaseURL: legacyDBURL, excludeFromBackup: true)
             try await legacyStore.saveNewEvent(seeded)
+            #expect(FileManager.default.fileExists(atPath: legacyDBURL.path + "-wal"))
+            try copyDatabaseFilesForDeviceRestore(from: legacyDBURL, to: crashDBURL)
             #if canImport(Darwin)
-            #expect(try backupExcludedFlag(at: dbURL) == true)
-            try assertExistingSidecarsBackupFlag(for: dbURL, expectedExcluded: true)
-            try setBackupExcludedFlag(true, at: dir)
-            #expect(try backupExcludedFlag(at: dir) == true)
+            try markLegacyExcludedTree(dir: crashDir, dbURL: crashDBURL)
             #endif
         }
 
-        // Simulate S4 read-only launch with zero writes: old exclusion flags must clear immediately.
+        // Confirm pre-existing uncheckpointed -wal survives on disk before S4 read-only launch.
+        #expect(FileManager.default.fileExists(atPath: crashDBURL.path + "-wal"))
         do {
-            let upgraded = try SQLiteEventStore(databaseURL: dbURL)
+            let upgraded = try SQLiteEventStore(databaseURL: crashDBURL)
             #expect(upgraded.excludeFromBackup == false)
             #expect(try await upgraded.fetchActiveEvents().map(\.id) == [seeded.id])
+            #expect(FileManager.default.fileExists(atPath: crashDBURL.path + "-wal"))
             #if canImport(Darwin)
-            #expect(try backupExcludedFlag(at: dir) == false)
-            #expect(try backupExcludedFlag(at: dbURL) == false)
-            try assertExistingSidecarsBackupFlag(for: dbURL, expectedExcluded: false)
+            #expect(try backupExcludedFlag(at: crashDir) == false)
+            #expect(try backupExcludedFlag(at: crashDBURL) == false)
+            try assertSidecarsBackupFlag(for: crashDBURL, expectedExcluded: false, requireWALExists: true)
             #endif
         }
 
         // Second launch must be idempotent and leave database integrity intact.
-        let secondLaunch = try SQLiteEventStore(databaseURL: dbURL)
+        let secondLaunch = try SQLiteEventStore(databaseURL: crashDBURL)
         #expect(try await secondLaunch.fetchActiveEvents().map(\.id) == [seeded.id])
-        #expect(try queryPragmaText(at: dbURL, pragma: "integrity_check") == "ok")
+        #expect(try queryIntegrityCheck(at: crashDBURL) == "ok")
         #if canImport(Darwin)
-        #expect(try backupExcludedFlag(at: dbURL) == false)
-        try assertExistingSidecarsBackupFlag(for: dbURL, expectedExcluded: false)
+        #expect(try backupExcludedFlag(at: crashDBURL) == false)
+        try assertSidecarsBackupFlag(for: crashDBURL, expectedExcluded: false, requireWALExists: false)
         #endif
     }
 
@@ -162,6 +167,7 @@ extension DeviceBackupPolicyAndRestoreTests {
     private func writeAuxiliaryFiles(for dbURL: URL, in dir: URL, at now: Date) async throws -> [URL] {
         let snapshotURL = SQLiteEventStore.preMigrationSnapshotURL(for: dbURL, fromVersion: 1)
         let spoolURL = DatabaseLocator.pendingIntentSpoolURL(forDatabaseURL: dbURL)
+        let lockURL = dir.appendingPathComponent("PendingIntentOps.lock", isDirectory: false)
         let widgetURL = dir.appendingPathComponent("WidgetProjection.json", isDirectory: false)
         try await PendingIntentSpool.shared(for: spoolURL).append(PendingIntentOp(kind: .logDiaper, queuedAtUtc: now))
         try await WidgetProjectionStore(fileURL: widgetURL).write(
@@ -173,7 +179,7 @@ extension DeviceBackupPolicyAndRestoreTests {
         let csv = CSVExportResult(
             filename: "mali-ritam-zapisi-2026-11-30.csv", content: "\(CSVExporter.header)\n", rowCount: 0
         )
-        return [snapshotURL, spoolURL, widgetURL, try DatabaseLocator.writeTemporaryCSVFile(csv)]
+        return [snapshotURL, spoolURL, lockURL, widgetURL, try DatabaseLocator.writeTemporaryCSVFile(csv)]
     }
 
     private func assertClockBehindRestoreSafety(startedAt startTime: Date) async throws {
@@ -268,14 +274,20 @@ extension DeviceBackupPolicyAndRestoreTests {
         return try freshURL.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
     }
 
-    private func setBackupExcludedFlag(_ excluded: Bool, at url: URL) throws {
-        var targetURL = url
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = excluded
-        try targetURL.setResourceValues(values)
+    private func markLegacyExcludedTree(dir: URL, dbURL: URL) throws {
+        let targets = [dir, dbURL] + ["-wal", "-shm"].map { URL(fileURLWithPath: dbURL.path + $0) }
+        for target in targets where FileManager.default.fileExists(atPath: target.path) {
+            var mutableURL = target
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try mutableURL.setResourceValues(values)
+            #expect(try backupExcludedFlag(at: target) == true)
+        }
+        try assertSidecarsBackupFlag(for: dbURL, expectedExcluded: true, requireWALExists: true)
     }
 
-    private func assertExistingSidecarsBackupFlag(for dbURL: URL, expectedExcluded: Bool) throws {
+    private func assertSidecarsBackupFlag(for dbURL: URL, expectedExcluded: Bool, requireWALExists: Bool) throws {
+        if requireWALExists { #expect(FileManager.default.fileExists(atPath: dbURL.path + "-wal")) }
         for suffix in ["-wal", "-shm"] {
             let sidecarURL = URL(fileURLWithPath: dbURL.path + suffix)
             if FileManager.default.fileExists(atPath: sidecarURL.path) {
@@ -285,22 +297,14 @@ extension DeviceBackupPolicyAndRestoreTests {
     }
     #endif
 
-    private func queryPragmaText(at dbURL: URL, pragma: String) throws -> String {
-        try queryPragma(at: dbURL, pragma: pragma) { String(cString: sqlite3_column_text($0, 0)) }
-    }
-
-    private func queryPragmaInt(at dbURL: URL, pragma: String) throws -> Int {
-        try queryPragma(at: dbURL, pragma: pragma) { Int(sqlite3_column_int($0, 0)) }
-    }
-
-    private func queryPragma<T>(at dbURL: URL, pragma: String, extract: (OpaquePointer?) -> T) throws -> T {
+    private func queryIntegrityCheck(at dbURL: URL) throws -> String {
         var database: OpaquePointer?
         #expect(sqlite3_open_v2(dbURL.path, &database, SQLITE_OPEN_READONLY, nil) == SQLITE_OK)
         defer { if let database { sqlite3_close_v2(database) } }
         var stmt: OpaquePointer?
-        #expect(sqlite3_prepare_v2(database, "PRAGMA \(pragma);", -1, &stmt, nil) == SQLITE_OK)
+        #expect(sqlite3_prepare_v2(database, "PRAGMA integrity_check;", -1, &stmt, nil) == SQLITE_OK)
         defer { sqlite3_finalize(stmt) }
         #expect(sqlite3_step(stmt) == SQLITE_ROW)
-        return extract(stmt)
+        return String(cString: sqlite3_column_text(stmt, 0))
     }
 }

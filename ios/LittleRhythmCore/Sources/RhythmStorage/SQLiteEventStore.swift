@@ -109,6 +109,13 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
         return try Self.readUserVersion(database)
     }
 
+    public func durabilityStatus() async throws -> SQLiteDurabilityStatus {
+        let database = try requireDatabase()
+        let journalMode = try Self.readSingleTextPragma("PRAGMA journal_mode;", on: database)
+        let synchronousMode = try Self.readSingleIntPragma("PRAGMA synchronous;", on: database)
+        return SQLiteDurabilityStatus(journalMode: journalMode, synchronousMode: synchronousMode)
+    }
+
     func requireDatabase() throws -> OpaquePointer {
         guard let databaseHandle else {
             throw StorageError.openFailed("Database handle is closed")

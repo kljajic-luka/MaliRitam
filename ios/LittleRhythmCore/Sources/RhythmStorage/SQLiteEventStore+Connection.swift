@@ -7,6 +7,17 @@ import SQLite3
 import CSQLite
 #endif
 
+/// Active-connection SQLite durability settings queried directly from a live handle.
+public struct SQLiteDurabilityStatus: Equatable, Sendable {
+    public let journalMode: String
+    public let synchronousMode: Int
+
+    public init(journalMode: String, synchronousMode: Int) {
+        self.journalMode = journalMode
+        self.synchronousMode = synchronousMode
+    }
+}
+
 extension SQLiteEventStore {
     static func configureConnection(_ database: OpaquePointer) throws {
         try executeRaw("PRAGMA journal_mode = WAL;", on: database)
@@ -26,6 +37,32 @@ extension SQLiteEventStore {
             throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
         }
         return Int(sqlite3_column_int(statement, 0))
+    }
+
+    static func readSingleIntPragma(_ pragmaSQL: String, on database: OpaquePointer) throws -> Int {
+        var statement: OpaquePointer?
+        let prepCode = sqlite3_prepare_v2(database, pragmaSQL, -1, &statement, nil)
+        guard prepCode == SQLITE_OK, let statement else {
+            throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
+        }
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_step(statement) == SQLITE_ROW else {
+            throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
+        }
+        return Int(sqlite3_column_int(statement, 0))
+    }
+
+    static func readSingleTextPragma(_ pragmaSQL: String, on database: OpaquePointer) throws -> String {
+        var statement: OpaquePointer?
+        let prepCode = sqlite3_prepare_v2(database, pragmaSQL, -1, &statement, nil)
+        guard prepCode == SQLITE_OK, let statement else {
+            throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
+        }
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_step(statement) == SQLITE_ROW, let textPointer = sqlite3_column_text(statement, 0) else {
+            throw StorageError.queryFailed(String(cString: sqlite3_errmsg(database)))
+        }
+        return String(cString: textPointer)
     }
 
     static func checkForeignKeys(on database: OpaquePointer) throws {
