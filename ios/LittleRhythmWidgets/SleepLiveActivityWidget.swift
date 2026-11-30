@@ -45,11 +45,18 @@ private enum SleepLivePalette {
 
 private struct SleepLiveMascot: View {
     let size: Double
+    var label: String?
     var body: some View {
         let side = CGFloat(size)
-        Image(decorative: SleepLiveActivityLayout.mascotAssetName)
-            .resizable().interpolation(.high).scaledToFit().frame(width: side, height: side)
-            .environment(\.colorScheme, .dark).accessibilityHidden(true).accessibilityIgnoresInvertColors(true)
+        let asset = SleepLiveActivityLayout.mascotAssetName
+        Group {
+            if let label {
+                Image(asset).resizable().interpolation(.high).scaledToFit().accessibilityLabel(label)
+            } else {
+                Image(decorative: asset).resizable().interpolation(.high).scaledToFit().accessibilityHidden(true)
+            }
+        }
+        .frame(width: side, height: side).environment(\.colorScheme, .dark).accessibilityIgnoresInvertColors(true)
     }
 }
 
@@ -68,7 +75,7 @@ private struct SleepStopButton: View {
                 .font((compact ? Font.footnote : Font.subheadline).weight(.semibold)).fontDesign(.rounded)
                 .foregroundStyle(SleepLivePalette.padInk).lineLimit(1).minimumScaleFactor(0.75)
                 .padding(.horizontal, compact ? 12 : 14)
-                .frame(minWidth: 44, maxWidth: fullWidth ? .infinity : nil, minHeight: 44)
+                .frame(minWidth: 44, minHeight: 44).frame(maxWidth: fullWidth ? .infinity : nil)
                 .background(shape.fill(SleepLivePalette.padFill))
                 .overlay(shape.stroke(rim, lineWidth: isIncreased ? 1.0 : 0.5))
         }
@@ -86,8 +93,8 @@ private struct SleepCalmFinalStack: View {
         let spoken = SleepLiveActivityCopy.calmFinalBanner(startedClockText: state.startedClockText, locale: locale)
         VStack(alignment: .leading, spacing: spacing) {
             Text(SleepLiveActivityCopy.calmFinalHeadline(startedClockText: state.startedClockText, locale: locale))
-                .font(headlineFont).fontDesign(.rounded).foregroundStyle(SleepLivePalette.primaryText)
-                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                .font(headlineFont).fontDesign(.rounded).monospacedDigit()
+                .foregroundStyle(SleepLivePalette.primaryText).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             Text(SleepLiveActivityCopy.calmFinalFootnote(locale: locale))
                 .font(.footnote).fontDesign(.rounded).foregroundStyle(SleepLivePalette.mutedText)
                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)
@@ -106,7 +113,7 @@ private struct SleepAdaptiveActionRow<Leading: View>: View {
 
     var body: some View {
         Group {
-            if dynamicTypeSize.isAccessibilitySize {
+            if dynamicTypeSize >= .xxLarge {
                 VStack(alignment: .leading, spacing: compactButton ? 6 : 8) {
                     leading().frame(maxWidth: .infinity, alignment: .leading)
                     SleepStopButton(locale: locale, compact: compactButton, fullWidth: true)
@@ -137,13 +144,12 @@ public struct SleepLiveActivityWidget: Widget {
 
     private func lockScreenBanner(state: SleepActivityAttributes.ContentState, phase: LiveActivityPhase) -> some View {
         let locale = state.appLocale
-        return SleepAdaptiveActionRow(
-            locale: locale, compactButton: false, showMascot: true, maxTypeSize: .accessibility2
-        ) {
+        let cap: DynamicTypeSize = phase == .calmFinal ? .xLarge : .xxxLarge
+        return SleepAdaptiveActionRow(locale: locale, compactButton: false, showMascot: true, maxTypeSize: cap) {
             if phase == .live {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(SleepLockScreenText.neutralBanner(startedClockText: state.startedClockText, locale: locale))
-                        .font(.footnote.weight(.medium)).fontDesign(.rounded)
+                        .font(.footnote.weight(.medium)).fontDesign(.rounded).monospacedDigit()
                         .foregroundStyle(SleepLivePalette.mutedText).lineLimit(1)
                     Text(timerInterval: state.safeTimerInterval, countsDown: false)
                         .font(.title3.weight(.bold)).fontDesign(.rounded).monospacedDigit()
@@ -156,41 +162,38 @@ public struct SleepLiveActivityWidget: Widget {
                 )
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 14)
+        .padding(.horizontal, 16).padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: CGFloat(SleepLiveActivityLayout.maxLockScreenHeight))
         .activityBackgroundTint(SleepLivePalette.background)
         .activitySystemActionForegroundColor(SleepLivePalette.primaryText)
     }
 
     private func sleepDynamicIsland(context: ActivityViewContext<SleepActivityAttributes>) -> DynamicIsland {
-        let locale = context.state.appLocale
-        let displayPhase = context.state.resolvedDisplayPhase(isStale: context.isStale)
+        let state = context.state
+        let locale = state.appLocale
+        let phase = state.resolvedDisplayPhase(isStale: context.isStale)
+        let title = SleepLockScreenText.neutralTitle(locale: locale)
         let minimalLabel =
-            displayPhase == .calmFinal
-            ? SleepLiveActivityCopy.calmFinalHeadline(startedClockText: context.state.startedClockText, locale: locale)
-            : SleepLiveActivityCopy.liveStartedBanner(startedClockText: context.state.startedClockText, locale: locale)
+            phase == .calmFinal
+            ? SleepLiveActivityCopy.calmFinalHeadline(startedClockText: state.startedClockText, locale: locale)
+            : SleepLiveActivityCopy.liveStartedBanner(startedClockText: state.startedClockText, locale: locale)
         return DynamicIsland {
             DynamicIslandExpandedRegion(.leading) {
                 HStack(spacing: 8) {
                     SleepLiveMascot(size: SleepLiveActivityLayout.expandedMascotSize)
-                    Text(SleepLockScreenText.neutralTitle(locale: locale))
-                        .font(.subheadline.weight(.semibold)).fontDesign(.rounded)
+                    Text(title).font(.subheadline.weight(.semibold)).fontDesign(.rounded)
                         .foregroundStyle(SleepLivePalette.accent).lineLimit(1)
                 }
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
-            DynamicIslandExpandedRegion(.trailing) {
-                expandedTrailing(state: context.state, phase: displayPhase, locale: locale)
-            }
-            DynamicIslandExpandedRegion(.bottom) {
-                expandedBottom(state: context.state, phase: displayPhase, locale: locale)
-            }
+            DynamicIslandExpandedRegion(.trailing) { expandedTrailing(state: state, phase: phase, locale: locale) }
+            DynamicIslandExpandedRegion(.bottom) { expandedBottom(state: state, phase: phase, locale: locale) }
         } compactLeading: {
-            SleepLiveMascot(size: SleepLiveActivityLayout.compactMascotSize)
+            SleepLiveMascot(size: SleepLiveActivityLayout.compactMascotSize, label: title)
         } compactTrailing: {
-            compactTrailingView(state: context.state, phase: displayPhase, locale: locale)
+            compactTrailingView(state: state, phase: phase, locale: locale)
         } minimal: {
-            SleepLiveMascot(size: SleepLiveActivityLayout.minimalMascotSize)
-                .accessibilityElement(children: .ignore).accessibilityLabel(minimalLabel)
+            SleepLiveMascot(size: SleepLiveActivityLayout.minimalMascotSize, label: minimalLabel)
         }
         .keylineTint(SleepLivePalette.accent)
     }
@@ -198,10 +201,12 @@ public struct SleepLiveActivityWidget: Widget {
     private func expandedBottom(
         state: SleepActivityAttributes.ContentState, phase: LiveActivityPhase, locale: AppLocale
     ) -> some View {
-        SleepAdaptiveActionRow(locale: locale, compactButton: true, showMascot: false, maxTypeSize: .accessibility1) {
+        let cap: DynamicTypeSize = phase == .calmFinal ? .large : .xxLarge
+        return SleepAdaptiveActionRow(locale: locale, compactButton: true, showMascot: false, maxTypeSize: cap) {
             if phase == .live {
                 Text(SleepLockScreenText.neutralBanner(startedClockText: state.startedClockText, locale: locale))
-                    .font(.footnote).fontDesign(.rounded).foregroundStyle(SleepLivePalette.mutedText).lineLimit(1)
+                    .font(.footnote).fontDesign(.rounded).monospacedDigit()
+                    .foregroundStyle(SleepLivePalette.mutedText).lineLimit(1)
             } else {
                 SleepCalmFinalStack(state: state, locale: locale, headlineFont: .footnote.weight(.semibold), spacing: 2)
             }
@@ -216,30 +221,30 @@ public struct SleepLiveActivityWidget: Widget {
             Text(timerInterval: state.safeTimerInterval, countsDown: false)
                 .font(.headline.weight(.semibold)).fontDesign(.rounded).monospacedDigit()
                 .contentTransition(.identity).foregroundStyle(SleepLivePalette.primaryText)
-                .lineLimit(1).multilineTextAlignment(.trailing).frame(maxWidth: 92, alignment: .trailing)
+                .lineLimit(1).minimumScaleFactor(0.8).multilineTextAlignment(.trailing)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge).frame(maxWidth: 92, alignment: .trailing)
         } else {
-            let finalHeadline = SleepLiveActivityCopy.calmFinalHeadline(
+            let text = SleepLiveActivityCopy.calmFinalHeadline(
                 startedClockText: state.startedClockText, locale: locale
             )
             Text(SleepLiveActivityCopy.compactOverEightHours(locale: locale))
                 .font(.subheadline.weight(.semibold)).fontDesign(.rounded).monospacedDigit()
-                .foregroundStyle(SleepLivePalette.accent).lineLimit(1).accessibilityLabel(finalHeadline)
+                .foregroundStyle(SleepLivePalette.accent).lineLimit(1).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .accessibilityLabel(text)
         }
     }
 
     private func compactTrailingView(
         state: SleepActivityAttributes.ContentState, phase: LiveActivityPhase, locale: AppLocale
     ) -> some View {
-        let finalHeadline = SleepLiveActivityCopy.calmFinalHeadline(
-            startedClockText: state.startedClockText, locale: locale
-        )
+        let spoken = SleepLiveActivityCopy.calmFinalHeadline(startedClockText: state.startedClockText, locale: locale)
         return Group {
             if phase == .live {
                 Text(timerInterval: state.safeTimerInterval, countsDown: false)
                     .contentTransition(.identity).foregroundStyle(SleepLivePalette.primaryText)
             } else {
                 Text(SleepLiveActivityCopy.compactOverEightHours(locale: locale))
-                    .foregroundStyle(SleepLivePalette.accent).accessibilityLabel(finalHeadline)
+                    .foregroundStyle(SleepLivePalette.accent).accessibilityLabel(spoken)
             }
         }
         .font(.caption2.weight(.semibold)).fontDesign(.rounded).monospacedDigit()

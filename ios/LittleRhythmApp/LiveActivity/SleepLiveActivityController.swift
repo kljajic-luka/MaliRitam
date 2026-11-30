@@ -15,12 +15,8 @@ public final class SleepLiveActivityController {
     public init() {}
 
     public func sync(
-        activeSleep: ActiveSleepDraft?,
-        preferences: UserPreferences,
-        timeZone: TimeZone,
-        now: Date = Date(),
-        monotonic: MonotonicSample? = nil,
-        scheduleInProcessTransition: Bool = true
+        activeSleep: ActiveSleepDraft?, preferences: UserPreferences, timeZone: TimeZone,
+        now: Date = Date(), monotonic: MonotonicSample? = nil, scheduleInProcessTransition: Bool = true
     ) async {
         syncGeneration &+= 1
         let generation = syncGeneration
@@ -28,8 +24,7 @@ public final class SleepLiveActivityController {
         calmFinalTransitionTask = nil
 
         #if canImport(ActivityKit) && os(iOS)
-        guard preferences.sleepLiveActivityEnabled,
-            let draft = activeSleep,
+        guard preferences.sleepLiveActivityEnabled, let draft = activeSleep,
             ActivityAuthorizationInfo().areActivitiesEnabled
         else {
             await endAll()
@@ -38,23 +33,20 @@ public final class SleepLiveActivityController {
 
         let schedule = SleepLiveActivitySchedule.evaluate(draft: draft, at: now, monotonic: monotonic)
         let state = SleepActivityAttributes.ContentState(
-            startedAtUtc: schedule.timerAnchorUtc,
-            timerEndAtUtc: schedule.calmFinalAtUtc,
+            startedAtUtc: schedule.timerAnchorUtc, timerEndAtUtc: schedule.calmFinalAtUtc,
             startedClockText: SerbianFormatter.formatClock24(draft.startedAtUtc, in: timeZone),
-            localeRaw: preferences.preferredLocale.rawValue,
-            phase: schedule.phase
+            localeRaw: preferences.preferredLocale.rawValue, phase: schedule.phase
         )
         let content = ActivityContent(state: state, staleDate: schedule.staleDate)
-        let matched = await reconcileActivities(draftId: draft.id, phase: schedule.phase, content: content)
+        let matched = await reconcileActivities(
+            draftId: draft.id, generation: generation, phase: schedule.phase, content: content
+        )
         guard syncGeneration == generation else { return }
         if !matched {
             _ = try? Activity.request(
-                attributes: SleepActivityAttributes(draftId: draft.id),
-                content: content,
-                pushType: nil
+                attributes: SleepActivityAttributes(draftId: draft.id), content: content, pushType: nil
             )
         }
-        guard syncGeneration == generation else { return }
         if scheduleInProcessTransition, let delay = schedule.secondsUntilCalmFinal {
             scheduleCalmFinalUpdate(draftId: draft.id, generation: generation, baseState: state, delaySeconds: delay)
         }
@@ -76,11 +68,12 @@ public final class SleepLiveActivityController {
 
     #if canImport(ActivityKit) && os(iOS)
     private func reconcileActivities(
-        draftId: UUID, phase: LiveActivityPhase,
+        draftId: UUID, generation: UInt64, phase: LiveActivityPhase,
         content: ActivityContent<SleepActivityAttributes.ContentState>
     ) async -> Bool {
         var matched = false
         for activity in Activity<SleepActivityAttributes>.activities {
+            guard syncGeneration == generation else { return true }
             if activity.activityState == .dismissed { continue }
             guard activity.attributes.draftId == draftId, !matched else {
                 await activity.end(nil, dismissalPolicy: .immediate)
@@ -119,6 +112,7 @@ public final class SleepLiveActivityController {
             where activity.attributes.draftId == draftId
                 && (activity.activityState == .active || activity.activityState == .stale)
             {
+                guard self.syncGeneration == generation else { return }
                 await activity.update(finalContent)
             }
         }
