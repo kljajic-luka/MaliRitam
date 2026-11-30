@@ -1149,11 +1149,16 @@ private enum CoreTestRunner {
             for token in [
                 "public struct StopSleepLiveActivityIntent: LiveActivityIntent",
                 ".requiresAuthentication",
-                "openAppWhenRun: Bool = false",
+                // ADR-022: iOS 26 `supportedModes` replaces the deprecated `openAppWhenRun = false` (#46).
+                "supportedModes: IntentModes { .background }",
                 "stopSleepTimer()"
             ] {
                 try check(intentText.contains(token), "StopSleepLiveActivityIntent.swift missing '\(token)'")
             }
+            try check(
+                !intentText.contains("openAppWhenRun: Bool = true") && !intentText.contains(".foreground"),
+                "StopSleepLiveActivityIntent.swift must never foreground the app from the Lock Screen"
+            )
 
             let widgetURL = iosRootURL.appendingPathComponent("LittleRhythmWidgets/SleepLiveActivityWidget.swift")
             let widgetText = try String(contentsOf: widgetURL, encoding: .utf8)
