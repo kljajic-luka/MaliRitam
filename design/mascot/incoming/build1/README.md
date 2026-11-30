@@ -2,12 +2,13 @@
 
 Raw hedgehog art for Mali Ritam Build #1, in `design/mascot/incoming/build1/` on branch `art/build1-raw`. These have **not** been cut out, night-graded, frame-converted, or accepted as production assets. Filenames follow the brief's Delivery section (Part 5).
 
-This folder has two drops:
+This folder has three drops:
 
-1. **First drop** (commits `bc5baa76` stills/icons, `caa69507` videos) — 16 Gemini outputs from 29 Nov 2026. Five stills were never generated. QC against those files is kept below where they are still on the branch (R2, R4, R8, I1, I3, V1–V6).
-2. **Redo drop** (this commit) — stills regenerated in Gemini on a **second account**, then converted JPEG → PNG. Files: `R1`, `R3`, `R5`, `S1`, `S2`, `P1`, `P2`, `I2_dark`. Gemini's own `R6`/`R7` were bad full-body copies of R1 and were **discarded**. `R6.png` and `R7.png` were **cut from the new R1 in post**, with a ~30 px painted base extended into the head, on flat `#FF00FF`. Videos V1–V6 were **not** redone.
+1. **First drop** (commits `bc5baa76` stills/icons, `caa69507` videos) — 16 Gemini outputs from 29 Nov 2026. Five stills were never generated. QC against those files is kept below where they are still on the branch (R2, R4, R8, I1, I3, and videos V1, V2, V5, V6).
+2. **Redo drop** (commit `e724f8c9`) — stills regenerated in Gemini on a **second account**, then converted JPEG → PNG. Files: `R1`, `R3`, `R5`, `S1`, `S2`, `P1`, `P2`, `I2_dark`. Gemini's own `R6`/`R7` were bad full-body copies of R1 and were **discarded**. `R6.png` and `R7.png` were **cut from the new R1 in post**, with a ~30 px painted base extended into the head, on flat `#FF00FF`. Videos were not redone in that commit.
+3. **Grok video retry** (this commit) — Luka approved new Grok generations of `V3_curl` and `V4_wake`, which were then post-processed on the box: audio and cover-art stripped, trimmed to the brief durations (V3 3.0 s / 72 frames, V4 2.4 s / 58 frames, which also cuts a 2.67 s background-colour pop on V4), upscaled 960×960 → 1080×1080 (Lanczos), and the hot-pink field remapped to `#FF00FF` with a soft distance key that protects the belly, cheeks and outline. Encoded silent H.264, 24 fps, full-range yuv420p, CRF 17, `+faststart`. V1, V2, V5 and V6 are still the failing first-drop clips.
 
-**Do not treat this drop as production-ready.** The new sitting stills are a much stronger, scale-locked family, but they are not a pixel-locked rig, S2 is not a 2% inhale, P1's book pages have ruled lines, the icons are 2048×2048 rather than 1024×1024, and every video still fails the magenta / size / duration rules.
+**Do not treat this drop as production-ready.** The new sitting stills are a much stronger, scale-locked family, but they are not a pixel-locked rig, S2 is not a 2% inhale, P1's book pages have ruled lines, and the icons are 2048×2048 rather than 1024×1024. V3 and V4 now meet the technical brief (square 1080, silent, magenta, exact durations) but are a Grok "cousin" of R1/S1 rather than a pixel-locked animation of those stills — Session R6 should crossfade the first and last frames slightly into R1/S1. V1, V2, V5 and V6 still fail.
 
 ## Filenames
 
@@ -30,7 +31,9 @@ Brief Delivery names, used exactly. Stills are PNG 2048×2048. No file is over G
 | `I1_light.png` | First drop | Unchanged. Brief asks 1024×1024; file is 2048×2048. |
 | `I2_dark.png` | Redo JPEG, second Gemini account | Converted JPEG → PNG, colours left as generated. 2048×2048, not 1024×1024. Composition now matches I1 much more closely than the first I2. |
 | `I3_tinted.png` | First drop | Unchanged. 2048×2048, not 1024×1024. |
-| `V1_wave.mp4` … `V6_shelter.mp4` | First drop | **Unchanged, still failing QC.** 1280×720, 24 fps, 10.0 s, H.264 + AAC, dusty-rose background. Brief: 1080×1080, exact short durations, `#FF00FF`, no audio. Pending a redo. |
+| `V1_wave.mp4`, `V2_witness.mp4`, `V5_reader.mp4`, `V6_shelter.mp4` | First drop | **Unchanged, still failing QC.** 1280×720, 24 fps, 10.0 s, H.264 + AAC, dusty-rose background. Pending a redo. |
+| `V3_curl.mp4` | Approved Grok retry, post-processed | **Replaces first-drop V3.** 1080×1080, 24 fps, 3.00 s (72 frames), silent H.264 (full-range yuv420p, CRF 17). Background snapped to `#FF00FF` (decodes as `#FF00FE`, ±1 from 4:2:0). Starts sitting, curls, and stays curled. First/last are the same Grok cousin as the stills, not pixel-identical to R1/S1 — crossfade in R6. |
+| `V4_wake.mp4` | Approved Grok retry, post-processed | **Replaces first-drop V4.** 1080×1080, 24 fps, 2.42 s (58 frames @ 24 fps; the brief's 2.4 s is not an integer frame count). Silent H.264, same key and encode as V3. The 2.67 s background-colour pop was cut by the trim. Starts curled, uncurls, ends sitting. A brief backward tip remains at ~1.75 s (improved vs the first Grok pass, which rolled onto its back). First/last ≠ S1/R1 — crossfade in R6. |
 
 ## The 10-point checklist (brief Part 5)
 
@@ -47,7 +50,7 @@ Brief Delivery names, used exactly. Stills are PNG 2048×2048. No file is over G
 
 Legend: **P** pass · **F** fail · **~** partial / close · **—** not applicable
 
-### Redo stills and post-cut ears (this commit)
+### Redo stills and post-cut ears (commit `e724f8c9`)
 
 | File | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Verdict |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
@@ -72,28 +75,33 @@ Legend: **P** pass · **F** fail · **~** partial / close · **—** not applica
 | I1_light.png | ~ | ~ | ~ | — | P | — | P | P | P | P | Cream icon of the sleeping ball + tiny crescent moon, no text. Bg ~`#FCF5EA` vs specified `#FFF7EE`. Subject ~65% of width (spec 62%). 2048² not 1024². Readable at 48 px and still reads at 29 px. |
 | I3_tinted.png | ~ | P | ~ | — | P | — | P | P | P | P | Greyscale on near-black `#000000`, composition closer to I1. Residual chroma is tiny. Readable at 48 px. 2048² not 1024². |
 
-### Videos (unchanged, still failing — pending redo)
+### Videos — approved Grok retries, post-processed (this commit)
+
+| File | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Verdict |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| V3_curl.mp4 | ~ | P | ~ | ~ | ~ | P | P | P | P | P | **Accepted (Luka-approved Grok retry, post-processed).** 1080×1080, 24 fps, 3.00 s, silent. Flat magenta field (decodes as `#FF00FE`, ±1 from 4:2:0 chroma; corners are uniform). Sits, curls, and stays curled. Camera locked; sit height ~70.8%, floor ~83.5% vs the 72/88 stills. First/last are a kind Grok cousin of R1/S1, not pixel-identical — crossfade slightly into the stills in Session R6. Mild spine-texture crawl. Belly, cheeks and outline were not eaten by the key. |
+| V4_wake.mp4 | ~ | P | ~ | ~ | ~ | ~ | P | P | P | P | **Accepted (Luka-approved Grok retry, post-processed).** 1080×1080, 24 fps, 2.42 s (58 frames; the 2.67 s bg pop is gone). Silent, same magenta snap as V3. Starts curled, uncurls, ends sitting. Improved vs the first Grok pass (no full belly-up roll) but a brief backward tip remains at ~1.75 s. First/last ≠ S1/R1 — crossfade in R6. Same 70.8%/83.5% scale and locked camera. |
+
+### Videos still on the branch from the first drop (unchanged, still failing)
 
 | File | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Verdict |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | V1_wave.mp4 | F | F | F | F | ~ | P | P | P | P | P | Dusty rose bg (~`#E5649C`), not `#FF00FF`. 1280×720 16:9, not 1080×1080 (and not the 1920×1080 + magenta-sides fallback). 10.0 s, not 2.2 s: the wave happens in the first ~2 s, then ~8 s of idle. Start/end are similar to each other (gray SSIM 0.96) but do not match R1, and the outline shimmers in a first-vs-last flip. Motion itself is calm, with a visible raised-paw wave. Has audio. |
 | V2_witness.mp4 | F | F | F | F | ~ | P | P | P | P | P | Same wrong bg (~`#E072A8`) and 1280×720 / 10 s vs 1.6 s. Action is very subtle; a small nod/blink is hard to confirm. Start/end similar (SSIM 0.90) but not identical, and they do not match R1. Has audio. |
-| V3_curl.mp4 | F | F | F | F | F | P | P | P | P | P | **Wrong ending.** It curls into a ball around mid-clip, then uncurls and **ends sitting**, not on S1. Brief is a one-way 3.0 s transition. Dusty rose bg (~`#DD589E`), 10 s, 1280×720. White sparkles appear in the background in some mid/late frames. Start does not match R1; end does not match S1. Has audio. |
-| V4_wake.mp4 | F | F | F | F | ~ | P | P | P | P | P | Correct *direction* (sleeping ball → sit), but 10 s vs 2.4 s, with ~8 s of idle after the uncurl. Dusty rose bg (~`#E152A6`), 1280×720. Start/end correctly differ (SSIM 0.45) but do not match S1 / R1. Has audio. |
 | V5_reader.mp4 | F | F | F | F | ~ | P | P | P | P | P | Holds a book; pages are blank (no text). Dusty rose bg (~`#D963A3`), 1280×720, 10 s vs 3.0 s. Character is too large (height ~84%, floor ~92%). First and last are close (SSIM 0.95) but the last frame is sleepier, so it is not a clean loop, and they do not match the new P1. Faint sparkles in some frames. Has audio. |
 | V6_shelter.mp4 | F | F | F | F | ~ | P | P | P | P | P | Holds the sage leaf throughout. Dusty rose bg (~`#DD6799`), 1280×720, 10 s vs 2.4 s. First vs last SSIM 0.81 — not a tight loop, and they do not match the new P2. Has audio. |
 
 ## Cross-cutting technical notes
 
-- **Same character (point 1):** The redo sitting stills (R1, R3, R5, P1, P2) plus first-drop R2, R4 and R8 are one loose storybook family at the same 72/88 lock. They were not made as pixel edits of R1, so faces, spines and outlines drift and cannot be layered as a living rig without an alignment / patch pass (Session R4's `process_build1_art.py`). S1/S2 and the icons are the sleeping-ball variant of the same family. The six videos are another loose family and do not match these stills.
-- **Magenta (point 2):** Redo stills R1, R3, R5, S1, S2, P1, P2 and the post-cut R6/R7 have had near-magenta JPEG noise flood-filled / fleck-cleaned to exact `#FF00FF` in post, without eating the dark outline. A thin purple anti-aliased fringe remains on the outline (expected; mid-mix fringe is well beyond the snap tolerance and is the outline's own edge). First-drop R2, R4, R8 were already essentially pure `#FF00FF`. Every video is still a flat dusty rose/pink — unusable as a chroma key.
-- **Scale lock (point 3):** Redo sitting stills all hit 72.0–72.1% height and 88.0–88.1% floor, centred, matching first-drop R2/R4/R8. S1/S2 are 74.5–74.6% / 89.1%. Videos keep a locked camera *within* each clip, but the frame is 16:9 and the character size is not shared with the stills.
+- **Same character (point 1):** The redo sitting stills (R1, R3, R5, P1, P2) plus first-drop R2, R4 and R8 are one loose storybook family at the same 72/88 lock. They were not made as pixel edits of R1, so faces, spines and outlines drift and cannot be layered as a living rig without an alignment / patch pass (Session R4's `process_build1_art.py`). S1/S2 and the icons are the sleeping-ball variant of the same family. The approved Grok V3/V4 clips are a close cousin of that family (sleepier eyes, a rounder muzzle) and should be aligned or crossfaded to R1/S1 rather than used as a pixel-locked rig. V1, V2, V5 and V6 remain a looser first-drop family.
+- **Magenta (point 2):** Redo stills R1, R3, R5, S1, S2, P1, P2 and the post-cut R6/R7 have had near-magenta JPEG noise flood-filled / fleck-cleaned to exact `#FF00FF` in post, without eating the dark outline. A thin purple anti-aliased fringe remains on the outline (expected; mid-mix fringe is well beyond the snap tolerance and is the outline's own edge). First-drop R2, R4, R8 were already essentially pure `#FF00FF`. V3 and V4 now have a flat magenta field, snapped in post with a soft distance key (belly, cheeks and outline protected); after H.264 4:2:0 the decoded corners read `#FF00FE` (1 unit off `#FF00FF` — use a 2-unit key tolerance). V1, V2, V5 and V6 are still a flat dusty rose/pink.
+- **Scale lock (point 3):** Redo sitting stills all hit 72.0–72.1% height and 88.0–88.1% floor, centred, matching first-drop R2/R4/R8. S1/S2 are 74.5–74.6% / 89.1%. V3 and V4 are now square 1080 with a locked camera; the sitting pose is ~70.8% height / ~83.5% floor (a little high vs 72/88). V1, V2, V5 and V6 are still 16:9 and not scale-locked to the stills.
 - **R6 / R7:** Cut from the cleaned new R1, using the new R5 (no ears) as a difference guide, then a hand-checked stem. They sit in R1's ear positions. This is more reliable than asking Gemini to isolate an ear (the second account's R6/R7 were just copies of R1). Expect to tidy the stem edges in the Session R4 processing script.
-- **Duration / audio:** all six clips are still 240 frames at 24 fps (10.0 s) with a non-silent stereo AAC track. The brief durations are 1.6–3.0 s and did not ask for sound.
+- **Duration / audio:** V3 is 72 frames / 3.00 s and V4 is 58 frames / 2.42 s, both silent. V1, V2, V5 and V6 are still 240 frames at 24 fps (10.0 s) with a non-silent stereo AAC track.
 - **Icons** are exempt from the magenta rule. All three are 2048×2048 rather than the brief's 1024×1024. I2 now shares I1's composition (the first I2 did not). I2's background was not recoloured in post.
-- **Watermarks:** no Gemini/Veo logo or readable text was found in corners. P1's book has ruled lines (not letters). V3 and V5 have faint white sparkles in the pink field on some frames. Invisible SynthID may still be present.
+- **Watermarks:** no Gemini/Veo logo or readable text was found in corners. P1's book has ruled lines (not letters). First-drop V5 still has faint white sparkles in the pink field on some frames. Invisible SynthID may still be present.
 
-## Notes for Session R4 (art intake)
+## Notes for Session R4 (art intake) and R4b
 
 The session plan on `main` (`docs/plans/2026-11-29-build1-premium-redesign-sessions.md`, section **R4: Art intake & processing**) expects brief Delivery names (`R1.png`, `V3_curl.mp4`, …), then a processing script that keys magenta, normalizes scale/floor, checks R-still alignment, extracts eye/ear patches, night-grades, and writes budgeted catalog assets.
 
@@ -105,9 +113,10 @@ What is in this folder vs that plan:
 - **R6/R7 are already isolated ear sprites** (from R1, with a ~30 px stem). They still need fringe cleanup.
 - **S2 is not a usable inhale frame**; warp S1 in code instead.
 - **P1 pages have ruled lines** — clean or accept before production.
-- **V1–V6 still fail** (1280×720, 10 s, wrong background, audio) and should not be processed as final clips. The plan's batch 2 / R4b should wait on a video redo.
+- **V3_curl and V4_wake are the approved, post-processed Grok retries:** 1080×1080, 24 fps, silent, `#FF00FF` field, 3.0 s / 2.4 s (58 frames). They can go through intake (magenta key with a 2-unit tolerance, scale/floor normalize). They are not pixel-identical to R1/S1 — **Session R6 should crossfade the first and last frames slightly into those stills.** V4 still has a brief backward tip at ~1.75 s; do not treat it as a geometry failure of the stills.
+- **V1, V2, V5 and V6 still fail** (1280×720, 10 s, wrong background, audio) and should not be processed as final clips. R4b for those four should wait on a video redo.
 
 ## Suggested next step
 
-- Session R4 can start on the stills and icons in this folder (batch 1), with the caveats above.
-- Videos need a new pass: square 1080×1080, true magenta, exact durations, V3 ending on S1, start/end frames taken from the accepted stills, no audio. Do not spend intake time on the current V1–V6 files beyond leaving them here as reference.
+- Session R4 can start on the stills and icons in this folder (batch 1), with the caveats above, and can take V3 and V4 through intake with a start/end crossfade noted for R6.
+- V1, V2, V5 and V6 still need a new pass: square 1080×1080, true magenta, exact durations, start/end frames taken from the accepted stills, no audio.
