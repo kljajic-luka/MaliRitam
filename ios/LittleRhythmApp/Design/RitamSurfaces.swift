@@ -46,11 +46,16 @@ public struct RitamFloatingSurfaceModifier<FloatingShape: InsettableShape>: View
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.displayScale) private var displayScale
 
+    /// Evaluated outside `body`: a statement-form `if #available` inside the implicit
+    /// `@ViewBuilder` is parsed as a view (`buildLimitedAvailability`) and fails to compile.
+    private static var isIOS26Available: Bool {
+        if #available(iOS 26, *) { return true }
+        return false
+    }
+
     public func body(content: Content) -> some View {
-        let isIOS26: Bool
-        if #available(iOS 26, *) { isIOS26 = true } else { isIOS26 = false }
         let spec = RitamSurfaceStyleResolver.floatingStyle(
-            theme: palette.resolvedTheme, isIOS26Available: isIOS26,
+            theme: palette.resolvedTheme, isIOS26Available: Self.isIOS26Available,
             reduceTransparency: reduceTransparency, increasedContrast: contrast == .increased
         )
         if #available(iOS 26, *), spec.usesLiquidGlass {
