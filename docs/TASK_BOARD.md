@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(branch)* | `claude/build1-redesign-r4-b7x52h` | **Claude Code** *(Build #1 Redesign R4 batch 1 · `ADR-034`)* | Art intake: `process_build1_art.py`, rig layers `Mascot/Build1/`, widget-extension mascot catalog, AppIcon Any/Dark/Tinted, `design/mascot/build1/` manifest + contact sheet (`0` Swift) | Pushed; founder visual review + Codemagic pending |
+| **#97** | `claude/build1-redesign-r4-b7x52h` | **Claude Code** *(Build #1 Redesign R4 batch 1 · `ADR-034`)* | Art intake: `process_build1_art.py`, rig layers `Mascot/Build1/`, widget-extension mascot catalog, AppIcon Any/Dark/Tinted, `design/mascot/build1/` manifest + contact sheet (`0` Swift) | Pushed; founder visual review + Codemagic pending |
 | **#83** | `feat/premium-polish-session-3` | *(Parked — Account A/B)* | Premium Polish Session 3 — native grouped Settings, Note to the maker device footer & `UXFrictionStore` (needs rebase + ADR renumber later) | Parked |
 
 ## Recently Merged PRs

@@ -22,7 +22,7 @@
 
 - **PASS (Linux):** `python3 scripts/mascot/process_build1_art.py --src <raw> --check` prints `SELF-CHECK PASS`. R2/R3 eye registration was within 1 px, ring diff ≤ 0.02. Zero magenta-fringe edge pixels. The mascot total is within budget; sizes are in `manifest.json`.
 - **PASS (Linux):** `./scripts/check.sh`. Swift and SwiftLint are `BLOCKED` here because there is no toolchain, and there are no Swift changes.
-- **PENDING:** Codemagic `ios-pr-check` asset-catalog compile, once a PR exists.
+- **PENDING:** Codemagic `ios-pr-check` asset-catalog compile, on PR `#97`.
 - **PENDING (founder, iPhone):** approve or reject each item on `design/mascot/build1/contact_sheet.png`.
 - **`BLOCKED (needs device)`:** the AppIcon at 29–60 pt and in Tinted mode on the Home Screen.
 
