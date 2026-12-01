@@ -4550,6 +4550,22 @@
         }
       }
     },
+    "home.danas.feedsEmpty": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feeds"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hranjenja"
+          }
+        }
+      }
+    },
     "home.danas.lastFeedPrefix": {
       "extractionState": "manual",
       "localizations": {
@@ -4635,6 +4651,22 @@
         }
       }
     },
+    "home.danas.sleepTile": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spavanje"
+          }
+        }
+      }
+    },
     "home.danas.title": {
       "extractionState": "manual",
       "localizations": {
@@ -4665,6 +4697,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "danas"
+          }
+        }
+      }
+    },
+    "home.danas.wetDiaper.few": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wet diapers"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mokre pelene"
+          }
+        }
+      }
+    },
+    "home.danas.wetDiaper.many": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wet diapers"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mokrih pelena"
+          }
+        }
+      }
+    },
+    "home.danas.wetDiaper.one": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "wet diaper"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mokra pelena"
+          }
+        }
+      }
+    },
+    "home.danas.wetDiapersEmpty": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wet diapers"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mokre pelene"
           }
         }
       }
@@ -4785,6 +4881,54 @@
         }
       }
     },
+    "home.hero.breast": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breast"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dojka"
+          }
+        }
+      }
+    },
+    "home.hero.sinceFeed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Since last feed"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od hranjenja"
+          }
+        }
+      }
+    },
+    "home.hero.sleeping": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleeping"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spava"
+          }
+        }
+      }
+    },
     "home.lastDiaper.prefix": {
       "extractionState": "manual",
       "localizations": {
@@ -4866,6 +5010,166 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mala poruka za tebe"
+          }
+        }
+      }
+    },
+    "home.morningBubble.feedsOnly": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good morning. Last night: %@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobro jutro. Noćas %@."
+          }
+        }
+      }
+    },
+    "home.morningBubble.longestSleepOnly": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good morning. Last night's longest sleep: %@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobro jutro. Noćas najduži san %@."
+          }
+        }
+      }
+    },
+    "home.morningBubble.waking.few": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld wakings"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld buđenja"
+          }
+        }
+      }
+    },
+    "home.morningBubble.waking.many": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld wakings"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld buđenja"
+          }
+        }
+      }
+    },
+    "home.morningBubble.waking.one": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 waking"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 buđenje"
+          }
+        }
+      }
+    },
+    "home.morningBubble.wakingsAndSleep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good morning. Last night: %1$@, longest sleep %2$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobro jutro. Noćas %1$@, najduži san %2$@."
+          }
+        }
+      }
+    },
+    "home.recent.allEntries": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All entries"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svi zapisi"
+          }
+        }
+      }
+    },
+    "home.sleepPad.stop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End sleep"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Završi san"
+          }
+        }
+      }
+    },
+    "home.theme.switchToDay": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to Day mode"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prebaci na dnevni izgled"
+          }
+        }
+      }
+    },
+    "home.theme.switchToNight": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to Night mode"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prebaci na noćni izgled"
           }
         }
       }
@@ -6194,6 +6498,374 @@
           "stringUnit": {
             "state": "translated",
             "value": "Podeli ritam"
+          }
+        }
+      }
+    },
+    "ritam.a11y.audioGraphXAxis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hour"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sat"
+          }
+        }
+      }
+    },
+    "ritam.a11y.audioGraphYAxis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep minutes"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuti sna"
+          }
+        }
+      }
+    },
+    "ritam.a11y.ringHint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap an arc or drag along the ring for hourly details"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodirni luk ili prevuci duž kruga za detalje po satu"
+          }
+        }
+      }
+    },
+    "ritam.a11y.ringLabel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24-hour rhythm ring"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24-časovni krug ritma"
+          }
+        }
+      }
+    },
+    "ritam.a11y.sleepSeriesName": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep by hour"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "San po satu"
+          }
+        }
+      }
+    },
+    "ritam.event.diaper": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diaper"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pelena"
+          }
+        }
+      }
+    },
+    "ritam.event.feed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "feed"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hranjenje"
+          }
+        }
+      }
+    },
+    "ritam.event.sleep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sleep"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "san"
+          }
+        }
+      }
+    },
+    "ritam.hint.tapDayOrArc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a day or sleep arc"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodirni dan ili luk sna"
+          }
+        }
+      }
+    },
+    "ritam.history.openAll": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All entries"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svi zapisi"
+          }
+        }
+      }
+    },
+    "ritam.history.openAllSubtitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the chronological list of all entries"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvori hronološku listu svih unosa"
+          }
+        }
+      }
+    },
+    "ritam.legend.diaper": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diaper"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelena"
+          }
+        }
+      }
+    },
+    "ritam.legend.feed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feed"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hranjenje"
+          }
+        }
+      }
+    },
+    "ritam.legend.sleep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "San"
+          }
+        }
+      }
+    },
+    "ritam.strip.sectionTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 7 days"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslednjih 7 dana"
+          }
+        }
+      }
+    },
+    "ritam.summary.day": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "day"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dan"
+          }
+        }
+      }
+    },
+    "ritam.summary.forDuration": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "for"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "već"
+          }
+        }
+      }
+    },
+    "ritam.summary.longest": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "longest"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "najduži"
+          }
+        }
+      }
+    },
+    "ritam.summary.night": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "night"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noć"
+          }
+        }
+      }
+    },
+    "ritam.summary.sleepingSince": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sleeping since"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "spava od"
+          }
+        }
+      }
+    },
+    "ritam.window.sinceMidnight": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "since midnight"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "od ponoći"
+          }
+        }
+      }
+    },
+    "ritam.window.today": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today · since midnight"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danas · od ponoći"
+          }
+        }
+      }
+    },
+    "ritam.window.tonight": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonight · since 18:00"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noćas · od 18:00"
           }
         }
       }
@@ -7614,310 +8286,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "· %@"
-          }
-        }
-      }
-    },
-    "home.theme.switchToNight": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Switch to Night mode"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prebaci na noćni izgled"
-          }
-        }
-      }
-    },
-    "home.theme.switchToDay": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Switch to Day mode"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prebaci na dnevni izgled"
-          }
-        }
-      }
-    },
-    "home.hero.sinceFeed": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Since last feed"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Od hranjenja"
-          }
-        }
-      }
-    },
-    "home.hero.sleeping": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sleeping"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spava"
-          }
-        }
-      }
-    },
-    "home.hero.breast": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Breast"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dojka"
-          }
-        }
-      }
-    },
-    "home.danas.sleepTile": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sleep"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spavanje"
-          }
-        }
-      }
-    },
-    "home.danas.feedsEmpty": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Feeds"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hranjenja"
-          }
-        }
-      }
-    },
-    "home.danas.wetDiapersEmpty": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wet diapers"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mokre pelene"
-          }
-        }
-      }
-    },
-    "home.danas.wetDiaper.one": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "wet diaper"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "mokra pelena"
-          }
-        }
-      }
-    },
-    "home.danas.wetDiaper.few": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "wet diapers"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "mokre pelene"
-          }
-        }
-      }
-    },
-    "home.danas.wetDiaper.many": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "wet diapers"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "mokrih pelena"
-          }
-        }
-      }
-    },
-    "home.recent.allEntries": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All entries"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Svi zapisi"
-          }
-        }
-      }
-    },
-    "home.sleepPad.stop": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "End sleep"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Završi san"
-          }
-        }
-      }
-    },
-    "home.morningBubble.wakingsAndSleep": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good morning. Last night: %1$@, longest sleep %2$@."
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dobro jutro. Noćas %1$@, najduži san %2$@."
-          }
-        }
-      }
-    },
-    "home.morningBubble.longestSleepOnly": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good morning. Last night's longest sleep: %@."
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dobro jutro. Noćas najduži san %@."
-          }
-        }
-      }
-    },
-    "home.morningBubble.feedsOnly": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good morning. Last night: %@."
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dobro jutro. Noćas %@."
-          }
-        }
-      }
-    },
-    "home.morningBubble.waking.one": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 waking"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 buđenje"
-          }
-        }
-      }
-    },
-    "home.morningBubble.waking.few": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld wakings"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld buđenja"
-          }
-        }
-      }
-    },
-    "home.morningBubble.waking.many": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld wakings"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld buđenja"
           }
         }
       }

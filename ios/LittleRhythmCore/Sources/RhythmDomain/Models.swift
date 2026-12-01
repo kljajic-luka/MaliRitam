@@ -725,6 +725,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var resumedSleepMeta: ResumedTimerSessionMeta?
     public var hasPlayedFirstLogSettle: Bool
     public var hasSeenFeedPadHint: Bool
+    public var hasSeenRitamConceptCHint: Bool
     public var quickThemeOverride: QuickThemeOverride?
 
     public static let defaultBottleVolumeMl: Double = 90
@@ -783,6 +784,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         resumedSleepMeta: ResumedTimerSessionMeta? = nil,
         hasPlayedFirstLogSettle: Bool = false,
         hasSeenFeedPadHint: Bool = false,
+        hasSeenRitamConceptCHint: Bool = false,
         quickThemeOverride: QuickThemeOverride? = nil
     ) {
         self.hasCompletedOnboarding = hasCompletedOnboarding
@@ -814,6 +816,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.resumedSleepMeta = resumedSleepMeta
         self.hasPlayedFirstLogSettle = hasPlayedFirstLogSettle
         self.hasSeenFeedPadHint = hasSeenFeedPadHint
+        self.hasSeenRitamConceptCHint = hasSeenRitamConceptCHint
         self.quickThemeOverride = quickThemeOverride
     }
 
@@ -847,6 +850,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         case resumedSleepMeta
         case hasPlayedFirstLogSettle
         case hasSeenFeedPadHint
+        case hasSeenRitamConceptCHint
         case quickThemeOverride
     }
 
@@ -889,6 +893,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.hasPlayedFirstLogSettle = try c.decodeIfPresent(Bool.self, forKey: .hasPlayedFirstLogSettle) ?? false
         self.hasSeenFeedPadHint =
             try c.decodeIfPresent(Bool.self, forKey: .hasSeenFeedPadHint) ?? self.hasCompletedOnboarding
+        self.hasSeenRitamConceptCHint = try c.decodeIfPresent(Bool.self, forKey: .hasSeenRitamConceptCHint) ?? false
         self.quickThemeOverride = try c.decodeIfPresent(QuickThemeOverride.self, forKey: .quickThemeOverride)
     }
 }
