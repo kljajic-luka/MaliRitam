@@ -36,12 +36,7 @@ public struct LedgerLogFeedWidgetIntent: LedgerWidgetIntentBase {
 
     public func perform() async throws -> some IntentResult {
         #if !LR_WIDGET_EXTENSION
-        try await LedgerWidgetIntentRunner.run(kind: .logFeed) { context in
-            let home = try await context.service.homeSnapshot()
-            let last = home.lastFeed?.occurredAtUtc
-            guard !LedgerWidgetQuickLog.isLikelyRepeat(lastLoggedAtUtc: last, now: context.clock.now) else { return }
-            _ = try await context.service.logFeed(offset: .now, details: FeedDetails(method: nil))
-        }
+        try await LedgerWidgetIntentRunner.quickLog(.feed, spoolKind: .logFeed)
         #endif
         return .result()
     }
@@ -63,12 +58,7 @@ public struct LedgerLogDiaperWidgetIntent: LedgerWidgetIntentBase {
 
     public func perform() async throws -> some IntentResult {
         #if !LR_WIDGET_EXTENSION
-        try await LedgerWidgetIntentRunner.run(kind: .logDiaper) { context in
-            let home = try await context.service.homeSnapshot()
-            let last = home.lastDiaper?.occurredAtUtc
-            guard !LedgerWidgetQuickLog.isLikelyRepeat(lastLoggedAtUtc: last, now: context.clock.now) else { return }
-            _ = try await context.service.logDiaper(offset: .now, details: DiaperDetails(diaperType: nil))
-        }
+        try await LedgerWidgetIntentRunner.quickLog(.diaper, spoolKind: .logDiaper)
         #endif
         return .result()
     }
@@ -95,7 +85,8 @@ public struct LedgerStartSleepWidgetIntent: LedgerWidgetIntentBase {
             do {
                 _ = try await context.service.startSleepTimer()
             } catch let error as StorageError where error == .activeSleepAlreadyRunning {
-                // The widget showed a stale state; the sleep is already running.
+                // The widget showed a stale state; refresh it so the pad flips to Završi san.
+                try? await context.service.syncWidgetProjection()
             }
         }
         #endif
@@ -105,6 +96,22 @@ public struct LedgerStartSleepWidgetIntent: LedgerWidgetIntentBase {
 
 #if !LR_WIDGET_EXTENSION
 enum LedgerWidgetIntentRunner {
+    /// Feed / diaper pad: the 60 s repeat check and the write run as one step behind a
+    /// process-wide gate, so a fast double tap can never log twice. A spooled (locked-device)
+    /// tap is replayed without the check; Home Screen taps are unlocked, so this is rare.
+    static func quickLog(_ kind: WidgetQuickLogKind, spoolKind: PendingIntentOperationKind) async throws {
+        try await run(kind: spoolKind) { context in
+            let outcome = try await WidgetQuickLogGate.shared.run {
+                try await context.service.widgetQuickLog(kind)
+            }
+            if outcome == .skippedRepeat {
+                DiagnosticsManager.shared.timers.info(
+                    "Widget quick-log skipped as repeat kind=\(kind.rawValue, privacy: .public)"
+                )
+            }
+        }
+    }
+
     /// Commits (or durably spools) one widget write, then refreshes Live Activities, widgets and Home.
     static func run(
         kind: PendingIntentOperationKind,

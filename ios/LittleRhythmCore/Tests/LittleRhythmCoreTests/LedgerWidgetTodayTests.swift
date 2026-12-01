@@ -46,12 +46,23 @@ struct LedgerWidgetTodayTests {
         )
     }
 
-    @Test("After local midnight the old day's counts are hidden until the app refreshes")
-    func staleAfterMidnight() {
+    @Test("After local midnight an old day's counts read as a fresh day; an earlier day is unknown")
+    func staleAfterMidnight() throws {
         let written = at(1, 23, 50)
-        let proj = projection(todayStart: midnight(written), feeds: 9, diapers: 7)
-        #expect(LedgerWidgetToday.counts(projection: proj, now: at(1, 23, 59), timeZone: zone) != nil)
-        #expect(LedgerWidgetToday.counts(projection: proj, now: at(2, 0, 1), timeZone: zone) == nil)
+        let proj = projection(todayStart: midnight(written), feeds: 9, diapers: 7, sleepSeconds: 3_600)
+        #expect(LedgerWidgetToday.counts(projection: proj, now: at(1, 23, 59), timeZone: zone)?.feedCount == 9)
+        let nextDay = try #require(LedgerWidgetToday.counts(projection: proj, now: at(2, 0, 1), timeZone: zone))
+        #expect(nextDay == LedgerWidgetTodayCounts(feedCount: 0, diaperCount: 0, sleepSeconds: 0))
+        #expect(LedgerWidgetToday.counts(projection: proj, now: at(1, 22, 0), timeZone: zone)?.feedCount == 9)
+        #expect(LedgerWidgetToday.counts(projection: proj, now: at(30, 12, month: 11), timeZone: zone) == nil)
+    }
+
+    @Test("A sleep running across midnight still counts after midnight before the app refreshes")
+    func runningSleepAcrossMidnightWithStaleProjection() throws {
+        let proj = projection(todayStart: midnight(at(1, 21)), feeds: 4, sleepSeconds: 1_800, running: at(1, 21))
+        let counts = try #require(LedgerWidgetToday.counts(projection: proj, now: at(2, 0, 45), timeZone: zone))
+        #expect(counts.feedCount == 0)
+        #expect(counts.sleepSeconds == 45 * 60)
     }
 
     @Test("A pre-R8b projection (no counts) shows no counts instead of zeros")

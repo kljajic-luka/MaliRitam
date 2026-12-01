@@ -28,7 +28,7 @@ enum LedgerWidgetPad {
     }
 }
 
-/// A ≥ 44 pt pad with a concentric 12 pt continuous corner inside the widget's rounded edge.
+/// A ≥ 44 pt pad with a concentric 8 pt continuous corner inside the widget's rounded edge.
 struct LedgerPadButton: View {
     let pad: LedgerWidgetPad
     let text: LedgerWidgetText
@@ -57,10 +57,10 @@ struct LedgerPadButton: View {
         .foregroundStyle(style.ink(pad.category))
         .frame(maxWidth: .infinity, minHeight: 44)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(style.tile(pad.category))
         )
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .accessibilityHint(text.padHint(pad))

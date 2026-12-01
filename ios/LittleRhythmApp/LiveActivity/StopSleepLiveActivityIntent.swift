@@ -56,6 +56,8 @@ extension StopSleepLiveActivityIntent {
                 _ = try await context.service.stopSleepTimer()
             } catch let error as StorageError where error == .noActiveSleepDraft {
                 // Already stopped in unlocked SQLite; safe to dismiss stale Live Activity.
+                // Also refresh a stale widget still showing "Spava …" (`ADR-036`).
+                try? await context.service.syncWidgetProjection()
             }
         }
 

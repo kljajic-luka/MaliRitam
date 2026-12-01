@@ -80,7 +80,7 @@ struct LedgerSmallView: View {
             LedgerHeroHeader(
                 title: running == nil ? LedgerWidgetHero.title(locale: text.locale) : text.label(.sleep),
                 style: style,
-                mascotSize: 32
+                mascotSize: running == nil ? 32 : 24
             )
             Spacer(minLength: 2)
             if let running {

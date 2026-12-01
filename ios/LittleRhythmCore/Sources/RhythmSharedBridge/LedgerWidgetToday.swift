@@ -24,20 +24,24 @@ public struct LedgerWidgetTodayCounts: Equatable, Sendable {
 }
 
 public enum LedgerWidgetToday {
-    /// The counts for the viewer's current local day, or `nil` when the projection was written
-    /// for another day (after midnight, before the app refreshes) or has no counts yet.
+    /// The counts for the viewer's current local day, or `nil` when unknown (no counts yet, or
+    /// the clock / time zone moved back before the projection's day).
+    /// A later day means nothing was logged since midnight (every log rewrites the projection),
+    /// so feeds and diapers are zero and only the running sleep's part of today remains.
     public static func counts(projection: WidgetProjection, now: Date, timeZone: TimeZone) -> LedgerWidgetTodayCounts? {
         guard let start = projection.todayStartUtc else { return nil }
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        guard calendar.startOfDay(for: now) == start else { return nil }
-        var sleep = TimeInterval(max(0, projection.todayCompletedSleepSeconds ?? 0))
+        let today = calendar.startOfDay(for: now)
+        guard today >= start else { return nil }
+        let isSameDay = today == start
+        var sleep = isSameDay ? TimeInterval(max(0, projection.todayCompletedSleepSeconds ?? 0)) : 0
         if let running = projection.activeSleepStartedAtUtc {
-            sleep += max(0, now.timeIntervalSince(max(running, start)))
+            sleep += max(0, now.timeIntervalSince(max(running, today)))
         }
         return LedgerWidgetTodayCounts(
-            feedCount: max(0, projection.todayFeedCount ?? 0),
-            diaperCount: max(0, projection.todayDiaperCount ?? 0),
+            feedCount: isSameDay ? max(0, projection.todayFeedCount ?? 0) : 0,
+            diaperCount: isSameDay ? max(0, projection.todayDiaperCount ?? 0) : 0,
             sleepSeconds: sleep
         )
     }

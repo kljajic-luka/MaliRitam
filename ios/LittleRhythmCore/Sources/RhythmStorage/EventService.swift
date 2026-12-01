@@ -10,7 +10,7 @@ public actor EventService {
     let clock: any Clock
     let validator: EventValidator
     private var doubleTapGuard: DoubleTapGuard
-    private let widgetProjectionStore: WidgetProjectionStore?
+    let widgetProjectionStore: WidgetProjectionStore?
     let intentSpool: PendingIntentSpool?
     private let entitlementService: any EntitlementProviding
     private let syncEngine: any SyncEngine
@@ -320,9 +320,8 @@ public actor EventService {
     @discardableResult
     public func discardSleepTimer() async throws -> BabyEvent? {
         let restored = try await repository.discardActiveSleepDraft(at: clock.now)
-        if restored != nil {
-            try? await syncWidgetProjection()
-        }
+        // Always: the widget must drop "Spava …" even when no resumed event is restored (`ADR-036`).
+        try? await syncWidgetProjection()
         return restored
     }
 
@@ -642,35 +641,6 @@ public actor EventService {
 
     public func entitlementSnapshot() async -> EntitlementSnapshot {
         await entitlementService.currentSnapshot()
-    }
-
-    public func syncWidgetProjection() async throws {
-        guard let widgetProjectionStore else { return }
-        let prefs = try await repository.loadPreferences()
-        if !prefs.homeWidgetEnabled {
-            try await widgetProjectionStore.purge()
-            return
-        }
-        async let eventsTask = repository.fetchActiveEvents(babyId: prefs.activeBabyId, kind: nil, from: nil, to: nil)
-        async let sleepDraftTask = repository.fetchActiveSleepDraft()
-        async let feedDraftTask = repository.fetchActiveFeedDraft()
-        let (events, sleepDraft, feedDraft) = try await (eventsTask, sleepDraftTask, feedDraftTask)
-        let home = HomeSnapshot.build(
-            events: events, activeSleep: sleepDraft, activeFeed: feedDraft, now: clock.now, timeZone: clock.timeZone
-        )
-        // Counts exclude the running sleep (the widget adds it live) and `Dnevna nega` by type.
-        let danas = HomeDanasSummary.build(events: events, clock: clock, babyId: prefs.activeBabyId)
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = clock.timeZone
-        let projection = WidgetProjectionStore.buildProjection(
-            from: home,
-            babyId: prefs.activeBabyId,
-            locale: prefs.preferredLocale,
-            now: clock.now,
-            feedTimestampAnchor: prefs.feedTimestampAnchor,
-            today: WidgetProjectionToday(startUtc: calendar.startOfDay(for: clock.now), counts: danas.today)
-        )
-        try await widgetProjectionStore.write(projection)
     }
 
     public func exportCSV(range: CheckupRange? = nil) async throws -> CSVExportResult {
