@@ -84,21 +84,31 @@ struct LedgerWidgetText {
         LedgerWidgetStamp.spoken(value, locale: locale)
     }
 
-    func sleepStamp(_ projection: WidgetProjection) -> String {
-        LedgerWidgetStamp.sleep(
-            start: projection.lastCompletedSleepStartUtc,
-            end: projection.lastCompletedSleepEndUtc,
-            now: now,
-            timeZone: timeZone,
-            locale: locale
-        )
+    /// Today's counts, or `nil` for a projection from another day (shown as dashes).
+    func today(_ projection: WidgetProjection) -> LedgerWidgetTodayCounts? {
+        LedgerWidgetToday.counts(projection: projection, now: now, timeZone: timeZone)
     }
 
-    func value(_ category: LedgerWidgetCategory, _ projection: WidgetProjection) -> String {
-        switch category {
-        case .feed: return stamp(projection.lastFeedUtc)
-        case .diaper: return stamp(projection.lastDiaperUtc)
-        case .sleep: return sleepStamp(projection)
+    func sleepRunning(_ projection: WidgetProjection) -> LedgerWidgetSleepRunning? {
+        projection.activeSleepStartedAtUtc.map {
+            LedgerWidgetSleepRunning.make(startedAtUtc: $0, now: now, timeZone: timeZone, locale: locale)
+        }
+    }
+
+    func padLabel(_ pad: LedgerWidgetPad) -> String {
+        switch pad {
+        case .feed: return pick("Hranjenje", "Feed")
+        case .diaper: return pick("Pelena", "Diaper")
+        case .startSleep: return pick("Spavanje", "Sleep")
+        case .endSleep: return pick("Završi san", "End sleep")
+        }
+    }
+
+    func padHint(_ pad: LedgerWidgetPad) -> String {
+        switch pad {
+        case .feed, .diaper: return pick("Beleži sada", "Logs now")
+        case .startSleep: return pick("Pokreće tajmer spavanja", "Starts the sleep timer")
+        case .endSleep: return pick("Čuva spavanje", "Saves the sleep")
         }
     }
 }
@@ -157,36 +167,6 @@ struct LedgerFactRow: View {
             LedgerValueText(value: value, style: style)
         }
         .font(font)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(text.label(category)), \(text.spoken(value))")
-    }
-}
-
-/// Medium tile: icon + label on top, the value on its own line so ranges never truncate.
-struct LedgerFactTile: View {
-    let category: LedgerWidgetCategory
-    let text: LedgerWidgetText
-    let value: String
-    let style: LedgerWidgetStyle
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
-                LedgerCategoryIcon(category: category, style: style)
-                Text(text.label(category))
-                    .foregroundStyle(style.secondaryText)
-                    .lineLimit(1)
-            }
-            .font(.caption2)
-            LedgerValueText(value: value, style: style, minimumScale: 0.6)
-                .font(.subheadline)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(.horizontal, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(style.tile(category))
-        )
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(text.label(category)), \(text.spoken(value))")
     }

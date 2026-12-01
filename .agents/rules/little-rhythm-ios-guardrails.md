@@ -52,7 +52,7 @@ Canonical Blueprint: `ios/docs/README.md` (`01` through `07`). Any change under 
 ## 4. Privacy & Persistence Invariants
 - Keep primary SQLite DB in private App Support (`0o700`, WAL, `synchronous = FULL`, `FileProtectionType.complete`, `isExcludedFromBackup = true`). Never relax primary DB protection.
 - `Nega i terapija` is strictly private & local — exclude from `Za smenu`, `Dnevna razglednica`, Home Widgets, and Live Activities.
-- Home Screen Widgets read ONLY a sanitized opt-in 3-timestamp `WidgetProjection.json` in the App Group (zero baby name, zero notes, zero care items), wiped immediately when disabled or erased.
+- Home Screen Widgets read ONLY a sanitized opt-in `WidgetProjection.json` (latest times, running-sleep start, today's counts; `ADR-036`) in the App Group (zero baby name, zero notes, zero care items), wiped immediately when disabled or erased.
 - Lock Screen Live Activities display neutral timer text only (`Spavanje · od HH:mm` / `Dojenje · Leva`) and enforce `.requiresAuthentication` on all write intents.
 - `os.Logger` must NEVER log user data, timestamps, notes, or nicknames (`.private` or omitted).
 

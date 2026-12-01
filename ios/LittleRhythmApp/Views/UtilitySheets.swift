@@ -1202,8 +1202,8 @@ public struct SettingsSheet: View {
 
                     Text(
                         pick(
-                            "Deli isključivo 3 poslednja vremena (hranjenje, pelena, spavanje) — bez imena bebe, beleški i privatne evidencije nege.",
-                            "Shares only 3 latest timestamps (feed, diaper, sleep) — zero baby name, zero notes, and zero private care items."
+                            "Deli isključivo poslednja vremena i današnji broj zapisa (hranjenje, pelena, spavanje) — bez imena bebe, beleški i privatne evidencije nege.",
+                            "Shares only the latest times and today's counts (feed, diaper, sleep) — zero baby name, zero notes, and zero private care items."
                         )
                     )
                     .font(.caption)

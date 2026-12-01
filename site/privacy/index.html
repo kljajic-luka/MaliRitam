@@ -83,7 +83,7 @@
         <strong>Zaključani ekran (Live Activities), Vidžet na početnom ekranu i Siri prečice:</strong>
         <ul>
           <li>Opcioni tajmeri spavanja i dojenja na zaključanom ekranu (<em>Live Activities</em>) prikazuju isključivo neutralni tekst (Spavanje · od HH:mm i Dojenje · Leva/Desna), bez nadimka bebe i bez beleški. Sve komande sa zaključanog ekrana i svih 6 Siri / Action Button prečica zahtevaju autentifikaciju uređaja.</li>
-          <li>Opcioni vidžet na početnom ekranu (<em>LatestLedgerWidget</em>) je podrazumevano isključen; kada ga uključite u Podešavanjima, čita isključivo 3 poslednja vremena (hranjenje, pelena, spavanje) iz izolovane datoteke <code>WidgetProjection.json</code> bez imena bebe, beleški ili stavki dnevne nege, i briše je čim isključite vidžet.</li>
+          <li>Opcioni vidžet na početnom ekranu (<em>LatestLedgerWidget</em>) je podrazumevano isključen; kada ga uključite u Podešavanjima, čita isključivo poslednja vremena (hranjenje, pelena, spavanje), početak spavanja koje traje i današnji broj zapisa iz izolovane datoteke <code>WidgetProjection.json</code> bez imena bebe, beleški ili stavki dnevne nege, i briše je čim isključite vidžet.</li>
         </ul>
       </li>
       <li>
@@ -158,7 +158,7 @@
         <strong>Lock Screen Live Activities, Privacy-Safe Home Widget &amp; Siri / Action Button Shortcuts:</strong>
         <ul>
           <li>Optional Lock Screen timers (<em>Live Activities</em>) display strictly neutral text (Sleep · since HH:mm and Nursing · Left/Right), never baby nicknames or notes. Lock Screen intents and all 6 Siri / Action Button shortcuts enforce device authentication.</li>
-          <li>The optional Home Screen widget (<em>LatestLedgerWidget</em>) is off by default; when enabled, it reads only a sanitized 3-timestamp <code>WidgetProjection.json</code> (zero baby name, zero notes, zero daily care items), deleted immediately when disabled or erased.</li>
+          <li>The optional Home Screen widget (<em>LatestLedgerWidget</em>) is off by default; when enabled, it reads only a sanitized <code>WidgetProjection.json</code> (latest times, the running sleep's start and today's counts) (zero baby name, zero notes, zero daily care items), deleted immediately when disabled or erased.</li>
         </ul>
       </li>
       <li>

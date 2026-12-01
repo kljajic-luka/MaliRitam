@@ -232,6 +232,8 @@ public actor EventService {
             startedMonotonicSeconds: anchor.startedMonotonicSeconds
         )
         try await repository.saveActiveSleepDraft(draft)
+        // R8b (`ADR-036`): the widget shows the running sleep ("Spava 0:42 · od 13:20").
+        try? await syncWidgetProjection()
         return draft
     }
 
@@ -261,6 +263,9 @@ public actor EventService {
         }
         draft.tags = tags
         try await repository.updateActiveSleepDraft(draft)
+        if startChanged {
+            try? await syncWidgetProjection()
+        }
         return draft
     }
 
@@ -646,13 +651,24 @@ public actor EventService {
             try await widgetProjectionStore.purge()
             return
         }
-        let home = try await homeSnapshot()
+        async let eventsTask = repository.fetchActiveEvents(babyId: prefs.activeBabyId, kind: nil, from: nil, to: nil)
+        async let sleepDraftTask = repository.fetchActiveSleepDraft()
+        async let feedDraftTask = repository.fetchActiveFeedDraft()
+        let (events, sleepDraft, feedDraft) = try await (eventsTask, sleepDraftTask, feedDraftTask)
+        let home = HomeSnapshot.build(
+            events: events, activeSleep: sleepDraft, activeFeed: feedDraft, now: clock.now, timeZone: clock.timeZone
+        )
+        // Counts exclude the running sleep (the widget adds it live) and `Dnevna nega` by type.
+        let danas = HomeDanasSummary.build(events: events, clock: clock, babyId: prefs.activeBabyId)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = clock.timeZone
         let projection = WidgetProjectionStore.buildProjection(
             from: home,
             babyId: prefs.activeBabyId,
             locale: prefs.preferredLocale,
             now: clock.now,
-            feedTimestampAnchor: prefs.feedTimestampAnchor
+            feedTimestampAnchor: prefs.feedTimestampAnchor,
+            today: WidgetProjectionToday(startUtc: calendar.startOfDay(for: clock.now), counts: danas.today)
         )
         try await widgetProjectionStore.write(projection)
     }

@@ -96,6 +96,7 @@ targets:
       - path: LittleRhythmApp/LiveActivity/StopSleepLiveActivityIntent.swift
       - path: LittleRhythmApp/LiveActivity/FeedActivityAttributes.swift
       - path: LittleRhythmApp/LiveActivity/FeedLiveActivityIntents.swift
+      - path: LittleRhythmApp/Intents/LedgerWidgetIntents.swift
       - path: PrivacyInfo.xcprivacy
         buildPhase: resources
     settings:

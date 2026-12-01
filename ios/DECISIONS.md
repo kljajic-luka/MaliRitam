@@ -471,3 +471,16 @@
   4. **Lean release lane:** `testflight-upload.yml` checks secrets first, installs the Metal Toolchain, and does not repeat PR-level checks (`check.sh`, simulator Release audit); the archive and archived-binary audits stay.
   5. **Focused simulator QA:** `ios-screenshots` runs only the visual-QA, motion-tour and accessibility-audit UI tests and always keeps the `.xcresult` and test-results JSON, so one run is enough to diagnose a failure.
 - **Consequences:** The December budget targets about 1,100 Linux + about 600 TestFlight GitHub minutes and about 360 Codemagic minutes, leaving a reserve on both. Check usage weekly in GitHub billing settings. Each move of the pinned Xcode is one coordinated CI PR.
+
+---
+
+## ADR-036 — Widget 1-Tap Logging & Today Counts (Sanitized Projection Fields, App-Process Widget Intents)
+
+- **Date:** `2026-12-01`
+- **Status:** Accepted (Product Owner approved the R8b plan in chat). Implements the Spec §6.6 parts deferred from R8 (`ADR-034`). Zero DDL; `ADR-004`/`ADR-032` storage unchanged.
+- **Context:** The spec's widget has a 1-tap Hranjenje pad, a sleep-running state with Završi san, and a medium layout with 3 counts over 3 pads. The widget reads only `WidgetProjection.json`, and the primary SQLite database must never move to the App Group or be opened by the extension.
+- **Decision:**
+  1. **Projection fields (all optional, backward-compatible):** `activeSleepStartedAtUtc`, `todayStartUtc` (writer's local midnight), `todayFeedCount`, `todayDiaperCount`, `todayCompletedSleepSeconds`. Counts come from `HomeDanasSummary` (which excludes `Dnevna nega` by type) without the running sleep; the widget adds the running part live and hides counts (dash) once its local day no longer matches `todayStartUtc`. Still zero name, notes, photos, volumes, tags or care data.
+  2. **App-process widget intents:** the pads are `LiveActivityIntent`s (`LedgerLogFeedWidgetIntent`, `LedgerLogDiaperWidgetIntent`, `LedgerStartSleepWidgetIntent`; Završi san reuses `StopSleepLiveActivityIntent`), `.requiresAuthentication`, not discoverable in Shortcuts. They write through `IntentExecutionBridge`, so a locked-device race reuses the existing `PendingIntentOps.jsonl` kinds (no new spool kinds).
+  3. **No Undo on a widget, so a guard:** a widget feed or diaper within 60 s of the last one of the same kind is skipped (`LedgerWidgetQuickLog`). Feeds/diapers log "now" with no method/type; details can be edited in the app.
+- **Consequences:** Parents can log a feed, diaper or sleep without opening the app; StandBy stays read-only. Device checks (button feel, app-process execution, Live Activity start from the widget) are collected for the R10/S8 iPhone pass.

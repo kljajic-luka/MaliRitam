@@ -35,7 +35,7 @@
 | R6 | Hedgehog engine (rig, belly warp, blink, moods, clips, tap) | Claude Code · Codex | R4 batch 1, R5 | ✅ Merged | #110 |
 | R7 | Ritam Concept C (may split R7a ring / R7b strip + a11y) | Codex · Claude Code | R1, R2 | ✅ Merged | #113 |
 | R8 | Widgets, Tinted, StandBy + app icon wiring | Antigravity · Claude Code | R1, R4 | ✅ Merged (run in parallel with R7 at the founder's request; intents/counts → R8b) | #112 |
-| R8b | *(Proposed, needs the founder's yes)* Widget 1-tap Hranjenje / Završi san, medium counts + 3 pads, small sleep-running state | Claude Code · Codex | R8, S4 | Not started: needs new `WidgetProjection` fields + app-process widget intents, so D4 Data-safety review + founder approval | — |
+| R8b | Widget 1-tap Hranjenje / Završi san, medium counts + 3 pads, small sleep-running state (`ADR-036`) | Claude Code · sub-agent (D4) | R8, S4 | In review: plan approved by the founder 2026-12-01; merge waits for the founder's "approved" (data path) | — |
 | R9 | Onboarding, Nauka reading, copy/plural + accessibility sweep | Antigravity · Codex (+ ChatGPT proofread) | R5, R6 | In review | #115 |
 | R10 | Premium audit & polish gate → hand to S8 | Claude Code · founder (iPhone) | all above | Waiting | — |
 
@@ -114,6 +114,12 @@ Spec, this plan, `FD #22`, `ADR-034`, mascot README note, HANDOFF/TASK_BOARD/PRO
 - Wire the new AppIcon (Any/Dark/Tinted).
 - **Verify:** Codemagic; privacy lint (no name/notes/photos/`Dnevna nega` in the widget); `BLOCKED (needs device)`: Tinted/StandBy on iPhone. **Attach:** nothing.
 - **As run (#112, merged `5e433f3`):** restyle, Tinted silhouette, StandBy layout and an AppIcon lint guard (the icon itself was already wired in R4). The spec §6.6 intent buttons, medium counts and small sleep-running state are **deferred to R8b**: they need new `WidgetProjection` fields and widget intents that write data, which is a data path needing D4 review.
+
+## R8b: Widget 1-tap logging + today counts
+**Goal:** the Spec §6.6 parts deferred from R8 (`ADR-036`).
+- Core: optional `WidgetProjection` fields (running-sleep start, today's counts + their local midnight), `LedgerWidgetToday`, `LedgerWidgetSleepRunning`, `LedgerWidgetQuickLog` (60 s repeat guard) with `@Test`s incl. midnight rollover, DST and old-file decoding.
+- App/widget: app-process `LiveActivityIntent` pads (Hranjenje, Pelena, Spavanje; Završi san reuses `StopSleepLiveActivityIntent`), small sleep-running state, medium counts over pads; StandBy unchanged.
+- **Verify:** `check.sh`, Core tests, Codemagic; D4 data-safety review by sub-agent; founder "approved" before merge. `BLOCKED (needs device)`: pad taps run in the app process, Live Activity starts from the widget pad, small widget fit at large text.
 
 ## R9: Onboarding, Nauka reading, copy & accessibility sweep
 **Goal:** the first 20 seconds feel like a gift; everything reads well in both languages at AX5.
