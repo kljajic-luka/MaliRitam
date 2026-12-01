@@ -43,7 +43,7 @@ The only things you ever do by hand are marked **🧑 Founder (iPad Safari)**.
 | S2 Codemagic required PR check | C | ✅ Done | #90 |
 | S3 No silent in-memory fallback | B | ✅ Done | #93 |
 | S4 Device backup inclusion (`ADR-032`) | B | ✅ Done | #103 |
-| S5 Calm backup reminder & welcome line | A | Waiting (after R5–R9) | — |
+| S5 Calm backup reminder & welcome line | A | ✅ Done | #121 |
 | S6 Pilot diagnostics (MetricKit + logs) | B | Waiting | — |
 | S7 Release traceability & App Manager key | C | Waiting | — |
 | S8 Pilot-readiness gate → Build #1 (after R10 of the [Build #1 redesign plan](2026-11-29-build1-premium-redesign-sessions.md)) | C | Waiting | — |
