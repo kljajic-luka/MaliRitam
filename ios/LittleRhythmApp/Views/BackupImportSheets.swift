@@ -367,7 +367,7 @@ public struct BackupImportSheet: View {
 
                 if let filename = jsonRestoreFilename {
                     Text(filename)
-                        .font(.caption)
+                        .calmCaption()
                         .foregroundStyle(palette.secondaryText)
                 }
 
@@ -584,7 +584,7 @@ public struct BackupImportSheet: View {
 
                 if let filename = legacyWebFilename {
                     Text(filename)
-                        .font(.caption)
+                        .calmCaption()
                         .foregroundStyle(palette.secondaryText)
                 }
 
@@ -699,7 +699,7 @@ public struct BackupImportSheet: View {
 
                 if let filename = externalCSVFilename {
                     Text(filename)
-                        .font(.caption)
+                        .calmCaption()
                         .foregroundStyle(palette.secondaryText)
                 }
 

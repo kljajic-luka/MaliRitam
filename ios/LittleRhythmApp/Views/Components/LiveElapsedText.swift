@@ -120,7 +120,7 @@ struct LiveActiveReduceMotionBadge: View {
     var body: some View {
         if reduceMotion {
             Text(title)
-                .font(.caption2.weight(.semibold))
+                .calmCaption(.caption2, weight: .semibold)
                 .foregroundStyle(tint)
                 .padding(.horizontal, NotebookSpacing.xs)
                 .padding(.vertical, 2)

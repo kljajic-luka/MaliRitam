@@ -100,14 +100,14 @@ struct HistoryTimeColumn: View {
                 .fixedSize(horizontal: true, vertical: false)
             if let endClock {
                 Text("–\(endClock)")
-                    .number(.caption, weight: .medium)
+                    .calmCaption(design: .rounded, weight: .medium).monospacedDigit()
                     .foregroundStyle(palette.secondaryText)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
             }
             if let offsetSuffix {
                 Text(offsetSuffix)
-                    .font(.caption2)
+                    .calmCaption(.caption2)
                     .monospacedDigit()
                     .foregroundStyle(palette.secondaryText)
                     .lineLimit(1)
@@ -130,7 +130,7 @@ struct HistoryCategoryIconChip: View {
         ZStack {
             Circle().fill(background)
             Image(systemName: symbolName)
-                .font(.caption.weight(.regular))
+                .calmCaption(weight: .regular)
                 .symbolRenderingMode(.hierarchical)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(ink)

@@ -65,7 +65,7 @@ public struct SettingsSupportSection: View {
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
-                    .font(.caption)
+                    .calmCaption()
                     .foregroundStyle(palette.secondaryText)
                     .multilineTextAlignment(.leading)
                     .lineLimit(nil)

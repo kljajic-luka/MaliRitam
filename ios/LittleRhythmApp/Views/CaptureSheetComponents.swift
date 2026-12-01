@@ -301,7 +301,7 @@ struct CaptureNoteInputSection: View {
             if !text.isEmpty {
                 let isOverLimit = text.count > EventValidator.maxNoteLength
                 Text("\(text.count)/\(EventValidator.maxNoteLength)")
-                    .number(.caption, weight: .semibold)
+                    .calmCaption(design: .rounded, weight: .semibold).monospacedDigit()
                     .foregroundStyle(isOverLimit ? palette.warningAccent : palette.secondaryText)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)

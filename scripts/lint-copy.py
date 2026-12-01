@@ -191,6 +191,7 @@ def main() -> int:
     # 5. Deterministic WCAG 2.1 palette contrast & Widget parity audit (Day & Night)
     contrast_pairs_checked = check_palette_contrast(ios_root, violations)
     check_retired_ui_colors(ios_root, violations)
+    check_night_caption_floor(ios_root, violations)
 
     # 6. Apple 5.1.3(ii) v1.0 CloudKit/KVS ban & Anti-Hollow-Test static sensors
     scanned_all_swift, scanned_tests = check_cloudkit_and_hollow_tests(ios_root, repo_root, violations)
@@ -479,6 +480,22 @@ def check_retired_ui_colors(ios_root: Path, violations: list[str]) -> None:
                     violations.append(
                         f"{path.relative_to(ios_root)}:{lineno}: retired #216052 botanical green in UI (ADR-031)"
                     )
+
+
+# Spec §2 (ADR-034): Night captions never go below 13 pt; app captions go through `.calmCaption(...)`.
+SMALL_CAPTION_RE = re.compile(r"(?:\.font|\.number)\(\s*\.caption2?\b")
+SMALL_CAPTION_EXEMPT = {"Typography.swift", "RitamExportCanvasViews.swift"}  # export image is never a Night screen
+
+
+def check_night_caption_floor(ios_root: Path, violations: list[str]) -> None:
+    for path in sorted((ios_root / "LittleRhythmApp").rglob("*.swift")):
+        if path.name in SMALL_CAPTION_EXEMPT:
+            continue
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if SMALL_CAPTION_RE.search(line):
+                violations.append(
+                    f"{path.relative_to(ios_root)}:{lineno}: use .calmCaption(...) so Night captions stay >= 13 pt (Spec §2)"
+                )
 
 
 SWIFT_STR_COMMENT_RE = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|/\*[\s\S]*?\*/|//[^\n]*')

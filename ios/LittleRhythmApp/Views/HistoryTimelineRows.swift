@@ -274,14 +274,14 @@ struct HistoryCareRow: View {
     @ViewBuilder
     private var careBadgeItems: some View {
         Label(l10n.historyCarePrivateBadge, systemImage: "lock.fill")
-            .font(.caption.weight(.medium))
+            .calmCaption(weight: .medium)
             .foregroundStyle(palette.accent)
             .padding(.horizontal, NotebookSpacing.xs)
             .padding(.vertical, 3)
             .background(Capsule().fill(palette.elevatedSurface))
         if isArchivedItem {
             Text(l10n.historyCareArchivedBadge)
-                .font(.caption.weight(.medium))
+                .calmCaption(weight: .medium)
                 .foregroundStyle(palette.secondaryText)
                 .padding(.horizontal, NotebookSpacing.xs)
                 .padding(.vertical, 3)

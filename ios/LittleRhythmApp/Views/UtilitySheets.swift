@@ -435,7 +435,7 @@ public struct CheckupSheet: View {
                             if let previewText = preparedCSVPreviewText, !previewText.isEmpty {
                                 ScrollView(.horizontal, showsIndicators: false) {
                                     Text(previewText)
-                                        .font(.caption.monospaced())
+                                        .calmCaption(design: .monospaced)
                                         .foregroundStyle(palette.secondaryText)
                                         .textSelection(.enabled)
                                 }
@@ -1153,7 +1153,7 @@ public struct SettingsSheet: View {
                     .frame(minHeight: NotebookSpacing.minHitTarget)
 
                     Text(l10n.settingsLiveActivityCaption)
-                        .font(.caption)
+                        .calmCaption()
                         .foregroundStyle(palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1180,7 +1180,7 @@ public struct SettingsSheet: View {
                             "Displays only neutral side and elapsed time (\"Nursing · Left\"), without baby nickname or notes."
                         )
                     )
-                    .font(.caption)
+                    .calmCaption()
                     .foregroundStyle(palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1207,7 +1207,7 @@ public struct SettingsSheet: View {
                             "Shares only the latest times, the running sleep's start and today's counts (feed, diaper, sleep) — zero baby name, zero notes, and zero private care items."
                         )
                     )
-                    .font(.caption)
+                    .calmCaption()
                     .foregroundStyle(palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1354,7 +1354,7 @@ public struct SettingsSheet: View {
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(palette.primaryText)
                                 Text(pick("Kratka spoljna anketa od 2 pitanja (iPhone / Android)", "Brief 2-question external poll (iPhone / Android)"))
-                                    .font(.caption)
+                                    .calmCaption()
                                     .foregroundStyle(palette.secondaryText)
                             }
                             Spacer(minLength: NotebookSpacing.xs)
@@ -1410,7 +1410,7 @@ public struct SettingsSheet: View {
                 if let exportURL = preparedExportURL {
                     VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                         Text("\(preparedExportFilename ?? "") · \(preparedExportRowCount)")
-                            .font(.caption)
+                            .calmCaption()
                             .monospacedDigit()
                             .foregroundStyle(palette.secondaryText)
 
@@ -1431,7 +1431,7 @@ public struct SettingsSheet: View {
                 }
 
                 Text(l10n.settingsCsvWarning)
-                    .font(.caption)
+                    .calmCaption()
                     .foregroundStyle(palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1478,7 +1478,7 @@ public struct SettingsSheet: View {
                 if let bundle = diagnosticBundleText {
                     ScrollView {
                         Text(bundle)
-                            .font(.caption.monospaced())
+                            .calmCaption(design: .monospaced)
                             .foregroundStyle(palette.secondaryText)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1516,7 +1516,7 @@ public struct SettingsSheet: View {
                 }
 
                 Text(l10n.healthDisclaimer)
-                    .font(.caption)
+                    .calmCaption()
                     .foregroundStyle(palette.secondaryText)
                     .padding(NotebookSpacing.sm)
                     .frame(maxWidth: .infinity, alignment: .leading)

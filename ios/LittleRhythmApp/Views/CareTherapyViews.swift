@@ -262,7 +262,7 @@ public struct CareItemsManagementSheet: View {
                             .foregroundStyle(palette.secondaryText)
                         Spacer()
                         Text("\(pediatricianNoteDraft.count)/\(CareValidator.maxPediatricianNoteLength)")
-                            .font(.caption)
+                            .calmCaption()
                             .monospacedDigit()
                             .foregroundStyle(
                                 pediatricianNoteDraft.count > CareValidator.maxPediatricianNoteLength
@@ -483,7 +483,7 @@ public struct CareItemsManagementSheet: View {
 
                 if let category = item.category {
                     Text(categoryTitle(category))
-                        .font(.caption.weight(.medium))
+                        .calmCaption(weight: .medium)
                         .foregroundStyle(palette.secondaryText)
                         .padding(.horizontal, NotebookSpacing.xs)
                         .padding(.vertical, 3)
@@ -673,7 +673,7 @@ public struct CareItemsManagementSheet: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(palette.primaryText)
                             Text(pick("Arhivirano · Istorija sačuvana", "Archived · History preserved"))
-                                .font(.caption)
+                                .calmCaption()
                                 .foregroundStyle(palette.secondaryText)
                         }
                         Spacer(minLength: NotebookSpacing.xs)
@@ -838,7 +838,7 @@ private struct CareCustomLogSheet: View {
                                 .foregroundStyle(palette.secondaryText)
                             Spacer()
                             Text("\(noteDraft.count)/\(CareValidator.maxEntryNoteLength)")
-                                .font(.caption)
+                                .calmCaption()
                                 .monospacedDigit()
                                 .foregroundStyle(
                                     noteDraft.count > CareValidator.maxEntryNoteLength

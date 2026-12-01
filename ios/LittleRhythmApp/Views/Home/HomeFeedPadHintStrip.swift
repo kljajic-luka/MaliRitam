@@ -12,7 +12,7 @@ struct HomeFeedPadHintStrip: View {
         let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
         HStack(spacing: NotebookSpacing.xs) {
             Image(systemName: "arrow.down")
-                .font(.caption.weight(.semibold))
+                .calmCaption(weight: .semibold)
                 .foregroundStyle(palette.accent)
                 .accessibilityHidden(true)
             Text(l10n.homeFeedPadHint)
@@ -23,7 +23,7 @@ struct HomeFeedPadHintStrip: View {
             if let onDismiss {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
-                        .font(.caption.weight(.semibold))
+                        .calmCaption(weight: .semibold)
                         .foregroundStyle(palette.tintDelightInk)
                         .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
                         .contentShape(Rectangle())

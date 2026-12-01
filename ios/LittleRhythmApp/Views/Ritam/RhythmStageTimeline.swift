@@ -93,7 +93,7 @@ private struct RhythmStageRow: View {
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 if isCurrent {
                     Text(currentLabel)
-                        .font(.caption.weight(.semibold))
+                        .calmCaption(weight: .semibold)
                         .foregroundStyle(palette.accent)
                 }
 
