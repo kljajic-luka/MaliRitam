@@ -1,11 +1,11 @@
 {
-  "tool": "scripts/mascot/process_build1_art.py 1.1.0",
+  "tool": "scripts/mascot/process_build1_art.py 1.2.0",
   "libs": {
     "Pillow": "13.0.0",
     "numpy": "2.5.3"
   },
-  "date": "2026-11-30",
-  "batch": "1 (stills + icons) + 2 / R4b (clips V3, V4)",
+  "date": "2026-12-01",
+  "batch": "1 (stills + icons) + 2 / R4b (clips V3, V4; R4 happy eyes; poses P1, P2, R8)",
   "night_grade": {
     "exposure": 0.7,
     "knee": 0.5,
@@ -70,8 +70,16 @@
     "heic_chroma": "444",
     "crossfade_note": "Grok V3/V4 are a close cousin of R1/S1, not pixel-identical. R6: crossfade the first frame in from the start still and the last frame out to the end still (about 2 frames / 160 ms each), then hold the still. The sitting ends already match R1 (IoU ~0.99). The curled ends are a smaller ball than S1: during that crossfade, ease the frame by items.<clip>.*_match_to_still (scale about anchor_unit, then offset_unit) so the size does not pop."
   },
+  "poses": {
+    "point_size": 200,
+    "px": 600,
+    "canvas": "same crop_2048 as the rig (no offset)",
+    "heic_quality": 80,
+    "heic_chroma": "444",
+    "note": "Full stills, not rig layers: they sit at the same 72/88 lock as R1, so R6 can crossfade rig <-> pose in place. Not pixel edits of R1 (face/spines drift)."
+  },
   "budget": {
-    "mascot_bytes": 9090736,
+    "mascot_bytes": 9778224,
     "limit_bytes": 10485760,
     "pass": true,
     "widget_max_px": 240,
@@ -166,42 +174,42 @@
     },
     "R4": {
       "source": "art/build1-raw:design/mascot/incoming/build1/R4.png",
-      "sha256": "709d1406451e61a114866d7046895ce5a685f2ebb5e91622119f2df0ad0bc1d3",
-      "height_pct": 72.0,
-      "floor_pct": 88.0,
+      "sha256": "580f3c9acef57763d6c0504c8da61b523f7f7f720147a83042608142d6602031",
+      "height_pct": 71.8,
+      "floor_pct": 87.9,
       "centre_x_pct": 50.0,
       "align_to_R1": {
-        "dx": -2,
-        "dy": -1,
-        "iou": 0.982,
-        "drift_outside_eyes": 0.0401,
+        "dx": 0,
+        "dy": 0,
+        "iou": 1.0,
+        "drift_outside_eyes": 0.0,
         "pass": true
       },
       "eye_patch": {
         "left": {
-          "dx": -12,
-          "dy": -12,
-          "ring_diff": 0.066,
+          "dx": 0,
+          "dy": 0,
+          "ring_diff": 0.0037,
           "colour_offset": [
-            0.0641,
-            0.0787,
-            0.0869
+            0.0029,
+            -0.0035,
+            -0.0007
           ],
-          "pass": false
+          "pass": true
         },
         "right": {
-          "dx": 12,
-          "dy": 12,
-          "ring_diff": 0.1279,
+          "dx": 0,
+          "dy": 0,
+          "ring_diff": 0.0066,
           "colour_offset": [
-            -0.0,
-            0.0146,
-            0.0348
+            0.0024,
+            -0.0029,
+            0.001
           ],
-          "pass": false
+          "pass": true
         }
       },
-      "decision": "rejected for rig: face does not register to R1/R5 (head turned, eyes moved); regenerate as an edit of R1"
+      "decision": "accepted (pending founder visual approval)"
     },
     "R5": {
       "source": "art/build1-raw:design/mascot/incoming/build1/R5.png",
@@ -453,17 +461,68 @@
       "bytes": 1248636,
       "decision": "accepted (pending founder visual approval); R6 crossfades the first and last frames into S1/R1"
     },
-    "S2": {
-      "decision": "not processed: near-duplicate of S1, not a 2% inhale; R6 warps S1 in code"
-    },
     "P1": {
-      "decision": "deferred to R4b (batch 2 still); pages have ruled lines"
+      "source": "art/build1-raw:design/mascot/incoming/build1/P1.png",
+      "sha256": "c79835e7bca997dcba8d5da07e64da49c2de469c35d66bc05819c9457458306b",
+      "height_pct": 71.8,
+      "floor_pct": 87.9,
+      "centre_x_pct": 50.0,
+      "floor_drift_vs_R1_px": 0,
+      "centre_drift_vs_R1_px": 0,
+      "silhouette_iou_vs_R1": 0.9852,
+      "dropped_island_px": 0,
+      "assets": [
+        "mascot_pose_reader_day",
+        "mascot_pose_reader_night"
+      ],
+      "where": "empty Nauka states; rest pose of the reader moment (V5 skipped)",
+      "bytes": 204461,
+      "fringe_worst_fraction": 0.0,
+      "heic_alpha_mean_abs_err": 0.0,
+      "decision": "accepted (pending founder visual approval)"
     },
     "P2": {
-      "decision": "deferred to R4b (batch 2 still)"
+      "source": "art/build1-raw:design/mascot/incoming/build1/P2.png",
+      "sha256": "81a3ec306007b2d037e09bd36f6368edb5607088371e41c40831544192a123fd",
+      "height_pct": 71.8,
+      "floor_pct": 87.9,
+      "centre_x_pct": 50.0,
+      "floor_drift_vs_R1_px": 0,
+      "centre_drift_vs_R1_px": 0,
+      "silhouette_iou_vs_R1": 0.9984,
+      "dropped_island_px": 0,
+      "assets": [
+        "mascot_pose_shelter_day",
+        "mascot_pose_shelter_night"
+      ],
+      "where": "privacy/backup screens, empty states, gentle errors; rest pose (V6 skipped)",
+      "bytes": 195065,
+      "fringe_worst_fraction": 0.0,
+      "heic_alpha_mean_abs_err": 0.0,
+      "decision": "accepted (pending founder visual approval)"
     },
     "R8": {
-      "decision": "deferred to R4b (batch 2 still, V1 rest pose)"
+      "source": "art/build1-raw:design/mascot/incoming/build1/R8.png",
+      "sha256": "38355fa0c09e25f2e3b803b7f6b5b887c8eb07817c10512f26999ff4b67383b0",
+      "height_pct": 71.9,
+      "floor_pct": 87.9,
+      "centre_x_pct": 50.0,
+      "floor_drift_vs_R1_px": 0,
+      "centre_drift_vs_R1_px": 1,
+      "silhouette_iou_vs_R1": 0.9588,
+      "dropped_island_px": 0,
+      "assets": [
+        "mascot_pose_wave_day",
+        "mascot_pose_wave_night"
+      ],
+      "where": "onboarding + morning wave rest pose (V1 skipped)",
+      "bytes": 258723,
+      "fringe_worst_fraction": 0.00257,
+      "heic_alpha_mean_abs_err": 0.0,
+      "decision": "accepted (pending founder visual approval)"
+    },
+    "S2": {
+      "decision": "not processed: near-duplicate of S1, not a 2% inhale; R6 warps S1 in code"
     },
     "V1_wave": {
       "decision": "skipped in R4b: old failing clip; R6 animates the wave in SwiftUI from the rig stills"
@@ -684,6 +743,40 @@
       }
     },
     {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_happy_day.imageset",
+      "bytes": 14785,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_eyes_happy_day",
+      "from": "R4",
+      "fringe": {
+        "edge_px": 647,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_happy_night.imageset",
+      "bytes": 14454,
+      "px": [
+        400,
+        600
+      ],
+      "name": "mascot_rig_eyes_happy_night",
+      "from": "R4",
+      "fringe": {
+        "edge_px": 647,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
       "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_sleep_day.imageset",
       "bytes": 661851,
       "px": [
@@ -807,8 +900,104 @@
       "scale": "3x",
       "format": "HEIC (alpha)",
       "bytes": 1248636
+    },
+    {
+      "name": "mascot_pose_reader_day",
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_reader_day.imageset",
+      "bytes": 108707,
+      "px": 600,
+      "scale": "3x",
+      "format": "HEIC (alpha)",
+      "from": "P1",
+      "fringe": {
+        "edge_px": 2716,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "name": "mascot_pose_reader_night",
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_reader_night.imageset",
+      "bytes": 95754,
+      "px": 600,
+      "scale": "3x",
+      "format": "HEIC (alpha)",
+      "from": "P1",
+      "fringe": {
+        "edge_px": 2716,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "name": "mascot_pose_shelter_day",
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_shelter_day.imageset",
+      "bytes": 103388,
+      "px": 600,
+      "scale": "3x",
+      "format": "HEIC (alpha)",
+      "from": "P2",
+      "fringe": {
+        "edge_px": 2527,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "name": "mascot_pose_shelter_night",
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_shelter_night.imageset",
+      "bytes": 91677,
+      "px": 600,
+      "scale": "3x",
+      "format": "HEIC (alpha)",
+      "from": "P2",
+      "fringe": {
+        "edge_px": 2527,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "name": "mascot_pose_wave_day",
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_wave_day.imageset",
+      "bytes": 137293,
+      "px": 600,
+      "scale": "3x",
+      "format": "HEIC (alpha)",
+      "from": "R8",
+      "fringe": {
+        "edge_px": 1946,
+        "layer_magenta_fraction": 0.00257,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
+    },
+    {
+      "name": "mascot_pose_wave_night",
+      "imageset": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_wave_night.imageset",
+      "bytes": 121430,
+      "px": 600,
+      "scale": "3x",
+      "format": "HEIC (alpha)",
+      "from": "R8",
+      "fringe": {
+        "edge_px": 1946,
+        "layer_magenta_fraction": 0.0,
+        "on_FFF7EE": 0.0,
+        "on_101413": 0.0,
+        "pass": true
+      }
     }
   ],
   "failures": [],
-  "format_note": "Stills PNG; clip frames HEIC with alpha (spec section 7)."
+  "format_note": "Rig layers PNG; clip frames and pose stills HEIC with alpha, 4:4:4 (spec section 7)."
 }

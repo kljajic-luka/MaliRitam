@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **#107** | `claude/build1-mascot-batch-2-i8l8ee` | **Account A** *(Build #1 Redesign R4b · `ADR-034`)* | Mascot clip intake: V3 curl (day + night) + V4 wake (day) as 12 fps HEIC-with-alpha frames on the rig canvas; V1/V2/V5/V6 skipped (SwiftUI in R6); budget ~9.1 MB / 10 MB | Codemagic pending · founder visual review |
+| **#107** | `claude/build1-mascot-batch-2-i8l8ee` | **Account A** *(Build #1 Redesign R4b · `ADR-034`)* | Mascot intake batch 2: V3 curl (day + night) + V4 wake (day) as 12 fps HEIC-with-alpha frames on the rig canvas (founder-approved), R4 happy-eyes rig patch, P1/P2/R8 pose stills (HEIC); V1/V2/V5/V6 skipped (SwiftUI in R6); budget ~9.8 MB / 10 MB | Codemagic `ios-pr-check` queued · founder final go-ahead · **do not merge before both** |
 | **#83** | `feat/premium-polish-session-3` | *(Parked — Account A/B)* | Premium Polish Session 3 — native grouped Settings, Note to the maker device footer & `UXFrictionStore` (needs rebase + ADR renumber later) | Parked |
 
 ## Recently Merged PRs

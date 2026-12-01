@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build #1 hedgehog art intake (Session R4 batch 1: stills + icons; R4b: clips V3, V4).
+"""Build #1 hedgehog art intake (Session R4 batch 1: stills + icons; R4b: clips V3, V4, poses).
 
 Turns the founder's raw AI stills (2048 x 2048, flat #FF00FF) and icons into
 checked, budgeted asset-catalog outputs. Linux-friendly: Pillow + numpy only.
 
 Usage:
     git fetch origin art/build1-raw
-    mkdir -p /tmp/build1-raw && for f in R1 R2 R3 R4 R5 R6 R7 S1 I1_light I2_dark I3_tinted; do
+    mkdir -p /tmp/build1-raw && for f in R1 R2 R3 R4 R5 R6 R7 S1 P1 P2 R8 I1_light I2_dark I3_tinted; do
         git show origin/art/build1-raw:design/mascot/incoming/build1/$f.png > /tmp/build1-raw/$f.png; done
     for f in V3_curl V4_wake; do
         git show origin/art/build1-raw:design/mascot/incoming/build1/$f.mp4 > /tmp/build1-raw/$f.mp4; done
@@ -29,6 +29,7 @@ Pipeline (each step is one function below):
   8. process_clips    V3/V4: 2-unit #FF00FF background + key, one fit of the clip camera to R1
                       (height, floor, centre), rig canvas, 12 fps on twos, HEIC with alpha,
                       fringe re-checked on the decoded HEIC
+  9. process_poses    P1/P2/R8 full stills on the rig canvas, day + night, one @3x HEIC each
 """
 
 from __future__ import annotations
@@ -45,12 +46,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import PIL
 
-TOOL_VERSION = "1.1.0"
+TOOL_VERSION = "1.2.0"
 REPO = Path(__file__).resolve().parents[2]
 APP_CATALOG = REPO / "ios/LittleRhythmApp/Resources/Assets.xcassets"
 RIG_DIR = APP_CATALOG / "Mascot/Build1"
 ICON_DIR = APP_CATALOG / "AppIcon.appiconset"
 CLIP_DIR = RIG_DIR / "Clips"
+POSE_DIR = RIG_DIR / "Poses"
 WIDGET_DIR = REPO / "ios/LittleRhythmWidgets/Assets.xcassets/Mascot"
 DESIGN_DIR = REPO / "design/mascot/build1"
 RAW_BRANCH_PATH = "art/build1-raw:design/mascot/incoming/build1/"
@@ -101,12 +103,20 @@ CLIPS = {
     "V4_wake": ("wake", "S1", "R1", ("day",)),
 }
 
+# Pose stills (R4b): full stills on the rig canvas, not rig layers. One @3x HEIC with alpha each
+# (4:4:4), day + night: full-size PNGs (~3 MB) would not fit the 10 MB mascot budget.
+POSE_HEIC_QUALITY = 80
+POSE_MAX_FLOOR_DRIFT_PX = 8  # vs R1 in 2048 px (brief: floor line identical in every asset)
+# raw name: (asset part, where it plays per the brief)
+POSES = {
+    "P1": ("reader", "empty Nauka states; rest pose of the reader moment (V5 skipped)"),
+    "P2": ("shelter", "privacy/backup screens, empty states, gentle errors; rest pose (V6 skipped)"),
+    "R8": ("wave", "onboarding + morning wave rest pose (V1 skipped)"),
+}
+
 BATCH1 = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "S1", "I1_light", "I2_dark", "I3_tinted"]
 NOT_IN_BATCH1 = {
     "S2": "not processed: near-duplicate of S1, not a 2% inhale; R6 warps S1 in code",
-    "P1": "deferred to R4b (batch 2 still); pages have ruled lines",
-    "P2": "deferred to R4b (batch 2 still)",
-    "R8": "deferred to R4b (batch 2 still, V1 rest pose)",
     "V1_wave": "skipped in R4b: old failing clip; R6 animates the wave in SwiftUI from the rig stills",
     "V2_witness": "skipped in R4b: old failing clip; R6 animates it in SwiftUI from the rig stills",
     "V5_reader": "skipped in R4b: old failing clip; R6 animates it in SwiftUI from the rig stills",
@@ -522,6 +532,82 @@ def silhouette_iou(a: np.ndarray, b: np.ndarray) -> float:
     return round(float((ma & mb).sum() / max((ma | mb).sum(), 1)), 4)
 
 
+def encode_heic(rgba: np.ndarray, quality: int) -> tuple[bytes, dict, float]:
+    """HEIC with alpha, 4:4:4 (4:2:0 bleeds magenta back into edges); fringe and alpha error are
+    measured on the decoded image, i.e. what the app will actually draw."""
+    import io
+    buf = io.BytesIO()
+    to_image(rgba).save(buf, "HEIF", quality=quality, chroma=444)
+    decoded = Image.open(io.BytesIO(buf.getvalue())).convert("RGBA")
+    err = float(np.abs(np.asarray(decoded, dtype=np.float64)[..., 3] / 255.0 - rgba[..., 3]).mean())
+    return buf.getvalue(), fringe_report(decoded), err
+
+
+def write_heic_imageset(folder: Path, name: str, data: bytes) -> None:
+    iset = folder / f"{name}.imageset"
+    iset.mkdir(parents=True, exist_ok=True)
+    (iset / f"{name}.heic").write_bytes(data)
+    write_json(iset / "Contents.json", contents([{"filename": f"{name}.heic", "idiom": "universal", "scale": "3x"}]))
+
+
+def process_poses(src: Path, r1: np.ndarray, box: tuple[int, int, int, int],
+                  check_only: bool) -> tuple[dict, list[dict], dict, list[str]]:
+    """P1/P2/R8 -> one @3x HEIC-with-alpha still each (day + night) on the rig canvas."""
+    import pillow_heif  # dev-machine only; never shipped in the app
+    pillow_heif.register_heif_opener()
+    items: dict = {}
+    outputs: list[dict] = []
+    previews: dict = {}
+    failures: list[str] = []
+    rx0, _, rx1, ry1 = bbox(r1[..., 3])
+    px = RIG_POINT_SIZE * 3
+    for n, (part, where) in POSES.items():
+        rgb = load_rgb(src / f"{n}.png")
+        keyed = key_magenta(rgb)
+        dropped = int(((key_magenta(rgb, keep_islands=True)[..., 3] - keyed[..., 3]) > 0.5).sum())
+        x0, y0, x1, y1 = bbox(keyed[..., 3])
+        floor_drift = int(y1 - ry1)
+        if abs(floor_drift) > POSE_MAX_FLOOR_DRIFT_PX:
+            failures.append(f"{n}: floor {floor_drift:+d} px vs R1 (limit {POSE_MAX_FLOOR_DRIFT_PX})")
+        if dropped:
+            failures.append(f"{n}: key dropped {dropped} px of detached art (props must touch the body)")
+        canvas = crop(keyed, box)
+        total, worst, worst_err = 0, 0.0, 0.0
+        names = []
+        for tod, data in (("day", canvas), ("night", night_grade(canvas))):
+            name = f"mascot_pose_{part}_{tod}"
+            arr = np.asarray(resize_premultiplied(data, px), dtype=np.float64) / 255.0
+            blob, fr, err = encode_heic(arr, POSE_HEIC_QUALITY)
+            if not fr["pass"]:
+                failures.append(f"{name}: magenta fringe {fr}")
+            worst = max(worst, fr["layer_magenta_fraction"], fr["on_FFF7EE"], fr["on_101413"])
+            worst_err = max(worst_err, err)
+            total += len(blob)
+            names.append(name)
+            if not check_only:
+                write_heic_imageset(POSE_DIR, name, blob)
+                outputs.append({"name": name, "imageset": str((POSE_DIR / f"{name}.imageset").relative_to(REPO)),
+                                "bytes": len(blob), "px": px, "scale": "3x", "format": "HEIC (alpha)",
+                                "from": n, "fringe": fr})
+        items[n] = {"source": RAW_BRANCH_PATH + f"{n}.png", "sha256": sha256(src / f"{n}.png"),
+                    "height_pct": round((y1 - y0) / 20.48, 1), "floor_pct": round(y1 / 20.48, 1),
+                    "centre_x_pct": round((x0 + x1) / 2 / 20.48, 1), "floor_drift_vs_R1_px": floor_drift,
+                    "centre_drift_vs_R1_px": int((x0 + x1) / 2 - (rx0 + rx1) / 2),
+                    "silhouette_iou_vs_R1": silhouette_iou(keyed, r1), "dropped_island_px": dropped,
+                    "assets": names, "where": where, "bytes": total,
+                    "fringe_worst_fraction": round(worst, 5), "heic_alpha_mean_abs_err": round(worst_err, 4),
+                    "decision": "accepted (pending founder visual approval)"}
+        previews[part] = canvas
+    if not check_only:
+        write_json(POSE_DIR / "Contents.json", {"info": {"author": "xcode", "version": 1}})
+    meta = {"point_size": RIG_POINT_SIZE, "px": px, "canvas": "same crop_2048 as the rig (no offset)",
+            "heic_quality": POSE_HEIC_QUALITY, "heic_chroma": "444",
+            "note": "Full stills, not rig layers: they sit at the same 72/88 lock as R1, so R6 can "
+                    "crossfade rig <-> pose in place. Not pixel edits of R1 (face/spines drift).",
+            "previews": previews}
+    return items, outputs, meta, failures
+
+
 def process_clips(src: Path, r1: np.ndarray, s1: np.ndarray, box: tuple[int, int, int, int],
                   check_only: bool) -> tuple[dict, list[dict], dict, list[str]]:
     """V3/V4 -> 12 fps HEIC-with-alpha frame imagesets on the rig canvas (spec section 7)."""
@@ -530,7 +616,6 @@ def process_clips(src: Path, r1: np.ndarray, s1: np.ndarray, box: tuple[int, int
     except ImportError:
         return {}, [], {}, ["clips: pip install pillow-heif (HEIC with alpha encoder) and rerun"]
     pillow_heif.register_heif_opener()
-    import io
 
     side = box[2] - box[0]
     items: dict = {}
@@ -579,24 +664,14 @@ def process_clips(src: Path, r1: np.ndarray, s1: np.ndarray, box: tuple[int, int
         for tod in tods:
             for n, rgba in enumerate(canvas):
                 data = night_grade(rgba) if tod == "night" else rgba
-                img = to_image(data)
-                buf = io.BytesIO()
-                img.save(buf, "HEIF", quality=CLIP_HEIC_QUALITY, chroma=444)
-                decoded_img = Image.open(io.BytesIO(buf.getvalue())).convert("RGBA")
-                fr = fringe_report(decoded_img)
+                blob, fr, err = encode_heic(data, CLIP_HEIC_QUALITY)
                 worst_fringe = max(worst_fringe, fr["layer_magenta_fraction"], fr["on_FFF7EE"], fr["on_101413"])
-                err = float(np.abs(np.asarray(decoded_img, dtype=np.float64)[..., 3] / 255.0 - data[..., 3]).mean())
                 worst_alpha_err = max(worst_alpha_err, err)
                 if not fr["pass"]:
                     failures.append(f"{name} {tod} frame {n}: magenta fringe {fr}")
-                frame_bytes += len(buf.getvalue())
-                fname = f"mascot_clip_{short}_{tod}_{n:02d}"
+                frame_bytes += len(blob)
                 if not check_only:
-                    iset = CLIP_DIR / f"{fname}.imageset"
-                    iset.mkdir(parents=True, exist_ok=True)
-                    (iset / f"{fname}.heic").write_bytes(buf.getvalue())
-                    write_json(iset / "Contents.json", contents(
-                        [{"filename": f"{fname}.heic", "idiom": "universal", "scale": "3x"}]))
+                    write_heic_imageset(CLIP_DIR, f"mascot_clip_{short}_{tod}_{n:02d}", blob)
             sets.append(f"mascot_clip_{short}_{tod}_00..{len(canvas) - 1:02d}")
         if min(border_bg) < 0.99:
             failures.append(f"{name}: background not within {CLIP_BG_TOLERANCE} units of #FF00FF at the border")
@@ -660,6 +735,7 @@ def contact_sheet(rows: list[list[tuple[str, Image.Image, tuple[int, int, int]]]
 def run(src: Path, check_only: bool, date: str) -> int:
     missing = [n for n in BATCH1 if not (src / f"{n}.png").exists()]
     missing += [f"{n}.mp4" for n in CLIPS if not (src / f"{n}.mp4").exists()]
+    missing += [f"{n}.png" for n in POSES if not (src / f"{n}.png").exists()]
     if missing:
         print(f"FAIL missing sources in {src}: {', '.join(missing)}")
         return 2
@@ -805,6 +881,13 @@ def run(src: Path, check_only: bool, date: str) -> int:
     failures.extend(clip_failures)
     clip_previews = clip_meta.pop("previews", {})
 
+    # 9. pose stills (R4b): P1 reader, P2 shelter, R8 wave.
+    pose_items, pose_outputs, pose_meta, pose_failures = process_poses(src, r1, box, check_only)
+    items.update(pose_items)
+    outputs.extend(pose_outputs)
+    failures.extend(pose_failures)
+    pose_previews = pose_meta.pop("previews", {})
+
     # Budgets: every mascot PNG/HEIC the app and its extension ship.
     mascot_total = tree_bytes(APP_CATALOG / "Mascot") + tree_bytes(WIDGET_DIR)
     budget = {"mascot_bytes": mascot_total, "limit_bytes": MASCOT_BUDGET_BYTES,
@@ -830,10 +913,10 @@ def run(src: Path, check_only: bool, date: str) -> int:
     manifest = {
         "tool": f"scripts/mascot/process_build1_art.py {TOOL_VERSION}",
         "libs": {"Pillow": PIL.__version__, "numpy": np.__version__},
-        "date": date, "batch": "1 (stills + icons) + 2 / R4b (clips V3, V4)",
-        "night_grade": NIGHT_GRADE, "rig": rig_meta, "clips": clip_meta, "budget": budget,
+        "date": date, "batch": "1 (stills + icons) + 2 / R4b (clips V3, V4; R4 happy eyes; poses P1, P2, R8)",
+        "night_grade": NIGHT_GRADE, "rig": rig_meta, "clips": clip_meta, "poses": pose_meta, "budget": budget,
         "items": items, "outputs": outputs, "failures": failures,
-        "format_note": "Stills PNG; clip frames HEIC with alpha (spec section 7).",
+        "format_note": "Rig layers PNG; clip frames and pose stills HEIC with alpha, 4:4:4 (spec section 7).",
     }
 
     if not check_only:
@@ -864,6 +947,9 @@ def run(src: Path, check_only: bool, date: str) -> int:
             picks = np.linspace(0, len(frames) - 1, 5).round().astype(int)
             rows.append([(f"curl night f{i:02d}", to_image(night_grade(frames[i])), NIGHT_BG) for i in picks]
                         + [("S1 night", to_image(rig_night["sleep"]), NIGHT_BG)])
+        if pose_previews:
+            rows.append([(f"{part} day", to_image(c), DAY_BG) for part, c in pose_previews.items()]
+                        + [(f"{part} night", to_image(night_grade(c)), NIGHT_BG) for part, c in pose_previews.items()])
         contact_sheet(rows, DESIGN_DIR / "contact_sheet.png")
 
     print(json.dumps({"budget": budget, "rig": rig_meta,

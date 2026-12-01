@@ -6,7 +6,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ### Added
 - New sleeping-hedgehog app icon with light, dark and tinted versions, plus the processed Build #1 hedgehog art (layered rig stills, one night grade, widget and Live Activity sizes) ready for the living hedgehog (`ADR-034`).
-- Two short hedgehog clips for Build #1, curling up to sleep and waking up, with a night version of the curl, ready for the living hedgehog (`ADR-034`).
+- More Build #1 hedgehog art: two short clips (curling up to sleep, with a night version, and waking up), happy eyes for the tap reaction, and reading, leaf-shelter and waving poses, ready for the living hedgehog (`ADR-034`).
 - Gentle, durable save moment: the save button turns into a checkmark only after the entry is safely stored, with a one-tap Undo toast (`ADR-024`, `ADR-025`).
 - Resume a nursing or sleep timer stopped less than 20 minutes ago, without a popup (`ADR-026`).
 - "Next side" hint and one-tap prefill for breastfeeding; feeds can be anchored to their start or end time (`ADR-026`).
