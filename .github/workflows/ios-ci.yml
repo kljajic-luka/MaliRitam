@@ -1,27 +1,23 @@
 name: Little Rhythm iOS CI (2026 Cost-Optimized Tiered Pipeline)
-# BUDGET RULE: macOS jobs are manual-only (10× minutes on private repos).
+# BUDGET RULE (ADR-035): GitHub = Linux PR gate + TestFlight release lane; Codemagic = macOS PR gate + simulator QA.
+# macOS jobs here are manual-only (10× minutes on private repos). No push-to-main runs: squash merges
+# were already validated on the PR, and re-running them doubled Linux minutes.
 
 on:
   push:
-    branches: ["main"]
     tags: ["v[0-9]*.[0-9]*.[0-9]*"]
   pull_request:
     branches: ["main"]
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
-    inputs:
-      run_simulator_qa:
-        description: "Run Tier 4 Simulator XCUITest, accessibility audit, 11-screen QA & motion video (uses macOS budget)"
-        required: false
-        default: true
-        type: boolean
 
 permissions:
   contents: read
 
+# Rapid multi-commit pushes cancel the stale run so it never bills; each release tag gets its own group.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') && github.ref != 'refs/heads/main' }}
+  cancel-in-progress: true
 
 jobs:
   # =========================================================================
@@ -37,7 +33,6 @@ jobs:
       ios_changed: ${{ steps.scope.outputs.ios_changed }}
       swift_changed: ${{ steps.scope.outputs.swift_changed }}
       docs_only: ${{ steps.scope.outputs.docs_only }}
-      run_simulator: ${{ steps.scope.outputs.run_simulator }}
       base_sha: ${{ steps.scope.outputs.base_sha }}
     steps:
       - name: Checkout repository
@@ -46,7 +41,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Detect iOS, Swift, docs-only & manual simulator scope
+      - name: Detect iOS, Swift & docs-only scope
         id: scope
         run: |
           IS_RELEASE_TAG="false"
@@ -69,17 +64,14 @@ jobs:
             echo "ios_changed=true" >> "$GITHUB_OUTPUT"
             echo "swift_changed=false" >> "$GITHUB_OUTPUT"
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
-            echo "run_simulator=${{ inputs.run_simulator_qa }}" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          # BUDGET RULE: macOS tiers (Tier 3/4) are strictly workflow_dispatch-only;
-          # release tags and pushes never set run_simulator=true automatically.
+          # BUDGET RULE: the macOS tier (Tier 3) is strictly workflow_dispatch-only.
           if [[ "$IS_RELEASE_TAG" == "true" ]]; then
             echo "ios_changed=true" >> "$GITHUB_OUTPUT"
             echo "swift_changed=false" >> "$GITHUB_OUTPUT"
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
-            echo "run_simulator=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -106,8 +98,6 @@ jobs:
           else
             echo "swift_changed=false" >> "$GITHUB_OUTPUT"
           fi
-
-          echo "run_simulator=false" >> "$GITHUB_OUTPUT"
 
       - name: Run bilingual copy, PrivacyInfo.xcprivacy, Info.plist & secret hygiene linter
         if: steps.scope.outputs.docs_only != 'true'
@@ -137,7 +127,7 @@ jobs:
               printf '%s\n' '- Antigravity hooks & static sensors: **CHECKED**'
             fi
             printf '%s\n' '- Docs, rules & `legacy-web/` quarantine drift: **CHECKED**'
-            printf '%s\n' "- \`ios_changed\`: **${{ steps.scope.outputs.ios_changed }}** | \`swift_changed\`: **${{ steps.scope.outputs.swift_changed }}** | \`docs_only\`: **${{ steps.scope.outputs.docs_only }}** | \`run_simulator\`: **${{ steps.scope.outputs.run_simulator }}**"
+            printf '%s\n' "- \`ios_changed\`: **${{ steps.scope.outputs.ios_changed }}** | \`swift_changed\`: **${{ steps.scope.outputs.swift_changed }}** | \`docs_only\`: **${{ steps.scope.outputs.docs_only }}**"
           } >> "$GITHUB_STEP_SUMMARY"
 
   # =========================================================================
@@ -147,7 +137,7 @@ jobs:
   security-and-format:
     name: "Tier 2: Secrets & Swift Format (Linux ARM64)"
     needs: fast-guardrails
-    if: needs.fast-guardrails.outputs.ios_changed == 'true' || needs.fast-guardrails.outputs.run_simulator == 'true'
+    if: needs.fast-guardrails.outputs.ios_changed == 'true'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     permissions:
@@ -211,7 +201,9 @@ jobs:
   # =========================================================================
   # TIER 3: Core tests (incl. CryptoKit Backup), SwiftLint, unsigned iOS builds & Release isolation
   # BUDGET RULE: macOS jobs are manual-only (10× minutes on private repos).
-  # Runs strictly on manual workflow_dispatch ($0.062/min).
+  # Runs strictly on manual workflow_dispatch. On PRs it is skipped, which still satisfies the
+  # required check. Codemagic `ios-pr-check` is the per-PR macOS gate; simulator QA lives in
+  # Codemagic `ios-screenshots` (the former GitHub Tier 4 duplicated it at 10× the cost).
   # =========================================================================
   ios-pr-verification:
     name: "Tier 3: Core Tests, SwiftLint & Release Isolation (macOS-26)"
@@ -235,6 +227,9 @@ jobs:
           fi
           xcodebuild -version
           swift --version
+
+      - name: Ensure Metal Toolchain (separate Xcode 26+ download; needed for PaperGrain.metal)
+        run: xcodebuild -downloadComponent MetalToolchain
 
       - name: Run full LittleRhythmCore Swift 6 tests (all 5 modules incl. RhythmBackup)
         working-directory: ios/LittleRhythmCore
@@ -313,133 +308,15 @@ jobs:
 
       - name: Tier 3 Summary
         if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
+          # Single-quoted lines: backticks inside double quotes would re-execute the commands.
           {
-            echo "### Tier 3: iOS Verification (`macos-26` / Xcode 26.6)"
-            echo "- `xcodegen generate --spec ios/project.yml` + 3-config isolation: **DONE**"
-            echo "- `swift test --parallel` (`LittleRhythmCore`): **DONE**"
-            echo "- `Debug` / `BetaSynthetic` / `Release` unsigned builds: **DONE**"
-            echo "- `audit_copy_and_release.sh` (`ZERO_LEAKS` in Release): **DONE**"
+            printf '%s\n' '### Tier 3: iOS Verification (`macos-26` / Xcode 26.6)'
+            printf '%s\n' "- Job status: **${JOB_STATUS}**"
+            printf '%s\n' '- `xcodegen` project generation + 3-config isolation'
+            printf '%s\n' '- `swift test --parallel` (`LittleRhythmCore`)'
+            printf '%s\n' '- Unsigned `Debug` / `BetaSynthetic` simulator builds'
+            printf '%s\n' '- `audit_copy_and_release.sh` (`ZERO_LEAKS` in Release)'
           } >> "$GITHUB_STEP_SUMMARY"
-
-  # =========================================================================
-  # TIER 4: Full Simulator XCUITest, Accessibility Audit, Screenshots & Motion Video
-  # BUDGET RULE: macOS jobs are manual-only (10× minutes on private repos).
-  # Runs strictly on manual workflow_dispatch with run_simulator_qa=true.
-  # =========================================================================
-  ios-release-ui-and-deadcode:
-    name: "Tier 4: XCUITest A11y Audit, 11 Screenshots, Motion Video & Dead Code (Release)"
-    needs: [fast-guardrails, ios-pr-verification]
-    if: github.event_name == 'workflow_dispatch' && needs.fast-guardrails.outputs.run_simulator == 'true'
-    runs-on: macos-26
-    timeout-minutes: 40
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Select pinned Xcode 26.6
-        run: |
-          if [[ -d "/Applications/Xcode_26.6.app" ]]; then
-            sudo xcode-select -s "/Applications/Xcode_26.6.app"
-          fi
-          xcodebuild -version
-
-      - name: Generate Xcode project from ios/project.yml (XcodeGen)
-        run: |
-          brew install xcodegen
-          ./scripts/gen-xcodeproj.sh
-
-      - name: Run XCUITest, performAccessibilityAudit(), 11-scenario visual QA & motion video
-        working-directory: ios
-        run: |
-          mkdir -p qa-artifacts/screenshots qa-artifacts/motion /tmp/lr-attachments
-          SE_DEST="$(xcrun simctl list devices available | grep -E 'iPhone SE \(3rd generation\)' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
-          STD_DEST="$(xcrun simctl list devices available | grep -E 'iPhone 16[^P]|iPhone 15[^P]|iPhone 17[^P]' | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/' || true)"
-
-          if [[ -n "$SE_DEST" ]]; then
-            xcrun simctl bootstatus "$SE_DEST" -b
-            xcodebuild test \
-              -project LittleRhythm.xcodeproj \
-              -scheme LittleRhythmApp \
-              -destination "platform=iOS Simulator,id=$SE_DEST" \
-              -only-testing:LittleRhythmUITests/LittleRhythmAppUITests \
-              -resultBundlePath /tmp/LittleRhythm-SE3.xcresult \
-              CODE_SIGNING_ALLOWED=NO
-            xcrun simctl shutdown "$SE_DEST" || true
-          fi
-
-          if [[ -n "$STD_DEST" ]]; then
-            xcrun simctl bootstatus "$STD_DEST" -b
-            MOTION_VIDEO="qa-artifacts/motion/tier4-${GITHUB_SHA}.mp4"
-            RECORD_PID=""
-            stop_motion_recording() {
-              if [[ -n "${RECORD_PID:-}" ]] && kill -0 "$RECORD_PID" 2>/dev/null; then
-                kill -INT "$RECORD_PID" 2>/dev/null || true
-                for _ in 1 2 3 4 5 6 7 8 9 10; do
-                  kill -0 "$RECORD_PID" 2>/dev/null || break
-                  sleep 1
-                done
-                if kill -0 "$RECORD_PID" 2>/dev/null; then
-                  kill -TERM "$RECORD_PID" 2>/dev/null || true
-                fi
-                wait "$RECORD_PID" 2>/dev/null || true
-              fi
-              RECORD_PID=""
-            }
-            trap stop_motion_recording EXIT
-
-            # Record the whole Tier 4 UI run on the booted simulator; switch to MotionTour once Session 5 adds it.
-            # Reset SIGINT to default before exec because POSIX non-interactive '&' jobs inherit SIG_IGN.
-            ( trap - INT; exec xcrun simctl io booted recordVideo --codec=h264 --force "$MOTION_VIDEO" ) >/tmp/lr-motion-video.log 2>&1 &
-            RECORD_PID=$!
-            sleep 2
-
-            xcodebuild test \
-              -project LittleRhythm.xcodeproj \
-              -scheme LittleRhythmApp \
-              -destination "platform=iOS Simulator,id=$STD_DEST" \
-              -resultBundlePath /tmp/LittleRhythm-Standard.xcresult \
-              CODE_SIGNING_ALLOWED=NO
-
-            stop_motion_recording
-            if [[ ! -s "$MOTION_VIDEO" ]]; then
-              echo "WARN: Simulator motion video was not produced at $MOTION_VIDEO (non-fatal)." >&2
-              cat /tmp/lr-motion-video.log >&2 || true
-            fi
-
-            xcrun xcresulttool export attachments --path /tmp/LittleRhythm-Standard.xcresult --output-path /tmp/lr-attachments || true
-            python3 - <<'PY'
-          import json, shutil
-          from pathlib import Path
-          att_dir = Path("/tmp/lr-attachments")
-          out_dir = Path("qa-artifacts/screenshots")
-          manifest_path = att_dir / "manifest.json"
-          if manifest_path.exists():
-              for item in json.loads(manifest_path.read_text(encoding="utf-8")):
-                  for att in item.get("attachments", []):
-                      exp = att.get("exportedFileName", "")
-                      human = att.get("suggestedHumanReadableName", "")
-                      src = att_dir / exp
-                      if src.exists() and exp.endswith(".png"):
-                          name = human.split("_0_")[0] if "_0_" in human else human
-                          if not name.endswith(".png"):
-                              name = exp
-                          shutil.copy2(src, out_dir / name)
-          PY
-          fi
-
-      - name: Upload Visual QA Screenshots, Motion Video & Test Results
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: little-rhythm-visual-qa-screenshots
-          path: |
-            ios/qa-artifacts/screenshots/*.png
-            ios/qa-artifacts/motion/*.mp4
-            /tmp/LittleRhythm-*.xcresult
-          if-no-files-found: warn
-          retention-days: 7
