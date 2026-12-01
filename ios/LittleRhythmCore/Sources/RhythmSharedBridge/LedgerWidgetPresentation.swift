@@ -1,0 +1,133 @@
+import Foundation
+
+/// How WidgetKit is drawing the Home Screen widget (Spec §6.6, `ADR-034`).
+/// Mirrors `WidgetRenderingMode` so the layout rules can be tested on Linux.
+public enum LedgerWidgetSurface: Sendable, Equatable {
+    /// Normal Home Screen: tokens, category tints and the colour hedgehog.
+    case fullColor
+    /// Tinted / Clear Home Screen: the system tints accentable content.
+    case accented
+    /// Lock Screen and StandBy night (red) mode: luminance only.
+    case vibrant
+}
+
+/// Which hedgehog asset the widget draws, if any.
+public enum LedgerWidgetMascotArt: Sendable, Equatable {
+    /// `mascot_widget_idle` (Any + Dark appearances).
+    case color
+    /// `mascot_widget_idle_tinted`: a template silhouette, never a white blob.
+    case silhouette
+}
+
+/// Pure layout decision for the `LatestLedgerWidget` (Spec §6.6).
+public struct LedgerWidgetPresentation: Sendable, Equatable {
+    /// `nil` hides the hedgehog (StandBy: large numbers only).
+    public let mascot: LedgerWidgetMascotArt?
+    /// Category tints (feed / diaper / sleep) are drawn only in full colour.
+    public let usesCategoryTints: Bool
+    /// StandBy (no container background): large bold numbers, no hedgehog.
+    public let isStandBy: Bool
+
+    public init(mascot: LedgerWidgetMascotArt?, usesCategoryTints: Bool, isStandBy: Bool) {
+        self.mascot = mascot
+        self.usesCategoryTints = usesCategoryTints
+        self.isStandBy = isStandBy
+    }
+
+    public static func resolve(
+        surface: LedgerWidgetSurface,
+        showsContainerBackground: Bool
+    ) -> LedgerWidgetPresentation {
+        let isStandBy = !showsContainerBackground
+        let mascot: LedgerWidgetMascotArt?
+        if isStandBy {
+            mascot = nil
+        } else {
+            mascot = surface == .fullColor ? .color : .silhouette
+        }
+        return LedgerWidgetPresentation(
+            mascot: mascot,
+            usesCategoryTints: surface == .fullColor && !isStandBy,
+            isStandBy: isStandBy
+        )
+    }
+}
+
+/// The "Od hranjenja" hero of the small widget: facts only, no targets or judgement.
+public struct LedgerWidgetHero: Sendable, Equatable {
+    /// Compact time since the last feed (`"45 min"`, `"2 h 10 min"`), or `nil`.
+    public let elapsedText: String?
+    /// The clock of the last feed (`"u 13:20"` / `"at 13:20"`) or the empty-state line.
+    public let detailText: String
+
+    public init(elapsedText: String?, detailText: String) {
+        self.elapsedText = elapsedText
+        self.detailText = detailText
+    }
+
+    /// After this, a "since" figure stops being useful at a glance; show the day and clock instead.
+    public static let elapsedCapSeconds: TimeInterval = 24 * 3600
+
+    public static func sinceLastFeed(
+        lastFeedUtc: Date?,
+        now: Date,
+        timeZone: TimeZone,
+        locale: AppLocale
+    ) -> LedgerWidgetHero {
+        guard let lastFeedUtc else {
+            return LedgerWidgetHero(
+                elapsedText: nil,
+                detailText: locale == .srLatn ? "Još nema hranjenja" : "No feed yet"
+            )
+        }
+        let clock = SerbianFormatter.formatClock24(lastFeedUtc, in: timeZone)
+        let elapsed = max(0, now.timeIntervalSince(lastFeedUtc))
+        guard elapsed < elapsedCapSeconds else {
+            let heading = SerbianFormatter.formatDayHeading(
+                for: dayKey(lastFeedUtc, timeZone: timeZone),
+                now: now,
+                timeZone: timeZone,
+                locale: locale
+            )
+            return LedgerWidgetHero(elapsedText: nil, detailText: "\(heading) · \(clock)")
+        }
+        return LedgerWidgetHero(
+            elapsedText: SerbianFormatter.formatCompactDuration(seconds: elapsed),
+            detailText: locale == .srLatn ? "u \(clock)" : "at \(clock)"
+        )
+    }
+
+    /// Spoken form for VoiceOver ("Od hranjenja, 2 h 10 min, u 13:20").
+    public func accessibilityLabel(locale: AppLocale) -> String {
+        let title = LedgerWidgetHero.title(locale: locale)
+        guard let elapsedText else { return "\(title), \(detailText)" }
+        return "\(title), \(elapsedText), \(detailText)"
+    }
+
+    public static func title(locale: AppLocale) -> String {
+        locale == .srLatn ? "Od hranjenja" : "Since last feed"
+    }
+
+    private static func dayKey(_ date: Date, timeZone: TimeZone) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let comps = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", comps.year ?? 1970, comps.month ?? 1, comps.day ?? 1)
+    }
+}
+
+/// Timeline entry dates so "Od hranjenja" stays minute-accurate without a 1 Hz timer.
+public enum LedgerWidgetSchedule {
+    /// One entry per minute for this many minutes, then WidgetKit reloads.
+    public static let horizonMinutes = 60
+
+    /// `now`, then every whole minute after it, up to `horizonMinutes` minutes.
+    public static func entryDates(from now: Date) -> [Date] {
+        let nextMinute = (now.timeIntervalSinceReferenceDate / 60).rounded(.down) * 60 + 60
+        var dates = [now]
+        for step in 0..<horizonMinutes {
+            dates.append(Date(timeIntervalSinceReferenceDate: nextMinute + Double(step) * 60))
+        }
+        return dates
+    }
+}

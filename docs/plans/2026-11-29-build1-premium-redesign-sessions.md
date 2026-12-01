@@ -34,7 +34,7 @@
 | R5 | Home redesign (thumb zone, hero, bubble, night toggle) | Claude Code · Codex | R1, R2 | ✅ Merged | #105 |
 | R6 | Hedgehog engine (rig, belly warp, blink, moods, clips, tap) | Claude Code · Codex | R4 batch 1, R5 | ✅ Merged | #110 |
 | R7 | Ritam Concept C (may split R7a ring / R7b strip + a11y) | Codex · Claude Code | R1, R2 | Waiting | — |
-| R8 | Widgets, Tinted, StandBy + app icon wiring | Antigravity · Claude Code | R1, R4 | Waiting | — |
+| R8 | Widgets, Tinted, StandBy + app icon wiring | Antigravity · Claude Code | R1, R4 | In review (run in parallel with R7 at the founder's request) | — |
 | R9 | Onboarding, Nauka reading, copy/plural + accessibility sweep | Antigravity · Codex (+ ChatGPT proofread) | R5, R6 | Waiting | — |
 | R10 | Premium audit & polish gate → hand to S8 | Claude Code · founder (iPhone) | all above | Waiting | — |
 

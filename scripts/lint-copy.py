@@ -95,6 +95,7 @@ def main() -> int:
         ios_root / "LittleRhythmCore/Sources/RhythmContent/RitamExportBuilder.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/FeedbackMessageBuilder.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmSharedBridge/LiveActivityPhase.swift",
+        ios_root / "LittleRhythmCore/Sources/RhythmSharedBridge/LedgerWidgetPresentation.swift",
     ]
     swift_files = [p for d in swift_dirs for p in sorted(d.rglob("*.swift"))] + core_catalogs
     for path in swift_files:
@@ -167,6 +168,8 @@ def main() -> int:
 
     # 7. Zero-PII os.Logger guard: forbid privacy: .public on dynamic numeric/code expressions
     check_public_numeric_logging(ios_root, repo_root, violations)
+    check_ledger_widget_privacy(ios_root, repo_root, violations)
+    check_app_icon_slots(ios_root, violations)
 
     if violations:
         for v in violations:
@@ -419,7 +422,11 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                         block,
                     )
                 }
-                for key in ("background", "surface", "primaryText", "secondaryText", "accent", "border"):
+                widget_keys = (
+                    "background", "surface", "primaryText", "secondaryText", "accent", "border",
+                    "tintFeed", "tintFeedInk", "tintDiaper", "tintDiaperInk", "tintSleep", "tintSleepInk",
+                )
+                for key in widget_keys:
                     if key in w_tokens and key in palettes[theme] and w_tokens[key] != palettes[theme][key]:
                         violations.append(
                             f"LatestLedgerWidget.swift ({theme}) token '{key}' {w_tokens[key]} "
@@ -560,6 +567,53 @@ def check_public_numeric_logging(ios_root: Path, repo_root: Path, violations: li
                     violations.append(
                         f"{rel}:{lineno}: dynamic numeric/code value logged with 'privacy: .public' (must be 'privacy: .private')"
                     )
+
+
+# Spec §6.6 / ADR-034: the Home Screen ledger widget reads only the sanitized WidgetProjection.
+LEDGER_WIDGET_PRIVATE_RE = re.compile(
+    r"\b(?:babyName|nickname|displayName|notes?|note\w*|photo\w*|medication|careItem\w*|careEntr\w*|"
+    r"SQLiteEventStore|EventService|DatabaseLocator)\b"
+)
+
+
+def check_ledger_widget_privacy(ios_root: Path, repo_root: Path, violations: list[str]) -> None:
+    widget_dir = ios_root / "LittleRhythmWidgets"
+    paths = [widget_dir / "LatestLedgerWidget.swift", *sorted(widget_dir.glob("LedgerWidget*.swift"))]
+    for path in paths:
+        if not path.exists():
+            continue
+        rel = path.relative_to(repo_root)
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            code = line.split("//", 1)[0]
+            code = re.sub(r'"[^"]*"', '""', code)
+            if LEDGER_WIDGET_PRIVATE_RE.search(code):
+                violations.append(
+                    f"{rel}:{lineno}: ledger widget may only read the sanitized WidgetProjection "
+                    "(no name, notes, photos, Dnevna nega or direct database access)"
+                )
+
+
+def check_app_icon_slots(ios_root: Path, violations: list[str]) -> None:
+    """Spec §6.7: one classic AppIcon with Any, Dark and Tinted 1024 px slots, wired in project.yml."""
+    icon_dir = ios_root / "LittleRhythmApp/Resources/Assets.xcassets/AppIcon.appiconset"
+    contents = icon_dir / "Contents.json"
+    if not contents.exists():
+        violations.append("AppIcon.appiconset/Contents.json is missing")
+        return
+    slots: set[str] = set()
+    for image in json.loads(contents.read_text(encoding="utf-8")).get("images", []):
+        appearance = next(
+            (a.get("value") for a in image.get("appearances", []) if a.get("appearance") == "luminosity"),
+            "any",
+        )
+        filename = image.get("filename")
+        if image.get("size") == "1024x1024" and filename and (icon_dir / filename).exists():
+            slots.add(appearance)
+    missing = {"any", "dark", "tinted"} - slots
+    if missing:
+        violations.append(f"AppIcon.appiconset is missing 1024 px slots: {sorted(missing)}")
+    if "ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon" not in (ios_root / "project.yml").read_text(encoding="utf-8"):
+        violations.append("ios/project.yml must set ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon")
 
 
 if __name__ == "__main__":
