@@ -514,6 +514,15 @@ public final class AppStore {
         }
     }
 
+    public var shouldShowRitamConceptCHint: Bool { !preferences.hasSeenRitamConceptCHint }
+
+    public func markRitamConceptCHintSeen() async {
+        guard canPersistUserWrites, !preferences.hasSeenRitamConceptCHint else { return }
+        _ = await updatePreferences { prefs in
+            prefs.hasSeenRitamConceptCHint = true
+        }
+    }
+
     // MARK: - Core Logging Actions
 
     @discardableResult

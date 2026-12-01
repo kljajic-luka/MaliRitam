@@ -1,20 +1,23 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Tab 2 (`Ritam` / `Rhythm`):
-/// - Hero 24-hour concentric 7-day radial clock (`RhythmRadialClockView`) with ADR-024 `draw` arc motion
-/// - Custom horizontal `>= 44 pt` day strip with sliding `matchedGeometryEffect` pill + selection haptic
-/// - Tap center summary -> accessible `RhythmDaySegmentsSheet` listing that day's segments
-/// - Selected-day factual breakdown, 0–12m developmental sleep stage timeline, and 7-day Swift `Charts`
+/// Tab 2 (`Ritam` / `Rhythm`) — Concept C (`ADR-034`, Spec §6.2, `FD #15`):
+/// - Single 24-hour cached `Canvas` ring with shape + colour encoding (sleep arc, feed dot, diaper tick)
+/// - Default `"Noćas · od 18:00"` rolling window between `21:00–07:00`, merging midnight-bridged sleep
+/// - Non-scrolling 7-row linear day-picker strip below the ring (replacing horizontal day chips)
+/// - Quiet history entry point (`"Svi zapisi"`), selected-day breakdown, and developmental stage context
 public struct RitamView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
     let onSegmentsSheetPresentationChanged: ((Bool) -> Void)?
 
-    @State private var selectedDayIndex: Int = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.motionClock) private var clock
+
+    @State private var displayMode: RhythmConceptCDisplayMode?
     @State private var segmentsSheetDay: RhythmDaySummary?
     @State private var isShareSheetPresented: Bool = false
-    @State private var segmentsOpenHapticCount: Int = 0
+    @State private var selectionHapticCount: Int = 0
 
     public init(
         store: AppStore,
@@ -27,59 +30,59 @@ public struct RitamView: View {
     }
 
     private var locale: AppLocale { store.preferences.preferredLocale }
+    private var l10n: L10n { store.l10n }
     private var now: Date { store.currentNow }
     private var timeZone: TimeZone { store.currentTimeZone }
     private var days: [RhythmDaySummary] { store.rhythmDays }
-    private var chronologicalDays: [RhythmDaySummary] { Array(days.reversed()) }
-    private var hasAnyRecordedData: Bool { days.contains(where: \.hasAnyRecords) }
-
-    private var clampedSelectedIndex: Int {
-        guard !days.isEmpty else { return 0 }
-        return min(max(0, selectedDayIndex), days.count - 1)
+    private var activeMode: RhythmConceptCDisplayMode {
+        displayMode ?? RhythmConceptCBuilder.defaultMode(now: now, timeZone: timeZone)
+    }
+    private var primaryDayIndex: Int {
+        switch activeMode {
+        case .tonight: return 0
+        case .calendarDay(let index): return days.isEmpty ? 0 : min(max(0, index), days.count - 1)
+        }
+    }
+    private var selectedDay: RhythmDaySummary? {
+        days.indices.contains(primaryDayIndex) ? days[primaryDayIndex] : nil
+    }
+    private func computeStripRows(at currentNow: Date) -> [RhythmStripDayRow] {
+        RhythmConceptCBuilder.buildStripRows(
+            events: store.history, activeSleep: store.home.activeSleep, now: currentNow, timeZone: timeZone,
+            babyId: store.preferences.activeBabyId, monotonic: store.currentMonotonicSample()
+        )
     }
 
-    private var selectedDay: RhythmDaySummary? {
-        guard !days.isEmpty else { return nil }
-        return days[clampedSelectedIndex]
+    private func computeRingSnapshot(at currentNow: Date) -> RhythmConceptCSnapshot {
+        RhythmConceptCBuilder.buildSnapshot(
+            mode: activeMode, events: store.history, activeSleep: store.home.activeSleep, now: currentNow,
+            timeZone: timeZone, babyId: store.preferences.activeBabyId, monotonic: store.currentMonotonicSample()
+        )
+    }
+
+    private var windowTitle: String {
+        let dayLabel =
+            selectedDay.map { RhythmDayFormatters.chipTitle(for: $0, timeZone: timeZone, locale: locale) } ?? "—"
+        return l10n.ritamWindowTitle(mode: activeMode, dayLabel: dayLabel)
     }
 
     public var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
-                clockSection
-                if !hasAnyRecordedData {
-                    EmptyStateView(
-                        state: .sleeping,
-                        title: store.l10n.rhythmEmptyTitle,
-                        message: store.l10n.rhythmEmptyBody,
-                        palette: palette,
-                        compact: true
-                    )
-                }
-                RhythmDaySelectorStrip(
-                    days: days, selectedDayIndex: $selectedDayIndex, clampedSelectedIndex: clampedSelectedIndex,
-                    palette: palette, locale: locale, now: now, timeZone: timeZone
-                )
-                RhythmSelectedDayBreakdown(
-                    selectedDay: selectedDay, volumeUnit: store.babyProfile.volumeUnit,
-                    tummyTimeTitle: store.l10n.tummyTimeTitle, palette: palette,
-                    locale: locale, now: now, timeZone: timeZone
-                )
-                RhythmStageTimeline(activeStage: store.developmentalStage, palette: palette, locale: locale)
-                RhythmWeeklyChartsSection(
-                    chronologicalDays: chronologicalDays, selectedDay: selectedDay,
-                    volumeUnit: store.babyProfile.volumeUnit, palette: palette, locale: locale, timeZone: timeZone
-                )
-                footerDisclaimer
-            }
-            .padding(.horizontal, NotebookSpacing.screenInset)
-            .padding(.vertical, NotebookSpacing.md)
+        TimelineView(.periodic(from: .now, by: 60.0)) { _ in
+            let currentNow = store.currentNow
+            let rows = computeStripRows(at: currentNow)
+            let snapshot = computeRingSnapshot(at: currentNow)
+            scrollBody(rows: rows, snapshot: snapshot, currentNow: currentNow)
         }
         .ritamCanvasBackground(palette: palette)
-        .haptic(.selection, trigger: segmentsOpenHapticCount)
+        .haptic(.selection, trigger: selectionHapticCount, enabled: store.preferences.hapticsEnabled)
+        .onAppear {
+            if displayMode == nil {
+                displayMode = RhythmConceptCBuilder.defaultMode(now: now, timeZone: timeZone)
+            }
+        }
         .sheet(item: $segmentsSheetDay) { day in
             RhythmDaySegmentsSheet(
-                day: day, l10n: store.l10n, palette: palette, locale: locale, now: now, timeZone: timeZone
+                day: day, l10n: l10n, palette: palette, locale: locale, now: now, timeZone: timeZone
             )
             .presentationDetents([.medium, .large])
             .ritamSheetPresentation(palette: palette)
@@ -99,77 +102,162 @@ public struct RitamView: View {
                 .hapticsEnabled(store.preferences.hapticsEnabled)
                 .motionClock(store.clock)
         }
-        .onChange(of: days.count) { _, newCount in
-            if newCount > 0 && selectedDayIndex >= newCount { selectedDayIndex = 0 }
-        }
     }
 
-    // MARK: - 1. Hero 24-Hour Radial Clock
-
-    private var clockSection: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            HStack(alignment: .center, spacing: NotebookSpacing.sm) {
-                Text(store.l10n.rhythmClockTitle)
-                    .titleRounded(.headline, weight: .semibold)
-                    .foregroundStyle(palette.primaryText)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: NotebookSpacing.xs)
-                Button {
-                    store.pendingPostcardDay = selectedDay
-                    store.pendingPostcardFormat = .sticker
-                    isShareSheetPresented = true
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(palette.accent)
-                        .frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)
-                        .contentShape(Rectangle())
+    private func scrollBody(
+        rows: [RhythmStripDayRow], snapshot: RhythmConceptCSnapshot, currentNow: Date
+    ) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
+                headerRow
+                heroRingSection(snapshot: snapshot)
+                if !rows.contains(where: \.hasAnyRecords) {
+                    EmptyStateView(
+                        state: .sleeping,
+                        title: l10n.rhythmEmptyTitle,
+                        message: l10n.rhythmEmptyBody,
+                        palette: palette,
+                        compact: true
+                    )
                 }
-                .buttonStyle(PressableButtonStyle())
-                .accessibilityLabel(store.l10n.rhythmShareAction)
-                .accessibilityIdentifier("ritam.share")
-            }
-
-            VStack(spacing: NotebookSpacing.md) {
-                RhythmRadialClockView(
-                    days: days, selectedDayIndex: $selectedDayIndex, palette: palette,
-                    locale: locale, l10n: store.l10n, now: now, timeZone: timeZone,
-                    onTapCenterSummary: {
-                        if let day = selectedDay {
-                            segmentsOpenHapticCount += 1
-                            segmentsSheetDay = day
-                        }
-                    }
-                )
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, NotebookSpacing.xs)
-
                 NotebookHairlineDivider(palette: palette)
-
-                RhythmLegendRow(
-                    items: [
-                        RhythmLegendItem(color: palette.chartDaySleep, title: store.l10n.rhythmSegmentsDayTag),
-                        RhythmLegendItem(color: palette.chartNightSleep, title: store.l10n.rhythmSegmentsNightTag),
-                        RhythmLegendItem(color: palette.chartFeedMarker, title: store.l10n.actionFeed),
-                    ],
-                    palette: palette
+                RhythmConceptCDayStrip(
+                    rows: rows,
+                    spannedDayIndices: snapshot.spannedDayIndices,
+                    showHint: store.shouldShowRitamConceptCHint,
+                    palette: palette,
+                    locale: locale,
+                    l10n: l10n,
+                    now: currentNow,
+                    timeZone: timeZone,
+                    onSelectDay: handleSelectDay
                 )
-                .padding(.horizontal, NotebookSpacing.md)
-                .padding(.bottom, NotebookSpacing.md)
+                historyEntryPoint
+                RhythmSelectedDayBreakdown(
+                    selectedDay: selectedDay,
+                    volumeUnit: store.babyProfile.volumeUnit,
+                    tummyTimeTitle: l10n.tummyTimeTitle,
+                    palette: palette,
+                    locale: locale,
+                    now: currentNow,
+                    timeZone: timeZone
+                )
+                RhythmStageTimeline(activeStage: store.developmentalStage, palette: palette, locale: locale)
+                footerDisclaimer
             }
-            .padding(.top, NotebookSpacing.md)
-            .notebookLedgerSurface(palette: palette)
+            .padding(.horizontal, NotebookSpacing.screenInset)
+            .padding(.vertical, NotebookSpacing.md)
         }
     }
 
-    // MARK: - 6. Footer Disclaimer
+    private var headerRow: some View {
+        HStack(alignment: .center, spacing: NotebookSpacing.sm) {
+            Text(l10n.rhythmClockTitle)
+                .titleRounded(.headline, weight: .semibold)
+                .foregroundStyle(palette.primaryText)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: NotebookSpacing.xs)
+            Button {
+                store.pendingPostcardDay = selectedDay
+                store.pendingPostcardFormat = .sticker
+                isShareSheetPresented = true
+            } label: {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(palette.accent)
+                    .frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel(l10n.rhythmShareAction)
+            .accessibilityIdentifier("ritam.share")
+        }
+    }
+
+    private func heroRingSection(snapshot: RhythmConceptCSnapshot) -> some View {
+        VStack(spacing: NotebookSpacing.sm) {
+            RhythmRadialClockView(
+                snapshot: snapshot,
+                windowTitle: windowTitle,
+                activeSleep: store.home.activeSleep,
+                volumeUnit: store.babyProfile.volumeUnit,
+                palette: palette,
+                locale: locale,
+                l10n: l10n,
+                timeZone: timeZone,
+                onTapCenterSummary: {
+                    if let day = selectedDay {
+                        selectionHapticCount += 1
+                        segmentsSheetDay = day
+                    }
+                },
+                onUserInteracted: {
+                    Task { await store.markRitamConceptCHintSeen() }
+                }
+            )
+            .frame(maxWidth: .infinity)
+
+            Text(l10n.ritamSplitSummaryLine(snapshot: snapshot, timeZone: timeZone))
+                .font(.number(.subheadline, weight: .medium))
+                .foregroundStyle(palette.primaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+
+            RhythmConceptCLegendRow(palette: palette, l10n: l10n)
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
+    }
+
+    private var historyEntryPoint: some View {
+        Button {
+            store.selectedTab = .history
+        } label: {
+            HStack(spacing: NotebookSpacing.sm) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(l10n.ritamHistoryEntryTitle)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(palette.primaryText)
+                    Text(l10n.ritamHistoryEntrySubtitle)
+                        .font(.footnote)
+                        .foregroundStyle(palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: NotebookSpacing.xs)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(palette.secondaryText)
+                    .accessibilityHidden(true)
+            }
+            .padding(NotebookSpacing.md)
+            .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+            .ritamCardSurface(palette: palette)
+            .contentShape(RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous))
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityIdentifier("ritam.openHistory")
+    }
 
     private var footerDisclaimer: some View {
-        Text(store.l10n.rhythmDisclaimer)
+        Text(l10n.rhythmDisclaimer)
             .font(.footnote)
             .foregroundStyle(palette.secondaryText)
             .lineSpacing(3)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, NotebookSpacing.xs)
+    }
+
+    private func handleSelectDay(_ dayIndex: Int) {
+        let nextMode: RhythmConceptCDisplayMode
+        let isNightCalm = MotionResolver.isNightCalm(date: now, timeZone: timeZone)
+        if dayIndex == 0 && isNightCalm {
+            nextMode = activeMode == .tonight ? .calendarDay(0) : .tonight
+        } else {
+            nextMode = .calendarDay(dayIndex)
+        }
+        let resolved = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
+        withAnimation(resolved.animation) { displayMode = nextMode }
+        selectionHapticCount += 1
+        Task { await store.markRitamConceptCHintSeen() }
     }
 }
