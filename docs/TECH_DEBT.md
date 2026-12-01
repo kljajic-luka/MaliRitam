@@ -29,6 +29,11 @@
   - Live list and line counts: `python3 .agents/skills/audit-module/scripts/scan_swift_metrics.py ios` (never copy counts into this file — they go stale).
   - Already split: `SQLiteEventStore`, `NurseryTheme`, `CaptureSheets`, `HistoryView`, `HomeView`, `RitamView`, `RhythmRadialClockView`, `NaukaView` (see `ios/CHANGELOG.md` and git history).
   - Next priority after the pilot: `AppStore.swift` (central `@Observable` store; split into per-feature stores or use cases: feed, sleep, backup/import, care), then `UtilitySheets.swift`, `Models.swift`, `CareTherapyViews.swift`, `BackupImportSheets.swift`.
+- **[P2 · Post-pilot · R10 premium audit] Design gaps bigger than R10's one-PR budget** (details: [`audits/2026-12-01-r10-premium-audit.md`](audits/2026-12-01-r10-premium-audit.md)):
+  - `Localizable.xcstrings` mirrors copy that `L10n` mostly picks inline; prune legacy keys (`home.danas.feedCount.*`, `onboarding.bullet.*`) and decide one source of truth before adding languages.
+  - Hedgehog moments V1 wave / V2 witness / V5 reader / V6 shelter run on the SwiftUI rig instead of AI clips; swap in clips if the art arrives and stays inside the 10 MB budget.
+  - Rig RAM ≤ 12 MB and hitch-free motion need an Instruments pass once a Mac exists; the layered Icon Composer icon waits for the same Mac.
+  - Zapisi's day summary line wraps right-aligned into two ragged lines at default text size; give it its own row under the date.
 - **[P2 · Dead Code] Run `outskirts scan --strict --config ios/.outskirts.yml` after each module split:**
   - Prune unreachable helpers and stale view code left behind during refactoring.
 - **[DONE · Phase 3B · Project Generation (`ADR-019`)] Transition `ios/LittleRhythm.xcodeproj` to gitignored XcodeGen output:**
