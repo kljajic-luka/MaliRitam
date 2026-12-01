@@ -1,8 +1,9 @@
 import Foundation
 import RhythmDomain
 
-/// Writes and purges the sanitized 7-field `WidgetProjection.json` in the App Group container.
-/// Never stores baby names, notes, stool notes, sleep tags, or `Nega i terapija` data.
+/// Writes and purges the sanitized `WidgetProjection.json` in the App Group container: last
+/// feed/diaper/sleep times, the running sleep start and today's three counts (`ADR-036`).
+/// Never stores baby names, notes, stool notes, sleep tags, or `Dnevna nega` data.
 public actor WidgetProjectionStore {
     private let fileURL: URL?
 
@@ -79,7 +80,8 @@ public actor WidgetProjectionStore {
         babyId: UUID,
         locale: AppLocale,
         now: Date,
-        feedTimestampAnchor: FeedTimestampAnchor = .start
+        feedTimestampAnchor: FeedTimestampAnchor = .start,
+        today: WidgetProjectionToday? = nil
     ) -> WidgetProjection {
         let sleepStart = home.lastCompletedSleep?.occurredAtUtc
         let sleepEnd: Date?
@@ -100,7 +102,24 @@ public actor WidgetProjectionStore {
             lastDiaperUtc: home.lastDiaper?.occurredAtUtc,
             lastCompletedSleepStartUtc: sleepStart,
             lastCompletedSleepEndUtc: sleepEnd,
-            updatedAtUtc: now
+            updatedAtUtc: now,
+            activeSleepStartedAtUtc: home.activeSleep?.startedAtUtc,
+            todayStartUtc: today?.startUtc,
+            todayFeedCount: today?.counts.feedCount,
+            todayDiaperCount: today?.counts.diaperCount,
+            todayCompletedSleepSeconds: today?.counts.totalSleepSeconds.map { Int($0.rounded()) }
         )
+    }
+}
+
+/// Today's counts for the widget, tagged with the local midnight they belong to (`ADR-036`).
+/// `counts` must be built without the running sleep (the widget adds that part live).
+public struct WidgetProjectionToday: Equatable, Sendable {
+    public let startUtc: Date
+    public let counts: HomeTodayCounts
+
+    public init(startUtc: Date, counts: HomeTodayCounts) {
+        self.startUtc = startUtc
+        self.counts = counts
     }
 }

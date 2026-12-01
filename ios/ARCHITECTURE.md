@@ -79,4 +79,4 @@ ios/
 
 - Primary SQLite remains strictly `FileProtectionType.complete` in private App Support.
 - Interactive `AppIntents` and Lock Screen **Sleep** and **Breastfeeding** Live Activity controls enforce `authenticationPolicy = .requiresAuthentication` and display strictly neutral text (`Spavanje · od 02:14`, `Dojenje · Leva`) on deep ink `#121817` with `#9FD9C2` accent — never exposing baby nickname, notes, or `Nega i terapija`.
-- Opt-in Home Screen Widgets (`LatestLedgerWidget`) read **only** a sanitized 3-timestamp `WidgetProjection.json` in the App Group (`isExcludedFromBackup = true`, zero baby name, zero notes, zero `Nega i terapija`), which is immediately deleted when toggled off or when `eraseAllData()` runs.
+- Opt-in Home Screen Widgets (`LatestLedgerWidget`) read **only** a sanitized `WidgetProjection.json` (last times, running-sleep start and today's counts; `ADR-036`) in the App Group (`isExcludedFromBackup = true`, zero baby name, zero notes, zero `Nega i terapija`), which is immediately deleted when toggled off or when `eraseAllData()` runs.

@@ -26,9 +26,9 @@ struct NightHelperTipsTests {
         #expect(enPhrases.count == NightHelperTipsCatalog.expectedShortcutCount)
         #expect(srTips[1].phrases == srPhrases)
         #expect(enTips[1].phrases == enPhrases)
-        #expect(srTips[0].detail.contains("3 poslednja vremena"))
+        #expect(srTips[0].detail.contains("početak spavanja koje traje i današnji broj"))
         #expect(enTips[0].detail.contains("Off by default"))
-        #expect(enTips[0].detail.contains("3 latest timestamps"))
+        #expect(enTips[0].detail.contains("running sleep's start and today's counts"))
     }
 
     @Test("Serbian guidance uses Ekavica diacritics and zero clinical or jargon strings")

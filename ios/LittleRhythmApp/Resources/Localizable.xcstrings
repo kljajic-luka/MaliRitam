@@ -737,18 +737,18 @@
         }
       }
     },
-    "Prikazuje samo do 3 poslednja vremena (hranjenje, pelena, spavanje) bez imena bebe i beleški.": {
+    "Poslednja vremena, današnji broj zapisa i brzo beleženje, bez imena bebe i beleški.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Displays only up to 3 latest timestamps (feed, diaper, sleep) with zero baby name or notes."
+            "value": "Latest times, today’s counts and one-tap logging, with zero baby name or notes."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prikazuje samo do 3 poslednja vremena (hranjenje, pelena, spavanje) bez imena bebe i beleški."
+            "value": "Poslednja vremena, današnji broj zapisa i brzo beleženje, bez imena bebe i beleški."
           }
         }
       }

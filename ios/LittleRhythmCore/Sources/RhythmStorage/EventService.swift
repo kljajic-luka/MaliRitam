@@ -10,7 +10,7 @@ public actor EventService {
     let clock: any Clock
     let validator: EventValidator
     private var doubleTapGuard: DoubleTapGuard
-    private let widgetProjectionStore: WidgetProjectionStore?
+    let widgetProjectionStore: WidgetProjectionStore?
     let intentSpool: PendingIntentSpool?
     private let entitlementService: any EntitlementProviding
     private let syncEngine: any SyncEngine
@@ -232,6 +232,8 @@ public actor EventService {
             startedMonotonicSeconds: anchor.startedMonotonicSeconds
         )
         try await repository.saveActiveSleepDraft(draft)
+        // R8b (`ADR-036`): the widget shows the running sleep ("Spava 0:42 · od 13:20").
+        try? await syncWidgetProjection()
         return draft
     }
 
@@ -261,6 +263,9 @@ public actor EventService {
         }
         draft.tags = tags
         try await repository.updateActiveSleepDraft(draft)
+        if startChanged {
+            try? await syncWidgetProjection()
+        }
         return draft
     }
 
@@ -315,9 +320,8 @@ public actor EventService {
     @discardableResult
     public func discardSleepTimer() async throws -> BabyEvent? {
         let restored = try await repository.discardActiveSleepDraft(at: clock.now)
-        if restored != nil {
-            try? await syncWidgetProjection()
-        }
+        // Always: the widget must drop "Spava …" even when no resumed event is restored (`ADR-036`).
+        try? await syncWidgetProjection()
         return restored
     }
 
@@ -637,24 +641,6 @@ public actor EventService {
 
     public func entitlementSnapshot() async -> EntitlementSnapshot {
         await entitlementService.currentSnapshot()
-    }
-
-    public func syncWidgetProjection() async throws {
-        guard let widgetProjectionStore else { return }
-        let prefs = try await repository.loadPreferences()
-        if !prefs.homeWidgetEnabled {
-            try await widgetProjectionStore.purge()
-            return
-        }
-        let home = try await homeSnapshot()
-        let projection = WidgetProjectionStore.buildProjection(
-            from: home,
-            babyId: prefs.activeBabyId,
-            locale: prefs.preferredLocale,
-            now: clock.now,
-            feedTimestampAnchor: prefs.feedTimestampAnchor
-        )
-        try await widgetProjectionStore.write(projection)
     }
 
     public func exportCSV(range: CheckupRange? = nil) async throws -> CSVExportResult {

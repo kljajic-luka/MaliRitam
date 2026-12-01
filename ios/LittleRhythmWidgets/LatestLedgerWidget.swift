@@ -169,7 +169,7 @@ public struct LatestLedgerWidget: Widget {
             LatestLedgerWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Poslednji zapisi")
-        .description("Prikazuje samo do 3 poslednja vremena (hranjenje, pelena, spavanje) bez imena bebe i beleški.")
+        .description("Poslednja vremena, današnji broj zapisa i brzo beleženje, bez imena bebe i beleški.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

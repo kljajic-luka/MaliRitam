@@ -67,69 +67,109 @@ struct LedgerHeroHeader: View {
     }
 }
 
-/// Small: "Od hranjenja" + hedgehog + the last diaper and sleep (Spec §6.6).
+/// Small: "Od hranjenja" + hedgehog + a 1-tap Hranjenje pad; while a sleep runs,
+/// "Spava 0:42 · od 13:20" + Završi san (Spec §6.6, `ADR-036`).
 struct LedgerSmallView: View {
     let projection: WidgetProjection
     let text: LedgerWidgetText
     let style: LedgerWidgetStyle
 
     var body: some View {
+        let running = text.sleepRunning(projection)
         VStack(alignment: .leading, spacing: 0) {
-            LedgerHeroHeader(title: LedgerWidgetHero.title(locale: text.locale), style: style, mascotSize: 40)
+            LedgerHeroHeader(
+                title: running == nil ? LedgerWidgetHero.title(locale: text.locale) : text.label(.sleep),
+                style: style,
+                mascotSize: running == nil ? 32 : 24
+            )
             Spacer(minLength: 2)
-            LedgerHeroBlock(hero: text.hero(projection), text: text, style: style)
-            Spacer(minLength: 6)
-            VStack(spacing: 3) {
-                ForEach([LedgerWidgetCategory.diaper, .sleep], id: \.self) { category in
-                    LedgerFactRow(
-                        category: category,
-                        text: text,
-                        value: text.stamp(category == .diaper ? projection.lastDiaperUtc : sleepEnd),
-                        style: style
-                    )
-                }
+            if let running {
+                LedgerSleepRunningBlock(running: running, style: style)
+            } else {
+                LedgerHeroBlock(
+                    hero: text.hero(projection),
+                    text: text,
+                    style: style,
+                    numberFont: .system(.title2, design: .rounded, weight: .bold)
+                )
             }
+            Spacer(minLength: 4)
+            LedgerPadButton(pad: running == nil ? .feed : .endSleep, text: text, style: style)
         }
-    }
-
-    private var sleepEnd: Date? {
-        projection.lastCompletedSleepEndUtc ?? projection.lastCompletedSleepStartUtc
     }
 }
 
-/// Medium: the hero on the left, soft diaper and sleep tiles on the right.
+/// Medium: the hero (or the running sleep) on top, then today's 3 counts over 3 pads.
 struct LedgerMediumView: View {
     let projection: WidgetProjection
     let text: LedgerWidgetText
     let style: LedgerWidgetStyle
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 0) {
-                LedgerHeroHeader(title: LedgerWidgetHero.title(locale: text.locale), style: style, mascotSize: 52)
-                Spacer(minLength: 2)
-                LedgerHeroBlock(
-                    hero: text.hero(projection),
-                    text: text,
-                    style: style,
-                    numberFont: .system(.largeTitle, design: .rounded, weight: .bold)
-                )
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-
-            // The hero already shows the feed; the tiles carry the other two facts (no repeat).
-            VStack(spacing: 6) {
-                ForEach([LedgerWidgetCategory.diaper, .sleep], id: \.self) { category in
-                    LedgerFactTile(
-                        category: category,
-                        text: text,
-                        value: text.value(category, projection),
-                        style: style
-                    )
+        let running = text.sleepRunning(projection)
+        let today = text.today(projection)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 8) {
+                if let running {
+                    LedgerSleepRunningBlock(running: running, style: style)
+                } else {
+                    LedgerMediumHero(hero: text.hero(projection), text: text, style: style)
+                }
+                Spacer(minLength: 0)
+                if let art = style.presentation.mascot {
+                    LedgerMascotImage(art: art)
+                        .frame(width: 34, height: 34)
+                        .padding(.top, -4)
+                        .padding(.trailing, -4)
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Spacer(minLength: 0)
+            HStack(alignment: .bottom, spacing: 6) {
+                LedgerCountPadColumn(
+                    category: .feed, value: today?.feedText() ?? LedgerWidgetStamp.empty,
+                    pad: .feed, text: text, style: style
+                )
+                LedgerCountPadColumn(
+                    category: .diaper, value: today?.diaperText() ?? LedgerWidgetStamp.empty,
+                    pad: .diaper, text: text, style: style
+                )
+                LedgerCountPadColumn(
+                    category: .sleep, value: today?.sleepText() ?? LedgerWidgetStamp.empty,
+                    pad: .sleep(isRunning: running != nil), text: text, style: style
+                )
+            }
         }
+    }
+}
+
+/// "Od hranjenja" over one line of "1 h 20 min · u 13:20", read as one VoiceOver element.
+private struct LedgerMediumHero: View {
+    let hero: LedgerWidgetHero
+    let text: LedgerWidgetText
+    let style: LedgerWidgetStyle
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(LedgerWidgetHero.title(locale: text.locale))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(style.secondaryText)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if let elapsed = hero.elapsedText {
+                    Text(elapsed)
+                        .font(.system(.title2, design: .rounded, weight: .bold))
+                        .foregroundStyle(style.ink(.feed))
+                        .widgetAccentable()
+                }
+                Text(hero.detailText)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(hero.elapsedText == nil ? style.primaryText : style.secondaryText)
+            }
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(hero.accessibilityLabel(locale: text.locale))
     }
 }
 
