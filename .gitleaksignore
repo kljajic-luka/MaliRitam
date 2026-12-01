@@ -1,0 +1,2 @@
+# False positive (prose, not a secret): "tokens, coalescing/pauseable" in an old HANDOFF.md matched generic-api-key.
+43c9773ae7c12a253c325cb526c80dcd21c0b49d:docs/HANDOFF.md:generic-api-key:27
