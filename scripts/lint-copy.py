@@ -48,24 +48,16 @@ def has_quoted_medication_literal(source: str) -> bool:
     return bool(MEDICATION_WORD_RE.search(scrubbed.lower()))
 
 
-def main() -> int:
-    repo_root = Path(__file__).resolve().parents[1]
-    ios_root = repo_root / "ios"
-    violations: list[str] = []
-
-    # 1. Bilingual Localizable.xcstrings audit
-    catalog_path = ios_root / "LittleRhythmApp/Resources/Localizable.xcstrings"
+def check_localization_catalog(catalog_path: Path, violations: list[str]) -> dict:
     data = json.loads(catalog_path.read_text(encoding="utf-8"))
     if data.get("version") != "1.0":
-        violations.append("Localizable.xcstrings version must be '1.0'")
+        violations.append(f"{catalog_path.name} version must be '1.0'")
     if data.get("sourceLanguage") != "sr-Latn":
-        violations.append("Localizable.xcstrings sourceLanguage must be 'sr-Latn'")
+        violations.append(f"{catalog_path.name} sourceLanguage must be 'sr-Latn'")
 
     strings = data.get("strings", {})
-    if len(strings) < 250:
-        violations.append(f"Expected >= 250 localization keys, found {len(strings)}")
-
     catalog_forbidden_words = FORBIDDEN_WORDS | FORBIDDEN_LOCALIZABLE_ONLY_WORDS
+    format_token = re.compile(r"%(?:[1-9][0-9]*\$)?(?:@|lld|d|f)")
     for key, entry in strings.items():
         locs = entry.get("localizations", {})
         sr = locs.get("sr-Latn", {}).get("stringUnit", {}).get("value", "")
@@ -73,6 +65,15 @@ def main() -> int:
         if not sr or not en:
             violations.append(f"Missing sr-Latn/en parity on key '{key}'")
             continue
+        if entry.get("comment", "").startswith("Build #1 R9"):
+            if sorted(format_token.findall(sr)) != sorted(format_token.findall(en)):
+                violations.append(f"{catalog_path.name} [{key}]: interpolation differs by language")
+            if key.startswith(("home.morningBubble.waking.", "home.morningBubble.feed.")):
+                if format_token.findall(sr) != ["%lld"]:
+                    violations.append(f"{catalog_path.name} [{key}]: expected a numeric plural placeholder")
+            for lang, val in (("sr-Latn", sr), ("en", en)):
+                if "!" in val or re.search(r"[\U0001F300-\U0001FAFF]", val):
+                    violations.append(f"{catalog_path.name} [{key}][{lang}]: exclamation mark or emoji")
         for lang, val in (("sr-Latn", sr), ("en", en)):
             lower = val.lower()
             words = extract_words(lower)
@@ -84,6 +85,29 @@ def main() -> int:
             for phrase in FORBIDDEN_PHRASES:
                 if phrase in lower:
                     violations.append(f"Localizable.xcstrings [{key}][{lang}]: forbidden phrase '{phrase}'")
+    return strings
+
+
+def main() -> int:
+    repo_root = Path(__file__).resolve().parents[1]
+    ios_root = repo_root / "ios"
+    violations: list[str] = []
+
+    # 1. Bilingual Localizable.xcstrings audit
+    catalog_path = ios_root / "LittleRhythmApp/Resources/Localizable.xcstrings"
+    strings = check_localization_catalog(catalog_path, violations)
+    widget_strings = check_localization_catalog(ios_root / "LittleRhythmWidgets/Localizable.xcstrings", violations)
+    for suffix in ("started", "calmFinalHeadline", "calmFinalFootnote", "stop"):
+        key = f"liveActivity.sleep.{suffix}"
+        if key not in widget_strings:
+            violations.append(f"Missing sleep Live Activity localization '{key}'")
+    if len(strings) < 250:
+        violations.append(f"Expected >= 250 localization keys, found {len(strings)}")
+    for noun in ("waking", "feed"):
+        for form in ("one", "few", "other"):
+            key = f"home.morningBubble.{noun}.{form}"
+            if key not in strings:
+                violations.append(f"Missing morning summary plural '{key}'")
 
     # 2. Swift user-facing copy audit (internal Swift enum raw value `.medication` remains allowed)
     swift_dirs = [ios_root / "LittleRhythmApp", ios_root / "LittleRhythmWidgets"]
@@ -91,6 +115,7 @@ def main() -> int:
         ios_root / "LittleRhythmCore/Sources/RhythmContent/ScienceCatalog.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/MomSupportCatalog.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter.swift",
+        ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter+MorningBubble.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/FamilyPostcardFormatter.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/RitamExportBuilder.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/FeedbackMessageBuilder.swift",

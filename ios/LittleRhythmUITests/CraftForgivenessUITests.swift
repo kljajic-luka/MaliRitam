@@ -15,10 +15,6 @@ final class CraftForgivenessUITests: XCTestCase {
         app.launchArguments = ["-UITestResetLocalData"]
         app.launch()
 
-        let nextButton = app.buttons["onboarding.next"]
-        XCTAssertTrue(nextButton.waitForExistence(timeout: 12))
-        nextButton.tap()
-
         XCTAssertFalse(app.buttons["onboarding.importCSV"].exists)
         let skipButton = app.buttons["onboarding.skip"]
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
@@ -94,7 +90,7 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(feedSavedBanner.waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "14:08").waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Od hranjenja · 25 min").exists)
-        XCTAssertTrue(elementContaining(in: app, text: "2 podoja danas").exists)
+        XCTAssertTrue(elementContaining(in: app, text: "2 hranjenja danas").exists)
 
         let undoButton = app.buttons["Poništi"]
         XCTAssertTrue(undoButton.waitForExistence(timeout: 5))
@@ -103,7 +99,7 @@ final class CraftForgivenessUITests: XCTestCase {
 
         XCTAssertFalse(elementContaining(in: app, text: "14:08").exists)
         XCTAssertTrue(elementContaining(in: app, text: "Od hranjenja · 25 min").exists)
-        XCTAssertTrue(elementContaining(in: app, text: "1 podoj danas").exists)
+        XCTAssertTrue(elementContaining(in: app, text: "1 hranjenje danas").exists)
         XCTAssertTrue(elementContaining(in: app, text: "14:13").exists)
     }
 
@@ -160,9 +156,6 @@ final class CraftForgivenessUITests: XCTestCase {
     }
 
     private func skipOnboarding(in app: XCUIApplication) {
-        let nextButton = app.buttons["onboarding.next"]
-        XCTAssertTrue(nextButton.waitForExistence(timeout: 12))
-        nextButton.tap()
         let skipButton = app.buttons["onboarding.skip"]
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
         skipButton.tap()

@@ -80,16 +80,20 @@ public enum SleepLiveActivityLayout {
 /// Privacy-preserving bilingual copy for the sleep Live Activity (`ADR-034`, Spec §6.5 & §8).
 public enum SleepLiveActivityCopy {
     public static func liveStartedBanner(startedClockText: String, locale: AppLocale) -> String {
-        locale == .srLatn ? "Spava od \(startedClockText)" : "Sleeping since \(startedClockText)"
+        let fallback = locale == .srLatn ? "Spava od %@" : "Sleeping since %@"
+        let format = locale.localizedCopy("liveActivity.sleep.started", fallback: fallback)
+        return String(format: format, startedClockText)
     }
 
     public static func calmFinalHeadline(startedClockText: String, locale: AppLocale) -> String {
-        locale == .srLatn
-            ? "Spava od \(startedClockText) · više od 8 h" : "Sleeping since \(startedClockText) · over 8 h"
+        let fallback = locale == .srLatn ? "Spava od %@ · više od 8 h" : "Sleeping since %@ · over 8 h"
+        let format = locale.localizedCopy("liveActivity.sleep.calmFinalHeadline", fallback: fallback)
+        return String(format: format, startedClockText)
     }
 
     public static func calmFinalFootnote(locale: AppLocale) -> String {
-        locale == .srLatn ? "Tačno vreme vidiš u aplikaciji" : "Exact time is in the app"
+        let fallback = locale == .srLatn ? "Tačno vreme vidiš u aplikaciji" : "Exact time is in the app"
+        return locale.localizedCopy("liveActivity.sleep.calmFinalFootnote", fallback: fallback)
     }
 
     public static func calmFinalBanner(startedClockText: String, locale: AppLocale) -> String {
@@ -97,6 +101,9 @@ public enum SleepLiveActivityCopy {
     }
 
     public static func neutralTitle(locale: AppLocale) -> String { locale == .srLatn ? "Spavanje" : "Sleep" }
-    public static func stopActionLabel(locale: AppLocale) -> String { locale == .srLatn ? "Završi san" : "End sleep" }
+    public static func stopActionLabel(locale: AppLocale) -> String {
+        let fallback = locale == .srLatn ? "Završi san" : "End sleep"
+        return locale.localizedCopy("liveActivity.sleep.stop", fallback: fallback)
+    }
     public static func compactOverEightHours(locale _: AppLocale) -> String { "8 h+" }
 }

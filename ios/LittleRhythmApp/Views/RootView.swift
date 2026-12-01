@@ -40,8 +40,12 @@ public struct RootView: View {
         if hasOverride || store.preferences.themePreference != .system { return palette.colorScheme }
         return (resolvedTheme == .night && !effectiveSystemIsDark) ? .dark : nil
     }
+    private var floatingTabBarClearance: CGFloat {
+        max(RitamFloatingTabBar.reservedBottomHeight, floatingTabBarHeight)
+    }
+
     private var homeUndoBottomClearance: CGFloat {
-        let delta = (RitamFloatingTabBar.reservedBottomHeight - floatingTabBarHeight) + NotebookSpacing.sm
+        let delta = (floatingTabBarClearance - floatingTabBarHeight) + NotebookSpacing.sm
         return max(0, delta + homePinnedDockHeight - NotebookSpacing.xs)
     }
     private var hasOpenSheet: Bool {
@@ -125,7 +129,7 @@ public struct RootView: View {
                 .animation(tabMotion.animation, value: store.selectedTab)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    Color.clear.frame(height: RitamFloatingTabBar.reservedBottomHeight)
+                    Color.clear.frame(height: floatingTabBarClearance).accessibilityHidden(true)
                 }
                 .onPreferenceChange(HomePinnedDockHeightKey.self) { homePinnedDockHeight = $0 }
 

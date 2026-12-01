@@ -142,7 +142,7 @@ struct HomeRedesignR5Tests {
             payload: .feed(FeedDetails(method: .breast, breastSide: .left))
         )
         let feedOnly = try #require(morning([feedEvent], hour: 8, minute: 15))
-        #expect(SerbianFormatter.formatMorningBubble(feedOnly, locale: .srLatn) == "Dobro jutro. Noćas 1 podoj.")
+        #expect(SerbianFormatter.formatMorningBubble(feedOnly, locale: .srLatn) == "Dobro jutro. Noćas 1 hranjenje.")
 
         let fiveWakings = MorningSummary(wakingsCount: 5, longestSleepSeconds: 2 * 3_600, nightFeedCount: 0)
         #expect(
@@ -150,7 +150,7 @@ struct HomeRedesignR5Tests {
                 == "Dobro jutro. Noćas 5 buđenja, najduži san 2 h."
         )
         let fiveFeeds = MorningSummary(wakingsCount: 0, longestSleepSeconds: nil, nightFeedCount: 5)
-        #expect(SerbianFormatter.formatMorningBubble(fiveFeeds, locale: .srLatn) == "Dobro jutro. Noćas 5 podoja.")
+        #expect(SerbianFormatter.formatMorningBubble(fiveFeeds, locale: .srLatn) == "Dobro jutro. Noćas 5 hranjenja.")
 
         var deletedSleep = sleepEvent(
             start: belgrade(day: 29, hour: 22, minute: 0), end: belgrade(day: 30, hour: 4, minute: 0)

@@ -128,6 +128,37 @@ workflows:
           if [[ ${#STRICT_SWIFT[@]} -eq 0 && ${#LEGACY_SWIFT[@]} -eq 0 ]]; then
             echo "No changed Swift files to lint."
           fi
+      - name: Audit welcome, Home and Nauka on iPhone Simulator
+        script: |
+          set -euo pipefail
+          source scripts/ci/cm_step_log.sh "Audit welcome, Home and Nauka on iPhone Simulator"
+          source /tmp/lr_pr_scope.env
+          if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
+            exit 0
+          fi
+          if [[ -n "${BASE_SHA:-}" ]] && git diff --quiet "$BASE_SHA" HEAD -- \
+            ios/LittleRhythmUITests/R9AccessibilityUITests.swift \
+            ios/LittleRhythmApp/Views/OnboardingView.swift ios/LittleRhythmApp/Views/Onboarding \
+            ios/LittleRhythmApp/Views/HomeView.swift ios/LittleRhythmApp/Views/Home \
+            ios/LittleRhythmApp/Views/NaukaView.swift ios/LittleRhythmApp/Views/Nauka \
+            ios/LittleRhythmApp/Views/Components/RitamFloatingTabBar.swift; then
+            echo "Welcome, Home, and Nauka UI unchanged."
+            exit 0
+          fi
+          SIMULATOR="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime
+                     for d in devices[runtime] if d["name"].startswith("iPhone")))
+          ')"
+          xcodebuild test \
+            -project ios/LittleRhythm.xcodeproj \
+            -scheme LittleRhythmApp \
+            -destination "platform=iOS Simulator,id=$SIMULATOR" \
+            -only-testing:LittleRhythmUITests/R9AccessibilityUITests \
+            -parallel-testing-enabled NO \
+            -resultBundlePath /tmp/LittleRhythm-R9.xcresult \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet
       - name: Run Release build, CLI contract & copy/privacy audit
         script: |
           set -euo pipefail
@@ -138,6 +169,8 @@ workflows:
             exit 0
           fi
           ./ios/scripts/audit_copy_and_release.sh
+    artifacts:
+      - /tmp/LittleRhythm-R9.xcresult
     publishing:
       scripts:
         - name: Post failure log to the pull request
@@ -234,6 +267,7 @@ workflows:
             -destination "platform=iOS Simulator,id=$STD_DEST" \
             -only-testing:LittleRhythmUITests/LittleRhythmVisualQATests \
             -only-testing:LittleRhythmUITests/MotionTourUITests \
+            -only-testing:LittleRhythmUITests/R9AccessibilityUITests \
             -only-testing:LittleRhythmUITests/LittleRhythmAppUITests/testQuietBedsideNotebookFlowsAndAccessibilityAudits \
             -resultBundlePath /tmp/LittleRhythm-Standard.xcresult \
             CODE_SIGNING_ALLOWED=NO \

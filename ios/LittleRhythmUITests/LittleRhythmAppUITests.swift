@@ -33,10 +33,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-UITestResetLocalData"]
         app.launch()
-        let nextButton = app.buttons["onboarding.next"]
-        XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").exists)
-        nextButton.tap()
+        XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").waitForExistence(timeout: 12))
         let skipButton = app.buttons["onboarding.skip"]
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
         skipButton.tap()
@@ -45,17 +42,13 @@ final class LittleRhythmAppUITests: XCTestCase {
     }
 
     private func verifyOnboardingAndEmptyHome(in app: XCUIApplication) throws {
-        let nextButton = app.buttons["onboarding.next"]
-        XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Mali Ritam").exists)
+        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
         XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").exists)
-        try auditAccessibility(app, screen: "onboarding.welcome")
-        nextButton.tap()
         let startButton = app.buttons["onboarding.start"]
         XCTAssertTrue(startButton.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["onboarding.skip"].exists)
         waitForAnimationsToSettle(seconds: 0.7)
-        try auditAccessibility(app, screen: "onboarding.profile")
+        try auditAccessibility(app, screen: "onboarding.welcome")
         startButton.tap()
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Od hranjenja · —").exists)

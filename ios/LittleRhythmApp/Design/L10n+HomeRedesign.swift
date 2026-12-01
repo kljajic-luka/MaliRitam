@@ -30,12 +30,22 @@ extension L10n {
 
     public func homeDanasFeedTileLabel(count: Int) -> String {
         guard locale == .srLatn else { return count == 1 ? "feed" : "feeds" }
-        return SerbianFormatter.pluralForm(count: count, one: "podoj", few: "podoja", many: "podoja")
+        return SerbianFormatter.pluralForm(count: count, one: "hranjenje", few: "hranjenja", many: "hranjenja")
     }
 
     public func homeDanasWetDiaperTileLabel(count: Int) -> String {
         guard locale == .srLatn else { return count == 1 ? "wet diaper" : "wet diapers" }
         return SerbianFormatter.pluralForm(
             count: count, one: "mokra pelena", few: "mokre pelene", many: "mokrih pelena")
+    }
+
+    public var homeFeedPadHint: String {
+        locale.localizedCopy(
+            "home.feedPadHint", fallback: pick("Dodirni „Hranjenje“ za prvi unos.", "Tap Feed to log your first feed.")
+        )
+    }
+
+    public func homeDanasFeedCount(_ count: Int) -> String {
+        "\(count) \(homeDanasFeedTileLabel(count: count))"
     }
 }

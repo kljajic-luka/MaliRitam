@@ -46,17 +46,21 @@ struct NaukaArticleCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                Image(systemName: "chevron.forward")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(palette.secondaryText)
-                    .frame(minWidth: 20, minHeight: NotebookSpacing.minHitTarget, alignment: .trailing)
-                    .accessibilityHidden(true)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: "chevron.forward")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(palette.secondaryText)
+                        .frame(minWidth: 20, minHeight: NotebookSpacing.minHitTarget, alignment: .trailing)
+                        .accessibilityHidden(true)
+                }
             }
             .padding(NotebookSpacing.md)
             .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(article.title(for: locale))
+        .accessibilityValue("\(l10n.scienceAgeTag(for: article.id)), \(l10n.scienceReadingMinutes(minutes))")
         .accessibilityHint(l10n.scienceArticleOpenHint)
         .accessibilityIdentifier("nauka.article.\(article.id.rawValue)")
     }
@@ -64,7 +68,7 @@ struct NaukaArticleCard: View {
     @ViewBuilder
     private func eyebrowMetadata(minutes: Int) -> some View {
         let tagBadge = Text(l10n.scienceAgeTag(for: article.id))
-            .font(.caption.weight(.semibold))
+            .font(.footnote.weight(.semibold))
             .monospacedDigit()
             .foregroundStyle(palette.accent)
             .padding(.horizontal, NotebookSpacing.xs)
@@ -72,7 +76,7 @@ struct NaukaArticleCard: View {
             .background(Capsule().fill(palette.elevatedSurface))
 
         let readingTime = Text(l10n.scienceReadingMinutes(minutes))
-            .number(.caption, weight: .medium)
+            .number(.footnote, weight: .medium)
             .foregroundStyle(palette.secondaryText)
 
         if dynamicTypeSize.isAccessibilitySize {

@@ -36,7 +36,7 @@
 | R7 | Ritam Concept C (may split R7a ring / R7b strip + a11y) | Codex · Claude Code | R1, R2 | Waiting | — |
 | R8 | Widgets, Tinted, StandBy + app icon wiring | Antigravity · Claude Code | R1, R4 | In review (run in parallel with R7 at the founder's request) | #112 |
 | R8b | *(Proposed, needs the founder's yes)* Widget 1-tap Hranjenje / Završi san, medium counts + 3 pads, small sleep-running state | Claude Code · Codex | R8, S4 | Not started: needs new `WidgetProjection` fields + app-process widget intents, so D4 Data-safety review + founder approval | — |
-| R9 | Onboarding, Nauka reading, copy/plural + accessibility sweep | Antigravity · Codex (+ ChatGPT proofread) | R5, R6 | Waiting | — |
+| R9 | Onboarding, Nauka reading, copy/plural + accessibility sweep | Antigravity · Codex (+ ChatGPT proofread) | R5, R6 | ✅ Implemented | [R9 PR](https://github.com/kljajic-luka/MaliRitam/pulls?q=is%3Apr+head%3Acodex%2Fr9-onboarding-reading-accessibility) |
 | R10 | Premium audit & polish gate → hand to S8 | Claude Code · founder (iPhone) | all above | Waiting | — |
 
 **Recommended overall order (one at a time):** R0 (#94 ✅) → R1 (#95 ✅) → S3 (#93 ✅) → R2 (#98 ✅; CI made automatic in #99) → R3 (#101 ✅) → S4 (#103 ✅) → **R5** → R4b (as soon as art is ready; it can jump the queue) → R6 → R7 → R8 → R9 → S5 → S6 → S7 → R10 → S8 → TestFlight Build #1. That's about 11 sessions remaining; at 1–2 per day it fits the approved ~2-week slip.

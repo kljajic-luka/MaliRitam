@@ -50,7 +50,6 @@ public struct MascotView: View {
     @State private var isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @State private var activeClip: ActiveMascotClip?
     @State private var isWaving = false
-    @State private var waveTrigger = 0
     @State private var isReacting = false
     @State private var reactionTask: Task<Void, Never>?
     @State private var waveTask: Task<Void, Never>?
@@ -164,15 +163,7 @@ public struct MascotView: View {
         return MascotBreathingStill(
             imageName: MascotArt.pose(name, night: night), swell: frame.bellySwell, sleeping: false, size: size
         )
-        .keyframeAnimator(initialValue: 0.0, trigger: waveTrigger) { content, degrees in
-            content.rotationEffect(.degrees(degrees), anchor: UnitPoint(x: 0.6, y: MascotArt.floorY))
-        } keyframes: { _ in
-            CubicKeyframe(-3.0, duration: 0.24)
-            CubicKeyframe(3.0, duration: 0.28)
-            CubicKeyframe(-1.5, duration: 0.24)
-            CubicKeyframe(0.0, duration: 0.24)
-        }
-        .onAppear { if mood == .wave && !momentConditions.isPaused { waveTrigger += 1 } }
+        .modifier(MascotWavePoseModifier(canPlay: mood == .wave && !conditions.isPaused))
     }
 
     private func play(_ moment: MascotMoment?) {
@@ -203,6 +194,7 @@ public struct MascotView: View {
             waveTask?.cancel()
             waveTask = Task { @MainActor in
                 try? await Task.sleep(for: .seconds(2.2))
+                guard !Task.isCancelled else { return }
                 isWaving = false
             }
         }
@@ -222,6 +214,36 @@ public struct MascotView: View {
             try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
             isReacting = false
+        }
+    }
+}
+
+/// R6's SwiftUI stand-in for V1. Stop on the resting pose when the scene or accessibility settings pause it.
+private struct MascotWavePoseModifier: ViewModifier {
+    let canPlay: Bool
+    @State private var wavePlayed = false
+    @State private var trigger = 0
+
+    func body(content: Content) -> some View {
+        Group {
+            if canPlay {
+                content
+                    .keyframeAnimator(initialValue: 0.0, trigger: trigger) { content, degrees in
+                        content.rotationEffect(.degrees(degrees), anchor: UnitPoint(x: 0.6, y: MascotArt.floorY))
+                    } keyframes: { _ in
+                        CubicKeyframe(-3.0, duration: 0.24)
+                        CubicKeyframe(3.0, duration: 0.28)
+                        CubicKeyframe(-1.5, duration: 0.24)
+                        CubicKeyframe(0.0, duration: 0.24)
+                    }
+            } else {
+                content
+            }
+        }
+        .onChange(of: canPlay, initial: true) { _, playable in
+            guard playable, !wavePlayed else { return }
+            wavePlayed = true
+            trigger += 1
         }
     }
 }

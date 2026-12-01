@@ -109,10 +109,7 @@ public struct L10n: Sendable {
             "Everything is completely optional and can be changed anytime in Settings."
         )
     }
-    public var onboardingBirthDateToggle: String { pick("Datum rođenja (opciono)", "Birth date (optional)") }
     public var onboardingBirthDateLabel: String { pick("Datum rođenja", "Birth date") }
-    public var onboardingStartAction: String { pick("Počni", "Start") }
-    public var onboardingSkipAction: String { pick("Preskoči za sada", "Skip for now") }
     public var onboardingImportCSVTitle: String {
         pick("Prenesi zapise iz Nara / Huckleberry CSV", "Import logs from Nara / Huckleberry CSV")
     }
@@ -147,20 +144,11 @@ public struct L10n: Sendable {
     // MARK: - Home & Active Timers
 
     public var homeDanasTitle: String { pick("Danas", "Today") }
-    public var homeDanasLastFeedPrefix: String { pick("Poslednji podoj", "Last feed") }
+    public var homeDanasLastFeedPrefix: String { pick("Poslednje hranjenje", "Last feed") }
     public var homeDanasBottleLabel: String { pick("Bočica", "Bottle") }
     public var homeDanasSleepActive: String { pick("U toku", "In progress") }
     public var homeDanasTodaySuffix: String { pick("danas", "today") }
-    public func homeDanasFeedCount(_ count: Int) -> String {
-        if locale == .srLatn {
-            return SerbianFormatter.formatPlural(count: count, one: "podoj", few: "podoja", many: "podoja")
-        }
-        return count == 1 ? "1 feed" : "\(count) feeds"
-    }
     public var homeDanasEmptyHint: String { pick("Još nema unosa za danas.", "No entries logged yet today.") }
-    public var homeFeedPadHint: String {
-        pick("Dodirni ovde za prvi unos hranjenja.", "Tap here to log your first feed.")
-    }
     public var homeFeedPadHintDismiss: String { pick("Sakrij savet", "Dismiss hint") }
     public var homeEmptyLedgerTitle: String { pick("Još nema zabeleženih unosa.", "No entries recorded yet.") }
     public var homeEmptyLedgerHint: String {

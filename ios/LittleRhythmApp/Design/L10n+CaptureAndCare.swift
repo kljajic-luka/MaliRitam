@@ -78,6 +78,11 @@ extension L10n {
             "This view shows recorded entries only. Days without entries do not mean nothing occurred."
         )
     }
+    public var scienceEmptyArticles: String {
+        locale.localizedCopy(
+            "nauka.empty.articles", fallback: pick("Trenutno nema tekstova.", "There are no articles right now.")
+        )
+    }
     public var scienceHeaderTitle: String { pick("Nauka koja donosi mir", "Science that brings calm") }
     public var scienceDecoderTitle: String { pick("Da li je ovo normalno?", "Is this normal?") }
     public var scienceDecoderAttribution: String {

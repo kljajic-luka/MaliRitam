@@ -5,6 +5,13 @@
 - **Handoff:** 2026-12-01 · Account A · `main` `8fe153b` (**Session R6 merged as PR #110**; next: R7)
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
 
+## Session R9
+
+- Welcome shows the R6 wave and optional name and birth date together. Start and Skip lead directly to Home's one-time feeding hint. Nauka keeps its citations and non-medical reminders and reflows at AX5. The shared tab bar has two rows at accessibility sizes.
+- Morning summary and sleep Lock Screen phrases use the app and widget string catalogs. ChatGPT proofread the new Serbian strings. The catalog comments mark the remaining human language sign-off.
+- The R9 simulator suite audits welcome, Home and Nauka in Serbian and English and captures screenshots. R10 iPhone pass still covers the first-log timing, VoiceOver order, Voice Control, Reduce Transparency and Smart Invert, plus sleep Live Activity and widget checks.
+- Next code session after the R7 merge is `Account A — Run Session S5 of docs/plans/2026-11-29-five-of-five-roadmap.md.`
+
 ## Completed
 
 1. **Session R6 (`#110`, `8fe153b`, merged) — Hedgehog engine (`ADR-034`, Spec §7).**
@@ -21,7 +28,6 @@
 - **Mascot budget is nearly full** (~9.8 MB / 10 MB): the legacy `mascot_<state>_<day|night>` stills are now only used by the Ritam export sticker (`mascot_resting_*`); removing the rest would free budget (a later cleanup).
 - **S5 (REQUIRED before TestFlight Build #1 / App Store submission — Guideline 5.1.1 parity):** Update the 3 remaining in-app UI strings that still state iCloud/desktop backup exclusion (`L10n.swift` `onboardingBulletLocalBody`, `L10n+SheetsAndSettings.swift` `settingsCsvWarning` and `backupTransferReminder`, plus `Localizable.xcstrings`) alongside S5's calm welcome line and daytime export reminder.
 - **R7 must consume:** `keepsakeBloom`.
-- **R9 proofreader sweep:** include the 4 flagged R3 Lock Screen strings (`liveActivity.sleep.{started,calmFinalHeadline,calmFinalFootnote,stop}`) and Serbian feed noun consistency (`"podoj"` vs `"Hranjenja"` for bottle-fed families).
 - **R10 visual & tactile spot-check:** Dynamic Island Expanded `.leading` `"Spavanje"` at `.xxLarge` + Bold Text on 393 pt iPhone, Lock Screen `.live` English `"Sleeping since 21:15"` at `.xLarge` on 375 pt width, R2 scrubber detent feel, Day paper grain, iOS 26 Liquid Glass floating chrome + Reduce Transparency fallback, and AX1/AX2/AX5 visual inspection.
 - **CI polish (Account C / S7):** extend `scripts/ci/cm_pr_failure_comment.sh` to look up the open PR by `CM_BRANCH` when `CM_PULL_REQUEST_NUMBER` is empty and post a 1-line success comment.
 
