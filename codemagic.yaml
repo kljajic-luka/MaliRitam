@@ -154,14 +154,14 @@ workflows:
           ')"
           xcrun simctl bootstatus "$SIMULATOR" -b
           run_audit() {
-            local test_name="$1"
-            local result="/tmp/LittleRhythm-R9-$2.xcresult"
+            local result="/tmp/LittleRhythm-R9-$1.xcresult"
+            shift
             local test_exit
             if xcodebuild test \
               -project ios/LittleRhythm.xcodeproj \
               -scheme LittleRhythmApp \
               -destination "platform=iOS Simulator,id=$SIMULATOR" \
-              -only-testing:"LittleRhythmUITests/R9AccessibilityUITests/$test_name" \
+              "$@" \
               -parallel-testing-enabled NO \
               -resultBundlePath "$result" \
               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO; then
@@ -180,9 +180,12 @@ workflows:
           }
           xcrun simctl ui "$SIMULATOR" content_size large
           status=0
-          run_audit testWelcomeProfileAndHomeDay standard || status=$?
+          run_audit standard \
+            -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testWelcomeProfileAndHomeDay || status=$?
           xcrun simctl ui "$SIMULATOR" content_size accessibility-extra-extra-extra-large
-          run_audit testAX5WelcomeHomeAndReaderInBothLanguages AX5 || status=$?
+          run_audit AX5 \
+            -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testAX5SerbianDay \
+            -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testAX5EnglishNight || status=$?
           xcrun simctl ui "$SIMULATOR" content_size large
           exit "$status"
       - name: Run Release build, CLI contract & copy/privacy audit
