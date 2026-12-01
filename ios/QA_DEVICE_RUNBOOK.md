@@ -177,7 +177,7 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
 - [ ] **Drill 2 — Privacy-Safe Home Screen Widget (`LatestLedgerWidget`):**
   - Add the **Mali Ritam** Small and Medium widgets to the iOS Home Screen while `Vidžet na početnom ekranu` is OFF in `Podešavanja`.
   - **Pass Criteria:** Widget displays neutral placeholder *"Uključi vidžet u Podešavanjima"*.
-  - Enable `Vidžet na početnom ekranu` in `Podešavanja` -> verify widget shows only the 3 latest timestamps (`Hranjenje`, `Pelena`, `Spavanje`).
+  - Enable `Vidžet na početnom ekranu` in `Podešavanja` -> verify widget shows only the latest times, today's counts and the `Hranjenje` / `Pelena` / `Spavanje` pads (`ADR-036`).
   - Disable the toggle -> verify `WidgetProjection.json` is immediately deleted and widget reverts to the neutral placeholder.
 - [ ] **Drill 3 — Encrypted JSON Backup (`.mrbak`), Legacy Web Import & Nara/Huckleberry CSV Import:**
   - In `Podešavanja -> Rezervna kopija i uvoz podataka`, create an encrypted JSON backup with an 8+ character passphrase (`.mrbak`), then test previewing and restoring it (verifying wrong passphrase rejection).

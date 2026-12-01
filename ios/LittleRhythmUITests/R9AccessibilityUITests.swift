@@ -16,25 +16,35 @@ final class R9AccessibilityUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(start.frame.height, 58)
 
         let name = app.textFields["onboarding.nickname"]
-        scrollTo(name, in: app)
+        scrollTo(name, in: app, maxY: start.frame.minY - 8)
         XCTAssertTrue(app.switches["onboarding.birthDateToggle"].exists)
         let dateToggle = app.switches["onboarding.birthDateToggle"]
-        scrollTo(dateToggle, in: app)
+        scrollTo(dateToggle, in: app, maxY: start.frame.minY - 8)
         let toggleControl = dateToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
         toggleControl.tap()
         let date = app.descendants(matching: .any)["onboarding.birthDate"].firstMatch
-        XCTAssertTrue(date.waitForExistence(timeout: 5), "The optional date should open after enabling it.")
-        toggleControl.tap()
+        if !date.waitForExistence(timeout: 2) {
+            dateToggle.tap()
+        }
+        XCTAssertTrue(
+            date.waitForExistence(timeout: 5),
+            "The optional date should open after enabling it. toggle=\(dateToggle.frame) start=\(start.frame)"
+        )
+        if (dateToggle.value as? String) == "1" {
+            toggleControl.tap()
+        } else {
+            dateToggle.tap()
+        }
         var auditFailures: [String] = []
         try audit(app, screen: "r9.welcome.sr.day", recordedFailures: &auditFailures)
         capture(app, named: "R9 welcome · sr-Latn · Day")
 
-        scrollTo(name, in: app)
+        scrollTo(name, in: app, maxY: start.frame.minY - 8)
         name.tap()
         name.typeText("Sunce")
         start.tap()
         XCTAssertTrue(app.staticTexts["Sunce"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 2))
         XCTAssertTrue(auditFailures.isEmpty, auditFailures.joined(separator: "\n"))
     }
 
@@ -137,11 +147,21 @@ final class R9AccessibilityUITests: XCTestCase {
         return app
     }
 
-    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
+    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication, maxY: CGFloat? = nil) {
         let scroll = app.scrollViews.firstMatch
+        var previousMinY = element.exists ? element.frame.minY : CGFloat.nan
         for _ in 0..<24 {
-            if element.isHittable { return }
-            scroll.swipeUp(velocity: .slow)
+            let clearOfDock = maxY.map { element.frame.maxY <= $0 } ?? true
+            if element.isHittable && clearOfDock { return }
+            let scrollDown = element.exists && element.frame.minY < scroll.frame.minY + 40
+            let startPoint = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: scrollDown ? 0.30 : 0.70))
+            let endPoint = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: scrollDown ? 0.70 : 0.28))
+            startPoint.press(forDuration: 0.01, thenDragTo: endPoint)
+            let currentMinY = element.exists ? element.frame.minY : CGFloat.nan
+            if !previousMinY.isNaN && !currentMinY.isNaN && abs(currentMinY - previousMinY) < 1 && element.isHittable {
+                return
+            }
+            previousMinY = currentMinY
         }
         XCTAssertTrue(element.isHittable, element.debugDescription)
     }

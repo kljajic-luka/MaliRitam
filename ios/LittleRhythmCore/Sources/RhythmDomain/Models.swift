@@ -908,6 +908,15 @@ public struct WidgetProjection: Equatable, Codable, Sendable {
     public let lastCompletedSleepStartUtc: Date?
     public let lastCompletedSleepEndUtc: Date?
     public let updatedAtUtc: Date
+    /// R8b (`ADR-036`): start of the running sleep, so the widget can show "Spava 0:42 · od 13:20".
+    /// Every field below is optional, so a pre-R8b `WidgetProjection.json` still decodes.
+    public let activeSleepStartedAtUtc: Date?
+    /// Local midnight (in the writer's time zone) that the three counts below belong to.
+    public let todayStartUtc: Date?
+    public let todayFeedCount: Int?
+    public let todayDiaperCount: Int?
+    /// Completed sleep overlapping today; the widget adds the running part itself.
+    public let todayCompletedSleepSeconds: Int?
 
     public init(
         locale: AppLocale,
@@ -916,7 +925,12 @@ public struct WidgetProjection: Equatable, Codable, Sendable {
         lastDiaperUtc: Date?,
         lastCompletedSleepStartUtc: Date?,
         lastCompletedSleepEndUtc: Date?,
-        updatedAtUtc: Date
+        updatedAtUtc: Date,
+        activeSleepStartedAtUtc: Date? = nil,
+        todayStartUtc: Date? = nil,
+        todayFeedCount: Int? = nil,
+        todayDiaperCount: Int? = nil,
+        todayCompletedSleepSeconds: Int? = nil
     ) {
         self.locale = locale
         self.babyId = babyId
@@ -925,6 +939,11 @@ public struct WidgetProjection: Equatable, Codable, Sendable {
         self.lastCompletedSleepStartUtc = lastCompletedSleepStartUtc
         self.lastCompletedSleepEndUtc = lastCompletedSleepEndUtc
         self.updatedAtUtc = updatedAtUtc
+        self.activeSleepStartedAtUtc = activeSleepStartedAtUtc
+        self.todayStartUtc = todayStartUtc
+        self.todayFeedCount = todayFeedCount
+        self.todayDiaperCount = todayDiaperCount
+        self.todayCompletedSleepSeconds = todayCompletedSleepSeconds
     }
 }
 

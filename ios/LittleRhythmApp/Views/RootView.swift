@@ -55,7 +55,7 @@ public struct RootView: View {
 
     public var body: some View {
         ZStack {
-            palette.background.ignoresSafeArea()
+            palette.background.ignoresSafeArea().ritamPaperGrain(palette: palette)
             if store.isStorageUnavailable {
                 StorageUnavailableView(store: store, palette: palette)
             } else if !store.isBootstrapped {

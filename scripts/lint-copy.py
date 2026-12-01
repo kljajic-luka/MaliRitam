@@ -121,6 +121,7 @@ def main() -> int:
         ios_root / "LittleRhythmCore/Sources/RhythmContent/FeedbackMessageBuilder.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmSharedBridge/LiveActivityPhase.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmSharedBridge/LedgerWidgetPresentation.swift",
+        ios_root / "LittleRhythmCore/Sources/RhythmSharedBridge/LedgerWidgetToday.swift",
     ]
     swift_files = [p for d in swift_dirs for p in sorted(d.rglob("*.swift"))] + core_catalogs
     for path in swift_files:
@@ -605,6 +606,7 @@ LEDGER_WIDGET_PRIVATE_RE = re.compile(
 )
 LEDGER_WIDGET_PROJECTION_FIELDS = {
     "locale", "lastFeedUtc", "lastDiaperUtc", "lastCompletedSleepStartUtc", "lastCompletedSleepEndUtc",
+    "activeSleepStartedAtUtc",
 }
 LEDGER_WIDGET_PROJECTION_ACCESS_RE = re.compile(r"\bprojection\??\.(\w+)")
 

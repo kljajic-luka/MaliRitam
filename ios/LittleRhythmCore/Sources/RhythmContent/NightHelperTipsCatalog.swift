@@ -22,12 +22,14 @@ public struct NightHelperTipsCatalog: Identifiable, Equatable, Sendable {
                 detail: isSerbian
                     ? """
                     Podrazumevano je isključen. Ako ga uključiš iznad, dodaješ ga na početni ekran \
-                    telefona — deli samo 3 poslednja vremena (hranjenje, pelena, spavanje), bez \
+                    telefona — deli samo poslednja vremena, početak spavanja koje traje i današnji broj \
+                    zapisa (hranjenje, pelena, spavanje), bez \
                     imena bebe, beleški i Dnevne nege.
                     """
                     : """
                     Off by default. Once turned on above, add it to your Home Screen — it shares \
-                    only 3 latest timestamps (feed, diaper, sleep), with zero baby name, notes, \
+                    only the latest times, the running sleep's start and today's counts (feed, diaper, sleep), \
+                    with zero baby name, notes, \
                     or daily care items.
                     """,
                 phrases: []

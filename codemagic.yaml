@@ -138,6 +138,12 @@ workflows:
           fi
           if [[ -n "${BASE_SHA:-}" ]] && git diff --quiet "$BASE_SHA" HEAD -- \
             ios/LittleRhythmUITests/R9AccessibilityUITests.swift \
+            ios/LittleRhythmApp/Design/L10n.swift \
+            ios/LittleRhythmApp/Design/L10n+Onboarding.swift \
+            ios/LittleRhythmApp/Design/L10n+HomeRedesign.swift \
+            ios/LittleRhythmApp/Design/L10n+CaptureAndCare.swift \
+            ios/LittleRhythmApp/Resources/Localizable.xcstrings \
+            ios/LittleRhythmApp/Views/Components/MascotView.swift \
             ios/LittleRhythmApp/Views/OnboardingView.swift ios/LittleRhythmApp/Views/Onboarding \
             ios/LittleRhythmApp/Views/HomeView.swift ios/LittleRhythmApp/Views/Home \
             ios/LittleRhythmApp/Views/NaukaView.swift ios/LittleRhythmApp/Views/Nauka \

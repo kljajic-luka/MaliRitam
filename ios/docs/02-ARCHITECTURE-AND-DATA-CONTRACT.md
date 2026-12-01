@@ -51,7 +51,8 @@ flowchart TD
 2. **Sanitized Widget Projection (`WidgetProjection.json`):**
    - Stored in `FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.kljaja.littlerhythm")` with `isExcludedFromBackup = true` and `FileProtectionType.completeUntilFirstUserAuthentication`.
    - Written **only** when `UserPreferences.homeWidgetEnabled == true`.
-   - **Strict Allowlist Schema:** Contains **only** `locale`, `lastFeedUtc`, `lastDiaperUtc`, `lastCompletedSleepStartUtc`, `lastCompletedSleepEndUtc`, `updatedAtUtc`.
+   - **Strict Allowlist Schema:** Contains **only** `locale`, `babyId`, `lastFeedUtc`, `lastDiaperUtc`, `lastCompletedSleepStartUtc`, `lastCompletedSleepEndUtc`, `updatedAtUtc`, plus the optional `ADR-036` fields `activeSleepStartedAtUtc`, `todayStartUtc`, `todayFeedCount`, `todayDiaperCount`, `todayCompletedSleepSeconds` (older files still decode).
+   - **Widget write buttons (`ADR-036`):** the widget pads run `LiveActivityIntent`s whose `perform()` executes in the app process with `.requiresAuthentication`; the widget extension never opens SQLite, and locked-device writes reuse the `PendingIntentOps.jsonl` spool.
    - **Strictly Excluded:** Baby nickname, birth date, event notes, breast side, milk volume, stool notes, sleep tags, and **100% of `Nega i terapija` items/entries**.
    - Toggling `homeWidgetEnabled = false` or calling `eraseAllData()` **immediately deletes** `WidgetProjection.json` and calls `WidgetCenter.shared.reloadAllTimelines()`.
 3. **Interactive Lock Screen Live Activities (`SleepActivityAttributes` & `FeedActivityAttributes`):**

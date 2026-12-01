@@ -92,7 +92,9 @@ enum AccessibilityAuditSupport {
     /// Exempts `.textClipped` on fixed-aspect export cards, sheets, and bottom-scrolled content.
     private static func shouldExemptTextClipped(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let label = element.label
-        if label == "mali ritam" || label.hasSuffix("podoj") || label.hasSuffix("podoja") {
+        if label == "mali ritam" || label.hasSuffix("hranjenje") || label.hasSuffix("hranjenja")
+            || label.hasSuffix("podoj") || label.hasSuffix("podoja")
+        {
             return true
         }
         return isInsideScrollView(element, rect: element.frame, in: app)

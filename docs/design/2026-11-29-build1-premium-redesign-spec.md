@@ -157,6 +157,7 @@ Unchanged structure; article body in New York 17 pt; reader-hedgehog empty state
 - **StandBy night (red mode):** large bold numbers, no hedgehog, meaning never depends on colour.
 - Data comes only from the sanitized `WidgetProjection.json` (no name, notes, photos or `Dnevna nega`), assets pre-shrunk to ≤ 240 px, extension memory well under the limit.
 - **Status (R8, #112):** restyle, Tinted/Clear silhouette and StandBy are built. The 1-tap intents, the medium counts + pads and the small sleep-running state are deferred to the proposed **R8b** (new `WidgetProjection` fields + data-writing widget intents → D4 review + founder approval).
+- **Status (R8b, `ADR-036`):** founder approved the plan (2026-12-01). Small: Hranjenje pad, sleep-running "Spava 0:42 · od 13:20" + Završi san; medium: today's 3 counts over 3 pads; app-process `LiveActivityIntent`s, a 60 s repeat guard, StandBy stays read-only.
 
 ### 6.7 App icon
 Hedgehog icon from the art brief (I1 light, I2 dark, I3 tinted) as a classic asset-catalog AppIcon with Any/Dark/Tinted slots. Must read at 29–60 pt.
