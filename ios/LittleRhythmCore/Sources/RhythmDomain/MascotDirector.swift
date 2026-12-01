@@ -117,6 +117,11 @@ public enum MascotDirector {
         }
     }
 
+    /// The wake clip plays only when a running sleep was just stopped (end ≈ save time), never for a backfilled sleep.
+    public static func isLiveSleepStop(endedAt: Date, createdAt: Date) -> Bool {
+        abs(createdAt.timeIntervalSince(endedAt)) <= 5
+    }
+
     /// The sleep curl plays only when the sleep has just started (not when Home reopens mid-sleep).
     public static func shouldCurl(sleepStartedAt: Date, now: Date) -> Bool {
         let age = now.timeIntervalSince(sleepStartedAt)
@@ -207,6 +212,7 @@ public struct MascotRigSchedule: Sendable {
     public mutating func sample(at time: Double) -> MascotRigFrame {
         let delta = max(0, time - (lastTime ?? time))
         lastTime = time
+        skipBacklog(at: time)
         var frame = MascotRigFrame()
         let period = policy.breathPeriodSeconds * (time < slowUntil ? MascotDirector.tapNightBreathSlowdown : 1)
         breathPhase = (breathPhase + delta / period).truncatingRemainder(dividingBy: 1)
@@ -215,6 +221,16 @@ public struct MascotRigSchedule: Sendable {
         applyEars(at: time, to: &frame)
         applyWitness(at: time, to: &frame)
         return frame
+    }
+
+    /// After a long pause (background, offscreen, Low Power) start fresh instead of draining one blink per frame.
+    private mutating func skipBacklog(at time: Double) {
+        if time - nextBlinkAt > policy.blinkIntervalSeconds.upperBound {
+            nextBlinkAt = time + Double.random(in: policy.blinkIntervalSeconds, using: &rng)
+        }
+        if time - nextTwitchAt > MascotDirector.earStillnessSeconds.upperBound {
+            nextTwitchAt = time + Double.random(in: MascotDirector.earStillnessSeconds, using: &rng)
+        }
     }
 
     private mutating func eyes(at time: Double) -> MascotEyes {

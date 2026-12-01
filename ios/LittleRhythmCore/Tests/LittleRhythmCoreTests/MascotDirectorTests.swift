@@ -198,4 +198,28 @@ struct MascotDirectorTests {
         let done = MascotClipPlayhead.at(.curl, elapsed: duration + 2)
         #expect(done.isFinished && done.stillOpacity == 1)
     }
+
+    @Test("After a long pause the schedule restarts instead of draining a backlog of blinks and twitches")
+    func longPauseRestartsSchedule() {
+        var schedule = MascotRigSchedule(policy: MascotDirector.policy(for: .idle, conditions: day), seed: 11)
+        _ = schedule.sample(at: 1)
+        let resume = 8 * 3_600.0
+        var blinked = false
+        var twitched = false
+        var time = resume
+        while time < resume + 20 {
+            let frame = schedule.sample(at: time)
+            blinked = blinked || frame.eyes != .open
+            twitched = twitched || frame.earLeftDegrees != 0 || frame.earRightDegrees != 0
+            time += 1.0 / 30.0
+        }
+        #expect(blinked && twitched)
+    }
+
+    @Test("Wake plays only for a live sleep stop, not for a backfilled sleep")
+    func liveSleepStopOnly() {
+        let now = date(hour: 16)
+        #expect(MascotDirector.isLiveSleepStop(endedAt: now.addingTimeInterval(-1), createdAt: now))
+        #expect(!MascotDirector.isLiveSleepStop(endedAt: now.addingTimeInterval(-5_400), createdAt: now))
+    }
 }

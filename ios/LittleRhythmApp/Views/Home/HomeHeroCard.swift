@@ -10,6 +10,7 @@ struct HeroHedgehogSlot: View {
     var suppressContinuousMotion: Bool = false
     var moment: MascotMoment?
     var momentKey: String?
+    var onMomentPlayed: ((MascotMoment) -> Void)?
 
     @Environment(\.hapticsEnabled) private var hapticsEnabled
     @Environment(\.motionClock) private var clock
@@ -28,7 +29,7 @@ struct HeroHedgehogSlot: View {
                 Ellipse().fill(groundShadowColor).frame(width: size * 0.70, height: 10).blur(radius: 4).offset(y: 2)
                 MascotView(
                     state: state, palette: palette, size: size, suppressContinuousMotion: suppressContinuousMotion,
-                    moment: moment, momentKey: momentKey, tapCount: tapCount
+                    moment: moment, momentKey: momentKey, tapCount: tapCount, onMomentPlayed: onMomentPlayed
                 )
             }
             .frame(width: size, height: size + 4).contentShape(Rectangle())
@@ -51,7 +52,6 @@ struct HomeHeroCard: View {
     var recentCommit: BabyEvent?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotionForMascot
     @AppStorage("mascot.lastMorningWaveDay") private var lastMorningWaveDay = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
@@ -75,11 +75,11 @@ struct HomeHeroCard: View {
                 let moment = heroMoment
                 HeroHedgehogSlot(
                     state: mascotState, palette: palette, size: 92, suppressContinuousMotion: isSettlingFirstLog,
-                    moment: moment?.moment, momentKey: moment?.key
+                    moment: moment?.moment, momentKey: moment?.key,
+                    onMomentPlayed: { played in
+                        if played == .wave, let key = moment?.key { lastMorningWaveDay = key }
+                    }
                 )
-                .task(id: moment?.key) {
-                    if moment?.moment == .wave, let key = moment?.key { lastMorningWaveDay = key }
-                }
             }
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 Text(l10n.homeHeroSinceFeedLabel)
@@ -120,7 +120,11 @@ struct HomeHeroCard: View {
     private var heroMoment: (moment: MascotMoment, key: String)? {
         let now = clock.now
         if let recentCommit, now.timeIntervalSince(recentCommit.createdAtUtc) < MascotDirector.recentCommitSeconds {
-            if recentCommit.kind == .sleep { return (.wake, recentCommit.id.uuidString) }
+            if case .sleep(let details) = recentCommit.payload {
+                guard MascotDirector.isLiveSleepStop(endedAt: details.endedAtUtc, createdAt: recentCommit.createdAtUtc)
+                else { return nil }
+                return (.wake, recentCommit.id.uuidString)
+            }
             if MascotDirector.reaction(toCommitted: recentCommit.kind, createdAt: recentCommit.createdAtUtc, now: now)
                 == .witness
             {
@@ -129,7 +133,7 @@ struct HomeHeroCard: View {
         }
         let conditions = MascotConditions(
             isNightCalm: palette.resolvedTheme == .night || MotionResolver.isNightCalm(clock: clock),
-            reduceMotion: reduceMotionForMascot
+            reduceMotion: reduceMotion
         )
         guard !isSettlingFirstLog,
             MascotDirector.shouldWaveThisMorning(

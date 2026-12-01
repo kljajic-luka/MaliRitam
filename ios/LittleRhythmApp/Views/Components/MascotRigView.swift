@@ -117,3 +117,23 @@ struct MascotBreathingStill: View {
             .mascotBellyBreath(swell, sleeping: sleeping, size: size)
     }
 }
+
+/// Spec §7 "pause offscreen": Home's eager `ScrollView` never fires `onDisappear`, so on iOS 18+ the rig also
+/// pauses when the hero is scrolled out of view. (iOS 17 keeps the onAppear/onDisappear + scene-phase rules.)
+private struct MascotScrollVisibility: ViewModifier {
+    @Binding var isVisible: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollVisibilityChange(threshold: 0.05) { isVisible = $0 }
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    func mascotScrollVisibility(_ isVisible: Binding<Bool>) -> some View {
+        modifier(MascotScrollVisibility(isVisible: isVisible))
+    }
+}

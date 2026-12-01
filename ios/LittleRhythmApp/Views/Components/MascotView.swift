@@ -14,10 +14,16 @@ public enum MascotMoment: String, Hashable, Sendable {
 
 @MainActor private enum MascotMomentLedger {
     static var played: Set<String> = []
-    static func claim(_ key: String) -> Bool {
+    static func hasPlayed(_ key: String) -> Bool { played.contains(key) }
+    static func record(_ key: String) {
         if played.count > 64 { played.removeAll() }
-        return played.insert(key).inserted
+        played.insert(key)
     }
+}
+
+private struct ActiveMascotClip: Equatable {
+    let clip: MascotClip
+    let night: Bool
 }
 
 /// Build #1 hedgehog engine view (`ADR-034`, Spec §7): living rig with belly warp, blink and ears, R4b clips,
@@ -32,24 +38,27 @@ public struct MascotView: View {
     /// Unique per occurrence (event or draft id). A key plays at most once per app run.
     public let momentKey: String?
     public let tapCount: Int
+    /// Called only when a moment actually plays (e.g. Home records the morning wave as done).
+    public let onMomentPlayed: ((MascotMoment) -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
     @Environment(\.scenePhase) private var scenePhase
-    @State private var driver = MascotRigDriver(
-        policy: MascotDirector.policy(for: .idle, conditions: MascotConditions(isNightCalm: false, reduceMotion: true))
-    )
+    @State private var driver: MascotRigDriver?
     @State private var isOnScreen = false
+    @State private var isScrolledIntoView = true
     @State private var isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
-    @State private var activeClip: MascotClip?
+    @State private var activeClip: ActiveMascotClip?
     @State private var isWaving = false
     @State private var waveTrigger = 0
     @State private var isReacting = false
     @State private var reactionTask: Task<Void, Never>?
+    @State private var waveTask: Task<Void, Never>?
 
     public init(
         state: MascotState, palette: NurseryPalette, size: CGFloat = 120, suppressContinuousMotion: Bool = false,
-        moment: MascotMoment? = nil, momentKey: String? = nil, tapCount: Int = 0
+        moment: MascotMoment? = nil, momentKey: String? = nil, tapCount: Int = 0,
+        onMomentPlayed: ((MascotMoment) -> Void)? = nil
     ) {
         self.state = state
         self.palette = palette
@@ -58,13 +67,14 @@ public struct MascotView: View {
         self.moment = moment
         self.momentKey = momentKey
         self.tapCount = tapCount
+        self.onMomentPlayed = onMomentPlayed
     }
 
     private var night: Bool { palette.resolvedTheme == .night }
     private var conditions: MascotConditions {
         MascotConditions(
             isNightCalm: night || MotionResolver.isNightCalm(clock: clock), reduceMotion: reduceMotion,
-            isVisible: isOnScreen && scenePhase == .active, isLowPower: isLowPower,
+            isVisible: isOnScreen && isScrolledIntoView && scenePhase == .active, isLowPower: isLowPower,
             suppressContinuous: suppressContinuousMotion
         )
     }
@@ -95,7 +105,7 @@ public struct MascotView: View {
     public var body: some View {
         ZStack {
             if let activeClip {
-                MascotClipPlayer(clip: activeClip, night: night, size: size) { self.activeClip = nil }
+                MascotClipPlayer(clip: activeClip.clip, night: activeClip.night, size: size) { self.activeClip = nil }
             } else if MascotArt.exists(MascotArt.rig("base", night: night)) {
                 living.id(mood).transition(.opacity)
             } else {
@@ -109,22 +119,28 @@ public struct MascotView: View {
         .frame(width: size, height: size).allowsHitTesting(false).accessibilityHidden(true)
         .accessibilityIgnoresInvertColors(true)
         .onAppear { isOnScreen = true }
+        .mascotScrollVisibility($isScrolledIntoView)
         .onDisappear {
             isOnScreen = false
             reactionTask?.cancel()
+            waveTask?.cancel()
             isReacting = false
+            isWaving = false
+            activeClip = nil
         }
         .onReceive(
             NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)
         ) { _ in isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
-        .onChange(of: policy, initial: true) { _, newPolicy in driver.update(policy: newPolicy) }
+        .onChange(of: policy, initial: true) { _, newPolicy in
+            if let driver { driver.update(policy: newPolicy) } else { driver = MascotRigDriver(policy: newPolicy) }
+        }
         .onChange(of: momentKey, initial: true) { _, _ in play(moment) }
         .onChange(of: tapCount) { _, _ in tap() }
     }
 
     private var living: some View {
         TimelineView(.animation(minimumInterval: 1.0 / policy.maxFrameRate, paused: !runsTimeline)) { context in
-            let frame = runsTimeline ? driver.sample(context.date) : MascotRigFrame()
+            let frame = (runsTimeline ? driver?.sample(context.date) : nil) ?? MascotRigFrame()
             switch mood {
             case .idle, .witness, .tap:
                 if runsTimeline {
@@ -156,36 +172,45 @@ public struct MascotView: View {
             CubicKeyframe(-1.5, duration: 0.24)
             CubicKeyframe(0.0, duration: 0.24)
         }
-        .onAppear { if mood == .wave && !conditions.isPaused { waveTrigger += 1 } }
+        .onAppear { if mood == .wave && !momentConditions.isPaused { waveTrigger += 1 } }
     }
 
     private func play(_ moment: MascotMoment?) {
-        guard let moment, let momentKey, MascotMomentLedger.claim("\(moment.rawValue)-\(momentKey)") else { return }
+        guard let moment, let momentKey else { return }
+        let key = "\(moment.rawValue)-\(momentKey)"
+        guard !MascotMomentLedger.hasPlayed(key), start(moment) else { return }
+        MascotMomentLedger.record(key)
+        onMomentPlayed?(moment)
+    }
+
+    /// Starts the moment if the conditions allow it; `false` means it was declined (and may be offered again).
+    private func start(_ moment: MascotMoment) -> Bool {
+        let conditions = momentConditions
         switch moment {
         case .curl, .wake:
             let clip: MascotClip = moment == .curl ? .curl : .wake
-            if case .clip(let resolved, let nightFrames) = MascotTransition.resolve(clip, conditions: momentConditions),
+            guard case .clip(let resolved, let nightFrames) = MascotTransition.resolve(clip, conditions: conditions),
                 MascotClipPlayer.isAvailable(resolved, night: nightFrames)
-            {
-                activeClip = resolved
-            }
+            else { return true }
+            activeClip = ActiveMascotClip(clip: resolved, night: nightFrames)
         case .witness:
-            driver.witness(conditions: momentConditions)
+            guard !conditions.isPaused else { return false }
+            driver?.witness(conditions: conditions)
             startReaction(seconds: MascotDirector.witnessSeconds)
         case .wave:
-            guard !momentConditions.isNightCalm, !momentConditions.isPaused else { return }
+            guard !conditions.isNightCalm, !conditions.isPaused else { return false }
             isWaving = true
-            reactionTask?.cancel()
-            reactionTask = Task { @MainActor in
+            waveTask?.cancel()
+            waveTask = Task { @MainActor in
                 try? await Task.sleep(for: .seconds(2.2))
-                guard !Task.isCancelled else { return }
                 isWaving = false
             }
         }
+        return true
     }
 
     private func tap() {
-        driver.tap(conditions: conditions)
+        driver?.tap(conditions: conditions)
         if !conditions.isNightCalm { startReaction(seconds: 0.4) }
     }
 
