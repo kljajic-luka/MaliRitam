@@ -151,14 +151,27 @@ workflows:
           print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime
                      for d in devices[runtime] if d["name"].startswith("iPhone")))
           ')"
-          xcodebuild test \
+          RESULT=/tmp/LittleRhythm-R9.xcresult
+          if xcodebuild test \
             -project ios/LittleRhythm.xcodeproj \
             -scheme LittleRhythmApp \
             -destination "platform=iOS Simulator,id=$SIMULATOR" \
             -only-testing:LittleRhythmUITests/R9AccessibilityUITests \
             -parallel-testing-enabled NO \
-            -resultBundlePath /tmp/LittleRhythm-R9.xcresult \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO -quiet
+            -resultBundlePath "$RESULT" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO; then
+            exit 0
+          else
+            TEST_EXIT=$?
+            if [[ -d "$RESULT" ]]; then
+              xcrun xcresulttool get test-results summary --path "$RESULT" | python3 -c '
+          import json, sys
+          for issue in json.load(sys.stdin).get("testFailures", []):
+              print(f"error: {issue.get("testIdentifierString", "Simulator test")}: {issue.get("failureText", "")}")
+          ' || true
+            fi
+            exit "$TEST_EXIT"
+          fi
       - name: Run Release build, CLI contract & copy/privacy audit
         script: |
           set -euo pipefail
