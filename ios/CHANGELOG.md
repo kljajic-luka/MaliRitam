@@ -4,6 +4,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ## [Unreleased]
 
+## [1.0.0-beta.1] - 2026-12-01
 ### Added
 - New sleeping-hedgehog app icon with light, dark and tinted versions, plus the processed Build #1 hedgehog art (layered rig stills, one night grade, widget and Live Activity sizes) ready for the living hedgehog (`ADR-034`).
 - More Build #1 hedgehog art: two short clips (curling up to sleep, with a night version, and waking up), happy eyes for the tap reaction, and reading, leaf-shelter and waving poses, ready for the living hedgehog (`ADR-034`).
@@ -31,6 +32,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - `ADR-033` direction for future on-device nursery and rhythm insights, with infant vital signs kept out of scope (documentation only; no code).
 - Calm daytime-only encrypted backup reminder below the fold on Početna (never during night hours or active timers, snoozeable for 30 days), updated welcome backup line, and aligned Settings/export backup copy (`ADR-032`, Roadmap S5).
 - Zero-PII pilot diagnostics: encrypted, backup-excluded MetricKit archive (10 files / 2 MB cap), last-24h private OSLog excerpt, and opt-in preview before native system sharing in Feedback and Settings (Roadmap S6).
+- Pilot-readiness gate (`docs/pilot/READINESS.md`), one-thumb night Founder iPhone data-safety script (`docs/pilot/FOUNDER_IPHONE_SCRIPT.md`), and Wave 1/Wave 2 Pilot Kit (`docs/pilot/PILOT_KIT.md`) ahead of Build #1 (`v1.0.0-beta.1`, Roadmap S8).
 
 ### Changed
 - Streamlined welcome with optional profile details and a one-time Home hint, plus large-text reading and navigation and bilingual copy updates (Build #1 R9).
