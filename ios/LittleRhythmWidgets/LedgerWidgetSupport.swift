@@ -75,12 +75,20 @@ struct LedgerWidgetText {
         )
     }
 
-    /// `"13:20"` today, `"Juče · 13:20"` otherwise, `"—"` when there is nothing yet.
+    /// `"13:20"` today, `"Juče · 13:20"` yesterday, `"pre 3 dana"` before that, `"—"` when empty.
+    /// Short on purpose: a full weekday heading never fits a widget row.
     func stamp(_ date: Date?) -> String {
         guard let date else { return "—" }
         let clock = SerbianFormatter.formatClock24(date, in: timeZone)
         let heading = dayHeading(date)
-        return heading == pick("Danas", "Today") ? clock : "\(heading) · \(clock)"
+        if heading == pick("Danas", "Today") { return clock }
+        if heading == pick("Juče", "Yesterday") { return "\(heading) · \(clock)" }
+        return SerbianFormatter.formatRelativeFreshness(from: date, to: now, locale: locale)
+    }
+
+    /// What VoiceOver says for an empty value instead of reading the dash.
+    func spoken(_ value: String) -> String {
+        value == "—" ? pick("nema zapisa", "no entry") : value
     }
 
     /// The last completed sleep: `"11:40–12:55"` when both ends are known.
@@ -94,7 +102,9 @@ struct LedgerWidgetText {
             "\(SerbianFormatter.formatClock24(start, in: timeZone))–"
             + SerbianFormatter.formatClock24(end, in: timeZone)
         let heading = dayHeading(end)
-        return heading == pick("Danas", "Today") ? range : "\(heading) · \(range)"
+        if heading == pick("Danas", "Today") { return range }
+        if heading == pick("Juče", "Yesterday") { return "\(heading) · \(range)" }
+        return stamp(end)
     }
 
     func value(_ category: LedgerWidgetCategory, _ projection: WidgetProjection) -> String {
@@ -153,30 +163,78 @@ struct LedgerMascotImage: View {
 /// One fact row: icon + label + time; read as a single VoiceOver element.
 struct LedgerFactRow: View {
     let category: LedgerWidgetCategory
-    let label: String
+    let text: LedgerWidgetText
     let value: String
     let style: LedgerWidgetStyle
     var font: Font = .caption2
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: category.symbolName)
-                .foregroundStyle(style.ink(category))
-                .widgetAccentable()
-                .accessibilityHidden(true)
-            Text(label)
+            LedgerCategoryIcon(category: category, style: style)
+            Text(text.label(category))
                 .foregroundStyle(style.secondaryText)
                 .lineLimit(1)
             Spacer(minLength: 4)
-            Text(value)
-                .fontWeight(.semibold)
-                .monospacedDigit()
-                .foregroundStyle(value == "—" ? style.secondaryText : style.primaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            LedgerValueText(value: value, style: style)
         }
         .font(font)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label), \(value)")
+        .accessibilityLabel("\(text.label(category)), \(text.spoken(value))")
+    }
+}
+
+/// Medium tile: icon + label on top, the value on its own line so ranges never truncate.
+struct LedgerFactTile: View {
+    let category: LedgerWidgetCategory
+    let text: LedgerWidgetText
+    let value: String
+    let style: LedgerWidgetStyle
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                LedgerCategoryIcon(category: category, style: style)
+                Text(text.label(category))
+                    .foregroundStyle(style.secondaryText)
+                    .lineLimit(1)
+            }
+            .font(.caption2)
+            LedgerValueText(value: value, style: style)
+                .font(.subheadline)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .padding(.horizontal, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(style.tile(category))
+        )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(text.label(category)), \(text.spoken(value))")
+    }
+}
+
+private struct LedgerCategoryIcon: View {
+    let category: LedgerWidgetCategory
+    let style: LedgerWidgetStyle
+
+    var body: some View {
+        Image(systemName: category.symbolName)
+            .foregroundStyle(style.ink(category))
+            .widgetAccentable()
+            .accessibilityHidden(true)
+    }
+}
+
+private struct LedgerValueText: View {
+    let value: String
+    let style: LedgerWidgetStyle
+
+    var body: some View {
+        Text(value)
+            .fontWeight(.semibold)
+            .monospacedDigit()
+            .foregroundStyle(value == "—" ? style.secondaryText : style.primaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 }

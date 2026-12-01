@@ -45,15 +45,17 @@ struct LedgerHeroHeader: View {
     let title: String
     let style: LedgerWidgetStyle
     let mascotSize: CGFloat
+    /// The hero block already speaks "Od hranjenja"; the disabled card's title is spoken.
+    var hidesTitleFromVoiceOver = true
 
     var body: some View {
         HStack(alignment: .top, spacing: 4) {
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(style.secondaryText)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .accessibilityHidden(true)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityHidden(hidesTitleFromVoiceOver)
             Spacer(minLength: 0)
             if let art = style.presentation.mascot {
                 LedgerMascotImage(art: art)
@@ -73,7 +75,7 @@ struct LedgerSmallView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            LedgerHeroHeader(title: LedgerWidgetHero.title(locale: text.locale), style: style, mascotSize: 46)
+            LedgerHeroHeader(title: LedgerWidgetHero.title(locale: text.locale), style: style, mascotSize: 40)
             Spacer(minLength: 2)
             LedgerHeroBlock(hero: text.hero(projection), text: text, style: style)
             Spacer(minLength: 6)
@@ -81,7 +83,7 @@ struct LedgerSmallView: View {
                 ForEach([LedgerWidgetCategory.diaper, .sleep], id: \.self) { category in
                     LedgerFactRow(
                         category: category,
-                        label: text.label(category),
+                        text: text,
                         value: text.stamp(category == .diaper ? projection.lastDiaperUtc : sleepEnd),
                         style: style
                     )
@@ -95,7 +97,7 @@ struct LedgerSmallView: View {
     }
 }
 
-/// Medium: the hero on the left, three soft tiles (feed, diaper, sleep) on the right.
+/// Medium: the hero on the left, soft diaper and sleep tiles on the right.
 struct LedgerMediumView: View {
     let projection: WidgetProjection
     let text: LedgerWidgetText
@@ -115,20 +117,14 @@ struct LedgerMediumView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
+            // The hero already shows the feed; the tiles carry the other two facts (no repeat).
             VStack(spacing: 6) {
-                ForEach([LedgerWidgetCategory.feed, .diaper, .sleep], id: \.self) { category in
-                    LedgerFactRow(
+                ForEach([LedgerWidgetCategory.diaper, .sleep], id: \.self) { category in
+                    LedgerFactTile(
                         category: category,
-                        label: text.label(category),
+                        text: text,
                         value: text.value(category, projection),
-                        style: style,
-                        font: .caption
-                    )
-                    .padding(.horizontal, 8)
-                    .frame(maxHeight: .infinity)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(style.tile(category))
+                        style: style
                     )
                 }
             }
@@ -166,7 +162,7 @@ struct LedgerStandByView: View {
             Spacer(minLength: 4)
             LedgerFactRow(
                 category: .diaper,
-                label: text.label(.diaper),
+                text: text,
                 value: text.stamp(projection.lastDiaperUtc),
                 style: style,
                 font: .subheadline.weight(.semibold)
@@ -186,7 +182,8 @@ struct LedgerDisabledView: View {
             LedgerHeroHeader(
                 title: text.pick("Poslednji zapisi", "Latest records"),
                 style: style,
-                mascotSize: isSmall ? 46 : 52
+                mascotSize: isSmall ? 40 : 52,
+                hidesTitleFromVoiceOver: false
             )
             Spacer(minLength: 2)
             Text(text.pick("Uključi vidžet u Podešavanjima", "Enable widget in Settings"))

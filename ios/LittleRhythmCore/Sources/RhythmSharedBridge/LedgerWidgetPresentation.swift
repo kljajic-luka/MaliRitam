@@ -59,10 +59,13 @@ public struct LedgerWidgetHero: Sendable, Equatable {
     public let elapsedText: String?
     /// The clock of the last feed (`"u 13:20"` / `"at 13:20"`) or the empty-state line.
     public let detailText: String
+    /// Spelled-out elapsed time for VoiceOver (`"2 sata i 10 minuta"`), never `"h"` / `"<"`.
+    public let spokenElapsedText: String?
 
-    public init(elapsedText: String?, detailText: String) {
+    public init(elapsedText: String?, detailText: String, spokenElapsedText: String? = nil) {
         self.elapsedText = elapsedText
         self.detailText = detailText
+        self.spokenElapsedText = spokenElapsedText
     }
 
     /// After this, a "since" figure stops being useful at a glance; show the day and clock instead.
@@ -91,17 +94,22 @@ public struct LedgerWidgetHero: Sendable, Equatable {
             )
             return LedgerWidgetHero(elapsedText: nil, detailText: "\(heading) · \(clock)")
         }
+        let spoken =
+            elapsed < 60
+            ? (locale == .srLatn ? "manje od minuta" : "less than a minute")
+            : SerbianFormatter.formatDuration(seconds: elapsed, locale: locale)
         return LedgerWidgetHero(
             elapsedText: SerbianFormatter.formatCompactDuration(seconds: elapsed),
-            detailText: locale == .srLatn ? "u \(clock)" : "at \(clock)"
+            detailText: locale == .srLatn ? "u \(clock)" : "at \(clock)",
+            spokenElapsedText: spoken
         )
     }
 
-    /// Spoken form for VoiceOver ("Od hranjenja, 2 h 10 min, u 13:20").
+    /// Spoken form for VoiceOver ("Od hranjenja, 2 sata i 10 minuta, u 13:20").
     public func accessibilityLabel(locale: AppLocale) -> String {
         let title = LedgerWidgetHero.title(locale: locale)
-        guard let elapsedText else { return "\(title), \(detailText)" }
-        return "\(title), \(elapsedText), \(detailText)"
+        guard let spoken = spokenElapsedText ?? elapsedText else { return "\(title), \(detailText)" }
+        return "\(title), \(spoken), \(detailText)"
     }
 
     public static func title(locale: AppLocale) -> String {

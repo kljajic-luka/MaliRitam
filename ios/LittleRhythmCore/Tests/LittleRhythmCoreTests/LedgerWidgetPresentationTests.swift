@@ -45,10 +45,11 @@ struct LedgerWidgetPresentationTests {
         let feed = try local(2026, 12, 1, 13, 20)
         let now = try local(2026, 12, 1, 15, 30)
         let serbian = LedgerWidgetHero.sinceLastFeed(lastFeedUtc: feed, now: now, timeZone: zone, locale: .srLatn)
-        #expect(serbian == LedgerWidgetHero(elapsedText: "2 h 10 min", detailText: "u 13:20"))
-        #expect(serbian.accessibilityLabel(locale: .srLatn) == "Od hranjenja, 2 h 10 min, u 13:20")
+        #expect(serbian.elapsedText == "2 h 10 min" && serbian.detailText == "u 13:20")
+        #expect(serbian.accessibilityLabel(locale: .srLatn) == "Od hranjenja, 2 sata i 10 minuta, u 13:20")
         let english = LedgerWidgetHero.sinceLastFeed(lastFeedUtc: feed, now: now, timeZone: zone, locale: .en)
-        #expect(english == LedgerWidgetHero(elapsedText: "2 h 10 min", detailText: "at 13:20"))
+        #expect(english.elapsedText == "2 h 10 min" && english.detailText == "at 13:20")
+        #expect(english.accessibilityLabel(locale: .en) == "Since last feed, 2 hr 10 min, at 13:20")
         #expect(LedgerWidgetHero.title(locale: .en) == "Since last feed")
     }
 
@@ -57,6 +58,7 @@ struct LedgerWidgetPresentationTests {
         let feed = try local(2026, 12, 1, 23, 50)
         let justNow = LedgerWidgetHero.sinceLastFeed(lastFeedUtc: feed, now: feed, timeZone: zone, locale: .srLatn)
         #expect(justNow.elapsedText == "< 1 min")
+        #expect(justNow.accessibilityLabel(locale: .srLatn) == "Od hranjenja, manje od minuta, u 23:50")
         let skewed = LedgerWidgetHero.sinceLastFeed(
             lastFeedUtc: feed, now: feed.addingTimeInterval(-120), timeZone: zone, locale: .srLatn
         )
@@ -65,7 +67,8 @@ struct LedgerWidgetPresentationTests {
         let bridged = LedgerWidgetHero.sinceLastFeed(
             lastFeedUtc: feed, now: afterMidnight, timeZone: zone, locale: .srLatn
         )
-        #expect(bridged == LedgerWidgetHero(elapsedText: "45 min", detailText: "u 23:50"))
+        #expect(bridged.elapsedText == "45 min" && bridged.detailText == "u 23:50")
+        #expect(bridged.spokenElapsedText == "45 minuta")
     }
 
     @Test("Hero: 24 h or more shows the day and clock instead of a big number")

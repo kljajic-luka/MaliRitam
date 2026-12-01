@@ -427,6 +427,9 @@ def check_palette_contrast(ios_root: Path, violations: list[str]) -> int:
                     "tintFeed", "tintFeedInk", "tintDiaper", "tintDiaperInk", "tintSleep", "tintSleepInk",
                 )
                 for key in widget_keys:
+                    if key not in w_tokens:
+                        violations.append(f"LatestLedgerWidget.swift ({theme}) is missing widget token '{key}'")
+                        continue
                     if key in w_tokens and key in palettes[theme] and w_tokens[key] != palettes[theme][key]:
                         violations.append(
                             f"LatestLedgerWidget.swift ({theme}) token '{key}' {w_tokens[key]} "
@@ -571,9 +574,13 @@ def check_public_numeric_logging(ios_root: Path, repo_root: Path, violations: li
 
 # Spec §6.6 / ADR-034: the Home Screen ledger widget reads only the sanitized WidgetProjection.
 LEDGER_WIDGET_PRIVATE_RE = re.compile(
-    r"\b(?:babyName|nickname|displayName|notes?|note\w*|photo\w*|medication|careItem\w*|careEntr\w*|"
+    r"\b(?:babyName|nickname|displayName|notes?|photos?|photo[A-Z]\w*|medication|careItem\w*|careEntr\w*|"
     r"SQLiteEventStore|EventService|DatabaseLocator)\b"
 )
+LEDGER_WIDGET_PROJECTION_FIELDS = {
+    "locale", "lastFeedUtc", "lastDiaperUtc", "lastCompletedSleepStartUtc", "lastCompletedSleepEndUtc",
+}
+LEDGER_WIDGET_PROJECTION_ACCESS_RE = re.compile(r"\bprojection\.(\w+)")
 
 
 def check_ledger_widget_privacy(ios_root: Path, repo_root: Path, violations: list[str]) -> None:
@@ -584,12 +591,17 @@ def check_ledger_widget_privacy(ios_root: Path, repo_root: Path, violations: lis
             continue
         rel = path.relative_to(repo_root)
         for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            code = line.split("//", 1)[0]
-            code = re.sub(r'"[^"]*"', '""', code)
-            if LEDGER_WIDGET_PRIVATE_RE.search(code):
+            # Drop only `//` comments; string literals stay so "\(projection.x)" interpolation is checked.
+            if line.lstrip().startswith("//"):
+                continue
+            code = re.sub(r"\s//.*$", "", line)
+            bad_fields = {
+                f for f in LEDGER_WIDGET_PROJECTION_ACCESS_RE.findall(code) if f not in LEDGER_WIDGET_PROJECTION_FIELDS
+            }
+            if LEDGER_WIDGET_PRIVATE_RE.search(code) or bad_fields:
                 violations.append(
-                    f"{rel}:{lineno}: ledger widget may only read the sanitized WidgetProjection "
-                    "(no name, notes, photos, Dnevna nega or direct database access)"
+                    f"{rel}:{lineno}: ledger widget may only read the sanitized WidgetProjection fields "
+                    f"{sorted(LEDGER_WIDGET_PROJECTION_FIELDS)} (no name, notes, photos, Dnevna nega or database)"
                 )
 
 
