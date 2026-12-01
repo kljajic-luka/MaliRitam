@@ -5,6 +5,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 ## [Unreleased]
 
 ### Added
+- A dismissible daytime reminder for an encrypted export, plus clearer iPhone backup wording on Welcome and in Settings.
 - New sleeping-hedgehog app icon with light, dark and tinted versions, plus the processed Build #1 hedgehog art (layered rig stills, one night grade, widget and Live Activity sizes) ready for the living hedgehog (`ADR-034`).
 - More Build #1 hedgehog art: two short clips (curling up to sleep, with a night version, and waking up), happy eyes for the tap reaction, and reading, leaf-shelter and waving poses, ready for the living hedgehog (`ADR-034`).
 - Restyled Home Screen widget: "Od hranjenja" / "Since last feed" in large numbers with the hedgehog, the last diaper and sleep, soft category tiles on the medium size, a single-colour hedgehog silhouette in Tinted and Clear modes, and large numbers with no hedgehog in StandBy, still showing only the sanitized times (`ADR-034`).

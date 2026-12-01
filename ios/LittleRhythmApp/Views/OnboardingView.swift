@@ -69,6 +69,7 @@ public struct OnboardingView: View {
                 .accessibilityIdentifier("onboarding.headline")
             VStack(spacing: NotebookSpacing.xxs) {
                 Text(l10n.onboardingGiftPrivacy)
+                    .accessibilityIdentifier("onboarding.backupPrivacy")
                 Text(l10n.onboardingGiftNoAccounts)
             }
             .font(.body.weight(.medium))

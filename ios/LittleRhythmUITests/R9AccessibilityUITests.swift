@@ -9,6 +9,7 @@ final class R9AccessibilityUITests: XCTestCase {
 
     func testWelcomeProfileAndHomeDay() throws {
         let app = launch("onboarding-light")
+        XCTAssertTrue(app.staticTexts["onboarding.backupPrivacy"].label.contains("rezervnoj kopiji"))
         let start = app.buttons["onboarding.start"]
         let skip = app.buttons["onboarding.skip"]
         XCTAssertTrue(start.isHittable)
@@ -56,6 +57,27 @@ final class R9AccessibilityUITests: XCTestCase {
         try verifyAX5(scenario: "onboarding-dark", english: true)
     }
 
+    func testAX5BackupReminderOpensExistingBackupOptions() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-UITestResetLocalData", "-UITestSeedScenario", "home-populated-light",
+            "-UITestClockISO", "2026-11-30T10:00:00Z", "-UITestTimeZone", "Europe/Belgrade",
+            "-home.backupReminderDismissed", "NO",
+        ]
+        app.launch()
+
+        let open = app.buttons["home.backupReminder.open"]
+        let dismiss = app.buttons["home.backupReminder.dismiss"]
+        XCTAssertTrue(app.buttons["home.action.feed"].waitForExistence(timeout: 12))
+        scrollTo(open, in: app)
+        XCTAssertGreaterThanOrEqual(open.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(dismiss.frame.height, 44)
+        XCTAssertLessThanOrEqual(open.frame.maxY, dismiss.frame.minY)
+        capture(app, named: "S5 backup reminder · AX5 · sr-Latn · Day")
+        open.tap()
+        XCTAssertTrue(app.navigationBars["Rezervna kopija i uvoz"].waitForExistence(timeout: 5))
+    }
+
     private func verifyAX5(scenario: String, english: Bool) throws {
         var auditFailures: [String] = []
         var layoutFailures: [String] = []
@@ -67,6 +89,9 @@ final class R9AccessibilityUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["A quiet home for your baby's rhythm."].waitForExistence(timeout: 5))
         }
         XCTAssertGreaterThan(app.staticTexts["onboarding.headline"].frame.height, 100)
+        let backupPrivacy = app.staticTexts["onboarding.backupPrivacy"]
+        scrollTo(backupPrivacy, in: app)
+        XCTAssertTrue(backupPrivacy.label.contains(english ? "device backup" : "rezervnoj kopiji"))
         capture(app, named: "R9 welcome · AX5 · \(language)")
         let skip = app.buttons["onboarding.skip"]
         scrollTo(skip, in: app)

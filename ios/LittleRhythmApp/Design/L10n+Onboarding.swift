@@ -11,7 +11,10 @@ extension L10n {
     var onboardingGiftPrivacy: String {
         locale.localizedCopy(
             "onboarding.gift.privacy",
-            fallback: pick("Sve ostaje na tvom telefonu.", "Everything stays on your phone.")
+            fallback: pick(
+                "Zapisi ostaju na ovom iPhone-u i u tvojoj rezervnoj kopiji, ako je koristiš.",
+                "Your records stay on this iPhone and in your own device backup, if you use one."
+            )
         )
     }
 

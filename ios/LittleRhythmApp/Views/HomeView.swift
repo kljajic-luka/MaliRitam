@@ -47,7 +47,7 @@ public struct HomeView: View {
     }
 
     public var body: some View {
-        TimelineView(.periodic(from: .now, by: 60.0)) { _ in scrollContent(now: store.currentNow) }
+        TimelineView(.everyMinute) { _ in scrollContent(now: store.currentNow) }
             .accessibilityAction(named: Text(undoRotorActionTitle)) {
                 guard store.undoBanner != nil else { return }
                 Task { await store.performUndo() }
@@ -127,6 +127,7 @@ public struct HomeView: View {
                     .homeAppearStagger(index: 3, isVisible: hasAppeared)
                 companionSections(now: now, timeZone: timeZone, locale: locale)
                     .homeAppearStagger(index: 4, isVisible: hasAppeared)
+                HomeBackupReminder(store: store, palette: palette, now: now) { onOpenUtility(.backupImport) }
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.top, NotebookSpacing.xs)

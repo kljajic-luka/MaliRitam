@@ -38,21 +38,6 @@ public struct L10n: Sendable {
     public var onboardingPrivacyDisclosureTitle: String {
         pick("Kako se čuvaju podaci?", "How are records stored?")
     }
-    public var onboardingBulletLocalTitle: String {
-        pick("Sve ostaje samo na ovom telefonu", "Everything stays on this phone")
-    }
-    public var onboardingBulletLocalBody: String {
-        pick(
-            """
-            Podaci se čuvaju lokalno, bez naloga, bez praćenja i bez automatske \
-            iCloud ili računarske rezervne kopije.
-            """,
-            """
-            Records stay stored locally with no account, no analytics, and no \
-            automatic cloud or desktop device backup.
-            """
-        )
-    }
     public var onboardingBulletSparseTitle: String {
         pick("Bez pritiska i bez procena", "No pressure and no scoring")
     }
@@ -98,7 +83,6 @@ public struct L10n: Sendable {
     }
     public var onboardingContinueAction: String { pick("Nastavi", "Continue") }
     public var onboardingBackAction: String { pick("Nazad", "Back") }
-    public var onboardingPrivacyTitle: String { pick("Sve ostaje na tvom telefonu", "Everything stays on your phone") }
     public var onboardingPrivacyNoAccountTitle: String {
         pick("Bez naloga i bez praćenja", "No account and no tracking")
     }

@@ -2,8 +2,15 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Build #1 redesign plan](plans/2026-11-29-build1-premium-redesign-sessions.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md) · [Founder tracker](https://claude.ai/artifact/GDREWqM7gdKber8LQq4YEg)
 
-- **Handoff:** 2026-12-01 · Account A · `main` `85e8c01` (**Session R9 merged as PR #115**; R8b `#117`, R7 `#113`, R8 `#112`)
+- **Handoff:** 2026-12-01 · Account A · **Session S5 proposed** from `main` `486d9d1`. R9 merged as PR #115.
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
+
+## Session S5
+
+- Welcome now explains in Serbian and English that records stay on this iPhone and in its own device backup when used.
+- Home offers a one-time, dismissible encrypted-export reminder after records are logged, from 07:00 to 21:00 local time. It uses the existing last-prepared backup indicator and opens Backup & import. The reminder stays hidden during active timers and after a backup is prepared or the caregiver dismisses it.
+- Settings describes iCloud and encrypted Finder backup inclusion and explains how CSV and encrypted exports are used, in line with `ADR-032`.
+- Local lint and Linux core tests passed, including both daytime boundaries and the dismissal and backup state gates. Codemagic runs the Swift build and AX5 checks on the PR. VoiceOver reading order on iPhone is `BLOCKED (needs device)` for R10. Human `sr-Latn` proofreader sign-off for the S5 catalog strings is pending.
 
 ## Completed
 
@@ -36,7 +43,6 @@
 - **R10 device pass (mascot):** Instruments rig RAM ≤ 12 MB and no hitches; belly warp region (incl. reader/shelter poses) and blush cheek placement; curl/wake crossfade size match and a possible one-frame S1 flash before the curl; purr feel; Low Power pause.
 - **R6 review nits (R10 polish):** a wave/witness declined while the scene is inactive is not retried in that appearance; blush colour is hard-coded hex (no token); Night witness is a tilt, not a nod.
 - **Mascot budget is nearly full** (~9.8 MB / 10 MB): the legacy `mascot_<state>_<day|night>` stills are now only used by the Ritam export sticker (`mascot_resting_*`); removing the rest would free budget (a later cleanup).
-- **S5 (REQUIRED before TestFlight Build #1 / App Store submission — Guideline 5.1.1 parity):** Update the remaining Settings/export copy that still states iCloud/desktop backup exclusion (`L10n+SheetsAndSettings.swift` `settingsCsvWarning` and `backupTransferReminder`, plus `Localizable.xcstrings`) alongside S5's calm welcome line and daytime export reminder.
 - **R10 visual & tactile spot-check:** Dynamic Island Expanded `.leading` `"Spavanje"` at `.xxLarge` + Bold Text on 393 pt iPhone, Lock Screen `.live` English `"Sleeping since 21:15"` at `.xLarge` on 375 pt width, R2 scrubber detent feel, Day paper grain, iOS 26 Liquid Glass floating chrome + Reduce Transparency fallback, and AX1/AX2/AX5 visual inspection.
 - **CI polish (Account C / S7):** extend `scripts/ci/cm_pr_failure_comment.sh` to look up the open PR by `CM_BRANCH` when `CM_PULL_REQUEST_NUMBER` is empty and post a 1-line success comment.
 
@@ -47,9 +53,9 @@
 
 ## Next Single Mission
 
-- **Next fresh session (Account A — Roadmap S5):**
-  `Account A — Run Session S5 of docs/plans/2026-11-29-five-of-five-roadmap.md.`
-- **After S5:** `S6` → `S7` → `R10` → `S8`.
+- **After S5 merges (Account B — Roadmap S6):**
+  `Account B — Run Session S6 of docs/plans/2026-11-29-five-of-five-roadmap.md.`
+- **Then:** `S7` → `R10` → `S8`.
 
 ## Do not touch
 

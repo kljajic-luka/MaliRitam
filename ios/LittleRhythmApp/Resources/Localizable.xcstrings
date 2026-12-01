@@ -1427,18 +1427,19 @@
       }
     },
     "backup.transferReminder": {
+      "comment": "Session S5: sr-Latn pending human language sign-off.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switching phones does not automatically transfer local records."
+            "value": "If you use iCloud or an encrypted Finder backup of your iPhone, it includes your records."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zamena telefona ne prenosi automatski lokalne zapise."
+            "value": "Ako koristiš iCloud ili šifrovanu Finder rezervnu kopiju iPhone-a, u njoj su i tvoji zapisi."
           }
         }
       }
@@ -5072,6 +5073,60 @@
         }
       }
     },
+    "home.backupReminder.body": {
+      "comment": "Session S5: sr-Latn pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you’d like a portable copy of your records, you can make an encrypted export."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svoje zapise možeš da sačuvaš i kao šifrovanu kopiju za prenos."
+          }
+        }
+      }
+    },
+    "home.backupReminder.open": {
+      "comment": "Session S5: sr-Latn pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open backup options"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvori opcije za kopiju"
+          }
+        }
+      }
+    },
+    "home.backupReminder.dismiss": {
+      "comment": "Session S5: sr-Latn pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss reminder"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sakrij podsetnik"
+          }
+        }
+      }
+    },
     "home.morningBubble.waking.one": {
       "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
       "extractionState": "manual",
@@ -5510,40 +5565,6 @@
         }
       }
     },
-    "onboarding.bullet.local.body": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Records stay stored locally with no account, no analytics, and no automatic cloud or desktop device backup."
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Podaci se čuvaju lokalno, bez naloga, bez praćenja i bez automatske iCloud ili računarske rezervne kopije."
-          }
-        }
-      }
-    },
-    "onboarding.bullet.local.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everything stays on this phone"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sve ostaje samo na ovom telefonu"
-          }
-        }
-      }
-    },
     "onboarding.bullet.sparse.body": {
       "extractionState": "manual",
       "localizations": {
@@ -5795,23 +5816,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bez naloga i bez praćenja"
-          }
-        }
-      }
-    },
-    "onboarding.privacy.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everything stays on your phone"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sve ostaje na tvom telefonu"
           }
         }
       }
@@ -7220,21 +7224,22 @@
       }
     },
     "settings.backupWarning": {
+      "comment": "Session S5: sr-Latn pending human language sign-off.",
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Records are excluded from iCloud and desktop device backups. If you lose your phone without a backup or CSV export, records cannot be recovered."
+            "value": "CSV is for exporting records. For a full portable backup, you can make an encrypted export."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podaci su isključeni iz iCloud i računarske rezervne kopije. Ako izgubiš telefon bez rezervne kopije ili CSV izvoza, zapisi se ne mogu vratiti."
+            "value": "CSV služi za izvoz zapisa. Za potpunu prenosivu kopiju izaberi šifrovani izvoz."
           }
         }
-      },
-      "extractionState": "manual"
+      }
     },
     "settings.comfort.section": {
       "localizations": {
@@ -8238,19 +8243,19 @@
       }
     },
     "onboarding.gift.privacy": {
-      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "comment": "Session S5: sr-Latn pending human language sign-off.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything stays on your phone."
+            "value": "Your records stay on this iPhone and in your own device backup, if you use one."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sve ostaje na tvom telefonu."
+            "value": "Zapisi ostaju na ovom iPhone-u i u tvojoj rezervnoj kopiji, ako je koristiš."
           }
         }
       }

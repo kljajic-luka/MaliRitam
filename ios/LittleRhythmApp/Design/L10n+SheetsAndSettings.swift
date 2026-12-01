@@ -137,15 +137,12 @@ extension L10n {
     public var settingsExportReadyTitle: String { pick("CSV datoteka je spremna", "CSV file is ready") }
     public var settingsShareCsvButton: String { pick("Podeli ili sačuvaj CSV", "Share or save CSV") }
     public var settingsCsvWarning: String {
-        pick(
-            """
-            Podaci su isključeni iz iCloud i računarske rezervne kopije. Ako izgubiš telefon \
-            bez rezervne kopije ili CSV izvoza, zapisi se ne mogu vratiti.
-            """,
-            """
-            Records are excluded from iCloud and desktop device backups. If you lose your phone \
-            without a backup or CSV export, records cannot be recovered.
-            """
+        locale.localizedCopy(
+            "settings.backupWarning",
+            fallback: pick(
+                "CSV služi za izvoz zapisa. Za potpunu prenosivu kopiju izaberi šifrovani izvoz.",
+                "CSV is for exporting records. For a full portable backup, you can make an encrypted export."
+            )
         )
     }
     public var healthDisclaimer: String {
@@ -209,9 +206,42 @@ extension L10n {
     }
 
     public var backupTransferReminder: String {
-        pick(
-            "Zamena telefona ne prenosi automatski lokalne zapise.",
-            "Switching phones does not automatically transfer local records."
+        locale.localizedCopy(
+            "backup.transferReminder",
+            fallback: pick(
+                "Ako koristiš iCloud ili šifrovanu Finder rezervnu kopiju iPhone-a, u njoj su i tvoji zapisi.",
+                "If you use iCloud or an encrypted Finder backup of your iPhone, it includes your records."
+            )
+        )
+    }
+
+    var homeBackupReminderBody: String {
+        locale.localizedCopy(
+            "home.backupReminder.body",
+            fallback: pick(
+                "Svoje zapise možeš da sačuvaš i kao šifrovanu kopiju za prenos.",
+                "If you’d like a portable copy of your records, you can make an encrypted export."
+            )
+        )
+    }
+
+    var homeBackupReminderOpenAction: String {
+        locale.localizedCopy(
+            "home.backupReminder.open",
+            fallback: pick(
+                "Otvori opcije za kopiju",
+                "Open backup options"
+            )
+        )
+    }
+
+    var homeBackupReminderDismissAction: String {
+        locale.localizedCopy(
+            "home.backupReminder.dismiss",
+            fallback: pick(
+                "Sakrij podsetnik",
+                "Dismiss reminder"
+            )
         )
     }
 
