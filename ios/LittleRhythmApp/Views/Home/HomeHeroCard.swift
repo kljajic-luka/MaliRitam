@@ -1,49 +1,41 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Shared Home Hero hedgehog slot (`88–104 pt`, Spec §6.1 & §3) with ground shadow and tap purr (`hedgehogPurr`).
+/// Shared Home Hero hedgehog slot (`88–104 pt`, Spec §6.1 & §7) with ground shadow and the only mascot tap target:
+/// purr haptic (`hedgehogPurr`) plus the rig's ear wiggle + happy eyes by day, slower breath at night.
 struct HeroHedgehogSlot: View {
     let state: MascotState
     let palette: NurseryPalette
     var size: CGFloat = 92
     var suppressContinuousMotion: Bool = false
+    var moment: MascotMoment?
+    var momentKey: String?
+    var onMomentPlayed: ((MascotMoment) -> Void)?
 
     @Environment(\.hapticsEnabled) private var hapticsEnabled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
-    @State private var isPurrPulsing = false
-    @State private var purrTask: Task<Void, Never>?
+    @State private var tapCount = 0
 
     private var groundShadowColor: Color {
         palette.resolvedTheme == .night ? Color(hex: 0x050706, alpha: 0.42) : Color(hex: 0x2D2433, alpha: 0.13)
     }
 
     var body: some View {
-        Button(action: triggerPurr) {
+        Button {
+            NurseryHaptics.shared.playHedgehogPurr(enabled: hapticsEnabled, clock: clock)
+            tapCount += 1
+        } label: {
             ZStack(alignment: .bottom) {
                 Ellipse().fill(groundShadowColor).frame(width: size * 0.70, height: 10).blur(radius: 4).offset(y: 2)
                 MascotView(
-                    state: state, palette: palette, size: size, suppressContinuousMotion: suppressContinuousMotion
+                    state: state, palette: palette, size: size, suppressContinuousMotion: suppressContinuousMotion,
+                    moment: moment, momentKey: momentKey, tapCount: tapCount, onMomentPlayed: onMomentPlayed
                 )
-                .scaleEffect(isPurrPulsing ? 1.04 : 1.0, anchor: .bottom)
             }
             .frame(width: size, height: size + 4).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityHidden(true)
-        .onDisappear { purrTask?.cancel() }
-    }
-
-    private func triggerPurr() {
-        NurseryHaptics.shared.playHedgehogPurr(enabled: hapticsEnabled, clock: clock)
-        guard !reduceMotion && !MotionResolver.isNightCalm(clock: clock) else { return }
-        purrTask?.cancel()
-        withAnimation(.easeOut(duration: 0.12)) { isPurrPulsing = true }
-        purrTask = Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(160))
-            guard !Task.isCancelled else { return }
-            withAnimation(.spring(duration: 0.22, bounce: 0.0)) { isPurrPulsing = false }
-        }
     }
 }
 
@@ -56,8 +48,11 @@ struct HomeHeroCard: View {
     let l10n: L10n
     let palette: NurseryPalette
     var isSettlingFirstLog: Bool = false
+    /// The event behind the live Undo pill, if it was just created (drives witness / wake, Spec §7).
+    var recentCommit: BabyEvent?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage("mascot.lastMorningWaveDay") private var lastMorningWaveDay = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
 
@@ -77,8 +72,13 @@ struct HomeHeroCard: View {
 
         HStack(alignment: .center, spacing: NotebookSpacing.md) {
             if dynamicTypeSize < .accessibility3 {
+                let moment = heroMoment
                 HeroHedgehogSlot(
-                    state: mascotState, palette: palette, size: 92, suppressContinuousMotion: isSettlingFirstLog
+                    state: mascotState, palette: palette, size: 92, suppressContinuousMotion: isSettlingFirstLog,
+                    moment: moment?.moment, momentKey: moment?.key,
+                    onMomentPlayed: { played in
+                        if played == .wave, let key = moment?.key { lastMorningWaveDay = key }
+                    }
                 )
             }
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
@@ -114,6 +114,32 @@ struct HomeHeroCard: View {
         .padding(NotebookSpacing.md).frame(maxWidth: .infinity, alignment: .leading)
         .ritamCardSurface(palette: palette, cornerRadius: NotebookSpacing.heroCornerRadius)
         .accessibilityIdentifier("home.hero")
+    }
+
+    /// Spec §7: wake after a sleep stop, witness after a feed/diaper log, else the once-per-morning wave.
+    private var heroMoment: (moment: MascotMoment, key: String)? {
+        let now = clock.now
+        if let recentCommit, now.timeIntervalSince(recentCommit.createdAtUtc) < MascotDirector.recentCommitSeconds {
+            if case .sleep(let details) = recentCommit.payload {
+                guard MascotDirector.isLiveSleepStop(endedAt: details.endedAtUtc, createdAt: recentCommit.createdAtUtc)
+                else { return nil }
+                return (.wake, recentCommit.id.uuidString)
+            }
+            if MascotDirector.reaction(toCommitted: recentCommit.kind, createdAt: recentCommit.createdAtUtc, now: now)
+                == .witness
+            {
+                return (.witness, recentCommit.id.uuidString)
+            }
+        }
+        let conditions = MascotConditions(
+            isNightCalm: palette.resolvedTheme == .night || MotionResolver.isNightCalm(clock: clock),
+            reduceMotion: reduceMotion
+        )
+        guard !isSettlingFirstLog,
+            MascotDirector.shouldWaveThisMorning(
+                now: now, timeZone: clock.timeZone, lastWaveDayKey: lastMorningWaveDay, conditions: conditions)
+        else { return nil }
+        return (.wave, MascotDirector.dayKey(now, timeZone: clock.timeZone))
     }
 
     private func feedHeroText(for presentation: HomeFeedHeroPresentation) -> String {

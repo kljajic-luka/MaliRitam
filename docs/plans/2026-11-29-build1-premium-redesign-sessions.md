@@ -30,9 +30,9 @@
 | R1 | Colour, depth, grain and type foundations | Antigravity · Codex | R0 | ✅ Merged | #95 |
 | R2 | Motion tokens + 6 haptic patterns | Codex · Claude Code | R0 | ✅ Merged | #98 |
 | R3 | Live Activity 8-hour rule + Lock Screen hedgehog | Codex · Claude Code | R0 | ✅ Merged | #101 |
-| R4 | Art intake & processing (batch 1: stills + icon; batch 2: clips) | Claude Code · founder (visual) | art from founder | 🔄 Batch 1 processed (#97); R4b (#107): V3/V4 clips, R4 happy eyes, P1/P2/R8 poses processed, in review (V1/V2/V5/V6 → SwiftUI in R6) | #97, #107 |
-| R5 | Home redesign (thumb zone, hero, bubble, night toggle) | Claude Code · Codex | R1, R2 | ⏳ Next | — |
-| R6 | Hedgehog engine (rig, belly warp, blink, moods, clips, tap) | Claude Code · Codex | R4 batch 1, R5 | Waiting | — |
+| R4 | Art intake & processing (batch 1: stills + icon; batch 2: clips) | Claude Code · founder (visual) | art from founder | ✅ Merged (batch 1 #97; R4b #107: V3/V4 clips, R4 happy eyes, P1/P2/R8 poses; V1/V2/V5/V6 → SwiftUI in R6) | #97, #107 |
+| R5 | Home redesign (thumb zone, hero, bubble, night toggle) | Claude Code · Codex | R1, R2 | ✅ Merged | #105 |
+| R6 | Hedgehog engine (rig, belly warp, blink, moods, clips, tap) | Claude Code · Codex | R4 batch 1, R5 | 🔄 In review | #110 |
 | R7 | Ritam Concept C (may split R7a ring / R7b strip + a11y) | Codex · Claude Code | R1, R2 | Waiting | — |
 | R8 | Widgets, Tinted, StandBy + app icon wiring | Antigravity · Claude Code | R1, R4 | Waiting | — |
 | R9 | Onboarding, Nauka reading, copy/plural + accessibility sweep | Antigravity · Codex (+ ChatGPT proofread) | R5, R6 | Waiting | — |

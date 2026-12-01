@@ -1,223 +1,262 @@
+import Combine
 import LittleRhythmCore
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
 
-private struct MascotFallback {
-    let symbol: String
-    let fill: Color
-    let ink: Color
-    init(_ symbol: String, _ fill: Color, _ ink: Color) {
-        self.symbol = symbol
-        self.fill = fill
-        self.ink = ink
-    }
-}
-
-/// Named states for the curated gouache hedgehog 02 mascot (`design/mascot/README.md`).
+/// Named hedgehog states used by call sites; mapped onto Build #1 rig, sleep still and pose stills.
 public enum MascotState: String, CaseIterable, Hashable, Sendable {
     case idle, wave, privacy, sleeping, searching, reading, resting
+}
 
-    fileprivate func fallback(in palette: NurseryPalette) -> MascotFallback {
-        switch self {
-        case .idle: return MascotFallback("sparkles", palette.elevatedSurface, palette.secondaryText)
-        case .wave: return MascotFallback("hand.wave.fill", palette.tintFeed, palette.tintFeedInk)
-        case .privacy: return MascotFallback("lock.shield.fill", palette.elevatedSurface, palette.accent)
-        case .sleeping: return MascotFallback("moon.zzz.fill", palette.tintSleep, palette.tintSleepInk)
-        case .searching: return MascotFallback("magnifyingglass", palette.elevatedSurface, palette.secondaryText)
-        case .reading: return MascotFallback("book.closed.fill", palette.tintDiaper, palette.tintDiaperInk)
-        case .resting: return MascotFallback("moon.stars.fill", palette.tintSleep, palette.tintSleepInk)
-        }
+/// One-shot Spec §7 moments: V3 curl / V4 wake clips, the rig witness, and the R8 wave pose.
+public enum MascotMoment: String, Hashable, Sendable {
+    case curl, wake, witness, wave
+}
+
+@MainActor private enum MascotMomentLedger {
+    static var played: Set<String> = []
+    static func hasPlayed(_ key: String) -> Bool { played.contains(key) }
+    static func record(_ key: String) {
+        if played.count > 64 { played.removeAll() }
+        played.insert(key)
     }
 }
 
-private struct MascotWaveValues {
-    var rotationDegrees = 0.0
-    var scale = 1.0
-    var verticalOffset: CGFloat = 0
+private struct ActiveMascotClip: Equatable {
+    let clip: MascotClip
+    let night: Bool
 }
 
-/// Zero-SDK SwiftUI-animated gouache hedgehog 02 view (`ADR-024`).
-/// Respects Night Calm (`21:00–07:00`), Reduce Motion, off-screen task cancellation, and `.accessibilityHidden(true)`.
+/// Build #1 hedgehog engine view (`ADR-034`, Spec §7): living rig with belly warp, blink and ears, R4b clips,
+/// pose stills, and tap / witness reactions. Pauses offscreen, in the background, in Low Power Mode and under
+/// Reduce Motion; never hit-testable (the Home hero wraps it in its own tap target) and hidden from VoiceOver.
 public struct MascotView: View {
     public let state: MascotState
     public let palette: NurseryPalette
     public let size: CGFloat
     public let suppressContinuousMotion: Bool
+    public let moment: MascotMoment?
+    /// Unique per occurrence (event or draft id). A key plays at most once per app run.
+    public let momentKey: String?
+    public let tapCount: Int
+    /// Called only when a moment actually plays (e.g. Home records the morning wave as done).
+    public let onMomentPlayed: ((MascotMoment) -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
-    @State private var isBlinking = false
-    @State private var hasPlayedWave = false
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var driver: MascotRigDriver?
+    @State private var isOnScreen = false
+    @State private var isScrolledIntoView = true
+    @State private var isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+    @State private var activeClip: ActiveMascotClip?
+    @State private var isWaving = false
     @State private var waveTrigger = 0
+    @State private var isReacting = false
+    @State private var reactionTask: Task<Void, Never>?
+    @State private var waveTask: Task<Void, Never>?
 
     public init(
-        state: MascotState, palette: NurseryPalette, size: CGFloat = 120, suppressContinuousMotion: Bool = false
+        state: MascotState, palette: NurseryPalette, size: CGFloat = 120, suppressContinuousMotion: Bool = false,
+        moment: MascotMoment? = nil, momentKey: String? = nil, tapCount: Int = 0,
+        onMomentPlayed: ((MascotMoment) -> Void)? = nil
     ) {
         self.state = state
         self.palette = palette
         self.size = size
         self.suppressContinuousMotion = suppressContinuousMotion
+        self.moment = moment
+        self.momentKey = momentKey
+        self.tapCount = tapCount
+        self.onMomentPlayed = onMomentPlayed
     }
 
-    private var themeSuffix: String { palette.resolvedTheme == .night ? "night" : "day" }
-    private var primaryAssetName: String { "mascot_\(state.rawValue)_\(themeSuffix)" }
-    private var blinkAssetName: String { "mascot_blink_\(themeSuffix)" }
-    private var hasPrimaryAsset: Bool { Self.assetExists(named: primaryAssetName) }
-    private var hasBlinkAsset: Bool { state == .idle && Self.assetExists(named: blinkAssetName) }
-    private var resolvedIdle: ResolvedMotion { MotionResolver.resolve(.idle, reduceMotion: reduceMotion, clock: clock) }
-    private var allowsBreathe: Bool {
-        state != .wave && resolvedIdle.allowsIdleBreathe && !suppressContinuousMotion && hasPrimaryAsset
+    private var night: Bool { palette.resolvedTheme == .night }
+    private var conditions: MascotConditions {
+        MascotConditions(
+            isNightCalm: night || MotionResolver.isNightCalm(clock: clock), reduceMotion: reduceMotion,
+            isVisible: isOnScreen && isScrolledIntoView && scenePhase == .active, isLowPower: isLowPower,
+            suppressContinuous: suppressContinuousMotion
+        )
     }
-    private var allowsBlink: Bool {
-        state == .idle && resolvedIdle.allowsIdleBlink && !suppressContinuousMotion && hasPrimaryAsset && hasBlinkAsset
+
+    /// Moments are decided as the view appears, before `onAppear` marks it on screen.
+    private var momentConditions: MascotConditions {
+        var value = conditions
+        value.isVisible = scenePhase == .active
+        return value
     }
-    private var allowsWave: Bool { state == .wave && !reduceMotion && !resolvedIdle.isNightCalm && hasPrimaryAsset }
+
+    private var mood: MascotMood {
+        if isWaving { return .wave }
+        switch state {
+        case .idle: return .idle
+        case .sleeping, .resting: return .sleeping
+        case .wave: return conditions.isNightCalm ? .idle : .wave
+        case .reading, .searching: return .reader
+        case .privacy: return .shelter
+        }
+    }
+
+    private var policy: MascotRigPolicy { MascotDirector.policy(for: mood, conditions: conditions) }
+    private var runsTimeline: Bool {
+        !conditions.isPaused && (policy.isAnimated || (isReacting && mood == .idle))
+    }
 
     public var body: some View {
         ZStack {
-            animatedArtwork
-            if state == .sleeping && hasPrimaryAsset {
-                SleepingDriftDots(
-                    size: size, palette: palette, isAnimated: allowsBreathe, animation: resolvedIdle.animation
-                )
+            if let activeClip {
+                MascotClipPlayer(clip: activeClip.clip, night: activeClip.night, size: size) { self.activeClip = nil }
+            } else if MascotArt.exists(MascotArt.rig("base", night: night)) {
+                living.id(mood).transition(.opacity)
+            } else {
+                Circle().fill(palette.elevatedSurface)
+            }
+            if mood == .sleeping && policy.showsDriftDots && activeClip == nil {
+                SleepingDriftDots(size: size, palette: palette, isAnimated: policy.isAnimated)
             }
         }
+        .animation(.easeOut(duration: MascotDirector.crossfadeSeconds), value: mood)
         .frame(width: size, height: size).allowsHitTesting(false).accessibilityHidden(true)
-        .onAppear {
-            if allowsWave && !hasPlayedWave {
-                hasPlayedWave = true
-                waveTrigger += 1
-            }
+        .accessibilityIgnoresInvertColors(true)
+        .onAppear { isOnScreen = true }
+        .mascotScrollVisibility($isScrolledIntoView)
+        .onDisappear {
+            isOnScreen = false
+            reactionTask?.cancel()
+            waveTask?.cancel()
+            isReacting = false
+            isWaving = false
+            activeClip = nil
         }
-        .task(id: "\(state.rawValue)-\(themeSuffix)-\(allowsBlink)") { await runBlinkLoop() }
+        .onReceive(
+            NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange).receive(on: DispatchQueue.main)
+        ) { _ in isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled }
+        .onChange(of: policy, initial: true) { _, newPolicy in
+            if let driver { driver.update(policy: newPolicy) } else { driver = MascotRigDriver(policy: newPolicy) }
+        }
+        .onChange(of: momentKey, initial: true) { _, _ in play(moment) }
+        .onChange(of: tapCount) { _, _ in tap() }
     }
 
-    @ViewBuilder
-    private var animatedArtwork: some View {
-        if state == .wave {
-            artworkLayers.keyframeAnimator(initialValue: MascotWaveValues(), trigger: waveTrigger) { content, value in
-                content.scaleEffect(value.scale)
-                    .rotationEffect(.degrees(value.rotationDegrees), anchor: .bottom)
-                    .offset(y: value.verticalOffset)
-            } keyframes: { _ in
-                KeyframeTrack(\.rotationDegrees) {
-                    CubicKeyframe(-4.5, duration: 0.24)
-                    CubicKeyframe(4.5, duration: 0.28)
-                    CubicKeyframe(-2.5, duration: 0.24)
-                    CubicKeyframe(1.0, duration: 0.18)
-                    CubicKeyframe(0.0, duration: 0.18)
+    private var living: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / policy.maxFrameRate, paused: !runsTimeline)) { context in
+            let frame = (runsTimeline ? driver?.sample(context.date) : nil) ?? MascotRigFrame()
+            switch mood {
+            case .idle, .witness, .tap:
+                if runsTimeline {
+                    MascotRigLayers(frame: frame, night: night, size: size)
+                } else {
+                    MascotBreathingStill(
+                        imageName: MascotArt.rig("idle", night: night), swell: 0, sleeping: false, size: size)
                 }
-                KeyframeTrack(\.scale) {
-                    CubicKeyframe(1.03, duration: 0.28)
-                    CubicKeyframe(1.0, duration: 0.84)
-                }
-                KeyframeTrack(\.verticalOffset) {
-                    CubicKeyframe(-3.0, duration: 0.28)
-                    CubicKeyframe(0.0, duration: 0.84)
-                }
-            }
-        } else if allowsBreathe {
-            artworkLayers.phaseAnimator([false, true]) { content, expanded in
-                content.scaleEffect(expanded ? resolvedIdle.idleBreatheMaxScale : 1.0, anchor: .bottom)
-            } animation: { _ in
-                resolvedIdle.animation
-            }
-        } else {
-            artworkLayers
-        }
-    }
-
-    @ViewBuilder
-    private var artworkLayers: some View {
-        if hasPrimaryAsset {
-            ZStack {
-                Image(decorative: primaryAssetName).resizable().scaledToFit().accessibilityHidden(true)
-                if hasBlinkAsset {
-                    Image(decorative: blinkAssetName).resizable().scaledToFit()
-                        .opacity(isBlinking ? 1.0 : 0.0)
-                        .animation(.easeInOut(duration: 0.12), value: isBlinking)
-                        .accessibilityHidden(true)
-                }
-            }
-        } else {
-            let fallback = state.fallback(in: palette)
-            ZStack {
-                Circle().fill(fallback.fill)
-                Image(systemName: fallback.symbol).font(.title3.weight(.regular)).symbolRenderingMode(.hierarchical)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge).foregroundStyle(fallback.ink)
-                    .accessibilityHidden(true)
+            case .sleeping:
+                MascotBreathingStill(
+                    imageName: MascotArt.rig("sleep", night: night), swell: frame.bellySwell, sleeping: true, size: size
+                )
+            case .reader, .shelter, .wave:
+                poseStill(frame: frame)
             }
         }
     }
 
-    private func runBlinkLoop() async {
-        defer { isBlinking = false }
-        guard allowsBlink else { return }
-        while !Task.isCancelled {
-            try? await Task.sleep(for: .milliseconds(Int.random(in: 4_000...7_000)))
+    private func poseStill(frame: MascotRigFrame) -> some View {
+        let name = mood == .reader ? "reader" : (mood == .shelter ? "shelter" : "wave")
+        return MascotBreathingStill(
+            imageName: MascotArt.pose(name, night: night), swell: frame.bellySwell, sleeping: false, size: size
+        )
+        .keyframeAnimator(initialValue: 0.0, trigger: waveTrigger) { content, degrees in
+            content.rotationEffect(.degrees(degrees), anchor: UnitPoint(x: 0.6, y: MascotArt.floorY))
+        } keyframes: { _ in
+            CubicKeyframe(-3.0, duration: 0.24)
+            CubicKeyframe(3.0, duration: 0.28)
+            CubicKeyframe(-1.5, duration: 0.24)
+            CubicKeyframe(0.0, duration: 0.24)
+        }
+        .onAppear { if mood == .wave && !momentConditions.isPaused { waveTrigger += 1 } }
+    }
+
+    private func play(_ moment: MascotMoment?) {
+        guard let moment, let momentKey else { return }
+        let key = "\(moment.rawValue)-\(momentKey)"
+        guard !MascotMomentLedger.hasPlayed(key), start(moment) else { return }
+        MascotMomentLedger.record(key)
+        onMomentPlayed?(moment)
+    }
+
+    /// Starts the moment if the conditions allow it; `false` means it was declined (and may be offered again).
+    private func start(_ moment: MascotMoment) -> Bool {
+        let conditions = momentConditions
+        switch moment {
+        case .curl, .wake:
+            let clip: MascotClip = moment == .curl ? .curl : .wake
+            guard case .clip(let resolved, let nightFrames) = MascotTransition.resolve(clip, conditions: conditions),
+                MascotClipPlayer.isAvailable(resolved, night: nightFrames)
+            else { return true }
+            activeClip = ActiveMascotClip(clip: resolved, night: nightFrames)
+        case .witness:
+            guard !conditions.isPaused else { return false }
+            driver?.witness(conditions: conditions)
+            startReaction(seconds: MascotDirector.witnessSeconds)
+        case .wave:
+            guard !conditions.isNightCalm, !conditions.isPaused else { return false }
+            isWaving = true
+            waveTask?.cancel()
+            waveTask = Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2.2))
+                isWaving = false
+            }
+        }
+        return true
+    }
+
+    private func tap() {
+        driver?.tap(conditions: conditions)
+        if !conditions.isNightCalm { startReaction(seconds: 0.4) }
+    }
+
+    private func startReaction(seconds: Double) {
+        guard !momentConditions.isPaused else { return }
+        reactionTask?.cancel()
+        isReacting = true
+        reactionTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled else { return }
-            isBlinking = true
-            try? await Task.sleep(for: .milliseconds(160))
-            guard !Task.isCancelled else { return }
-            isBlinking = false
+            isReacting = false
         }
-    }
-
-    private static func assetExists(named name: String) -> Bool {
-        #if canImport(UIKit)
-        return UIImage(named: name) != nil
-        #else
-        return false
-        #endif
     }
 }
 
-private struct DriftDotSpec {
-    let scale: CGFloat
-    let offsetX: CGFloat
-    let offsetY: CGFloat
-}
-
+/// Three soft drift dots over the sleeping hedgehog at night (Spec §7: 22% opacity).
 private struct SleepingDriftDots: View {
     let size: CGFloat
     let palette: NurseryPalette
     let isAnimated: Bool
-    let animation: Animation?
 
-    private static let specs: [DriftDotSpec] = [
-        DriftDotSpec(scale: 0.032, offsetX: -0.07, offsetY: 0.09),
-        DriftDotSpec(scale: 0.044, offsetX: -0.02, offsetY: 0.03),
-        DriftDotSpec(scale: 0.056, offsetX: 0.03, offsetY: -0.04),
-    ]
+    /// Diameter scale and unit offset (x, y) per dot.
+    private static let specs: [[CGFloat]] = [[0.032, -0.07, 0.09], [0.044, -0.02, 0.03], [0.056, 0.03, -0.04]]
 
     var body: some View {
-        let dotColor = palette.resolvedTheme == .night ? palette.tintSleepInk : palette.secondaryText
-        if isAnimated {
-            dotsCluster(color: dotColor).phaseAnimator([false, true]) { content, lifted in
-                content.offset(x: lifted ? size * 0.025 : 0, y: lifted ? -size * 0.055 : 0)
-                    .opacity(lifted ? 0.62 : 0.24)
-            } animation: { _ in
-                animation
-            }
-        } else {
-            dotsCluster(color: dotColor).opacity(0.32)
-        }
-    }
-
-    private func dotsCluster(color: Color) -> some View {
-        ZStack(alignment: .topTrailing) {
+        let cluster = ZStack(alignment: .topTrailing) {
             Color.clear
             ZStack {
                 ForEach(0..<Self.specs.count, id: \.self) { index in
                     let spec = Self.specs[index]
-                    let diameter = max(3, size * spec.scale)
-                    Circle().fill(color).frame(width: diameter, height: diameter)
-                        .offset(x: size * spec.offsetX, y: size * spec.offsetY)
+                    Circle().fill(palette.tintSleepInk)
+                        .frame(width: max(3, size * spec[0]), height: max(3, size * spec[0]))
+                        .offset(x: size * spec[1], y: size * spec[2])
                 }
             }
             .padding([.top, .trailing], size * 0.08)
+        }
+        .opacity(0.22)
+        if isAnimated {
+            cluster.phaseAnimator([false, true]) { content, lifted in
+                content.offset(x: lifted ? size * 0.02 : 0, y: lifted ? -size * 0.04 : 0)
+            } animation: { _ in
+                .easeInOut(duration: 3.0)
+            }
+        } else {
+            cluster
         }
     }
 }
