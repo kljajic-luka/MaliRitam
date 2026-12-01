@@ -22,6 +22,7 @@
 - **🧑 Founder (iPad Safari, Build #1 setup after Apple approval):** App Store Connect API key with **`App Manager`** access; revoke any older `Admin` key (`ios/QA_DEVICE_RUNBOOK.md` §1.3).
 - **Human `sr-Latn` proofreader sign-off (pre-launch):** S6 diagnostics keys, S5 backup strings, R9 onboarding / morning bubble / Lock Screen strings.
 - **Manual `ios-screenshots` suite:** the AX5 pair, screenshot matrix, Reduce Motion and Night tours pass. Three flow tests remain red (Undo pill not hittable to XCUITest; intermittent audit timeout / floating-tab contrast flag). Re-run once after the coordinate-tap change (`docs/TECH_DEBT.md`).
+- **CI honesty bug (S7 script, P1):** `cm_pr_failure_comment.sh` posted "passed" on PR #128 for a build that failed before any step (merge conflict at fetch). Read the GitHub check run, not the comment, until it is fixed (`docs/TECH_DEBT.md`).
 - **Post-pilot design debt from R10:** copy source of truth (`Localizable.xcstrings` vs inline `L10n`), AI clips for V1/V2/V5/V6, Instruments RAM pass and layered icon (need a Mac), Zapisi day-summary layout (`docs/TECH_DEBT.md`).
 
 ## Verification
