@@ -1,2 +1,4 @@
-# False positive (prose, not a secret): "tokens, coalescing/pauseable" in an old HANDOFF.md matched generic-api-key.
+# False positive: ordinary prose in an old docs/HANDOFF.md matched the generic-api-key rule (not a secret).
 43c9773ae7c12a253c325cb526c80dcd21c0b49d:docs/HANDOFF.md:generic-api-key:27
+# The first draft of this file quoted that prose on line 1 (branch-only commit, dropped by the squash merge).
+59dc5331b8a2da2b870b7a2b7db26b535dd58b5f:.gitleaksignore:generic-api-key:1
