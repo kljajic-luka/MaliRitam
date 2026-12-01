@@ -33,7 +33,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-UITestResetLocalData"]
         app.launch()
-        XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["onboarding.backupPrivacy"].waitForExistence(timeout: 12))
         let skipButton = app.buttons["onboarding.skip"]
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
         skipButton.tap()
@@ -43,7 +43,7 @@ final class LittleRhythmAppUITests: XCTestCase {
 
     private func verifyOnboardingAndEmptyHome(in app: XCUIApplication) throws {
         XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
-        XCTAssertTrue(elementContaining(in: app, text: "Sve ostaje na tvom telefonu").exists)
+        XCTAssertTrue(app.staticTexts["onboarding.backupPrivacy"].exists)
         let startButton = app.buttons["onboarding.start"]
         XCTAssertTrue(startButton.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["onboarding.skip"].exists)

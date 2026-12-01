@@ -9,6 +9,7 @@ final class R9AccessibilityUITests: XCTestCase {
 
     func testWelcomeProfileAndHomeDay() throws {
         let app = launch("onboarding-light")
+        XCTAssertTrue(app.staticTexts["onboarding.backupPrivacy"].label.contains("rezervnoj kopiji"))
         let start = app.buttons["onboarding.start"]
         let skip = app.buttons["onboarding.skip"]
         XCTAssertTrue(start.isHittable)
@@ -67,6 +68,9 @@ final class R9AccessibilityUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["A quiet home for your baby's rhythm."].waitForExistence(timeout: 5))
         }
         XCTAssertGreaterThan(app.staticTexts["onboarding.headline"].frame.height, 100)
+        let backupPrivacy = app.staticTexts["onboarding.backupPrivacy"]
+        scrollTo(backupPrivacy, in: app)
+        XCTAssertTrue(backupPrivacy.label.contains(english ? "device backup" : "rezervnoj kopiji"))
         capture(app, named: "R9 welcome · AX5 · \(language)")
         let skip = app.buttons["onboarding.skip"]
         scrollTo(skip, in: app)
