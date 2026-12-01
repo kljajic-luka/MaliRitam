@@ -6,6 +6,7 @@ struct OnboardingProfileFields: View {
     @Binding var includeBirthDate: Bool
     @Binding var birthDateDraft: Date
     let maxDate: Date
+    let timeZone: TimeZone
     let l10n: L10n
     let palette: NurseryPalette
 
@@ -44,6 +45,9 @@ struct OnboardingProfileFields: View {
                 .accessibilityLabel(l10n.onboardingBirthDateLabel)
                 .accessibilityIdentifier("onboarding.birthDate")
                 .datePickerStyle(.compact)
+                .environment(\.locale, Locale(identifier: l10n.locale.rawValue))
+                .environment(\.calendar, Calendar(identifier: .gregorian))
+                .environment(\.timeZone, timeZone)
                 .tint(palette.accent)
                 .frame(minHeight: NotebookSpacing.minHitTarget)
             }

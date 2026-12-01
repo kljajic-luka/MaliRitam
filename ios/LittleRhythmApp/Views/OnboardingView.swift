@@ -35,7 +35,8 @@ public struct OnboardingView: View {
                 welcome
                 OnboardingProfileFields(
                     nicknameDraft: $nicknameDraft, includeBirthDate: $includeBirthDate,
-                    birthDateDraft: $birthDateDraft, maxDate: store.currentNow, l10n: l10n, palette: palette
+                    birthDateDraft: $birthDateDraft, maxDate: store.currentNow, timeZone: store.currentTimeZone,
+                    l10n: l10n, palette: palette
                 )
                 if dynamicTypeSize.isAccessibilitySize { actions }
             }
