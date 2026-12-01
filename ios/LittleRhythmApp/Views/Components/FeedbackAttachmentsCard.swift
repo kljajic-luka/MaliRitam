@@ -18,7 +18,7 @@ struct FeedbackAttachmentsCard<UXHealthView: View>: View {
                 .frame(minHeight: NotebookSpacing.minHitTarget)
 
             Text(l10n.feedbackAttachSummaryCaption)
-                .font(.caption)
+                .calmCaption()
                 .foregroundStyle(palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -46,7 +46,7 @@ struct FeedbackAttachmentsCard<UXHealthView: View>: View {
                 .accessibilityIdentifier("feedback.attachDiagnosticsToggle")
 
             Text(l10n.feedbackAttachDiagnosticsCaption)
-                .font(.caption)
+                .calmCaption()
                 .foregroundStyle(palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -55,7 +55,7 @@ struct FeedbackAttachmentsCard<UXHealthView: View>: View {
                     ProgressView()
                         .tint(palette.accent)
                     Text(l10n.diagnosticsPreparingBundle)
-                        .font(.caption)
+                        .calmCaption()
                         .foregroundStyle(palette.secondaryText)
                 }
             }

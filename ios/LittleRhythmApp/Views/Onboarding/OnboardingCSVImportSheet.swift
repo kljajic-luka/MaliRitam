@@ -51,7 +51,7 @@ struct OnboardingCSVImportSheet: View {
                         .disabled(isBusy)
 
                         if let filename {
-                            Text(filename).font(.caption).foregroundStyle(palette.secondaryText)
+                            Text(filename).calmCaption().foregroundStyle(palette.secondaryText)
                         }
 
                         if let preview {

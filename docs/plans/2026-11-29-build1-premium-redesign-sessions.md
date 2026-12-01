@@ -37,7 +37,7 @@
 | R8 | Widgets, Tinted, StandBy + app icon wiring | Antigravity · Claude Code | R1, R4 | ✅ Merged (run in parallel with R7 at the founder's request; intents/counts → R8b) | #112 |
 | R8b | Widget 1-tap Hranjenje / Završi san, medium counts + 3 pads, small sleep-running state (`ADR-036`) | Claude Code · sub-agent (D4) | R8, S4 | ✅ Merged (founder-approved plan + merge; review Pass 2 APPROVE WITH MINOR NOTES) | #117 |
 | R9 | Onboarding, Nauka reading, copy/plural + accessibility sweep | Antigravity · Codex (+ ChatGPT proofread) | R5, R6 | ✅ Merged (sub-agent review APPROVE WITH MINOR NOTES; green Codemagic on `faa0c00`) | #115 |
-| R10 | Premium audit & polish gate → hand to S8 | Claude Code · founder (iPhone) | all above | Waiting | — |
+| R10 | Premium audit & polish gate → hand to S8 | Claude Code · founder (iPhone) | all above | ✅ Merged (rubric mean 4.67, no row < 4; [audit](../audits/2026-12-01-r10-premium-audit.md); founder [iPhone checklist](2026-12-01-r10-founder-iphone-checklist.md) pending) | #128 |
 
 **Recommended overall order (one at a time):** R0 (#94 ✅) → R1 (#95 ✅) → S3 (#93 ✅) → R2 (#98 ✅; CI made automatic in #99) → R3 (#101 ✅) → S4 (#103 ✅) → **R5** → R4b (as soon as art is ready; it can jump the queue) → R6 → R7 → R8 → R9 → S5 → S6 → S7 → R10 → S8 → TestFlight Build #1. That's about 11 sessions remaining; at 1–2 per day it fits the approved ~2-week slip.
 

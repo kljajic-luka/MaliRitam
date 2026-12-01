@@ -198,7 +198,7 @@ extension FeedbackSheet {
         let uxHealthText = FeedbackMessageBuilder.uxHealthLine(resolvedSummary.uxFriction, locale: locale)
         return VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
             Text(l10n.feedbackUxHealthPreviewTitle)
-                .font(.caption.weight(.semibold))
+                .calmCaption(weight: .semibold)
                 .foregroundStyle(palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 

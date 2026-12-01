@@ -191,10 +191,12 @@ struct RhythmConceptCRingCanvas: View, Equatable {
 
     private func drawCardinalLabels(in context: GraphicsContext, center: CGPoint, palette: NurseryPalette) {
         let labelR = model.metrics.cardinalLabelRadius
+        // Spec §6.2 asks 11–12 pt hour labels; §2 keeps Night captions at 13 pt or larger.
+        let labelSize: CGFloat = palette.resolvedTheme == .night ? 13 : 12
         for hour in [0, 6, 12, 18] {
             let pos = circlePoint(center: center, radius: labelR, minute: Double(hour) * 60.0)
             let label = Text(String(format: "%02d", hour))
-                .font(.system(size: 12, weight: .medium, design: .rounded).monospacedDigit())
+                .font(.system(size: labelSize, weight: .medium, design: .rounded).monospacedDigit())
                 .foregroundStyle(palette.secondaryText)
             context.draw(label, at: pos, anchor: .center)
         }

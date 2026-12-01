@@ -29,6 +29,13 @@
   - Live list and line counts: `python3 .agents/skills/audit-module/scripts/scan_swift_metrics.py ios` (never copy counts into this file — they go stale).
   - Already split: `SQLiteEventStore`, `NurseryTheme`, `CaptureSheets`, `HistoryView`, `HomeView`, `RitamView`, `RhythmRadialClockView`, `NaukaView` (see `ios/CHANGELOG.md` and git history).
   - Next priority after the pilot: `AppStore.swift` (central `@Observable` store; split into per-feature stores or use cases: feed, sleep, backup/import, care), then `UtilitySheets.swift`, `Models.swift`, `CareTherapyViews.swift`, `BackupImportSheets.swift`.
+- **[P1 · CI honesty] `scripts/ci/cm_pr_failure_comment.sh` posts "ios-pr-check passed" when the build dies before any step runs** (seen on PR #128: "Failed to merge with remote" at *Fetching app sources*, no `FAILED` marker, yet a pass comment). Post "passed" only on a positive marker written by the last step, otherwise "did not finish", and cover it in `scripts/ci/test-release-tools.py`. Until then, trust the GitHub check run, not the comment.
+- **[P2 · Post-pilot · R10 premium audit] Design gaps bigger than R10's one-PR budget** (details: [`audits/2026-12-01-r10-premium-audit.md`](audits/2026-12-01-r10-premium-audit.md)):
+  - `Localizable.xcstrings` mirrors copy that `L10n` mostly picks inline; prune legacy keys (`home.danas.feedCount.*`, `onboarding.bullet.*`) and decide one source of truth before adding languages.
+  - Hedgehog moments V1 wave / V2 witness / V5 reader / V6 shelter run on the SwiftUI rig instead of AI clips; swap in clips if the art arrives and stays inside the 10 MB budget.
+  - Rig RAM ≤ 12 MB and hitch-free motion need an Instruments pass once a Mac exists; the layered Icon Composer icon waits for the same Mac.
+  - Zapisi's day summary line wraps right-aligned into two ragged lines at default text size; give it its own row under the date.
+  - Manual `ios-screenshots` flow tests (`testQuietBedsideNotebookFlows…`, two motion tours) are still red: the Undo pill is never hittable to XCUITest, and the Xcode audit times out or flags the floating tab bar intermittently. Re-run after the coordinate-tap change; the AX5 pair and the screenshot matrix are green.
 - **[P2 · Dead Code] Run `outskirts scan --strict --config ios/.outskirts.yml` after each module split:**
   - Prune unreachable helpers and stale view code left behind during refactoring.
 - **[DONE · Phase 3B · Project Generation (`ADR-019`)] Transition `ios/LittleRhythm.xcodeproj` to gitignored XcodeGen output:**

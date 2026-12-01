@@ -278,7 +278,7 @@ struct UndoBannerView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if showsCoalescedCount {
                 Text("×\(coalescedCount)")
-                    .font(.caption.weight(.semibold))
+                    .calmCaption(weight: .semibold)
                     .monospacedDigit()
                     .foregroundStyle(palette.secondaryText)
                     .contentTransition(reduceMotion ? .identity : .numericText())

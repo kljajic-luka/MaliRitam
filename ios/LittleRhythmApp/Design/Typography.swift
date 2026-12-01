@@ -34,4 +34,22 @@ extension View {
     public func articleBodySerif() -> some View {
         font(.articleBodySerif)
     }
+    /// Captions: the compact `dayStyle` by day, never below 13 pt (`.footnote`) at night (Spec §2).
+    public func calmCaption(
+        _ dayStyle: Font.TextStyle = .caption, design: Font.Design? = nil, weight: Font.Weight? = nil
+    ) -> some View {
+        modifier(CalmCaptionModifier(dayStyle: dayStyle, design: design, weight: weight))
+    }
+}
+
+/// Night Calm always forces the dark scheme (`RootView.forcedColorScheme`), so `.dark` covers Night.
+private struct CalmCaptionModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    let dayStyle: Font.TextStyle
+    let design: Font.Design?
+    let weight: Font.Weight?
+
+    func body(content: Content) -> some View {
+        content.font(.system(colorScheme == .dark ? .footnote : dayStyle, design: design, weight: weight))
+    }
 }

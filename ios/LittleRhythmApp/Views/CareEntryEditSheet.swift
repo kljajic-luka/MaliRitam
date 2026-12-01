@@ -121,7 +121,7 @@ public struct CareEntryEditSheet: View {
                     .foregroundStyle(palette.secondaryText)
                 Spacer()
                 Text("\(noteDraft.count)/\(CareValidator.maxEntryNoteLength)")
-                    .font(.caption)
+                    .calmCaption()
                     .monospacedDigit()
                     .foregroundStyle(
                         noteDraft.count > CareValidator.maxEntryNoteLength

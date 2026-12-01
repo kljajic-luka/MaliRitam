@@ -269,7 +269,7 @@ struct EventEditNoteSection: View {
                     .foregroundStyle(palette.secondaryText)
                 Spacer()
                 Text("\(noteDraft.count)/\(EventValidator.maxNoteLength)")
-                    .font(.caption)
+                    .calmCaption()
                     .monospacedDigit()
                     .foregroundStyle(
                         noteDraft.count > EventValidator.maxNoteLength

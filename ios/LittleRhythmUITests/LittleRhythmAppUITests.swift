@@ -75,10 +75,9 @@ final class LittleRhythmAppUITests: XCTestCase {
         recordNowButton.tap()
         waitUntilAbsent(recordNowButton)
 
-        XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(elementContaining(in: app, text: "Hranjenje je sačuvano").waitForExistence(timeout: 5))
         let undoFeedButton = app.buttons["Poništi"]
-        XCTAssertTrue(undoFeedButton.waitForExistence(timeout: 5))
-        undoFeedButton.tap()
+        tapUndoPill(undoFeedButton)
         waitUntilAbsent(undoFeedButton)
         let emptyHintAfterUndo = "Dodirni dugme ispod kada poželiš da zabeležiš prvi unos."
         XCTAssertTrue(elementContaining(in: app, text: emptyHintAfterUndo).waitForExistence(timeout: 5))
@@ -95,7 +94,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         waitUntilAbsent(dirtyButton)
 
         XCTAssertTrue(elementContaining(in: app, text: "Prljava pelena").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(elementContaining(in: app, text: "Sačuvano").waitForExistence(timeout: 5))
     }
 
     private func verifyLiveBreastfeedingAndSleepTimers(in app: XCUIApplication) {
@@ -122,7 +121,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         saveNursingSheetButton.tap()
         waitUntilAbsent(saveNursingSheetButton)
 
-        XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(elementContaining(in: app, text: "Hranjenje je sačuvano").waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Dojenje").waitForExistence(timeout: 5))
 
         let sleepAction = app.buttons["home.action.sleep"]
@@ -148,7 +147,7 @@ final class LittleRhythmAppUITests: XCTestCase {
                 backButton.tap()
             }
         } else {
-            app.tabBars.buttons["Nauka"].tap()
+            app.buttons["primary.tab.science"].tap()
         }
 
         XCTAssertTrue(app.staticTexts["Da li je ovo normalno?"].waitForExistence(timeout: 5))
@@ -170,7 +169,7 @@ final class LittleRhythmAppUITests: XCTestCase {
             if backButton.exists { backButton.tap() }
         }
 
-        let ritamTab = app.tabBars.buttons["Ritam"]
+        let ritamTab = app.buttons["primary.tab.rhythm"]
         XCTAssertTrue(ritamTab.waitForExistence(timeout: 5))
         ritamTab.tap()
         XCTAssertTrue(app.staticTexts["24-časovni sat ritma"].waitForExistence(timeout: 5))
@@ -179,7 +178,7 @@ final class LittleRhythmAppUITests: XCTestCase {
     }
 
     private func verifyHistoryAndCarePrivacy(in app: XCUIApplication) throws {
-        let zapisiTab = app.tabBars.buttons["Zapisi"]
+        let zapisiTab = app.buttons["primary.tab.history"]
         XCTAssertTrue(zapisiTab.waitForExistence(timeout: 5))
         zapisiTab.tap()
 
@@ -208,7 +207,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         logGivenButton.tap()
         dismissSheetAndWait(in: app)
 
-        app.tabBars.buttons["Ritam"].tap()
+        app.buttons["primary.tab.rhythm"].tap()
         XCTAssertTrue(app.staticTexts["24-časovni sat ritma"].waitForExistence(timeout: 5))
     }
 
@@ -330,6 +329,12 @@ extension LittleRhythmAppUITests {
             }
         }
         element.tap()
+    }
+
+    /// The Undo pill springs in above the dock and XCUITest never reports it hittable; tap its centre directly.
+    private func tapUndoPill(_ button: XCUIElement) {
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func elementContaining(in app: XCUIApplication, text: String) -> XCUIElement {

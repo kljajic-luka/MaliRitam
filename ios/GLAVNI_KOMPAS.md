@@ -25,6 +25,8 @@
 
 ## 2. Šta radimo tačno sada (Pre-pilot red `#2–#5` -> TestFlight `Build #1` na `Apple odobrenje + ~5 dana`)
 
+> **Novo (1. dec): Premijum redizajn je završen (R10, `#128`).** Završna provera po rubrici iz specifikacije: prosek 4,67, nijedna stavka ispod 4. Ostaje tvoja provera na iPhone-u, oko 20 minuta, jednim palcem, noću, po [ovom spisku](../docs/plans/2026-12-01-r10-founder-iphone-checklist.md). Posle toga sledi S8, pa Build #1.
+>
 > **Novo (29. nov, Odluka #22 / `ADR-034`): Premijum redizajn ulazi u Build #1.** Blago zamrzavanje je skinuto samo za dizajn (baza, rezervne kopije i privatnost ostaju zaključani). Build #1 kasni do ~2 nedelje. Radimo 11 kratkih sesija R0–R10 (jedna po jedna, svaku pregleda drugi alat): boje i dubina → pokret i vibracije → zaključani ekran posle 8 h → nova Početna → tvoja nova ježić-umetnost → živi ježić → Ritam C → widgeti → onboarding i tekst → završna premijum provera. Plan: [`../docs/plans/2026-11-29-build1-premium-redesign-sessions.md`](../docs/plans/2026-11-29-build1-premium-redesign-sessions.md). Ti u međuvremenu praviš slike i video ježića po [uputstvu](../design/mascot/2026-11-29-build1-art-and-animation-brief.md); originale čuvaj u iCloud Drive → `Mali Ritam/Build1 art/`.
 
 1. **[Pre-pilot red `#2–#5` pod blagim zamrzavanjem (Odluka #13)]** Redom završavamo: `(2)` Account A miran podsetnik za rezervnu kopiju + upozorenje u poruci dobrodošlice, `(3)` Account B/A MetricKit potpis pada u dijagnostici, `(4)` Account C pilot komplet u `docs/pilot/` + TestFlight metapodaci (za tvog asistenta), i `(5)` Account C provera i popravka inbox-a za podršku na stranici privatnosti.

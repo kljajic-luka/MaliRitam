@@ -179,7 +179,7 @@ struct FeedStartSideButton: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if isSuggested {
                     Text(store.l10n.feedNextSideBadge)
-                        .font(.caption2.weight(.semibold))
+                        .calmCaption(.caption2, weight: .semibold)
                         .padding(.horizontal, NotebookSpacing.xs)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(palette.onAccentText.opacity(0.18)))

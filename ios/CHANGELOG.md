@@ -56,6 +56,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Release traceability and least-privilege TestFlight uploads: `testflight-upload.yml` now supports building from `v*` release tags, automatically pushes an annotated `build/<N>` tag on the exact built commit with full version/build/SHA details in the workflow summary, uses an App Manager App Store Connect API key (`ADR-022` D5), and `scripts/release.sh` + `ios/GITHUB_STANDARD.md` document `v1.0.0-beta.N` changelog cuts (Roadmap S7).
 
 ### Fixed
+- Small text (Undo count, Ritam ring hours, Zapisi badges, Settings notes) never drops below 13 pt at night, as the Build #1 spec requires; a lint check keeps it that way (R10, `ADR-034`).
 - Ritam sleep arcs now line up with the clock ring, and Day-mode sleep color is easier to tell apart (`CALM-UX-002`).
 - Live timers no longer flicker their last digit; note placeholder and duplicate freshness text fixed (`Founder Decision #14`).
 - Text no longer clips at the largest Dynamic Type sizes; Cancel buttons no longer crop on iOS 26.
