@@ -2,7 +2,7 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness gate](pilot/READINESS.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md) · [Founder tracker](https://claude.ai/artifact/GDREWqM7gdKber8LQq4YEg)
 
-- **Handoff:** 2026-12-01 · Account C · branch `docs/s8-pilot-readiness-gate` off `main` `c976d8b` → **Session S8 (Pilot-Readiness Gate → Build #1)**
+- **Handoff:** 2026-12-01 · Account C · branch `docs/s8-pilot-readiness-gate` off `main` `c976d8b` → **PR #129 (Session S8 — Pilot-Readiness Gate → Build #1)**
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
 
 ## Completed

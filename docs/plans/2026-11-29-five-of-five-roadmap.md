@@ -46,7 +46,7 @@ The only things you ever do by hand are marked **🧑 Founder (iPad Safari)**.
 | S5 Calm backup reminder & welcome line | A | ✅ Done | #121 |
 | S6 Pilot diagnostics (MetricKit + logs) | B | ✅ Done | #124 |
 | S7 Release traceability & App Manager key | C | ✅ Done | #126 |
-| S8 Pilot-readiness gate → Build #1 (after R10 of the [Build #1 redesign plan](2026-11-29-build1-premium-redesign-sessions.md)) | C | In review (`docs/pilot/READINESS.md`, `FOUNDER_IPHONE_SCRIPT.md`, `PILOT_KIT.md`, `1.0.0-beta.1` changelog cut; tag & TestFlight wait on Apple approval + secrets) | *(PR pending)* |
+| S8 Pilot-readiness gate → Build #1 (after R10 of the [Build #1 redesign plan](2026-11-29-build1-premium-redesign-sessions.md)) | C | ✅ Done (gate docs, pilot kit & `1.0.0-beta.1` changelog cut; tag & TestFlight wait on Apple approval + secrets) | #129 |
 | L1–L6 | mixed | After Wave 1 | — |
 
 ---
