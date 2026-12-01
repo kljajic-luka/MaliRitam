@@ -73,7 +73,11 @@ struct HomeActiveSleepStrip: View {
 
         if isPrimary && dynamicTypeSize < .accessibility3 {
             HStack(alignment: .center, spacing: NotebookSpacing.md) {
-                HeroHedgehogSlot(state: .sleeping, palette: palette, size: 92, suppressContinuousMotion: true)
+                HeroHedgehogSlot(
+                    state: .sleeping, palette: palette, size: 92, suppressContinuousMotion: true,
+                    moment: MascotDirector.shouldCurl(sleepStartedAt: draft.startedAtUtc, now: now) ? .curl : nil,
+                    momentKey: draft.id.uuidString
+                )
                 readout
             }
         } else {

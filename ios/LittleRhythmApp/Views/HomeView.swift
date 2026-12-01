@@ -142,13 +142,19 @@ public struct HomeView: View {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                 HomeHeroCard(
                     summary: summary, volumeUnit: store.babyProfile.volumeUnit, timeZone: timeZone,
-                    l10n: l10n, palette: palette, isSettlingFirstLog: isPlayingFirstLogSettle
+                    l10n: l10n, palette: palette, isSettlingFirstLog: isPlayingFirstLogSettle,
+                    recentCommit: recentlyCreatedEvent
                 )
                 if let morningSummary {
                     HomeMorningBubble(summary: morningSummary, locale: locale, palette: palette)
                 }
             }
         }
+    }
+
+    private var recentlyCreatedEvent: BabyEvent? {
+        if case .created(let event) = store.undoBanner { return event }
+        return nil
     }
 
     private var pinnedLogPads: some View {
