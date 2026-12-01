@@ -16,7 +16,9 @@ workflows:
         - $CM_BUILD_DIR/ios/LittleRhythmCore/.build
         - $HOME/Library/Caches/org.swift.swiftpm
     environment:
-      xcode: latest
+      # Pinned (ADR-035): must equal the Xcode in .github/workflows/testflight-upload.yml (macos-26 tops out at 26.6),
+      # so the PR gate compiles exactly what ships. Probe newer Xcode with the manual `ios-xcode-latest-probe`.
+      xcode: "26.6"
       groups:
         - github # secure LR_GITHUB_TOKEN for scripts/ci/cm_pr_failure_comment.sh
       vars:
@@ -145,9 +147,9 @@ workflows:
   ios-screenshots:
     name: Mali Ritam — Simulator Screenshots & Video
     instance_type: mac_mini_m2
-    max_build_duration: 45
+    max_build_duration: 30
     environment:
-      xcode: latest
+      xcode: "26.6"
       vars:
         HOMEBREW_NO_AUTO_UPDATE: "1"
     scripts:
@@ -223,11 +225,16 @@ workflows:
           RECORD_PID=$!
           sleep 2
 
+          # Visual QA + accessibility audits + motion tour only (ADR-035). The functional
+          # CraftForgivenessUITests suite is not needed for screenshots and doubled the run time.
           set +e
           xcodebuild test \
             -project LittleRhythm.xcodeproj \
             -scheme LittleRhythmApp \
             -destination "platform=iOS Simulator,id=$STD_DEST" \
+            -only-testing:LittleRhythmUITests/LittleRhythmVisualQATests \
+            -only-testing:LittleRhythmUITests/MotionTourUITests \
+            -only-testing:LittleRhythmUITests/LittleRhythmAppUITests/testQuietBedsideNotebookFlowsAndAccessibilityAudits \
             -resultBundlePath /tmp/LittleRhythm-Standard.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
@@ -243,6 +250,12 @@ workflows:
 
           if [[ -d /tmp/LittleRhythm-Standard.xcresult ]]; then
             xcrun xcresulttool export attachments --path /tmp/LittleRhythm-Standard.xcresult --output-path /tmp/lr-attachments || true
+            # Readable pass/fail per test, kept even when the run fails, so one run is enough to diagnose.
+            xcrun xcresulttool get test-results tests --path /tmp/LittleRhythm-Standard.xcresult \
+              > qa-artifacts/logs/test-results.json 2>/dev/null || true
+            xcrun xcresulttool get test-results summary --path /tmp/LittleRhythm-Standard.xcresult \
+              > qa-artifacts/logs/test-summary.json 2>/dev/null || true
+            (cd /tmp && zip -qry "$OLDPWD/qa-artifacts/logs/LittleRhythm-Standard.xcresult.zip" LittleRhythm-Standard.xcresult) || true
           fi
           python3 - <<'PY'
           import json, shutil
@@ -272,3 +285,37 @@ workflows:
       - ios/qa-artifacts/screenshots/*.png
       - ios/qa-artifacts/motion/*.mp4
       - ios/qa-artifacts/logs/*.log
+      - ios/qa-artifacts/logs/*.json
+      - ios/qa-artifacts/logs/*.zip
+
+  # Manual-only probe (no `triggering:` block): does main still compile on Codemagic's newest Xcode?
+  # Replaces the GitHub xcode27-readiness workflow at 1x Codemagic minutes instead of 10x GitHub minutes.
+  # Run monthly, or before moving the pinned Xcode in ios-pr-check + testflight-upload.yml.
+  ios-xcode-latest-probe:
+    name: Mali Ritam — Newest Xcode Readiness Probe
+    instance_type: mac_mini_m2
+    max_build_duration: 20
+    environment:
+      xcode: latest
+      vars:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+    scripts:
+      - name: Generate Xcode project
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -downloadComponent MetalToolchain
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          ./scripts/gen-xcodeproj.sh
+      - name: Build unsigned Release for iOS Simulator
+        script: |
+          set -euo pipefail
+          xcodebuild build \
+            -project ios/LittleRhythm.xcodeproj \
+            -scheme LittleRhythmApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet

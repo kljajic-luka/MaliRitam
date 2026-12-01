@@ -12,7 +12,7 @@ Builds the four landing-page screenshots (Night timer hero, full-height feed she
   6. Save again.
   7. Ritam: the whole night on one clock, with ring and 7-day strip drawing in.
   8. End card.
-- **Replace later:** once a Codemagic / Tier 4 `MotionTourUITests` run is available, swap in the real recording and captures under the same file names.
+- **Replace later:** once a Codemagic `ios-screenshots` `MotionTourUITests` run is available, swap in the real recording and captures under the same file names.
 
 Regenerate from this folder (Linux devbox with Playwright + ffmpeg):
 

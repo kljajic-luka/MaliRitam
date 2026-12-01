@@ -456,3 +456,18 @@
   4. **System surfaces:** sleep Live Activity switches to a calm final card before iOS's 8-hour limit (duration always computed from the persisted start date); sanitized Tinted-safe widgets; StandBy night layout; extension mascot assets pre-shrunk (≤ 240 / ≤ 120 px) within the `ADR-004`/`ADR-031` boundaries.
   5. **Process:** sessions R0–R10, one code session at a time, cross-tool independent review scored on the spec §9 rubric.
 - **Consequences:** Build #1 slips up to ~2 weeks but ships the full premium feel; zero DDL and no storage/backup/privacy change; the founder supplies new art via the mascot art brief.
+
+---
+
+## ADR-035 — CI Minute Budget Split & Pinned Release Xcode (GitHub Linux + Release Lane, Codemagic macOS Gate + QA)
+
+- **Date:** `2026-12-01`
+- **Status:** Accepted (Product Owner approved in chat). CI-only; no app code, storage or privacy change. Refines the earlier "macOS tiers manual-only" budget rule and `Founder Decision #20`.
+- **Context:** GitHub Actions (3,000 included minutes/month on a private repo, `$0` limit, macOS billed 10×) ran out on 2026-11-23, mostly on macOS jobs. Every GitHub check then failed in seconds for a week, so the required checks blocked merges. Even with macOS manual-only, PR syncs plus repeat `push: main` runs were on pace to use most of the month on Linux alone. On Codemagic, the manual `ios-screenshots` workflow failed 8 of 8 runs (about two-thirds of November's Codemagic minutes) running the whole UI scheme. The PR gate built on `xcode: latest` (27.x) while TestFlight archives on Xcode 26.6, so R1–R5 had never compiled on the Xcode that ships. The GitHub release workflow also lacked the Metal Toolchain download that `PaperGrain.metal` needs.
+- **Decision:**
+  1. **One job per platform, no macOS duplication:** GitHub runs the Linux PR checks (Tier 1–2) and the manual TestFlight release lane. Codemagic runs the per-PR macOS gate (`ios-pr-check`) and simulator QA (`ios-screenshots`). GitHub Tier 3 stays manual-only (skipped on PRs, which still satisfies the required check). GitHub Tier 4 and `xcode27-readiness.yml` are removed; a manual Codemagic `ios-xcode-latest-probe` replaces the latter.
+  2. **No `push: main` CI runs** (release tags only); `cancel-in-progress: true` so stale runs from rapid pushes never bill.
+  3. **Pinned release Xcode:** `codemagic.yaml` `ios-pr-check` and `ios-screenshots` pin the same Xcode as `testflight-upload.yml` (`26.6`, the newest on GitHub's `macos-26` image). Move all of them together, after a green `ios-xcode-latest-probe`.
+  4. **Lean release lane:** `testflight-upload.yml` checks secrets first, installs the Metal Toolchain, and does not repeat PR-level checks (`check.sh`, simulator Release audit); the archive and archived-binary audits stay.
+  5. **Focused simulator QA:** `ios-screenshots` runs only the visual-QA, motion-tour and accessibility-audit UI tests and always keeps the `.xcresult` and test-results JSON, so one run is enough to diagnose a failure.
+- **Consequences:** The December budget targets about 1,100 Linux + about 600 TestFlight GitHub minutes and about 360 Codemagic minutes, leaving a reserve on both. Check usage weekly in GitHub billing settings. Each move of the pinned Xcode is one coordinated CI PR.
