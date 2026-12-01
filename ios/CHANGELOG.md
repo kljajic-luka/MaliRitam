@@ -4,6 +4,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ## [Unreleased]
 
+## [1.0.0-beta.1] - 2026-12-01
 ### Added
 - New sleeping-hedgehog app icon with light, dark and tinted versions, plus the processed Build #1 hedgehog art (layered rig stills, one night grade, widget and Live Activity sizes) ready for the living hedgehog (`ADR-034`).
 - More Build #1 hedgehog art: two short clips (curling up to sleep, with a night version, and waking up), happy eyes for the tap reaction, and reading, leaf-shelter and waving poses, ready for the living hedgehog (`ADR-034`).
