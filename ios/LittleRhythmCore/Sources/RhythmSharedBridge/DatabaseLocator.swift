@@ -10,6 +10,7 @@ extension Notification.Name {
 public enum DatabaseLocator {
     public static let databaseDirectoryName = "LittleRhythm"
     public static let databaseFilename = "little-rhythm.sqlite"
+    public static let diagnosticsDirectoryName = "Diagnostics"
     public static let exportDirectoryName = "LittleRhythmExports"
     public static let visualExportDirectoryName = "visual-exports"
     public static let importStagingDirectoryName = "LittleRhythmImportStaging"
@@ -29,6 +30,17 @@ public enum DatabaseLocator {
             appSupport
             .appendingPathComponent(databaseDirectoryName, isDirectory: true)
             .appendingPathComponent(databaseFilename, isDirectory: false)
+    }
+
+    public static func diagnosticsDirectoryURL(forDatabaseURL databaseURL: URL) -> URL {
+        databaseURL
+            .deletingLastPathComponent()
+            .appendingPathComponent(diagnosticsDirectoryName, isDirectory: true)
+    }
+
+    public static func defaultDiagnosticsDirectoryURL() throws -> URL {
+        let databaseURL = try defaultDatabaseURL()
+        return diagnosticsDirectoryURL(forDatabaseURL: databaseURL)
     }
 
     public static func pendingIntentSpoolURL(forDatabaseURL databaseURL: URL) -> URL {
@@ -99,5 +111,19 @@ public enum DatabaseLocator {
         if fileManager.fileExists(atPath: dir.path) {
             try? fileManager.removeItem(at: dir)
         }
+    }
+
+    /// Removes persisted MetricKit diagnostics archives during full local data erase.
+    public static func purgeDiagnosticsFiles(forDatabaseURL databaseURL: URL? = nil) {
+        let dirURL: URL?
+        if let databaseURL {
+            dirURL = diagnosticsDirectoryURL(forDatabaseURL: databaseURL)
+        } else {
+            dirURL = try? defaultDiagnosticsDirectoryURL()
+        }
+        guard let dirURL, FileManager.default.fileExists(atPath: dirURL.path) else {
+            return
+        }
+        try? FileManager.default.removeItem(at: dirURL)
     }
 }

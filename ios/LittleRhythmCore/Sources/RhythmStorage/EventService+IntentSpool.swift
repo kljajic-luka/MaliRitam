@@ -27,6 +27,10 @@ extension EventService {
                     if !processedIds.isEmpty {
                         try? await intentSpool.acknowledge(processedIds: processedIds, dropMalformedLines: false)
                     }
+                    CoreDiagnosticsLog.intentSpoolReplayPaused(
+                        processedCount: processedIds.count,
+                        error: error
+                    )
                     throw error
                 }
                 processedIds.insert(operation.id)
@@ -37,6 +41,11 @@ extension EventService {
         if appliedCount > 0 {
             try? await syncWidgetProjection()
         }
+        CoreDiagnosticsLog.intentSpoolReplayed(
+            queuedCount: readResult.operations.count,
+            appliedCount: appliedCount,
+            malformedCount: readResult.malformedLineCount
+        )
         return appliedCount
     }
 

@@ -6,10 +6,6 @@ import OSLog
 import MetricKit
 #endif
 
-#if canImport(UIKit)
-import UIKit
-#endif
-
 public enum DiagnosticCategory: String, Sendable {
     case storage
     case migration
@@ -22,7 +18,7 @@ public enum DiagnosticCategory: String, Sendable {
 }
 
 /// Zero-PII observability coordinator providing category-scoped `os.Logger` instances,
-/// MetricKit subscriber hooks, and plain-text technical diagnostic bundles.
+/// MetricKit archive persistence, 24h redacted `OSLogStore` excerpts, and plain-text bundles.
 public final class DiagnosticsManager: NSObject, @unchecked Sendable {
     public static let shared = DiagnosticsManager()
     public static let subsystem = "com.kljaja.littlerhythm"
@@ -37,6 +33,7 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
     public let lifecycle = Logger(subsystem: subsystem, category: "lifecycle")
 
     private let stateLock = NSLock()
+    private let archiveLock = NSLock()
     private var hasStarted = false
 
     private override init() {
@@ -86,70 +83,35 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
         )
     }
 
-    @MainActor
-    public func buildZeroPIIDiagnosticBundle(
-        preferences: UserPreferences,
-        schemaVersion: Int?,
-        activeEventsCount: Int,
-        activeCareItemsCount: Int,
-        activeCareEntriesCount: Int
-    ) -> String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        let osVersion = ProcessInfo.processInfo.operatingSystemVersionString
-        let deviceModelClass: String = {
-            #if canImport(UIKit)
-            return UIDevice.current.model
-            #else
-            return "Mac"
-            #endif
-        }()
-
-        let privacyNote =
-            preferences.preferredLocale == .srLatn
-            ? "Ovaj izveštaj ne sadrži nikakve podatke o bebi ni zabeležene unose."
-            : "This report contains no baby data or recorded entries."
-        let formattedSchemaVersion = DiagnosticsFormatting.schemaVersionString(schemaVersion)
-
-        return [
-            "app: LittleRhythm",
-            "version: \(version) (\(build))",
-            "os: \(osVersion)",
-            "device_model_class: \(deviceModelClass)",
-            "schema_version: \(formattedSchemaVersion)",
-            "wal_mode: enabled",
-            "sleep_live_activity: \(preferences.sleepLiveActivityEnabled)",
-            "feed_live_activity: \(preferences.feedLiveActivityEnabled)",
-            "home_widget: \(preferences.homeWidgetEnabled)",
-            "auto_night_hours: \(preferences.autoNightHoursEnabled)",
-            "haptics: \(preferences.hapticsEnabled)",
-            "brain_insights: \(preferences.brainInsightsEnabled)",
-            "mom_notes: \(preferences.momNotesEnabled)",
-            "theme: \(preferences.themePreference.rawValue)",
-            "locale: \(preferences.preferredLocale.rawValue)",
-            "active_events_count: \(activeEventsCount)",
-            "active_care_items_count: \(activeCareItemsCount)",
-            "active_care_entries_count: \(activeCareEntriesCount)",
-            "note: \(privacyNote)",
-        ].joined(separator: "\n")
+    public nonisolated func persistMetricKitDiagnosticData(
+        _ jsonData: Data,
+        recordedAt: Date = Date()
+    ) {
+        do {
+            let dirURL = try DatabaseLocator.defaultDiagnosticsDirectoryURL()
+            _ = try archiveLock.withLock {
+                try DiagnosticsArchiveStore.persistPayload(
+                    jsonData,
+                    in: dirURL,
+                    now: recordedAt,
+                    applyFileProtection: true
+                )
+            }
+        } catch {
+            logError(.storage, operation: "persistMetricKitPayload", error: error)
+        }
     }
 
-    @MainActor
-    public func buildZeroPIIDiagnosticBundle(
-        preferences: UserPreferences,
-        repository: (any EventRepository)?,
-        activeEventsCount: Int,
-        activeCareItemsCount: Int,
-        activeCareEntriesCount: Int
-    ) async -> String {
-        let queriedVersion = try? await repository?.schemaVersion()
-        return buildZeroPIIDiagnosticBundle(
-            preferences: preferences,
-            schemaVersion: queriedVersion,
-            activeEventsCount: activeEventsCount,
-            activeCareItemsCount: activeCareItemsCount,
-            activeCareEntriesCount: activeCareEntriesCount
-        )
+    public nonisolated func loadPersistedMetricKitSummaries() -> [MetricKitDiagnosticSummary] {
+        guard let dirURL = try? DatabaseLocator.defaultDiagnosticsDirectoryURL() else {
+            return []
+        }
+        let payloads = archiveLock.withLock {
+            DiagnosticsArchiveStore.loadPayloadDataNewestFirst(in: dirURL)
+        }
+        return payloads.compactMap { item in
+            MetricKitDiagnosticParser.summarize(data: item.data, fallbackDate: item.modifiedAtUtc)
+        }
     }
 
     private static func redactedErrorLabel(for error: Error) -> String {
@@ -191,6 +153,7 @@ extension DiagnosticsManager: MXMetricManagerSubscriber {
             hangCount += payload.hangDiagnostics?.count ?? 0
             cpuCount += payload.cpuExceptionDiagnostics?.count ?? 0
             diskCount += payload.diskWriteExceptionDiagnostics?.count ?? 0
+            persistMetricKitDiagnosticData(payload.jsonRepresentation(), recordedAt: payload.timeStampEnd)
         }
         lifecycle.info(
             "MetricKit diagnostic payloads received count=\(payloads.count, privacy: .private) crash=\(crashCount, privacy: .private) hang=\(hangCount, privacy: .private) cpu=\(cpuCount, privacy: .private) disk=\(diskCount, privacy: .private)"

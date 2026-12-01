@@ -73,7 +73,7 @@ ios/
 - **iOS File Protection & Backup Exclusion:** Parent directory uses POSIX `0o700`. Primary DB, WAL/SHM sidecars, and temporary export/import staging files enforce `FileProtectionType.complete` and `URLResourceValues.isExcludedFromBackup = true`.
 - **Schema `v2` (Atomic `v1 -> v2` Migration):** Adds `babies` (silently defaulting to 1 implicit unnamed baby for zero-migration multi-baby scaling), widens `events` (`baby_id`, `tummy_time`, `bottle_content`, `left_duration_sec`, `right_duration_sec`, `sleep_tags_json`, `stool_note`, `duration_min`, `note`, `legacy_source_id`), extends `active_sleep_draft` (`tags_json`), and adds `active_feed_draft`, `care_items`, `care_entries`, `outbox_ops`, and `sync_metadata`.
 - **Portable Backups & Legacy Web Import:** Supports versioned JSON v2 backups with optional `CryptoKit` AES-GCM passphrase encryption (PBKDF2-HMAC-SHA256) and opt-in one-way Legacy Web App JSON import with preview and atomic rollback.
-- **Zero-PII Observability:** `os.Logger` logs only structural codes/counts with `.private` redaction; `MetricKit` captures OS diagnostics with zero external SDKs.
+- **Zero-PII Observability:** `os.Logger` (`CoreDiagnosticsLog` + app loggers) logs only structural codes/counts with `privacy: .private` redaction; `MetricKit` persists redacted JSON payloads into a private backup-excluded `Diagnostics/` folder (`0o700`/`0o600`, `FileProtectionType.complete`, capped at `10` files / `2 MB`, wiped by `eraseAllData()`) alongside a last-24h `OSLogStore` excerpt (`<= 500` lines) for opt-in preview and `ShareLink` export.
 
 ## 4. Lock Screen Live Activities, Siri & Privacy-Safe Home Widgets
 

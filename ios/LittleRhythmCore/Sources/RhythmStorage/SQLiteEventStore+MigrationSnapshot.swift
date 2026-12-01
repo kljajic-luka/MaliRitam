@@ -68,6 +68,7 @@ extension SQLiteEventStore {
                 excludeFromBackup: excludeFromBackup
             )
             try atomicReplaceFile(at: finalURL, with: tempURL)
+            CoreDiagnosticsLog.preMigrationSnapshotCreated(fromVersion: fromVersion)
         } catch {
             try? fileManager.removeItem(at: tempURL)
             throw error
@@ -111,6 +112,7 @@ extension SQLiteEventStore {
                 try? fileManager.removeItem(at: sidecar)
             }
         }
+        CoreDiagnosticsLog.preMigrationSnapshotRestored()
         return latestSnapshot
     }
 

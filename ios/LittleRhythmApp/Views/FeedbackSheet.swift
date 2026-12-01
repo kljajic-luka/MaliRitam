@@ -19,11 +19,14 @@ public struct FeedbackSheet: View {
     @State private var selectedTopic: FeedbackTopic?
     @State private var optionalNote: String = ""
     @State private var includeAnonymousSummary: Bool = false
+    @State private var includeTechnicalDiagnostics: Bool = false
     @State private var isPreviewExpanded: Bool = false
     @State private var copiedConfirmation: Bool = false
     @State private var copyHapticCount: Int = 0
     @State private var copyResetTask: Task<Void, Never>?
     @State private var cachedSummary: AnonymousFeatureSummary?
+    @State private var cachedDiagnosticsBundle: String?
+    @State private var isLoadingDiagnostics: Bool = false
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -43,7 +46,8 @@ public struct FeedbackSheet: View {
             userNote: optionalNote,
             includeSummary: includeAnonymousSummary,
             summary: resolvedSummary,
-            locale: locale
+            locale: locale,
+            diagnosticsBundle: includeTechnicalDiagnostics ? cachedDiagnosticsBundle : nil
         )
     }
 
@@ -77,6 +81,17 @@ public struct FeedbackSheet: View {
             .task {
                 cachedSummary = store.buildAnonymousFeatureSummary()
                 await store.dismissHomeFeedbackPrompt()
+            }
+            .task(id: includeTechnicalDiagnostics) {
+                guard includeTechnicalDiagnostics else {
+                    isLoadingDiagnostics = false
+                    return
+                }
+                isLoadingDiagnostics = true
+                let loaded = await store.prepareZeroPIIDiagnosticBundle()
+                guard !Task.isCancelled else { return }
+                cachedDiagnosticsBundle = loaded
+                isLoadingDiagnostics = false
             }
             .onChange(of: includeAnonymousSummary) { _, isIncluded in
                 if isIncluded {
@@ -166,47 +181,16 @@ extension FeedbackSheet {
     }
 
     private func anonymousSummarySection(previewText: String) -> some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            Toggle(l10n.feedbackAttachSummaryToggle, isOn: $includeAnonymousSummary)
-                .tint(palette.accent)
-                .frame(minHeight: NotebookSpacing.minHitTarget)
-
-            Text(l10n.feedbackAttachSummaryCaption)
-                .font(.caption)
-                .foregroundStyle(palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if includeAnonymousSummary {
-                uxHealthSnapshotBox
-            }
-
-            NotebookHairlineDivider(palette: palette)
-
-            DisclosureGroup(isExpanded: $isPreviewExpanded) {
-                Text(previewText)
-                    .font(.footnote)
-                    .foregroundStyle(palette.primaryText)
-                    .lineSpacing(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
-                    .padding(NotebookSpacing.sm)
-                    .background(
-                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                            .fill(palette.elevatedSurface)
-                    )
-                    .padding(.top, NotebookSpacing.xs)
-            } label: {
-                Text(l10n.feedbackPreviewToggleTitle)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(palette.accent)
-                    .frame(minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
-            }
-            .tint(palette.accent)
-            .motion(.appear, value: isPreviewExpanded)
-        }
-        .motion(.select, value: includeAnonymousSummary)
-        .nurseryCard(palette: palette)
+        FeedbackAttachmentsCard(
+            l10n: l10n,
+            palette: palette,
+            previewText: previewText,
+            isLoadingDiagnostics: isLoadingDiagnostics,
+            includeAnonymousSummary: $includeAnonymousSummary,
+            includeTechnicalDiagnostics: $includeTechnicalDiagnostics,
+            isPreviewExpanded: $isPreviewExpanded,
+            uxHealthView: { uxHealthSnapshotBox }
+        )
     }
 
     private var uxHealthSnapshotBox: some View {

@@ -70,7 +70,8 @@ public enum FeedbackMessageBuilder {
         userNote: String?,
         includeSummary: Bool,
         summary: AnonymousFeatureSummary,
-        locale: AppLocale
+        locale: AppLocale,
+        diagnosticsBundle: String? = nil
     ) -> String {
         var lines: [String] = [
             locale == .srLatn ? "Mali Ritam — utisak" : "Little Rhythm — feedback"
@@ -92,6 +93,19 @@ public enum FeedbackMessageBuilder {
         if includeSummary {
             lines.append("")
             lines.append(formatAnonymousSummary(summary, locale: locale))
+        }
+
+        if let rawDiagnostics = diagnosticsBundle {
+            let trimmedDiagnostics = rawDiagnostics.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmedDiagnostics.isEmpty {
+                lines.append("")
+                let header =
+                    locale == .srLatn
+                    ? "Tehnička dijagnostika (bez ličnih podataka):"
+                    : "Technical diagnostics (no personal data):"
+                lines.append(header)
+                lines.append(trimmedDiagnostics)
+            }
         }
 
         return lines.joined(separator: "\n")

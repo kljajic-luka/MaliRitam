@@ -9,6 +9,7 @@ public struct StorageUnavailableView: View {
     let palette: NurseryPalette
 
     @State private var isRetrying: Bool = false
+    @State private var preparedDiagnosticsBundle: String?
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -84,7 +85,7 @@ public struct StorageUnavailableView: View {
                     .accessibilityIdentifier("storage.unavailable.retry")
                     .accessibilityHint(l10n.storageUnavailableRetryHint)
 
-                    ShareLink(item: store.buildZeroPIIDiagnosticBundle()) {
+                    ShareLink(item: preparedDiagnosticsBundle ?? store.buildZeroPIIDiagnosticBundle()) {
                         Text(l10n.storageUnavailableShareDiagnosticsAction)
                             .frame(maxWidth: .infinity)
                     }
@@ -105,12 +106,18 @@ public struct StorageUnavailableView: View {
         }
         .background(palette.background.ignoresSafeArea())
         .accessibilityIdentifier("storage.unavailable.screen")
+        .task {
+            preparedDiagnosticsBundle = await store.prepareZeroPIIDiagnosticBundle()
+        }
     }
 
     private func retryConnection() async {
         guard !isRetrying else { return }
         isRetrying = true
         defer { isRetrying = false }
-        _ = await store.retryPersistentStorageConnection()
+        let reconnected = await store.retryPersistentStorageConnection()
+        if !reconnected {
+            preparedDiagnosticsBundle = await store.prepareZeroPIIDiagnosticBundle()
+        }
     }
 }

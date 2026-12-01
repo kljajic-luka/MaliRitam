@@ -58,6 +58,39 @@ extension L10n {
         )
     }
 
+    public var feedbackAttachDiagnosticsToggle: String {
+        locale.localizedCopy(
+            "feedback.attachDiagnosticsToggle",
+            fallback: pick(
+                "Dodaj tehničku dijagnostiku (zapisi rada i padovi)",
+                "Attach technical diagnostics (logs & crash reports)"
+            )
+        )
+    }
+
+    public var feedbackAttachDiagnosticsCaption: String {
+        locale.localizedCopy(
+            "feedback.attachDiagnosticsCaption",
+            fallback: pick(
+                """
+                Samo verzija aplikacije, tehnički zapisi rada u poslednja 24 sata (sa skrivenim \
+                brojevima) i sažetak padova — bez imena, beleški i unosa o bebi.
+                """,
+                """
+                Only app version, last 24h technical logs (with private values redacted), and \
+                crash summaries — zero names, notes, or baby entries.
+                """
+            )
+        )
+    }
+
+    public var diagnosticsPreparingBundle: String {
+        locale.localizedCopy(
+            "diagnostics.preparingBundle",
+            fallback: pick("Priprema tehničkog izveštaja...", "Preparing technical report...")
+        )
+    }
+
     public var feedbackUxHealthPreviewTitle: String {
         pick(
             "14-dnevni pregled lakoće korišćenja (uključen u poruku)",

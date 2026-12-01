@@ -1429,6 +1429,20 @@ public final class AppStore {
         )
     }
 
+    public func prepareZeroPIIDiagnosticBundle() async -> String {
+        let activeEventsCount = history.filter { !$0.isDeleted }.count
+        let activeCareItemsCount = careItems.filter { !$0.isArchived }.count
+        let activeCareEntriesCount = careEntries.filter { !$0.isDeleted }.count
+
+        return await DiagnosticsManager.shared.prepareZeroPIIDiagnosticBundle(
+            preferences: preferences,
+            schemaVersion: currentSchemaVersion,
+            activeEventsCount: activeEventsCount,
+            activeCareItemsCount: activeCareItemsCount,
+            activeCareEntriesCount: activeCareEntriesCount
+        )
+    }
+
     public func eraseAllLocalData() async {
         guard canPersistUserWrites else { return }
         lastErrorMessage = nil
@@ -1441,6 +1455,7 @@ public final class AppStore {
             try await service.eraseAllData()
             DatabaseLocator.purgeTemporaryExportFiles()
             DatabaseLocator.purgeVisualExportTempFiles()
+            DatabaseLocator.purgeDiagnosticsFiles()
             pendingFirstLogSettle = false
             await liveActivity.endAll()
             await feedLiveActivity.endAll()

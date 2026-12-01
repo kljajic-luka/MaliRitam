@@ -88,6 +88,11 @@ extension SQLiteEventStore {
             try savePreferencesSync(preferences)
         }
         try reapplySidecarSecurityIfFileBacked()
+        CoreDiagnosticsLog.backupReplaceAllRestored(
+            eventsCount: events.count,
+            careItemsCount: careItems.count,
+            careEntriesCount: careEntries.count
+        )
     }
 
     public func eraseAllData() async throws {
@@ -116,8 +121,10 @@ extension SQLiteEventStore {
             PendingIntentSpool.purgeFile(
                 at: DatabaseLocator.pendingIntentSpoolURL(forDatabaseURL: databaseURL)
             )
+            DatabaseLocator.purgeDiagnosticsFiles(forDatabaseURL: databaseURL)
         }
         try reapplySidecarSecurityIfFileBacked()
+        CoreDiagnosticsLog.databaseErased()
     }
 
     private func clearAllTablesSync() throws {

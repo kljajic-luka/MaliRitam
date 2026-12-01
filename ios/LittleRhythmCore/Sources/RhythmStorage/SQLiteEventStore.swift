@@ -46,7 +46,9 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
                 handle.flatMap { String(cString: sqlite3_errmsg($0)) }
                 ?? "sqlite3_open_v2 failed (\(openResult))"
             if let handle { sqlite3_close_v2(handle) }
-            throw StorageError.openFailed(message)
+            let openError = StorageError.openFailed(message)
+            CoreDiagnosticsLog.databaseOpenFailed(error: openError)
+            throw openError
         }
         self.databaseHandle = openedDatabase
 
@@ -62,7 +64,12 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
                 applyFileProtection: applyFileProtection,
                 excludeFromBackup: excludeFromBackup
             )
+            CoreDiagnosticsLog.databaseOpened(
+                schemaVersion: Self.currentSchemaVersion,
+                excludeFromBackup: excludeFromBackup
+            )
         } catch {
+            CoreDiagnosticsLog.databaseOpenFailed(error: error)
             sqlite3_close_v2(openedDatabase)
             self.databaseHandle = nil
             throw error

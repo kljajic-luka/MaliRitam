@@ -19,10 +19,12 @@ extension SQLiteEventStore {
             return
         }
         if version > currentSchemaVersion {
-            throw StorageError.migrationFailed(
+            let error = StorageError.migrationFailed(
                 version: version,
                 detail: "Unsupported newer schema version \(version)"
             )
+            CoreDiagnosticsLog.migrationFailed(targetVersion: version, error: error)
+            throw error
         }
 
         if let databaseURL, version > 0 {
@@ -46,6 +48,7 @@ extension SQLiteEventStore {
                 try migrateV2ToV3(database)
             }
         }
+        CoreDiagnosticsLog.migrationCompleted(fromVersion: version, toVersion: currentSchemaVersion)
     }
 
     private static func migrateFreshDatabase(
