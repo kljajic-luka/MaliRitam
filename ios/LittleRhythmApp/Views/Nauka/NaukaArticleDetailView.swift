@@ -11,7 +11,7 @@ struct NaukaArticleDetailView: View {
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .body) private var readingLineSpacing: CGFloat = 5
+    @ScaledMetric(relativeTo: .body) private var readingLineSpacing: CGFloat = 7
 
     private var estimatedMinutes: Int {
         NaukaArticleCard.estimatedReadingMinutes(for: article, locale: locale)
@@ -43,13 +43,13 @@ struct NaukaArticleDetailView: View {
 
     private var headerBlock: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            metadataRow
-
             Text(article.title(for: locale))
                 .titleRounded(.title2, weight: .bold)
                 .foregroundStyle(palette.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+
+            metadataRow
 
             Text(article.summary(for: locale))
                 .font(.subheadline)
@@ -62,7 +62,7 @@ struct NaukaArticleDetailView: View {
     @ViewBuilder
     private var metadataRow: some View {
         let ageBadge = Text(l10n.scienceAgeTag(for: article.id))
-            .font(.caption.weight(.semibold))
+            .font(.footnote.weight(.semibold))
             .monospacedDigit()
             .foregroundStyle(palette.accent)
             .padding(.horizontal, NotebookSpacing.xs)
@@ -71,7 +71,7 @@ struct NaukaArticleDetailView: View {
 
         let readingTime = HStack(spacing: NotebookSpacing.xxs) {
             Image(systemName: "book.closed")
-                .font(.caption.weight(.regular))
+                .font(.footnote.weight(.regular))
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(palette.accent)
                 .accessibilityHidden(true)
@@ -119,8 +119,9 @@ struct NaukaArticleDetailView: View {
 
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 Text(l10n.scienceTakeawayTitle)
-                    .font(.caption.weight(.semibold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(palette.accent)
+                    .accessibilityAddTraits(.isHeader)
 
                 Text(article.takeaway(for: locale))
                     .font(.subheadline)
@@ -172,6 +173,7 @@ struct NaukaArticleDetailView: View {
                     Text(l10n.scienceOfficialReferencesTitle)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(palette.secondaryText)
+                        .accessibilityAddTraits(.isHeader)
 
                     VStack(spacing: 0) {
                         ForEach(Array(article.externalLinks.enumerated()), id: \.element.id) { idx, linkItem in

@@ -663,28 +663,4 @@ public enum SerbianFormatter {
         if hours == 0 { return "\(minutes) min" }
         return minutes == 0 ? "\(hours) h" : "\(hours) h \(minutes) min"
     }
-
-    /// Formats a strictly factual, judgement-free morning bubble line (`ADR-034`, Spec §6.1).
-    public static func formatMorningBubble(_ summary: MorningSummary, locale: AppLocale = .srLatn) -> String {
-        if let longest = summary.longestSleepSeconds {
-            let duration = formatCompactDuration(seconds: longest)
-            if summary.wakingsCount > 0 {
-                if locale == .srLatn {
-                    let w = formatPlural(count: summary.wakingsCount, one: "buđenje", few: "buđenja", many: "buđenja")
-                    return "Dobro jutro. Noćas \(w), najduži san \(duration)."
-                }
-                let w = summary.wakingsCount == 1 ? "1 waking" : "\(summary.wakingsCount) wakings"
-                return "Good morning. Last night: \(w), longest sleep \(duration)."
-            }
-            return locale == .srLatn
-                ? "Dobro jutro. Noćas najduži san \(duration)."
-                : "Good morning. Last night's longest sleep: \(duration)."
-        }
-        if locale == .srLatn {
-            let feeds = formatPlural(count: summary.nightFeedCount, one: "podoj", few: "podoja", many: "podoja")
-            return "Dobro jutro. Noćas \(feeds)."
-        }
-        let feeds = summary.nightFeedCount == 1 ? "1 feed" : "\(summary.nightFeedCount) feeds"
-        return "Good morning. Last night: \(feeds)."
-    }
 }

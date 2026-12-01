@@ -1,0 +1,78 @@
+{
+  "sourceLanguage": "sr-Latn",
+  "strings": {
+    "liveActivity.sleep.calmFinalFootnote": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exact time is in the app"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tačno vreme vidiš u aplikaciji"
+          }
+        }
+      }
+    },
+    "liveActivity.sleep.calmFinalHeadline": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleeping since %@ · over 8 h"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spava od %@ · više od 8 h"
+          }
+        }
+      }
+    },
+    "liveActivity.sleep.started": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleeping since %@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spava od %@"
+          }
+        }
+      }
+    },
+    "liveActivity.sleep.stop": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End sleep"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Završi san"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

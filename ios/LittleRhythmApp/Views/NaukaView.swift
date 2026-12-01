@@ -19,6 +19,7 @@ public struct NaukaView: View {
     }
 
     private var locale: AppLocale { store.preferences.preferredLocale }
+    private var articles: [ScienceArticle] { ScienceCatalog.articles }
 
     public var body: some View {
         ScrollView {
@@ -40,7 +41,7 @@ public struct NaukaView: View {
         }
         .ritamCanvasBackground(palette: palette)
         .navigationDestination(item: $selectedArticleId) { articleId in
-            if let article = ScienceCatalog.articles.first(where: { $0.id == articleId }) {
+            if let article = articles.first(where: { $0.id == articleId }) {
                 NaukaArticleDetailView(
                     article: article,
                     l10n: store.l10n,
@@ -95,22 +96,29 @@ public struct NaukaView: View {
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
 
-            VStack(spacing: 0) {
-                ForEach(Array(ScienceCatalog.articles.enumerated()), id: \.element.id) { idx, article in
-                    if idx > 0 {
-                        NotebookHairlineDivider(palette: palette)
-                    }
-                    NaukaArticleCard(
-                        article: article,
-                        l10n: store.l10n,
-                        locale: locale,
-                        palette: palette
-                    ) {
-                        selectedArticleId = article.id
+            if articles.isEmpty {
+                VStack(spacing: NotebookSpacing.xs) {
+                    MascotView(state: .reading, palette: palette, size: 88)
+                    Text(store.l10n.scienceEmptyArticles)
+                        .font(.body)
+                        .foregroundStyle(palette.secondaryText)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(articles.enumerated()), id: \.element.id) { idx, article in
+                        if idx > 0 {
+                            NotebookHairlineDivider(palette: palette)
+                        }
+                        NaukaArticleCard(article: article, l10n: store.l10n, locale: locale, palette: palette) {
+                            selectedArticleId = article.id
+                        }
                     }
                 }
+                .notebookLedgerSurface(palette: palette)
             }
-            .notebookLedgerSurface(palette: palette)
         }
     }
 

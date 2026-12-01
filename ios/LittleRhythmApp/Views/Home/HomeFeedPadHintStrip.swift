@@ -17,14 +17,14 @@ struct HomeFeedPadHintStrip: View {
                 .accessibilityHidden(true)
             Text(l10n.homeFeedPadHint)
                 .font(.footnote)
-                .foregroundStyle(palette.primaryText)
+                .foregroundStyle(palette.tintDelightInk)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let onDismiss {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(palette.secondaryText)
+                        .foregroundStyle(palette.tintDelightInk)
                         .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
                         .contentShape(Rectangle())
                 }

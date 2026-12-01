@@ -7,12 +7,6 @@ struct HomePinnedDockHeightKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
-/// Reports the rendered height of `RitamFloatingTabBar` so `RootView` clears pinned Home pads accurately.
-struct RitamFloatingTabBarHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
-}
-
 /// Groups floating Undo pill and tab bar in `GlassEffectContainer` on iOS 26 (`ADR-034`, Spec §3).
 struct RitamFloatingChromeContainer<Content: View>: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -29,13 +23,11 @@ struct RitamFloatingChromeContainer<Content: View>: View {
 
 /// Build #1 floating capsule tab bar (`ADR-034`, Spec §1, §3, §4, §6.1) consuming `tabPillAnimation`.
 struct RitamFloatingTabBar: View {
-    static let reservedBottomHeight: CGFloat = 76
-    static let defaultHeight: CGFloat = 64
-
     @Binding var selectedTab: MainTab
     let l10n: L10n
     let palette: NurseryPalette
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
     @Namespace private var tabPillNamespace
@@ -57,21 +49,34 @@ struct RitamFloatingTabBar: View {
 
     var body: some View {
         let tabMotion = MotionResolver.resolve(.tab, reduceMotion: reduceMotion, clock: clock)
-        HStack(spacing: NotebookSpacing.xxs) {
-            ForEach(items) { item in tabButton(item: item, pillAnimation: tabMotion.tabPillAnimation) }
-        }
-        .animation(tabMotion.tabPillAnimation, value: selectedTab)
-        .padding(NotebookSpacing.xxs)
-        .ritamFloatingSurface(palette: palette, in: Capsule())
-        .padding(.horizontal, NotebookSpacing.screenInset)
-        .padding(.bottom, NotebookSpacing.xs)
-        .background {
-            GeometryReader { proxy in
-                Color.clear.preference(key: RitamFloatingTabBarHeightKey.self, value: proxy.size.height)
+        let atAccessibilitySize = dynamicTypeSize.isAccessibilitySize
+        Group {
+            if atAccessibilitySize {
+                VStack(spacing: NotebookSpacing.xxs) {
+                    tabRow(items.prefix(2), animation: tabMotion.tabPillAnimation)
+                    tabRow(items.suffix(2), animation: tabMotion.tabPillAnimation)
+                }
+                .padding(NotebookSpacing.xxs)
+                .ritamFloatingSurface(
+                    palette: palette, in: RoundedRectangle(cornerRadius: NotebookSpacing.tileCornerRadius)
+                )
+            } else {
+                tabRow(items[...], animation: tabMotion.tabPillAnimation)
+                    .padding(NotebookSpacing.xxs)
+                    .ritamFloatingSurface(palette: palette)
             }
         }
+        .animation(tabMotion.tabPillAnimation, value: selectedTab)
+        .padding(.horizontal, NotebookSpacing.screenInset)
+        .padding(.bottom, NotebookSpacing.xs)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isTabBar)
+    }
+
+    private func tabRow(_ row: ArraySlice<TabItem>, animation: Animation?) -> some View {
+        HStack(spacing: NotebookSpacing.xxs) {
+            ForEach(row) { item in tabButton(item: item, pillAnimation: animation) }
+        }
     }
 
     private func tabButton(item: TabItem, pillAnimation: Animation?) -> some View {
@@ -81,22 +86,27 @@ struct RitamFloatingTabBar: View {
             withAnimation(pillAnimation) { selectedTab = item.id }
         } label: {
             VStack(spacing: 2) {
-                Image(systemName: isSelected ? "\(item.symbol).fill" : item.symbol)
-                    .font(.subheadline.weight(isSelected ? .semibold : .regular))
-                    .symbolRenderingMode(.hierarchical)
-                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                    .accessibilityHidden(true)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    Image(systemName: isSelected ? "\(item.symbol).fill" : item.symbol)
+                        .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                        .symbolRenderingMode(.hierarchical)
+                        .accessibilityHidden(true)
+                }
                 Text(item.title)
                     .font(.footnote.weight(isSelected ? .semibold : .medium))
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    .lineLimit(1).minimumScaleFactor(0.75)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(isSelected ? palette.tintDelightInk : palette.secondaryText)
-            .frame(maxWidth: .infinity, minHeight: 48).padding(.horizontal, NotebookSpacing.xxs)
+            .padding(.horizontal, NotebookSpacing.xxs)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
             .background { if isSelected { activePillBackground } }
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(item.title)
+        .accessibilityIdentifier("primary.tab.\(item.id)")
+        .accessibilityInputLabels([item.title])
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

@@ -1,19 +1,13 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Calm 2-step onboarding under 30 s (ADR-024 + ADR-027):
-/// 1) Circadian Welcome + local-only privacy promise (`sleeping` at 23:00–04:59, `wave` otherwise),
-/// 2) Optional nickname & birth date (`idle` mascot) with clear Skip -> Početna (plus one-time Feed-pad hint).
+/// A welcome with optional profile fields, followed by Home and its one-time feed-pad hint.
 public struct OnboardingView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.motionClock) private var clock
 
-    @State private var step: OnboardingStep = .welcome
-    @State private var isAdvancingForward = true
     @State private var nicknameDraft = ""
     @State private var includeBirthDate = false
     @State private var birthDateDraft = Date()
@@ -25,146 +19,96 @@ public struct OnboardingView: View {
     }
 
     private var l10n: L10n { store.l10n }
-    private var resolvedTabMotion: ResolvedMotion {
-        MotionResolver.resolve(.tab, reduceMotion: reduceMotion, clock: clock)
-    }
-
-    private var stepTransition: AnyTransition {
-        guard !reduceMotion else { return .opacity }
-        let offset = resolvedTabMotion.contentOffsetPoints
-        return .asymmetric(
-            insertion: .opacity.combined(with: .offset(x: isAdvancingForward ? offset : -offset)),
-            removal: .opacity.combined(with: .offset(x: isAdvancingForward ? -offset : offset))
-        )
-    }
-
     public var body: some View {
-        VStack(spacing: 0) {
-            topBar.padding(.horizontal, NotebookSpacing.screenInset)
-                .padding(.top, NotebookSpacing.sm).padding(.bottom, NotebookSpacing.xs)
-            if let errorMessage = store.lastErrorMessage {
-                InlineErrorBanner(
-                    message: errorMessage, closeTitle: l10n.closeAction,
-                    palette: palette, onDismiss: { store.dismissError() }
+        ScrollView {
+            VStack(spacing: NotebookSpacing.md) {
+                HStack {
+                    Spacer()
+                    languageMenu
+                }
+                if let errorMessage = store.lastErrorMessage {
+                    InlineErrorBanner(
+                        message: errorMessage, closeTitle: l10n.closeAction,
+                        palette: palette, onDismiss: { store.dismissError() }
+                    )
+                }
+                welcome
+                OnboardingProfileFields(
+                    nicknameDraft: $nicknameDraft, includeBirthDate: $includeBirthDate,
+                    birthDateDraft: $birthDateDraft, maxDate: store.currentNow, timeZone: store.currentTimeZone,
+                    l10n: l10n, palette: palette
                 )
-                .padding(.horizontal, NotebookSpacing.screenInset).padding(.bottom, NotebookSpacing.xs)
+                if dynamicTypeSize.isAccessibilitySize { actions }
             }
-            ScrollView {
-                stepContent.id(step).transition(stepTransition)
-                    .padding(.horizontal, NotebookSpacing.screenInset).padding(.vertical, NotebookSpacing.md)
+            .padding(.horizontal, NotebookSpacing.screenInset)
+            .padding(.vertical, NotebookSpacing.sm)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                actions
+                    .padding(.horizontal, NotebookSpacing.screenInset)
+                    .padding(.vertical, NotebookSpacing.xs)
+                    .background(palette.background)
             }
-            .animation(resolvedTabMotion.animation, value: step)
-            bottomActions.padding(.horizontal, NotebookSpacing.screenInset)
-                .padding(.top, NotebookSpacing.sm).padding(.bottom, NotebookSpacing.lg)
         }
         .ritamCanvasBackground(palette: palette)
-        .haptic(.selection, trigger: step)
         .onAppear { birthDateDraft = store.currentNow }
     }
 
-    @ViewBuilder
-    private var stepContent: some View {
-        switch step {
-        case .welcome:
-            OnboardingWelcomeStep(
-                l10n: l10n,
-                palette: palette,
-                now: store.currentNow,
-                timeZone: store.currentTimeZone
-            )
-        case .profile:
-            OnboardingProfileStep(
-                nicknameDraft: $nicknameDraft, includeBirthDate: $includeBirthDate,
-                birthDateDraft: $birthDateDraft, maxDate: store.currentNow,
-                l10n: l10n, palette: palette
-            )
-        }
-    }
-
-    @ViewBuilder
-    private var topBar: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                HStack {
-                    if step != .welcome { backButton }
-                    Spacer(minLength: NotebookSpacing.xs)
-                    languageMenu
-                }
-                stepIndicator
-            }
-        } else {
-            HStack(spacing: NotebookSpacing.sm) {
-                if step != .welcome {
-                    backButton
-                } else {
-                    Color.clear.frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)
-                }
-                Spacer(minLength: NotebookSpacing.xs)
-                stepIndicator
-                Spacer(minLength: NotebookSpacing.xs)
-                languageMenu
-            }
-        }
-    }
-
-    private var backButton: some View {
-        Button {
-            guard let previous = step.previous else { return }
-            isAdvancingForward = false
-            step = previous
-        } label: {
-            Image(systemName: "chevron.backward").font(.body.weight(.semibold)).foregroundStyle(palette.primaryText)
-                .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityLabel(l10n.onboardingBackAction).accessibilityIdentifier("onboarding.back")
-    }
-
-    private var stepIndicator: some View {
-        HStack(spacing: NotebookSpacing.xs) {
-            ForEach(OnboardingStep.allCases, id: \.self) { item in
-                Capsule().fill(item == step ? palette.accent : palette.border)
-                    .frame(width: item == step ? 20 : 6, height: 6)
-            }
-        }
-        .motion(.select, value: step).accessibilityHidden(true)
-    }
-
-    private var bottomActions: some View {
+    private var welcome: some View {
         VStack(spacing: NotebookSpacing.xs) {
-            if let nextStep = step.next {
-                primaryButton(title: l10n.onboardingContinueAction, id: "onboarding.next") {
-                    isAdvancingForward = true
-                    step = nextStep
-                }
-            } else {
-                primaryButton(title: l10n.onboardingStartAction, id: "onboarding.start") {
-                    Task { await finishOnboarding(saveProfile: true) }
-                }
-                .disabled(isFinishing)
-                Button {
-                    Task { await finishOnboarding(saveProfile: false) }
-                } label: {
-                    Text(l10n.onboardingSkipAction).font(.subheadline.weight(.semibold))
-                        .foregroundStyle(palette.secondaryText)
-                        .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressableButtonStyle()).disabled(isFinishing).accessibilityIdentifier("onboarding.skip")
+            MascotView(
+                state: .wave, palette: palette, size: dynamicTypeSize.isAccessibilitySize ? 88 : 136,
+                suppressContinuousMotion: true
+            )
+            Text(l10n.onboardingGiftHeadline)
+                .titleRounded(.largeTitle, weight: .bold)
+                .foregroundStyle(palette.primaryText)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("onboarding.headline")
+            VStack(spacing: NotebookSpacing.xxs) {
+                Text(l10n.onboardingGiftPrivacy)
+                Text(l10n.onboardingGiftNoAccounts)
             }
+            .font(.body.weight(.medium))
+            .foregroundStyle(palette.primaryText)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, NotebookSpacing.xs)
+            .background(palette.background)
         }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
     }
 
-    private func primaryButton(title: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Text(title) }
+    private var actions: some View {
+        VStack(spacing: NotebookSpacing.xxs) {
+            Button(l10n.onboardingStartAction) {
+                Task { await finishOnboarding(saveProfile: true) }
+            }
             .buttonStyle(
                 NurseryPrimaryButtonStyle(
-                    backgroundColor: palette.accent, foregroundColor: palette.onAccentText,
-                    minHeight: NotebookSpacing.actionRowMinHeight
+                    backgroundColor: palette.accent, foregroundColor: palette.onAccentText, minHeight: 58
                 )
             )
-            .accessibilityIdentifier(id)
+            .accessibilityIdentifier("onboarding.start")
+
+            Button {
+                Task { await finishOnboarding(saveProfile: false) }
+            } label: {
+                Text(l10n.onboardingSkipAction)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(palette.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableButtonStyle())
+            .accessibilityIdentifier("onboarding.skip")
+        }
+        .disabled(isFinishing)
     }
 
     private var languageMenu: some View {
@@ -181,6 +125,8 @@ public struct OnboardingView: View {
                 .overlay(chip.stroke(palette.border, lineWidth: 1))
         }
         .accessibilityLabel(l10n.settingsLanguageLabel)
+        .accessibilityValue(store.preferences.preferredLocale == .srLatn ? "Srpski (latinica)" : "English")
+        .accessibilityIdentifier("onboarding.language")
     }
 
     private func finishOnboarding(saveProfile: Bool) async {

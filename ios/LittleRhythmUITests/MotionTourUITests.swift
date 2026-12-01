@@ -82,11 +82,9 @@ final class MotionTourUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", "onboarding-light"]
         app.launch()
-        XCTAssertTrue(app.buttons["onboarding.next"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
         pauseForVideo(seconds: 1.4)
         try auditTab(app, screen: "motionTour.onboarding.welcome")
-        tapAndPause(app.buttons["onboarding.next"])
-        try auditTab(app, screen: "motionTour.onboarding.profile")
         tapAndPause(app.buttons["onboarding.skip"])
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
         tapAndPause(app.tabBars.buttons["Ritam"])
@@ -105,10 +103,9 @@ final class MotionTourUITests: XCTestCase {
             "-UIAccessibilityReduceMotionEnabled", "1",
         ]
         app.launch()
-        XCTAssertTrue(app.buttons["onboarding.next"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
         pauseForVideo(seconds: 0.8)
         try auditTab(app, screen: "motionTour.reduceMotion.onboarding")
-        tapAndPause(app.buttons["onboarding.next"])
         tapAndPause(app.buttons["onboarding.skip"])
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
         try auditTab(app, screen: "motionTour.reduceMotion.home")
@@ -124,11 +121,10 @@ final class MotionTourUITests: XCTestCase {
             "-UITestTimeZone", "Europe/Belgrade",
         ]
         app.launch()
-        XCTAssertTrue(elementContaining(in: app, text: "Tišina u 03:17").waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
         pauseForVideo(seconds: 1.2)
         try auditTab(app, screen: "wow.belgrade0317.welcome")
 
-        tapAndPause(app.buttons["onboarding.next"])
         tapAndPause(app.buttons["onboarding.skip"])
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
 

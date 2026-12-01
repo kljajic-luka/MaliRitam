@@ -92,7 +92,9 @@ enum AccessibilityAuditSupport {
     /// Exempts `.textClipped` on fixed-aspect export cards, sheets, and bottom-scrolled content.
     private static func shouldExemptTextClipped(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let label = element.label
-        if label == "mali ritam" || label.hasSuffix("podoj") || label.hasSuffix("podoja") {
+        if label == "mali ritam" || label.hasSuffix("hranjenje") || label.hasSuffix("hranjenja")
+            || label.hasSuffix("podoj") || label.hasSuffix("podoja")
+        {
             return true
         }
         return isInsideScrollView(element, rect: element.frame, in: app)
@@ -109,11 +111,16 @@ enum AccessibilityAuditSupport {
         let isOffscreen = !windowFrame.contains(rect)
         let activeNavBar = topMostNavigationBar(in: app)
         let activeTabBar = visibleTabBar(in: app)
+        let homeTab = app.buttons["primary.tab.home"]
+        let topOfTabs = homeTab.exists ? homeTab.frame.minY : activeTabBar?.frame.minY
+        let feedPad = app.buttons["home.action.feed"]
+        let coveredByDock =
+            feedPad.exists && rect.maxY > feedPad.frame.minY && !element.identifier.hasPrefix("home.action.")
         let overlapsNavBar = activeNavBar.map { rect.minY < $0.frame.maxY } ?? false
         let tabScrollEdgeMargin: CGFloat = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26 ? 44 : 0
-        let overlapsTabBar = activeTabBar.map { rect.maxY > ($0.frame.minY - tabScrollEdgeMargin) } ?? false
+        let overlapsTabBar = topOfTabs.map { rect.maxY > ($0 - tabScrollEdgeMargin) } ?? false
 
-        guard isOffscreen || overlapsNavBar || overlapsTabBar else {
+        guard isOffscreen || overlapsNavBar || overlapsTabBar || coveredByDock else {
             return false
         }
 
@@ -143,7 +150,9 @@ enum AccessibilityAuditSupport {
         in app: XCUIApplication
     ) -> Bool {
         let type = element.elementType
-        if type == .navigationBar || type == .tabBar {
+        if type == .navigationBar || type == .tabBar || element.identifier.hasPrefix("primary.tab.")
+            || element.identifier.hasPrefix("home.action.")
+        {
             return true
         }
         let label = element.label

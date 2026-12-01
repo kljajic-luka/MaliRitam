@@ -80,6 +80,7 @@ private struct SleepStopButton: View {
                 .overlay(shape.stroke(rim, lineWidth: isIncreased ? 1.0 : 0.5))
         }
         .buttonStyle(.plain)
+        .accessibilityInputLabels([SleepLockScreenText.neutralStopLabel(locale: locale)])
     }
 }
 

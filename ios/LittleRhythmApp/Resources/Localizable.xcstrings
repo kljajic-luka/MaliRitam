@@ -4578,10 +4578,11 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslednji podoj"
+            "value": "Poslednje hranjenje"
           }
         }
-      }
+      },
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off."
     },
     "home.danas.sideBoth": {
       "extractionState": "manual",
@@ -4850,17 +4851,19 @@
       }
     },
     "home.feedPadHint": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap here to log your first feed."
+            "value": "Tap Feed to log your first feed."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodirni ovde za prvi unos hranjenja."
+            "value": "Dodirni „Hranjenje“ za prvi unos."
           }
         }
       }
@@ -4879,7 +4882,8 @@
             "value": "Sakrij savet"
           }
         }
-      }
+      },
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off."
     },
     "home.hero.breast": {
       "localizations": {
@@ -5028,7 +5032,9 @@
             "value": "Dobro jutro. Noćas %@."
           }
         }
-      }
+      },
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual"
     },
     "home.morningBubble.longestSleepOnly": {
       "localizations": {
@@ -5044,25 +5050,13 @@
             "value": "Dobro jutro. Noćas najduži san %@."
           }
         }
-      }
+      },
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual"
     },
     "home.morningBubble.waking.few": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld wakings"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld buđenja"
-          }
-        }
-      }
-    },
-    "home.morningBubble.waking.many": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -5079,17 +5073,19 @@
       }
     },
     "home.morningBubble.waking.one": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 waking"
+            "value": "%lld waking"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 buđenje"
+            "value": "%lld buđenje"
           }
         }
       }
@@ -5108,7 +5104,9 @@
             "value": "Dobro jutro. Noćas %1$@, najduži san %2$@."
           }
         }
-      }
+      },
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual"
     },
     "home.recent.allEntries": {
       "localizations": {
@@ -5306,78 +5304,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Promeni"
-          }
-        }
-      }
-    },
-    "liveActivity.sleep.calmFinalFootnote": {
-      "comment": "Flagged for sr-Latn proofreader (Build #1 R3)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exact time is in the app"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tačno vreme vidiš u aplikaciji"
-          }
-        }
-      }
-    },
-    "liveActivity.sleep.calmFinalHeadline": {
-      "comment": "Flagged for sr-Latn proofreader (Build #1 R3)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sleeping since %@ · over 8 h"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spava od %@ · više od 8 h"
-          }
-        }
-      }
-    },
-    "liveActivity.sleep.started": {
-      "comment": "Flagged for sr-Latn proofreader (Build #1 R3)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sleeping since %@"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spava od %@"
-          }
-        }
-      }
-    },
-    "liveActivity.sleep.stop": {
-      "comment": "Flagged for sr-Latn proofreader (Build #1 R3)",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "End sleep"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Završi san"
           }
         }
       }
@@ -5939,7 +5865,8 @@
             "value": "Datum rođenja (opciono)"
           }
         }
-      }
+      },
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off."
     },
     "onboarding.profile.subtitle": {
       "extractionState": "manual",
@@ -5990,7 +5917,8 @@
             "value": "Preskoči za sada"
           }
         }
-      }
+      },
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off."
     },
     "onboarding.start": {
       "extractionState": "manual",
@@ -6007,7 +5935,8 @@
             "value": "Počni"
           }
         }
-      }
+      },
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off."
     },
     "onboarding.subtitle": {
       "extractionState": "manual",
@@ -8286,6 +8215,168 @@
           "stringUnit": {
             "state": "translated",
             "value": "· %@"
+          }
+        }
+      }
+    },
+    "onboarding.gift.headline": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A quiet home for your baby's rhythm."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirno mesto za bebin ritam."
+          }
+        }
+      }
+    },
+    "onboarding.gift.privacy": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything stays on your phone."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sve ostaje na tvom telefonu."
+          }
+        }
+      }
+    },
+    "onboarding.gift.name": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (optional)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ime (opciono)"
+          }
+        }
+      }
+    },
+    "home.morningBubble.waking.other": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld wakings"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld buđenja"
+          }
+        }
+      }
+    },
+    "home.morningBubble.feed.one": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld feed"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld hranjenje"
+          }
+        }
+      }
+    },
+    "home.morningBubble.feed.few": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld feeds"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld hranjenja"
+          }
+        }
+      }
+    },
+    "home.morningBubble.feed.other": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld feeds"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld hranjenja"
+          }
+        }
+      }
+    },
+    "nauka.empty.articles": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no articles right now."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trenutno nema tekstova."
+          }
+        }
+      }
+    },
+    "onboarding.gift.noAccounts": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No accounts, no ads."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez naloga, bez reklama."
           }
         }
       }
