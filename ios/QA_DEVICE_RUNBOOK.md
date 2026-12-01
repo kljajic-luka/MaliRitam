@@ -60,7 +60,7 @@ Install the free, open-source **[a-Shell](https://apps.apple.com/app/a-shell/id1
    - *(If your `a-Shell` OpenSSL build ever reports `Error loading legacy provider` or `unknown option -legacy`, run `openssl pkcs12 -export -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 -out apple-dist.p12 -inkey dist.key -in dist.pem` instead.)*
    - *(Why persistent `.p12`? It avoids Apple's Cloud-Managed signing `ITMS-90035` / `FB25351765` Unicode NFD bug for Serbian diacritics such as `Kljajić`, and the CI workflow verifies strict `codesign` + NFC `csreq` automatically before uploading.)*
 
-### 1.3 Download Both Explicit App Store Provisioning Profiles & Admin API Key (iPad Safari)
+### 1.3 Download Both Explicit App Store Provisioning Profiles & App Manager API Key (iPad Safari)
 1. **Provisioning Profile #1 (`com.kljaja.littlerhythm`):**
    - In **developer.apple.com -> Profiles -> `+` -> Distribution -> App Store Connect**.
    - App ID: **`com.kljaja.littlerhythm`** -> select your new **Apple Distribution** certificate -> Name: `MaliRitam_AppStore_App` -> **Generate -> Download**.
@@ -69,9 +69,9 @@ Install the free, open-source **[a-Shell](https://apps.apple.com/app/a-shell/id1
    - Repeat **Profiles -> `+` -> Distribution -> App Store Connect**.
    - App ID: **`com.kljaja.littlerhythm.widgets`** -> select the **same** Apple Distribution certificate -> Name: `MaliRitam_AppStore_Widgets` -> **Generate -> Download**.
    - Move it into **`On My iPad -> a-Shell -> lr-signing/`** and rename it `widgets.mobileprovision`.
-3. **App Store Connect Admin API Key:**
+3. **App Store Connect App Manager API Key (Least-Privilege Role — `ADR-022` / D5):**
    - Open **appstoreconnect.apple.com -> Users and Access -> Integrations -> App Store Connect API -> Team Keys -> `+`**.
-   - Name: `MaliRitam_GitHub_TestFlight`, Access: **`Admin`** -> **Generate**.
+   - Name: `MaliRitam_GitHub_TestFlight`, Access: **`App Manager`** *(do **not** select `Admin` — if you previously created an `Admin` key, revoke that `Admin` key in App Store Connect once the `App Manager` key is saved in GitHub Secrets)* -> **Generate**.
    - Copy the **Issuer ID** (top of page) and the new **Key ID**.
    - Tap **Download** *(Apple allows only one download!)* and move `AuthKey_<KEY_ID>.p8` into **`On My iPad -> a-Shell -> lr-signing/`**.
 
@@ -94,7 +94,7 @@ Open your GitHub repository in iPad Safari -> **Settings -> Secrets and variable
 | `BUILD_CERTIFICATE_PASSWORD` | The passphrase you set when creating `apple-dist.p12` |
 | `APP_PROVISION_PROFILE_BASE64` | Base64 output of `app.mobileprovision` (`com.kljaja.littlerhythm`) |
 | `WIDGET_PROVISION_PROFILE_BASE64` | Base64 output of `widgets.mobileprovision` (`com.kljaja.littlerhythm.widgets`) |
-| `ASC_KEY_ID` | 10-character Key ID from App Store Connect |
+| `ASC_KEY_ID` | 10-character Key ID from App Store Connect (`App Manager` key) |
 | `ASC_ISSUER_ID` | UUID Issuer ID from App Store Connect |
 | `ASC_PRIVATE_KEY_BASE64` | Base64 output of `AuthKey_<KEY_ID>.p8` |
 
@@ -102,12 +102,13 @@ Open your GitHub repository in iPad Safari -> **Settings -> Secrets and variable
 
 ### 1.5 Trigger Build #1 & Install on Your iPhone (1 Tap)
 1. Ensure GitHub Actions billing/quota is available (CI runs on a `$0` budget with macOS verification tiers manual-only; each TestFlight upload runs on `macos-26`).
-2. When you approve the upload after Apple Developer enrollment completes, **Build #1 is cut directly from `main`** (including the Calm Premium redesign per `ADR-024` — never from a separate freeze branch). In iPad Safari, open **GitHub -> Actions -> `TestFlight Cloud Upload (Mac-Free iPad Pipeline)` -> Run workflow**:
-   - Branch: **`main`**
+2. When you approve the upload after Apple Developer enrollment completes, **Build #1 is cut directly from `main`** (typically tagged `v1.0.0-beta.1` on `main` via `./scripts/release.sh` — never from a separate freeze branch). In iPad Safari, open **GitHub -> Actions -> `TestFlight Cloud Upload (Mac-Free iPad Pipeline)` -> Run workflow**:
+   - Use workflow from: **`main`** (or select a `v*` tag such as `v1.0.0-beta.1` directly)
+   - `release_tag`: enter **`v1.0.0-beta.1`** when running from `main` against a release tag *(or leave blank to build `main` / the selected tag directly)*
    - `build_number`: leave blank *(automatically uses `github.run_number` so every upload auto-increments without manual commits)*
    - `run_ui_smoke`: leave **`false`** *(keeps uploads fast & low-cost; flip to `true` when you want a Simulator smoke check before archiving)*
    - Tap **Run workflow**.
-3. Wait ~10–15 minutes for the green checkmark (each upload costs ~150 of the 3,000 monthly GitHub minutes; the workflow automatically checks secrets first, runs `lint-copy.py`, the Metal Toolchain install, `./scripts/gen-xcodeproj.sh`, `sips -g hasAlpha` icon check, `ZERO_LEAKS` binary audit, `codesign --verify --strict`, `ITMS-90035` NFC `csreq` check, and TestFlight upload).
+3. Wait ~10–15 minutes for the green checkmark (each upload costs ~150 of the 3,000 monthly GitHub minutes; the workflow checks secrets first, runs `lint-copy.py`, installs the Metal Toolchain, runs `./scripts/gen-xcodeproj.sh`, verifies `sips -g hasAlpha`, `ZERO_LEAKS` binary audit, `codesign --verify --strict`, `ITMS-90035` NFC `csreq` check, uploads via the **`App Manager`** API key, pushes an annotated **`build/<N>`** tag onto the exact built commit SHA, and prints Version / Build / SHA / Tag in the workflow Summary).
 4. Wait ~5–15 minutes for Apple TestFlight processing, then open **TestFlight** on your **iPhone** (and **iPad** to confirm iPhone-compatibility layout!) and tap **Install**.
 
 *(Because `ios/LittleRhythmApp/Info.plist` sets `ITSAppUsesNonExemptEncryption = NO`, TestFlight clears export compliance automatically without blocking every build.)*
