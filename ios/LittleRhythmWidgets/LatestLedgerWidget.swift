@@ -30,29 +30,37 @@ public struct LatestLedgerProvider: TimelineProvider {
         }
     }
 
+    /// One entry per minute keeps "Od hranjenja" accurate without a 1 Hz timer (Spec §6.6).
+    /// The app still reloads all timelines on every save, so new logs show at once.
     public func getTimeline(
         in context: Context,
         completion: @escaping @Sendable (Timeline<LatestLedgerEntry>) -> Void
     ) {
         Task {
-            let now = Date()
             let projection = try? await WidgetProjectionStore().read()
-            let entry = LatestLedgerEntry(date: now, projection: projection)
-            let nextRefresh =
-                Calendar.current.date(byAdding: .minute, value: 15, to: now)
-                ?? now.addingTimeInterval(15 * 60)
-            completion(Timeline(entries: [entry], policy: .after(nextRefresh)))
+            let entries = LedgerWidgetSchedule.entryDates(from: Date()).map {
+                LatestLedgerEntry(date: $0, projection: projection)
+            }
+            completion(Timeline(entries: entries, policy: .atEnd))
         }
     }
 }
 
-private struct WidgetNotebookPalette {
+/// Widget copy of the `NurseryTheme` tokens; `scripts/lint-copy.py` fails on any drift.
+/// Order matters for the lint: the night palette first, then the day palette.
+struct WidgetNotebookPalette {
     let background: Color
     let surface: Color
     let primaryText: Color
     let secondaryText: Color
     let accent: Color
     let border: Color
+    let tintFeed: Color
+    let tintFeedInk: Color
+    let tintDiaper: Color
+    let tintDiaperInk: Color
+    let tintSleep: Color
+    let tintSleepInk: Color
 
     static func resolve(for colorScheme: ColorScheme) -> WidgetNotebookPalette {
         if colorScheme == .dark {
@@ -62,7 +70,13 @@ private struct WidgetNotebookPalette {
                 primaryText: Color(red: 210.0 / 255.0, green: 206.0 / 255.0, blue: 196.0 / 255.0),  // #D2CEC4
                 secondaryText: Color(red: 168.0 / 255.0, green: 165.0 / 255.0, blue: 158.0 / 255.0),  // #A8A59E
                 accent: Color(red: 189.0 / 255.0, green: 179.0 / 255.0, blue: 218.0 / 255.0),  // #BDB3DA
-                border: Color(red: 44.0 / 255.0, green: 53.0 / 255.0, blue: 50.0 / 255.0)  // #2C3532
+                border: Color(red: 44.0 / 255.0, green: 53.0 / 255.0, blue: 50.0 / 255.0),  // #2C3532
+                tintFeed: Color(red: 42.0 / 255.0, green: 36.0 / 255.0, blue: 32.0 / 255.0),  // #2A2420
+                tintFeedInk: Color(red: 229.0 / 255.0, green: 195.0 / 255.0, blue: 166.0 / 255.0),  // #E5C3A6
+                tintDiaper: Color(red: 27.0 / 255.0, green: 36.0 / 255.0, blue: 32.0 / 255.0),  // #1B2420
+                tintDiaperInk: Color(red: 169.0 / 255.0, green: 201.0 / 255.0, blue: 180.0 / 255.0),  // #A9C9B4
+                tintSleep: Color(red: 32.0 / 255.0, green: 30.0 / 255.0, blue: 41.0 / 255.0),  // #201E29
+                tintSleepInk: Color(red: 189.0 / 255.0, green: 179.0 / 255.0, blue: 218.0 / 255.0)  // #BDB3DA
             )
         }
         return WidgetNotebookPalette(
@@ -71,183 +85,77 @@ private struct WidgetNotebookPalette {
             primaryText: Color(red: 45.0 / 255.0, green: 36.0 / 255.0, blue: 51.0 / 255.0),  // #2D2433
             secondaryText: Color(red: 94.0 / 255.0, green: 81.0 / 255.0, blue: 104.0 / 255.0),  // #5E5168
             accent: Color(red: 90.0 / 255.0, green: 61.0 / 255.0, blue: 107.0 / 255.0),  // #5A3D6B
-            border: Color(red: 230.0 / 255.0, green: 216.0 / 255.0, blue: 202.0 / 255.0)  // #E6D8CA
+            border: Color(red: 230.0 / 255.0, green: 216.0 / 255.0, blue: 202.0 / 255.0),  // #E6D8CA
+            tintFeed: Color(red: 251.0 / 255.0, green: 230.0 / 255.0, blue: 218.0 / 255.0),  // #FBE6DA
+            tintFeedInk: Color(red: 122.0 / 255.0, green: 53.0 / 255.0, blue: 24.0 / 255.0),  // #7A3518
+            tintDiaper: Color(red: 225.0 / 255.0, green: 239.0 / 255.0, blue: 231.0 / 255.0),  // #E1EFE7
+            tintDiaperInk: Color(red: 31.0 / 255.0, green: 91.0 / 255.0, blue: 69.0 / 255.0),  // #1F5B45
+            tintSleep: Color(red: 236.0 / 255.0, green: 232.0 / 255.0, blue: 245.0 / 255.0),  // #ECE8F5
+            tintSleepInk: Color(red: 75.0 / 255.0, green: 63.0 / 255.0, blue: 120.0 / 255.0)  // #4B3F78
         )
     }
 }
 
+/// Root view: picks the layout from the widget family, rendering mode and StandBy (Spec §6.6).
+/// Data comes only from the sanitized `WidgetProjection` (no name, notes, photos or `Dnevna nega`).
 public struct LatestLedgerWidgetEntryView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
+    @Environment(\.showsWidgetContainerBackground) private var showsContainerBackground
 
     let entry: LatestLedgerEntry
 
-    private var palette: WidgetNotebookPalette {
-        WidgetNotebookPalette.resolve(for: colorScheme)
+    private var surface: LedgerWidgetSurface {
+        if renderingMode == .accented { return .accented }
+        if renderingMode == .vibrant { return .vibrant }
+        return .fullColor
     }
 
-    private var locale: AppLocale {
+    private var style: LedgerWidgetStyle {
+        LedgerWidgetStyle(
+            palette: WidgetNotebookPalette.resolve(for: colorScheme),
+            presentation: LedgerWidgetPresentation.resolve(
+                surface: surface,
+                showsContainerBackground: showsContainerBackground
+            )
+        )
+    }
+
+    private var text: LedgerWidgetText {
+        let locale: AppLocale
         if let projection = entry.projection {
-            return projection.locale
+            locale = projection.locale
+        } else if let first = Locale.preferredLanguages.first, first.lowercased().hasPrefix("en") {
+            locale = .en
+        } else {
+            locale = .srLatn
         }
-        if let first = Locale.preferredLanguages.first, first.lowercased().hasPrefix("en") {
-            return .en
-        }
-        return .srLatn
-    }
-
-    private func pick(_ serbian: String, _ english: String) -> String {
-        locale == .srLatn ? serbian : english
+        return LedgerWidgetText(locale: locale, now: entry.date, timeZone: .current)
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: family == .systemSmall ? 6 : 8) {
-            HStack(spacing: 6) {
-                Image(systemName: "book.closed")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(palette.accent)
-                    .accessibilityHidden(true)
-                Text(pick("Poslednji zapisi", "Latest records"))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(palette.secondaryText)
-                    .lineLimit(1)
+        content
+            .fontDesign(.rounded)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .containerBackground(for: .widget) {
+                style.palette.background
             }
-
-            if let projection = entry.projection {
-                VStack(spacing: 0) {
-                    ledgerRow(
-                        label: pick("Hranjenje", "Feed"),
-                        icon: "drop",
-                        timestampText: formattedTimestamp(date: projection.lastFeedUtc)
-                    )
-
-                    Rectangle()
-                        .fill(palette.border)
-                        .frame(height: 1)
-
-                    ledgerRow(
-                        label: pick("Pelena", "Diaper"),
-                        icon: "leaf",
-                        timestampText: formattedTimestamp(date: projection.lastDiaperUtc)
-                    )
-
-                    Rectangle()
-                        .fill(palette.border)
-                        .frame(height: 1)
-
-                    ledgerRow(
-                        label: pick("Spavanje", "Sleep"),
-                        icon: "moon.zzz",
-                        timestampText: formattedSleepTimestamp(
-                            start: projection.lastCompletedSleepStartUtc,
-                            end: projection.lastCompletedSleepEndUtc
-                        )
-                    )
-                }
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(palette.surface)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(palette.border, lineWidth: 1)
-                )
-            } else {
-                Spacer(minLength: 2)
-                Text(pick("Uključi vidžet u Podešavanjima", "Enable widget in Settings"))
-                    .font(family == .systemSmall ? .caption : .subheadline)
-                    .foregroundStyle(palette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(palette.surface)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(palette.border, lineWidth: 1)
-                    )
-                Spacer(minLength: 2)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .containerBackground(for: .widget) {
-            palette.background
-        }
     }
 
     @ViewBuilder
-    private func ledgerRow(label: String, icon: String, timestampText: String) -> some View {
-        HStack(spacing: 6) {
-            if family == .systemMedium {
-                Image(systemName: icon)
-                    .font(.caption2)
-                    .foregroundStyle(palette.secondaryText)
-                    .accessibilityHidden(true)
+    private var content: some View {
+        if let projection = entry.projection {
+            if style.presentation.isStandBy {
+                LedgerStandByView(projection: projection, text: text, style: style)
+            } else if family == .systemMedium {
+                LedgerMediumView(projection: projection, text: text, style: style)
+            } else {
+                LedgerSmallView(projection: projection, text: text, style: style)
             }
-            Text(label)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(palette.secondaryText)
-                .lineLimit(1)
-
-            Spacer(minLength: 4)
-
-            Text(timestampText)
-                .font(.caption.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(timestampText == "—" ? palette.secondaryText : palette.primaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+        } else {
+            LedgerDisabledView(text: text, style: style, isSmall: family == .systemSmall)
         }
-        .padding(.horizontal, family == .systemSmall ? 8 : 10)
-        .padding(.vertical, family == .systemSmall ? 5 : 6)
-    }
-
-    private func formattedTimestamp(date: Date?) -> String {
-        guard let date else { return "—" }
-        let timeZone = TimeZone.current
-        let clock = SerbianFormatter.formatClock24(date, in: timeZone)
-        if family == .systemSmall {
-            let relative = SerbianFormatter.formatRelativeFreshness(from: date, to: entry.date, locale: locale)
-            let dayHeading = localizedDayHeading(for: date, timeZone: timeZone)
-            if dayHeading == (locale == .srLatn ? "Danas" : "Today") {
-                return clock
-            }
-            return relative.count <= 14 ? relative : "\(dayHeading) · \(clock)"
-        }
-        let dayHeading = localizedDayHeading(for: date, timeZone: timeZone)
-        return "\(dayHeading) · \(clock)"
-    }
-
-    private func formattedSleepTimestamp(start: Date?, end: Date?) -> String {
-        guard let anchor = end ?? start else { return "—" }
-        let timeZone = TimeZone.current
-        if family == .systemMedium, let start, let end {
-            let dayHeading = localizedDayHeading(for: end, timeZone: timeZone)
-            let startClock = SerbianFormatter.formatClock24(start, in: timeZone)
-            let endClock = SerbianFormatter.formatClock24(end, in: timeZone)
-            return "\(dayHeading) · \(startClock)–\(endClock)"
-        }
-        return formattedTimestamp(date: anchor)
-    }
-
-    private func localizedDayHeading(for date: Date, timeZone: TimeZone) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        let comps = calendar.dateComponents([.year, .month, .day], from: date)
-        let key = String(
-            format: "%04d-%02d-%02d",
-            comps.year ?? 1970,
-            comps.month ?? 1,
-            comps.day ?? 1
-        )
-        return SerbianFormatter.formatDayHeading(
-            for: key,
-            now: entry.date,
-            timeZone: timeZone,
-            locale: locale
-        )
     }
 }
 
