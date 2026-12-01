@@ -581,7 +581,7 @@ def check_cloudkit_and_hollow_tests(ios_root: Path, repo_root: Path, violations:
 PUBLIC_NUMERIC_LOG_RE = re.compile(
     r"\\\([^)\n]*(?:\.code\b|\berrorCode\b|\bstatusCode\b|\.count\b|\bcount\b|\bduration\w*\b|\bvolume\w*\b|\bminutes\b|\bseconds\b|\bschemaVersion\b|\bInt\s*\(|\bDouble\s*\()[^)\n]*privacy:\s*\.public\b"
 )
-PUBLIC_PRIVACY_SUFFIX_RE = re.compile(r",\s*privacy\s*:\s*\.public\s*$", re.S)
+PUBLIC_PRIVACY_SUFFIX_RE = re.compile(r",\s*privacy\s*:\s*\.public\b", re.S)
 CONSTANT_INTERPOLATION_RE = re.compile(r'^(?:"(?:\\.|[^"\\])*"|true|false|-?\d+(?:\.\d+)?)$', re.S)
 GRANDFATHERED_PUBLIC_LOG_INTERPOLATIONS = {
     ("ios/LittleRhythmApp/Diagnostics/DiagnosticsManager.swift", "token"): 1,
@@ -633,7 +633,7 @@ def check_public_log_interpolations_source(
                 f"{rel_path}:{lineno}: dynamic numeric/code value logged with 'privacy: .public' (must be 'privacy: .private')"
             )
 
-    active_budgets = GRANDFATHERED_PUBLIC_LOG_INTERPOLATIONS if budgets is None else budgets
+    active_budgets = dict(GRANDFATHERED_PUBLIC_LOG_INTERPOLATIONS) if budgets is None else budgets
     cleaned = _strip_swift(src, keep_strings=True)
     for lineno, inner in _extract_interpolations(cleaned):
         match = PUBLIC_PRIVACY_SUFFIX_RE.search(inner)

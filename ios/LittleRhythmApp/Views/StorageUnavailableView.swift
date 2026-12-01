@@ -85,19 +85,40 @@ public struct StorageUnavailableView: View {
                     .accessibilityIdentifier("storage.unavailable.retry")
                     .accessibilityHint(l10n.storageUnavailableRetryHint)
 
-                    ShareLink(item: preparedDiagnosticsBundle ?? store.buildZeroPIIDiagnosticBundle()) {
-                        Text(l10n.storageUnavailableShareDiagnosticsAction)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(
-                        NotebookSecondaryActionRowStyle(
-                            palette: palette,
-                            minHeight: NotebookSpacing.actionRowMinHeight,
-                            foregroundColor: palette.accent
+                    if let preparedDiagnosticsBundle {
+                        ShareLink(item: preparedDiagnosticsBundle) {
+                            Text(l10n.storageUnavailableShareDiagnosticsAction)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(
+                            NotebookSecondaryActionRowStyle(
+                                palette: palette,
+                                minHeight: NotebookSpacing.actionRowMinHeight,
+                                foregroundColor: palette.accent
+                            )
                         )
-                    )
-                    .accessibilityIdentifier("storage.unavailable.shareDiagnostics")
-                    .accessibilityHint(l10n.storageUnavailableShareDiagnosticsHint)
+                        .accessibilityIdentifier("storage.unavailable.shareDiagnostics")
+                        .accessibilityHint(l10n.storageUnavailableShareDiagnosticsHint)
+                    } else {
+                        Button {
+                        } label: {
+                            HStack(spacing: NotebookSpacing.xs) {
+                                ProgressView()
+                                Text(l10n.diagnosticsPreparingBundle)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(
+                            NotebookSecondaryActionRowStyle(
+                                palette: palette,
+                                minHeight: NotebookSpacing.actionRowMinHeight,
+                                foregroundColor: palette.accent
+                            )
+                        )
+                        .disabled(true)
+                        .accessibilityIdentifier("storage.unavailable.shareDiagnostics")
+                        .accessibilityHint(l10n.storageUnavailableShareDiagnosticsHint)
+                    }
                 }
             }
             .padding(.horizontal, NotebookSpacing.screenInset)

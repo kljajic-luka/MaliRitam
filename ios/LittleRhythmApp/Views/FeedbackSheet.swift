@@ -83,6 +83,7 @@ public struct FeedbackSheet: View {
                 await store.dismissHomeFeedbackPrompt()
             }
             .task(id: includeTechnicalDiagnostics) {
+                cachedDiagnosticsBundle = nil
                 guard includeTechnicalDiagnostics else {
                     isLoadingDiagnostics = false
                     return
@@ -241,6 +242,7 @@ extension FeedbackSheet {
                 )
             }
             .buttonStyle(PressableButtonStyle())
+            .disabled(includeTechnicalDiagnostics && isLoadingDiagnostics)
 
             Button {
                 copyFeedbackMessage(messageText)
@@ -261,6 +263,7 @@ extension FeedbackSheet {
                     foregroundColor: palette.accent
                 )
             )
+            .disabled(includeTechnicalDiagnostics && isLoadingDiagnostics)
             .motion(.select, value: copiedConfirmation)
             .haptic(.selection, trigger: copyHapticCount)
         }

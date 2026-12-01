@@ -138,7 +138,13 @@ public enum DiagnosticsArchiveStore {
             withIntermediateDirectories: true,
             attributes: attributes
         )
-        try? fileManager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directoryURL.path)
+        var existingDirAttributes: [FileAttributeKey: Any] = [.posixPermissions: 0o700]
+        #if os(iOS)
+        if applyFileProtection {
+            existingDirAttributes[.protectionKey] = FileProtectionType.complete
+        }
+        #endif
+        try? fileManager.setAttributes(existingDirAttributes, ofItemAtPath: directoryURL.path)
         try applyBackupExclusion(to: directoryURL)
     }
 
@@ -210,7 +216,7 @@ public enum DiagnosticsArchiveStore {
         var entries: [DiagnosticsArchiveEntry] = []
         for url in items where url.pathExtension.lowercased() == "json" {
             let values = try? url.resourceValues(forKeys: Set(keys))
-            guard values?.isRegularFile != false else { continue }
+            guard values?.isRegularFile == true else { continue }
             let byteCount =
                 values?.fileSize
                 ?? ((try? fileManager.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.intValue ?? 0)
