@@ -483,7 +483,11 @@ def check_retired_ui_colors(ios_root: Path, violations: list[str]) -> None:
 
 
 # Spec §2 (ADR-034): Night captions never go below 13 pt; app captions go through `.calmCaption(...)`.
-SMALL_CAPTION_RE = re.compile(r"(?:\.font|\.number)\(\s*\.caption2?\b")
+SMALL_CAPTION_RE = re.compile(
+    r"(?:\.font|\.number|\.titleRounded|\.heroNumber)\(\s*\.caption2?\b"
+    r"|\.system\(\s*\.caption2?\b|\bFont\.caption2?\b"
+)
+FIXED_SMALL_SIZE_RE = re.compile(r"\.system\(\s*size:\s*(\d+(?:\.\d+)?)\b")
 SMALL_CAPTION_EXEMPT = {"Typography.swift", "RitamExportCanvasViews.swift"}  # export image is never a Night screen
 
 
@@ -492,7 +496,9 @@ def check_night_caption_floor(ios_root: Path, violations: list[str]) -> None:
         if path.name in SMALL_CAPTION_EXEMPT:
             continue
         for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if SMALL_CAPTION_RE.search(line):
+            code = line.split("//", 1)[0]
+            small_fixed = any(float(m.group(1)) < 13 for m in FIXED_SMALL_SIZE_RE.finditer(code))
+            if SMALL_CAPTION_RE.search(code) or small_fixed:
                 violations.append(
                     f"{path.relative_to(ios_root)}:{lineno}: use .calmCaption(...) so Night captions stay >= 13 pt (Spec §2)"
                 )

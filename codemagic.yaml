@@ -234,7 +234,7 @@ workflows:
         script: |
           set -euo pipefail
           cd ios
-          rm -rf /tmp/LittleRhythm-Standard.xcresult /tmp/lr-attachments
+          rm -rf /tmp/LittleRhythm-Standard.xcresult /tmp/lr-attachments /tmp/LittleRhythm-AX5.xcresult /tmp/lr-attachments-ax5
           mkdir -p qa-artifacts/screenshots qa-artifacts/motion qa-artifacts/logs /tmp/lr-attachments
 
           STD_DEST="$(python3 - <<'PY'
@@ -361,13 +361,14 @@ workflows:
                       src = att_dir / exp
                       if src.exists() and exp.endswith(".png"):
                           name = human.split("_0_")[0] if "_0_" in human else human
-                          name = re.sub(r"[^A-Za-z0-9._-]+", "-", name.removesuffix(".png")).strip("-") or exp
+                          name = re.sub(r"[^A-Za-z0-9._-]+", "-", name.removesuffix(".png")).strip("-") or exp.removesuffix(".png")
                           shutil.copy2(src, out_dir / f"{name}.png")
           PY
           ls -la qa-artifacts/screenshots qa-artifacts/motion qa-artifacts/logs
           if [[ "$TEST_EXIT" -ne 0 ]]; then
             echo "xcodebuild test failed (exit $TEST_EXIT). Tail of log:" >&2
             tail -n 120 qa-artifacts/logs/xcodebuild-test.log >&2 || true
+            tail -n 40 qa-artifacts/logs/xcodebuild-test-ax5.log >&2 || true
           fi
           exit "$TEST_EXIT"
     artifacts:

@@ -63,8 +63,8 @@ enum AccessibilityAuditSupport {
                 caughtError = error
             }
         }
+        if let caughtError { throw caughtError }  // a timed-out pass reports nothing; the retry re-audits
         recordedFailures.append(contentsOf: failures)
-        if let caughtError { throw caughtError }
     }
 
     /// Exempts `.contrast` issues on scroll-obscured content, translucent system bars,
