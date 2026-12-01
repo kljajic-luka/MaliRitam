@@ -23,7 +23,8 @@ final class R9AccessibilityUITests: XCTestCase {
         dateToggle.tap()
         XCTAssertTrue(app.descendants(matching: .any)["onboarding.birthDate"].firstMatch.exists)
         dateToggle.tap()
-        try audit(app, screen: "r9.welcome.sr.day")
+        var auditFailures: [String] = []
+        try AccessibilityAuditSupport.audit(app, screen: "r9.welcome.sr.day", recordedFailures: &auditFailures)
         capture(app, named: "R9 welcome · sr-Latn · Day")
 
         scrollTo(name, in: app)
@@ -32,9 +33,11 @@ final class R9AccessibilityUITests: XCTestCase {
         start.tap()
         XCTAssertTrue(app.staticTexts["Sunce"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.exists)
+        XCTAssertTrue(auditFailures.isEmpty, auditFailures.joined(separator: "\n"))
     }
 
     func testAX5WelcomeHomeAndReaderInBothLanguages() throws {
+        var auditFailures: [String] = []
         for (english, scenario) in [(false, "onboarding-light"), (true, "onboarding-dark")] {
             let language = english ? "en.night" : "sr.day"
             let app = launch(scenario, largeType: true)
@@ -43,10 +46,13 @@ final class R9AccessibilityUITests: XCTestCase {
                 app.buttons["English"].tap()
                 XCTAssertTrue(app.staticTexts["A quiet home for your baby's rhythm."].waitForExistence(timeout: 5))
             }
+            XCTAssertGreaterThan(app.staticTexts["onboarding.headline"].frame.height, 100)
             capture(app, named: "R9 welcome · AX5 · \(language)")
             let skip = app.buttons["onboarding.skip"]
             scrollTo(skip, in: app)
-            try audit(app, screen: "r9.welcome.ax5.\(language)")
+            try AccessibilityAuditSupport.audit(
+                app, screen: "r9.welcome.ax5.\(language)", recordedFailures: &auditFailures
+            )
             skip.tap()
 
             let feedPad = app.buttons["home.action.feed"]
@@ -59,7 +65,9 @@ final class R9AccessibilityUITests: XCTestCase {
             }
             XCTAssertLessThan(feedPad.frame.maxY, diaperPad.frame.minY)
             XCTAssertLessThan(diaperPad.frame.maxY, sleepPad.frame.minY)
-            try audit(app, screen: "r9.home.ax5.\(language)")
+            try AccessibilityAuditSupport.audit(
+                app, screen: "r9.home.ax5.\(language)", recordedFailures: &auditFailures
+            )
             capture(app, named: "R9 Home · AX5 · \(language)")
 
             let science = app.tabBars.buttons[english ? "Science" : "Nauka"]
@@ -67,14 +75,19 @@ final class R9AccessibilityUITests: XCTestCase {
             science.tap()
             let article = app.buttons["nauka.article.fenton"]
             scrollTo(article, in: app)
-            try audit(app, screen: "r9.nauka.ax5.\(language)")
+            try AccessibilityAuditSupport.audit(
+                app, screen: "r9.nauka.ax5.\(language)", recordedFailures: &auditFailures
+            )
             article.tap()
             let reader = app.descendants(matching: .any)["nauka.reader.fenton"].firstMatch
             XCTAssertTrue(reader.waitForExistence(timeout: 5))
-            try audit(app, screen: "r9.reader.ax5.\(language)")
+            try AccessibilityAuditSupport.audit(
+                app, screen: "r9.reader.ax5.\(language)", recordedFailures: &auditFailures
+            )
             capture(app, named: "R9 reader · AX5 · \(language)")
             app.terminate()
         }
+        XCTAssertTrue(auditFailures.isEmpty, auditFailures.joined(separator: "\n"))
     }
 
     private func launch(_ scenario: String, largeType: Bool = false) -> XCUIApplication {
@@ -96,16 +109,11 @@ final class R9AccessibilityUITests: XCTestCase {
 
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
         let scroll = app.scrollViews.firstMatch
-        for _ in 0..<24 where !element.isHittable {
+        for _ in 0..<24 {
+            if element.isHittable { return }
             scroll.swipeUp(velocity: .slow)
         }
         XCTAssertTrue(element.isHittable, element.debugDescription)
-    }
-
-    private func audit(_ app: XCUIApplication, screen: String) throws {
-        var failures: [String] = []
-        try AccessibilityAuditSupport.audit(app, screen: screen, recordedFailures: &failures)
-        XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
     }
 
     private func capture(_ app: XCUIApplication, named name: String) {

@@ -68,8 +68,8 @@ public struct OnboardingView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("onboarding.headline")
             Text(l10n.onboardingGiftPrivacy)
-                .font(.subheadline)
-                .foregroundStyle(palette.secondaryText)
+                .font(.body)
+                .foregroundStyle(palette.primaryText)
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)

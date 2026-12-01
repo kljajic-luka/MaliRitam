@@ -1,5 +1,6 @@
 import LittleRhythmCore
 import SwiftUI
+
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -16,7 +17,11 @@ public struct LittleRhythmApp: App {
 
     public var body: some Scene {
         WindowGroup {
+            #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
+            RootView(store: store).modifier(UITestAccessibilityOverrides())
+            #else
             RootView(store: store)
+            #endif
         }
     }
 
