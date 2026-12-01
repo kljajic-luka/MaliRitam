@@ -86,6 +86,10 @@ enum AccessibilityAuditSupport {
         if label == "—" || label == "Danas" || label.hasSuffix(" h") || label.hasSuffix(" min") {
             return true
         }
+        // The dock's first-log hint moves into the scroll view at AX3+ by design (HomeView); R9 AX5 tests cover it.
+        if label == "Dodirni „Hranjenje“ za prvi unos." || label == "Tap Feed to log your first feed." {
+            return true
+        }
         return isInsideScrollView(element, rect: element.frame, in: app)
     }
 
@@ -113,9 +117,7 @@ enum AccessibilityAuditSupport {
         let activeTabBar = visibleTabBar(in: app)
         let homeTab = app.buttons["primary.tab.home"]
         let topOfTabs = homeTab.exists ? homeTab.frame.minY : activeTabBar?.frame.minY
-        let feedPad = app.buttons["home.action.feed"]
-        let coveredByDock =
-            feedPad.exists && rect.maxY > feedPad.frame.minY && !element.identifier.hasPrefix("home.action.")
+        let coveredByDock = dockTop(in: app).map { rect.maxY > $0 && !isDockElement(element) } ?? false
         let overlapsNavBar = activeNavBar.map { rect.minY < $0.frame.maxY } ?? false
         let tabScrollEdgeMargin: CGFloat = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26 ? 44 : 0
         let overlapsTabBar = topOfTabs.map { rect.maxY > ($0 - tabScrollEdgeMargin) } ?? false
@@ -133,6 +135,19 @@ enum AccessibilityAuditSupport {
         }
 
         return isInsideScrollView(element, rect: rect, in: app)
+    }
+
+    /// Top of the pinned Home log dock: the first-log hint strip when shown, else the pads (minus the dock inset).
+    private static func dockTop(in app: XCUIApplication) -> CGFloat? {
+        let feedPad = app.buttons["home.action.feed"]
+        guard feedPad.exists else { return nil }
+        let hint = app.descendants(matching: .any)["home.feedPadHint"].firstMatch
+        let hintInDock = hint.exists && hint.frame.maxY <= feedPad.frame.minY + 1 && hint.frame.maxY > feedPad.frame.minY - 24
+        return (hintInDock ? hint.frame.minY : feedPad.frame.minY) - 8
+    }
+
+    private static func isDockElement(_ element: XCUIElement) -> Bool {
+        element.identifier.hasPrefix("home.action.") || element.identifier.hasPrefix("home.feedPadHint")
     }
 
     private static func topMostNavigationBar(in app: XCUIApplication) -> XCUIElement? {

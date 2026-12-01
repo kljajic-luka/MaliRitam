@@ -27,10 +27,10 @@ final class MotionTourUITests: XCTestCase {
         exerciseHomeFeedAndNursing(app, danasBlock: danasBlock)
 
         for (label, screen) in [
-            ("Ritam", "motionTour.ritam"), ("Nauka", "motionTour.nauka"),
-            ("Zapisi", "motionTour.zapisi"), ("Početna", "motionTour.homeReturn"),
+            ("rhythm", "motionTour.ritam"), ("science", "motionTour.nauka"),
+            ("history", "motionTour.zapisi"), ("home", "motionTour.homeReturn"),
         ] {
-            let tabButton = app.tabBars.buttons[label]
+            let tabButton = app.buttons["primary.tab.\(label)"]
             XCTAssertTrue(tabButton.waitForExistence(timeout: 5))
             tabButton.tap()
             pauseForVideo()
@@ -38,7 +38,7 @@ final class MotionTourUITests: XCTestCase {
         }
 
         // Exercise Ritam hero clock draw-in, custom sliding day strip, and center-summary segments sheet
-        app.tabBars.buttons["Ritam"].tap()
+        app.buttons["primary.tab.rhythm"].tap()
         pauseForVideo()
         tapAndPause(app.buttons["ritam.day.1"])
         tapAndPause(app.buttons["ritam.day.0"])
@@ -49,7 +49,7 @@ final class MotionTourUITests: XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
         try auditTab(app, screen: "motionTour.ritamSegments")
         tapAndPause(app.buttons["Zatvori"].firstMatch)
-        app.tabBars.buttons["Zapisi"].tap()
+        app.buttons["primary.tab.history"].tap()
         pauseForVideo()
         XCTAssertTrue(app.buttons["zapisi.row.menu"].firstMatch.waitForExistence(timeout: 5))
         tapAndPause(app.buttons["zapisi.filter.sleep"])
@@ -87,9 +87,9 @@ final class MotionTourUITests: XCTestCase {
         try auditTab(app, screen: "motionTour.onboarding.welcome")
         tapAndPause(app.buttons["onboarding.skip"])
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
-        tapAndPause(app.tabBars.buttons["Ritam"])
+        tapAndPause(app.buttons["primary.tab.rhythm"])
         try auditTab(app, screen: "motionTour.empty.ritam")
-        tapAndPause(app.tabBars.buttons["Zapisi"])
+        tapAndPause(app.buttons["primary.tab.history"])
         try auditTab(app, screen: "motionTour.empty.zapisi")
         let summary = "Mascot MotionTour accessibility issues:\n" + recordedAuditFailures.joined(separator: "\n")
         XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
@@ -134,7 +134,7 @@ final class MotionTourUITests: XCTestCase {
         waitUntilAbsent(app.staticTexts["Hranjenje je sačuvano"], timeout: 5)
         try auditTab(app, screen: "wow.firstLogSettle")
 
-        tapAndPause(app.tabBars.buttons["Ritam"])
+        tapAndPause(app.buttons["primary.tab.rhythm"])
         pauseForVideo(seconds: 1.0)
         try auditTab(app, screen: "wow.ritamSolarRim")
 
