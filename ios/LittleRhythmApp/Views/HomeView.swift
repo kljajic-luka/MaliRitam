@@ -16,6 +16,8 @@ public struct HomeView: View {
     let onOpenUtility: (UtilitySheetKind) -> Void
     let onToggleTheme: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @State private var hasAppeared = HomeLaunchAppearanceState.hasAnimatedFirstAppear
     @State private var insightIndex = 0
     @State private var isBrainInsightExpanded = true
@@ -111,6 +113,11 @@ public struct HomeView: View {
                     summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
                 )
                 .homeAppearStagger(index: 0, isVisible: hasAppeared)
+                if dynamicTypeSize >= .accessibility3, store.shouldShowFeedPadHint {
+                    HomeFeedPadHintStrip(l10n: l10n, palette: palette) {
+                        Task { await store.markFeedPadHintSeen() }
+                    }
+                }
                 HomeDanasBlock(summary: summary, l10n: l10n, palette: palette)
                     .homeAppearStagger(index: 1, isVisible: hasAppeared)
                 HomeRecentEntriesSection(store: store, palette: palette, now: now, timeZone: timeZone, locale: locale)
@@ -160,7 +167,8 @@ public struct HomeView: View {
     private var pinnedLogPads: some View {
         HomeQuickCaptureActions(
             hasActiveSleep: store.home.activeSleep != nil, hasActiveFeed: store.home.activeFeed != nil,
-            suggestedNextBreastSide: store.suggestedNextBreastSide, showFeedPadHint: store.shouldShowFeedPadHint,
+            suggestedNextBreastSide: store.suggestedNextBreastSide,
+            showFeedPadHint: dynamicTypeSize < .accessibility3 && store.shouldShowFeedPadHint,
             isSubmitting: store.isSubmitting, l10n: l10n, palette: palette,
             onOpenCapture: { kind in
                 if kind == .feed { Task { await store.markFeedPadHintSeen() } }

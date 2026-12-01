@@ -40,13 +40,8 @@ public struct RootView: View {
         if hasOverride || store.preferences.themePreference != .system { return palette.colorScheme }
         return (resolvedTheme == .night && !effectiveSystemIsDark) ? .dark : nil
     }
-    private var floatingTabBarClearance: CGFloat {
-        max(RitamFloatingTabBar.reservedBottomHeight, floatingTabBarHeight)
-    }
-
-    private var homeUndoBottomClearance: CGFloat {
-        let delta = (floatingTabBarClearance - floatingTabBarHeight) + NotebookSpacing.sm
-        return max(0, delta + homePinnedDockHeight - NotebookSpacing.xs)
+    private var undoBottomClearance: CGFloat {
+        floatingTabBarHeight + (store.selectedTab == .home ? homePinnedDockHeight : 0)
     }
     private var hasOpenSheet: Bool {
         activeCaptureSheet != nil || activeUtilitySheet != nil || isRhythmSegmentsSheetPresented
@@ -123,29 +118,21 @@ public struct RootView: View {
 
     private var mainShell: some View {
         let tabMotion = MotionResolver.resolve(.tab, reduceMotion: reduceMotion, clock: store.clock)
-        return ZStack(alignment: .bottom) {
+        return RitamFloatingChromeContainer {
             selectedTabView
                 .id(store.selectedTab).transition(.opacity)
                 .animation(tabMotion.animation, value: store.selectedTab)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    Color.clear.frame(height: floatingTabBarClearance).accessibilityHidden(true)
-                }
                 .onPreferenceChange(HomePinnedDockHeightKey.self) { homePinnedDockHeight = $0 }
-
-            RitamFloatingChromeContainer {
-                VStack(spacing: NotebookSpacing.xs) {
-                    UndoToastHost(
-                        store: store, palette: palette,
-                        bottomClearanceOverride: store.selectedTab == .home ? homeUndoBottomClearance : 0
-                    )
-                    .zIndex(999)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
                     RitamFloatingTabBar(selectedTab: $store.selectedTab, l10n: l10n, palette: palette)
+                        .onPreferenceChange(RitamFloatingTabBarHeightKey.self) { height in
+                            if height > 0 { floatingTabBarHeight = height }
+                        }
                 }
-            }
-            .onPreferenceChange(RitamFloatingTabBarHeightKey.self) { height in
-                if height > 0 { floatingTabBarHeight = height }
-            }
+                .overlay(alignment: .bottom) {
+                    UndoToastHost(store: store, palette: palette, bottomClearanceOverride: undoBottomClearance)
+                }
         }
         .haptic(.tabChange, trigger: store.selectedTab)
     }

@@ -11,11 +11,13 @@ extension L10n {
     var onboardingGiftPrivacy: String {
         locale.localizedCopy(
             "onboarding.gift.privacy",
-            fallback: pick(
-                "Sve ostaje na tvom telefonu. Bez naloga, bez reklama.",
-                "Everything stays on your phone. No accounts, no ads."
-            )
+            fallback: pick("Sve ostaje na tvom telefonu.", "Everything stays on your phone.")
         )
+    }
+
+    var onboardingGiftNoAccounts: String {
+        locale.localizedCopy(
+            "onboarding.gift.noAccounts", fallback: pick("Bez naloga, bez reklama.", "No accounts, no ads."))
     }
 
     var onboardingGiftName: String {

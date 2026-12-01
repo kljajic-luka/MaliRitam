@@ -29,7 +29,6 @@ struct RitamFloatingChromeContainer<Content: View>: View {
 
 /// Build #1 floating capsule tab bar (`ADR-034`, Spec §1, §3, §4, §6.1) consuming `tabPillAnimation`.
 struct RitamFloatingTabBar: View {
-    static let reservedBottomHeight: CGFloat = 76
     static let defaultHeight: CGFloat = 64
 
     @Binding var selectedTab: MainTab

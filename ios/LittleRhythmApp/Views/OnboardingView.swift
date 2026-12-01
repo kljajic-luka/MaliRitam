@@ -67,9 +67,15 @@ public struct OnboardingView: View {
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("onboarding.headline")
-            Text(l10n.onboardingGiftPrivacy)
-                .font(.body)
-                .foregroundStyle(palette.primaryText)
+            VStack(spacing: NotebookSpacing.xxs) {
+                Text(l10n.onboardingGiftPrivacy)
+                Text(l10n.onboardingGiftNoAccounts)
+            }
+            .font(.body.weight(.medium))
+            .foregroundStyle(palette.primaryText)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, NotebookSpacing.xs)
+            .background(palette.background)
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)

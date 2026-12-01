@@ -59,8 +59,9 @@ final class R9AccessibilityUITests: XCTestCase {
             XCTAssertTrue(feedPad.waitForExistence(timeout: 8))
             let diaperPad = app.buttons["home.action.diaper"]
             let sleepPad = app.buttons["home.action.sleep"]
+            capture(app, named: "R9 Home · AX5 · \(language)")
             for pad in [feedPad, diaperPad, sleepPad] {
-                XCTAssertTrue(pad.isHittable)
+                XCTAssertTrue(pad.isHittable, "\(pad.identifier) \(pad.frame)")
                 XCTAssertGreaterThanOrEqual(pad.frame.height, 64)
             }
             XCTAssertLessThan(feedPad.frame.maxY, diaperPad.frame.minY)
@@ -68,10 +69,9 @@ final class R9AccessibilityUITests: XCTestCase {
             try AccessibilityAuditSupport.audit(
                 app, screen: "r9.home.ax5.\(language)", recordedFailures: &auditFailures
             )
-            capture(app, named: "R9 Home · AX5 · \(language)")
 
             let science = app.tabBars.buttons[english ? "Science" : "Nauka"]
-            XCTAssertTrue(science.isHittable)
+            XCTAssertTrue(science.isHittable, "Science tab: \(science.frame)")
             science.tap()
             let article = app.buttons["nauka.article.fenton"]
             scrollTo(article, in: app)

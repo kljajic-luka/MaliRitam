@@ -7876,13 +7876,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything stays on your phone. No accounts, no ads."
+            "value": "Everything stays on your phone."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sve ostaje na tvom telefonu. Bez naloga, bez reklama."
+            "value": "Sve ostaje na tvom telefonu."
           }
         }
       }
@@ -7991,6 +7991,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trenutno nema tekstova."
+          }
+        }
+      }
+    },
+    "onboarding.gift.noAccounts": {
+      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No accounts, no ads."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez naloga, bez reklama."
           }
         }
       }
