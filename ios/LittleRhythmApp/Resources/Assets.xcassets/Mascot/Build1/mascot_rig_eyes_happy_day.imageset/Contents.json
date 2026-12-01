@@ -1,0 +1,18 @@
+{
+  "images": [
+    {
+      "filename": "mascot_rig_eyes_happy_day@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "mascot_rig_eyes_happy_day@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
