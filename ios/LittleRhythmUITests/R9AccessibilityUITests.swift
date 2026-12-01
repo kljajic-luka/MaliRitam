@@ -128,6 +128,7 @@ final class R9AccessibilityUITests: XCTestCase {
     ) throws {
         app.buttons["primary.tab.rhythm"].tap()
         let today = app.buttons["ritam.day.0"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
         scrollTo(today, in: app)
         XCTAssertGreaterThanOrEqual(today.frame.height, 44)
         try audit(
@@ -150,16 +151,37 @@ final class R9AccessibilityUITests: XCTestCase {
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication, maxY: CGFloat? = nil) {
         let scroll = app.scrollViews.firstMatch
         var previousMinY = element.exists ? element.frame.minY : CGFloat.nan
+        var stalledCount = 0
         for _ in 0..<24 {
             let clearOfDock = maxY.map { element.frame.maxY <= $0 } ?? true
             if element.isHittable && clearOfDock { return }
             let scrollDown = element.exists && element.frame.minY < scroll.frame.minY + 40
-            let startPoint = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: scrollDown ? 0.30 : 0.70))
-            let endPoint = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: scrollDown ? 0.70 : 0.28))
-            startPoint.press(forDuration: 0.01, thenDragTo: endPoint)
+            if scrollDown {
+                scroll.swipeDown(velocity: .default)
+            } else {
+                switch stalledCount % 3 {
+                case 0:
+                    scroll.swipeUp(velocity: .default)
+                case 1:
+                    let centerButton = app.buttons["ritam.clock.centerSummary"]
+                    let start =
+                        centerButton.exists && centerButton.isHittable
+                        ? centerButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                        : scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.35))
+                    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
+                    start.press(forDuration: 0.01, thenDragTo: end)
+                default:
+                    let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.85))
+                    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.25))
+                    start.press(forDuration: 0.01, thenDragTo: end)
+                }
+            }
             let currentMinY = element.exists ? element.frame.minY : CGFloat.nan
-            if !previousMinY.isNaN && !currentMinY.isNaN && abs(currentMinY - previousMinY) < 1 && element.isHittable {
-                return
+            if !previousMinY.isNaN && !currentMinY.isNaN && abs(currentMinY - previousMinY) < 1 {
+                stalledCount += 1
+                if maxY != nil && element.isHittable && stalledCount >= 3 { return }
+            } else {
+                stalledCount = 0
             }
             previousMinY = currentMinY
         }
