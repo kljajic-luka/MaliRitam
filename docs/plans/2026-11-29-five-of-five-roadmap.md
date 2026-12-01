@@ -45,7 +45,7 @@ The only things you ever do by hand are marked **🧑 Founder (iPad Safari)**.
 | S4 Device backup inclusion (`ADR-032`) | B | ✅ Done | #103 |
 | S5 Calm backup reminder & welcome line | A | ✅ Done | #121 |
 | S6 Pilot diagnostics (MetricKit + logs) | B | ✅ Done | #124 |
-| S7 Release traceability & App Manager key | C | Waiting | — |
+| S7 Release traceability & App Manager key | C | ✅ Done | #126 |
 | S8 Pilot-readiness gate → Build #1 (after R10 of the [Build #1 redesign plan](2026-11-29-build1-premium-redesign-sessions.md)) | C | Waiting | — |
 | L1–L6 | mixed | After Wave 1 | — |
 
