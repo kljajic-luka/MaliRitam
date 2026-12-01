@@ -26,6 +26,12 @@ extension SQLiteEventStore {
             )
         }
         try reapplySidecarSecurityIfFileBacked()
+        CoreDiagnosticsLog.backupMergeRestored(
+            insertedEvents: stats.insertedEvents,
+            updatedEvents: stats.updatedEvents,
+            insertedCareEntries: stats.insertedCareEntries,
+            updatedCareEntries: stats.updatedCareEntries
+        )
         return stats
     }
 

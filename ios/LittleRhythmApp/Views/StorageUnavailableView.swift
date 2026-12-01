@@ -9,6 +9,7 @@ public struct StorageUnavailableView: View {
     let palette: NurseryPalette
 
     @State private var isRetrying: Bool = false
+    @State private var preparedDiagnosticsBundle: String?
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -84,19 +85,40 @@ public struct StorageUnavailableView: View {
                     .accessibilityIdentifier("storage.unavailable.retry")
                     .accessibilityHint(l10n.storageUnavailableRetryHint)
 
-                    ShareLink(item: store.buildZeroPIIDiagnosticBundle()) {
-                        Text(l10n.storageUnavailableShareDiagnosticsAction)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(
-                        NotebookSecondaryActionRowStyle(
-                            palette: palette,
-                            minHeight: NotebookSpacing.actionRowMinHeight,
-                            foregroundColor: palette.accent
+                    if let preparedDiagnosticsBundle {
+                        ShareLink(item: preparedDiagnosticsBundle) {
+                            Text(l10n.storageUnavailableShareDiagnosticsAction)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(
+                            NotebookSecondaryActionRowStyle(
+                                palette: palette,
+                                minHeight: NotebookSpacing.actionRowMinHeight,
+                                foregroundColor: palette.accent
+                            )
                         )
-                    )
-                    .accessibilityIdentifier("storage.unavailable.shareDiagnostics")
-                    .accessibilityHint(l10n.storageUnavailableShareDiagnosticsHint)
+                        .accessibilityIdentifier("storage.unavailable.shareDiagnostics")
+                        .accessibilityHint(l10n.storageUnavailableShareDiagnosticsHint)
+                    } else {
+                        Button {
+                        } label: {
+                            HStack(spacing: NotebookSpacing.xs) {
+                                ProgressView()
+                                Text(l10n.diagnosticsPreparingBundle)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(
+                            NotebookSecondaryActionRowStyle(
+                                palette: palette,
+                                minHeight: NotebookSpacing.actionRowMinHeight,
+                                foregroundColor: palette.accent
+                            )
+                        )
+                        .disabled(true)
+                        .accessibilityIdentifier("storage.unavailable.shareDiagnostics")
+                        .accessibilityHint(l10n.storageUnavailableShareDiagnosticsHint)
+                    }
                 }
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
@@ -105,12 +127,18 @@ public struct StorageUnavailableView: View {
         }
         .background(palette.background.ignoresSafeArea())
         .accessibilityIdentifier("storage.unavailable.screen")
+        .task {
+            preparedDiagnosticsBundle = await store.prepareZeroPIIDiagnosticBundle()
+        }
     }
 
     private func retryConnection() async {
         guard !isRetrying else { return }
         isRetrying = true
         defer { isRetrying = false }
-        _ = await store.retryPersistentStorageConnection()
+        let reconnected = await store.retryPersistentStorageConnection()
+        if !reconnected {
+            preparedDiagnosticsBundle = await store.prepareZeroPIIDiagnosticBundle()
+        }
     }
 }

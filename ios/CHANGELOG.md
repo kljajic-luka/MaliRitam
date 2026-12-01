@@ -30,6 +30,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - `ADR-028` design for a future v1.2.0 AI companion (documentation only; no code in v1.0 or v1.1).
 - `ADR-033` direction for future on-device nursery and rhythm insights, with infant vital signs kept out of scope (documentation only; no code).
 - Calm daytime-only encrypted backup reminder below the fold on Početna (never during night hours or active timers, snoozeable for 30 days), updated welcome backup line, and aligned Settings/export backup copy (`ADR-032`, Roadmap S5).
+- Zero-PII pilot diagnostics: encrypted, backup-excluded MetricKit archive (10 files / 2 MB cap), last-24h private OSLog excerpt, and opt-in preview before native system sharing in Feedback and Settings (Roadmap S6).
 
 ### Changed
 - Streamlined welcome with optional profile details and a one-time Home hint, plus large-text reading and navigation and bilingual copy updates (Build #1 R9).

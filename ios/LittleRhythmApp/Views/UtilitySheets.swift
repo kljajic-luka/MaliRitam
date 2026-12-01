@@ -581,6 +581,7 @@ public struct SettingsSheet: View {
     @State private var preparedExportFilename: String? = nil
     @State private var preparedExportRowCount: Int = 0
     @State private var diagnosticBundleText: String? = nil
+    @State private var isPreparingDiagnostics: Bool = false
     @State private var copiedDiagnostics: Bool = false
 
     // Double-Confirmation Erase
@@ -1448,11 +1449,24 @@ public struct SettingsSheet: View {
 
             VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
                 Button {
-                    diagnosticBundleText = store.buildZeroPIIDiagnosticBundle()
+                    guard !isPreparingDiagnostics else { return }
+                    isPreparingDiagnostics = true
+                    Task {
+                        let prepared = await store.prepareZeroPIIDiagnosticBundle()
+                        diagnosticBundleText = prepared
+                        isPreparingDiagnostics = false
+                    }
                 } label: {
-                    Text(pick("Pripremi dijagnostički paket (bez ličnih podataka)", "Prepare zero-PII diagnostic bundle"))
-                        .frame(maxWidth: .infinity, alignment: .center)
+                    HStack(spacing: NotebookSpacing.xs) {
+                        if isPreparingDiagnostics {
+                            ProgressView()
+                                .tint(palette.accent)
+                        }
+                        Text(pick("Pripremi dijagnostički paket (bez ličnih podataka)", "Prepare zero-PII diagnostic bundle"))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
                 }
+                .disabled(isPreparingDiagnostics)
                 .buttonStyle(
                     NotebookSecondaryActionRowStyle(
                         palette: palette,
@@ -1462,16 +1476,19 @@ public struct SettingsSheet: View {
                 )
 
                 if let bundle = diagnosticBundleText {
-                    Text(bundle)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(palette.secondaryText)
-                        .textSelection(.enabled)
-                        .padding(NotebookSpacing.sm)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                                .fill(palette.elevatedSurface)
-                        )
+                    ScrollView {
+                        Text(bundle)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(palette.secondaryText)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(maxHeight: 260)
+                    .padding(NotebookSpacing.sm)
+                    .background(
+                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                            .fill(palette.elevatedSurface)
+                    )
 
                     if dynamicTypeSize.isAccessibilitySize {
                         VStack(spacing: NotebookSpacing.xs) {

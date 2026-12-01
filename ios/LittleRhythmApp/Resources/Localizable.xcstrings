@@ -2107,6 +2107,24 @@
         }
       }
     },
+    "diagnostics.preparingBundle": {
+      "comment": "Roadmap S6: pending human sr-Latn proofreader sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing technical report..."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Priprema tehničkog izveštaja..."
+          }
+        }
+      }
+    },
     "error.backup.invalidPayload": {
       "localizations": {
         "en": {
@@ -3548,6 +3566,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bez unosa ml"
+          }
+        }
+      }
+    },
+    "feedback.attachDiagnosticsCaption": {
+      "comment": "Roadmap S6: pending human sr-Latn proofreader sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only app version, last 24h technical logs (with private values redacted), and crash summaries — zero names, notes, or baby entries."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samo verzija aplikacije, tehnički zapisi rada u poslednja 24 sata (sa skrivenim brojevima) i sažetak padova — bez imena, beleški i unosa o bebi."
+          }
+        }
+      }
+    },
+    "feedback.attachDiagnosticsToggle": {
+      "comment": "Roadmap S6: pending human sr-Latn proofreader sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attach technical diagnostics (logs & crash reports)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj tehničku dijagnostiku (zapisi rada i padovi)"
           }
         }
       }

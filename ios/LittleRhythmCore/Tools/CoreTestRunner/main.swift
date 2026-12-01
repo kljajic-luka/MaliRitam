@@ -1288,11 +1288,12 @@ private enum CoreTestRunner {
                     "FeedLiveActivityWidget()",
                     "LatestLedgerWidget()"
                 ]),
-                ("LittleRhythmApp/Diagnostics/DiagnosticsManager.swift", [
+                ("LittleRhythmApp/Diagnostics", [
                     "public final class DiagnosticsManager",
                     "public static let subsystem = \"com.kljaja.littlerhythm\"",
                     "MXMetricManagerSubscriber",
-                    "buildZeroPIIDiagnosticBundle"
+                    "buildZeroPIIDiagnosticBundle",
+                    "prepareZeroPIIDiagnosticBundle"
                 ]),
                 ("LittleRhythmApp/Views/RhythmRadialClockView.swift", [
                     "public struct RhythmRadialClockView: View",

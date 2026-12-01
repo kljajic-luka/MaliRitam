@@ -69,7 +69,7 @@ def check_localization_catalog(catalog_path: Path, violations: list[str]) -> dic
         if not sr or not en:
             violations.append(f"Missing sr-Latn/en parity on key '{key}'")
             continue
-        if entry.get("comment", "").startswith(("Build #1 R9", "Roadmap S5")):
+        if entry.get("comment", "").startswith(("Build #1 R9", "Roadmap S5", "Roadmap S6")):
             if sorted(format_token.findall(sr)) != sorted(format_token.findall(en)):
                 violations.append(f"{catalog_path.name} [{key}]: interpolation differs by language")
             if key.startswith(("home.morningBubble.waking.", "home.morningBubble.feed.")):
@@ -581,6 +581,75 @@ def check_cloudkit_and_hollow_tests(ios_root: Path, repo_root: Path, violations:
 PUBLIC_NUMERIC_LOG_RE = re.compile(
     r"\\\([^)\n]*(?:\.code\b|\berrorCode\b|\bstatusCode\b|\.count\b|\bcount\b|\bduration\w*\b|\bvolume\w*\b|\bminutes\b|\bseconds\b|\bschemaVersion\b|\bInt\s*\(|\bDouble\s*\()[^)\n]*privacy:\s*\.public\b"
 )
+PUBLIC_PRIVACY_SUFFIX_RE = re.compile(r",\s*privacy\s*:\s*\.public\b", re.S)
+CONSTANT_INTERPOLATION_RE = re.compile(r'^(?:"(?:\\.|[^"\\])*"|true|false|-?\d+(?:\.\d+)?)$', re.S)
+GRANDFATHERED_PUBLIC_LOG_INTERPOLATIONS = {
+    ("ios/LittleRhythmApp/Diagnostics/DiagnosticsManager.swift", "token"): 1,
+    ("ios/LittleRhythmApp/Diagnostics/DiagnosticsManager.swift", "operation"): 1,
+    ("ios/LittleRhythmApp/Diagnostics/DiagnosticsManager.swift", "structuralType"): 1,
+    ("ios/LittleRhythmApp/Diagnostics/DiagnosticsManager.swift", "nsError.domain"): 1,
+    ("ios/LittleRhythmApp/State/AppStore.swift", "hasPass"): 1,
+    ("ios/LittleRhythmApp/Intents/IntentExecutionBridge.swift", "kind.rawValue"): 1,
+    ("ios/LittleRhythmApp/Intents/LedgerWidgetIntents.swift", "kind.rawValue"): 1,
+}
+
+
+def _extract_interpolations(cleaned_src: str) -> list[tuple[int, str]]:
+    results: list[tuple[int, str]] = []
+    idx = 0
+    length = len(cleaned_src)
+    while idx < length - 1:
+        if cleaned_src[idx] == "\\" and cleaned_src[idx + 1] == "(":
+            start = idx + 2
+            lineno = cleaned_src.count("\n", 0, idx) + 1
+            depth = 1
+            cursor = start
+            in_quote = False
+            while cursor < length and depth > 0:
+                ch = cleaned_src[cursor]
+                if ch == '"' and (cursor == 0 or cleaned_src[cursor - 1] != "\\"):
+                    in_quote = not in_quote
+                elif not in_quote:
+                    if ch == "(":
+                        depth += 1
+                    elif ch == ")":
+                        depth -= 1
+                cursor += 1
+            if depth == 0:
+                results.append((lineno, cleaned_src[start : cursor - 1]))
+        idx += 1
+    return results
+
+
+def check_public_log_interpolations_source(
+    src: str,
+    rel_path: str,
+    budgets: dict[tuple[str, str], int] | None = None,
+) -> list[str]:
+    found: list[str] = []
+    for lineno, line in enumerate(src.splitlines(), 1):
+        if PUBLIC_NUMERIC_LOG_RE.search(line):
+            found.append(
+                f"{rel_path}:{lineno}: dynamic numeric/code value logged with 'privacy: .public' (must be 'privacy: .private')"
+            )
+
+    active_budgets = dict(GRANDFATHERED_PUBLIC_LOG_INTERPOLATIONS) if budgets is None else budgets
+    cleaned = _strip_swift(src, keep_strings=True)
+    for lineno, inner in _extract_interpolations(cleaned):
+        match = PUBLIC_PRIVACY_SUFFIX_RE.search(inner)
+        if not match:
+            continue
+        expr = inner[: match.start()].strip()
+        if CONSTANT_INTERPOLATION_RE.match(expr):
+            continue
+        key = (rel_path, expr)
+        if active_budgets.get(key, 0) > 0:
+            active_budgets[key] -= 1
+            continue
+        found.append(
+            f"{rel_path}:{lineno}: new non-constant '{expr}' logged with 'privacy: .public' (must be 'privacy: .private')"
+        )
+    return found
 
 
 def check_public_numeric_logging(ios_root: Path, repo_root: Path, violations: list[str]) -> None:
@@ -589,16 +658,14 @@ def check_public_numeric_logging(ios_root: Path, repo_root: Path, violations: li
         ios_root / "LittleRhythmWidgets",
         ios_root / "LittleRhythmCore/Sources",
     ]
+    budgets = dict(GRANDFATHERED_PUBLIC_LOG_INTERPOLATIONS)
     for root in shipping_roots:
         if not root.exists():
             continue
         for path in sorted(root.rglob("*.swift")):
-            rel = path.relative_to(repo_root)
-            for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                if PUBLIC_NUMERIC_LOG_RE.search(line):
-                    violations.append(
-                        f"{rel}:{lineno}: dynamic numeric/code value logged with 'privacy: .public' (must be 'privacy: .private')"
-                    )
+            rel = str(path.relative_to(repo_root))
+            src = path.read_text(encoding="utf-8")
+            violations.extend(check_public_log_interpolations_source(src, rel, budgets=budgets))
 
 
 # Spec §6.6 / ADR-034: the Home Screen ledger widget reads only the sanitized WidgetProjection.

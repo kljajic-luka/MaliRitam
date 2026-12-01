@@ -314,6 +314,8 @@ public actor EventService {
             try await repository.savePreferences(prefs)
         }
         try? await syncWidgetProjection()
+        let durationSeconds = max(0, Int(interval.endedAtUtc.timeIntervalSince(interval.startedAtUtc).rounded()))
+        CoreDiagnosticsLog.sleepTimerStopped(durationSeconds: durationSeconds, fromSpoolReplay: false)
         return saved
     }
 
@@ -322,6 +324,7 @@ public actor EventService {
         let restored = try await repository.discardActiveSleepDraft(at: clock.now)
         // Always: the widget must drop "Spava …" even when no resumed event is restored (`ADR-036`).
         try? await syncWidgetProjection()
+        CoreDiagnosticsLog.sleepTimerDiscarded(restoredPrevious: restored != nil)
         return restored
     }
 
@@ -437,6 +440,7 @@ public actor EventService {
             try await repository.savePreferences(prefs)
         }
         try? await syncWidgetProjection()
+        CoreDiagnosticsLog.feedTimerStopped(durationSeconds: counts.total, fromSpoolReplay: false)
         return event
     }
 
@@ -446,6 +450,7 @@ public actor EventService {
         if restored != nil {
             try? await syncWidgetProjection()
         }
+        CoreDiagnosticsLog.feedTimerDiscarded(restoredPrevious: restored != nil)
         return restored
     }
 

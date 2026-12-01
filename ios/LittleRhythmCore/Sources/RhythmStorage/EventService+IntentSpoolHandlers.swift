@@ -40,6 +40,8 @@ extension EventService {
             prefs.resumedSleepMeta = nil
             try await repository.savePreferences(prefs)
         }
+        let durationSeconds = max(0, Int(safeEnd.timeIntervalSince(interval.startedAtUtc).rounded()))
+        CoreDiagnosticsLog.sleepTimerStopped(durationSeconds: durationSeconds, fromSpoolReplay: true)
         return true
     }
 
@@ -107,6 +109,7 @@ extension EventService {
             prefs.resumedFeedMeta = nil
             try await repository.savePreferences(prefs)
         }
+        CoreDiagnosticsLog.feedTimerStopped(durationSeconds: counts.total, fromSpoolReplay: true)
         return true
     }
 
