@@ -30,8 +30,9 @@ Ovo je naš jednostavan standard na jednoj strani za vođenje **Malog Ritma** na
 
 | Fajl | Čemu služi u praksi |
 |---|---|
-| `.github/workflows/ios-ci.yml` | **Štedljivi automatski proverivač (0 €):** brza provera jezika i privatnosti na Linux-u (20s) na svaku izmenu; Swift testovi i čistoća `Release` verzije na macOS-u samo kad se menja kod; pun simulator i 11 slika na 1 klik ili za svaku `v*` verziju. |
-| `.github/PULL_REQUEST_TEMPLATE.md` | Kontrolna lista od 5 stavki koja se sama pojavi pri svakom spajanju na `main`. |
+| `.github/workflows/ios-ci.yml` | **Štedljivi automatski proverivač (Linux PR):** brza provera jezika, privatnosti i Linux Core testova na svaki PR (`Tier 1–2`), dok je macOS `Tier 3` ručni (`ADR-035`; macOS PR kapija i simulator QA rade u `codemagic.yaml`). |
+| `.github/workflows/testflight-upload.yml` | **Ručno slanje na TestFlight bez Mac-a:** gradi `Release` arhivu sa `main` ili `v*` oznake, proverava `ZERO_LEAKS` / ikonice / `codesign`, šalje na TestFlight preko `App Manager` API ključa (`ADR-022` D5) i pravi anotiranu oznaku `build/<N>` na tačan `SHA` komita. |
+| `.github/PULL_REQUEST_TEMPLATE.md` | Kontrolna lista koja se sama pojavi pri svakom spajanju na `main`. |
 | `.github/ISSUE_TEMPLATE/bug_report.yml` | Šablon za prijavu greške sa ugrađenim upozorenjem za privatnost. |
 | `.github/ISSUE_TEMPLATE/beta_feedback.yml` | Šablon za beleženje anonimnih utisaka prvih 10–30 mama. |
 | `.github/ISSUE_TEMPLATE/feature_parking.yml` | Šablon za čuvanje dobrih ideja za verzije 1.1 i 2.0 bez ometanja verzije 1.0. |
@@ -94,11 +95,22 @@ Pošto u istom folderu stoji i stari veb prototip, na našu čistu granu šaljem
 
 ---
 
-## 6. Oznake verzija za mame (da uvek znaš ko šta ima na telefonu)
+## 6. Oznake verzija i sledljivost do TestFlight-a (`v1.0.0-beta.N` → `build/<N>`)
 
-- **`v1.0.0-beta.1`, `v1.0.0-beta.2`...** — svaka verzija poslata na tvoj telefon ili na TestFlight za 10–30 mama.
-- **`v1.0.0`** — prva javna verzija u Apple prodavnici.
-- **`v1.0.1`** — brza popravka greške.
-- **`v1.1.0`** — buduća verzija (`Mali Ritam Pro`).
+- **`v1.0.0-beta.1`, `v1.0.0-beta.2` (`v1.0.0-beta.N`)** — svaka beta verzija spremna za tvoj telefon ili TestFlight pilot sa mamama.
+- **`build/<N>`** — anotirana Git oznaka koju `.github/workflows/testflight-upload.yml` **automatski** pravi i šalje na tačan `SHA` komita odmah posle uspešnog slanja na TestFlight (uz ispis verzije, broja gradnje, `SHA` i oznake u *Step Summary* kartici), tako da se svaki TestFlight broj gradnje uvek može vratiti na tačan kod.
+- **`v0.9.0-pre-audit`** — zaključana sigurnosna početna tačka (ne briše se; zastarele `preview-*` oznake su uklonjene).
+- **`v1.0.0`** — prva javna verzija u Apple prodavnici (`v1.0.1` brza popravka, `v1.1.0` buduća verzija `Mali Ritam Pro`).
 
-Kada pravimo novu verziju za mame: ažuriramo [CHANGELOG.md](CHANGELOG.md), stavimo GitHub oznaku (`tag`, npr. `v1.0.0-beta.1`), GitHub automatski pokrene pun simulator i napravi uredne beleške o verziji (*Release Notes*).
+### Korak-po-korak protokol za svaku beta verziju (`v1.0.0-beta.N`)
+
+1. **Seci `[Unreleased]` u dnevniku promena (na radnoj grani → PR na `main`):**
+   - Pokreni `./scripts/release.sh --cut-changelog v1.0.0-beta.N`.
+   - Skripta prebacuje stavke iz `## [Unreleased]` u sekciju sa datumom `## [1.0.0-beta.N] - YYYY-MM-DD` u [CHANGELOG.md](CHANGELOG.md), a iznad nje ostavlja prazan `## [Unreleased]` naslov (obavezan za `scripts/check-docs-drift.py`).
+   - Spoji tu izmenu na `main` kroz PR.
+2. **Napravi i pošalji SemVer oznaku sa čistog `main`-a:**
+   - Pokreni `./scripts/release.sh v1.0.0-beta.N` (proverava čist radni direktorijum, `MARKETING_VERSION` u `ios/project.yml`, postojanje `## [1.0.0-beta.N]` u `CHANGELOG.md`, pokreće `./scripts/check.sh` i pravi lokalnu anotiranu oznaku).
+   - Pregledaj `git show v1.0.0-beta.N` i pošalji oznaku: `git push origin v1.0.0-beta.N`.
+3. **Pošalji na TestFlight (`Actions` iz iPad Safari-ja):**
+   - Otvori **GitHub → Actions → `TestFlight Cloud Upload (Mac-Free iPad Pipeline)` → Run workflow**.
+   - Izaberi granu `main` sa poljem `release_tag: v1.0.0-beta.N` (ili direktno oznaku `v1.0.0-beta.N` u padajućem meniju) — workflow ostaje ručan po `ADR-035` radi uštede macOS minuta, koristi least-privilege **`App Manager`** API ključ (`ADR-022` D5) i po završetku upisuje `build/<N>` na tačan izgrađeni `SHA`.
