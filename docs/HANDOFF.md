@@ -2,33 +2,31 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Build #1 redesign plan](plans/2026-11-29-build1-premium-redesign-sessions.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md) · [Founder tracker](https://claude.ai/artifact/GDREWqM7gdKber8LQq4YEg)
 
-- **Handoff:** 2026-12-01 · Account A · `main` `b160fbc` (**Session R8b merged as PR #117**; R7 `#113`, R8 `#112`; R9 `#115` in review)
+- **Handoff:** 2026-12-01 · Account A · `main` `85e8c01` (**Session R9 merged as PR #115**; R8b `#117`, R7 `#113`, R8 `#112`)
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
-
-## Session R9
-
-- Welcome pairs the R6 wave with optional name and birth date. Start and Skip lead directly to Home's one-time feeding hint. Nauka keeps its citations and non-medical reminders and reflows at AX5. At large text sizes the tab bar has two rows, and Home keeps all three log pads above it.
-- Morning summary and sleep Lock Screen phrases use the app and widget string catalogs. ChatGPT proofread the new Serbian strings. The catalog comments mark the remaining human language sign-off.
-- The R9 simulator suite audits welcome, Home, Nauka and Ritam in Serbian and English and captures screenshots. The R10 iPhone pass covers first-log timing, VoiceOver order, Voice Control, Reduce Transparency and Smart Invert, plus sleep Live Activity and widget checks.
 
 ## Completed
 
-1. **Session R8b (`#117`, `bac173b`, merged) — Widget 1-tap logging + today counts (`ADR-036`, Spec §6.6).**
+1. **Session R9 (`#115`, `85e8c01`, merged) — Onboarding, Nauka reading, copy/plural & accessibility sweep (`ADR-034`, Spec §6.3–6.5, §8).**
+   - Onboarding & Home: single-screen Spec §6.4 welcome (`OnboardingView` + `OnboardingProfileFields`, removed `OnboardingStepViews`) pairing R6's waving hedgehog (still in Night Calm / Reduce Motion) with optional nickname & birth date, 58 pt Start, and Skip directly to Home's one-time feeding hint (moved into scroll content at AX3+).
+   - Nauka, navigation & depth: New York serif body with `@ScaledMetric` spacing, `.footnote` metadata, VoiceOver order on `NaukaArticleCard`/`NaukaArticleDetailView`, 2×2 AX5 reflow on `RitamFloatingTabBar` (`primary.tab.*` + `.accessibilityInputLabels`), `RootView` `VStack` dock/Undo clearance + Day paper grain behind tab-bar margins, and `.accessibilityIgnoresInvertColors(true)` on `MascotView` (with `waveTask` cancellation guard) + `SleepLiveMascot`.
+   - Copy & CI: `AppLocale.localizedCopy` routing onboarding, morning bubble (`SerbianFormatter+MorningBubble`, Serbian CLDR `one`/`few`/`other` plurals, bottle-inclusive `"hranjenje"`/`"hranjenja"`), and sleep Live Activity (`LittleRhythmWidgets/Localizable.xcstrings`, `.accessibilityInputLabels` on `SleepStopButton`) through saved in-app language catalogs; ChatGPT proofread Serbian strings (flagged for human sign-off); `R9CopyTests` + `R9AccessibilityUITests` (`testWelcomeProfileAndHomeDay`, `testAX5SerbianDay`, `testAX5EnglishNight`) + `lint-copy.py` catalog guards + Codemagic Build #1 audit step.
+   - Review: fresh-context sub-agent **`APPROVE WITH MINOR NOTES`** (all 12 Spec §9 rows `>= 4/5`, mean `4.67/5`); green Codemagic `Mali Ritam — iOS PR Check` on `faa0c00` (zero bypass).
+2. **Session R8b (`#117`, `bac173b`, merged) — Widget 1-tap logging + today counts (`ADR-036`, Spec §6.6).**
    - Core: optional `WidgetProjection` fields (`activeSleepStartedAtUtc`, `todayStartUtc`, today feed/diaper counts, completed sleep seconds), `LedgerWidgetToday` / `LedgerWidgetSleepRunning` / `LedgerWidgetQuickLog`, `EventService+WidgetProjection.swift` (`widgetQuickLog` + process-wide `WidgetQuickLogGate`), projection sync on sleep start/discard. Tests: `LedgerWidgetTodayTests`, `WidgetQuickLogTests`, extended `WidgetProjectionStoreTests`.
    - App/widget: `LedgerWidgetIntents.swift` (app-process `LiveActivityIntent` pads; Završi san reuses `StopSleepLiveActivityIntent`), small Hranjenje pad + "Spava 0:42 · od 13:20" state, medium 3 counts over 3 pads; StandBy unchanged. Privacy copy (Settings, night tip, site, pack) updated.
    - Review: sub-agent Pass 1 `REQUEST CHANGES` (phantom running sleep, quick-log race) → fixed with red-to-green tests → Pass 2 `APPROVE WITH MINOR NOTES`; green Codemagic `ios-pr-check` on `973c753`; founder "approved" (D4).
-2. **Session R7 (`#113`, `78d8c9d`, merged) — Ritam Concept C (`ADR-034`, Spec §6.2, `FD #15`).**
+3. **Session R7 (`#113`, `78d8c9d`, merged) — Ritam Concept C (`ADR-034`, Spec §6.2, `FD #15`).**
    - Core (`RhythmDomain`): `RhythmConceptCModels`, `RhythmConceptCBuilder` (rolling `"Noćas · od 18:00"` default during `21:00–07:00`, midnight-bridged sleep as one continuous wrapping block, calendar-day mode across `06:30`/`20:00`, Belgrade spring-forward & fall-back DST exactness, 7-day strip rows, 24h hourly sleep buckets, exact-now boundary and monotonic-skew-safe active sleep), `RhythmConceptCGeometry` (`240–272 pt` ring, `18 pt` stroke, `0.20`/`0.28`/`0.08` track opacities, `50 pt` 360° floating readout with 12 o'clock flip, `RhythmScrubCrossDetector`), backward-compatible `UserPreferences.hasSeenRitamConceptCHint` (`0` DDL). Tests: `RhythmConceptCTests`, `RhythmConceptCGeometryTests`.
    - App: cached `.equatable()` `RhythmConceptCRingCanvas` (shape + colour encoding: sleep arcs, outer-orbit feed dots, inner-edge diaper ticks, hollow Now dot, fainter future track, zero in-app solar rim while keeping solar rim on Sticker/Postcard exports), `RhythmRadialClockView` (one-shot Day clockwise draw mask, static Night `Noćni mir` & Reduce Motion per `ADR-031`, annulus tap/scrub with `@GestureState` cancel safety, `selectTick` strictly on event crossings, AX5-capped floating readout, `6 s` auto-revert), `RhythmClockLegendAndCenter` (isolated 1 Hz leaf active totals), `RhythmConceptCDayStrip` (non-scrolling 7-row strip with AX5 stacked reflow and one-time hint), localized `RhythmRingAudioGraph` (`AXChartDescriptorRepresentable`), `RitamView` recomposition with `"Svi zapisi"` link and sleeping-hedgehog empty state, deleted legacy bar charts, and `keepsakeBloom` wired on visual Sticker/Postcard exports in `FamilyPostcardSheet`.
    - Review: fresh-context sub-agent Pass 1 `REQUEST CHANGES` (6 blocking + 7 nits) → fixed in `9f86f69` → Pass 2 `REQUEST CHANGES` (caught live `.tonight` monotonic-skew regression) → fixed with red-to-green test in `32cfdef` → Pass 3 **`APPROVE`** (11/11 applicable Spec §9 rows at `5/5`); green Codemagic `ios-pr-check` on `32cfdef` (zero bypass). Over soft PR LOC budget (kept atomic so Ritam ships complete; every new/edited Swift file stays within SwiftLint caps).
-3. **Session R8 (`#112`, `5e433f3`, merged) — Widgets, Tinted, StandBy + app icon (`ADR-034`, Spec §6.6–6.7).**
-   - Core (`RhythmSharedBridge`): `LedgerWidgetPresentation`, `LedgerWidgetHero` ("Od hranjenja", 24 h cap, spelled-out VoiceOver), `LedgerWidgetStamp`, `LedgerWidgetSchedule`, `LedgerWidgetPresentationTests`.
-   - Widget: small/medium restyle, Tinted/Clear template silhouette, StandBy large numbers without hedgehog; data only from `WidgetProjection`; AppIcon slot + widget tint + privacy-fence lint guards in `lint-copy.py`.
-   - Review: fresh-context sub-agent Pass 3 `APPROVE WITH MINOR NOTES`, green Codemagic `ios-pr-check` on `34fb538`.
-4. **Session R6 (`#110`, `8fe153b`, merged) — Hedgehog engine (`ADR-034`, Spec §7)** & **Session R4b (`#107`, `18b6645`, merged)**.
+4. **Session R8 (`#112`, `5e433f3`, merged) — Widgets, Tinted, StandBy + app icon (`ADR-034`, Spec §6.6–6.7)** & **R6 (`#110`, `8fe153b`) / R4b (`#107`, `18b6645`)**.
 
 ## Open follow-ups (not blocking)
 
+- **R10 device pass (R9 onboarding, a11y & system surfaces — `BLOCKED (needs device)`):** physical first-log `< 20 s` timing, live VoiceOver reading order on Welcome/Home/Nauka/Ritam, Voice Control input labels on Home pads, tab bar & Lock Screen `End sleep`, Smart Invert & Reduce Transparency on device, Lock Screen / Dynamic Island live sleep card, and Tinted/StandBy widgets.
+- **Human `sr-Latn` proofreader sign-off (pre-launch):** review the ChatGPT-proofread `Build #1 R9` strings (onboarding, morning bubble plurals/bottle-inclusive `"hranjenje"`, `nauka.empty.articles`, and Lock Screen `liveActivity.sleep.*`).
+- **R9 review nits (S5 / R10 optional):** prune unused legacy `home.danas.feedCount.*` (`"podoj"`) and `onboarding.bullet.*` keys in `Localizable.xcstrings` once verified unused.
 - **R10 device pass (Ritam Concept C):** physical thumb-scrubbing inside `ScrollView`, `selectTick` crossing & `keepsakeBloom` feel on a nightstand at 3 a.m. (Night Calm clamp), first-load Day clockwise draw-in smoothness & Night static-ring zero-glare comfort, VoiceOver Audio Graph sonic contour in `sr-Latn`, and AX5 spot-check on the 7-day strip, center readout, and floating scrub pill.
 - **R7 review nits (R10 optional):** unused `RhythmRingRenderer.drawConcentricRings` helper can be pruned; tapping yesterday's clipped portion of an active overnight sleep displays full overnight range while keeping yesterday's center total capped at midnight.
 - **R10 device pass (R8b widget pads):** pad taps run `perform()` in the app process (iOS 17/18/26), Live Activity starts from the Spavanje pad, small widget fit on 4.7-inch screens at large text, medium column fit in sr-Latn at 375 pt, Tinted pads, StandBy red mode.
@@ -44,13 +42,13 @@
 
 ## Verification
 
-- **PASS (Linux `./scripts/check.sh --base origin/main`):** `lint-copy.py`, `check-docs-drift.py`, hooks, `check-site.py`, swift-format, SwiftLint strict, `swift test` (full Linux Core suite incl. `RhythmConceptCTests` and `RhythmConceptCGeometryTests`). `BLOCKED (no Mac — iPad/iPhone only)`: `RhythmBackup` + local `xcodebuild` / Simulator UI tests.
-- **PASS:** Codemagic `Mali Ritam — iOS PR Check` (Xcode 26.6) on `#113` head `32cfdef`; independent review Pass 3 **`APPROVE`** (PR comment, all applicable Spec §9 rows `5/5`).
+- **PASS (Linux `./scripts/check.sh --base origin/main` on `faa0c00`):** `lint-copy.py` (499/499 App + 4/4 Widget keys, 149 WCAG pairs), `check-docs-drift.py`, hooks, `check-site.py`, swift-format, SwiftLint strict (27/27 + 1/1 safety), `swift test` (242 tests in 44 suites incl. `R9CopyTests` & `HomeRedesignR5Tests`). `BLOCKED (no Mac — iPad/iPhone only)`: `RhythmBackup` + local `xcodebuild` / Simulator UI tests.
+- **PASS:** Codemagic `Mali Ritam — iOS PR Check` (Xcode 26.6, incl. `Audit Build #1 screens on iPhone Simulator` standard + AX5 `sr-Latn` Day & `en` Night) green on `#115` head `faa0c00`; independent review **`APPROVE WITH MINOR NOTES`** (PR comment, all 12 Spec §9 rows `>= 4/5`, mean `4.67/5`). `BLOCKED (needs device)`: R10 physical iPhone checks listed above.
 
 ## Next Single Mission
 
-- **Next fresh session once R9 (`#115`) merges (Account A — Roadmap S5):**
-  `Account A — Run Session S5 (calm daytime backup nudge, welcome backup line & Guideline 5.1.1 in-app backup copy parity) per docs/plans/2026-11-29-five-of-five-roadmap.md.`
+- **Next fresh session (Account A — Roadmap S5):**
+  `Account A — Run Session S5 of docs/plans/2026-11-29-five-of-five-roadmap.md.`
 - **After S5:** `S6` → `S7` → `R10` → `S8`.
 
 ## Do not touch
