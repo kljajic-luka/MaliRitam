@@ -183,7 +183,7 @@ extension RhythmConceptCBuilder {
                 clipped: (clippedStart, clippedEnd), bounds: bounds,
                 allowMidnightWrap: allowMidnightWrap, calendar: calendar
             )
-            let activeInWindow = input.isActive && bounds.nowMinute != nil && input.end <= bounds.windowEnd
+            let activeInWindow = input.isActive && bounds.nowMinute != nil
             return RhythmConceptCSleepBlock(
                 id: input.id, startUtc: clippedStart, endUtc: clippedEnd,
                 originalStartUtc: input.start, originalEndUtc: input.end,

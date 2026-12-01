@@ -253,6 +253,8 @@ extension RhythmRadialClockView {
             .font(.number(.footnote, weight: .semibold))
             .foregroundStyle(palette.primaryText)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.horizontal, NotebookSpacing.sm)
             .padding(.vertical, 6)
             .ritamCardSurface(palette: palette, cornerRadius: NotebookSpacing.controlCornerRadius)

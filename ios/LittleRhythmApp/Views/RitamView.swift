@@ -46,17 +46,17 @@ public struct RitamView: View {
     private var selectedDay: RhythmDaySummary? {
         days.indices.contains(primaryDayIndex) ? days[primaryDayIndex] : nil
     }
-    private func computeStripRows(at currentNow: Date) -> [RhythmStripDayRow] {
+    private func computeStripRows(at currentNow: Date, monotonic: MonotonicSample?) -> [RhythmStripDayRow] {
         RhythmConceptCBuilder.buildStripRows(
             events: store.history, activeSleep: store.home.activeSleep, now: currentNow, timeZone: timeZone,
-            babyId: store.preferences.activeBabyId, monotonic: store.currentMonotonicSample()
+            babyId: store.preferences.activeBabyId, monotonic: monotonic
         )
     }
 
-    private func computeRingSnapshot(at currentNow: Date) -> RhythmConceptCSnapshot {
+    private func computeRingSnapshot(at currentNow: Date, monotonic: MonotonicSample?) -> RhythmConceptCSnapshot {
         RhythmConceptCBuilder.buildSnapshot(
             mode: activeMode, events: store.history, activeSleep: store.home.activeSleep, now: currentNow,
-            timeZone: timeZone, babyId: store.preferences.activeBabyId, monotonic: store.currentMonotonicSample()
+            timeZone: timeZone, babyId: store.preferences.activeBabyId, monotonic: monotonic
         )
     }
 
@@ -69,8 +69,9 @@ public struct RitamView: View {
     public var body: some View {
         TimelineView(.periodic(from: .now, by: 60.0)) { _ in
             let currentNow = store.currentNow
-            let rows = computeStripRows(at: currentNow)
-            let snapshot = computeRingSnapshot(at: currentNow)
+            let monotonic = store.currentMonotonicSample()
+            let rows = computeStripRows(at: currentNow, monotonic: monotonic)
+            let snapshot = computeRingSnapshot(at: currentNow, monotonic: monotonic)
             scrollBody(rows: rows, snapshot: snapshot, currentNow: currentNow)
         }
         .ritamCanvasBackground(palette: palette)
