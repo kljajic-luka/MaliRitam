@@ -5,7 +5,7 @@
 **Status:** `M0`, `M1`, `M2`, `M3`, `M4`, and `M5` COMPLETE & VERIFIED (`Release 1.0` Simulator Build, Tests, Visual QA, & Compliance Docs Ready)  
 **UTC Timestamp:** `2026-11-22T18:10:00Z`  
 **Working Directory:** `/Users/kljaja01/Desktop/mali-ritam`  
-**Canonical Specs:** `ios/docs/README.md` (`01`–`07`) + `.agents/rules/little-rhythm-ios-guardrails.md`
+**Historical Specs:** [iOS v2 blueprint](docs/README.md). For active engineering sessions, start with [`AGENTS.md`](../AGENTS.md).
 
 ---
 

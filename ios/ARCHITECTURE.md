@@ -1,6 +1,6 @@
 # Little Rhythm / Mali Ritam — iOS Architecture (v2 Baseline)
 
-> **Canonical Specification:** This overview summarizes the approved **v2 full-companion architecture**. For full DDL, lossless `v1 -> v2` migration steps, backup/restore cryptography, Legacy Web importer rules, and multi-agent ownership, see [docs/README.md](docs/README.md) and [docs/02-ARCHITECTURE-AND-DATA-CONTRACT.md](docs/02-ARCHITECTURE-AND-DATA-CONTRACT.md).
+> **Canonical Specification:** This overview summarizes the approved **v2 full-companion architecture**. For full DDL, lossless `v1 -> v2` migration steps, backup/restore cryptography, and Legacy Web importer rules, see [docs/README.md](docs/README.md) and [docs/02-ARCHITECTURE-AND-DATA-CONTRACT.md](docs/02-ARCHITECTURE-AND-DATA-CONTRACT.md). For current agent workflow and ownership, see [`AGENTS.md`](../AGENTS.md) and the [account coordination rules](../.agents/rules/multi-account-coordination.md).
 
 ## 1. Module Layout & Naming Strategy
 
@@ -12,14 +12,14 @@ Internal identifiers, code symbols, and Apple bundle identifiers use global Engl
 
 ```text
 ios/
-├── docs/                              # Canonical v2 Master Blueprint & Multi-Agent Handoff Pack
+├── docs/                              # v2 product and architecture specs
 │   ├── README.md                      # Index, locked decisions & operational boundaries
 │   ├── 01-PRODUCT-REQUIREMENTS.md     # 4-tab PRD, Web-to-iOS parity matrix & acceptance criteria
 │   ├── 02-ARCHITECTURE-AND-DATA-CONTRACT.md # Swift 6 models, SQLite v2 DDL & v1->v2 migration, CryptoKit backup, R2 SyncEngine
 │   ├── 03-DESIGN-SYSTEM-QUIET-NOTEBOOK.md   # Quiet Bedside Notebook tokens, Canvas clock, Charts, a11y
 │   ├── 04-CLINICAL-COPY-AND-COMPLIANCE.md   # 3-layer trust boundary, citations, Apple/ZZPL compliance
 │   ├── 05-ENGINEERING-QA-CICD-AND-OPERATIONS.md # Build configs, MetricKit/OSLog, CI/CD, screenshot harness
-│   ├── 06-MULTI-AGENT-EXECUTION-PLAYBOOK.md # 7 workstreams, file ownership, gates & Coordinator prompt
+│   ├── 06-MULTI-AGENT-EXECUTION-PLAYBOOK.md # Superseded v2 workstream plan
 │   ├── 07-MONETIZATION-AND-GROWTH-PLAN.md   # StoreKit 2 Pro (v1.1), Routine CKShare, Serbian tax/legal & Stage D gates
 │   └── 08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md # 1-20 Maternal UX ranking, 4-wave v1.1-v2.0 specs, SQLite v4-v6 & OSLog rules
 ├── AUDIT.md                           # M0 read-only inventory of legacy Next.js prototype

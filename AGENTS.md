@@ -40,10 +40,16 @@ The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER rea
 - `docs/HANDOFF.md` — Tactical baton-pass checkpoint for rotating across Google AI Pro Accounts A, B, and C.
 - `docs/TASK_BOARD.md` — Live 3-account PR board, lane claims & temporary file locks.
 - `ios/DECISIONS.md` — Immutable ADR log (`ADR-001`..`ADR-032+`; see `ADR-024` & `ADR-031` for design contracts).
-- `ios/ARCHITECTURE.md` & `ios/docs/README.md` (`01`–`07`) — Canonical architecture & product specs (UI sessions must also read `.agents/skills/premium-ui/SKILL.md` and `design/mascot/README.md`).
+- `ios/ARCHITECTURE.md` & `ios/docs/README.md` — Architecture & product spec index (UI sessions must also read `.agents/skills/premium-ui/SKILL.md` and `design/mascot/README.md`).
 - `ios/CHANGELOG.md` — Curated Keep a Changelog history (`[Unreleased]` for pending changes).
 - **No volatile numbers in docs:** never copy test, key, file, or line counts into living docs (they drift); point to `./scripts/check.sh` or `scan_swift_metrics.py` instead. `ios/CHANGELOG.md` entries are one user-readable line each; detail belongs in the PR/ADR.
 - External research and playbooks are reference only — ADR numbers win; on conflict, ask, never implement the external number.
+
+## Shared Skills
+
+- [`independent-review`](.agents/skills/independent-review/SKILL.md) — Fresh review of behavior-changing PRs with rerunnable evidence tied to the tested commit.
+- [`verify-caregiver-journeys`](.agents/skills/verify-caregiver-journeys/SKILL.md) — R10 verification for first logging, widgets, and overnight Ritam.
+- Codex and Antigravity discover these in `.agents/skills/`. Claude Code imports this file and discovers the same skills through `.claude/skills/`.
 
 ## Mandatory Session Workflow
 

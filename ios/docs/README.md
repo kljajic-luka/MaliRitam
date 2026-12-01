@@ -1,4 +1,4 @@
-# Mali Ritam / Little Rhythm — iOS v2 Master Blueprint & Multi-Agent Handoff Pack
+# Mali Ritam / Little Rhythm — iOS v2 Master Blueprint
 
 **Status:** Approved Product & Architecture Specification (Planning Baseline — Ready for Multi-Agent Implementation)  
 **Target Platform:** Native iOS 17.0+ (Swift 6 strict concurrency, SwiftUI, Xcode 26 SDK)  
@@ -21,7 +21,7 @@ This handoff pack bridges two previously diverging baselines into **one cohesive
 
 ## 2. Document Map & Authority Order
 
-When any downstream coding or review agent encounters a question, consult documents in this order:
+Start with [`AGENTS.md`](../../AGENTS.md) for the current engineering workflow and shared skill index. For Build #1 sequencing and review, use the [redesign session plan](../../docs/plans/2026-11-29-build1-premium-redesign-sessions.md). Use the numbered documents for their product and architecture context.
 
 | # | Document | Owns |
 |---|---|---|
@@ -30,7 +30,7 @@ When any downstream coding or review agent encounters a question, consult docume
 | **03** | [03-DESIGN-SYSTEM-QUIET-NOTEBOOK.md](03-DESIGN-SYSTEM-QUIET-NOTEBOOK.md) | Color/type/spacing tokens, layered 3 a.m. Home ergonomics, SwiftUI `Canvas` 24h Rhythm Clock & Swift `Charts` specs, dual Live Activities, privacy-safe WidgetKit, VoiceOver/`AX5` rules. |
 | **04** | [04-CLINICAL-COPY-AND-COMPLIANCE.md](04-CLINICAL-COPY-AND-COMPLIANCE.md) | 3-layer pediatric trust boundary, gender-neutral Serbian/English copy contract, peer-reviewed citation register for `Nauka`, Apple Review & Serbian/EU legal checklists. |
 | **05** | [05-ENGINEERING-QA-CICD-AND-OPERATIONS.md](05-ENGINEERING-QA-CICD-AND-OPERATIONS.md) | Build configs (`Debug`/`Beta-Synthetic`/`Release`), zero-PII observability (`MetricKit`/`os.Logger`), test pyramid, automated screenshot/a11y QA harness, GitHub Actions CI/CD, release & rollback runbook. |
-| **06** | [06-MULTI-AGENT-EXECUTION-PLAYBOOK.md](06-MULTI-AGENT-EXECUTION-PLAYBOOK.md) | 7-workstream swarm decomposition, strict file ownership boundaries, milestone gates (`M0`–`M6`), verification commands, and the **Ready-to-Paste Coordinator Kickoff Prompt**. |
+| **06** | [06-MULTI-AGENT-EXECUTION-PLAYBOOK.md](06-MULTI-AGENT-EXECUTION-PLAYBOOK.md) | Superseded. Historical record of the original workstream plan. |
 | **07** | [07-MONETIZATION-AND-GROWTH-PLAN.md](07-MONETIZATION-AND-GROWTH-PLAN.md) | Phased Hybrid monetization (Free 1.0 -> One-Time Family-Shareable Pro 1.1 -> Hard-Gated Hosted Sync 2.0), PPP pricing, R1.0 hooks (`EntitlementProviding`, Nara/Huckleberry CSV importer, external 2-question OS poll), StoreKit 2 & Serbian solo-founder compliance gates (`ADR-022`). |
 | **08** | [08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md](08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md) | Complete 1–20 Maternal UX feature ranking, permanent `NEVER BUILD` trap registry, 4-wave `v1.1`–`v2.0` SemVer roadmap, 8-block `FEAT-*` spec cards, SQLite `v3 -> v6` DDL, 8-surface Privacy/`CKShare` `5.1.3(ii)` matrix & Zero-PII `OSLog` contract (`ADR-023`). |
 
@@ -59,9 +59,6 @@ When any downstream coding or review agent encounters a question, consult docume
 
 ---
 
-## 4. Non-Negotiable Operational Boundaries for Implementing Agents
+## 4. Current Agent Workflow
 
-1. **Workspace Isolation:** Modify only files under `/Users/kljaja01/Desktop/mali-ritam/ios/` and `.github/workflows/` (never modify the legacy Next.js prototype under `src/` or `lib/`, and never read or print `.env.local`).
-2. **Zero External Actions Without Explicit Owner Approval:** Do not deploy, enroll in paid Apple/Supabase tiers, upload to TestFlight, submit to App Store Connect, recruit testers, or access any real family data.
-3. **Synthetic Data Only:** All unit tests, XCUITests, previews, and visual QA screenshots must use deterministic synthetic fixtures that are compile-time isolated from `Release` builds.
-4. **Honest Evidence:** Mark real-device-only checks (hardware haptics, physical dark-room readability, on-device Serbian VoiceOver speech) as `NOT RUN (requires physical iPhone)` rather than reporting simulator checks as physical-device proof.
+Follow [`AGENTS.md`](../../AGENTS.md) and the [account coordination rules](../../.agents/rules/multi-account-coordination.md) for scope, path claims, and approvals. Use the [independent review skill](../../.agents/skills/independent-review/SKILL.md) for PR review and the [caregiver journey recipe](../../.agents/skills/verify-caregiver-journeys/SKILL.md) for R10 evidence from Linux, Codemagic, and iPhone.
