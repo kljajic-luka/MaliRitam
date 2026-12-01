@@ -1,4 +1,4 @@
-# Mali Ritam / Little Rhythm — iOS v2 Master Blueprint & Multi-Agent Handoff Pack
+# Mali Ritam / Little Rhythm — iOS v2 Master Blueprint
 
 **Status:** Approved Product & Architecture Specification (Planning Baseline — Ready for Multi-Agent Implementation)  
 **Target Platform:** Native iOS 17.0+ (Swift 6 strict concurrency, SwiftUI, Xcode 26 SDK)  
