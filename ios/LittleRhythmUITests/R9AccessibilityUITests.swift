@@ -69,14 +69,14 @@ final class R9AccessibilityUITests: XCTestCase {
         }
         XCTAssertGreaterThan(app.staticTexts["onboarding.headline"].frame.height, 100)
         let backupPrivacy = app.staticTexts["onboarding.backupPrivacy"]
-        scrollTo(backupPrivacy, in: app)
+        XCTAssertTrue(backupPrivacy.exists)
         XCTAssertTrue(backupPrivacy.label.contains(english ? "device backup" : "rezervnoj kopiji"))
         capture(app, named: "R9 welcome · AX5 · \(language)")
-        let skip = app.buttons["onboarding.skip"]
-        scrollTo(skip, in: app)
         try audit(
             app, screen: "r9.welcome.ax5.\(language)", recordedFailures: &auditFailures
         )
+        let skip = app.buttons["onboarding.skip"]
+        scrollTo(skip, in: app)
         skip.tap()
 
         let feedPad = app.buttons["home.action.feed"]
@@ -114,10 +114,11 @@ final class R9AccessibilityUITests: XCTestCase {
         in app: XCUIApplication, language: String, auditFailures: inout [String]
     ) throws {
         let article = app.buttons["nauka.article.fenton"]
-        scrollTo(article, in: app)
+        XCTAssertTrue(article.waitForExistence(timeout: 5))
         try audit(
             app, screen: "r9.nauka.ax5.\(language)", recordedFailures: &auditFailures
         )
+        scrollTo(article, in: app)
         article.tap()
         let reader = app.descendants(matching: .any)["nauka.reader.fenton"].firstMatch
         XCTAssertTrue(reader.waitForExistence(timeout: 5))
@@ -133,11 +134,11 @@ final class R9AccessibilityUITests: XCTestCase {
         app.buttons["primary.tab.rhythm"].tap()
         let today = app.buttons["ritam.day.0"]
         XCTAssertTrue(today.waitForExistence(timeout: 5))
-        scrollTo(today, in: app)
-        XCTAssertGreaterThanOrEqual(today.frame.height, 44)
         try audit(
             app, screen: "r9.ritam.ax5.\(language)", recordedFailures: &auditFailures
         )
+        scrollTo(today, in: app)
+        XCTAssertGreaterThanOrEqual(today.frame.height, 44)
         capture(app, named: "R9 Ritam · AX5 · \(language)")
     }
 
