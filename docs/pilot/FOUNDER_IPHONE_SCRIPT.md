@@ -63,7 +63,7 @@ Mark each step **PASS** or **FAIL** (+ one sentence if anything failed). If you 
 
 1. Open **`Podešavanja`** → **`Dijagnostika i medicinska pomoć`** → tap **`Pripremi dijagnostički paket (bez ličnih podataka)`** *(and/or **`Podešavanja`** → **`Pošalji utisak autoru`** → toggle **`Dodaj tehničku dijagnostiku (zapisi rada i padovi)`** ON)*.
 2. Scroll through the full diagnostics preview **before** sharing:
-   - Shows technical metadata only (app version, `schema_version: 3`, WAL / protection status, coarse counts, MetricKit summary, and last-24h `com.kljaja.littlerhythm` log excerpt with `<private>` redactions).
+   - Shows technical metadata only (app version, `schema_version: 3`, WAL status, coarse counts, MetricKit summary, and last-24h `com.kljaja.littlerhythm` log excerpt with `<private>` redactions).
    - Contains **zero** baby nickname, **zero** notes, **zero** timestamps of feeds/sleeps, and **zero** `Vitamin D` / `Dnevna nega` text.
 3. Tap **`Podeli dijagnostiku`** and confirm the native iOS Share Sheet opens (cancel without sending if you don't need a copy).
 4. **Pass criteria:** Preview is readable, strictly zero-PII, and the system Share Sheet opens cleanly with zero network prompts.

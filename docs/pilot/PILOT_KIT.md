@@ -2,7 +2,7 @@
 
 > **Owner:** Drafted by Account C (`Founder Decision #13` #4/#6/#8, `Founder Decision #14` #6, `Founder Decision #16`, `Founder Decision #21`) · Run by the **founder's assistant** (and founder) during **Wave 1** (5 close moms, ~1 week) and **Wave 2** (10–15 moms in January).
 > **Gate before sending invites:** Complete [`READINESS.md`](READINESS.md) and the founder's own iPhone pass ([`FOUNDER_IPHONE_SCRIPT.md`](FOUNDER_IPHONE_SCRIPT.md) + [R10 checklist](../plans/2026-12-01-r10-founder-iphone-checklist.md)).
-> **Hard privacy rule (always on):** Use a **30-seat TestFlight Public Link** shared privately in Viber/WhatsApp (zero tester email addresses uploaded to Apple/US servers; EU DSA **`Non-Trader`** for closed TestFlight). **Never** paste tester names, emails, baby names, birth dates, or real `Dnevna nega` screenshots into GitHub Issues or AI sessions.
+> **Hard privacy rule (always on):** Use a **30-seat TestFlight Public Link** shared privately in Viber/WhatsApp (so the developer never collects or uploads tester email addresses to App Store Connect; EU DSA **`Non-Trader`** for closed TestFlight). **Never** paste tester names, emails, baby names, birth dates, or real `Dnevna nega` screenshots into GitHub Issues or AI sessions.
 
 ---
 
@@ -73,7 +73,7 @@ Because Mali Ritam has **zero analytics SDKs** (`Data Not Collected`), live obse
 Keep check-ins warm, brief (2–3 minutes via Viber/WhatsApp voice or text), and **non-leading**:
 
 ### Day-7 Check-In (6 short questions)
-1. **3 a.m. reality:** *Kako ti je bilo beleženje hranjenja, pelene ili spavanja noću, jednom rukom? Da li je nešto trajalo predugo ili bolo oči?*
+1. **3 a.m. reality:** *Kako ti je bilo beleženje hranjenja, pelene ili spavanja noću, jednom rukom? Da li je nešto trajalo predugo ili smetalo očima?*
 2. **Instant clarity:** *Da li te je neki ekran, dugme ili izraz zbunio na prvi pogled?*
 3. **Ritam intent (`FD #14` #6 — NEVER ask "Do you compare days?"):** *Kad si poslednji put otvorila `Ritam`, šta si tražila?* *(Follow up only if she mentions the ring/strip: „Da li ti je 24-časovni krug i spisak 7 dana odmah bio jasan?”)*
 4. **Multi-caregiver check (`FD #14` #6):** *Da li je još neko (partner, baka, dadilja) ove nedelje trebalo da zabeleži ili proveri bebin dan? Kako ste to rešili?*
