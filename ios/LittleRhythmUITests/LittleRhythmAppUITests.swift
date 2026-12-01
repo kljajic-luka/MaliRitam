@@ -77,8 +77,7 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         XCTAssertTrue(elementContaining(in: app, text: "Hranjenje je sačuvano").waitForExistence(timeout: 5))
         let undoFeedButton = app.buttons["Poništi"]
-        XCTAssertTrue(undoFeedButton.waitForExistence(timeout: 5))
-        undoFeedButton.tap()
+        tapUndoPill(undoFeedButton)
         waitUntilAbsent(undoFeedButton)
         let emptyHintAfterUndo = "Dodirni dugme ispod kada poželiš da zabeležiš prvi unos."
         XCTAssertTrue(elementContaining(in: app, text: emptyHintAfterUndo).waitForExistence(timeout: 5))
@@ -330,6 +329,14 @@ extension LittleRhythmAppUITests {
             }
         }
         element.tap()
+    }
+
+    /// The Undo pill springs in above the dock; wait until it is hittable, then tap its centre.
+    private func tapUndoPill(_ button: XCUIElement) {
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: button)
+        wait(for: [hittable], timeout: 3)
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func elementContaining(in app: XCUIApplication, text: String) -> XCUIElement {

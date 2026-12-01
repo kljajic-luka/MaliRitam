@@ -65,7 +65,8 @@ final class MotionTourUITests: XCTestCase {
         recordNow.tap()
         XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
         XCTAssertTrue(danasBlock.exists)
-        tapAndPause(app.buttons["Poništi"])
+        tapUndoPill(app.buttons["Poništi"])
+        pauseForVideo()
 
         tapAndPause(app.buttons["home.action.feed"])
         tapAndPause(app.buttons["Tajmer dojenja"])
@@ -75,7 +76,8 @@ final class MotionTourUITests: XCTestCase {
         XCTAssertTrue(saveNursing.waitForExistence(timeout: 5))
         saveNursing.tap()
         XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
-        tapAndPause(app.buttons["Poništi"])
+        tapUndoPill(app.buttons["Poništi"])
+        pauseForVideo()
     }
 
     func testOnboardingAndEmptyStateMascotMotionTour() throws {
@@ -163,6 +165,14 @@ final class MotionTourUITests: XCTestCase {
         let predicate = NSPredicate(format: "exists == false")
         expectation(for: predicate, evaluatedWith: element)
         waitForExpectations(timeout: timeout)
+    }
+
+    /// The Undo pill springs in above the dock; wait until it is hittable, then tap its centre.
+    private func tapUndoPill(_ button: XCUIElement) {
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: button)
+        wait(for: [hittable], timeout: 3)
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func tapAndPause(_ button: XCUIElement, required: Bool = true) {

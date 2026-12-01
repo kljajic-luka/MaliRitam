@@ -9,8 +9,25 @@ import XCTest
 enum AccessibilityAuditSupport {
     private static let frameTolerance: CGFloat = 1.5
 
+    /// Runs the audit, retrying once when Xcode reports "Audit failed to complete in time" (-56).
     @available(iOS 17.0, *)
     static func audit(
+        _ app: XCUIApplication,
+        screen: String,
+        recordedFailures: inout [String]
+    ) throws {
+        do {
+            try auditOnce(app, screen: screen, recordedFailures: &recordedFailures)
+        } catch let error as NSError
+            where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56
+        {
+            XCTContext.runActivity(named: "Retry timed-out accessibility audit for \(screen)") { _ in }
+            try auditOnce(app, screen: screen, recordedFailures: &recordedFailures)
+        }
+    }
+
+    @available(iOS 17.0, *)
+    private static func auditOnce(
         _ app: XCUIApplication,
         screen: String,
         recordedFailures: inout [String]
