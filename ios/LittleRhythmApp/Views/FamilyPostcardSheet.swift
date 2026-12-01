@@ -22,6 +22,7 @@ public struct FamilyPostcardSheet: View {
     @State private var snapshot: FamilyPostcardSnapshot?
     @State private var copiedConfirmation = false
     @State private var copyHapticCount = 0
+    @State private var keepsakeBloomHapticCount = 0
     @State private var copyResetTask: Task<Void, Never>?
     @State private var renderTask: Task<Void, Never>?
     @State private var isRenderingVisual = false
@@ -181,16 +182,13 @@ public struct FamilyPostcardSheet: View {
 extension FamilyPostcardSheet {
     private var formatPicker: some View {
         Picker("", selection: $selectedFormat) {
-            Text(l10n.postcardFormatSticker).tag(RitamExportFormat.sticker)
-                .accessibilityIdentifier("postcard.format.sticker")
-            Text(l10n.postcardFormatPostcard).tag(RitamExportFormat.postcard)
-                .accessibilityIdentifier("postcard.format.postcard")
-            Text(l10n.postcardFormatText).tag(RitamExportFormat.text)
-                .accessibilityIdentifier("postcard.format.text")
+            Text(l10n.postcardFormatSticker).tag(RitamExportFormat.sticker).accessibilityIdentifier(
+                "postcard.format.sticker")
+            Text(l10n.postcardFormatPostcard).tag(RitamExportFormat.postcard).accessibilityIdentifier(
+                "postcard.format.postcard")
+            Text(l10n.postcardFormatText).tag(RitamExportFormat.text).accessibilityIdentifier("postcard.format.text")
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .accessibilityLabel(l10n.postcardFormatPickerLabel)
+        .pickerStyle(.segmented).labelsHidden().accessibilityLabel(l10n.postcardFormatPickerLabel)
     }
 
     @ViewBuilder
@@ -271,9 +269,9 @@ extension FamilyPostcardSheet {
             )
             .disabled(!hasVisualData || isRenderingVisual)
             .motion(.select, value: copiedConfirmation)
-            .haptic(.selection, trigger: copyHapticCount)
             .accessibilityIdentifier("postcard.action.copyImage")
         }
+        .haptic(.keepsakeBloom, trigger: keepsakeBloomHapticCount)
     }
 
     private func triggerVisualExport(payload: RitamExportPayload, copyOnly: Bool) {
@@ -295,12 +293,14 @@ extension FamilyPostcardSheet {
             guard let pngData = RitamExportRenderer.renderPNG(payload: payload) else { return }
             if copyOnly {
                 RitamExportRenderer.copyTransparentPNG(pngData)
-                markCopied()
+                keepsakeBloomHapticCount += 1
+                markCopied(fireSelectionHaptic: false)
             } else {
                 do {
                     shareFileURL = try RitamExportRenderer.writeTemporarySharePNG(
                         pngData, dateKey: payload.dateKey, format: payload.format
                     )
+                    keepsakeBloomHapticCount += 1
                 } catch {
                     DiagnosticsManager.shared.logError(.storage, operation: "writeTemporarySharePNG", error: error)
                     store.lastErrorMessage = l10n.errorMessage(for: error)
@@ -309,9 +309,9 @@ extension FamilyPostcardSheet {
         }
     }
 
-    private func markCopied() {
+    private func markCopied(fireSelectionHaptic: Bool = true) {
         copiedConfirmation = true
-        copyHapticCount += 1
+        if fireSelectionHaptic { copyHapticCount += 1 }
         copyResetTask?.cancel()
         copyResetTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))

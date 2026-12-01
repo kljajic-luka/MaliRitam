@@ -81,6 +81,7 @@ final class R9AccessibilityUITests: XCTestCase {
             }
             science.tap()
             try verifyReader(in: app, language: language, auditFailures: &auditFailures)
+            try verifyRitam(in: app, language: language, auditFailures: &auditFailures)
             app.terminate()
         }
         let failures = layoutFailures + auditFailures
@@ -102,6 +103,19 @@ final class R9AccessibilityUITests: XCTestCase {
             app, screen: "r9.reader.ax5.\(language)", recordedFailures: &auditFailures
         )
         capture(app, named: "R9 reader · AX5 · \(language)")
+    }
+
+    private func verifyRitam(
+        in app: XCUIApplication, language: String, auditFailures: inout [String]
+    ) throws {
+        app.buttons["primary.tab.rhythm"].tap()
+        let today = app.buttons["ritam.day.0"]
+        scrollTo(today, in: app)
+        XCTAssertGreaterThanOrEqual(today.frame.height, 44)
+        try AccessibilityAuditSupport.audit(
+            app, screen: "r9.ritam.ax5.\(language)", recordedFailures: &auditFailures
+        )
+        capture(app, named: "R9 Ritam · AX5 · \(language)")
     }
 
     private func launch(_ scenario: String, largeType: Bool = false) -> XCUIApplication {

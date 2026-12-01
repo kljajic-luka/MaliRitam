@@ -33,8 +33,8 @@
 | R4 | Art intake & processing (batch 1: stills + icon; batch 2: clips) | Claude Code · founder (visual) | art from founder | ✅ Merged (batch 1 #97; R4b #107: V3/V4 clips, R4 happy eyes, P1/P2/R8 poses; V1/V2/V5/V6 → SwiftUI in R6) | #97, #107 |
 | R5 | Home redesign (thumb zone, hero, bubble, night toggle) | Claude Code · Codex | R1, R2 | ✅ Merged | #105 |
 | R6 | Hedgehog engine (rig, belly warp, blink, moods, clips, tap) | Claude Code · Codex | R4 batch 1, R5 | ✅ Merged | #110 |
-| R7 | Ritam Concept C (may split R7a ring / R7b strip + a11y) | Codex · Claude Code | R1, R2 | Waiting | — |
-| R8 | Widgets, Tinted, StandBy + app icon wiring | Antigravity · Claude Code | R1, R4 | In review (run in parallel with R7 at the founder's request) | #112 |
+| R7 | Ritam Concept C (may split R7a ring / R7b strip + a11y) | Codex · Claude Code | R1, R2 | ✅ Merged | #113 |
+| R8 | Widgets, Tinted, StandBy + app icon wiring | Antigravity · Claude Code | R1, R4 | ✅ Merged (run in parallel with R7 at the founder's request; intents/counts → R8b) | #112 |
 | R8b | *(Proposed, needs the founder's yes)* Widget 1-tap Hranjenje / Završi san, medium counts + 3 pads, small sleep-running state | Claude Code · Codex | R8, S4 | Not started: needs new `WidgetProjection` fields + app-process widget intents, so D4 Data-safety review + founder approval | — |
 | R9 | Onboarding, Nauka reading, copy/plural + accessibility sweep | Antigravity · Codex (+ ChatGPT proofread) | R5, R6 | ✅ Implemented | #115 |
 | R10 | Premium audit & polish gate → hand to S8 | Claude Code · founder (iPhone) | all above | Waiting | — |
@@ -113,7 +113,7 @@ Spec, this plan, `FD #22`, `ADR-034`, mascot README note, HANDOFF/TASK_BOARD/PRO
 - Restyle the small/medium widgets with tokens + R4 widget assets; `widgetRenderingMode` handling (full colour / accented / vibrant) with the silhouette asset; StandBy night layout; interactive intents unchanged. Data only from the sanitized `WidgetProjection.json`.
 - Wire the new AppIcon (Any/Dark/Tinted).
 - **Verify:** Codemagic; privacy lint (no name/notes/photos/`Dnevna nega` in the widget); `BLOCKED (needs device)`: Tinted/StandBy on iPhone. **Attach:** nothing.
-- **As run (#112):** restyle, Tinted silhouette, StandBy layout and an AppIcon lint guard (the icon itself was already wired in R4). The spec §6.6 intent buttons, medium counts and small sleep-running state are **deferred to R8b**: they need new `WidgetProjection` fields and widget intents that write data, which is a data path needing D4 review.
+- **As run (#112, merged `5e433f3`):** restyle, Tinted silhouette, StandBy layout and an AppIcon lint guard (the icon itself was already wired in R4). The spec §6.6 intent buttons, medium counts and small sleep-running state are **deferred to R8b**: they need new `WidgetProjection` fields and widget intents that write data, which is a data path needing D4 review.
 
 ## R9: Onboarding, Nauka reading, copy & accessibility sweep
 **Goal:** the first 20 seconds feel like a gift; everything reads well in both languages at AX5.

@@ -34,9 +34,9 @@ private struct RimSpan {
     let color: Color
 }
 
-/// Shared pure-SwiftUI `Canvas` ring-drawing pipeline (`ADR-027`).
-/// Zero `.glassEffect()`, zero `AppStore` dependency, reused across `RhythmClockCanvas`
-/// and Build #1 visual exports (`RitamStickerExportView` / `RitamPostcardExportView`).
+/// Shared pure-SwiftUI `Canvas` ring-drawing pipeline (`ADR-027`, `FD #15`).
+/// Zero `.glassEffect()`, zero `AppStore` dependency; retains the solar twilight rim exclusively
+/// for Build #1 visual exports (`RitamStickerExportView` / `RitamPostcardExportView`).
 enum RhythmRingRenderer {
     static func drawSolarTwilightRim(
         in context: GraphicsContext,
@@ -162,5 +162,44 @@ enum RhythmRingRenderer {
             in: context, center: canvasCenter, radius: radius,
             lineWidth: lineWidth, span: RimSpan(startMinute: 0.0, endMinute: clampedTo, color: span.color)
         )
+    }
+}
+
+struct RhythmFeedDotStyle {
+    let isSelected: Bool
+    let palette: NurseryPalette
+}
+
+enum RhythmClockGeometry {
+    static func angle(forMinute minute: Double) -> Angle {
+        Angle.radians(-.pi / 2.0 + (minute / 1440.0) * 2.0 * .pi)
+    }
+
+    static func drawFeedDots(
+        in context: GraphicsContext,
+        center canvasCenter: CGPoint,
+        radius: CGFloat,
+        feedPoints: [RhythmFeedPoint],
+        style: RhythmFeedDotStyle
+    ) {
+        let dotRadius: CGFloat = style.isSelected ? 3.5 : 2.5
+        for feed in feedPoints {
+            let rad = angle(forMinute: feed.minuteOfDay).radians
+            let feedX = canvasCenter.x + cos(rad) * radius
+            let feedY = canvasCenter.y + cos(rad - (.pi / 2.0)) * radius
+            let dotRect = CGRect(
+                x: feedX - dotRadius, y: feedY - dotRadius, width: dotRadius * 2.0, height: dotRadius * 2.0
+            )
+            let dotPath = Path(ellipseIn: dotRect)
+            context.fill(
+                dotPath,
+                with: .color(style.palette.chartFeedMarker.opacity(style.isSelected ? 1.0 : 0.65))
+            )
+            context.stroke(
+                dotPath,
+                with: .color(style.palette.surface.opacity(style.isSelected ? 0.95 : 0.55)),
+                lineWidth: 1.0
+            )
+        }
     }
 }
