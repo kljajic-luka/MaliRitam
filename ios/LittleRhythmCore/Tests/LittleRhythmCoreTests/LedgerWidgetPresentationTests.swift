@@ -14,6 +14,14 @@ struct LedgerWidgetPresentationTests {
         return try #require(cal.date(from: parts))
     }
 
+    private func stamp(_ date: Date?, _ now: Date, _ locale: AppLocale = .srLatn) -> String {
+        LedgerWidgetStamp.stamp(date, now: now, timeZone: zone, locale: locale)
+    }
+
+    private func sleep(_ start: Date?, _ end: Date?, _ now: Date, _ locale: AppLocale = .srLatn) -> String {
+        LedgerWidgetStamp.sleep(start: start, end: end, now: now, timeZone: zone, locale: locale)
+    }
+
     @Test("Full colour shows the colour hedgehog and category tints")
     func fullColor() {
         let result = LedgerWidgetPresentation.resolve(surface: .fullColor, showsContainerBackground: true)
@@ -87,6 +95,45 @@ struct LedgerWidgetPresentationTests {
         #expect(serbian == LedgerWidgetHero(elapsedText: nil, detailText: "Još nema hranjenja"))
         let english = LedgerWidgetHero.sinceLastFeed(lastFeedUtc: nil, now: now, timeZone: zone, locale: .en)
         #expect(english.detailText == "No feed yet")
+    }
+
+    @Test("Stamps: today, yesterday, and calendar days (not hours) from two days back")
+    func stamps() throws {
+        let now = try local(2026, 12, 3, 0, 10)
+        #expect(stamp(try local(2026, 12, 3, 0, 5), now) == "00:05")
+        #expect(stamp(try local(2026, 12, 2, 13, 20), now) == "Juče · 13:20")
+        #expect(stamp(try local(2026, 12, 2, 13, 20), now, .en) == "Yesterday · 13:20")
+        // 24 h 20 min ago but two calendar days back: "pre 2 dana", never "pre 24 sata i 20 min".
+        #expect(stamp(try local(2026, 12, 1, 23, 50), now) == "pre 2 dana")
+        #expect(stamp(try local(2026, 12, 1, 23, 50), now, .en) == "2 days ago")
+        #expect(stamp(try local(2026, 11, 28, 9, 0), now) == "pre 5 dana")
+        #expect(stamp(nil, now) == LedgerWidgetStamp.empty)
+    }
+
+    @Test("Sleep stamp: range today and yesterday, short day count after that")
+    func sleepStamps() throws {
+        let now = try local(2026, 12, 3, 9, 0)
+        // Midnight-bridged night sleep ends today.
+        #expect(sleep(try local(2026, 12, 2, 22, 10), try local(2026, 12, 3, 5, 40), now) == "22:10–05:40")
+        #expect(sleep(try local(2026, 12, 2, 11, 40), try local(2026, 12, 2, 12, 55), now) == "Juče · 11:40–12:55")
+        #expect(sleep(try local(2026, 11, 30, 11, 40), try local(2026, 11, 30, 12, 55), now, .en) == "3 days ago")
+        #expect(sleep(nil, try local(2026, 12, 3, 7, 5), now) == "07:05")
+        #expect(sleep(nil, nil, now) == LedgerWidgetStamp.empty)
+    }
+
+    @Test("VoiceOver never reads the empty dash")
+    func spokenEmpty() {
+        #expect(LedgerWidgetStamp.spoken(LedgerWidgetStamp.empty, locale: .srLatn) == "nema zapisa")
+        #expect(LedgerWidgetStamp.spoken(LedgerWidgetStamp.empty, locale: .en) == "no entry")
+        #expect(LedgerWidgetStamp.spoken("13:20", locale: .srLatn) == "13:20")
+    }
+
+    @Test("Hero after two calendar days uses the short day count")
+    func heroOldFeed() throws {
+        let feed = try local(2026, 11, 29, 8, 5)
+        let now = try local(2026, 12, 1, 15, 0)
+        let hero = LedgerWidgetHero.sinceLastFeed(lastFeedUtc: feed, now: now, timeZone: zone, locale: .srLatn)
+        #expect(hero == LedgerWidgetHero(elapsedText: nil, detailText: "pre 2 dana"))
     }
 
     @Test("Schedule: now, then whole minutes for an hour")

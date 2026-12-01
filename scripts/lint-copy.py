@@ -576,11 +576,13 @@ def check_public_numeric_logging(ios_root: Path, repo_root: Path, violations: li
 LEDGER_WIDGET_PRIVATE_RE = re.compile(
     r"\b(?:babyName|nickname|displayName|notes?|photos?|photo[A-Z]\w*|medication|careItem\w*|careEntr\w*|"
     r"SQLiteEventStore|EventService|DatabaseLocator)\b"
+    # camelCase compounds such as feedNotes, babyPhoto, MedicationService, CareItemStore ("Notebook" passes)
+    r"|[A-Za-z]*(?:Notes?|Photos?|Nickname|Medication\w*|CareItem\w*|CareEntr\w*)\b"
 )
 LEDGER_WIDGET_PROJECTION_FIELDS = {
     "locale", "lastFeedUtc", "lastDiaperUtc", "lastCompletedSleepStartUtc", "lastCompletedSleepEndUtc",
 }
-LEDGER_WIDGET_PROJECTION_ACCESS_RE = re.compile(r"\bprojection\.(\w+)")
+LEDGER_WIDGET_PROJECTION_ACCESS_RE = re.compile(r"\bprojection\??\.(\w+)")
 
 
 def check_ledger_widget_privacy(ios_root: Path, repo_root: Path, violations: list[str]) -> None:

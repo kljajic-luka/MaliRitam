@@ -86,13 +86,8 @@ public struct LedgerWidgetHero: Sendable, Equatable {
         let clock = SerbianFormatter.formatClock24(lastFeedUtc, in: timeZone)
         let elapsed = max(0, now.timeIntervalSince(lastFeedUtc))
         guard elapsed < elapsedCapSeconds else {
-            let heading = SerbianFormatter.formatDayHeading(
-                for: dayKey(lastFeedUtc, timeZone: timeZone),
-                now: now,
-                timeZone: timeZone,
-                locale: locale
-            )
-            return LedgerWidgetHero(elapsedText: nil, detailText: "\(heading) · \(clock)")
+            let stamp = LedgerWidgetStamp.stamp(lastFeedUtc, now: now, timeZone: timeZone, locale: locale)
+            return LedgerWidgetHero(elapsedText: nil, detailText: stamp)
         }
         let spoken =
             elapsed < 60
@@ -115,12 +110,57 @@ public struct LedgerWidgetHero: Sendable, Equatable {
     public static func title(locale: AppLocale) -> String {
         locale == .srLatn ? "Od hranjenja" : "Since last feed"
     }
+}
 
-    private static func dayKey(_ date: Date, timeZone: TimeZone) -> String {
+/// Short widget timestamps: a full weekday heading never fits a widget row (Spec §6.6).
+public enum LedgerWidgetStamp {
+    /// Shown for a fact with no entry yet; VoiceOver says `spokenEmpty` instead.
+    public static let empty = "—"
+
+    /// `"13:20"` today, `"Juče · 13:20"` yesterday, `"pre 2 dana"` from two calendar days back.
+    public static func stamp(_ date: Date?, now: Date, timeZone: TimeZone, locale: AppLocale) -> String {
+        guard let date else { return empty }
+        let clock = SerbianFormatter.formatClock24(date, in: timeZone)
+        return dated(date, text: clock, now: now, timeZone: timeZone, locale: locale)
+    }
+
+    /// The last completed sleep: `"11:40–12:55"`, `"Juče · 11:40–12:55"`, or `"pre 2 dana"`.
+    public static func sleep(start: Date?, end: Date?, now: Date, timeZone: TimeZone, locale: AppLocale) -> String {
+        guard let start, let end else {
+            return stamp(end ?? start, now: now, timeZone: timeZone, locale: locale)
+        }
+        let range =
+            "\(SerbianFormatter.formatClock24(start, in: timeZone))–"
+            + SerbianFormatter.formatClock24(end, in: timeZone)
+        return dated(end, text: range, now: now, timeZone: timeZone, locale: locale)
+    }
+
+    /// What VoiceOver reads instead of the dash.
+    public static func spoken(_ value: String, locale: AppLocale) -> String {
+        guard value == empty else { return value }
+        return locale == .srLatn ? "nema zapisa" : "no entry"
+    }
+
+    private static func dated(_ date: Date, text: String, now: Date, timeZone: TimeZone, locale: AppLocale) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        let comps = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", comps.year ?? 1970, comps.month ?? 1, comps.day ?? 1)
+        let days =
+            calendar.dateComponents(
+                [.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)
+            ).day ?? 0
+        switch days {
+        case ...0:
+            return text
+        case 1:
+            return locale == .srLatn ? "Juče · \(text)" : "Yesterday · \(text)"
+        default:
+            switch locale {
+            case .srLatn:
+                return "pre \(SerbianFormatter.formatPlural(count: days, one: "dan", few: "dana", many: "dana"))"
+            case .en:
+                return "\(days) days ago"
+            }
+        }
     }
 }
 

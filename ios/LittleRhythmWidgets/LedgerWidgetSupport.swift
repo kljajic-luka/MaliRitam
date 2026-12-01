@@ -75,36 +75,23 @@ struct LedgerWidgetText {
         )
     }
 
-    /// `"13:20"` today, `"Juče · 13:20"` yesterday, `"pre 3 dana"` before that, `"—"` when empty.
-    /// Short on purpose: a full weekday heading never fits a widget row.
     func stamp(_ date: Date?) -> String {
-        guard let date else { return "—" }
-        let clock = SerbianFormatter.formatClock24(date, in: timeZone)
-        let heading = dayHeading(date)
-        if heading == pick("Danas", "Today") { return clock }
-        if heading == pick("Juče", "Yesterday") { return "\(heading) · \(clock)" }
-        return SerbianFormatter.formatRelativeFreshness(from: date, to: now, locale: locale)
+        LedgerWidgetStamp.stamp(date, now: now, timeZone: timeZone, locale: locale)
     }
 
     /// What VoiceOver says for an empty value instead of reading the dash.
     func spoken(_ value: String) -> String {
-        value == "—" ? pick("nema zapisa", "no entry") : value
+        LedgerWidgetStamp.spoken(value, locale: locale)
     }
 
-    /// The last completed sleep: `"11:40–12:55"` when both ends are known.
     func sleepStamp(_ projection: WidgetProjection) -> String {
-        guard let start = projection.lastCompletedSleepStartUtc,
-            let end = projection.lastCompletedSleepEndUtc
-        else {
-            return stamp(projection.lastCompletedSleepEndUtc ?? projection.lastCompletedSleepStartUtc)
-        }
-        let range =
-            "\(SerbianFormatter.formatClock24(start, in: timeZone))–"
-            + SerbianFormatter.formatClock24(end, in: timeZone)
-        let heading = dayHeading(end)
-        if heading == pick("Danas", "Today") { return range }
-        if heading == pick("Juče", "Yesterday") { return "\(heading) · \(range)" }
-        return stamp(end)
+        LedgerWidgetStamp.sleep(
+            start: projection.lastCompletedSleepStartUtc,
+            end: projection.lastCompletedSleepEndUtc,
+            now: now,
+            timeZone: timeZone,
+            locale: locale
+        )
     }
 
     func value(_ category: LedgerWidgetCategory, _ projection: WidgetProjection) -> String {
@@ -113,14 +100,6 @@ struct LedgerWidgetText {
         case .diaper: return stamp(projection.lastDiaperUtc)
         case .sleep: return sleepStamp(projection)
         }
-    }
-
-    private func dayHeading(_ date: Date) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        let comps = calendar.dateComponents([.year, .month, .day], from: date)
-        let key = String(format: "%04d-%02d-%02d", comps.year ?? 1970, comps.month ?? 1, comps.day ?? 1)
-        return SerbianFormatter.formatDayHeading(for: key, now: now, timeZone: timeZone, locale: locale)
     }
 }
 
@@ -199,7 +178,7 @@ struct LedgerFactTile: View {
                     .lineLimit(1)
             }
             .font(.caption2)
-            LedgerValueText(value: value, style: style)
+            LedgerValueText(value: value, style: style, minimumScale: 0.6)
                 .font(.subheadline)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -228,13 +207,14 @@ private struct LedgerCategoryIcon: View {
 private struct LedgerValueText: View {
     let value: String
     let style: LedgerWidgetStyle
+    var minimumScale: CGFloat = 0.75
 
     var body: some View {
         Text(value)
             .fontWeight(.semibold)
             .monospacedDigit()
-            .foregroundStyle(value == "—" ? style.secondaryText : style.primaryText)
+            .foregroundStyle(value == LedgerWidgetStamp.empty ? style.secondaryText : style.primaryText)
             .lineLimit(1)
-            .minimumScaleFactor(0.75)
+            .minimumScaleFactor(minimumScale)
     }
 }
