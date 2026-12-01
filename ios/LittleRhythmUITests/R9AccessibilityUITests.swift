@@ -9,6 +9,7 @@ final class R9AccessibilityUITests: XCTestCase {
 
     func testWelcomeProfileAndHomeDay() throws {
         let app = launch("onboarding-light")
+        XCTAssertTrue(app.staticTexts["onboarding.backupPrivacy"].label.contains("rezervnoj kopiji"))
         let start = app.buttons["onboarding.start"]
         let skip = app.buttons["onboarding.skip"]
         XCTAssertTrue(start.isHittable)
@@ -67,12 +68,15 @@ final class R9AccessibilityUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["A quiet home for your baby's rhythm."].waitForExistence(timeout: 5))
         }
         XCTAssertGreaterThan(app.staticTexts["onboarding.headline"].frame.height, 100)
+        let backupPrivacy = app.staticTexts["onboarding.backupPrivacy"]
+        XCTAssertTrue(backupPrivacy.exists)
+        XCTAssertTrue(backupPrivacy.label.contains(english ? "device backup" : "rezervnoj kopiji"))
         capture(app, named: "R9 welcome · AX5 · \(language)")
-        let skip = app.buttons["onboarding.skip"]
-        scrollTo(skip, in: app)
         try audit(
             app, screen: "r9.welcome.ax5.\(language)", recordedFailures: &auditFailures
         )
+        let skip = app.buttons["onboarding.skip"]
+        scrollTo(skip, in: app)
         skip.tap()
 
         let feedPad = app.buttons["home.action.feed"]
@@ -110,10 +114,11 @@ final class R9AccessibilityUITests: XCTestCase {
         in app: XCUIApplication, language: String, auditFailures: inout [String]
     ) throws {
         let article = app.buttons["nauka.article.fenton"]
-        scrollTo(article, in: app)
+        XCTAssertTrue(article.waitForExistence(timeout: 5))
         try audit(
             app, screen: "r9.nauka.ax5.\(language)", recordedFailures: &auditFailures
         )
+        scrollTo(article, in: app)
         article.tap()
         let reader = app.descendants(matching: .any)["nauka.reader.fenton"].firstMatch
         XCTAssertTrue(reader.waitForExistence(timeout: 5))
@@ -129,11 +134,11 @@ final class R9AccessibilityUITests: XCTestCase {
         app.buttons["primary.tab.rhythm"].tap()
         let today = app.buttons["ritam.day.0"]
         XCTAssertTrue(today.waitForExistence(timeout: 5))
-        scrollTo(today, in: app)
-        XCTAssertGreaterThanOrEqual(today.frame.height, 44)
         try audit(
             app, screen: "r9.ritam.ax5.\(language)", recordedFailures: &auditFailures
         )
+        scrollTo(today, in: app)
+        XCTAssertGreaterThanOrEqual(today.frame.height, 44)
         capture(app, named: "R9 Ritam · AX5 · \(language)")
     }
 
@@ -152,9 +157,14 @@ final class R9AccessibilityUITests: XCTestCase {
         let scroll = app.scrollViews.firstMatch
         var previousMinY = element.exists ? element.frame.minY : CGFloat.nan
         var stalledCount = 0
+        var didScroll = false
         for _ in 0..<24 {
             let clearOfDock = maxY.map { element.frame.maxY <= $0 } ?? true
-            if element.isHittable && clearOfDock { return }
+            if element.isHittable && clearOfDock {
+                if didScroll { settle(seconds: 0.7) }
+                return
+            }
+            didScroll = true
             let scrollDown = element.exists && element.frame.minY < scroll.frame.minY + 40
             if scrollDown {
                 scroll.swipeDown(velocity: .default)
@@ -179,7 +189,10 @@ final class R9AccessibilityUITests: XCTestCase {
             let currentMinY = element.exists ? element.frame.minY : CGFloat.nan
             if !previousMinY.isNaN && !currentMinY.isNaN && abs(currentMinY - previousMinY) < 1 {
                 stalledCount += 1
-                if maxY != nil && element.isHittable && stalledCount >= 3 { return }
+                if maxY != nil && element.isHittable && stalledCount >= 3 {
+                    settle(seconds: 0.7)
+                    return
+                }
             } else {
                 stalledCount = 0
             }
@@ -189,6 +202,7 @@ final class R9AccessibilityUITests: XCTestCase {
     }
 
     private func audit(_ app: XCUIApplication, screen: String, recordedFailures: inout [String]) throws {
+        settle(seconds: 0.8)
         var findings: [String] = []
         do {
             try AccessibilityAuditSupport.audit(app, screen: screen, recordedFailures: &findings)
@@ -197,15 +211,20 @@ final class R9AccessibilityUITests: XCTestCase {
         {
             XCTContext.runActivity(named: "Retry timed-out accessibility audit for \(screen)") { _ in }
             findings.removeAll()
+            settle(seconds: 0.8)
             try AccessibilityAuditSupport.audit(app, screen: screen, recordedFailures: &findings)
         }
         recordedFailures.append(contentsOf: findings)
     }
 
+    private func settle(seconds: TimeInterval) {
+        let settled = expectation(description: "Scroll and animations settle")
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { settled.fulfill() }
+        wait(for: [settled], timeout: seconds + 1.5)
+    }
+
     private func capture(_ app: XCUIApplication, named name: String) {
-        let settle = expectation(description: "Animations settle before the screenshot")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { settle.fulfill() }
-        wait(for: [settle], timeout: 2.5)
+        settle(seconds: 1.2)
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways

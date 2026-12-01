@@ -65,10 +65,12 @@ public struct OnboardingView: View {
             Text(l10n.onboardingGiftHeadline)
                 .titleRounded(.largeTitle, weight: .bold)
                 .foregroundStyle(palette.primaryText)
+                .background(palette.background)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("onboarding.headline")
             VStack(spacing: NotebookSpacing.xxs) {
                 Text(l10n.onboardingGiftPrivacy)
+                    .accessibilityIdentifier("onboarding.backupPrivacy")
                 Text(l10n.onboardingGiftNoAccounts)
             }
             .font(.body.weight(.medium))

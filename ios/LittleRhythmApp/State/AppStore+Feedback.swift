@@ -46,6 +46,29 @@ extension AppStore {
         }
     }
 
+    /// Strictly O(1) check: true only when `>= 14` native active days, `09:00..<20:00` daytime,
+    /// no active timers, and `>= 30` days since the last encrypted export or dismissal (`ADR-032`).
+    public func shouldShowHomeBackupReminderCard(at now: Date) -> Bool {
+        BackupReminderEligibility.isEligible(
+            BackupReminderInput(
+                activeLoggedDays: activeLoggedDaysCount,
+                now: now,
+                timeZone: currentTimeZone,
+                hasActiveTimers: home.activeSleep != nil || home.activeFeed != nil,
+                lastBackupExportedAtUtc: preferences.lastBackupExportedAtUtc,
+                backupReminderDismissedAtUtc: preferences.backupReminderDismissedAtUtc
+            )
+        )
+    }
+
+    /// Calmly snoozes the daytime Home backup reminder for 30 days.
+    public func dismissHomeBackupReminder(at now: Date? = nil) async {
+        let timestamp = now ?? clock.now
+        await persistPreferencesMutation(operation: "dismissHomeBackupReminder") {
+            $0.backupReminderDismissedAtUtc = timestamp
+        }
+    }
+
     /// Records a single boolean feature-usage flag locally with zero timestamps, zero PII,
     /// and atomic read-merge-write against SQLite to prevent concurrent preference races.
     public func recordFeedbackFeatureUsed(_ flag: FeedbackFeatureFlag) async {

@@ -42,15 +42,18 @@ public struct L10n: Sendable {
         pick("Sve ostaje samo na ovom telefonu", "Everything stays on this phone")
     }
     public var onboardingBulletLocalBody: String {
-        pick(
-            """
-            Podaci se čuvaju lokalno, bez naloga, bez praćenja i bez automatske \
-            iCloud ili računarske rezervne kopije.
-            """,
-            """
-            Records stay stored locally with no account, no analytics, and no \
-            automatic cloud or desktop device backup.
-            """
+        locale.localizedCopy(
+            "onboarding.bullet.local.body",
+            fallback: pick(
+                """
+                Podaci se čuvaju lokalno na ovom iPhone-u i u tvojoj šifrovanoj rezervnoj kopiji \
+                uređaja, bez naloga i bez praćenja.
+                """,
+                """
+                Records stay stored locally on this iPhone and in your own encrypted device backup, \
+                with no account and no analytics.
+                """
+            )
         )
     }
     public var onboardingBulletSparseTitle: String {

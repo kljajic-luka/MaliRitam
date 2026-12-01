@@ -32,6 +32,10 @@ FORBIDDEN_PHRASES = [
     "moraš danas", "enough milk", "all is well", "healthy rhythm",
     "netflix", "hidratacija potvrđena",
     "nega i terapija", "care & therapy", "care &amp; therapy", "care and therapy",
+    "excluded from icloud", "isključeni iz icloud", "bez automatske icloud",
+    "no automatic cloud or desktop device backup",
+    "switching phones does not automatically transfer local records",
+    "zamena telefona ne prenosi automatski lokalne zapise",
 ]
 
 INTERNAL_ENUM_MEDICATION_RE = re.compile(r"\.medication\b")
@@ -65,7 +69,7 @@ def check_localization_catalog(catalog_path: Path, violations: list[str]) -> dic
         if not sr or not en:
             violations.append(f"Missing sr-Latn/en parity on key '{key}'")
             continue
-        if entry.get("comment", "").startswith("Build #1 R9"):
+        if entry.get("comment", "").startswith(("Build #1 R9", "Roadmap S5")):
             if sorted(format_token.findall(sr)) != sorted(format_token.findall(en)):
                 violations.append(f"{catalog_path.name} [{key}]: interpolation differs by language")
             if key.startswith(("home.morningBubble.waking.", "home.morningBubble.feed.")):
