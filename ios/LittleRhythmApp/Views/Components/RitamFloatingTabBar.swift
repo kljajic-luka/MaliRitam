@@ -7,12 +7,6 @@ struct HomePinnedDockHeightKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
-/// Reports the rendered height of `RitamFloatingTabBar` so `RootView` clears pinned Home pads accurately.
-struct RitamFloatingTabBarHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
-}
-
 /// Groups floating Undo pill and tab bar in `GlassEffectContainer` on iOS 26 (`ADR-034`, Spec §3).
 struct RitamFloatingChromeContainer<Content: View>: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -29,8 +23,6 @@ struct RitamFloatingChromeContainer<Content: View>: View {
 
 /// Build #1 floating capsule tab bar (`ADR-034`, Spec §1, §3, §4, §6.1) consuming `tabPillAnimation`.
 struct RitamFloatingTabBar: View {
-    static let defaultHeight: CGFloat = 64
-
     @Binding var selectedTab: MainTab
     let l10n: L10n
     let palette: NurseryPalette
@@ -77,11 +69,6 @@ struct RitamFloatingTabBar: View {
         .animation(tabMotion.tabPillAnimation, value: selectedTab)
         .padding(.horizontal, NotebookSpacing.screenInset)
         .padding(.bottom, NotebookSpacing.xs)
-        .background {
-            GeometryReader { proxy in
-                Color.clear.preference(key: RitamFloatingTabBarHeightKey.self, value: proxy.size.height)
-            }
-        }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isTabBar)
     }
@@ -118,6 +105,7 @@ struct RitamFloatingTabBar: View {
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(item.title)
+        .accessibilityIdentifier("primary.tab.\(item.id)")
         .accessibilityInputLabels([item.title])
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

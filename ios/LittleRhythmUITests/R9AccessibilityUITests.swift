@@ -38,6 +38,7 @@ final class R9AccessibilityUITests: XCTestCase {
 
     func testAX5WelcomeHomeAndReaderInBothLanguages() throws {
         var auditFailures: [String] = []
+        var layoutFailures: [String] = []
         for (english, scenario) in [(false, "onboarding-light"), (true, "onboarding-dark")] {
             let language = english ? "en.night" : "sr.day"
             let app = launch(scenario, largeType: true)
@@ -61,8 +62,9 @@ final class R9AccessibilityUITests: XCTestCase {
             let sleepPad = app.buttons["home.action.sleep"]
             capture(app, named: "R9 Home · AX5 · \(language)")
             for pad in [feedPad, diaperPad, sleepPad] {
-                XCTAssertTrue(pad.isHittable, "\(pad.identifier) \(pad.frame)")
-                XCTAssertGreaterThanOrEqual(pad.frame.height, 64)
+                if !pad.isHittable || pad.frame.height < 64 {
+                    layoutFailures.append("\(language): \(pad.identifier) \(pad.frame)")
+                }
             }
             XCTAssertLessThan(feedPad.frame.maxY, diaperPad.frame.minY)
             XCTAssertLessThan(diaperPad.frame.maxY, sleepPad.frame.minY)
@@ -70,24 +72,36 @@ final class R9AccessibilityUITests: XCTestCase {
                 app, screen: "r9.home.ax5.\(language)", recordedFailures: &auditFailures
             )
 
-            let science = app.tabBars.buttons[english ? "Science" : "Nauka"]
+            let science = app.buttons["primary.tab.science"]
             XCTAssertTrue(science.isHittable, "Science tab: \(science.frame)")
+            XCTAssertTrue(app.buttons["primary.tab.history"].isHittable)
+            let homeTab = app.buttons["primary.tab.home"]
+            if sleepPad.frame.maxY > homeTab.frame.minY {
+                layoutFailures.append("\(language): sleep pad \(sleepPad.frame) overlaps tab bar at \(homeTab.frame)")
+            }
             science.tap()
-            let article = app.buttons["nauka.article.fenton"]
-            scrollTo(article, in: app)
-            try AccessibilityAuditSupport.audit(
-                app, screen: "r9.nauka.ax5.\(language)", recordedFailures: &auditFailures
-            )
-            article.tap()
-            let reader = app.descendants(matching: .any)["nauka.reader.fenton"].firstMatch
-            XCTAssertTrue(reader.waitForExistence(timeout: 5))
-            try AccessibilityAuditSupport.audit(
-                app, screen: "r9.reader.ax5.\(language)", recordedFailures: &auditFailures
-            )
-            capture(app, named: "R9 reader · AX5 · \(language)")
+            try verifyReader(in: app, language: language, auditFailures: &auditFailures)
             app.terminate()
         }
-        XCTAssertTrue(auditFailures.isEmpty, auditFailures.joined(separator: "\n"))
+        let failures = layoutFailures + auditFailures
+        XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+    }
+
+    private func verifyReader(
+        in app: XCUIApplication, language: String, auditFailures: inout [String]
+    ) throws {
+        let article = app.buttons["nauka.article.fenton"]
+        scrollTo(article, in: app)
+        try AccessibilityAuditSupport.audit(
+            app, screen: "r9.nauka.ax5.\(language)", recordedFailures: &auditFailures
+        )
+        article.tap()
+        let reader = app.descendants(matching: .any)["nauka.reader.fenton"].firstMatch
+        XCTAssertTrue(reader.waitForExistence(timeout: 5))
+        try AccessibilityAuditSupport.audit(
+            app, screen: "r9.reader.ax5.\(language)", recordedFailures: &auditFailures
+        )
+        capture(app, named: "R9 reader · AX5 · \(language)")
     }
 
     private func launch(_ scenario: String, largeType: Bool = false) -> XCUIApplication {
