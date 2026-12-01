@@ -34,6 +34,7 @@
   - Hedgehog moments V1 wave / V2 witness / V5 reader / V6 shelter run on the SwiftUI rig instead of AI clips; swap in clips if the art arrives and stays inside the 10 MB budget.
   - Rig RAM ≤ 12 MB and hitch-free motion need an Instruments pass once a Mac exists; the layered Icon Composer icon waits for the same Mac.
   - Zapisi's day summary line wraps right-aligned into two ragged lines at default text size; give it its own row under the date.
+  - Manual `ios-screenshots` flow tests (`testQuietBedsideNotebookFlows…`, two motion tours) are still red: the Undo pill is never hittable to XCUITest, and the Xcode audit times out or flags the floating tab bar intermittently. Re-run after the coordinate-tap change; the AX5 pair and the screenshot matrix are green.
 - **[P2 · Dead Code] Run `outskirts scan --strict --config ios/.outskirts.yml` after each module split:**
   - Prune unreachable helpers and stale view code left behind during refactoring.
 - **[DONE · Phase 3B · Project Generation (`ADR-019`)] Transition `ios/LittleRhythm.xcodeproj` to gitignored XcodeGen output:**

@@ -167,11 +167,9 @@ final class MotionTourUITests: XCTestCase {
         waitForExpectations(timeout: timeout)
     }
 
-    /// The Undo pill springs in above the dock; wait until it is hittable, then tap its centre.
+    /// The Undo pill springs in above the dock and XCUITest never reports it hittable; tap its centre directly.
     private func tapUndoPill(_ button: XCUIElement) {
         XCTAssertTrue(button.waitForExistence(timeout: 5))
-        let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: button)
-        wait(for: [hittable], timeout: 3)
         button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 

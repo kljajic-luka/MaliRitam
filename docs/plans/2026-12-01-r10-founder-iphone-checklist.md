@@ -16,7 +16,7 @@
 
 5. **Night look (rows 2, 5):** open the app. The background is near-black green, text is warm grey (not white), nothing glows. No shadows, only thin rims. Nothing is hard to read.
 6. **First touch (rows 4, 6):** with one thumb, without shifting your grip, reach `Hranjenje`, `Pelena` and `Završi san` / `Spavanje`. All three pads are within reach above the tab bar.
-7. **Haptics on the nightstand (row 7):** phone flat on the nightstand, tap `Hranjenje` → `Zabeleži sada`. You feel **one** soft double-tap, never a buzz that rattles the table. Tap `Poništi` on the Undo pill: one soft, falling tap. Nothing makes a sound.
+7. **Haptics on the nightstand (row 7):** phone flat on the nightstand, tap `Hranjenje` → `Zabeleži sada`. You feel **one** soft double-tap, never a buzz that rattles the table. Tap `Poništi` on the Undo pill: one soft, falling tap, and the feed disappears from `Poslednji zapisi`. Nothing makes a sound.
 8. **Save speed (row 6):** the entry appears instantly; no animation makes you wait before the save.
 9. **Hedgehog at night (row 8):** the hero hedgehog breathes slowly (about one breath every 6 s), no ear twitches. Tap it: breathing slows, no purr buzz at night. It never blocks a pad.
 10. **Lock Screen end (row 11):** if the baby wakes, lock the phone, then on the Lock Screen tap `Završi san` on the sleep card. Face ID / passcode is required. The card ends and `Zapisi` shows one sleep with the right length.
