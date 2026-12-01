@@ -293,7 +293,7 @@ workflows:
           RECORD_PID=$!
           sleep 2
 
-          # Visual QA + accessibility audits + motion tour only (ADR-035). The functional
+          # Visual QA + accessibility audits + motion tour + R9 AX5 (sr Day / en Night) only (ADR-035). The functional
           # CraftForgivenessUITests suite is not needed for screenshots and doubled the run time.
           set +e
           xcodebuild test \
@@ -303,6 +303,8 @@ workflows:
             -only-testing:LittleRhythmUITests/LittleRhythmVisualQATests \
             -only-testing:LittleRhythmUITests/MotionTourUITests \
             -only-testing:LittleRhythmUITests/LittleRhythmAppUITests/testQuietBedsideNotebookFlowsAndAccessibilityAudits \
+            -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testAX5SerbianDay \
+            -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testAX5EnglishNight \
             -resultBundlePath /tmp/LittleRhythm-Standard.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
