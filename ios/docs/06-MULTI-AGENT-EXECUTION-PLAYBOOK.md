@@ -1,5 +1,10 @@
 # 06 — Multi-Agent Execution Playbook & Coordinator Kickoff Prompt
 
+> **Superseded.** Follow [`AGENTS.md`](../../AGENTS.md), the [account coordination rules](../../.agents/rules/multi-account-coordination.md), and the [Build #1 session plan](../../docs/plans/2026-11-29-build1-premium-redesign-sessions.md). The workstream assignments, local Mac commands, and coordinator prompt below are historical.
+
+<details>
+<summary>Historical v2 implementation plan</summary>
+
 This playbook structures the complete implementation of **Mali Ritam / Little Rhythm iOS v2** for a coordinated team of autonomous AI engineering agents — defining clear workstreams, non-overlapping file ownership, milestone dependency gates, and a ready-to-paste Coordinator prompt.
 
 ---
@@ -129,3 +134,5 @@ pass/fail/not-run test counts, labeled synthetic simulator screenshot paths, and
 explicitly flag any check requiring a physical iPhone or human clinical/legal sign-off
 as NOT RUN. Stop cleanly at M5 with a review-ready local build and verification dossier.
 ```
+
+</details>

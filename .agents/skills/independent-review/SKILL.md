@@ -9,8 +9,14 @@ Use this skill in a **fresh conversation** or **read-only subagent** before merg
 ## Inputs to Inspect
 
 1. The stated task goal / acceptance criteria (or PR description).
-2. `git diff main...HEAD --stat` and the full patch (`git diff main...HEAD`).
-3. Fresh output of `./scripts/check.sh` and CI status (`gh pr checks <number>` or `gh run list`).
+2. The PR base and current head SHA. Check out the head in an isolated worktree, confirm it with `git rev-parse HEAD`, and read the full `git diff <base>...<head>` and its stat.
+3. Fresh output of `./scripts/check.sh --base <base>` and check runs for the head under review. Confirm which revision CI built from its run details.
+
+## Rerunnable Proof
+
+1. State the key invariant the change must preserve. Name the observable outcome and the smallest command or synthetic scenario an independent reviewer can rerun. For covered caregiver flows, use [`verify-caregiver-journeys`](../verify-caregiver-journeys/SKILL.md).
+2. Run the decisive check or inspect the artifact from the job that ran it. Record the **full tested commit SHA**, exact command or named test and artifact link, and **PASS**, **FAIL**, or **BLOCKED (reason)** with the observed outcome. Identify the baseline revision separately when recording a red-to-green comparison. If no check ran, give the target SHA and blocker without calling it tested.
+3. After any behavior-changing push, rerun the affected proof on the new head SHA. Check the current head again before reporting the verdict. An earlier approval or green check does not cover the changed behavior.
 
 ## Verification Checklist
 
@@ -41,6 +47,7 @@ Every data-layer PR must include a written pass/fail/BLOCKED checklist covering 
 ## Output Format (Match Product Owner's Language)
 
 - **Verdict:** `APPROVE` / `APPROVE WITH MINOR NOTES` / `REQUEST CHANGES`
+- **Key invariant & proof:** Observable outcome, full tested SHA, command/test or artifact link, observed result.
 - **Red-to-Green Check:** Confirmed or missing (cite exact test name and file).
 - **Data-Safety Checklist (if data-layer PR):** Explicit pass/BLOCKED line per item 1–5 above.
 - **Findings (if any):** File link + concrete risk for a caregiver at 3 a.m. or App Review.
