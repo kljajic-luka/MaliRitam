@@ -38,6 +38,7 @@ public struct RhythmRadialClockView: View {
     @State private var scrubMinute: Double?
     @State private var scrubDetector = RhythmScrubCrossDetector()
     @State private var eventSelectHapticCount = 0
+    @GestureState private var isDragActive = false
 
     public init(
         snapshot: RhythmConceptCSnapshot,
@@ -77,14 +78,10 @@ public struct RhythmRadialClockView: View {
                     .equatable()
                     .frame(width: side, height: side)
                     .mask {
-                        if effectiveDrawProgress < 1.0 {
-                            Circle()
-                                .trim(from: 0, to: max(0.01, effectiveDrawProgress))
-                                .stroke(style: StrokeStyle(lineWidth: side, lineCap: .butt))
-                                .rotationEffect(.degrees(-90))
-                        } else {
-                            Rectangle()
-                        }
+                        Circle()
+                            .trim(from: 0, to: max(0.01, effectiveDrawProgress))
+                            .stroke(style: StrokeStyle(lineWidth: side, lineCap: .butt))
+                            .rotationEffect(.degrees(-90))
                     }
                     .contentShape(
                         RingAnnulusShape(
@@ -112,8 +109,11 @@ public struct RhythmRadialClockView: View {
                     timeZone: timeZone,
                     holeDiameter: CGFloat(metrics.centerHoleDiameter),
                     onTap: {
-                        clearHighlight()
-                        onTapCenterSummary()
+                        if highlightedEvent != nil {
+                            clearHighlight()
+                        } else {
+                            onTapCenterSummary()
+                        }
                     }
                 )
 
@@ -130,11 +130,12 @@ public struct RhythmRadialClockView: View {
         .task { runInitialDrawIfNeeded() }
         .onChange(of: snapshot.mode) { _, _ in clearHighlight() }
         .onChange(of: snapshot.dateKey) { _, _ in clearHighlight() }
+        .onChange(of: isDragActive) { _, active in
+            if !active && isScrubbing { endScrubbing() }
+        }
         .onDisappear {
             revertTask?.cancel()
-            isScrubbing = false
-            scrubMinute = nil
-            scrubDetector.reset()
+            endScrubbing(scheduleRevert: false)
         }
     }
 }
@@ -158,7 +159,14 @@ extension RhythmRadialClockView {
 
     private func ringInteractionGesture(metrics: RhythmConceptCRingMetrics) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .local)
+            .updating($isDragActive) { _, state, _ in state = true }
             .onChanged { value in
+                guard
+                    isScrubbing
+                        || metrics.isWithinRingTouchBand(
+                            pointX: Double(value.startLocation.x), pointY: Double(value.startLocation.y)
+                        )
+                else { return }
                 let movement = hypot(value.translation.width, value.translation.height)
                 guard isScrubbing || movement >= 8.0 else { return }
                 let minute = RhythmConceptCGeometry.minute(
@@ -180,14 +188,18 @@ extension RhythmRadialClockView {
             .onEnded { value in
                 let movement = hypot(value.translation.width, value.translation.height)
                 if isScrubbing || movement >= 8.0 {
-                    isScrubbing = false
-                    scrubMinute = nil
-                    scrubDetector.reset()
-                    if highlightedEvent != nil { scheduleAutoRevert() }
+                    endScrubbing()
                     return
                 }
                 handleRingTap(at: value.location, metrics: metrics)
             }
+    }
+
+    private func endScrubbing(scheduleRevert: Bool = true) {
+        isScrubbing = false
+        scrubMinute = nil
+        scrubDetector.reset()
+        if scheduleRevert && highlightedEvent != nil { scheduleAutoRevert() }
     }
 
     private func handleRingTap(at point: CGPoint, metrics: RhythmConceptCRingMetrics) {
@@ -287,42 +299,12 @@ extension RhythmRadialClockView {
                 xAxisTitle: l10n.ritamA11yAudioGraphXAxis,
                 yAxisTitle: l10n.ritamA11yAudioGraphYAxis,
                 seriesName: l10n.ritamA11ySleepSeriesName,
-                hourlySleepMinutes: snapshot.hourlySleepMinutes,
-                locale: locale
+                noSleepLabel: l10n.rhythmClockNoSleepShort,
+                hourlySleepMinutes: snapshot.hourlySleepMinutes
             )
         )
         #else
         EmptyModifier()
         #endif
-    }
-}
-
-#if canImport(Accessibility)
-private struct RhythmRingAudioGraphModifier: ViewModifier {
-    let descriptor: RhythmRingAudioGraphDescriptor
-    func body(content: Content) -> some View { content.accessibilityChartDescriptor(descriptor) }
-}
-#endif
-
-private struct RingAnnulusShape: Shape {
-    let innerRadius: CGFloat
-    let outerRadius: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        var path = Path()
-        path.addEllipse(
-            in: CGRect(
-                x: center.x - outerRadius, y: center.y - outerRadius,
-                width: outerRadius * 2.0, height: outerRadius * 2.0
-            )
-        )
-        path.addEllipse(
-            in: CGRect(
-                x: center.x - innerRadius, y: center.y - innerRadius,
-                width: innerRadius * 2.0, height: innerRadius * 2.0
-            )
-        )
-        return path
     }
 }

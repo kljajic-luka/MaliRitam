@@ -61,8 +61,9 @@ public struct RhythmConceptCRingMetrics: Equatable, Sendable {
         return dist >= innerTouchRadius && dist <= outerTouchRadius
     }
 
-    /// Computes the center point for the floating scrub readout `50 pt` (`44–56 pt`) above the thumb,
-    /// clamped inside horizontal canvas bounds so pills never clip at screen edges.
+    /// Computes the center point for the floating scrub readout `50 pt` (`44–56 pt`) from the thumb,
+    /// floating above the thumb everywhere except near the top `00:00` edge where it flips `50 pt`
+    /// below so the readout never drops beneath the user's thumb or clips at screen edges.
     public func floatingReadoutPosition(
         thumbX: Double,
         thumbY: Double,
@@ -72,8 +73,9 @@ public struct RhythmConceptCRingMetrics: Equatable, Sendable {
         let halfW = pillWidth / 2.0
         let clampedX = min(max(thumbX, halfW + 8.0), max(halfW + 8.0, canvasSide - halfW - 8.0))
         let minY = (pillHeight / 2.0) + 4.0
-        let preferredY = thumbY - Self.floatingReadoutOffsetY
-        return (x: clampedX, y: max(minY, preferredY))
+        let aboveY = thumbY - Self.floatingReadoutOffsetY
+        let resolvedY = aboveY >= minY ? aboveY : (thumbY + Self.floatingReadoutOffsetY)
+        return (x: clampedX, y: resolvedY)
     }
 }
 

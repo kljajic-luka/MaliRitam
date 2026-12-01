@@ -117,10 +117,9 @@ def main() -> int:
     pick_allowlist = {
         "BackupImportSheets.swift", "CareEntryEditSheet.swift", "CareTherapyViews.swift",
         "EventEditDiaperSection.swift", "EventEditFeedSection.swift",
-        "Nauka/NaukaArticleCard.swift", "Nauka/NaukaSafeSleepBlock.swift", "RhythmRadialClockView.swift",
-        "Ritam/RhythmDaySelector.swift", "Ritam/RhythmFeedAndDiaperCharts.swift",
+        "Nauka/NaukaArticleCard.swift", "Nauka/NaukaSafeSleepBlock.swift",
         "Ritam/RhythmSelectedDayBreakdown.swift", "Ritam/RhythmStageTimeline.swift",
-        "Ritam/RhythmWeeklyCharts.swift", "UtilitySheets.swift",
+        "UtilitySheets.swift",
     }
     views_root = ios_root / "LittleRhythmApp/Views"
     for path in sorted(views_root.rglob("*.swift")):

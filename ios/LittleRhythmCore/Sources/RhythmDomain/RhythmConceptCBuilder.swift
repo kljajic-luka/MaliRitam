@@ -78,6 +78,7 @@ public enum RhythmConceptCBuilder {
 private struct WindowBounds {
     let windowStart: Date
     let windowEnd: Date
+    let includeUpperBound: Bool
     let dateKey: String
     let nowMinute: Double?
     let futureStart: Double?
@@ -123,6 +124,7 @@ extension RhythmConceptCBuilder {
                 ?? windowStart.addingTimeInterval(24.0 * 3600.0)
             return WindowBounds(
                 windowStart: windowStart, windowEnd: min(max(now, windowStart), nextDayAt18),
+                includeUpperBound: true,
                 dateKey: CheckupSnapshot.localDateKey(for: todayStart, calendar: calendar),
                 nowMinute: nowMin, futureStart: nowMin, futureEnd: Double(tonightWindowStartHour) * 60.0,
                 spannedDayIndices: hour < tonightWindowStartHour ? [0, 1] : [0]
@@ -134,6 +136,7 @@ extension RhythmConceptCBuilder {
             let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart.addingTimeInterval(86_400)
             return WindowBounds(
                 windowStart: dayStart, windowEnd: dayEnd,
+                includeUpperBound: false,
                 dateKey: CheckupSnapshot.localDateKey(for: dayStart, calendar: calendar),
                 nowMinute: index == 0 ? nowMin : nil,
                 futureStart: index == 0 ? nowMin : nil, futureEnd: index == 0 ? 1440.0 : nil,
@@ -180,12 +183,13 @@ extension RhythmConceptCBuilder {
                 clipped: (clippedStart, clippedEnd), bounds: bounds,
                 allowMidnightWrap: allowMidnightWrap, calendar: calendar
             )
+            let activeInWindow = input.isActive && bounds.nowMinute != nil && input.end <= bounds.windowEnd
             return RhythmConceptCSleepBlock(
                 id: input.id, startUtc: clippedStart, endUtc: clippedEnd,
                 originalStartUtc: input.start, originalEndUtc: input.end,
                 startMinute: arc.start, endMinute: arc.end, wrapsMidnight: arc.wraps,
                 durationSeconds: duration, fullDurationSeconds: input.end.timeIntervalSince(input.start),
-                isActive: input.isActive, isBridgedAcrossMidnight: !calendar.isDate(input.start, inSameDayAs: input.end)
+                isActive: activeInWindow, isBridgedAcrossMidnight: !calendar.isDate(input.start, inSameDayAs: input.end)
             )
         }
     }
@@ -224,7 +228,12 @@ extension RhythmConceptCBuilder {
     ) -> (feeds: [RhythmConceptCFeedMarker], diapers: [RhythmConceptCDiaperMarker]) {
         var feeds: [RhythmConceptCFeedMarker] = []
         var diapers: [RhythmConceptCDiaperMarker] = []
-        for event in events where event.occurredAtUtc >= bounds.windowStart && event.occurredAtUtc < bounds.windowEnd {
+        for event in events {
+            let withinUpper =
+                bounds.includeUpperBound
+                ? (event.occurredAtUtc <= bounds.windowEnd)
+                : (event.occurredAtUtc < bounds.windowEnd)
+            guard event.occurredAtUtc >= bounds.windowStart && withinUpper else { continue }
             let minute = wallClockMinute(for: event.occurredAtUtc, calendar: calendar)
             switch event.payload {
             case .feed(let details):

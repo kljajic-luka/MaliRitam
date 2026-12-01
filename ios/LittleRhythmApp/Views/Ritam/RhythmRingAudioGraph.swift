@@ -13,11 +13,10 @@ struct RhythmRingAudioGraphDescriptor: AXChartDescriptorRepresentable {
     let xAxisTitle: String
     let yAxisTitle: String
     let seriesName: String
+    let noSleepLabel: String
     let hourlySleepMinutes: [Int]
-    let locale: AppLocale
 
     func makeChartDescriptor() -> AXChartDescriptor {
-        let currentLocale = locale
         let xAxis = AXNumericDataAxisDescriptor(
             title: xAxisTitle,
             range: 0.0...23.0,
@@ -39,15 +38,17 @@ struct RhythmRingAudioGraphDescriptor: AXChartDescriptorRepresentable {
         let points: [AXDataPoint] = (0..<24).map { hour in
             let minutes = hour < hourlySleepMinutes.count ? hourlySleepMinutes[hour] : 0
             let hourRange = String(format: "%02d:00–%02d:00", hour, (hour + 1) % 24)
-            let spokenMinutes =
-                minutes == 0
-                ? (currentLocale == .srLatn ? "nema sna" : "no sleep")
-                : "\(minutes) min"
+            let spokenMinutes = minutes == 0 ? noSleepLabel.lowercased() : "\(minutes) min"
             return AXDataPoint(x: Double(hour), y: Double(minutes), label: "\(hourRange), \(spokenMinutes)")
         }
 
         let series = AXDataSeriesDescriptor(name: seriesName, isContinuous: false, dataPoints: points)
         return AXChartDescriptor(title: title, summary: summary, xAxis: xAxis, yAxis: yAxis, series: [series])
     }
+}
+
+struct RhythmRingAudioGraphModifier: ViewModifier {
+    let descriptor: RhythmRingAudioGraphDescriptor
+    func body(content: Content) -> some View { content.accessibilityChartDescriptor(descriptor) }
 }
 #endif

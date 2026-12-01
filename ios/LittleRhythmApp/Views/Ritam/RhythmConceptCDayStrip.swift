@@ -18,13 +18,15 @@ struct RhythmConceptCDayStrip: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorSchemeContrast) private var contrast
 
+    private var stacksLabelAboveBar: Bool { dynamicTypeSize >= .xxLarge }
+    private var inlineLabelWidth: CGFloat { 82 }
     private var sleepColor: Color { contrast == .increased ? palette.sleepAccent : palette.chartDaySleep }
     private var feedColor: Color { contrast == .increased ? palette.feedAccent : palette.chartFeedMarker }
     private var diaperColor: Color { contrast == .increased ? palette.diaperAccent : palette.chartDiaperWet }
 
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            if !dynamicTypeSize.isAccessibilitySize {
+            if !stacksLabelAboveBar {
                 axisHeaderRow
             }
 
@@ -33,6 +35,8 @@ struct RhythmConceptCDayStrip: View {
                     stripRowButton(for: row)
                 }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(l10n.ritamStripSectionTitle)
 
             if showHint {
                 Text(l10n.ritamHintTapDayOrArc)
@@ -46,13 +50,14 @@ struct RhythmConceptCDayStrip: View {
     }
 
     private var axisHeaderRow: some View {
-        HStack(spacing: NotebookSpacing.sm) {
-            Color.clear.frame(width: 64, height: 1)
+        let axisStyle: Font.TextStyle = palette.resolvedTheme == .night ? .footnote : .caption2
+        return HStack(spacing: NotebookSpacing.sm) {
+            Color.clear.frame(width: inlineLabelWidth, height: 1)
             HStack {
                 ForEach(["00", "06", "12", "18", "24"], id: \.self) { label in
                     if label != "00" { Spacer(minLength: 0) }
                     Text(label)
-                        .font(.number(.caption2, weight: .medium))
+                        .font(.number(axisStyle, weight: .medium))
                         .foregroundStyle(palette.secondaryText)
                 }
             }
@@ -71,7 +76,7 @@ struct RhythmConceptCDayStrip: View {
             onSelectDay(row.dayIndex)
         } label: {
             Group {
-                if dynamicTypeSize.isAccessibilitySize {
+                if stacksLabelAboveBar {
                     VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                         rowTitleText(labelText, isHighlighted: isHighlighted)
                         stripTimelineBar(for: row)
@@ -79,7 +84,7 @@ struct RhythmConceptCDayStrip: View {
                 } else {
                     HStack(spacing: NotebookSpacing.sm) {
                         rowTitleText(labelText, isHighlighted: isHighlighted)
-                            .frame(width: 64, alignment: .leading)
+                            .frame(width: inlineLabelWidth, alignment: .leading)
                         stripTimelineBar(for: row)
                     }
                 }
@@ -116,8 +121,9 @@ struct RhythmConceptCDayStrip: View {
             .font(.subheadline.weight(isHighlighted ? .semibold : .regular))
             .monospacedDigit()
             .foregroundStyle(isHighlighted ? palette.primaryText : palette.secondaryText)
-            .lineLimit(1)
-            .fixedSize(horizontal: dynamicTypeSize.isAccessibilitySize, vertical: true)
+            .lineLimit(stacksLabelAboveBar ? nil : 1)
+            .minimumScaleFactor(stacksLabelAboveBar ? 1.0 : 0.85)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func stripTimelineBar(for row: RhythmStripDayRow) -> some View {

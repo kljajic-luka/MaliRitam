@@ -44,10 +44,12 @@ struct RhythmConceptCCenterLabel: View {
         .accessibilityIdentifier("ritam.clock.centerSummary")
     }
 
+    private var captionStyle: Font.TextStyle { palette.resolvedTheme == .night ? .footnote : .caption }
+
     @ViewBuilder
     private var defaultSummaryContent: some View {
         Text(windowTitle)
-            .font(.caption.weight(.medium))
+            .font(.system(captionStyle, weight: .medium))
             .foregroundStyle(palette.secondaryText)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
@@ -57,6 +59,7 @@ struct RhythmConceptCCenterLabel: View {
                 baseCompletedSeconds: completedSleepSeconds,
                 activeSleep: activeSleep,
                 windowStartUtc: snapshot.windowStartUtc,
+                windowCapUtc: snapshot.mode == .tonight ? nil : snapshot.windowEndUtc,
                 clock: clock,
                 palette: palette,
                 l10n: l10n
@@ -82,7 +85,7 @@ struct RhythmConceptCCenterLabel: View {
                 diaperCount: snapshot.diaperCount
             )
             Text(subline)
-                .font(.number(.caption, weight: .medium))
+                .font(.number(captionStyle, weight: .medium))
                 .foregroundStyle(palette.secondaryText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -112,13 +115,15 @@ struct RhythmConceptCCenterLabel: View {
     @ViewBuilder
     private func highlightedSleepContent(_ block: RhythmConceptCSleepBlock) -> some View {
         Text(l10n.ritamEventSleepTag)
-            .font(.caption.weight(.medium)).foregroundStyle(palette.secondaryText).lineLimit(1)
+            .font(.system(captionStyle, weight: .medium)).foregroundStyle(palette.secondaryText).lineLimit(1)
         if block.isActive, let activeSleep {
             let startClock = SerbianFormatter.formatClock24(block.originalStartUtc, in: timeZone)
             Text("\(l10n.ritamSummarySleepingSince) \(startClock)")
                 .font(.number(.subheadline, weight: .bold))
                 .foregroundStyle(palette.primaryText).lineLimit(1).minimumScaleFactor(0.75)
-            RhythmCenterLiveActiveSpanText(activeSleep: activeSleep, clock: clock, palette: palette, l10n: l10n)
+            RhythmCenterLiveActiveSpanText(
+                activeSleep: activeSleep, clock: clock, palette: palette, l10n: l10n, captionStyle: captionStyle
+            )
         } else {
             let startClock = SerbianFormatter.formatClock24(block.originalStartUtc, in: timeZone)
             let endClock = SerbianFormatter.formatClock24(block.originalEndUtc, in: timeZone)
@@ -126,15 +131,16 @@ struct RhythmConceptCCenterLabel: View {
                 .heroNumber(.title3, weight: .bold)
                 .foregroundStyle(palette.primaryText).lineLimit(1).minimumScaleFactor(0.72)
             Text(l10n.ritamCompactMinutes(block.fullDurationMinutes))
-                .font(.number(.caption, weight: .medium)).foregroundStyle(palette.secondaryText).lineLimit(1)
+                .font(.number(captionStyle, weight: .medium)).foregroundStyle(palette.secondaryText).lineLimit(1)
         }
     }
 
     @ViewBuilder
     private func highlightedPointContent(tag: String, tagColor: Color, time: String, detail: String) -> some View {
-        Text(tag).font(.caption.weight(.medium)).foregroundStyle(tagColor).lineLimit(1)
+        Text(tag).font(.system(captionStyle, weight: .medium)).foregroundStyle(tagColor).lineLimit(1)
         Text(time).heroNumber(.title2, weight: .bold).foregroundStyle(palette.primaryText).lineLimit(1)
-        Text(detail).font(.caption).foregroundStyle(palette.secondaryText).lineLimit(1).minimumScaleFactor(0.75)
+        Text(detail).font(.system(captionStyle)).foregroundStyle(palette.secondaryText)
+            .lineLimit(1).minimumScaleFactor(0.75)
     }
 
     private var completedSleepSeconds: TimeInterval {
@@ -158,6 +164,7 @@ private struct RhythmCenterLiveSleepTotalText: View {
     let baseCompletedSeconds: TimeInterval
     let activeSleep: ActiveSleepDraft
     let windowStartUtc: Date
+    let windowCapUtc: Date?
     let clock: any Clock
     let palette: NurseryPalette
     let l10n: L10n
@@ -167,7 +174,8 @@ private struct RhythmCenterLiveSleepTotalText: View {
             let currentNow = clock.now
             let interval = activeSleep.resolvedCommitInterval(at: currentNow, monotonic: clock.monotonicSample())
             let clippedStart = max(interval.startedAtUtc, windowStartUtc)
-            let activeSeconds = max(0, interval.endedAtUtc.timeIntervalSince(clippedStart))
+            let clippedEnd = windowCapUtc.map { min(interval.endedAtUtc, $0) } ?? interval.endedAtUtc
+            let activeSeconds = max(0, clippedEnd.timeIntervalSince(clippedStart))
             let totalSeconds = baseCompletedSeconds + activeSeconds
             let text = totalSeconds > 0 ? l10n.homeDanasCompactDuration(seconds: totalSeconds) : "< 1 min"
 
@@ -175,7 +183,7 @@ private struct RhythmCenterLiveSleepTotalText: View {
                 .heroNumber(.title2, weight: .bold)
                 .foregroundStyle(palette.primaryText)
                 .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .minimumScaleFactor(0.72)
                 .layoutPriority(1)
                 .contentTransition(.identity)
         }
@@ -188,16 +196,17 @@ private struct RhythmCenterLiveActiveSpanText: View {
     let clock: any Clock
     let palette: NurseryPalette
     let l10n: L10n
+    let captionStyle: Font.TextStyle
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1.0)) { _ in
             let elapsed = activeSleep.elapsedSeconds(at: clock.now, monotonic: clock.monotonicSample())
             let duration = l10n.homeDanasCompactDuration(seconds: elapsed)
             Text("\(l10n.ritamSummaryForDurationPrefix) \(duration)")
-                .font(.number(.caption, weight: .medium))
+                .font(.number(captionStyle, weight: .medium))
                 .foregroundStyle(palette.secondaryText)
                 .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .minimumScaleFactor(0.75)
                 .contentTransition(.identity)
         }
     }

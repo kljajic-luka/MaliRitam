@@ -197,12 +197,14 @@ public struct RitamView: View {
             )
             .frame(maxWidth: .infinity)
 
-            Text(l10n.ritamSplitSummaryLine(snapshot: snapshot, timeZone: timeZone))
-                .font(.number(.subheadline, weight: .medium))
-                .foregroundStyle(palette.primaryText)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
+            if snapshot.totalSleepMinutes > 0 || snapshot.activeSleepStartedAtUtc != nil {
+                Text(l10n.ritamSplitSummaryLine(snapshot: snapshot, timeZone: timeZone))
+                    .font(.number(.subheadline, weight: .medium))
+                    .foregroundStyle(palette.primaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+            }
 
             RhythmConceptCLegendRow(palette: palette, l10n: l10n)
                 .frame(maxWidth: .infinity, alignment: .center)

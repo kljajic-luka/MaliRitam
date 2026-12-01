@@ -34,9 +34,9 @@ private struct RimSpan {
     let color: Color
 }
 
-/// Shared pure-SwiftUI `Canvas` ring-drawing pipeline (`ADR-027`).
-/// Zero `.glassEffect()`, zero `AppStore` dependency, reused across `RhythmClockCanvas`
-/// and Build #1 visual exports (`RitamStickerExportView` / `RitamPostcardExportView`).
+/// Shared pure-SwiftUI `Canvas` ring-drawing pipeline (`ADR-027`, `FD #15`).
+/// Zero `.glassEffect()`, zero `AppStore` dependency; retains the solar twilight rim exclusively
+/// for Build #1 visual exports (`RitamStickerExportView` / `RitamPostcardExportView`).
 enum RhythmRingRenderer {
     static func drawSolarTwilightRim(
         in context: GraphicsContext,

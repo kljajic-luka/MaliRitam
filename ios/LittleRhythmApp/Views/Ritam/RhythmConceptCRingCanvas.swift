@@ -52,20 +52,22 @@ struct RhythmConceptCRingCanvas: View, Equatable {
     private func drawTracks(
         in context: GraphicsContext, center: CGPoint, radius: CGFloat, stroke: CGFloat, palette: NurseryPalette
     ) {
-        let isNight = model.theme == .night
-        let baseTrackColor =
-            isNight
-            ? palette.primaryText.opacity(model.increasedContrast ? 0.24 : 0.14)
-            : palette.primaryText.opacity(model.increasedContrast ? 0.22 : 0.12)
-        let nightBandColor =
-            isNight
-            ? palette.sleepAccent.opacity(model.increasedContrast ? 0.30 : RhythmConceptCRingMetrics.trackOpacity)
-            : palette.sleepAccent.opacity(model.increasedContrast ? 0.28 : RhythmConceptCRingMetrics.trackOpacity)
+        let dayOpacity = model.increasedContrast ? 0.28 : RhythmConceptCRingMetrics.trackOpacity
+        let nightOpacity = model.increasedContrast ? 0.36 : RhythmConceptCRingMetrics.nightTrackOpacity
+        let futureOpacity = model.increasedContrast ? 0.14 : RhythmConceptCRingMetrics.futureTrackOpacity
+        let trackTone = palette.sleepAccent
 
-        let fullRect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2.0, height: radius * 2.0)
-        context.stroke(Path(ellipseIn: fullRect), with: .color(baseTrackColor), lineWidth: stroke)
+        var dayPath = Path()
+        dayPath.addArc(
+            center: center, radius: radius,
+            startAngle: angle(forMinute: RhythmConceptCBuilder.nightBandEndMinute),
+            endAngle: angle(forMinute: RhythmConceptCBuilder.nightBandStartMinute),
+            clockwise: false
+        )
+        context.stroke(
+            dayPath, with: .color(trackTone.opacity(dayOpacity)), style: StrokeStyle(lineWidth: stroke, lineCap: .butt)
+        )
 
-        // Subtle darker track segment across 20:00–06:30 night hours.
         var nightPath = Path()
         nightPath.addArc(
             center: center, radius: radius,
@@ -73,11 +75,13 @@ struct RhythmConceptCRingCanvas: View, Equatable {
             endAngle: angle(forMinute: RhythmConceptCBuilder.nightBandEndMinute),
             clockwise: false
         )
-        context.stroke(nightPath, with: .color(nightBandColor), style: StrokeStyle(lineWidth: stroke, lineCap: .butt))
+        context.stroke(
+            nightPath, with: .color(trackTone.opacity(nightOpacity)),
+            style: StrokeStyle(lineWidth: stroke, lineCap: .butt)
+        )
 
         // Fainter future track so upcoming hours read as "not yet", not "missing".
         if let fStart = model.futureStartMinute, let fEnd = model.futureEndMinute, fStart != fEnd {
-            let fadeColor = palette.background.opacity(isNight ? 0.58 : 0.52)
             var futurePath = Path()
             futurePath.addArc(
                 center: center, radius: radius,
@@ -85,7 +89,14 @@ struct RhythmConceptCRingCanvas: View, Equatable {
                 endAngle: angle(forMinute: Double(fEnd)),
                 clockwise: false
             )
-            context.stroke(futurePath, with: .color(fadeColor), style: StrokeStyle(lineWidth: stroke, lineCap: .butt))
+            context.stroke(
+                futurePath, with: .color(palette.background),
+                style: StrokeStyle(lineWidth: stroke + 1.0, lineCap: .butt)
+            )
+            context.stroke(
+                futurePath, with: .color(trackTone.opacity(futureOpacity)),
+                style: StrokeStyle(lineWidth: stroke, lineCap: .butt)
+            )
         }
     }
 
@@ -198,5 +209,28 @@ struct RhythmConceptCRingCanvas: View, Equatable {
 
     private func angle(forMinute minute: Double) -> Angle {
         Angle.radians(RhythmConceptCGeometry.radians(forMinute: minute))
+    }
+}
+
+struct RingAnnulusShape: Shape {
+    let innerRadius: CGFloat
+    let outerRadius: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        var path = Path()
+        path.addEllipse(
+            in: CGRect(
+                x: center.x - outerRadius, y: center.y - outerRadius,
+                width: outerRadius * 2.0, height: outerRadius * 2.0
+            )
+        )
+        path.addEllipse(
+            in: CGRect(
+                x: center.x - innerRadius, y: center.y - innerRadius,
+                width: innerRadius * 2.0, height: innerRadius * 2.0
+            )
+        )
+        return path
     }
 }
