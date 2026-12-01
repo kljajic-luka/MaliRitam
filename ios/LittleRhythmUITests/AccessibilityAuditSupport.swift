@@ -142,8 +142,9 @@ enum AccessibilityAuditSupport {
         let feedPad = app.buttons["home.action.feed"]
         guard feedPad.exists else { return nil }
         let hint = app.descendants(matching: .any)["home.feedPadHint"].firstMatch
-        let hintInDock = hint.exists && hint.frame.maxY <= feedPad.frame.minY + 1 && hint.frame.maxY > feedPad.frame.minY - 24
-        return (hintInDock ? hint.frame.minY : feedPad.frame.minY) - 8
+        let padTop = feedPad.frame.minY
+        let hintInDock = hint.exists && hint.frame.maxY <= padTop + 1 && hint.frame.maxY > padTop - 24
+        return (hintInDock ? hint.frame.minY : padTop) - 8
     }
 
     private static func isDockElement(_ element: XCUIElement) -> Bool {
