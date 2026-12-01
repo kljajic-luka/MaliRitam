@@ -30,7 +30,7 @@ To provide moms genuine calm and developmental knowledge **while staying safely 
 
 | Term / Pattern | Status | Rule |
 |---|---|---|
-| `Nega i terapija` (section/filter name) | **Allowed (Scoped)** | Permitted **strictly** as a private, user-authored local record of actions already taken (`šta je već zabeleženo i kada`). Must display neutral badge `Sačuvano samo na ovom telefonu · Lična evidencija` and `Aplikacija ne daje doze niti rasporede`. |
+| `Nega i terapija` (section/filter name) | **Allowed (Scoped)** | Permitted **strictly** as a private, user-authored local record of actions already taken (`šta je već zabeleženo i kada`). Must display neutral badge `Lična evidencija` and `Aplikacija ne daje doze niti rasporede`. |
 | `Uputstvo koje si dobila od pedijatra (tvoja beleška)` | **Allowed (Scoped)** | Strictly optional user-typed note field; zero prefilled medical dosing text. |
 | `Vreme na stomaku` (Tummy Time) | **Allowed** | Neutral motor-play duration log (`+3 min` or custom); never shows `0 min` warning or mandatory daily quota. |
 | `Dnevna razglednica` (Family Postcard) | **Allowed (Rewritten)** | Must be strictly gender-neutral and sparse-safe — mentions ONLY categories with actual recorded entries in the last 24h and never includes `Nega i terapija` or clinical claims like *"sit je i odmoran"* / *"dovoljno mleka"*. |

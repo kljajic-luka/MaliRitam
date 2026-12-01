@@ -76,6 +76,8 @@ public enum UndoBannerState: Equatable, Sendable {
 @MainActor
 @Observable
 public final class AppStore {
+    static let backupReminderDismissalKey = "home.backupReminderDismissed"
+
     var service: EventService
     var careService: CareTherapyService?
     var repository: (any EventRepository & CareRepository)?
@@ -275,7 +277,7 @@ public final class AppStore {
         #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
         let launchArgs = ProcessInfo.processInfo.arguments
         if canPersistUserWrites, launchArgs.contains("-UITestResetLocalData") {
-            try? await service.eraseAllData()
+            try? await eraseStoredData()
         }
         var pendingSeedOutcome: UITestScenarioSeeder.SeedOutcome?
         if canPersistUserWrites,
@@ -1438,7 +1440,7 @@ public final class AppStore {
         currentMomNote = nil
 
         do {
-            try await service.eraseAllData()
+            try await eraseStoredData()
             DatabaseLocator.purgeTemporaryExportFiles()
             DatabaseLocator.purgeVisualExportTempFiles()
             pendingFirstLogSettle = false
@@ -1457,6 +1459,11 @@ public final class AppStore {
     }
 
     // MARK: - Private Helpers
+
+    private func eraseStoredData() async throws {
+        try await service.eraseAllData()
+        UserDefaults.standard.removeObject(forKey: Self.backupReminderDismissalKey)
+    }
 
     func updateStorageConnectionState(_ nextState: StorageConnectionState) {
         storageConnectionState = nextState

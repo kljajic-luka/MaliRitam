@@ -209,8 +209,8 @@ extension L10n {
         locale.localizedCopy(
             "backup.transferReminder",
             fallback: pick(
-                "Ako koristiš iCloud ili šifrovanu Finder rezervnu kopiju iPhone-a, u njoj su i tvoji zapisi.",
-                "If you use iCloud or an encrypted Finder backup of your iPhone, it includes your records."
+                "Ako praviš rezervnu kopiju iPhone-a u iCloud-u ili šifrovanu kopiju u Finder-u, ona uključuje i tvoje zapise.",
+                "If you back up your iPhone to iCloud or use an encrypted Finder backup, your records are included."
             )
         )
     }

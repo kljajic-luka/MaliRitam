@@ -1433,13 +1433,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If you use iCloud or an encrypted Finder backup of your iPhone, it includes your records."
+            "value": "If you back up your iPhone to iCloud or use an encrypted Finder backup, your records are included."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ako koristiš iCloud ili šifrovanu Finder rezervnu kopiju iPhone-a, u njoj su i tvoji zapisi."
+            "value": "Ako praviš rezervnu kopiju iPhone-a u iCloud-u ili šifrovanu kopiju u Finder-u, ona uključuje i tvoje zapise."
           }
         }
       }
@@ -1853,18 +1853,19 @@
       "extractionState": "manual"
     },
     "care.privacy.badge": {
+      "comment": "Session S5: sr-Latn pending human language sign-off.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stored only on this phone · Private record"
+            "value": "Private record"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sačuvano samo na ovom telefonu · Lična evidencija"
+            "value": "Lična evidencija"
           }
         }
       }

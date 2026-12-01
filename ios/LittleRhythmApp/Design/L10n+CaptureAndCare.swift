@@ -6,10 +6,7 @@ extension L10n {
 
     public var careSectionTitle: String { pick("Dnevna nega", "Daily care notes") }
     public var carePrivacyBadge: String {
-        pick(
-            "Sačuvano samo na ovom telefonu · Lična evidencija",
-            "Stored only on this phone · Private record"
-        )
+        locale.localizedCopy("care.privacy.badge", fallback: pick("Lična evidencija", "Private record"))
     }
     public var careDisclaimer: String {
         pick(

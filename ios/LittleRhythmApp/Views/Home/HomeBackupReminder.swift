@@ -8,7 +8,7 @@ struct HomeBackupReminder: View {
     let now: Date
     let onOpenBackup: () -> Void
 
-    @AppStorage("home.backupReminderDismissed") private var isDismissed = false
+    @AppStorage(AppStore.backupReminderDismissalKey) private var isDismissed = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isEligible: Bool {

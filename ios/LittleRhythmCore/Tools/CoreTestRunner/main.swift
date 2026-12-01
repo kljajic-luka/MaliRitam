@@ -1018,6 +1018,7 @@ private enum CoreTestRunner {
                 ("home.empty.diaper", "Još nema zapisa za pelenu."),
                 ("home.empty.sleep", "Još nema zapisa za spavanje."),
                 ("care.section.title", "Dnevna nega"),
+                ("care.privacy.badge", "Lična evidencija"),
                 ("care.optionalAddPrompt", "Dnevna nega · Opciono · Dodaj stavku"),
                 ("feed.lastSide.memory", "Poslednje zabeleženo:"),
                 ("capture.recordNow", "Zabeleži sada"),
@@ -1316,7 +1317,7 @@ private enum CoreTestRunner {
                     "FamilyPostcardFormatter.format("
                 ]),
                 ("LittleRhythmApp/Design", [
-                    "Sačuvano samo na ovom telefonu · Lična evidencija",
+                    "care.privacy.badge",
                     "aplikacija ne daje doze niti rasporede"
                 ])
             ]

@@ -57,13 +57,10 @@ final class R9AccessibilityUITests: XCTestCase {
         try verifyAX5(scenario: "onboarding-dark", english: true)
     }
 
-    func testAX5BackupReminderOpensExistingBackupOptions() throws {
+    func testAX5BackupReminderOpensOptionsAndStaysDismissed() throws {
         let app = XCUIApplication()
-        app.launchArguments = [
-            "-UITestResetLocalData", "-UITestSeedScenario", "home-populated-light",
-            "-UITestClockISO", "2026-11-30T10:00:00Z", "-UITestTimeZone", "Europe/Belgrade",
-            "-home.backupReminderDismissed", "NO",
-        ]
+        let daytimeClock = ["-UITestClockISO", "2026-11-30T10:00:00Z", "-UITestTimeZone", "Europe/Belgrade"]
+        app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", "home-populated-light"] + daytimeClock
         app.launch()
 
         let open = app.buttons["home.backupReminder.open"]
@@ -75,7 +72,18 @@ final class R9AccessibilityUITests: XCTestCase {
         XCTAssertLessThanOrEqual(open.frame.maxY, dismiss.frame.minY)
         capture(app, named: "S5 backup reminder · AX5 · sr-Latn · Day")
         open.tap()
-        XCTAssertTrue(app.navigationBars["Rezervna kopija i uvoz"].waitForExistence(timeout: 5))
+        let backupOptions = app.navigationBars["Rezervna kopija i uvoz"]
+        XCTAssertTrue(backupOptions.waitForExistence(timeout: 5))
+        app.buttons["Zatvori"].tap()
+        scrollTo(dismiss, in: app)
+        dismiss.tap()
+        XCTAssertFalse(open.exists)
+
+        app.terminate()
+        app.launchArguments = daytimeClock
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Sunce"].waitForExistence(timeout: 12))
+        XCTAssertFalse(open.exists)
     }
 
     private func verifyAX5(scenario: String, english: Bool) throws {

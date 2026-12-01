@@ -8,8 +8,8 @@
 ## Session S5
 
 - Welcome now explains in Serbian and English that records stay on this iPhone and in its own device backup when used.
-- Home offers a one-time, dismissible encrypted-export reminder after records are logged, from 07:00 to 21:00 local time. It uses the existing last-prepared backup indicator and opens Backup & import. The reminder stays hidden during active timers and after a backup is prepared or the caregiver dismisses it.
-- Settings describes iCloud and encrypted Finder backup inclusion and explains how CSV and encrypted exports are used, in line with `ADR-032`.
+- Home offers a one-time, dismissible encrypted-export reminder after records are logged, from 07:00 to 21:00 local time. It uses the existing last-prepared backup indicator and opens Backup & import. The reminder stays hidden during active timers and after a backup is prepared or the caregiver dismisses it. Erasing local data clears the dismissal preference.
+- Settings describes iCloud and encrypted Finder backup inclusion and explains how CSV and encrypted exports are used, in line with `ADR-032`. The Daily Care badge identifies a private record.
 - Local lint and Linux core tests passed, including both daytime boundaries and the dismissal and backup state gates. Codemagic runs the Swift build and AX5 checks on the PR. VoiceOver reading order on iPhone is `BLOCKED (needs device)` for R10. Human `sr-Latn` proofreader sign-off for the S5 catalog strings is pending.
 
 ## Completed

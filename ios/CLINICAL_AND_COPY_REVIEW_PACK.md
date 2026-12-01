@@ -52,7 +52,7 @@ Svi tekstovi u tabu `Nauka` citiraju isključivo izvorne naučne radove i zvani�
 
 ### 3.1 Stroga ograda za `Dnevna nega` (`Daily care notes`)
 - Prikazuje isključivo ličnu evidenciju onoga što je roditelj već uradio (*„šta je zabeleženo i kada“*).
-- Uvek prikazuje bedž: **`Sačuvano samo na ovom telefonu · Lična evidencija`** i napomenu: **`Tvoja lična beleška — aplikacija ne daje doze niti rasporede.`**
+- Uvek prikazuje bedž: **`Lična evidencija`** i napomenu: **`Tvoja lična beleška — aplikacija ne daje doze niti rasporede.`**
 - Opcione kategorije prikazane u interfejsu su strogo nekliničke: `Nega kože`, `Kapi`, `Dodatak ishrani`, `Lična beleška` (`Custom note`) i `Ostalo`.
 - Šabloni (`Vitamin D`, `Pelenska krema`, `Fiziološki za nos`) samo popunjavaju naziv i kategoriju u formi pre čuvanja, bez ikakvih predefinisanih doza ili medicinskih uputstava.
 - Ugrađena mirna provera od slučajnog duplog dodira ako je ista beleška nedavno već sačuvana (*„Već zabeleženo nedavno — Provera postoji samo da spreči slučajni dupli dodir — želiš li da dodaš još jedan unos?“*).

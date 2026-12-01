@@ -48,7 +48,7 @@ All primary user-facing text is **Serbian Ekavica in Latin script (`sr-Latn`)** 
 | `care.category.customNote` | `Lična beleška` | `Custom note` | Non-clinical UI display label (internal SQLite enum raw value stays `'medication'` for backwards compatibility) |
 | `care.duplicate.title` | `Već zabeleženo nedavno` | `Already recorded recently` | Calm accidental double-tap debounce prompt (zero dosing/clinical implication) |
 | `care.duplicate.confirm` | `Dodaj još jedan unos` | `Add another entry` | Explicit confirmation to bypass accidental double-tap debounce |
-| `care.privacy.badge` | `Sačuvano samo na ovom telefonu · Lična evidencija` | `Stored only on this phone · Private record` | Mandatory privacy cue |
+| `care.privacy.badge` | `Lična evidencija` | `Private record` | Mandatory privacy cue |
 | `care.disclaimer` | `Tvoja lična beleška — aplikacija ne daje doze niti rasporede.` | `Your personal note — this app does not provide doses or schedules.` | Mandatory non-prescriptive cue |
 | `care.verb.giving` | `Zabeleži davanje` | `Log given` | Action button |
 | `care.verb.applying` | `Zabeleži nanošenje` | `Log applied` | Action button |

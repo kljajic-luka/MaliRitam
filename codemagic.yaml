@@ -192,7 +192,7 @@ workflows:
           run_audit AX5 \
             -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testAX5SerbianDay \
             -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testAX5EnglishNight \
-            -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testAX5BackupReminderOpensExistingBackupOptions || status=$?
+            -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testAX5BackupReminderOpensOptionsAndStaysDismissed || status=$?
           xcrun simctl ui "$SIMULATOR" content_size large
           exit "$status"
       - name: Run Release build, CLI contract & copy/privacy audit
