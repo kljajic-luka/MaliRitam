@@ -104,7 +104,8 @@ Every visual QA artifact is clearly labeled **`SYNTHETIC SIMULATOR CAPTURE`** �
 flowchart LR
     PR["Pull Request -> main"] --> CM["Codemagic: ios-pr-check (mac_mini_m2)\nAuto on every PR (fast-pass docs/site-only)\nXcodeGen + Debug & Release build\nswift test --parallel (5 modules incl. RhythmBackup)\nSwiftLint strict + audit_copy_and_release.sh"]
     PR --> FastCore["GitHub Actions Tier 1 & 2 (Linux)\nCopy, Docs, Privacy, Hooks, Gitleaks\nLinux Core Swift 6 tests"]
-    FastCore -. "Manual workflow_dispatch" .-> SimQA["GitHub Tier 4 / Codemagic ios-screenshots\nSimulator XCUITest + performAccessibilityAudit()\nLabeled screenshots + motion video"]
+    CM -. "Manual" .-> SimQA["Codemagic ios-screenshots\nVisual QA + MotionTour + performAccessibilityAudit()\nLabeled screenshots + motion video + xcresult"]
+    Main["main"] -. "Manual workflow_dispatch" .-> TF["GitHub testflight-upload.yml (macos-26, Xcode 26.6)\nSigned archive + binary audit + TestFlight upload"]
 ```
 
 ### Codemagic Automatic PR Check (`codemagic.yaml` · `ios-pr-check`)
@@ -117,7 +118,12 @@ Per **`Founder Decision #20`**, every PR targeting `main` that touches `*.swift`
   3. `swift test --package-path ios/LittleRhythmCore --parallel` (all 5 modules including `RhythmBackup`).
   4. Strict SwiftLint on changed Swift files (`.swiftlint.yml` for `<= 400`-line files; `.swiftlint-safety.yml` for grandfathered `> 400`-line files).
   5. `./ios/scripts/audit_copy_and_release.sh` (bilingual copy/privacy lint, `plutil -lint`, `LittleRhythmCoreCLIHarness`, unsigned `Release` iOS Simulator compile, and `ZERO_LEAKS` + `PrivacyInfo.xcprivacy` binary audit).
-- **Manual visual QA:** `ios-screenshots` in `codemagic.yaml` remains strictly manual (no `triggering:` block) to preserve macOS build minutes.
+- **Pinned Xcode (`ADR-035`):** `ios-pr-check` and `ios-screenshots` pin the same Xcode as `.github/workflows/testflight-upload.yml` (currently `26.6`), so the PR gate compiles exactly what ships. The manual `ios-xcode-latest-probe` workflow checks `main` against Codemagic's newest Xcode before the pin moves.
+- **Manual visual QA:** `ios-screenshots` in `codemagic.yaml` remains strictly manual (no `triggering:` block) to preserve macOS build minutes. It runs only the visual-QA, motion-tour and accessibility-audit UI tests and always keeps the `.xcresult` plus test-results JSON.
+
+### Minute Budget Split (`ADR-035`)
+- **GitHub Actions (3,000 included min/month, macOS billed 10×):** Linux Tier 1–2 on PRs (no `push: main` runs; `cancel-in-progress: true`) plus the manual TestFlight release lane. Tier 3 (`macos-26`) is manual-only and skipped on PRs.
+- **Codemagic:** the per-PR macOS gate plus manual simulator QA. No macOS check runs on both services.
 
 ### CI Gate Rules (Mandatory for Merge)
 1. **Zero Swift 6 concurrency warnings/errors** (`SWIFT_STRICT_CONCURRENCY = complete`).
@@ -125,7 +131,7 @@ Per **`Founder Decision #20`**, every PR targeting `main` that touches `*.swift`
 3. **100% Core unit + migration + CLI harness tests passing** (all 5 modules including `RhythmBackup`).
 4. **Forbidden-copy & privacy audit script exits 0.**
 5. **Release-config build succeeds** with zero references to `SyntheticFixtures` or `-UITestSeedScenario`, and both app + widget bundles ship `PrivacyInfo.xcprivacy`.
-6. **XCUITest + `performAccessibilityAudit()`** run manually before pilot/release milestones via `ios-screenshots` or GitHub Tier 4, attaching visual QA screenshots and motion video.
+6. **XCUITest + `performAccessibilityAudit()`** run manually before pilot/release milestones via Codemagic `ios-screenshots`, attaching visual QA screenshots and motion video.
 
 ---
 

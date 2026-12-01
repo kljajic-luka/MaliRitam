@@ -28,6 +28,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - `ADR-033` direction for future on-device nursery and rhythm insights, with infant vital signs kept out of scope (documentation only; no code).
 
 ### Changed
+- Leaner CI: the PR check now builds with the same Xcode (26.6) as TestFlight uploads, and duplicate macOS runs were removed so monthly build minutes last through Build #1 (`ADR-035`).
 - Softer "Pastel skin" for Build #1: warm cream Day palette with peach, mint, lilac and butter accents and plum ink, dusty lavender and sand accents at night, clearer night "Sačuvaj podoj" / "Završi san" buttons, calmer copy with no exclamation marks, and one age format everywhere (`ADR-031`).
 - Calm Premium v3 redesign of Početna, Ritam, Zapisi, Nauka and capture sheets: warmer, dimmer Night palette, soft category tints, larger touch targets (`ADR-024`).
 - Početna is now canvas-first, with a 3-pad quick-log deck and a "Danas" summary (`ADR-024`, `ADR-025`).

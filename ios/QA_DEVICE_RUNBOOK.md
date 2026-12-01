@@ -107,7 +107,7 @@ Open your GitHub repository in iPad Safari -> **Settings -> Secrets and variable
    - `build_number`: leave blank *(automatically uses `github.run_number` so every upload auto-increments without manual commits)*
    - `run_ui_smoke`: leave **`false`** *(keeps uploads fast & low-cost; flip to `true` when you want a Simulator smoke check before archiving)*
    - Tap **Run workflow**.
-3. Wait ~8–12 minutes for the green checkmark (the workflow automatically runs `./scripts/check.sh`, `./scripts/gen-xcodeproj.sh`, `audit_copy_and_release.sh`, `sips -g hasAlpha` icon check, `ZERO_LEAKS` binary audit, `codesign --verify --strict`, `ITMS-90035` NFC `csreq` check, and TestFlight upload).
+3. Wait ~10–15 minutes for the green checkmark (each upload costs ~150 of the 3,000 monthly GitHub minutes; the workflow automatically checks secrets first, runs `lint-copy.py`, the Metal Toolchain install, `./scripts/gen-xcodeproj.sh`, `sips -g hasAlpha` icon check, `ZERO_LEAKS` binary audit, `codesign --verify --strict`, `ITMS-90035` NFC `csreq` check, and TestFlight upload).
 4. Wait ~5–15 minutes for Apple TestFlight processing, then open **TestFlight** on your **iPhone** (and **iPad** to confirm iPhone-compatibility layout!) and tap **Install**.
 
 *(Because `ios/LittleRhythmApp/Info.plist` sets `ITSAppUsesNonExemptEncryption = NO`, TestFlight clears export compliance automatically without blocking every build.)*
