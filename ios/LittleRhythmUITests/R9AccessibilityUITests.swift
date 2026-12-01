@@ -41,7 +41,7 @@ final class R9AccessibilityUITests: XCTestCase {
         var layoutFailures: [String] = []
         for (english, scenario) in [(false, "onboarding-light"), (true, "onboarding-dark")] {
             let language = english ? "en.night" : "sr.day"
-            let app = launch(scenario, largeType: true)
+            let app = launch(scenario)
             if english {
                 app.buttons["onboarding.language"].tap()
                 app.buttons["English"].tap()
@@ -118,18 +118,12 @@ final class R9AccessibilityUITests: XCTestCase {
         capture(app, named: "R9 Ritam · AX5 · \(language)")
     }
 
-    private func launch(_ scenario: String, largeType: Bool = false) -> XCUIApplication {
+    private func launch(_ scenario: String) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-UITestResetLocalData", "-UITestSeedScenario", scenario,
             "-UITestClockISO", "2026-11-30T10:00:00Z", "-UITestTimeZone", "Europe/Belgrade",
         ]
-        if largeType {
-            app.launchArguments += [
-                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge",
-                "-UIAccessibilityReduceMotionEnabled", "1",
-            ]
-        }
         app.launch()
         XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
         return app
