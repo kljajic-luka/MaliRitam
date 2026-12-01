@@ -727,6 +727,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var hasSeenFeedPadHint: Bool
     public var hasSeenRitamConceptCHint: Bool
     public var quickThemeOverride: QuickThemeOverride?
+    public var backupReminderDismissedAtUtc: Date?
 
     public static let defaultBottleVolumeMl: Double = 90
     public static let minBottleVolumeMl: Double = 10
@@ -785,7 +786,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         hasPlayedFirstLogSettle: Bool = false,
         hasSeenFeedPadHint: Bool = false,
         hasSeenRitamConceptCHint: Bool = false,
-        quickThemeOverride: QuickThemeOverride? = nil
+        quickThemeOverride: QuickThemeOverride? = nil,
+        backupReminderDismissedAtUtc: Date? = nil
     ) {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.themePreference = themePreference
@@ -818,6 +820,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.hasSeenFeedPadHint = hasSeenFeedPadHint
         self.hasSeenRitamConceptCHint = hasSeenRitamConceptCHint
         self.quickThemeOverride = quickThemeOverride
+        self.backupReminderDismissedAtUtc = backupReminderDismissedAtUtc
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -852,6 +855,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         case hasSeenFeedPadHint
         case hasSeenRitamConceptCHint
         case quickThemeOverride
+        case backupReminderDismissedAtUtc
     }
 
     public init(from decoder: Decoder) throws {
@@ -895,6 +899,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
             try c.decodeIfPresent(Bool.self, forKey: .hasSeenFeedPadHint) ?? self.hasCompletedOnboarding
         self.hasSeenRitamConceptCHint = try c.decodeIfPresent(Bool.self, forKey: .hasSeenRitamConceptCHint) ?? false
         self.quickThemeOverride = try c.decodeIfPresent(QuickThemeOverride.self, forKey: .quickThemeOverride)
+        self.backupReminderDismissedAtUtc = try c.decodeIfPresent(Date.self, forKey: .backupReminderDismissedAtUtc)
     }
 }
 

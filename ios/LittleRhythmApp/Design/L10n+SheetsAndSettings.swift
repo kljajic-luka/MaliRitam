@@ -137,15 +137,18 @@ extension L10n {
     public var settingsExportReadyTitle: String { pick("CSV datoteka je spremna", "CSV file is ready") }
     public var settingsShareCsvButton: String { pick("Podeli ili sačuvaj CSV", "Share or save CSV") }
     public var settingsCsvWarning: String {
-        pick(
-            """
-            Podaci su isključeni iz iCloud i računarske rezervne kopije. Ako izgubiš telefon \
-            bez rezervne kopije ili CSV izvoza, zapisi se ne mogu vratiti.
-            """,
-            """
-            Records are excluded from iCloud and desktop device backups. If you lose your phone \
-            without a backup or CSV export, records cannot be recovered.
-            """
+        locale.localizedCopy(
+            "settings.backupWarning",
+            fallback: pick(
+                """
+                Zapisi ulaze u šifrovanu iCloud ili računarsku rezervnu kopiju tvog iPhone-a. \
+                Za dodatnu sigurnost možeš u bilo kom trenutku da izvezeš šifrovanu kopiju ili CSV.
+                """,
+                """
+                Records are included in your iPhone's encrypted iCloud or computer backup. \
+                For an extra copy, you can export an encrypted backup or CSV anytime.
+                """
+            )
         )
     }
     public var healthDisclaimer: String {
@@ -209,9 +212,43 @@ extension L10n {
     }
 
     public var backupTransferReminder: String {
-        pick(
-            "Zamena telefona ne prenosi automatski lokalne zapise.",
-            "Switching phones does not automatically transfer local records."
+        locale.localizedCopy(
+            "backup.transferReminder",
+            fallback: pick(
+                "Zapisi se prenose kroz tvoju šifrovanu iPhone rezervnu kopiju, a šifrovani izvoz čuva dodatnu prenosivu kopiju.",
+                "Records transfer with your encrypted iPhone backup, and an encrypted export keeps an extra portable copy."
+            )
+        )
+    }
+
+    public var homeBackupReminderTitle: String {
+        locale.localizedCopy(
+            "home.backupReminder.title",
+            fallback: pick("Dodatna šifrovana kopija", "Extra encrypted copy")
+        )
+    }
+
+    public var homeBackupReminderBody: String {
+        locale.localizedCopy(
+            "home.backupReminder.body",
+            fallback: pick(
+                "Zapisi su već deo rezervne kopije tvog iPhone-a. Kad ti bude zgodno, možeš da sačuvaš i svoju šifrovanu datoteku.",
+                "Your records are already part of your iPhone backup. Whenever it suits you, you can also save an encrypted file."
+            )
+        )
+    }
+
+    public var homeBackupReminderOpenAction: String {
+        locale.localizedCopy(
+            "home.backupReminder.open",
+            fallback: pick("Pripremi kopiju", "Prepare backup")
+        )
+    }
+
+    public var homeBackupReminderDismissAction: String {
+        locale.localizedCopy(
+            "home.backupReminder.dismiss",
+            fallback: pick("Kasnije", "Not now")
         )
     }
 

@@ -1427,18 +1427,19 @@
       }
     },
     "backup.transferReminder": {
+      "comment": "Roadmap S5: pending human sr-Latn proofreader sign-off.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switching phones does not automatically transfer local records."
+            "value": "Records transfer with your encrypted iPhone backup, and an encrypted export keeps an extra portable copy."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zamena telefona ne prenosi automatski lokalne zapise."
+            "value": "Zapisi se prenose kroz tvoju šifrovanu iPhone rezervnu kopiju, a šifrovani izvoz čuva dodatnu prenosivu kopiju."
           }
         }
       }
@@ -5511,18 +5512,19 @@
       }
     },
     "onboarding.bullet.local.body": {
+      "comment": "Roadmap S5: pending human sr-Latn proofreader sign-off.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Records stay stored locally with no account, no analytics, and no automatic cloud or desktop device backup."
+            "value": "Records stay stored locally on this iPhone and in your own encrypted device backup, with no account and no analytics."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podaci se čuvaju lokalno, bez naloga, bez praćenja i bez automatske iCloud ili računarske rezervne kopije."
+            "value": "Podaci se čuvaju lokalno na ovom iPhone-u i u tvojoj šifrovanoj rezervnoj kopiji uređaja, bez naloga i bez praćenja."
           }
         }
       }
@@ -7220,21 +7222,22 @@
       }
     },
     "settings.backupWarning": {
+      "comment": "Roadmap S5: pending human sr-Latn proofreader sign-off.",
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Records are excluded from iCloud and desktop device backups. If you lose your phone without a backup or CSV export, records cannot be recovered."
+            "value": "Records are included in your iPhone's encrypted iCloud or computer backup. For an extra copy, you can export an encrypted backup or CSV anytime."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podaci su isključeni iz iCloud i računarske rezervne kopije. Ako izgubiš telefon bez rezervne kopije ili CSV izvoza, zapisi se ne mogu vratiti."
+            "value": "Zapisi ulaze u šifrovanu iCloud ili računarsku rezervnu kopiju tvog iPhone-a. Za dodatnu sigurnost možeš u bilo kom trenutku da izvezeš šifrovanu kopiju ili CSV."
           }
         }
-      },
-      "extractionState": "manual"
+      }
     },
     "settings.comfort.section": {
       "localizations": {
@@ -8238,19 +8241,19 @@
       }
     },
     "onboarding.gift.privacy": {
-      "comment": "Build #1 R9: sr-Latn reviewed by ChatGPT. Pending human language sign-off.",
+      "comment": "Roadmap S5: pending human sr-Latn proofreader sign-off.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything stays on your phone."
+            "value": "Records stay only on this iPhone and in your own device backup."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sve ostaje na tvom telefonu."
+            "value": "Podaci žive samo na ovom iPhone-u i u tvojoj rezervnoj kopiji."
           }
         }
       }
@@ -8377,6 +8380,78 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bez naloga, bez reklama."
+          }
+        }
+      }
+    },
+    "home.backupReminder.title": {
+      "comment": "Roadmap S5: pending human sr-Latn proofreader sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra encrypted copy"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodatna šifrovana kopija"
+          }
+        }
+      }
+    },
+    "home.backupReminder.body": {
+      "comment": "Roadmap S5: pending human sr-Latn proofreader sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your records are already part of your iPhone backup. Whenever it suits you, you can also save an encrypted file."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisi su već deo rezervne kopije tvog iPhone-a. Kad ti bude zgodno, možeš da sačuvaš i svoju šifrovanu datoteku."
+          }
+        }
+      }
+    },
+    "home.backupReminder.open": {
+      "comment": "Roadmap S5: pending human sr-Latn proofreader sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare backup"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pripremi kopiju"
+          }
+        }
+      }
+    },
+    "home.backupReminder.dismiss": {
+      "comment": "Roadmap S5: pending human sr-Latn proofreader sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasnije"
           }
         }
       }

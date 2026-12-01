@@ -214,6 +214,14 @@ public struct HomeView: View {
                 },
                 onDismiss: { Task { await store.dismissHomeFeedbackPrompt() } }
             )
+        } else if store.shouldShowHomeBackupReminderCard(at: now) {
+            HomeBackupReminderCard(
+                l10n: l10n, palette: palette,
+                lastBackupExportedAtUtc: store.preferences.lastBackupExportedAtUtc,
+                timeZone: timeZone,
+                onPrepareBackup: { onOpenUtility(.backupImport) },
+                onDismiss: { Task { await store.dismissHomeBackupReminder() } }
+            )
         }
     }
 
