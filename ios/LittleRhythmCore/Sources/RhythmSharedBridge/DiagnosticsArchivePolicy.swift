@@ -158,8 +158,9 @@ public enum DiagnosticsArchiveStore {
         maxTotalBytes: Int = DiagnosticsArchiveLimits.maxTotalBytes
     ) throws -> URL? {
         try ensureDirectory(at: directoryURL, applyFileProtection: applyFileProtection)
+        let resolvedDirectoryURL = directoryURL.resolvingSymlinksInPath()
 
-        let existing = listEntries(in: directoryURL)
+        let existing = listEntries(in: resolvedDirectoryURL)
         let plan = DiagnosticsArchivePolicy.rotationPlan(
             existingEntries: existing,
             incomingByteCount: data.count,
@@ -177,7 +178,7 @@ public enum DiagnosticsArchiveStore {
         }
 
         let filename = makeFilename(at: now)
-        let targetURL = directoryURL.appendingPathComponent(filename, isDirectory: false)
+        let targetURL = resolvedDirectoryURL.appendingPathComponent(filename, isDirectory: false)
         #if os(iOS)
         let writeOptions: Data.WritingOptions =
             applyFileProtection ? [.atomic, .completeFileProtection] : [.atomic]
@@ -201,11 +202,12 @@ public enum DiagnosticsArchiveStore {
     }
 
     public static func listEntries(in directoryURL: URL) -> [DiagnosticsArchiveEntry] {
+        let resolvedDirectoryURL = directoryURL.resolvingSymlinksInPath()
         let fileManager = FileManager.default
         let keys: [URLResourceKey] = [.isRegularFileKey, .fileSizeKey, .contentModificationDateKey]
         guard
             let items = try? fileManager.contentsOfDirectory(
-                at: directoryURL,
+                at: resolvedDirectoryURL,
                 includingPropertiesForKeys: keys,
                 options: [.skipsHiddenFiles]
             )

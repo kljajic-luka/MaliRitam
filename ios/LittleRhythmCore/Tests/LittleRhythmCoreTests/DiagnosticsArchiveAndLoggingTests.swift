@@ -94,12 +94,17 @@ struct DiagnosticsArchiveAndLoggingTests {
 
         let survivingAfterCountCap = DiagnosticsArchiveStore.listEntries(in: diagDir)
         #expect(survivingAfterCountCap.count == DiagnosticsArchiveLimits.maxFileCount)
-        #expect(survivingAfterCountCap.map(\.url) == Array(writtenURLs.dropFirst(2)))
+        #expect(
+            survivingAfterCountCap.map { $0.url.resolvingSymlinksInPath() }
+                == writtenURLs.dropFirst(2).map { $0.resolvingSymlinksInPath() }
+        )
 
-        let dirPerms = try FileManager.default.attributesOfItem(atPath: diagDir.path)[.posixPermissions] as? NSNumber
+        let resolvedDiagDir = diagDir.resolvingSymlinksInPath()
+        let dirPerms =
+            try FileManager.default.attributesOfItem(atPath: resolvedDiagDir.path)[.posixPermissions] as? NSNumber
         #expect((dirPerms?.intValue ?? 0) & 0o777 == 0o700)
         #if canImport(Darwin)
-        let excludedDir = try diagDir.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+        let excludedDir = try resolvedDiagDir.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
         #expect(excludedDir == true)
         let newestFile = try #require(survivingAfterCountCap.last?.url)
         let excludedFile = try newestFile.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
@@ -129,7 +134,7 @@ struct DiagnosticsArchiveAndLoggingTests {
 
     @Test("MetricKitDiagnosticParser extracts crash/hang signatures and redacts sandbox paths")
     func metricKitParserExtractsSignaturesAndHandlesInvalidInput() throws {
-        let payloadData = sampleMetricKitJSONData()
+        let payloadData = sampleDiagnosticsMetricKitJSONData()
         let summary = try #require(MetricKitDiagnosticParser.summarize(data: payloadData))
         #expect(summary.crashCount == 1)
         #expect(summary.hangCount == 1)
@@ -143,46 +148,6 @@ struct DiagnosticsArchiveAndLoggingTests {
         let section = MetricKitDiagnosticParser.formatSummariesSection([summary])
         #expect(section.first?.contains("crash=1 hang=1") == true)
         #expect(MetricKitDiagnosticParser.summarize(data: Data("not json".utf8)) == nil)
-    }
-
-    private func sampleMetricKitJSONData() -> Data {
-        let jsonString = """
-            {
-              "timeStampEnd": "2026-12-01 03:17:00 +0000",
-              "crashDiagnostics": [
-                {
-                  "diagnosticMetaData": {
-                    "appVersion": "1.0.0",
-                    "appBuildVersion": "1",
-                    "osVersion": "iPhone OS 18.2",
-                    "exceptionType": 1,
-                    "signal": 11,
-                    "terminationReason": "Namespace SIGNAL, path /var/mobile/Containers/Data/Application/123"
-                  },
-                  "callStackTree": {
-                    "callStacks": [
-                      {
-                        "threadAttributed": true,
-                        "callStackRootFrames": [
-                          {
-                            "binaryName": "SwiftUI",
-                            "offsetIntoBinaryTextSegment": 120,
-                            "subFrames": [
-                              { "binaryName": "LittleRhythmApp", "offsetIntoBinaryTextSegment": 4096 }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                }
-              ],
-              "hangDiagnostics": [
-                { "diagnosticMetaData": { "appVersion": "1.0.0", "hangDuration": "2.4 sec" } }
-              ]
-            }
-            """
-        return Data(jsonString.utf8)
     }
 
     @Test("Log excerpt formatter restricts to last 24h, caps at latest 500 lines, and keeps <private>")
@@ -280,4 +245,44 @@ struct DiagnosticsArchiveAndLoggingTests {
         try await service.eraseAllData()
         #expect(FileManager.default.fileExists(atPath: diagDir.path) == false)
     }
+}
+
+private func sampleDiagnosticsMetricKitJSONData() -> Data {
+    let jsonString = """
+        {
+          "timeStampEnd": "2026-12-01 03:17:00 +0000",
+          "crashDiagnostics": [
+            {
+              "diagnosticMetaData": {
+                "appVersion": "1.0.0",
+                "appBuildVersion": "1",
+                "osVersion": "iPhone OS 18.2",
+                "exceptionType": 1,
+                "signal": 11,
+                "terminationReason": "Namespace SIGNAL, path /var/mobile/Containers/Data/Application/123"
+              },
+              "callStackTree": {
+                "callStacks": [
+                  {
+                    "threadAttributed": true,
+                    "callStackRootFrames": [
+                      {
+                        "binaryName": "SwiftUI",
+                        "offsetIntoBinaryTextSegment": 120,
+                        "subFrames": [
+                          { "binaryName": "LittleRhythmApp", "offsetIntoBinaryTextSegment": 4096 }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "hangDiagnostics": [
+            { "diagnosticMetaData": { "appVersion": "1.0.0", "hangDuration": "2.4 sec" } }
+          ]
+        }
+        """
+    return Data(jsonString.utf8)
 }
