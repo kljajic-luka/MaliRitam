@@ -35,7 +35,7 @@
 | R6 | Hedgehog engine (rig, belly warp, blink, moods, clips, tap) | Claude Code · Codex | R4 batch 1, R5 | ✅ Merged | #110 |
 | R7 | Ritam Concept C (may split R7a ring / R7b strip + a11y) | Codex · Claude Code | R1, R2 | ✅ Merged | #113 |
 | R8 | Widgets, Tinted, StandBy + app icon wiring | Antigravity · Claude Code | R1, R4 | ✅ Merged (run in parallel with R7 at the founder's request; intents/counts → R8b) | #112 |
-| R8b | Widget 1-tap Hranjenje / Završi san, medium counts + 3 pads, small sleep-running state (`ADR-036`) | Claude Code · sub-agent (D4) | R8, S4 | In review: plan approved by the founder 2026-12-01; merge waits for the founder's "approved" (data path) | — |
+| R8b | Widget 1-tap Hranjenje / Završi san, medium counts + 3 pads, small sleep-running state (`ADR-036`) | Claude Code · sub-agent (D4) | R8, S4 | ✅ Merged (founder-approved plan + merge; review Pass 2 APPROVE WITH MINOR NOTES) | #117 |
 | R9 | Onboarding, Nauka reading, copy/plural + accessibility sweep | Antigravity · Codex (+ ChatGPT proofread) | R5, R6 | In review | #115 |
 | R10 | Premium audit & polish gate → hand to S8 | Claude Code · founder (iPhone) | all above | Waiting | — |
 
