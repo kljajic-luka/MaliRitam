@@ -28,6 +28,7 @@ workflows:
         script: |
           set -euo pipefail
           source scripts/ci/cm_step_log.sh "Detect PR scope (fast-pass docs/site-only diffs)"
+          rm -f "${LR_CI_LOG_DIR}/FAILED" "${LR_CI_LOG_DIR}/PASSED"
           DEST="${CM_PULL_REQUEST_DEST:-main}"
           git fetch --no-tags --depth=50 origin "$DEST" 2>/dev/null || git fetch --no-tags origin "$DEST" || true
           BASE_SHA="$(git merge-base "origin/$DEST" HEAD 2>/dev/null || git rev-parse HEAD~1 2>/dev/null || echo "")"
@@ -201,14 +202,15 @@ workflows:
           source /tmp/lr_pr_scope.env
           if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
             echo "Skipped (docs/site-only PR)."
-            exit 0
+          else
+            ./ios/scripts/audit_copy_and_release.sh
           fi
-          ./ios/scripts/audit_copy_and_release.sh
+          printf '%s\n' "${CM_COMMIT:-passed}" > "${LR_CI_LOG_DIR}/PASSED"
     artifacts:
       - /tmp/LittleRhythm-R9-*.xcresult
     publishing:
       scripts:
-        - name: Post failure log to the pull request
+        - name: Post PR check status comment
           script: ./scripts/ci/cm_pr_failure_comment.sh
 
   # Manual-only simulator visual QA & motion video workflow (never auto-triggered on PRs)

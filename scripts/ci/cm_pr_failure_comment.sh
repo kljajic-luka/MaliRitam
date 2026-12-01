@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Codemagic publishing step: resolves the open PR (via CM_PULL_REQUEST_NUMBER or CM_BRANCH)
-# and posts either a detailed step failure log (when qa-artifacts/ci-logs/FAILED exists)
-# or a 1-line pass summary on success, so any agent can follow Codemagic status from GitHub
-# alone. Never fails the build; skips quietly when there is no open PR or no LR_GITHUB_TOKEN
+# and posts one of three honest statuses so any agent can follow Codemagic from GitHub alone:
+#   1. qa-artifacts/ci-logs/FAILED exists       -> detailed step failure log
+#   2. qa-artifacts/ci-logs/PASSED is valid     -> 1-line pass summary
+#   3. neither (e.g. pre-step fetch/merge fail) -> 1-line "did not finish" notice
+# Never fails the build; skips quietly when there is no open PR or no LR_GITHUB_TOKEN
 # (fine-grained token: this repo only, Pull requests + Issues read/write; stored in group `github`).
 set -uo pipefail
 REPO="kljajic-luka/MaliRitam"
@@ -35,6 +37,18 @@ if [[ -z "$PR" ]]; then
   exit 0
 fi
 
+PASSED_OK="0"
+if [[ ! -f "$DIR/FAILED" && -s "$DIR/PASSED" ]]; then
+  PASSED_MARKER="$(sed -n 1p "$DIR/PASSED" | tr -d '[:space:]')"
+  if [[ -n "${CM_COMMIT:-}" ]]; then
+    if [[ "$PASSED_MARKER" == "${CM_COMMIT}" ]]; then
+      PASSED_OK="1"
+    fi
+  elif [[ "$PASSED_MARKER" == "passed" ]]; then
+    PASSED_OK="1"
+  fi
+fi
+
 BODY_FILE="$(mktemp)"
 if [[ -f "$DIR/FAILED" ]]; then
   STEP="$(sed -n 1p "$DIR/FAILED")"
@@ -64,7 +78,7 @@ body = (
 print(json.dumps({"body": body[:60000]}))
 PY
   KIND="failure"
-else
+elif [[ "$PASSED_OK" == "1" ]]; then
   SKIP_IOS_CHECK="0"
   SCOPE_FILE="${LR_PR_SCOPE_FILE:-/tmp/lr_pr_scope.env}"
   if [[ -f "$SCOPE_FILE" ]]; then
@@ -81,6 +95,20 @@ body = f"**Codemagic `ios-pr-check` passed**{scope}{sha}{link} — _scripts/ci/c
 print(json.dumps({"body": body}))
 PY
   KIND="success"
+else
+  python3 - "${CM_COMMIT:-}" "${CM_BUILD_URL:-}" > "$BODY_FILE" <<'PY'
+import json, sys
+commit, build_url = sys.argv[1:3]
+sha = f" on `{commit[:7]}`" if commit else ""
+link = f" ([build]({build_url}))" if build_url.startswith("https://") else ""
+body = (
+    f"**Codemagic `ios-pr-check` did not finish**{sha}{link} "
+    "(stopped before completing all steps — check the GitHub check run or Codemagic build, e.g. source fetch/merge failure) "
+    "— _scripts/ci/cm_pr_failure_comment.sh_."
+)
+print(json.dumps({"body": body}))
+PY
+  KIND="incomplete"
 fi
 
 STATUS="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \

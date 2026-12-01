@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic verification tests for S7 release traceability, release.sh, and Codemagic PR comments."""
+"""Deterministic verification tests for release traceability, release.sh, and Codemagic PR comments."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW_PATH = REPO_ROOT / ".github/workflows/testflight-upload.yml"
+CODEMAGIC_YML = REPO_ROOT / "codemagic.yaml"
 RELEASE_SH = REPO_ROOT / "scripts/release.sh"
 CM_COMMENT_SH = REPO_ROOT / "scripts/ci/cm_pr_failure_comment.sh"
 RUNBOOK_MD = REPO_ROOT / "ios/QA_DEVICE_RUNBOOK.md"
@@ -178,6 +179,31 @@ elif write_out == "%{{http_code}}":
     os.chmod(curl_path, os.stat(curl_path).st_mode | stat.S_IXUSR)
 
 
+def test_codemagic_marker_contract() -> None:
+    text = CODEMAGIC_YML.read_text(encoding="utf-8")
+    ios_pr = text.split("  ios-pr-check:\n", 1)[1].split("  # Manual-only simulator", 1)[0]
+
+    # Step 1 must clear stale FAILED/PASSED markers before running checks.
+    step1 = ios_pr.split("      - name: Detect PR scope", 1)[1].split("      - name: Generate Xcode project", 1)[0]
+    assert 'rm -f "${LR_CI_LOG_DIR}/FAILED" "${LR_CI_LOG_DIR}/PASSED"' in step1, (
+        "Step 1 of ios-pr-check must clear stale FAILED/PASSED markers"
+    )
+
+    # Final step must write PASSED after audit_copy_and_release.sh and must not early-exit on fast-pass.
+    last_step = ios_pr.split("      - name: Run Release build, CLI contract & copy/privacy audit", 1)[1].split(
+        "    artifacts:", 1
+    )[0]
+    audit_pos = last_step.find("./ios/scripts/audit_copy_and_release.sh")
+    passed_pos = last_step.find('> "${LR_CI_LOG_DIR}/PASSED"')
+    assert audit_pos != -1 and passed_pos != -1, (
+        "Final step of ios-pr-check must run audit_copy_and_release.sh and write ${LR_CI_LOG_DIR}/PASSED"
+    )
+    assert passed_pos > audit_pos, "PASSED marker must be written strictly after audit_copy_and_release.sh"
+    assert "exit 0" not in last_step[:passed_pos], (
+        "Final step must not early-exit before writing ${LR_CI_LOG_DIR}/PASSED (docs/site fast-pass needs PASSED too)"
+    )
+
+
 def test_cm_pr_comment_script() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
@@ -213,9 +239,65 @@ def test_cm_pr_comment_script() -> None:
         assert calls1[1]["method"] == "POST" and "/issues/321/comments" in calls1[1]["url"], calls1[1]
         assert "Build Debug" in calls1[1]["payload"]["body"] and "error: missing symbol" in calls1[1]["payload"]["body"]
 
-        # Case 2: Success (!FAILED) with CM_PULL_REQUEST_NUMBER empty -> lookup by CM_BRANCH + 1-line comment
+        # Case 2: Pre-step failure (no qa-artifacts/ci-logs dir, neither FAILED nor PASSED) -> "did not finish"
+        # Reproduces PR #128 "Failed to merge with remote" at Fetching app sources.
+        calls_log.unlink(missing_ok=True)
+        empty_build_dir = tmp / "pre-step-failure-build"
+        empty_build_dir.mkdir()
+        env_pre = {**env1, "CM_BUILD_DIR": str(empty_build_dir)}
+        res_pre = subprocess.run([str(CM_COMMENT_SH)], env=env_pre, check=True, text=True, capture_output=True)
+        calls_pre = [json.loads(line) for line in calls_log.read_text(encoding="utf-8").splitlines()]
+        assert len(calls_pre) == 2, f"Expected GET PR lookup + POST incomplete comment, got: {calls_pre}"
+        body_pre = calls_pre[1]["payload"]["body"]
+        assert "\n" not in body_pre, f"Incomplete comment must be strictly 1 line, got: {body_pre!r}"
+        assert "did not finish" in body_pre.lower(), f"Expected 'did not finish' wording, got: {body_pre!r}"
+        assert "passed" not in body_pre.lower(), f"Pre-step failure must never say 'passed': {body_pre!r}"
+        assert "1234567" in body_pre and "https://codemagic.io/app/123/build/456" in body_pre, body_pre
+        assert "PR incomplete comment (#321)" in res_pre.stdout, res_pre.stdout
+
+        # Case 3: Both FAILED and PASSED present -> FAILED always takes precedence
+        calls_log.unlink(missing_ok=True)
+        (log_dir / "FAILED").write_text(f"Audit Release\n{step_log}\n1\n", encoding="utf-8")
+        (log_dir / "PASSED").write_text("1234567890abcdef\n", encoding="utf-8")
+        subprocess.run([str(CM_COMMENT_SH)], env=env1, check=True, capture_output=True)
+        calls_both = [json.loads(line) for line in calls_log.read_text(encoding="utf-8").splitlines()]
+        assert len(calls_both) == 2
+        body_both = calls_both[1]["payload"]["body"]
+        assert "Audit Release" in body_both and "failed" in body_both.lower(), body_both
+        assert "ios-pr-check` passed" not in body_both.lower(), body_both
+
+        # Case 4: Stale PASSED marker (mismatched commit SHA) -> "did not finish"
         calls_log.unlink(missing_ok=True)
         (log_dir / "FAILED").unlink()
+        (log_dir / "PASSED").write_text("deadbeef00000000\n", encoding="utf-8")
+        subprocess.run([str(CM_COMMENT_SH)], env=env1, check=True, capture_output=True)
+        calls_stale = [json.loads(line) for line in calls_log.read_text(encoding="utf-8").splitlines()]
+        assert len(calls_stale) == 2
+        body_stale = calls_stale[1]["payload"]["body"]
+        assert "\n" not in body_stale
+        assert "did not finish" in body_stale.lower() and "passed" not in body_stale.lower(), body_stale
+
+        # Case 4b: Empty (0-byte) PASSED marker -> "did not finish"
+        calls_log.unlink(missing_ok=True)
+        (log_dir / "PASSED").write_text("", encoding="utf-8")
+        subprocess.run([str(CM_COMMENT_SH)], env=env1, check=True, capture_output=True)
+        calls_empty = [json.loads(line) for line in calls_log.read_text(encoding="utf-8").splitlines()]
+        assert len(calls_empty) == 2
+        body_empty = calls_empty[1]["payload"]["body"]
+        assert "did not finish" in body_empty.lower() and "passed" not in body_empty.lower(), body_empty
+
+        # Case 4c: Generic "passed" marker when CM_COMMIT is set -> rejected as stale ("did not finish")
+        calls_log.unlink(missing_ok=True)
+        (log_dir / "PASSED").write_text("passed\n", encoding="utf-8")
+        subprocess.run([str(CM_COMMENT_SH)], env=env1, check=True, capture_output=True)
+        calls_generic = [json.loads(line) for line in calls_log.read_text(encoding="utf-8").splitlines()]
+        assert len(calls_generic) == 2
+        body_generic = calls_generic[1]["payload"]["body"]
+        assert "did not finish" in body_generic.lower() and "passed" not in body_generic.lower(), body_generic
+
+        # Case 5: Valid PASSED + fast-pass (SKIP_IOS_CHECK=1) with CM_PULL_REQUEST_NUMBER empty -> 1-line pass comment
+        calls_log.unlink(missing_ok=True)
+        (log_dir / "PASSED").write_text("1234567890abcdef\n", encoding="utf-8")
         env2 = {**env1, "LR_PR_SCOPE_FILE": str(scope_file)}
         subprocess.run([str(CM_COMMENT_SH)], env=env2, check=True, capture_output=True)
         calls2 = [json.loads(line) for line in calls_log.read_text(encoding="utf-8").splitlines()]
@@ -225,21 +307,31 @@ def test_cm_pr_comment_script() -> None:
         assert "\n" not in body2, f"Success comment must be strictly 1 line, got: {body2!r}"
         assert "passed" in body2.lower() and "fast-pass" in body2.lower() and "1234567" in body2, body2
 
-        # Case 3: Success with explicit CM_PULL_REQUEST_NUMBER -> direct POST without GET
+        # Case 6: Valid PASSED + full run with explicit CM_PULL_REQUEST_NUMBER -> direct POST without GET
         calls_log.unlink(missing_ok=True)
         env3 = {**base_env, "CM_PULL_REQUEST_NUMBER": "88", "CM_BRANCH": "ci/s7-test"}
         subprocess.run([str(CM_COMMENT_SH)], env=env3, check=True, capture_output=True)
         calls3 = [json.loads(line) for line in calls_log.read_text(encoding="utf-8").splitlines()]
         assert len(calls3) == 1 and calls3[0]["method"] == "POST" and "/issues/88/comments" in calls3[0]["url"]
-        assert "\n" not in calls3[0]["payload"]["body"]
+        body3 = calls3[0]["payload"]["body"]
+        assert "\n" not in body3 and "passed" in body3.lower() and "fast-pass" not in body3.lower(), body3
 
-        # Case 4: Missing token -> quiet exit 0, zero API calls
+        # Case 7: Valid generic PASSED ("passed") with empty CM_COMMIT -> 1-line pass comment
+        calls_log.unlink(missing_ok=True)
+        (log_dir / "PASSED").write_text("passed\n", encoding="utf-8")
+        env_nocommit = {**base_env, "CM_PULL_REQUEST_NUMBER": "88", "CM_COMMIT": ""}
+        subprocess.run([str(CM_COMMENT_SH)], env=env_nocommit, check=True, capture_output=True)
+        calls_nocommit = [json.loads(line) for line in calls_log.read_text(encoding="utf-8").splitlines()]
+        assert len(calls_nocommit) == 1
+        assert "passed" in calls_nocommit[0]["payload"]["body"].lower(), calls_nocommit[0]
+
+        # Case 8: Missing token -> quiet exit 0, zero API calls
         calls_log.unlink(missing_ok=True)
         env4 = {**base_env, "LR_GITHUB_TOKEN": "", "CM_PULL_REQUEST_NUMBER": "88"}
         subprocess.run([str(CM_COMMENT_SH)], env=env4, check=True, capture_output=True)
         assert not calls_log.exists(), "Should make zero API calls when LR_GITHUB_TOKEN is empty"
 
-        # Case 5: No open PR found for CM_BRANCH -> quiet exit 0, zero POST calls
+        # Case 9: No open PR found for CM_BRANCH -> quiet exit 0, zero POST calls
         _setup_curl_stub(bin_dir, calls_log, "[]")
         calls_log.unlink(missing_ok=True)
         subprocess.run([str(CM_COMMENT_SH)], env=env1, check=True, capture_output=True)
@@ -251,8 +343,9 @@ def main() -> int:
     test_workflow_contract()
     test_docs_contract()
     test_release_sh_flow()
+    test_codemagic_marker_contract()
     test_cm_pr_comment_script()
-    print("PASS [test-release-tools]: workflow traceability, release.sh, docs, and cm_pr_failure_comment.sh verified.")
+    print("PASS [test-release-tools]: workflow traceability, release.sh, docs, codemagic markers, and cm_pr_failure_comment.sh verified.")
     return 0
 
 
