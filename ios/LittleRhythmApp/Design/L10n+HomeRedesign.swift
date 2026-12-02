@@ -39,6 +39,13 @@ extension L10n {
             count: count, one: "Mokra pelena", few: "Mokre pelene", many: "Mokrih pelena")
     }
 
+    public var homeEmptyStateMessage: String {
+        locale.localizedCopy(
+            "home.emptyState.message",
+            fallback: pick("Ovde je mirno dok ne stigne prvi zapis.", "Quiet here until your first entry arrives.")
+        )
+    }
+
     public var homeFeedPadHint: String {
         locale.localizedCopy(
             "home.feedPadHint", fallback: pick("Dodirni „Hranjenje“ za prvi unos.", "Tap Feed to log your first feed.")

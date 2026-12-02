@@ -42,6 +42,9 @@ public struct HomeView: View {
 
     private var l10n: L10n { store.l10n }
     private var hasActiveTimer: Bool { store.home.activeSleep != nil || store.home.activeFeed != nil }
+    private var isFirstRunEmptyHome: Bool {
+        !hasActiveTimer && store.homeDanasSummary.isEmpty && store.history.allSatisfy(\.isDeleted)
+    }
     private var undoRotorActionTitle: String {
         store.undoBanner.map(l10n.undoBannerActionTitle(for:)) ?? l10n.undoCreatedAction
     }
@@ -89,13 +92,9 @@ public struct HomeView: View {
     }
 
     private func styledModalSheet<Content: View>(_ content: Content) -> some View {
-        content
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
-            .ritamSheetPresentation(palette: palette)
-            .tint(palette.accent)
-            .hapticsEnabled(store.preferences.hapticsEnabled)
-            .motionClock(store.clock)
+        content.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+            .ritamSheetPresentation(palette: palette).tint(palette.accent)
+            .hapticsEnabled(store.preferences.hapticsEnabled).motionClock(store.clock)
     }
 
     private func scrollContent(now: Date) -> some View {
@@ -109,28 +108,33 @@ public struct HomeView: View {
                     title: headerTitle, ageChip: ageChipLabel(now: now, timeZone: timeZone, locale: locale),
                     l10n: l10n, palette: palette, onToggleTheme: onToggleTheme, onOpenUtility: onOpenUtility
                 )
-                heroSection(
-                    summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
-                )
-                .homeAppearStagger(index: 0, isVisible: hasAppeared)
-                if dynamicTypeSize >= .accessibility3, store.shouldShowFeedPadHint {
-                    HomeFeedPadHintStrip(l10n: l10n, palette: palette) {
-                        Task { await store.markFeedPadHintSeen() }
-                    }
+                if isFirstRunEmptyHome {
+                    HomeEmptyStateCard(l10n: l10n, palette: palette)
+                        .homeAppearStagger(index: 0, isVisible: hasAppeared)
+                } else {
+                    heroSection(
+                        summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
+                    )
+                    .homeAppearStagger(index: 0, isVisible: hasAppeared)
                 }
-                HomeDanasBlock(summary: summary, l10n: l10n, palette: palette)
-                    .homeAppearStagger(index: 1, isVisible: hasAppeared)
-                HomeRecentEntriesSection(store: store, palette: palette, now: now, timeZone: timeZone, locale: locale)
+                if dynamicTypeSize >= .accessibility3, store.shouldShowFeedPadHint {
+                    HomeFeedPadHintStrip(l10n: l10n, palette: palette) { Task { await store.markFeedPadHintSeen() } }
+                }
+                if !isFirstRunEmptyHome {
+                    HomeDanasBlock(summary: summary, l10n: l10n, palette: palette)
+                        .homeAppearStagger(index: 1, isVisible: hasAppeared)
+                    HomeRecentEntriesSection(
+                        store: store, palette: palette, now: now, timeZone: timeZone, locale: locale
+                    )
                     .homeAppearStagger(index: 2, isVisible: hasAppeared)
-                NotebookHairlineDivider(palette: palette)
-                    .padding(.vertical, NotebookSpacing.xs)
+                }
+                NotebookHairlineDivider(palette: palette).padding(.vertical, NotebookSpacing.xs)
                     .homeAppearStagger(index: 3, isVisible: hasAppeared)
                 companionSections(now: now, timeZone: timeZone, locale: locale)
                     .homeAppearStagger(index: 4, isVisible: hasAppeared)
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
-            .padding(.top, NotebookSpacing.xs)
-            .padding(.bottom, NotebookSpacing.lg)
+            .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.lg)
         }
         .ritamCanvasBackground(palette: palette)
         .safeAreaInset(edge: .bottom, spacing: 0) { pinnedLogPads }

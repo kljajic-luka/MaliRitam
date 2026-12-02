@@ -92,7 +92,7 @@ final class MotionTourUITests: XCTestCase {
         pauseForVideo(seconds: 1.4)
         try auditTab(app, screen: "motionTour.onboarding.welcome")
         tapAndPause(app.buttons["onboarding.skip"])
-        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
         tapAndPause(app.buttons["primary.tab.rhythm"])
         try auditTab(app, screen: "motionTour.empty.ritam")
         tapAndPause(app.buttons["primary.tab.history"])
@@ -113,7 +113,7 @@ final class MotionTourUITests: XCTestCase {
         pauseForVideo(seconds: 0.8)
         try auditTab(app, screen: "motionTour.reduceMotion.onboarding")
         tapAndPause(app.buttons["onboarding.skip"])
-        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
         try auditTab(app, screen: "motionTour.reduceMotion.home")
         let summary = "ReduceMotion tour accessibility issues:\n" + recordedAuditFailures.joined(separator: "\n")
         XCTAssertTrue(recordedAuditFailures.isEmpty, summary)
@@ -132,7 +132,7 @@ final class MotionTourUITests: XCTestCase {
         try auditTab(app, screen: "wow.belgrade0317.welcome")
 
         tapAndPause(app.buttons["onboarding.skip"])
-        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
 
         tapAndPause(app.buttons["home.action.feed"])
         tapAndPause(app.buttons["Zabeleži sada"])

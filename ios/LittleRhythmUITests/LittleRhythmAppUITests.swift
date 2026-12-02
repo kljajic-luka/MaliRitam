@@ -37,7 +37,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let skipButton = app.buttons["onboarding.skip"]
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
         skipButton.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
     }
 
@@ -50,15 +50,12 @@ final class LittleRhythmAppUITests: XCTestCase {
         waitForAnimationsToSettle(seconds: 0.7)
         try auditAccessibility(app, screen: "onboarding.welcome")
         startButton.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Od hranjenja · —").exists)
+        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(elementContaining(in: app, text: "Ovde je mirno dok ne stigne prvi zapis.").exists)
         XCTAssertTrue(app.buttons["home.action.feed"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["home.action.diaper"].exists)
         XCTAssertTrue(app.buttons["home.action.sleep"].exists)
-        XCTAssertTrue(app.staticTexts["Poslednji zapisi"].waitForExistence(timeout: 5))
-        let emptyHint = "Dodirni dugme ispod kada poželiš da zabeležiš prvi unos."
-        XCTAssertTrue(elementContaining(in: app, text: emptyHint).exists)
         waitForAnimationsToSettle(seconds: 0.7)
         try auditAccessibility(app, screen: "home")
     }
@@ -79,8 +76,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let undoFeedButton = app.buttons["Poništi"]
         tapUndoPill(undoFeedButton)
         waitUntilAbsent(undoFeedButton)
-        let emptyHintAfterUndo = "Dodirni dugme ispod kada poželiš da zabeležiš prvi unos."
-        XCTAssertTrue(elementContaining(in: app, text: emptyHintAfterUndo).waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
 
         let diaperAction = app.buttons["home.action.diaper"]
         XCTAssertTrue(diaperAction.exists)

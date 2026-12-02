@@ -35,7 +35,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
         }
 
         // 02. Home Empty & 3-Day Gap (Light)
-        try launchScenario("home-empty-light", waitForText: "Poslednji zapisi") { app in
+        try launchScenario("home-empty-light", waitForText: "Ovde je mirno dok ne stigne prvi zapis.") { app in
             attachScreenshot(of: app, named: "02-home-empty-light.png")
         }
         try launchScenario("home-3day-gap-light", waitForText: "Poslednji zapisi") { app in
