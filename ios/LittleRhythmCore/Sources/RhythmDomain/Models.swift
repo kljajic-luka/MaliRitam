@@ -729,6 +729,12 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var quickThemeOverride: QuickThemeOverride?
     public var backupReminderDismissedAtUtc: Date?
 
+    /// `Founder Decision #23`: new installs (and erase resets) start with automatic Night hours (`21:00–06:29`).
+    public static let newInstallAutoNightHoursEnabled = true
+    /// Decode fallback for saved payloads without the key: keep the pre-`FD #23` behaviour (off) so no existing
+    /// install or older backup silently flips. Never change this to follow `newInstallAutoNightHoursEnabled`.
+    public static let legacyAutoNightHoursEnabled = false
+
     public static let defaultBottleVolumeMl: Double = 90
     public static let minBottleVolumeMl: Double = 10
     public static let maxBottleVolumeMl: Double = 350
@@ -758,7 +764,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public init(
         hasCompletedOnboarding: Bool = false,
         themePreference: ThemePreference = .system,
-        autoNightHoursEnabled: Bool = true,
+        autoNightHoursEnabled: Bool = UserPreferences.newInstallAutoNightHoursEnabled,
         hapticsEnabled: Bool = true,
         momNotesEnabled: Bool = true,
         sleepLiveActivityEnabled: Bool = false,
@@ -862,7 +868,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.hasCompletedOnboarding = try c.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding) ?? false
         self.themePreference = try c.decodeIfPresent(ThemePreference.self, forKey: .themePreference) ?? .system
-        self.autoNightHoursEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoNightHoursEnabled) ?? false
+        self.autoNightHoursEnabled =
+            try c.decodeIfPresent(Bool.self, forKey: .autoNightHoursEnabled) ?? Self.legacyAutoNightHoursEnabled
         self.hapticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? true
         self.momNotesEnabled = try c.decodeIfPresent(Bool.self, forKey: .momNotesEnabled) ?? true
         self.sleepLiveActivityEnabled = try c.decodeIfPresent(Bool.self, forKey: .sleepLiveActivityEnabled) ?? false
