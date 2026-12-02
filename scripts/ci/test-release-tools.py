@@ -339,13 +339,55 @@ def test_cm_pr_comment_script() -> None:
         assert len(calls5) == 1 and calls5[0]["method"] == "GET", f"Expected only GET when no PR found, got: {calls5}"
 
 
+FRAME_STRIPS_PY = REPO_ROOT / "scripts/ci/frame_strips.py"
+
+
+def test_screenshots_recording_contract() -> None:
+    """Audit v2: every ios-screenshots journey is recorded and turned into frame strips."""
+    text = CODEMAGIC_YML.read_text(encoding="utf-8")
+    shots = text.split("  ios-screenshots:\n", 1)[1].split("  # Manual-only probe", 1)[0]
+    assert "triggering:" not in shots, "ios-screenshots must stay manual-only (ADR-035)"
+    journeys = re.findall(r"^\s+run_journey (\S+) (\S+) ", shots, re.M)
+    names = [name for name, _ in journeys]
+    assert len(names) >= 8 and len(set(names)) == len(names), f"Expected >= 8 uniquely named journeys, got {names}"
+    assert ("07-ax5-sr-day", "accessibility-extra-extra-extra-large") in journeys, "AX5 sr Day journey missing"
+    assert ("08-ax5-en-night", "accessibility-extra-extra-extra-large") in journeys, "AX5 en Night journey missing"
+    assert 'recordVideo --codec=h264 --force "$video"' in shots, "Each journey must start its own screen recording"
+    assert "xcodebuild build-for-testing" in shots and "xcodebuild test-without-building" in shots, (
+        "Build once, then run each journey with test-without-building"
+    )
+    assert "../scripts/ci/frame_strips.py --out qa-artifacts/strips" in shots, "Frame strips must run on the recordings"
+    for glob in ("ios/qa-artifacts/motion/*.mp4", "ios/qa-artifacts/strips/*.png", "ios/qa-artifacts/logs/*.tsv"):
+        assert f"- {glob}" in shots, f"Missing artifact glob {glob}"
+
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        print("SKIP [frame strips run]: ffmpeg not installed in this environment.")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        video = work / "journey.mp4"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=390x844:rate=30:duration=4",
+             "-pix_fmt", "yuv420p", str(video)],
+            check=True,
+        )
+        out = work / "strips"
+        subprocess.run(["python3", str(FRAME_STRIPS_PY), "--out", str(out), str(video), str(work / "missing.mp4")],
+                       check=True, capture_output=True)
+        index = json.loads((out / "strips.json").read_text(encoding="utf-8"))
+        assert len(index) == 1 and index[0]["video"] == "journey.mp4", index
+        assert (out / "journey-overview.png").stat().st_size > 0, "Overview strip not written"
+        assert len(index[0]["overview_times_s"]) == 12, index[0]
+
+
 def main() -> int:
     test_workflow_contract()
     test_docs_contract()
     test_release_sh_flow()
     test_codemagic_marker_contract()
+    test_screenshots_recording_contract()
     test_cm_pr_comment_script()
-    print("PASS [test-release-tools]: workflow traceability, release.sh, docs, codemagic markers, and cm_pr_failure_comment.sh verified.")
+    print("PASS [test-release-tools]: workflow traceability, release.sh, docs, codemagic markers, screenshot recordings, and cm_pr_failure_comment.sh verified.")
     return 0
 
 

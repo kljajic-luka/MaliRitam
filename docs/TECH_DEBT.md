@@ -35,7 +35,8 @@
   - Hedgehog moments V1 wave / V2 witness / V5 reader / V6 shelter run on the SwiftUI rig instead of AI clips; swap in clips if the art arrives and stays inside the 10 MB budget.
   - Rig RAM ≤ 12 MB and hitch-free motion need an Instruments pass once a Mac exists; the layered Icon Composer icon waits for the same Mac.
   - Zapisi's day summary line wraps right-aligned into two ragged lines at default text size; give it its own row under the date.
-  - Manual `ios-screenshots` flow tests (`testQuietBedsideNotebookFlows…`, two motion tours) are still red: the Undo pill is never hittable to XCUITest, and the Xcode audit times out or flags the floating tab bar intermittently. Re-run after the coordinate-tap change; the AX5 pair and the screenshot matrix are green.
+  - Manual `ios-screenshots` journeys `02-home-motion-tour` and `06-bedside-flows` are still red (test-only): the Nauka audit runs right after the tab fade and flags the citation line (7.08:1 when settled), and the bedside flow taps navigation button 0, now `Za smenu`, instead of Back. `03-onboarding-empty-mascot` intermittently hits the same audit flag on the `Zapisi` tab label. The rest pass. Fix = [Audit v2](audits/2026-12-02-premium-audit-v2.md) PR #6.
+- **[P2 · Pre-Wave 2 · Premium audit v2] Ranked one-PR-each polish backlog to reach 5/5 on every spec §9 row:** see [`audits/2026-12-02-premium-audit-v2.md`](audits/2026-12-02-premium-audit-v2.md) (Night stays Night after a 3 a.m. welcome, approved as Founder Decision #23; then one word per action, two-timer card, save/Undo choreography, calm first-run Home, green journeys, one header row, tab fade, Zapisi summary).
 - **[P2 · Dead Code] Run `outskirts scan --strict --config ios/.outskirts.yml` after each module split:**
   - Prune unreachable helpers and stale view code left behind during refactoring.
 - **[DONE · Phase 3B · Project Generation (`ADR-019`)] Transition `ios/LittleRhythm.xcodeproj` to gitignored XcodeGen output:**

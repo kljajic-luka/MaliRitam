@@ -3,7 +3,7 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-12-01`
+- **Last Updated (UTC):** `2026-12-02`
 - **Verified `main` Head:** Includes `#77`, `#72`, `#78`, `#79`, `#80`, `#81`, `#84`–`#87` (`Pastel skin` `ADR-031`), `#82` (`Roadmap S1`), `#88`–`#90` (`Roadmap S2`), `#93` (`Roadmap S3`), `#94`–`#95` (`Redesign R0–R1`), `#97` (`Redesign R4 batch 1`), `#98` (`Redesign R2`), `#99`–`#100` (CI automation), `#101`–`#102` (`Redesign R3`), `#103` (`Roadmap S4`), **`#105`** (`Redesign R5` `feaab36`), **`#107`** (`Redesign R4b`), `#108`–`#109` (CI, `ADR-035`), **`#110`** (`Redesign R6` `8fe153b`), **`#112`** (`Redesign R8` `5e433f3`), **`#113`** (`Redesign R7` `78d8c9d`), **`#117`** (`Redesign R8b` `bac173b`), **`#115`** (`Redesign R9` `85e8c01`), **`#121`** (`Roadmap S5` `b493715`), **`#124`** (`Roadmap S6` `7dce47a`), **`#126`** (`Roadmap S7` `df726a5`), **`#128`** (`Redesign R10` `c976d8b`), **`#129`** (`Roadmap S8` `d8139aa`), and **`#130`** (`P1 CI honesty` `ec74591`) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; automatic PR compile/tests & manual simulator previews wired in `codemagic.yaml`)**
 
@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(none)* | — | — | — | Clean |
+| **#132** | `claude/fervent-tesla-sf8gpn` | **Account C** *(Premium Audit v2)* | `ios-screenshots` per-journey recordings + `scripts/ci/frame_strips.py` + contract test; [Audit v2](audits/2026-12-02-premium-audit-v2.md) + ranked backlog; canvas board (`0` Swift / `0` DDL) | Codemagic `ios-screenshots` `6b0fca42` + `6b0fd37b`; awaiting `ios-pr-check` + founder approval |
 
 ## Recently Merged PRs
 

@@ -1,39 +1,32 @@
 # Session Handoff (Single-Session Hard-Stop Checkpoint)
 
-> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness gate](pilot/READINESS.md) · [Five-of-Five Roadmap](plans/2026-11-29-five-of-five-roadmap.md) · [Founder tracker](https://claude.ai/artifact/GDREWqM7gdKber8LQq4YEg)
+> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness gate](pilot/READINESS.md) · [Premium Audit v2](audits/2026-12-02-premium-audit-v2.md) · [Founder tracker](https://claude.ai/artifact/GDREWqM7gdKber8LQq4YEg)
 
-- **Handoff:** 2026-12-01 · Account C · merged **PR #130** (`ec74591`) on `main` (base `d8139aa` = Session S8 PR `#129`)
+- **Handoff:** 2026-12-02 · Account C · Premium Audit v2, PR **#132** on `claude/fervent-tesla-sf8gpn` (base `6d20aa0`), CI + docs only (`0` Swift / `0` DDL).
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
 
 ## Completed
 
-1. **P1 CI Honesty Fix — `scripts/ci/cm_pr_failure_comment.sh` Pre-Step False-Pass (`#130`, `ec74591`, `0` Swift / `0` DDL):**
-   - **`codemagic.yaml` (`ios-pr-check`):** Clears stale `FAILED`/`PASSED` markers in Step 1 (`Detect PR scope`) and writes a positive `PASSED` marker (`${CM_COMMIT:-passed}`) strictly at the end of the final step (`Run Release build, CLI contract & copy/privacy audit`) for both full runs and docs/site fast-pass runs (`SKIP_IOS_CHECK=1`).
-   - **`scripts/ci/cm_pr_failure_comment.sh`:** Enforces honest 3-state reporting (`FAILED` always wins → detailed failure log; non-empty `PASSED` matching `CM_COMMIT`, or `"passed"` when `CM_COMMIT` is empty → 1-line `"passed"` comment; otherwise → 1-line `"did not finish"` notice pointing to the GitHub check run / Codemagic build).
-   - **`scripts/ci/test-release-tools.py` & `scripts/check.sh`:** Added `test_codemagic_marker_contract()` and regression cases covering pre-step missing log dirs (reproducing PR `#128`), `FAILED` precedence, stale/empty/generic `PASSED` rejection, and full/fast-pass runs; wired `python3 scripts/ci/test-release-tools.py` into `scripts/check.sh` (`[4/7]`).
-   - **Docs & Changelog:** Marked P1 debt `[DONE]` in [`TECH_DEBT.md`](TECH_DEBT.md), updated S2 row in [`pilot/READINESS.md`](pilot/READINESS.md), and appended a release-readiness fix bullet under `## [Unreleased]` in [`ios/CHANGELOG.md`](../ios/CHANGELOG.md).
-
-## Open External & Device Gates (`BLOCKED` — Zero Code or P1 CI Blockers Remain)
-
-- **🧑 Founder (`BLOCKED — waiting on Apple Developer approval`):** Contact Apple Developer Support if still pending around `4 Dec 2026`. Once approved, follow [`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1 from iPad Safari + `a-Shell` (App Name, Bundle IDs, App Group, **`App Manager`** API key per `ADR-022` D5, 7 GitHub Secrets).
-- **🧑 Founder (`BLOCKED — requires Cloudflare / EU-mailbox check`):** Confirm custom domain `https://maliritam.com/{privacy,terms,feedback}` resolves live and `support@maliritam.com` delivers to the EU-hosted inbox.
-- **Tag & Upload Build #1 (`BLOCKED — waiting on Apple approval + 7 secrets`):** Run `./scripts/release.sh v1.0.0-beta.1 && git push origin v1.0.0-beta.1` on clean `main` (re-check `ios/CHANGELOG.md` `[Unreleased]` vs `[1.0.0-beta.1]` if needed), then trigger `.github/workflows/testflight-upload.yml` (`release_tag: v1.0.0-beta.1`).
-- **🧑 Founder (`BLOCKED — needs TestFlight on iPhone`):** Complete [`pilot/FOUNDER_IPHONE_SCRIPT.md`](pilot/FOUNDER_IPHONE_SCRIPT.md) (≤ 15 min) + [R10 checklist](plans/2026-12-01-r10-founder-iphone-checklist.md) (≤ 20 min) + `3–5` nights before inviting Wave 1 moms.
-- **Human sign-offs (`BLOCKED — requires human review`):** `sr-Latn` proofreader pass (`R9`/`S5`/`S6` strings) and pediatrician skim of `Nauka` (`ios/CLINICAL_AND_COPY_REVIEW_PACK.md`) before Wave 2.
-- **Non-blocking P2 / Mac debt ([`TECH_DEBT.md`](TECH_DEBT.md)):** P2 manual `ios-screenshots` 3 legacy flow tests; Instruments rig RAM ≤ 12 MB & layered icon (`BLOCKED (no Mac — iPad/iPhone only)`).
+1. **`ios-screenshots` records every journey (`codemagic.yaml`):** builds once, then runs 8 journeys with `test-without-building`, each with its own Simulator screen recording, result bundle and `logs/journeys.tsv` row (screenshot matrix, 4 motion tours, bedside flows, AX5 sr Day / en Night). Artifacts add `motion/*.mp4`, `strips/*.png`, `strips/strips.json`; the large `.xcresult` zip is dropped (per-journey test-results JSON stays). Still manual-only (`ADR-035`).
+2. **`scripts/ci/frame_strips.py`:** per recording, a 12-frame overview and change-frame pages (10 fps scene changes), time-stamped with `drawtext` or Pillow. One decode pass per video: fast seeking on sparse Simulator H.264 returned stale frames in the first run. Contract + smoke test `test_screenshots_recording_contract()` in `scripts/ci/test-release-tools.py` (red on the old `codemagic.yaml`, green now).
+3. **[Audit v2](audits/2026-12-02-premium-audit-v2.md):** spec §9 re-scored against "every row 5/5": mean 4.33 (R10 gate still met; rows 3, 4, 5, 10 at 5). New evidence reopens rows 1, 2, 9, 12; rows 7, 8, 11 need the iPhone / Mac. Ranked one-PR-each backlog (9 PRs), mirrored in `TECH_DEBT.md` P2 and on the [canvas board](https://claude.ai/artifact/Ec6zc9JSJnh215Sa4DcfFb#artboard-AuditV2Backlog) (before capture · B1 target · empty "after" slot per PR).
+4. **Docs:** `ios/CHANGELOG.md` `[Unreleased]`, `ios/docs/05-…` CI section, `pilot/READINESS.md` Tier 4 row, `TECH_DEBT.md`, `PROJECT_STATE.md`, `TASK_BOARD.md`.
 
 ## Verification
 
-- **PASS (Linux, PR `#130` `6448029` → `ec74591`):** `./scripts/check.sh --base origin/main` (`lint-copy`, `check-docs-drift`, `test-hooks`, `test-release-tools`, `check-site`, Linux `swift test`), `bash -n`, `ruby -ryaml`, isolated baseline-vs-head red-to-green proof.
-- **PASS (Independent Review):** Fresh-context sub-agent `APPROVE` (zero findings) posted on PR `#130`.
-- **PASS (GitHub Tier 1–2 on `#130`):** [Run #46750786019](https://github.com/kljajic-luka/MaliRitam/actions/runs/46750786019) (Tier 1 `14s` + Tier 2 `1m45s`).
-- **PASS (Codemagic `ios-pr-check` on `#130` `6448029`):** Required check passed cleanly (zero bypass) and live-verified the new `PASSED` marker with `**Codemagic ios-pr-check passed** on 6448029`.
-- **BLOCKED (no Mac — iPad/iPhone only):** Local `RhythmBackup` / `xcodebuild` (covered by Codemagic `ios-pr-check` above).
+- **PASS (Linux):** `./scripts/check.sh --base origin/main`, `python3 scripts/ci/test-release-tools.py`, `ruby -ryaml`, `bash -n` on the new step script, frame strips on synthetic and real recordings.
+- **Codemagic `ios-screenshots` `6b0fca42`:** 8 recordings + strips produced; journeys 01, 03, 04, 05, 07, 08 pass; 02 (Nauka audit during tab fade) and 06 (stale Back tap) red, test-only (backlog PR #6). Strips from this run had the stale-frame bug, fixed and re-run as `6b0fd37b`.
+- **Codemagic `ios-screenshots` `6b0fd37b` (on `6789a2a`):** strips correct and time-stamped on the Mac runner (Pillow labels); 01, 04, 05, 07, 08 pass; 02 and 06 red as above; 03 red this time on the known intermittent audit flag on the `Zapisi` tab label (green in `6b0fca42`). Night → Day switch after the 03:17 welcome reproduced.
+- **BLOCKED (needs device):** haptics, mascot feel, Lock Screen / Tinted / StandBy (founder iPhone checklist). **BLOCKED (no Mac — iPad/iPhone only):** Instruments rig RAM.
+
+## Open External & Device Gates (unchanged)
+
+- Apple Developer approval → 7 GitHub Secrets → tag `v1.0.0-beta.1` → TestFlight upload; `maliritam.com` + `support@maliritam.com` check; founder iPhone script + R10 checklist; proofreader and pediatrician sign-offs. See [`pilot/READINESS.md`](pilot/READINESS.md).
 
 ## Next Single Mission
 
-- **Once Apple Developer approval + 7 GitHub Secrets are ready:**
-  `Account C — Tag v1.0.0-beta.1 via ./scripts/release.sh and prepare Build #1 TestFlight upload verification.`
+- **Founder said yes (`Founder Decision #23`, 2026-12-02):** backlog PR #1 is approved.
+  `Account A — Audit v2 backlog PR #1: Night stays Night (FD #23: new installs default autoNightHoursEnabled = true; Home stays Night v3 after a night welcome), with a fresh ios-screenshots run filling its After slot on the canvas.`
 
 ## Do not touch
 

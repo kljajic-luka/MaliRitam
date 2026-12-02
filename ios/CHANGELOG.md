@@ -3,6 +3,9 @@
 All notable user-visible and release-readiness changes. One line per change, written for a reader who has not seen the PR; technical detail lives in the linked PR, ADR, or design doc. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+### Added
+- The manual Simulator QA run now records every test journey on video and turns each recording into time-stamped frame strips, so motion can be reviewed on an iPad (premium audit v2).
+
 ### Fixed
 - Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".
 
