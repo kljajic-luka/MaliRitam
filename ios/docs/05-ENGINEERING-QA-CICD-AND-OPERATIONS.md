@@ -119,7 +119,8 @@ Per **`Founder Decision #20`**, every PR targeting `main` that touches `*.swift`
   4. Strict SwiftLint on changed Swift files (`.swiftlint.yml` for `<= 400`-line files; `.swiftlint-safety.yml` for grandfathered `> 400`-line files).
   5. `./ios/scripts/audit_copy_and_release.sh` (bilingual copy/privacy lint, `plutil -lint`, `LittleRhythmCoreCLIHarness`, unsigned `Release` iOS Simulator compile, and `ZERO_LEAKS` + `PrivacyInfo.xcprivacy` binary audit).
 - **Pinned Xcode (`ADR-035`):** `ios-pr-check` and `ios-screenshots` pin the same Xcode as `.github/workflows/testflight-upload.yml` (currently `26.6`), so the PR gate compiles exactly what ships. The manual `ios-xcode-latest-probe` workflow checks `main` against Codemagic's newest Xcode before the pin moves.
-- **Manual visual QA:** `ios-screenshots` in `codemagic.yaml` remains strictly manual (no `triggering:` block) to preserve macOS build minutes. It builds once, then runs 8 visual-QA, motion-tour, flow and AX5 journeys, each with its own Simulator screen recording and test-results JSON (`logs/journeys.tsv` lists pass/fail per journey); `scripts/ci/frame_strips.py` turns every recording into time-stamped frame strips (`strips/`).
+- **Manual visual QA:** `ios-screenshots` in `codemagic.yaml` remains strictly manual (no `triggering:` block) to preserve macOS build minutes. It builds once, then runs 9 visual-QA, motion-tour, flow, AX5, and mascot-memory journeys, each with its own Simulator screen recording and test-results JSON (`logs/journeys.tsv` lists pass/fail per journey); `scripts/ci/frame_strips.py` turns every recording into time-stamped frame strips (`strips/`).
+- **Hedgehog rig RAM CI gate (Audit v2 row 8, spec §7):** Journey `09-mascot-memory` runs `MascotMemoryUITests` (`XCTMemoryMetric` on steady-state Home with the animated hedgehog rig vs. `-UIAccessibilityReduceMotionEnabled 1`), and `scripts/ci/check_mascot_memory.py` enforces `animated_peak_mb - reduce_motion_peak_mb <= 12.0` (saving `qa-artifacts/logs/mascot-memory.json`). This is the founder-accepted CI substitute for the Mac Instruments rig RAM check while no MacBook is available.
 
 ### Minute Budget Split (`ADR-035`)
 - **GitHub Actions (3,000 included min/month, macOS billed 10×):** Linux Tier 1–2 on PRs (no `push: main` runs; `cancel-in-progress: true`) plus the manual TestFlight release lane. Tier 3 (`macos-26`) is manual-only and skipped on PRs.
@@ -131,7 +132,7 @@ Per **`Founder Decision #20`**, every PR targeting `main` that touches `*.swift`
 3. **100% Core unit + migration + CLI harness tests passing** (all 5 modules including `RhythmBackup`).
 4. **Forbidden-copy & privacy audit script exits 0.**
 5. **Release-config build succeeds** with zero references to `SyntheticFixtures` or `-UITestSeedScenario`, and both app + widget bundles ship `PrivacyInfo.xcprivacy`.
-6. **XCUITest + `performAccessibilityAudit()`** run manually before pilot/release milestones via Codemagic `ios-screenshots`, attaching visual QA screenshots, per-journey recordings and frame strips.
+6. **XCUITest + `performAccessibilityAudit()` + `XCTMemoryMetric` mascot budget** run manually before pilot/release milestones via Codemagic `ios-screenshots`, attaching visual QA screenshots, per-journey recordings, frame strips, and `mascot-memory.json` (`<= 12 MB` rig RAM delta).
 
 ---
 
