@@ -4762,13 +4762,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "wet diapers"
+            "value": "Wet diapers"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "mokre pelene"
+            "value": "Mokre pelene"
           }
         }
       }
@@ -4778,13 +4778,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "wet diapers"
+            "value": "Wet diapers"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "mokrih pelena"
+            "value": "Mokrih pelena"
           }
         }
       }
@@ -4794,13 +4794,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "wet diaper"
+            "value": "Wet diaper"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "mokra pelena"
+            "value": "Mokra pelena"
           }
         }
       }
@@ -5437,13 +5437,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stop"
+            "value": "End sleep"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaustavi"
+            "value": "Završi san"
           }
         }
       }

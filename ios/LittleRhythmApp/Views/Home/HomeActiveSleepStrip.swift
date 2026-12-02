@@ -99,7 +99,7 @@ struct HomeActiveSleepStrip: View {
             Button {
                 Task { _ = await store.stopSleep() }
             } label: {
-                Text(l10n.sleepStopShortAction)
+                Text(l10n.homeSleepPadStopAction)
             }
             .buttonStyle(
                 NurseryPrimaryButtonStyle.liveTimerAction(

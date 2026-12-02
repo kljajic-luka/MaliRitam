@@ -121,7 +121,7 @@ struct HomeDanasBlock: View {
             ?? l10n.homeDanasWetDiapersTileEmptyLabel
         let wetSpoken =
             wetCount.map {
-                "\($0) \(l10n.homeDanasWetDiaperTileLabel(count: $0)) \(l10n.homeDanasTodaySuffix)"
+                "\($0) \(l10n.homeDanasWetDiaperTileLabel(count: $0).lowercased()) \(l10n.homeDanasTodaySuffix)"
             } ?? "\(l10n.homeDanasWetDiapersTileEmptyLabel): —"
         DanasSoftTile(
             icon: "leaf.fill", fill: palette.tintDiaper, ink: palette.tintDiaperInk,
