@@ -38,18 +38,23 @@ private struct CalmMotionModifier<Value: Equatable>: ViewModifier {
     @Environment(\.motionClock) private var clock
     let token: MotionToken
     let value: Value
+    let includeEntryDelay: Bool
     func body(content: Content) -> some View {
         let resolved = MotionResolver.resolve(token, reduceMotion: reduceMotion, clock: clock)
         let animation = resolved.animation.map {
-            resolved.entryDelaySeconds > 0 ? $0.delay(resolved.entryDelaySeconds) : $0
+            includeEntryDelay && resolved.entryDelaySeconds > 0 ? $0.delay(resolved.entryDelaySeconds) : $0
         }
         content.animation(animation, value: value)
     }
 }
 
 extension View {
-    public func motion<Value: Equatable>(_ token: MotionToken, value: Value) -> some View {
-        modifier(CalmMotionModifier(token: token, value: value))
+    public func motion<Value: Equatable>(
+        _ token: MotionToken,
+        value: Value,
+        includeEntryDelay: Bool = true
+    ) -> some View {
+        modifier(CalmMotionModifier(token: token, value: value, includeEntryDelay: includeEntryDelay))
     }
 
     public func tactilePressEffect(isPressed: Bool, resolved: ResolvedMotion) -> some View {

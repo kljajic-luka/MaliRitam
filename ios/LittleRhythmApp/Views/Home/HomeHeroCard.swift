@@ -56,10 +56,6 @@ struct HomeHeroCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
 
-    private var allowsNumericTransition: Bool {
-        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
-    }
-
     private var mascotState: MascotState {
         isSettlingFirstLog ? .resting : (palette.resolvedTheme == .night ? .sleeping : .idle)
     }
@@ -68,7 +64,14 @@ struct HomeHeroCard: View {
         let presentation = summary.feedHeroPresentation()
         let isStale = presentation.isStale
         let heroValue = feedHeroText(for: presentation)
+        let anchorText: String? = {
+            if case .relative(_, let anchor?) = presentation {
+                return l10n.feedAnchorQualifier(anchor)
+            }
+            return nil
+        }()
         let subLine = feedSubLine
+        let readoutState = HomeHeroReadoutState(heroValue: heroValue, anchorText: anchorText, subLine: subLine)
 
         HStack(alignment: .center, spacing: NotebookSpacing.md) {
             if dynamicTypeSize < .accessibility3 {
@@ -89,20 +92,24 @@ struct HomeHeroCard: View {
                     Text(heroValue)
                         .heroNumber(isStale ? .title2 : .largeTitle, weight: isStale ? .semibold : .bold)
                         .foregroundStyle(palette.primaryText).fixedSize(horizontal: false, vertical: true)
-                        .contentTransition(allowsNumericTransition && !isStale ? .numericText() : .identity)
-                        .motion(.number, value: heroValue)
-                    if case .relative(_, let anchor?) = presentation {
-                        Text(l10n.feedAnchorQualifier(anchor))
+                        .contentTransition(.opacity)
+                    if let anchorText {
+                        Text(anchorText)
                             .font(.footnote).foregroundStyle(palette.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
+                            .contentTransition(.opacity)
+                            .transition(.opacity)
                     }
                 }
                 if let subLine {
                     Text(subLine)
                         .font(.subheadline).monospacedDigit().foregroundStyle(palette.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
+                        .contentTransition(.opacity)
+                        .transition(.opacity)
                 }
             }
+            .motion(.select, value: readoutState)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(
@@ -177,6 +184,12 @@ struct HomeHeroCard: View {
             return summary.lastRecordedBreastSide.map { "\(l10n.feedLastSideMemory) \(l10n.sideName($0))" }
         }
     }
+}
+
+private struct HomeHeroReadoutState: Equatable {
+    let heroValue: String
+    let anchorText: String?
+    let subLine: String?
 }
 
 /// Butter morning summary speech bubble (`07:00–11:00` Day-only, hidden while timers run, Spec §6.1).

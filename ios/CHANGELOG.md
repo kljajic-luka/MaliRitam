@@ -12,6 +12,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Automated UI test journeys now tap the Back button by identifier/label instead of toolbar index, wait for tab fades and Ritam clock draw-in before accessibility audits and screenshots, and defer AX5 captures to the real-AX5 accessibility suite.
 - Zapisi day headers now place each day's summary on its own left-aligned line beneath the date instead of wrapping raggedly on the right.
 - The running sleep timer on Početna now says "Završi san" / "End sleep" to match the sleep pad below, and all three Danas tiles now use consistent sentence-case labels ("Spavanje", "Hranjenje"/"Hranjenja", "Mokra pelena"/"Mokre pelene"/"Mokrih pelena").
+- Saving or undoing a log on Početna now updates the hero readout, Danas tiles, and "Poslednji zapisi" list together without value lag, blank frames, or rows sliding over the section header.
 
 ### Changed
 - New installs now enable automatic Night hours (21:00–06:29) by default so Home keeps the dark night look after a night-time welcome; the header moon/sun toggle still overrides it, and existing installs keep their saved choice (`Founder Decision #23`, amends `ADR-027`).
