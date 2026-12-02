@@ -26,13 +26,17 @@ final class MotionTourUITests: XCTestCase {
         // Exercise Calm Premium Home quick-capture press, save celebrate morph, and ledger appear/undo
         exerciseHomeFeedAndNursing(app, danasBlock: danasBlock)
 
-        for (label, screen) in [
-            ("rhythm", "motionTour.ritam"), ("science", "motionTour.nauka"),
-            ("history", "motionTour.zapisi"), ("home", "motionTour.homeReturn"),
+        for (label, screen, landmarkIdentifier) in [
+            ("rhythm", "motionTour.ritam", "ritam.day.0"),
+            ("science", "motionTour.nauka", "nauka.article.fenton"),
+            ("history", "motionTour.zapisi", "zapisi.filter.all"),
+            ("home", "motionTour.homeReturn", "home.danas"),
         ] {
             let tabButton = app.buttons["primary.tab.\(label)"]
             XCTAssertTrue(tabButton.waitForExistence(timeout: 5))
             tabButton.tap()
+            let landmark = app.descendants(matching: .any)[landmarkIdentifier].firstMatch
+            XCTAssertTrue(landmark.waitForExistence(timeout: 5))
             pauseForVideo()
             try auditTab(app, screen: screen)
         }
