@@ -1,31 +1,17 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Pinned Zapisi day heading paired with a quiet, facts-only observational daily summary.
+/// Pinned Zapisi day heading paired with a quiet, facts-only observational daily summary on its own row.
 struct HistoryDayStickyHeader: View {
     let title: String
     let factsSummary: String?
     let palette: NurseryPalette
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 2) {
-                    dayTitleText
-                    if let factsSummary {
-                        factsText(factsSummary, alignment: .leading)
-                    }
-                }
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.sm) {
-                    dayTitleText
-                    Spacer(minLength: NotebookSpacing.xs)
-                    if let factsSummary {
-                        factsText(factsSummary, alignment: .trailing)
-                    }
-                }
+        VStack(alignment: .leading, spacing: 2) {
+            dayTitleText
+            if let factsSummary {
+                factsText(factsSummary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -41,15 +27,16 @@ struct HistoryDayStickyHeader: View {
         Text(title)
             .titleRounded(.subheadline, weight: .semibold)
             .foregroundStyle(palette.accent)
+            .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func factsText(_ text: String, alignment: TextAlignment) -> some View {
+    private func factsText(_ text: String) -> some View {
         Text(text)
             .font(.footnote)
             .monospacedDigit()
             .foregroundStyle(palette.secondaryText)
-            .multilineTextAlignment(alignment)
+            .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

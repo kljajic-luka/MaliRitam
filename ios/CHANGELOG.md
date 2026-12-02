@@ -8,6 +8,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ### Fixed
 - Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".
+- Zapisi day headers now place each day's summary on its own left-aligned line beneath the date instead of wrapping raggedly on the right.
 
 ## [1.0.0-beta.1] - 2026-12-01
 ### Added
