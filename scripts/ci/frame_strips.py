@@ -9,9 +9,10 @@ agent that cannot play video) can judge motion from still images. For every inpu
                                  (what moves: springs, morphs, sheets, mascot clips)
   <out>/strips.json              per video: duration, overview and change timestamps
 
-Each frame carries its time in seconds when ffmpeg has `drawtext`. Needs only ffmpeg and
-ffprobe; a missing tool or a broken video is reported and skipped (exit 0), so a strip
-problem never hides the test result.
+Each frame carries its time in seconds (ffmpeg `drawtext`, else Pillow). Overview stamps are
+slot times (a frame may come from up to half a slot later); change-frame stamps are within
+0.1 s. Needs ffmpeg and ffprobe (Pillow optional); a missing tool or a broken video is
+reported and skipped (exit 0), so a strip problem never hides the test result.
 
 Usage: frame_strips.py --out DIR VIDEO.mp4 [VIDEO.mp4 ...]
 """
