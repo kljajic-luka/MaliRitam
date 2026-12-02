@@ -46,7 +46,7 @@ Each PR ends with a fresh `ios-screenshots` run; its "after" capture goes into t
 
 | Rank | PR (one each) | Rows | Size | Gate | Done when |
 |---:|---|---|---|---|---|
-| 1 | **Night stays Night.** New installs default to automatic Night hours (21:00–06:29), and Home after a night welcome stays Night v3 until 07:00. Moon/sun toggle unchanged. A `UserPreferences` default only, no DDL. | 2, 1 | S | **Founder yes** (changes a recorded default, `ADR-027` WOW #1) | `05-night-belgrade-0317` shows Night v3 on Home after Skip; `ThemeResolver` tests cover the default. |
+| 1 | **Night stays Night.** New installs default to automatic Night hours (21:00–06:29), and Home after a night welcome stays Night v3 until 07:00. Moon/sun toggle unchanged. A `UserPreferences` default only, no DDL. | 2, 1 | S | **Approved** (`Founder Decision #23`, 2026-12-02) | `05-night-belgrade-0317` shows Night v3 on Home after Skip; `ThemeResolver` tests cover the default. |
 | 2 | **One word, one case.** "Završi san" / "End sleep" on the running sleep timer (not "Zaustavi"); Danas tile labels in one case. | 9 | S | Proofreader flag | No "Zaustavi" for sleep on Home; `lint-copy.py` guard; sr/en parity. |
 | 3 | **Two timers at night.** Compact running-timer card so Danas stays above the pads with nursing and sleep both running (rule R2: one in-progress signal). | 1 | M | — | `04-home-active-sleep-and-feed-dark` shows Danas tiles above the pads. |
 | 4 | **Save and Undo move as one.** Hero value and sub-line swap together (no 60 ms value lag on Undo), the "Poslednji zapisi" list never blanks, and new rows enter inside the list, never across the header. | 6 | M | — | Change strip of `02` around save/Undo has no mismatched or blank frame. |

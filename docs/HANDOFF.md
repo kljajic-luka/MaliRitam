@@ -25,9 +25,8 @@
 
 ## Next Single Mission
 
-- **Founder decision first (one question):** backlog PR #1, "Night stays Night" (new installs default to automatic Night hours; Home stays Night v3 after a 3 a.m. welcome). Then:
-  `Account A — Audit v2 backlog PR #1: Night stays Night (only after the founder's yes), with a fresh ios-screenshots run filling its After slot on the canvas.`
-  If the founder says no to #1, start with PR #2 ("One word, one case").
+- **Founder said yes (`Founder Decision #23`, 2026-12-02):** backlog PR #1 is approved.
+  `Account A — Audit v2 backlog PR #1: Night stays Night (FD #23: new installs default autoNightHoursEnabled = true; Home stays Night v3 after a night welcome), with a fresh ios-screenshots run filling its After slot on the canvas.`
 
 ## Do not touch
 
