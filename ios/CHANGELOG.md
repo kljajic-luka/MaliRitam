@@ -8,6 +8,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ### Fixed
 - Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".
+- The running sleep timer on Početna now says "Završi san" / "End sleep" to match the sleep pad below, and all three Danas tiles now use consistent sentence-case labels ("Spavanje", "Hranjenje"/"Hranjenja", "Mokra pelena"/"Mokre pelene"/"Mokrih pelena").
 
 ## [1.0.0-beta.1] - 2026-12-01
 ### Added

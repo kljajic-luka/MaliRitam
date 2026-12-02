@@ -200,6 +200,7 @@ def main() -> int:
     check_public_numeric_logging(ios_root, repo_root, violations)
     check_ledger_widget_privacy(ios_root, repo_root, violations)
     check_app_icon_slots(ios_root, violations)
+    check_home_copy_consistency(ios_root, repo_root, strings, violations)
 
     if violations:
         for v in violations:
@@ -748,6 +749,122 @@ def check_app_icon_slots(ios_root: Path, violations: list[str]) -> None:
         violations.append(f"AppIcon.appiconset is missing 1024 px slots: {sorted(missing)}")
     if "ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon" not in (ios_root / "project.yml").read_text(encoding="utf-8"):
         violations.append("ios/project.yml must set ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon")
+
+
+def _extract_swift_decl_block(src: str, pattern: str) -> str | None:
+    match = re.search(pattern, src)
+    if not match:
+        return None
+    brace_start = src.find("{", match.start())
+    if brace_start == -1:
+        return None
+    depth = 0
+    for idx in range(brace_start, len(src)):
+        ch = src[idx]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return src[brace_start : idx + 1]
+    return None
+
+
+def check_home_copy_consistency(ios_root: Path, repo_root: Path, strings: dict, violations: list[str]) -> None:
+    """Audit v2 PR #2: one sleep-stop phrase on Home ("Završi san" / "End sleep") and uniform sentence-case Danas tiles."""
+    home_sleep_surfaces = [
+        ios_root / "LittleRhythmApp/Views/Home/HomeActiveSleepStrip.swift",
+        ios_root / "LittleRhythmApp/Views/Home/HomeQuickCaptureActions.swift",
+    ]
+    for path in home_sleep_surfaces:
+        if not path.exists():
+            violations.append(f"Missing Home sleep-stop surface: {path.relative_to(repo_root)}")
+            continue
+        rel = path.relative_to(repo_root)
+        code = _strip_swift(path.read_text(encoding="utf-8"), keep_strings=True)
+        if re.search(r"\bsleepStopShortAction\b|\bsleepStopAction\b", code):
+            violations.append(
+                f"{rel}: Home sleep-stop surface must use l10n.homeSleepPadStopAction (not sleepStopShortAction/sleepStopAction)"
+            )
+        if re.search(r'"[^"]*\bZaustavi\b[^"]*"', code):
+            violations.append(
+                f"{rel}: Home sleep-stop surface must use 'Završi san' / 'End sleep' (not 'Zaustavi')"
+            )
+        if "homeSleepPadStopAction" not in code:
+            violations.append(
+                f"{rel}: Home sleep-stop surface must reference l10n.homeSleepPadStopAction"
+            )
+
+    l10n_home_path = ios_root / "LittleRhythmApp/Design/L10n+HomeRedesign.swift"
+    if not l10n_home_path.exists():
+        violations.append("Missing ios/LittleRhythmApp/Design/L10n+HomeRedesign.swift")
+    else:
+        rel = l10n_home_path.relative_to(repo_root)
+        src = l10n_home_path.read_text(encoding="utf-8")
+        stop_block = _extract_swift_decl_block(src, r"\bvar\s+homeSleepPadStopAction\s*:\s*String\b")
+        if not stop_block or re.findall(r'"([^"]+)"', stop_block) != ["Završi san", "End sleep"]:
+            violations.append(
+                f"{rel}: homeSleepPadStopAction must be pick(\"Završi san\", \"End sleep\")"
+            )
+
+        danas_decls = (
+            ("homeDanasSleepTileLabel", r"\bvar\s+homeDanasSleepTileLabel\s*:\s*String\b"),
+            ("homeDanasFeedsTileEmptyLabel", r"\bvar\s+homeDanasFeedsTileEmptyLabel\s*:\s*String\b"),
+            ("homeDanasWetDiapersTileEmptyLabel", r"\bvar\s+homeDanasWetDiapersTileEmptyLabel\s*:\s*String\b"),
+            ("homeDanasFeedTileLabel", r"\bfunc\s+homeDanasFeedTileLabel\s*\("),
+            ("homeDanasWetDiaperTileLabel", r"\bfunc\s+homeDanasWetDiaperTileLabel\s*\("),
+        )
+        for decl_name, pattern in danas_decls:
+            block = _extract_swift_decl_block(src, pattern)
+            if not block:
+                violations.append(f"{rel}: missing Danas tile label declaration '{decl_name}'")
+                continue
+            literals = re.findall(r'"([^"]+)"', block)
+            if not literals:
+                violations.append(f"{rel}: Danas tile label '{decl_name}' has no string literals")
+                continue
+            for literal in literals:
+                if not literal[0].isupper():
+                    violations.append(
+                        f"{rel}: Danas tile label '{decl_name}' literal '{literal}' must use sentence case (uppercase initial)"
+                    )
+
+    sleep_pad_entry = strings.get("home.sleepPad.stop", {}).get("localizations", {})
+    sleep_pad_sr = sleep_pad_entry.get("sr-Latn", {}).get("stringUnit", {}).get("value", "")
+    sleep_pad_en = sleep_pad_entry.get("en", {}).get("stringUnit", {}).get("value", "")
+    if sleep_pad_sr != "Završi san" or sleep_pad_en != "End sleep":
+        violations.append(
+            "Localizable.xcstrings [home.sleepPad.stop]: must be 'Završi san' / 'End sleep'"
+        )
+
+    if "liveTimer.sleepStopShort" in strings:
+        short_entry = strings["liveTimer.sleepStopShort"].get("localizations", {})
+        short_sr = short_entry.get("sr-Latn", {}).get("stringUnit", {}).get("value", "")
+        short_en = short_entry.get("en", {}).get("stringUnit", {}).get("value", "")
+        if short_sr != "Završi san" or short_en != "End sleep":
+            violations.append(
+                f"Localizable.xcstrings [liveTimer.sleepStopShort]: must be 'Završi san' / 'End sleep' (found '{short_sr}' / '{short_en}')"
+            )
+
+    danas_catalog_keys = (
+        "home.danas.sleepTile",
+        "home.danas.feedsEmpty",
+        "home.danas.wetDiapersEmpty",
+        "home.danas.wetDiaper.one",
+        "home.danas.wetDiaper.few",
+        "home.danas.wetDiaper.many",
+    )
+    for key in danas_catalog_keys:
+        if key not in strings:
+            violations.append(f"Localizable.xcstrings: missing Danas tile label key '{key}'")
+            continue
+        locs = strings[key].get("localizations", {})
+        for lang in ("sr-Latn", "en"):
+            val = locs.get(lang, {}).get("stringUnit", {}).get("value", "")
+            if not val or not val[0].isupper():
+                violations.append(
+                    f"Localizable.xcstrings [{key}][{lang}]: Danas tile label '{val}' must use sentence case (uppercase initial)"
+                )
 
 
 if __name__ == "__main__":
