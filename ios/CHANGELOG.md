@@ -13,6 +13,9 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Zapisi day headers now place each day's summary on its own left-aligned line beneath the date instead of wrapping raggedly on the right.
 - The running sleep timer on Početna now says "Završi san" / "End sleep" to match the sleep pad below, and all three Danas tiles now use consistent sentence-case labels ("Spavanje", "Hranjenje"/"Hranjenja", "Mokra pelena"/"Mokre pelene"/"Mokrih pelena").
 
+### Changed
+- New installs now enable automatic Night hours (21:00–06:29) by default so Home keeps the dark night look after a night-time welcome; the header moon/sun toggle still overrides it, and existing installs keep their saved choice (`Founder Decision #23`, amends `ADR-027`).
+
 ## [1.0.0-beta.1] - 2026-12-01
 ### Added
 - New sleeping-hedgehog app icon with light, dark and tinted versions, plus the processed Build #1 hedgehog art (layered rig stills, one night grade, widget and Live Activity sizes) ready for the living hedgehog (`ADR-034`).

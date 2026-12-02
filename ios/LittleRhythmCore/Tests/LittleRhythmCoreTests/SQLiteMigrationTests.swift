@@ -111,6 +111,7 @@ struct SQLiteMigrationTests {
         #expect(prefs.includeNicknameInHandoffShare == true)
         #expect(prefs.themePreference == .night)
         #expect(prefs.preferredLocale == .srLatn)
+        #expect(prefs.autoNightHoursEnabled == true)  // saved v1 choice kept (FD #23 changes new installs only)
 
         // Verify post-migration v3 writes succeed cleanly
         let service = EventService(repository: store)
@@ -142,6 +143,7 @@ struct SQLiteMigrationTests {
         let prefs = try await store.loadPreferences()
         #expect(prefs.optionalBabyNickname == nil)
         #expect(prefs.preferredLocale == .en)
+        #expect(prefs.autoNightHoursEnabled == false)  // saved v1 "off" is never flipped by the FD #23 default
     }
 
     @Test("Reopening migrated v3 database is idempotent")

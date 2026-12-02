@@ -347,6 +347,7 @@
      - **`v1.2.0`:** Fold redesigned daytime-only hedgehog tap reaction (zero 3 a.m. Night Lantern glow, zero active Home placement) into `FEAT-120-MASCOT-STATES` and slot optional `FEAT-120-SMENA-FLIP` (`FreeCore`, `.opacity` under `Reduce Motion`).
      - **Permanently Rejected (`NEVER BUILD`):** Liquid Glass quick-log morph (`#6`), *Ušuškavanje* hold-to-sleep gesture (`#10`), `instagram-stories://` Meta deep link, Moon Phase on the 24h clock, `"First 5+ hour stretch"` milestone, and duplicate first-log haptic.
 - **Consequences:** Build #1 ships three high-emotion, low-risk, Linux-testable signature moments verified visually on iPad via Codemagic before TestFlight (~8 Dec target), `SQLite v3` remains untouched, and `v1.1`/`v1.2` gain an unmistakable Growth-Ring & Keepsake wave with zero duplicate cards or gimmicks.
+- **Amendment (2026-12-02, `Founder Decision #23`, Premium Audit v2 backlog PR #1):** Narrowly amends WOW #1. New installs (and `eraseAllData()` resets) now default to `autoNightHoursEnabled = true`, so Home stays Night v3 during `21:00–06:29` local after a night-time welcome instead of switching to Day; the header moon/sun toggle (`QuickThemeOverride`, `ADR-034`) still overrides until the next `07:00`/`21:00` switch. Saved preferences decode unchanged: an explicit `false`, or a legacy payload without the key, stays off, so existing installs and older backups never flip. Zero SQLite DDL; the `!hasCompletedOnboarding` `23:00–05:00` welcome rule is unchanged.
 
 ---
 
