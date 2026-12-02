@@ -2,7 +2,7 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness gate](pilot/READINESS.md) · [Premium Audit v2](audits/2026-12-02-premium-audit-v2.md) · [Founder tracker](https://claude.ai/artifact/GDREWqM7gdKber8LQq4YEg)
 
-- **Handoff:** 2026-12-02 · Account C · Premium Audit v2 on `claude/fervent-tesla-sf8gpn` (base `6d20aa0`), CI + docs only (`0` Swift / `0` DDL).
+- **Handoff:** 2026-12-02 · Account C · Premium Audit v2, PR **#132** on `claude/fervent-tesla-sf8gpn` (base `6d20aa0`), CI + docs only (`0` Swift / `0` DDL).
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
 
 ## Completed

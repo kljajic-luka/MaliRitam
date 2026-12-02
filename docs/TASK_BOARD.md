@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(this PR)* | `claude/fervent-tesla-sf8gpn` | **Account C** *(Premium Audit v2)* | `ios-screenshots` per-journey recordings + `scripts/ci/frame_strips.py` + contract test; [Audit v2](audits/2026-12-02-premium-audit-v2.md) + ranked backlog; canvas board (`0` Swift / `0` DDL) | Codemagic `ios-screenshots` `6b0fca42` + `6b0fd37b`; awaiting `ios-pr-check` + founder approval |
+| **#132** | `claude/fervent-tesla-sf8gpn` | **Account C** *(Premium Audit v2)* | `ios-screenshots` per-journey recordings + `scripts/ci/frame_strips.py` + contract test; [Audit v2](audits/2026-12-02-premium-audit-v2.md) + ranked backlog; canvas board (`0` Swift / `0` DDL) | Codemagic `ios-screenshots` `6b0fca42` + `6b0fd37b`; awaiting `ios-pr-check` + founder approval |
 
 ## Recently Merged PRs
 
