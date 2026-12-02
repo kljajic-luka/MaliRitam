@@ -67,21 +67,23 @@ struct NightStaysNightStorageTests {
 
     private static func insertRawPreferencesPayload(_ json: String, at dbURL: URL) throws {
         var handle: OpaquePointer?
-        guard sqlite3_open_v2(dbURL.path, &handle, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK, let db = handle else {
+        guard sqlite3_open_v2(dbURL.path, &handle, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK,
+            let database = handle
+        else {
             if let handle { sqlite3_close_v2(handle) }
             throw RawPreferencesFixtureError.sqlite("open")
         }
-        defer { sqlite3_close_v2(db) }
+        defer { sqlite3_close_v2(database) }
         let sql = "INSERT INTO preferences (singleton_id, payload_json, updated_at_utc) VALUES (1, ?, 1795200000);"
         var statement: OpaquePointer?
-        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
-            throw RawPreferencesFixtureError.sqlite(String(cString: sqlite3_errmsg(db)))
+        guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw RawPreferencesFixtureError.sqlite(String(cString: sqlite3_errmsg(database)))
         }
         defer { sqlite3_finalize(statement) }
         let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
         sqlite3_bind_text(statement, 1, json, -1, transient)
         guard sqlite3_step(statement) == SQLITE_DONE else {
-            throw RawPreferencesFixtureError.sqlite(String(cString: sqlite3_errmsg(db)))
+            throw RawPreferencesFixtureError.sqlite(String(cString: sqlite3_errmsg(database)))
         }
     }
 }
