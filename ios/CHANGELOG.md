@@ -18,6 +18,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ### Changed
 - New installs now enable automatic Night hours (21:00–06:29) by default so Home keeps the dark night look after a night-time welcome; the header moon/sun toggle still overrides it, and existing installs keep their saved choice (`Founder Decision #23`, amends `ADR-027`).
+- Folded Početna's top toolbar actions (Za smenu, Za pregled, Dnevna razglednica, Podešavanja) into one menu button beside the moon/sun toggle so Home has a single calm header row.
 
 ## [1.0.0-beta.1] - 2026-12-01
 ### Added

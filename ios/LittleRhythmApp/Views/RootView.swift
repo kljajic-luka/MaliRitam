@@ -146,7 +146,7 @@ public struct RootView: View {
         NavigationStack {
             switch store.selectedTab {
             case .home:
-                notebookNavigationChrome(title: "", inlineTitle: true) {
+                homeNavigationChrome {
                     HomeView(
                         store: store, palette: palette, isCaptureSheetOpen: activeCaptureSheet != nil,
                         onOpenCapture: openCapture, onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
@@ -203,24 +203,42 @@ extension RootView {
     }
 
     @ViewBuilder
+    private var inlineErrorBanner: some View {
+        if let errorMessage = store.lastErrorMessage {
+            InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
+                store.dismissError()
+            }
+            .padding(.horizontal, NotebookSpacing.screenInset)
+            .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.xxs)
+            .background(palette.background)
+        }
+    }
+
+    @ViewBuilder
+    private func homeNavigationChrome<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        let base = VStack(spacing: 0) {
+            inlineErrorBanner
+            content()
+        }
+        #if os(iOS)
+        base.toolbar(.hidden, for: .navigationBar)
+        #else
+        base
+        #endif
+    }
+
+    @ViewBuilder
     private func notebookNavigationChrome<Content: View>(
-        title: String, inlineTitle: Bool = false, @ViewBuilder content: () -> Content
+        title: String, @ViewBuilder content: () -> Content
     ) -> some View {
         let base = VStack(spacing: 0) {
-            if let errorMessage = store.lastErrorMessage {
-                InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
-                    store.dismissError()
-                }
-                .padding(.horizontal, NotebookSpacing.screenInset)
-                .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.xxs)
-                .background(palette.background)
-            }
+            inlineErrorBanner
             content()
         }
         .navigationTitle(title)
         .toolbar { ToolbarItemGroup(placement: trailingToolbarPlacement) { trailingToolbarItems } }
         #if os(iOS)
-        base.navigationBarTitleDisplayMode(inlineTitle ? .inline : .large)
+        base.navigationBarTitleDisplayMode(.large)
             .toolbarBackground(palette.background, for: .navigationBar)
         #else
         base

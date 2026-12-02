@@ -107,7 +107,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
 
         // 11. Shift Handoff / Checkup / Family Postcard (Light)
         try launchScenario("home-populated-light", waitForText: "Poslednji zapisi") { app in
-            let viewsMenu = app.buttons["Pregledi"]
+            let viewsMenu = app.buttons["home.header.menu"]
             XCTAssertTrue(viewsMenu.waitForExistence(timeout: 3))
             viewsMenu.tap()
             let postcardButton = app.buttons["Dnevna razglednica"]

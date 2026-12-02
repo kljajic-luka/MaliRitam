@@ -23,6 +23,10 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
 
+        let headerMenu = app.buttons["home.header.menu"]
+        XCTAssertTrue(headerMenu.waitForExistence(timeout: 5))
+        headerMenu.tap()
+
         let settingsButton = app.buttons["Podešavanja"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
         settingsButton.tap()
