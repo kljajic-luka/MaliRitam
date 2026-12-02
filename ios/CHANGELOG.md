@@ -5,6 +5,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 ## [Unreleased]
 ### Added
 - The manual Simulator QA run now records every test journey on video and turns each recording into time-stamped frame strips, so motion can be reviewed on an iPad (premium audit v2).
+- The manual Simulator QA run now measures the animated hedgehog's memory overhead against Reduce Motion (`XCTMemoryMetric`) and fails if it exceeds the 12 MB budget, replacing the Mac-only Instruments check (premium audit v2).
 
 ### Fixed
 - Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".
