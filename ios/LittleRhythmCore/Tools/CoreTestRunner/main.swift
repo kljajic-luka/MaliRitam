@@ -1830,8 +1830,29 @@ private enum CoreTestRunner {
 
         register("wow_circadian_welcome_and_onboarding_night_override") {
             let night0317 = Fixtures.date(in: Fixtures.belgrade, year: 2026, month: 11, day: 27, hour: 3, minute: 17)
+            let defaults = UserPreferences()
+            try checkEqual(defaults.autoNightHoursEnabled, true, "FD #23 new-install autoNightHoursEnabled default")
             try checkEqual(CircadianWelcomeResolver.period(for: night0317, in: Fixtures.belgrade), .lateNight, "03:17 lateNight")
             try checkEqual(CircadianWelcomeResolver.formattedLocalTime(night0317, in: Fixtures.belgrade), "03:17", "formatted 03:17")
+            try checkEqual(
+                ThemeResolver.resolve(
+                    preference: defaults.themePreference,
+                    autoNightHoursEnabled: defaults.autoNightHoursEnabled,
+                    systemIsDark: false,
+                    now: night0317,
+                    timeZone: Fixtures.belgrade,
+                    hasCompletedOnboarding: true
+                ),
+                .night,
+                "FD #23 post-onboarding stays night on fresh install"
+            )
+            let toggleToDay = ThemeResolver.toggledOverride(
+                preferences: UserPreferences(hasCompletedOnboarding: true),
+                systemIsDark: false,
+                now: night0317,
+                timeZone: Fixtures.belgrade
+            )
+            try checkEqual(toggleToDay?.theme, .day, "moon/sun toggle overrides fresh-install night to day")
             try checkEqual(
                 ThemeResolver.resolve(
                     preference: .system,
@@ -1842,7 +1863,7 @@ private enum CoreTestRunner {
                     hasCompletedOnboarding: false
                 ),
                 .night,
-                "3 a.m. onboarding forces night"
+                "3 a.m. onboarding forces night even when autoNight is off"
             )
             try checkEqual(
                 ThemeResolver.resolve(
@@ -1854,7 +1875,7 @@ private enum CoreTestRunner {
                     hasCompletedOnboarding: true
                 ),
                 .day,
-                "post-onboarding stays light"
+                "explicit autoNight off stays light post-onboarding"
             )
         }
 

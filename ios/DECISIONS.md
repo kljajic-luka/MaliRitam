@@ -485,3 +485,17 @@
   3. **No Undo on a widget, so a guard:** a widget feed or diaper within 60 s of the last one of the same kind is skipped (`LedgerWidgetQuickLog`); a timed feed counts from its end. The check and the write run as one step (`EventService.widgetQuickLog`) behind a process-wide FIFO gate (`WidgetQuickLogGate`), so two simultaneous taps log once. Known limits: a running nursing timer does not block a separate widget feed, and a tap spooled while locked is replayed without the check (Home Screen taps are unlocked, so this is rare). Feeds/diapers log "now" with no method/type; details can be edited in the app.
   4. **Staleness:** discarding or stopping a sleep (including a stale Završi san / Spavanje tap) always rewrites the projection. After local midnight, before the next write, the widget shows zero feeds/diapers and only the running sleep's part of the new day.
 - **Consequences:** Parents can log a feed, diaper or sleep without opening the app; StandBy stays read-only. Device checks (button feel, app-process execution, Live Activity start from the widget) are collected for the R10/S8 iPhone pass.
+
+---
+
+## ADR-037 — New Installs Default to Automatic Night Hours (`21:00–06:29`) (Narrow Amendment to `ADR-027` WOW #1)
+
+- **Date:** `2026-12-02`
+- **Status:** Accepted (`Founder Decision #23`, Premium Audit v2 backlog PR #1). Narrowly amends `ADR-027` WOW #1 (which kept post-onboarding `autoNightHoursEnabled = false`). Zero SQLite DDL; storage, backup, and privacy invariants unchanged.
+- **Context:** Audit v2 Simulator recordings (`05-night-belgrade-0317`) showed a brand-new parent opening the app at 03:17 in system Light mode receiving the Night v3 Circadian Welcome (`ADR-027`), then immediately getting flashed with bright Day mode on Home after tapping Skip because `UserPreferences.autoNightHoursEnabled` defaulted to `false`.
+- **Decision:**
+  1. **Fresh-Install Default:** Set `UserPreferences.init` default `autoNightHoursEnabled = true` (`21:00–06:29` local via `ThemeResolver.isNurseryNightHour`), so Home stays Night v3 after a night-time welcome and automatically enters Night v3 during night hours on new installs and after `eraseAllData()`.
+  2. **Header Override Preserved:** The Home header moon/sun toggle (`QuickThemeOverride`, `ADR-034`) continues to override Night/Day until the next automatic `07:00` or `21:00` local boundary and clears on re-toggle.
+  3. **Existing Installs & Legacy Backups Preserved:** `UserPreferences.init(from decoder:)` keeps its `?? false` fallback when decoding saved payloads, so existing installs with `"autoNightHoursEnabled": false` (or older JSON backups omitting the key) never unexpectedly flip on.
+- **Consequences:** Eliminates the 3 a.m. bright Day flash after onboarding on fresh installs with zero schema migration and zero surprise for existing users or backups.
+

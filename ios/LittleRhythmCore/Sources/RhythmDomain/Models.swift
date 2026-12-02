@@ -758,7 +758,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public init(
         hasCompletedOnboarding: Bool = false,
         themePreference: ThemePreference = .system,
-        autoNightHoursEnabled: Bool = false,
+        autoNightHoursEnabled: Bool = true,
         hapticsEnabled: Bool = true,
         momNotesEnabled: Bool = true,
         sleepLiveActivityEnabled: Bool = false,
