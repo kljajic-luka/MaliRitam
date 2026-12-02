@@ -213,11 +213,13 @@ workflows:
         - name: Post PR check status comment
           script: ./scripts/ci/cm_pr_failure_comment.sh
 
-  # Manual-only simulator visual QA & motion video workflow (never auto-triggered on PRs)
+  # Manual-only simulator visual QA & motion workflow (never auto-triggered on PRs).
+  # Audit v2: every journey gets its own Simulator screen recording plus frame strips
+  # (scripts/ci/frame_strips.py), so motion can be reviewed on an iPad or by an agent from stills.
   ios-screenshots:
     name: Mali Ritam — Simulator Screenshots & Video
     instance_type: mac_mini_m2
-    max_build_duration: 45  # R10: +2 R9 AX5 audit runs
+    max_build_duration: 60  # Audit v2: 8 recorded journeys (one test run each) + frame strips
     environment:
       xcode: "26.6"
       vars:
@@ -231,13 +233,17 @@ workflows:
           if ! command -v xcodegen >/dev/null 2>&1; then
             brew install xcodegen
           fi
+          # Frame strips need ffmpeg; a failed install only skips the strips, never the tests.
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            brew install ffmpeg || echo "WARN: ffmpeg install failed; frame strips will be skipped." >&2
+          fi
           ./scripts/gen-xcodeproj.sh
-      - name: Run Simulator UI tests, capture screenshots & video
+      - name: Run recorded Simulator journeys, capture screenshots, videos & frame strips
         script: |
           set -euo pipefail
           cd ios
-          rm -rf /tmp/LittleRhythm-Standard.xcresult /tmp/lr-attachments /tmp/LittleRhythm-AX5.xcresult /tmp/lr-attachments-ax5
-          mkdir -p qa-artifacts/screenshots qa-artifacts/motion qa-artifacts/logs /tmp/lr-attachments
+          rm -rf /tmp/lr-results /tmp/lr-attachments qa-artifacts
+          mkdir -p qa-artifacts/screenshots qa-artifacts/motion qa-artifacts/strips qa-artifacts/logs /tmp/lr-results /tmp/lr-attachments
 
           STD_DEST="$(python3 - <<'PY'
           import json, re, subprocess
@@ -271,11 +277,24 @@ workflows:
           echo "Using simulator UDID: $STD_DEST"
           xcrun simctl bootstatus "$STD_DEST" -b
 
-          SHORT_SHA="${CM_COMMIT:-local}"
-          SHORT_SHA="${SHORT_SHA:0:7}"
-          MOTION_VIDEO="qa-artifacts/motion/preview-${SHORT_SHA}.mp4"
+          # Build once; every journey below reuses it with test-without-building.
+          set +e
+          xcodebuild build-for-testing \
+            -project LittleRhythm.xcodeproj \
+            -scheme LittleRhythmApp \
+            -destination "platform=iOS Simulator,id=$STD_DEST" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            > qa-artifacts/logs/xcodebuild-build-for-testing.log 2>&1
+          BUILD_EXIT=$?
+          set -e
+          if [[ "$BUILD_EXIT" -ne 0 ]]; then
+            tail -n 120 qa-artifacts/logs/xcodebuild-build-for-testing.log >&2 || true
+            exit "$BUILD_EXIT"
+          fi
+
           RECORD_PID=""
-          stop_motion_recording() {
+          stop_recording() {
             if [[ -n "${RECORD_PID:-}" ]] && kill -0 "$RECORD_PID" 2>/dev/null; then
               kill -INT "$RECORD_PID" 2>/dev/null || true
               for _ in 1 2 3 4 5 6 7 8 9 10; do
@@ -289,73 +308,81 @@ workflows:
             fi
             RECORD_PID=""
           }
-          trap stop_motion_recording EXIT
+          trap stop_recording EXIT
 
-          ( trap - INT; exec xcrun simctl io "$STD_DEST" recordVideo --codec=h264 --force "$MOTION_VIDEO" ) >/tmp/lr-motion-video.log 2>&1 &
-          RECORD_PID=$!
-          sleep 2
+          # One recorded journey = one screen recording + one result bundle + one row in journeys.tsv.
+          # Usage: run_journey <name> <content size> <test id> [<test id> ...]
+          TEST_EXIT=0
+          printf 'journey\tcontent_size\texit\tseconds\n' > qa-artifacts/logs/journeys.tsv
+          run_journey() {
+            local name="$1" size="$2"
+            shift 2
+            local only=()
+            for test_id in "$@"; do
+              only+=("-only-testing:LittleRhythmUITests/$test_id")
+            done
+            xcrun simctl ui "$STD_DEST" content_size "$size"
+            local video="qa-artifacts/motion/${name}.mp4"
+            ( trap - INT; exec xcrun simctl io "$STD_DEST" recordVideo --codec=h264 --force "$video" ) \
+              > "/tmp/lr-record-${name}.log" 2>&1 &
+            RECORD_PID=$!
+            sleep 2
+            local started=$SECONDS
+            set +e
+            xcodebuild test-without-building \
+              -project LittleRhythm.xcodeproj \
+              -scheme LittleRhythmApp \
+              -destination "platform=iOS Simulator,id=$STD_DEST" \
+              "${only[@]}" \
+              -resultBundlePath "/tmp/lr-results/${name}.xcresult" \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              > "qa-artifacts/logs/xcodebuild-${name}.log" 2>&1
+            local code=$?
+            set -e
+            sleep 1
+            stop_recording
+            if [[ ! -s "$video" ]]; then
+              echo "WARN: no screen recording for ${name} (non-fatal)." >&2
+              cat "/tmp/lr-record-${name}.log" >&2 || true
+            fi
+            printf '%s\t%s\t%s\t%s\n' "$name" "$size" "$code" "$((SECONDS - started))" >> qa-artifacts/logs/journeys.tsv
+            echo "Journey ${name}: exit ${code} in $((SECONDS - started)) s"
+            if [[ "$code" -ne 0 ]]; then
+              tail -n 60 "qa-artifacts/logs/xcodebuild-${name}.log" >&2 || true
+              [[ "$TEST_EXIT" -eq 0 ]] && TEST_EXIT=$code
+            fi
+            return 0
+          }
 
-          # Visual QA + accessibility audits + motion tour only (ADR-035); R9 AX5 runs below. The functional
+          # Visual QA + accessibility audits + motion tours (ADR-035). The functional
           # CraftForgivenessUITests suite is not needed for screenshots and doubled the run time.
-          set +e
-          xcodebuild test \
-            -project LittleRhythm.xcodeproj \
-            -scheme LittleRhythmApp \
-            -destination "platform=iOS Simulator,id=$STD_DEST" \
-            -only-testing:LittleRhythmUITests/LittleRhythmVisualQATests \
-            -only-testing:LittleRhythmUITests/MotionTourUITests \
-            -only-testing:LittleRhythmUITests/LittleRhythmAppUITests/testQuietBedsideNotebookFlowsAndAccessibilityAudits \
-            -resultBundlePath /tmp/LittleRhythm-Standard.xcresult \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            2>&1 | tee qa-artifacts/logs/xcodebuild-test.log
-          TEST_EXIT=${PIPESTATUS[0]}
+          run_journey 01-screenshot-matrix large LittleRhythmVisualQATests
+          run_journey 02-home-motion-tour large MotionTourUITests/testCalmPremiumMotionTourAndTabAccessibilityAudits
+          run_journey 03-onboarding-empty-mascot large MotionTourUITests/testOnboardingAndEmptyStateMascotMotionTour
+          run_journey 04-reduce-motion large MotionTourUITests/testReduceMotionCalmFallback
+          run_journey 05-night-belgrade-0317 large MotionTourUITests/testWowSignatureBelgradeNightTour
+          run_journey 06-bedside-flows large LittleRhythmAppUITests/testQuietBedsideNotebookFlowsAndAccessibilityAudits
           # R10: AX5 captures (Serbian Day / English Night) need the Simulator text size set, as in ios-pr-check.
-          xcrun simctl ui "$STD_DEST" content_size accessibility-extra-extra-extra-large
-          xcodebuild test-without-building \
-            -project LittleRhythm.xcodeproj \
-            -scheme LittleRhythmApp \
-            -destination "platform=iOS Simulator,id=$STD_DEST" \
-            -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testAX5SerbianDay \
-            -only-testing:LittleRhythmUITests/R9AccessibilityUITests/testAX5EnglishNight \
-            -resultBundlePath /tmp/LittleRhythm-AX5.xcresult \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            2>&1 | tee qa-artifacts/logs/xcodebuild-test-ax5.log
-          AX5_EXIT=${PIPESTATUS[0]}
+          run_journey 07-ax5-sr-day accessibility-extra-extra-extra-large R9AccessibilityUITests/testAX5SerbianDay
+          run_journey 08-ax5-en-night accessibility-extra-extra-extra-large R9AccessibilityUITests/testAX5EnglishNight
           xcrun simctl ui "$STD_DEST" content_size large
-          [[ "$TEST_EXIT" -eq 0 ]] && TEST_EXIT=$AX5_EXIT
-          set -e
 
-          stop_motion_recording
-          if [[ ! -s "$MOTION_VIDEO" ]]; then
-            echo "WARN: Simulator motion video was not produced at $MOTION_VIDEO (non-fatal)." >&2
-            cat /tmp/lr-motion-video.log >&2 || true
-          fi
-
-          if [[ -d /tmp/LittleRhythm-AX5.xcresult ]]; then
-            mkdir -p /tmp/lr-attachments-ax5
-            xcrun xcresulttool export attachments --path /tmp/LittleRhythm-AX5.xcresult --output-path /tmp/lr-attachments-ax5 || true
-            xcrun xcresulttool get test-results tests --path /tmp/LittleRhythm-AX5.xcresult \
-              > qa-artifacts/logs/test-results-ax5.json 2>/dev/null || true
-          fi
-          if [[ -d /tmp/LittleRhythm-Standard.xcresult ]]; then
-            xcrun xcresulttool export attachments --path /tmp/LittleRhythm-Standard.xcresult --output-path /tmp/lr-attachments || true
+          for bundle in /tmp/lr-results/*.xcresult; do
+            [[ -d "$bundle" ]] || continue
+            name="$(basename "$bundle" .xcresult)"
+            mkdir -p "/tmp/lr-attachments/$name"
+            xcrun xcresulttool export attachments --path "$bundle" --output-path "/tmp/lr-attachments/$name" || true
             # Readable pass/fail per test, kept even when the run fails, so one run is enough to diagnose.
-            xcrun xcresulttool get test-results tests --path /tmp/LittleRhythm-Standard.xcresult \
-              > qa-artifacts/logs/test-results.json 2>/dev/null || true
-            xcrun xcresulttool get test-results summary --path /tmp/LittleRhythm-Standard.xcresult \
-              > qa-artifacts/logs/test-summary.json 2>/dev/null || true
-            (cd /tmp && zip -qry "$OLDPWD/qa-artifacts/logs/LittleRhythm-Standard.xcresult.zip" LittleRhythm-Standard.xcresult) || true
-          fi
+            xcrun xcresulttool get test-results tests --path "$bundle" \
+              > "qa-artifacts/logs/test-results-${name}.json" 2>/dev/null || true
+          done
           python3 - <<'PY'
           import json, re, shutil
           from pathlib import Path
           out_dir = Path("qa-artifacts/screenshots")
-          for att_dir in (Path("/tmp/lr-attachments"), Path("/tmp/lr-attachments-ax5")):
-              manifest = att_dir / "manifest.json"
-              if not manifest.exists():
-                  continue
+          for manifest in sorted(Path("/tmp/lr-attachments").glob("*/manifest.json")):
+              att_dir = manifest.parent
               for item in json.loads(manifest.read_text(encoding="utf-8")):
                   for att in item.get("attachments", []):
                       exp = att.get("exportedFileName", "")
@@ -366,19 +393,25 @@ workflows:
                           name = re.sub(r"[^A-Za-z0-9._-]+", "-", name.removesuffix(".png")).strip("-") or exp.removesuffix(".png")
                           shutil.copy2(src, out_dir / f"{name}.png")
           PY
-          ls -la qa-artifacts/screenshots qa-artifacts/motion qa-artifacts/logs
-          if [[ "$TEST_EXIT" -ne 0 ]]; then
-            echo "xcodebuild test failed (exit $TEST_EXIT). Tail of log:" >&2
-            tail -n 120 qa-artifacts/logs/xcodebuild-test.log >&2 || true
-            tail -n 40 qa-artifacts/logs/xcodebuild-test-ax5.log >&2 || true
+
+          # Frame strips: 12-frame overview + change frames per journey (skipped, not failed, without ffmpeg).
+          shopt -s nullglob
+          videos=(qa-artifacts/motion/*.mp4)
+          if [[ ${#videos[@]} -gt 0 ]]; then
+            python3 ../scripts/ci/frame_strips.py --out qa-artifacts/strips "${videos[@]}" || echo "WARN: frame strips failed (non-fatal)." >&2
           fi
+
+          cat qa-artifacts/logs/journeys.tsv
+          ls -la qa-artifacts/screenshots qa-artifacts/motion qa-artifacts/strips qa-artifacts/logs
           exit "$TEST_EXIT"
     artifacts:
       - ios/qa-artifacts/screenshots/*.png
       - ios/qa-artifacts/motion/*.mp4
+      - ios/qa-artifacts/strips/*.png
+      - ios/qa-artifacts/strips/*.json
       - ios/qa-artifacts/logs/*.log
       - ios/qa-artifacts/logs/*.json
-      - ios/qa-artifacts/logs/*.zip
+      - ios/qa-artifacts/logs/*.tsv
 
   # Manual-only probe (no `triggering:` block): does main still compile on Codemagic's newest Xcode?
   # Replaces the GitHub xcode27-readiness workflow at 1x Codemagic minutes instead of 10x GitHub minutes.
