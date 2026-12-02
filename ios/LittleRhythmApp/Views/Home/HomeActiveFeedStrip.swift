@@ -10,6 +10,7 @@ struct HomeActiveFeedStrip: View {
     let timeZone: TimeZone
     let locale: AppLocale
     let isPrimary: Bool
+    let isCompactDual: Bool
     let useNightTonal: Bool
     let onOpenMore: () -> Void
 
@@ -24,7 +25,7 @@ struct HomeActiveFeedStrip: View {
         let resumedMeta = store.activeResumedFeedMeta
         let isResumed = resumedMeta != nil
 
-        VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
+        VStack(alignment: .leading, spacing: isCompactDual ? NotebookSpacing.xs : NotebookSpacing.sm) {
             heroHeaderRow(startedClock: startedClock)
 
             sideSegmentedToggle
@@ -52,11 +53,13 @@ struct HomeActiveFeedStrip: View {
 
     @ViewBuilder
     private func heroHeaderRow(startedClock: String) -> some View {
+        let density: HomeLiveTimerDensity = isCompactDual ? .compactDual : .standard
+        let digitStyle = HomeLiveTimerOrdering.digitScale(isPrimary: isPrimary, density: density).textStyle
         let title =
             draft.isPaused
             ? "\(l10n.liveTimerNursingTitle) · \(l10n.feedPausedBadge)"
             : l10n.liveTimerNursingTitle
-        let readout = VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+        let readout = VStack(alignment: .leading, spacing: isCompactDual ? 2 : NotebookSpacing.xxs) {
             HStack(spacing: NotebookSpacing.xs) {
                 Circle().fill(palette.tintFeedInk).frame(width: 7, height: 7).accessibilityHidden(true)
                 Text(title).titleRounded(.subheadline, weight: .semibold).foregroundStyle(palette.secondaryText)
@@ -64,13 +67,13 @@ struct HomeActiveFeedStrip: View {
             }
             LiveFeedActiveSideElapsedText(
                 draft: draft, store: store, palette: palette, locale: locale,
-                textStyle: isPrimary ? .largeTitle : .title2
+                textStyle: digitStyle
             )
             LiveFeedTrailingMetaText(draft: draft, store: store, palette: palette, startedClock: startedClock)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
-        if isPrimary && dynamicTypeSize < .accessibility3 {
+        if isPrimary && density.showsHeroMascot && dynamicTypeSize < .accessibility3 {
             HStack(alignment: .center, spacing: NotebookSpacing.md) {
                 HeroHedgehogSlot(
                     state: palette.resolvedTheme == .night ? .sleeping : .idle,
@@ -92,7 +95,7 @@ struct HomeActiveFeedStrip: View {
             sideSegmentButton(side: .right, title: l10n.sideRight, identifier: "home.timer.feed.side.right")
                 .frame(maxWidth: .infinity)
         }
-        .padding(3)
+        .padding(isCompactDual ? 2 : 3)
         .background(containerShape.fill(trackFill))
         .overlay(
             containerShape.strokeBorder(palette.border.opacity(0.65), lineWidth: 1 / max(displayScale, 1))
@@ -133,7 +136,8 @@ struct HomeActiveFeedStrip: View {
     }
 
     private var actionRow: some View {
-        HStack(spacing: NotebookSpacing.xs) {
+        let buttonHeight: CGFloat = isCompactDual ? NotebookSpacing.minHitTarget : 48
+        return HStack(spacing: NotebookSpacing.xs) {
             Button {
                 Task { _ = await store.stopFeedTimer() }
             } label: {
@@ -144,7 +148,7 @@ struct HomeActiveFeedStrip: View {
                     palette: palette,
                     kind: .feed,
                     isTonal: useNightTonal,
-                    minHeight: 48
+                    minHeight: buttonHeight
                 )
             )
             .disabled(store.isSubmitting)
@@ -153,6 +157,7 @@ struct HomeActiveFeedStrip: View {
             HomeLiveMoreButton(
                 label: l10n.liveTimerMoreOptionsLabel,
                 palette: palette,
+                minSize: buttonHeight,
                 action: onOpenMore
             )
             .accessibilityIdentifier("home.timer.feed.more")
