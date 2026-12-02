@@ -9,6 +9,9 @@ All notable user-visible and release-readiness changes. One line per change, wri
 ### Fixed
 - Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".
 
+### Changed
+- New installs now enable automatic Night hours (21:00–06:29) by default so Home keeps the dark night look after a night-time welcome; the header moon/sun toggle still overrides it, and existing installs keep their saved choice (`Founder Decision #23`, amends `ADR-027`).
+
 ## [1.0.0-beta.1] - 2026-12-01
 ### Added
 - New sleeping-hedgehog app icon with light, dark and tinted versions, plus the processed Build #1 hedgehog art (layered rig stills, one night grade, widget and Live Activity sizes) ready for the living hedgehog (`ADR-034`).

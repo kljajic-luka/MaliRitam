@@ -34,43 +34,124 @@ struct CircadianWelcomeTests {
         #expect(formatted == "03:17")
     }
 
-    @Test("3 a.m. fresh-install onboarding resolves Night v3 without altering post-onboarding autoNight default")
-    func freshInstallNightOnboardingWithoutMutatingDefault() throws {
-        let lateNight = try makeDate(hour: 3, minute: 17)
+    @Test("FD #23: fresh install defaults autoNightHoursEnabled = true so Home stays Night v3 after 3 a.m. welcome")
+    func freshInstallNightStaysNightAfterWelcome() throws {
+        let night0317 = try makeDate(hour: 3, minute: 17)
         let morning = try makeDate(hour: 8, minute: 30)
         let defaults = UserPreferences()
-        #expect(defaults.autoNightHoursEnabled == false)
+        #expect(defaults.themePreference == .system)
+        #expect(defaults.autoNightHoursEnabled == true)
         #expect(defaults.hasCompletedOnboarding == false)
 
-        let onboardingNight = ThemeResolver.resolve(
-            preference: .system,
-            autoNightHoursEnabled: defaults.autoNightHoursEnabled,
-            systemIsDark: false,
-            now: lateNight,
-            timeZone: belgrade,
-            hasCompletedOnboarding: false
-        )
-        #expect(onboardingNight == .night)
+        func resolveDefault(
+            pref: ThemePreference = defaults.themePreference,
+            at date: Date,
+            onboarded: Bool = true
+        ) -> ResolvedTheme {
+            ThemeResolver.resolve(
+                preference: pref, autoNightHoursEnabled: defaults.autoNightHoursEnabled,
+                systemIsDark: false, now: date, timeZone: belgrade, hasCompletedOnboarding: onboarded
+            )
+        }
 
-        let postOnboardingLight = ThemeResolver.resolve(
-            preference: .system,
-            autoNightHoursEnabled: defaults.autoNightHoursEnabled,
-            systemIsDark: false,
-            now: lateNight,
-            timeZone: belgrade,
-            hasCompletedOnboarding: true
-        )
-        #expect(postOnboardingLight == .day)
+        #expect(resolveDefault(at: night0317, onboarded: false) == .night)
+        #expect(resolveDefault(at: night0317, onboarded: true) == .night)
+        #expect(resolveDefault(at: try makeDate(hour: 20, minute: 59)) == .day)
+        #expect(resolveDefault(at: try makeDate(hour: 21, minute: 0)) == .night)
+        #expect(resolveDefault(at: try makeDate(hour: 6, minute: 29)) == .night)
+        #expect(resolveDefault(at: try makeDate(hour: 6, minute: 30)) == .day)
+        #expect(resolveDefault(at: morning, onboarded: false) == .day)
+        #expect(resolveDefault(pref: .day, at: night0317) == .day)
+        #expect(resolveDefault(pref: .night, at: morning) == .night)
+    }
 
-        let onboardingMorning = ThemeResolver.resolve(
-            preference: .system,
-            autoNightHoursEnabled: defaults.autoNightHoursEnabled,
-            systemIsDark: false,
-            now: morning,
-            timeZone: belgrade,
-            hasCompletedOnboarding: false
+    @Test("FD #23: moon/sun toggle overrides fresh-install Night at 03:17 until 07:00 and clears on re-toggle")
+    func moonSunToggleOverridesFreshInstallNight() throws {
+        let night0317 = try makeDate(hour: 3, minute: 17)
+        let d0629 = try makeDate(hour: 6, minute: 29)
+        let d0700 = try makeDate(hour: 7, minute: 0)
+        let d2100 = try makeDate(hour: 21, minute: 0)
+
+        var prefs = UserPreferences(hasCompletedOnboarding: true)
+        #expect(prefs.autoNightHoursEnabled == true)
+
+        let toDay = ThemeResolver.toggledOverride(
+            preferences: prefs, systemIsDark: false, now: night0317, timeZone: belgrade
         )
-        #expect(onboardingMorning == .day)
+        #expect(toDay == QuickThemeOverride(theme: .day, expiresAtUtc: d0700))
+        #expect(
+            ThemeResolver.resolve(
+                preference: prefs.themePreference, autoNightHoursEnabled: prefs.autoNightHoursEnabled,
+                systemIsDark: false, now: night0317, timeZone: belgrade, quickOverride: toDay
+            ) == .day
+        )
+        #expect(
+            ThemeResolver.resolve(
+                preference: prefs.themePreference, autoNightHoursEnabled: prefs.autoNightHoursEnabled,
+                systemIsDark: false, now: d0629, timeZone: belgrade, quickOverride: toDay
+            ) == .day
+        )
+
+        prefs.quickThemeOverride = toDay
+        #expect(
+            ThemeResolver.toggledOverride(
+                preferences: prefs, systemIsDark: false, now: night0317, timeZone: belgrade
+            ) == nil
+        )
+        #expect(
+            ThemeResolver.resolve(
+                preference: prefs.themePreference, autoNightHoursEnabled: prefs.autoNightHoursEnabled,
+                systemIsDark: false, now: d0700, timeZone: belgrade, quickOverride: toDay
+            ) == .day
+        )
+        #expect(
+            ThemeResolver.resolve(
+                preference: prefs.themePreference, autoNightHoursEnabled: prefs.autoNightHoursEnabled,
+                systemIsDark: false, now: d2100, timeZone: belgrade, quickOverride: toDay
+            ) == .night
+        )
+    }
+
+    @Test("FD #23: existing installs keep saved autoNightHoursEnabled = false; fresh store and erase default to true")
+    func existingInstallPreservedAndFreshStoreDefaultsTrue() async throws {
+        let night0317 = try makeDate(hour: 3, minute: 17)
+
+        let explicitOffJSON = Data(#"{"autoNightHoursEnabled":false,"hasCompletedOnboarding":true}"#.utf8)
+        let explicitOff = try JSONDecoder().decode(UserPreferences.self, from: explicitOffJSON)
+        #expect(explicitOff.autoNightHoursEnabled == false)
+        #expect(
+            ThemeResolver.resolve(
+                preference: explicitOff.themePreference,
+                autoNightHoursEnabled: explicitOff.autoNightHoursEnabled,
+                systemIsDark: false,
+                now: night0317,
+                timeZone: belgrade,
+                hasCompletedOnboarding: true
+            ) == .day
+        )
+        #expect(
+            ThemeResolver.resolve(
+                preference: explicitOff.themePreference,
+                autoNightHoursEnabled: explicitOff.autoNightHoursEnabled,
+                systemIsDark: false,
+                now: night0317,
+                timeZone: belgrade,
+                hasCompletedOnboarding: false
+            ) == .night
+        )
+
+        let legacyMissingKeyJSON = Data(#"{"hasCompletedOnboarding":true,"themePreference":"system"}"#.utf8)
+        let legacyDecoded = try JSONDecoder().decode(UserPreferences.self, from: legacyMissingKeyJSON)
+        #expect(legacyDecoded.autoNightHoursEnabled == false)
+
+        let store = try SQLiteEventStore(inMemory: true)
+        #expect(try await store.loadPreferences().autoNightHoursEnabled == true)
+
+        try await store.savePreferences(UserPreferences(autoNightHoursEnabled: false))
+        #expect(try await store.loadPreferences().autoNightHoursEnabled == false)
+
+        try await store.eraseAllData()
+        #expect(try await store.loadPreferences().autoNightHoursEnabled == true)
     }
 
     @Test("SerbianFormatter.formatWorldDayLabel formats days 1..100, falls back >=100, and rejects invalid/future")
