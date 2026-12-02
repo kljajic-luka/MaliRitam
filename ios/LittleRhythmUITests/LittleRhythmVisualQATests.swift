@@ -35,7 +35,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
         }
 
         // 02. Home Empty & 3-Day Gap (Light)
-        try launchScenario("home-empty-light", waitForText: "Poslednji zapisi") { app in
+        try launchScenario("home-empty-light", waitForText: "Ovde je mirno dok ne stigne prvi zapis.") { app in
             attachScreenshot(of: app, named: "02-home-empty-light.png")
         }
         try launchScenario("home-3day-gap-light", waitForText: "Poslednji zapisi") { app in
@@ -55,17 +55,8 @@ final class LittleRhythmVisualQATests: XCTestCase {
             attachScreenshot(of: app, named: "04-home-active-sleep-and-feed-dark.png")
         }
 
-        // 05. Home AX5 Accessibility Dynamic Type (Light)
-        try launchScenario(
-            "home-populated-light",
-            extraArgs: [
-                "-UIPreferredContentSizeCategoryName",
-                "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge",
-            ],
-            waitForText: "Poslednji zapisi"
-        ) { app in
-            attachScreenshot(of: app, named: "05-home-ax5-accessibility-light.png")
-        }
+        // 05. Home AX5 Dynamic Type is captured at genuine AX5 (via `simctl ui content_size`)
+        // in `R9AccessibilityUITests` (`07-ax5-sr-day` and `08-ax5-en-night`).
     }
 
     private func captureTabAndUtilityScenarios() throws {
@@ -94,10 +85,13 @@ final class LittleRhythmVisualQATests: XCTestCase {
         }
 
         // 08. Ritam 24-Hour Concentric Radial Clock & Charts (Light & Dark)
+        // Wait >= 0.8 s so the 0.55–0.60 s ring draw-in (spec §4) finishes before capture.
         try launchScenario("ritam-light", waitForText: "24-časovni sat ritma") { app in
+            Thread.sleep(forTimeInterval: 0.9)
             attachScreenshot(of: app, named: "08-ritam-clock-and-charts-light.png")
         }
         try launchScenario("ritam-dark", waitForText: "24-časovni sat ritma") { app in
+            Thread.sleep(forTimeInterval: 0.9)
             attachScreenshot(of: app, named: "08-ritam-clock-dark.png")
         }
 
@@ -113,7 +107,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
 
         // 11. Shift Handoff / Checkup / Family Postcard (Light)
         try launchScenario("home-populated-light", waitForText: "Poslednji zapisi") { app in
-            let viewsMenu = app.buttons["Pregledi"]
+            let viewsMenu = app.buttons["home.header.menu"]
             XCTAssertTrue(viewsMenu.waitForExistence(timeout: 3))
             viewsMenu.tap()
             let postcardButton = app.buttons["Dnevna razglednica"]

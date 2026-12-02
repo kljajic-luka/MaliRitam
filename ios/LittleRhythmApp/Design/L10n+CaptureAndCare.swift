@@ -128,7 +128,6 @@ extension L10n {
     public var undoCreatedVoiceOverAnnouncement: String { pick("Unos je poništen", "Entry undone") }
     public var undoDeletedVoiceOverAnnouncement: String { pick("Zapis je vraćen", "Entry restored") }
     public var undoTimerRestoredVoiceOverAnnouncement: String { pick("Tajmer je vraćen", "Timer restored") }
-    public var sleepStopShortAction: String { pick("Zaustavi", "Stop") }
     public var sleepAdjustStartTimeFullAction: String { pick("Ispravi vreme početka", "Adjust start time") }
     public var sleepWhereLabel: String { pick("Gde spava", "Where sleeping") }
     public var liveTimerSincePrefix: String { pick("od", "since") }

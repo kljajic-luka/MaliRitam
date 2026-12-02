@@ -86,4 +86,34 @@ struct HomeLiveTimerOrderingTests {
         #expect(restoredFeed.activeSide == .right)
         #expect(restoredFeed.leftAccumulatedSeconds == 900)
     }
+
+    @Test("Layout density switches to compactDual only when both sleep and feed timers run simultaneously")
+    func layoutDensitySwitchesOnlyForDualTimers() {
+        let sleepStart = Date(timeIntervalSince1970: 1_795_833_900)
+        let feedStart = sleepStart.addingTimeInterval(15 * 60)
+
+        let emptySlots = HomeLiveTimerOrdering.orderedSlots(sleepStartedAt: nil, feedStartedAt: nil)
+        let sleepOnly = HomeLiveTimerOrdering.orderedSlots(sleepStartedAt: sleepStart, feedStartedAt: nil)
+        let feedOnly = HomeLiveTimerOrdering.orderedSlots(sleepStartedAt: nil, feedStartedAt: feedStart)
+        let dualSlots = HomeLiveTimerOrdering.orderedSlots(sleepStartedAt: sleepStart, feedStartedAt: feedStart)
+
+        #expect(HomeLiveTimerOrdering.layoutDensity(for: emptySlots) == .standard)
+        #expect(HomeLiveTimerOrdering.layoutDensity(for: sleepOnly) == .standard)
+        #expect(HomeLiveTimerOrdering.layoutDensity(for: feedOnly) == .standard)
+
+        let dualDensity = HomeLiveTimerOrdering.layoutDensity(for: dualSlots)
+        #expect(dualDensity == .compactDual)
+        #expect(dualDensity.isCompactDual)
+        #expect(!dualDensity.showsHeroMascot)
+        #expect(!HomeLiveTimerDensity.standard.isCompactDual)
+        #expect(HomeLiveTimerDensity.standard.showsHeroMascot)
+    }
+
+    @Test("Digit scale steps down cleanly in compactDual while preserving primary vs secondary hierarchy")
+    func digitScalePreservesHierarchyInStandardAndCompactDual() {
+        #expect(HomeLiveTimerOrdering.digitScale(isPrimary: true, density: .standard) == .large)
+        #expect(HomeLiveTimerOrdering.digitScale(isPrimary: false, density: .standard) == .medium)
+        #expect(HomeLiveTimerOrdering.digitScale(isPrimary: true, density: .compactDual) == .medium)
+        #expect(HomeLiveTimerOrdering.digitScale(isPrimary: false, density: .compactDual) == .compact)
+    }
 }

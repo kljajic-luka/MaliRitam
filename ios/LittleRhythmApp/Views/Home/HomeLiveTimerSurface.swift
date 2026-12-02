@@ -24,6 +24,7 @@ struct HomeLiveTimerSurface: View {
             sleepStartedAt: store.home.activeSleep?.startedAtUtc,
             feedStartedAt: store.home.activeFeed?.startedAtUtc
         )
+        let isCompactDual = HomeLiveTimerOrdering.layoutDensity(for: slots).isCompactDual
         let useNightTonal = HomeLiveTimerOrdering.usesNightTonalMainButton(
             date: now, timeZone: timeZone, resolvedTheme: palette.resolvedTheme
         )
@@ -34,12 +35,13 @@ struct HomeLiveTimerSurface: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
                     if index > 0 {
-                        NotebookHairlineDivider(palette: palette).padding(.vertical, NotebookSpacing.md)
+                        NotebookHairlineDivider(palette: palette)
+                            .padding(.vertical, isCompactDual ? NotebookSpacing.xs : NotebookSpacing.md)
                     }
-                    timerRow(for: slot, useNightTonal: useNightTonal)
+                    timerRow(for: slot, isCompactDual: isCompactDual, useNightTonal: useNightTonal)
                 }
             }
-            .padding(NotebookSpacing.md)
+            .padding(isCompactDual ? NotebookSpacing.sm : NotebookSpacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
             .ritamCardSurface(
                 palette: palette,
@@ -69,13 +71,14 @@ struct HomeLiveTimerSurface: View {
     }
 
     @ViewBuilder
-    private func timerRow(for slot: HomeLiveTimerSlot, useNightTonal: Bool) -> some View {
+    private func timerRow(for slot: HomeLiveTimerSlot, isCompactDual: Bool, useNightTonal: Bool) -> some View {
         switch slot.kind {
         case .sleep:
             if let sleepDraft = store.home.activeSleep {
                 HomeActiveSleepStrip(
                     draft: sleepDraft, store: store, palette: palette, now: now, timeZone: timeZone,
-                    locale: locale, isPrimary: slot.isPrimary, useNightTonal: useNightTonal,
+                    locale: locale, isPrimary: slot.isPrimary, isCompactDual: isCompactDual,
+                    useNightTonal: useNightTonal,
                     onOpenMore: { activeMenu = .sleep }, onOpenEditActiveSleep: onOpenEditActiveSleep
                 )
             }
@@ -83,10 +86,21 @@ struct HomeLiveTimerSurface: View {
             if let feedDraft = store.home.activeFeed {
                 HomeActiveFeedStrip(
                     draft: feedDraft, store: store, palette: palette, now: now, timeZone: timeZone,
-                    locale: locale, isPrimary: slot.isPrimary, useNightTonal: useNightTonal,
+                    locale: locale, isPrimary: slot.isPrimary, isCompactDual: isCompactDual,
+                    useNightTonal: useNightTonal,
                     onOpenMore: { activeMenu = .feed }
                 )
             }
+        }
+    }
+}
+
+extension HomeLiveTimerDigitScale {
+    var textStyle: Font.TextStyle {
+        switch self {
+        case .large: .largeTitle
+        case .medium: .title2
+        case .compact: .title3
         }
     }
 }

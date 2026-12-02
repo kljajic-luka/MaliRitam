@@ -20,8 +20,12 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
         skipButton.tap()
 
-        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
+
+        let headerMenu = app.buttons["home.header.menu"]
+        XCTAssertTrue(headerMenu.waitForExistence(timeout: 5))
+        headerMenu.tap()
 
         let settingsButton = app.buttons["Podešavanja"]
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 5))
@@ -41,7 +45,7 @@ final class CraftForgivenessUITests: XCTestCase {
 
         skipOnboarding(in: app)
 
-        XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
         let feedPad = app.buttons["home.action.feed"]
         XCTAssertTrue(feedPad.exists)
         XCTAssertTrue(app.buttons["home.action.diaper"].exists)

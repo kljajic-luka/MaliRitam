@@ -121,7 +121,7 @@ struct HomeDanasBlock: View {
             ?? l10n.homeDanasWetDiapersTileEmptyLabel
         let wetSpoken =
             wetCount.map {
-                "\($0) \(l10n.homeDanasWetDiaperTileLabel(count: $0)) \(l10n.homeDanasTodaySuffix)"
+                "\($0) \(l10n.homeDanasWetDiaperTileLabel(count: $0).lowercased()) \(l10n.homeDanasTodaySuffix)"
             } ?? "\(l10n.homeDanasWetDiapersTileEmptyLabel): —"
         DanasSoftTile(
             icon: "leaf.fill", fill: palette.tintDiaper, ink: palette.tintDiaperInk,
@@ -129,6 +129,11 @@ struct HomeDanasBlock: View {
             palette: palette, allowsNumericTransition: allowsNumericTransition, stacked: stacked
         )
     }
+}
+
+private struct DanasTileReadoutState: Equatable {
+    let value: String
+    let label: String
 }
 
 private struct DanasSoftTile: View {
@@ -151,6 +156,7 @@ private struct DanasSoftTile: View {
             ? ink.opacity(contrast == .increased ? 0.70 : 0.16)
             : (contrast == .increased ? ink.opacity(0.60) : palette.cardRim)
         let edgeWidth: CGFloat = contrast == .increased ? 1.0 : 0.5
+        let readoutState = DanasTileReadoutState(value: value, label: label)
         Group {
             if stacked {
                 HStack(spacing: NotebookSpacing.sm) {
@@ -159,6 +165,7 @@ private struct DanasSoftTile: View {
                         valueText
                         labelText
                     }
+                    .motion(.select, value: readoutState)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, NotebookSpacing.md).padding(.vertical, NotebookSpacing.sm)
@@ -169,6 +176,7 @@ private struct DanasSoftTile: View {
                     valueText
                     labelText
                 }
+                .motion(.select, value: readoutState)
                 .padding(NotebookSpacing.sm).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
@@ -185,11 +193,12 @@ private struct DanasSoftTile: View {
     private var valueText: some View {
         Text(value).number(.title3, weight: .bold).foregroundStyle(palette.primaryText)
             .lineLimit(1).minimumScaleFactor(0.75)
-            .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-            .motion(.number, value: value)
+            .contentTransition(allowsNumericTransition ? .numericText() : .opacity)
     }
 
     private var labelText: some View {
-        Text(label).font(.footnote.weight(.medium)).foregroundStyle(ink).fixedSize(horizontal: false, vertical: true)
+        Text(label).font(.footnote.weight(.medium)).foregroundStyle(ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .contentTransition(.opacity)
     }
 }

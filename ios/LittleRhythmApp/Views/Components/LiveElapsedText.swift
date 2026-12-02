@@ -21,6 +21,7 @@ struct LiveSleepElapsedText: View {
                 .foregroundStyle(palette.primaryText)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
+                .layoutPriority(1)
                 .contentTransition(.identity)
                 .accessibilityValue(spokenDuration)
         }
@@ -52,6 +53,7 @@ struct LiveFeedActiveSideElapsedText: View {
                 .foregroundStyle(palette.primaryText)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
+                .layoutPriority(1)
                 .contentTransition(.identity)
                 .accessibilityValue(spokenActive)
         }

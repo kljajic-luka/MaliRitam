@@ -99,7 +99,7 @@
 | save commit | **0 ms** (unchanged hard rule) | 0 ms | 0 ms |
 | number roll | +60 ms, 0.28 s, bounce 0 | 0.32 s | 160 ms crossfade |
 | Undo pill in / out | +110 ms, spring 0.35 s, bounce 0.16 / out 0.24 s, bounce 0 | in bounce 0.08 / out 0.26 s | 160 ms fade |
-| **tab switch** | content **opacity 180 ms**; active pill slides **250 ms**, bounce 0 (was spring 0.42 s, bounce 0.22) | 200 ms + 280 ms | 160 ms crossfade |
+| **tab switch** | asymmetric content opacity: outgoing **70 ms** easeOut, incoming **110 ms** easeOut after **50 ms** delay (total ~160 ms); active pill slides **250 ms**, bounce 0 | outgoing **80 ms**, incoming **120 ms** after **60 ms** delay (total ~180 ms); active pill **280 ms** | 160 ms crossfade |
 | **appear** (cards, first load) | spring 0.42 s, bounce **0.05** (was 0.18); stagger 40 ms, max 6 items, first load only | bounce 0, no stagger | 160 ms crossfade |
 | sheet in / out | 0.42 s, bounce 0.05 / out about 70% (0.29 s), bounce 0 | 0.48 s, bounce 0 / 0.32 s | 160 ms |
 | celebrate (rare only) | 0.45 s, bounce 0.25 | 0.5 s, bounce 0.08 | 160 ms fade |

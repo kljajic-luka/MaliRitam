@@ -219,7 +219,7 @@ workflows:
   ios-screenshots:
     name: Mali Ritam — Simulator Screenshots & Video
     instance_type: mac_mini_m2
-    max_build_duration: 60  # Audit v2: 8 recorded journeys (one test run each) + frame strips
+    max_build_duration: 60  # Audit v2: 9 recorded journeys (incl. mascot memory XCTMemoryMetric) + frame strips
     environment:
       xcode: "26.6"
       vars:
@@ -368,6 +368,8 @@ workflows:
           # R10: AX5 captures (Serbian Day / English Night) need the Simulator text size set, as in ios-pr-check.
           run_journey 07-ax5-sr-day accessibility-extra-extra-extra-large R9AccessibilityUITests/testAX5SerbianDay
           run_journey 08-ax5-en-night accessibility-extra-extra-extra-large R9AccessibilityUITests/testAX5EnglishNight
+          # Audit v2 row 8 (spec §7): Hedgehog rig RAM <= 12 MB delta (animated vs Reduce Motion) via XCTMemoryMetric.
+          run_journey 09-mascot-memory large MascotMemoryUITests
           xcrun simctl ui "$STD_DEST" content_size large
 
           for bundle in /tmp/lr-results/*.xcresult; do
@@ -379,6 +381,23 @@ workflows:
             xcrun xcresulttool get test-results tests --path "$bundle" \
               > "qa-artifacts/logs/test-results-${name}.json" 2>/dev/null || true
           done
+
+          # Audit v2 row 8 (spec §7): enforce hedgehog rig RAM delta <= 12 MB from XCTMemoryMetric.
+          if [[ -d /tmp/lr-results/09-mascot-memory.xcresult ]]; then
+            xcrun xcresulttool get test-results metrics --path /tmp/lr-results/09-mascot-memory.xcresult \
+              > qa-artifacts/logs/metrics-09-mascot-memory.json 2>/dev/null || true
+          fi
+          set +e
+          python3 ../scripts/ci/check_mascot_memory.py \
+            --metrics-json qa-artifacts/logs/metrics-09-mascot-memory.json \
+            --log qa-artifacts/logs/xcodebuild-09-mascot-memory.log \
+            --budget-mb 12.0 \
+            --report qa-artifacts/logs/mascot-memory.json
+          MEM_EXIT=$?
+          set -e
+          if [[ "$MEM_EXIT" -ne 0 && "$TEST_EXIT" -eq 0 ]]; then
+            TEST_EXIT=$MEM_EXIT
+          fi
           python3 - <<'PY'
           import json, re, shutil
           from pathlib import Path

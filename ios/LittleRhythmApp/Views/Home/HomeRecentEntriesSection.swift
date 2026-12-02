@@ -10,7 +10,6 @@ struct HomeRecentEntriesSection: View {
     let timeZone: TimeZone
     let locale: AppLocale
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var l10n: L10n { store.l10n }
@@ -22,47 +21,55 @@ struct HomeRecentEntriesSection: View {
     var body: some View {
         let entries = recentEvents
         let entryIDs = entries.map(\.id)
+        let firstEntryID = entries.first?.id
         let resumable = store.resumableTimers
 
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             sectionHeader
 
-            if entries.isEmpty {
-                if store.homeDanasSummary.isEmpty {
-                    Text(l10n.homeEmptyLedgerHint)
-                        .font(.footnote)
-                        .foregroundStyle(palette.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    emptyLedgerRow
-                }
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(entries.enumerated()), id: \.element.id) { index, event in
-                        if index > 0 {
-                            NotebookHairlineDivider(palette: palette)
-                        }
-                        HomeRecentLedgerRow(
-                            event: event,
-                            now: now,
-                            timeZone: timeZone,
-                            locale: locale,
-                            volumeUnit: store.babyProfile.volumeUnit,
-                            feedTimestampAnchor: store.preferences.feedTimestampAnchor,
-                            isResumable: resumable.isResumable(eventId: event.id),
-                            isSubmitting: store.isSubmitting,
-                            l10n: l10n,
-                            palette: palette,
-                            onResume: {
-                                Task { _ = await store.resumeRecentEvent(id: event.id) }
-                            }
-                        )
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
+            Group {
+                if entries.isEmpty {
+                    if store.homeDanasSummary.isEmpty {
+                        Text(l10n.homeEmptyLedgerHint)
+                            .font(.footnote)
+                            .foregroundStyle(palette.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .transition(.opacity)
+                    } else {
+                        emptyLedgerRow
+                            .transition(.opacity)
                     }
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(entries) { event in
+                            VStack(spacing: 0) {
+                                if event.id != firstEntryID {
+                                    NotebookHairlineDivider(palette: palette)
+                                }
+                                HomeRecentLedgerRow(
+                                    event: event,
+                                    now: now,
+                                    timeZone: timeZone,
+                                    locale: locale,
+                                    volumeUnit: store.babyProfile.volumeUnit,
+                                    feedTimestampAnchor: store.preferences.feedTimestampAnchor,
+                                    isResumable: resumable.isResumable(eventId: event.id),
+                                    isSubmitting: store.isSubmitting,
+                                    l10n: l10n,
+                                    palette: palette,
+                                    onResume: {
+                                        Task { _ = await store.resumeRecentEvent(id: event.id) }
+                                    }
+                                )
+                            }
+                            .transition(.opacity)
+                        }
+                    }
+                    .clipped()
                 }
-                .motion(.appear, value: entryIDs)
             }
+            .motion(.select, value: entryIDs)
         }
     }
 
@@ -227,8 +234,8 @@ private struct HomeRecentLedgerRow: View {
                         .font(.subheadline)
                         .monospacedDigit()
                         .foregroundStyle(palette.secondaryText)
-                        .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                        .motion(.number, value: freshness)
+                        .contentTransition(allowsNumericTransition ? .numericText() : .opacity)
+                        .motion(.select, value: freshness)
                 }
             }
         } else {
@@ -241,8 +248,8 @@ private struct HomeRecentLedgerRow: View {
                         .font(.subheadline)
                         .monospacedDigit()
                         .foregroundStyle(palette.secondaryText)
-                        .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-                        .motion(.number, value: freshness)
+                        .contentTransition(allowsNumericTransition ? .numericText() : .opacity)
+                        .motion(.select, value: freshness)
                 }
             }
         }

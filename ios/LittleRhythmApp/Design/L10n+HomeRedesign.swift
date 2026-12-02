@@ -29,14 +29,21 @@ extension L10n {
     }
 
     public func homeDanasFeedTileLabel(count: Int) -> String {
-        guard locale == .srLatn else { return count == 1 ? "feed" : "feeds" }
-        return SerbianFormatter.pluralForm(count: count, one: "hranjenje", few: "hranjenja", many: "hranjenja")
+        guard locale == .srLatn else { return count == 1 ? "Feed" : "Feeds" }
+        return SerbianFormatter.pluralForm(count: count, one: "Hranjenje", few: "Hranjenja", many: "Hranjenja")
     }
 
     public func homeDanasWetDiaperTileLabel(count: Int) -> String {
-        guard locale == .srLatn else { return count == 1 ? "wet diaper" : "wet diapers" }
+        guard locale == .srLatn else { return count == 1 ? "Wet diaper" : "Wet diapers" }
         return SerbianFormatter.pluralForm(
-            count: count, one: "mokra pelena", few: "mokre pelene", many: "mokrih pelena")
+            count: count, one: "Mokra pelena", few: "Mokre pelene", many: "Mokrih pelena")
+    }
+
+    public var homeEmptyStateMessage: String {
+        locale.localizedCopy(
+            "home.emptyState.message",
+            fallback: pick("Ovde je mirno dok ne stigne prvi zapis.", "Quiet here until your first entry arrives.")
+        )
     }
 
     public var homeFeedPadHint: String {
@@ -46,6 +53,6 @@ extension L10n {
     }
 
     public func homeDanasFeedCount(_ count: Int) -> String {
-        "\(count) \(homeDanasFeedTileLabel(count: count))"
+        "\(count) \(homeDanasFeedTileLabel(count: count).lowercased())"
     }
 }

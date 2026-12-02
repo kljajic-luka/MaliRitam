@@ -85,6 +85,18 @@ public struct ToastMotionSpec: Equatable, Sendable {
     }
 }
 
+/// Resolved Spec §4 asymmetric tab content opacity transition preventing double-exposed layouts.
+public struct TabContentTransitionSpec: Equatable, Sendable {
+    public let outgoingDurationSeconds: Double
+    public let incomingDurationSeconds: Double
+    public let incomingDelaySeconds: Double
+    public let isAsymmetric: Bool
+
+    public var totalDurationSeconds: Double {
+        max(outgoingDurationSeconds, incomingDelaySeconds + incomingDurationSeconds)
+    }
+}
+
 private struct TokenSpecEntry: Sendable {
     let day, night, reduceMotion: ResolvedMotionCurve
     var dayExit, nightExit, reduceMotionExit: ResolvedMotionCurve?
@@ -190,6 +202,26 @@ public enum MotionResolver {
             dismissVelocityThresholdPointsPerSecond: 110.0,
             rubberBandCoefficient: 0.55,
             rubberBandMaxPoints: 60.0
+        )
+    }
+
+    public static func resolveTabContentTransition(reduceMotion: Bool, clock: any Clock) -> TabContentTransitionSpec {
+        resolveTabContentTransition(reduceMotion: reduceMotion, hour: localHour(clock.now, in: clock.timeZone))
+    }
+
+    public static func resolveTabContentTransition(reduceMotion: Bool, hour: Int) -> TabContentTransitionSpec {
+        if reduceMotion {
+            return TabContentTransitionSpec(
+                outgoingDurationSeconds: 0.16, incomingDurationSeconds: 0.16,
+                incomingDelaySeconds: 0.0, isAsymmetric: false
+            )
+        }
+        let nightCalm = isNightCalm(hour: hour)
+        return TabContentTransitionSpec(
+            outgoingDurationSeconds: nightCalm ? 0.08 : 0.07,
+            incomingDurationSeconds: nightCalm ? 0.12 : 0.11,
+            incomingDelaySeconds: nightCalm ? 0.06 : 0.05,
+            isAsymmetric: true
         )
     }
 

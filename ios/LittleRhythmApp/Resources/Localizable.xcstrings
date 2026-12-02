@@ -4762,13 +4762,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "wet diapers"
+            "value": "Wet diapers"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "mokre pelene"
+            "value": "Mokre pelene"
           }
         }
       }
@@ -4778,13 +4778,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "wet diapers"
+            "value": "Wet diapers"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "mokrih pelena"
+            "value": "Mokrih pelena"
           }
         }
       }
@@ -4794,13 +4794,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "wet diaper"
+            "value": "Wet diaper"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "mokra pelena"
+            "value": "Mokra pelena"
           }
         }
       }
@@ -4901,6 +4901,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Još nema zabeleženih unosa."
+          }
+        }
+      }
+    },
+    "home.emptyState.message": {
+      "comment": "Audit v2 #5: Calm first-run empty Home line. Pending human language sign-off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet here until your first entry arrives."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovde je mirno dok ne stigne prvi zapis."
           }
         }
       }
@@ -5437,13 +5455,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stop"
+            "value": "End sleep"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaustavi"
+            "value": "Završi san"
           }
         }
       }

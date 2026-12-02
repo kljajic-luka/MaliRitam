@@ -183,4 +183,48 @@ struct MotionResolverTests {
             }
         }
     }
+
+    @Test("Tab content transition uses asymmetric Day/Night fade and 160 ms Reduce Motion crossfade")
+    func tabContentTransitionPreventsDoubleExposure() {
+        let day = MotionResolver.resolveTabContentTransition(reduceMotion: false, hour: 12)
+        #expect(day.isAsymmetric)
+        #expect(day.outgoingDurationSeconds == 0.07)
+        #expect(day.incomingDurationSeconds == 0.11)
+        #expect(day.incomingDelaySeconds == 0.05)
+        #expect(abs(day.totalDurationSeconds - 0.16) < 0.0001)
+        #expect(day.outgoingDurationSeconds < day.incomingDurationSeconds)
+        #expect(day.outgoingDurationSeconds <= day.incomingDelaySeconds + 0.02 + 1e-9)
+
+        let twoAM = FixedClock(now: date(hour: 2, minute: 0), timeZone: belgrade)
+        let night = MotionResolver.resolveTabContentTransition(reduceMotion: false, clock: twoAM)
+        #expect(night.isAsymmetric)
+        #expect(night.outgoingDurationSeconds == 0.08)
+        #expect(night.incomingDurationSeconds == 0.12)
+        #expect(night.incomingDelaySeconds == 0.06)
+        #expect(abs(night.totalDurationSeconds - 0.18) < 0.0001)
+        #expect(night.outgoingDurationSeconds < night.incomingDurationSeconds)
+        #expect(night.outgoingDurationSeconds <= night.incomingDelaySeconds + 0.02 + 1e-9)
+
+        let reduced = MotionResolver.resolveTabContentTransition(reduceMotion: true, clock: twoAM)
+        #expect(!reduced.isAsymmetric)
+        #expect(reduced.outgoingDurationSeconds == 0.16)
+        #expect(reduced.incomingDurationSeconds == 0.16)
+        #expect(reduced.incomingDelaySeconds == 0.0)
+        #expect(abs(reduced.totalDurationSeconds - 0.16) < 0.0001)
+    }
+
+    @Test("Tab content transition non-overlap invariants hold across all 24 hours")
+    func tabContentTransitionAllHours() {
+        for hour in 0..<24 {
+            let spec = MotionResolver.resolveTabContentTransition(reduceMotion: false, hour: hour)
+            #expect(spec.isAsymmetric)
+            #expect(spec.outgoingDurationSeconds < spec.incomingDurationSeconds)
+            #expect(spec.outgoingDurationSeconds <= spec.incomingDelaySeconds + 0.02 + 1e-9)
+
+            let reduced = MotionResolver.resolveTabContentTransition(reduceMotion: true, hour: hour)
+            #expect(!reduced.isAsymmetric)
+            #expect(reduced.incomingDelaySeconds == 0.0)
+            #expect(abs(reduced.totalDurationSeconds - 0.16) < 0.0001)
+        }
+    }
 }

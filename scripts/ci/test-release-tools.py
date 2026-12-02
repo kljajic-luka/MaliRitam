@@ -78,6 +78,10 @@ def test_docs_contract() -> None:
     )
 
 
+def _clean_git_env() -> dict[str, str]:
+    return {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")}
+
+
 def _init_temp_release_repo(root: Path) -> None:
     (root / "ios").mkdir(parents=True)
     (root / "scripts").mkdir(parents=True)
@@ -94,28 +98,30 @@ def _init_temp_release_repo(root: Path) -> None:
         encoding="utf-8",
     )
 
-    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-    subprocess.run(["git", "config", "user.name", "Test User"], cwd=root, check=True)
-    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=root, check=True)
-    subprocess.run(["git", "add", "."], cwd=root, check=True)
-    subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=root, check=True)
+    env = _clean_git_env()
+    subprocess.run(["git", "init", "-q"], cwd=root, env=env, check=True)
+    subprocess.run(["git", "config", "user.name", "Test User"], cwd=root, env=env, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=root, env=env, check=True)
+    subprocess.run(["git", "add", "."], cwd=root, env=env, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=root, env=env, check=True)
 
 
 def test_release_sh_flow() -> None:
+    env = _clean_git_env()
     with tempfile.TemporaryDirectory() as tmpdir:
         repo = Path(tmpdir)
         _init_temp_release_repo(repo)
         rel = str(repo / "scripts/release.sh")
 
         # 1. Tagging before cutting [Unreleased] must fail cleanly
-        uncut = subprocess.run([rel, "v1.0.0-beta.1"], cwd=repo, text=True, capture_output=True)
+        uncut = subprocess.run([rel, "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
         assert uncut.returncode != 0, "release.sh should reject tagging when ## [1.0.0-beta.1] is missing from CHANGELOG.md"
         assert "CHANGELOG" in uncut.stderr or "cut-changelog" in uncut.stderr, (
             f"Expected actionable changelog error, got: {uncut.stderr}"
         )
 
         # 2. --cut-changelog cuts [Unreleased] into dated beta section while keeping ## [Unreleased]
-        cut = subprocess.run([rel, "--cut-changelog", "v1.0.0-beta.1"], cwd=repo, text=True, capture_output=True)
+        cut = subprocess.run([rel, "--cut-changelog", "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
         assert cut.returncode == 0, f"--cut-changelog failed: {cut.stdout}\n{cut.stderr}"
         changelog = (repo / "ios/CHANGELOG.md").read_text(encoding="utf-8")
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -127,15 +133,15 @@ def test_release_sh_flow() -> None:
         assert "- Calm bedside note." in changelog.split(f"## [1.0.0-beta.1] - {today}", 1)[1]
 
         # 3. Second --cut-changelog on empty [Unreleased] / existing version must fail
-        cut2 = subprocess.run([rel, "--cut-changelog", "v1.0.0-beta.1"], cwd=repo, text=True, capture_output=True)
+        cut2 = subprocess.run([rel, "--cut-changelog", "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
         assert cut2.returncode != 0, "Duplicate --cut-changelog should fail"
 
         # 4. Commit cut changelog, then release.sh creates annotated tag
-        subprocess.run(["git", "add", "ios/CHANGELOG.md"], cwd=repo, check=True)
-        subprocess.run(["git", "commit", "-q", "-m", "chore: cut 1.0.0-beta.1 changelog"], cwd=repo, check=True)
-        tagged = subprocess.run([rel, "v1.0.0-beta.1"], cwd=repo, text=True, capture_output=True)
+        subprocess.run(["git", "add", "ios/CHANGELOG.md"], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "chore: cut 1.0.0-beta.1 changelog"], cwd=repo, env=env, check=True)
+        tagged = subprocess.run([rel, "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
         assert tagged.returncode == 0, f"release.sh tagging failed: {tagged.stdout}\n{tagged.stderr}"
-        obj_type = subprocess.check_output(["git", "cat-file", "-t", "v1.0.0-beta.1"], cwd=repo, text=True).strip()
+        obj_type = subprocess.check_output(["git", "cat-file", "-t", "v1.0.0-beta.1"], cwd=repo, env=env, text=True).strip()
         assert obj_type == "tag", f"Expected annotated tag object, got {obj_type}"
 
 
@@ -340,6 +346,7 @@ def test_cm_pr_comment_script() -> None:
 
 
 FRAME_STRIPS_PY = REPO_ROOT / "scripts/ci/frame_strips.py"
+MASCOT_MEMORY_PY = REPO_ROOT / "scripts/ci/check_mascot_memory.py"
 
 
 def test_screenshots_recording_contract() -> None:
@@ -349,9 +356,12 @@ def test_screenshots_recording_contract() -> None:
     assert "triggering:" not in shots, "ios-screenshots must stay manual-only (ADR-035)"
     journeys = re.findall(r"^\s+run_journey (\S+) (\S+) ", shots, re.M)
     names = [name for name, _ in journeys]
-    assert len(names) >= 8 and len(set(names)) == len(names), f"Expected >= 8 uniquely named journeys, got {names}"
+    assert len(names) >= 9 and len(set(names)) == len(names), f"Expected >= 9 uniquely named journeys, got {names}"
     assert ("07-ax5-sr-day", "accessibility-extra-extra-extra-large") in journeys, "AX5 sr Day journey missing"
     assert ("08-ax5-en-night", "accessibility-extra-extra-extra-large") in journeys, "AX5 en Night journey missing"
+    assert ("09-mascot-memory", "large") in journeys, "Mascot memory journey (09-mascot-memory) missing"
+    assert "../scripts/ci/check_mascot_memory.py" in shots, "check_mascot_memory.py gate must run in ios-screenshots"
+    assert "--budget-mb 12.0" in shots, "Mascot memory gate must enforce <= 12.0 MB budget (spec §7)"
     assert 'recordVideo --codec=h264 --force "$video"' in shots, "Each journey must start its own screen recording"
     assert "xcodebuild build-for-testing" in shots and "xcodebuild test-without-building" in shots, (
         "Build once, then run each journey with test-without-building"
@@ -380,14 +390,144 @@ def test_screenshots_recording_contract() -> None:
         assert len(index[0]["overview_times_s"]) == 12, index[0]
 
 
+def test_mascot_memory_checker() -> None:
+    """Audit v2 row 8: check_mascot_memory.py enforces animated - reduce_motion <= 12.0 MB."""
+    assert MASCOT_MEMORY_PY.is_file(), f"Missing {MASCOT_MEMORY_PY}"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+
+        # Case 1: xcresulttool JSON within 12 MB budget (prefers physical_peak over physical, converts kB -> MB)
+        metrics_ok = tmp / "metrics_ok.json"
+        report_ok = tmp / "report_ok.json"
+        metrics_ok.write_text(
+            json.dumps([
+                {
+                    "testIdentifier": "MascotMemoryUITests/testHomeAnimatedMascotMemory()",
+                    "testRuns": [{
+                        "metrics": [
+                            {
+                                "displayName": "Memory Peak Physical",
+                                "identifier": "com.apple.dt.XCTMetric_Memory.physical_peak",
+                                "measurements": [58368.0, 59904.0, 58880.0],  # peak = 58.5 MB
+                                "unitOfMeasurement": "kB",
+                            },
+                            {
+                                "displayName": "Memory Physical",
+                                "identifier": "com.apple.dt.XCTMetric_Memory.physical",
+                                "measurements": [45056.0, 46080.0, 45568.0],
+                                "unitOfMeasurement": "kB",
+                            },
+                        ],
+                    }],
+                },
+                {
+                    "testIdentifier": "MascotMemoryUITests/testHomeReduceMotionBaselineMemory()",
+                    "testRuns": [{
+                        "metrics": [
+                            {
+                                "displayName": "Memory Peak Physical",
+                                "identifier": "com.apple.dt.XCTMetric_Memory.physical_peak",
+                                "measurements": [49152.0, 50176.0, 49664.0],  # peak = 49.0 MB
+                                "unitOfMeasurement": "kB",
+                            },
+                        ],
+                    }],
+                },
+            ]),
+            encoding="utf-8",
+        )
+        res_ok = subprocess.run(
+            ["python3", str(MASCOT_MEMORY_PY), "--metrics-json", str(metrics_ok),
+             "--budget-mb", "12.0", "--report", str(report_ok)],
+            text=True, capture_output=True,
+        )
+        assert res_ok.returncode == 0, f"Expected pass for 9.5 MB delta, got {res_ok.returncode}: {res_ok.stdout}\n{res_ok.stderr}"
+        rep_ok = json.loads(report_ok.read_text(encoding="utf-8"))
+        assert rep_ok["passed"] is True and rep_ok["source"] == "xcresulttool", rep_ok
+        assert abs(rep_ok["animated_peak_mb"] - 58.5) < 0.01, rep_ok
+        assert abs(rep_ok["reduce_motion_peak_mb"] - 49.0) < 0.01, rep_ok
+        assert abs(rep_ok["delta_mb"] - 9.5) < 0.01, rep_ok
+
+        # Case 2: xcresulttool JSON exceeding 12 MB budget -> exit 1
+        metrics_fail = tmp / "metrics_fail.json"
+        report_fail = tmp / "report_fail.json"
+        metrics_fail.write_text(
+            json.dumps([
+                {
+                    "testIdentifier": "MascotMemoryUITests/testHomeAnimatedMascotMemory()",
+                    "testRuns": [{
+                        "metrics": [{
+                            "displayName": "Memory Peak Physical",
+                            "identifier": "com.apple.dt.XCTMetric_Memory.physical_peak",
+                            "measurements": [64.5, 65.0],
+                            "unitOfMeasurement": "MB",
+                        }],
+                    }],
+                },
+                {
+                    "testIdentifier": "MascotMemoryUITests/testHomeReduceMotionBaselineMemory()",
+                    "testRuns": [{
+                        "metrics": [{
+                            "displayName": "Memory Peak Physical",
+                            "identifier": "com.apple.dt.XCTMetric_Memory.physical_peak",
+                            "measurements": [50.0, 49.5],
+                            "unitOfMeasurement": "MB",
+                        }],
+                    }],
+                },
+            ]),
+            encoding="utf-8",
+        )
+        res_fail = subprocess.run(
+            ["python3", str(MASCOT_MEMORY_PY), "--metrics-json", str(metrics_fail),
+             "--budget-mb", "12.0", "--report", str(report_fail)],
+            text=True, capture_output=True,
+        )
+        assert res_fail.returncode == 1, f"Expected exit 1 for 15.0 MB delta, got {res_fail.returncode}: {res_fail.stderr}"
+        rep_fail = json.loads(report_fail.read_text(encoding="utf-8"))
+        assert rep_fail["passed"] is False and abs(rep_fail["delta_mb"] - 15.0) < 0.01, rep_fail
+
+        # Case 3: xcodebuild log fallback when metrics JSON is empty
+        empty_json = tmp / "empty.json"
+        empty_json.write_text("", encoding="utf-8")
+        xcode_log = tmp / "xcodebuild-09-mascot-memory.log"
+        xcode_log.write_text(
+            "Test Case '-[LittleRhythmUITests.MascotMemoryUITests testHomeAnimatedMascotMemory]' "
+            "measured [Memory Peak Physical, kB] average: 54272.000, relative standard deviation: 0.1%, "
+            "values: [54272.000, 55296.000, 54784.000], performanceMetricID:com.apple.dt.XCTMetric_Memory.physical_peak\n"
+            "Test Case '-[LittleRhythmUITests.MascotMemoryUITests testHomeReduceMotionBaselineMemory]' "
+            "measured [Memory Peak Physical, kB] average: 47104.000, relative standard deviation: 0.1%, "
+            "values: [47104.000, 48128.000, 47616.000], performanceMetricID:com.apple.dt.XCTMetric_Memory.physical_peak\n",
+            encoding="utf-8",
+        )
+        report_log = tmp / "report_log.json"
+        res_log = subprocess.run(
+            ["python3", str(MASCOT_MEMORY_PY), "--metrics-json", str(empty_json),
+             "--log", str(xcode_log), "--budget-mb", "12.0", "--report", str(report_log)],
+            text=True, capture_output=True,
+        )
+        assert res_log.returncode == 0, f"Expected log fallback pass for 7.0 MB delta: {res_log.stderr}"
+        rep_log = json.loads(report_log.read_text(encoding="utf-8"))
+        assert rep_log["passed"] is True and rep_log["source"] == "xcodebuild-log", rep_log
+        assert abs(rep_log["delta_mb"] - 7.0) < 0.01, rep_log
+
+        # Case 4: Missing measurements -> fail-closed exit 2 (never silently pass)
+        res_missing = subprocess.run(
+            ["python3", str(MASCOT_MEMORY_PY), "--metrics-json", str(empty_json), "--budget-mb", "12.0"],
+            text=True, capture_output=True,
+        )
+        assert res_missing.returncode == 2, f"Expected exit 2 when metrics are missing, got {res_missing.returncode}"
+
+
 def main() -> int:
     test_workflow_contract()
     test_docs_contract()
     test_release_sh_flow()
     test_codemagic_marker_contract()
     test_screenshots_recording_contract()
+    test_mascot_memory_checker()
     test_cm_pr_comment_script()
-    print("PASS [test-release-tools]: workflow traceability, release.sh, docs, codemagic markers, screenshot recordings, and cm_pr_failure_comment.sh verified.")
+    print("PASS [test-release-tools]: workflow traceability, release.sh, docs, codemagic markers, screenshot recordings, mascot memory gate, and cm_pr_failure_comment.sh verified.")
     return 0
 
 

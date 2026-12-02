@@ -10,6 +10,7 @@ struct HomeActiveSleepStrip: View {
     let timeZone: TimeZone
     let locale: AppLocale
     let isPrimary: Bool
+    let isCompactDual: Bool
     let useNightTonal: Bool
     let onOpenMore: () -> Void
     let onOpenEditActiveSleep: () -> Void
@@ -24,7 +25,7 @@ struct HomeActiveSleepStrip: View {
         let resumedMeta = store.activeResumedSleepMeta
         let isResumed = resumedMeta != nil
 
-        VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
+        VStack(alignment: .leading, spacing: isCompactDual ? NotebookSpacing.xs : NotebookSpacing.sm) {
             heroHeaderRow(clockText: clockText)
 
             if let resumedMeta, resumedMeta.gapSeconds >= 60 {
@@ -55,7 +56,9 @@ struct HomeActiveSleepStrip: View {
 
     @ViewBuilder
     private func heroHeaderRow(clockText: String) -> some View {
-        let readout = VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+        let density: HomeLiveTimerDensity = isCompactDual ? .compactDual : .standard
+        let digitStyle = HomeLiveTimerOrdering.digitScale(isPrimary: isPrimary, density: density).textStyle
+        let readout = VStack(alignment: .leading, spacing: isCompactDual ? 2 : NotebookSpacing.xxs) {
             HStack(spacing: NotebookSpacing.xs) {
                 Circle().fill(palette.tintSleepInk).frame(width: 7, height: 7).accessibilityHidden(true)
                 Text(sleepTitleText)
@@ -64,14 +67,14 @@ struct HomeActiveSleepStrip: View {
             }
             LiveSleepElapsedText(
                 draft: draft, store: store, palette: palette, locale: locale,
-                textStyle: isPrimary ? .largeTitle : .title2
+                textStyle: digitStyle
             )
             Text("\(l10n.liveTimerSincePrefix) \(clockText)")
                 .font(.subheadline).monospacedDigit().foregroundStyle(palette.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
-        if isPrimary && dynamicTypeSize < .accessibility3 {
+        if isPrimary && density.showsHeroMascot && dynamicTypeSize < .accessibility3 {
             HStack(alignment: .center, spacing: NotebookSpacing.md) {
                 HeroHedgehogSlot(
                     state: .sleeping, palette: palette, size: 92, suppressContinuousMotion: true,
@@ -95,18 +98,19 @@ struct HomeActiveSleepStrip: View {
     }
 
     private var actionRow: some View {
-        HStack(spacing: NotebookSpacing.xs) {
+        let buttonHeight: CGFloat = isCompactDual ? NotebookSpacing.minHitTarget : 48
+        return HStack(spacing: NotebookSpacing.xs) {
             Button {
                 Task { _ = await store.stopSleep() }
             } label: {
-                Text(l10n.sleepStopShortAction)
+                Text(l10n.homeSleepPadStopAction)
             }
             .buttonStyle(
                 NurseryPrimaryButtonStyle.liveTimerAction(
                     palette: palette,
                     kind: .sleep,
                     isTonal: useNightTonal,
-                    minHeight: 48
+                    minHeight: buttonHeight
                 )
             )
             .disabled(store.isSubmitting)
@@ -115,6 +119,7 @@ struct HomeActiveSleepStrip: View {
             HomeLiveMoreButton(
                 label: l10n.liveTimerMoreOptionsLabel,
                 palette: palette,
+                minSize: buttonHeight,
                 action: onOpenMore
             )
             .accessibilityIdentifier("home.timer.sleep.more")
@@ -122,10 +127,11 @@ struct HomeActiveSleepStrip: View {
     }
 }
 
-/// Shared `48 × 48 pt` `•••` button for Home's live timer rows (`CALM-UX-003` REQ-2).
+/// Shared `•••` button for Home's live timer rows (`48 × 48 pt` standard, `44 × 44 pt` compact dual; `CALM-UX-003` REQ-2).
 struct HomeLiveMoreButton: View {
     let label: String
     let palette: NurseryPalette
+    var minSize: CGFloat = 48
     let action: () -> Void
 
     @Environment(\.displayScale) private var displayScale
@@ -137,7 +143,7 @@ struct HomeLiveMoreButton: View {
             Image(systemName: "ellipsis")
                 .font(.headline.weight(.semibold))
                 .foregroundStyle(palette.primaryText)
-                .frame(minWidth: 48, minHeight: 48)
+                .frame(minWidth: minSize, minHeight: minSize)
                 .background(shape.fill(fill))
                 .overlay(
                     shape.strokeBorder(palette.border.opacity(0.65), lineWidth: 1 / max(displayScale, 1))

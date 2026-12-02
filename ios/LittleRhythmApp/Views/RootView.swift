@@ -116,12 +116,20 @@ public struct RootView: View {
     }
 
     private var mainShell: some View {
-        let tabMotion = MotionResolver.resolve(.tab, reduceMotion: reduceMotion, clock: store.clock)
+        let tabTransition = MotionResolver.resolveTabContentTransition(reduceMotion: reduceMotion, clock: store.clock)
+        let contentTransition: AnyTransition =
+            tabTransition.isAsymmetric
+            ? .asymmetric(
+                insertion: .opacity.animation(
+                    .easeOut(duration: tabTransition.incomingDurationSeconds)
+                        .delay(tabTransition.incomingDelaySeconds)),
+                removal: .opacity.animation(.easeOut(duration: tabTransition.outgoingDurationSeconds))
+            ) : .opacity
         return RitamFloatingChromeContainer {
             VStack(spacing: 0) {
                 selectedTabView
-                    .id(store.selectedTab).transition(.opacity)
-                    .animation(tabMotion.animation, value: store.selectedTab)
+                    .id(store.selectedTab).transition(contentTransition)
+                    .animation(.easeOut(duration: tabTransition.totalDurationSeconds), value: store.selectedTab)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .onPreferenceChange(HomePinnedDockHeightKey.self) { homePinnedDockHeight = $0 }
                     .overlay(alignment: .bottom) {
@@ -138,7 +146,7 @@ public struct RootView: View {
         NavigationStack {
             switch store.selectedTab {
             case .home:
-                notebookNavigationChrome(title: "", inlineTitle: true) {
+                homeNavigationChrome {
                     HomeView(
                         store: store, palette: palette, isCaptureSheetOpen: activeCaptureSheet != nil,
                         onOpenCapture: openCapture, onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
@@ -195,24 +203,42 @@ extension RootView {
     }
 
     @ViewBuilder
+    private var inlineErrorBanner: some View {
+        if let errorMessage = store.lastErrorMessage {
+            InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
+                store.dismissError()
+            }
+            .padding(.horizontal, NotebookSpacing.screenInset)
+            .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.xxs)
+            .background(palette.background)
+        }
+    }
+
+    @ViewBuilder
+    private func homeNavigationChrome<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        let base = VStack(spacing: 0) {
+            inlineErrorBanner
+            content()
+        }
+        #if os(iOS)
+        base.toolbar(.hidden, for: .navigationBar)
+        #else
+        base
+        #endif
+    }
+
+    @ViewBuilder
     private func notebookNavigationChrome<Content: View>(
-        title: String, inlineTitle: Bool = false, @ViewBuilder content: () -> Content
+        title: String, @ViewBuilder content: () -> Content
     ) -> some View {
         let base = VStack(spacing: 0) {
-            if let errorMessage = store.lastErrorMessage {
-                InlineErrorBanner(message: errorMessage, closeTitle: l10n.closeAction, palette: palette) {
-                    store.dismissError()
-                }
-                .padding(.horizontal, NotebookSpacing.screenInset)
-                .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.xxs)
-                .background(palette.background)
-            }
+            inlineErrorBanner
             content()
         }
         .navigationTitle(title)
         .toolbar { ToolbarItemGroup(placement: trailingToolbarPlacement) { trailingToolbarItems } }
         #if os(iOS)
-        base.navigationBarTitleDisplayMode(inlineTitle ? .inline : .large)
+        base.navigationBarTitleDisplayMode(.large)
             .toolbarBackground(palette.background, for: .navigationBar)
         #else
         base
@@ -295,16 +321,6 @@ extension RootView {
     }
 
     private var privacyShieldOverlay: some View {
-        ZStack {
-            palette.background.ignoresSafeArea()
-            VStack(spacing: NotebookSpacing.sm) {
-                Image(systemName: "moon.stars").font(.title2.weight(.regular)).symbolRenderingMode(.hierarchical)
-                    .imageScale(.large).foregroundStyle(palette.accent).accessibilityHidden(true)
-                Text(l10n.appName).titleRounded(.title2).foregroundStyle(palette.primaryText)
-                Text(l10n.privacyShieldSubtitle).font(.subheadline).foregroundStyle(palette.secondaryText)
-            }
-            .padding(NotebookSpacing.lg)
-        }
-        .accessibilityElement(children: .combine)
+        RootPrivacyShieldOverlay(l10n: l10n, palette: palette)
     }
 }
