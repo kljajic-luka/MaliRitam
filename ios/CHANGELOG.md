@@ -14,6 +14,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The running sleep timer on Početna now says "Završi san" / "End sleep" to match the sleep pad below, and all three Danas tiles now use consistent sentence-case labels ("Spavanje", "Hranjenje"/"Hranjenja", "Mokra pelena"/"Mokre pelene"/"Mokrih pelena").
 - Saving or undoing a log on Početna now updates the hero readout, Danas tiles, and "Poslednji zapisi" list together without value lag, blank frames, or rows sliding over the section header.
 - When both nursing and sleep timers run at the same time on Početna, the live timer card now uses a compact dual-timer layout so the Danas summary tiles stay visible above the quick-log pads.
+- Switching between tabs now fades the outgoing screen out before the next screen fades in, avoiding brief double-exposed layouts while preserving the 160 ms Reduce Motion crossfade.
 
 ### Changed
 - New installs now enable automatic Night hours (21:00–06:29) by default so Home keeps the dark night look after a night-time welcome; the header moon/sun toggle still overrides it, and existing installs keep their saved choice (`Founder Decision #23`, amends `ADR-027`).

@@ -116,12 +116,20 @@ public struct RootView: View {
     }
 
     private var mainShell: some View {
-        let tabMotion = MotionResolver.resolve(.tab, reduceMotion: reduceMotion, clock: store.clock)
+        let tabTransition = MotionResolver.resolveTabContentTransition(reduceMotion: reduceMotion, clock: store.clock)
+        let contentTransition: AnyTransition =
+            tabTransition.isAsymmetric
+            ? .asymmetric(
+                insertion: .opacity.animation(
+                    .easeOut(duration: tabTransition.incomingDurationSeconds)
+                        .delay(tabTransition.incomingDelaySeconds)),
+                removal: .opacity.animation(.easeOut(duration: tabTransition.outgoingDurationSeconds))
+            ) : .opacity
         return RitamFloatingChromeContainer {
             VStack(spacing: 0) {
                 selectedTabView
-                    .id(store.selectedTab).transition(.opacity)
-                    .animation(tabMotion.animation, value: store.selectedTab)
+                    .id(store.selectedTab).transition(contentTransition)
+                    .animation(.easeOut(duration: tabTransition.totalDurationSeconds), value: store.selectedTab)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .onPreferenceChange(HomePinnedDockHeightKey.self) { homePinnedDockHeight = $0 }
                     .overlay(alignment: .bottom) {
