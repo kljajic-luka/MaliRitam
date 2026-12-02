@@ -142,10 +142,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let readScienceButton = app.buttons["Pročitaj u Nauka"]
         if readScienceButton.waitForExistence(timeout: 2) {
             tapScrollingIfNeeded(readScienceButton, in: app)
-            let backButton = app.navigationBars.buttons.element(boundBy: 0)
-            if backButton.waitForExistence(timeout: 3) {
-                backButton.tap()
-            }
+            tapNavigationBackButton(in: app)
         } else {
             app.buttons["primary.tab.science"].tap()
         }
@@ -164,9 +161,9 @@ final class LittleRhythmAppUITests: XCTestCase {
             tapScrollingIfNeeded(firstArticle, in: app)
             let reader = app.descendants(matching: .any)["nauka.reader.fenton"].firstMatch
             XCTAssertTrue(reader.waitForExistence(timeout: 5))
+            waitForAnimationsToSettle(seconds: 0.7)
             try auditAccessibility(app, screen: "nauka.reader")
-            let backButton = app.navigationBars.buttons.element(boundBy: 0)
-            if backButton.exists { backButton.tap() }
+            tapNavigationBackButton(in: app)
         }
 
         let ritamTab = app.buttons["primary.tab.rhythm"]
@@ -184,6 +181,7 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         let rowMenu = app.buttons["zapisi.row.menu"].firstMatch
         XCTAssertTrue(rowMenu.waitForExistence(timeout: 5))
+        waitForAnimationsToSettle(seconds: 0.7)
         try auditAccessibility(app, screen: "zapisi")
         rowMenu.tap()
         XCTAssertTrue(app.buttons["Izmeni"].firstMatch.waitForExistence(timeout: 5))
@@ -267,6 +265,16 @@ final class LittleRhythmAppUITests: XCTestCase {
         expectation(for: hittable, evaluatedWith: target)
         waitForExpectations(timeout: 5)
         target.tap()
+    }
+
+    private func tapNavigationBackButton(in app: XCUIApplication, timeout: TimeInterval = 3) {
+        let backPredicate = NSPredicate(
+            format: "identifier IN {'BackButton', 'Back'} OR label IN {'Back', 'Nazad', 'Nauka', 'Science'}"
+        )
+        let backButton = app.navigationBars.buttons.matching(backPredicate).firstMatch
+        if backButton.waitForExistence(timeout: timeout) {
+            backButton.tap()
+        }
     }
 
     private func waitForAnimationsToSettle(seconds: TimeInterval = 0.7) {
