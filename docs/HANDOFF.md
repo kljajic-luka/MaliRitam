@@ -16,6 +16,7 @@
 
 - **PASS (Linux):** `./scripts/check.sh --base origin/main`, `python3 scripts/ci/test-release-tools.py`, `ruby -ryaml`, `bash -n` on the new step script, frame strips on synthetic and real recordings.
 - **Codemagic `ios-screenshots` `6b0fca42`:** 8 recordings + strips produced; journeys 01, 03, 04, 05, 07, 08 pass; 02 (Nauka audit during tab fade) and 06 (stale Back tap) red, test-only (backlog PR #6). Strips from this run had the stale-frame bug, fixed and re-run as `6b0fd37b`.
+- **Codemagic `ios-screenshots` `6b0fd37b` (on `6789a2a`):** strips correct and time-stamped on the Mac runner (Pillow labels); 01, 04, 05, 07, 08 pass; 02 and 06 red as above; 03 red this time on the known intermittent audit flag on the `Zapisi` tab label (green in `6b0fca42`). Night → Day switch after the 03:17 welcome reproduced.
 - **BLOCKED (needs device):** haptics, mascot feel, Lock Screen / Tinted / StandBy (founder iPhone checklist). **BLOCKED (no Mac — iPad/iPhone only):** Instruments rig RAM.
 
 ## Open External & Device Gates (unchanged)
