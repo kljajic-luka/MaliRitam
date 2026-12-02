@@ -53,13 +53,14 @@ def has_drawtext() -> bool:
     return re.search(r"\sdrawtext\s", filters) is not None
 
 
-def label_filter(font: str | None, text: str) -> str:
+def label_filter(font: str | None) -> str:
+    """drawtext that stamps each frame with its own time, e.g. "27.3 s"."""
     if not font:
         return ""
-    safe = text.replace(":", r"\:")
+    stamp = r"%{eif\:floor(t)\:d}.%{eif\:mod(floor(t*10)\,10)\:d} s"
     return (
-        f",drawtext=fontfile='{font}':text='{safe}':x=8:y=8:fontsize=20:"
-        "fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=6"
+        f",drawtext=fontfile='{font}':text='{stamp}':x=8:y=h-th-14:fontsize=22:"
+        "fontcolor=white:box=1:boxcolor=black@0.85:boxborderw=6"
     )
 
 
@@ -74,13 +75,45 @@ def duration_of(video: Path) -> float:
         return 0.0
 
 
-def extract_frame(video: Path, at: float, dest: Path, font: str | None) -> bool:
-    vf = f"scale={FRAME_WIDTH}:-2" + label_filter(font, f"{at:.1f} s")
+def decode_frames(video: Path, selector: str, dest: Path, font: str | None) -> list[tuple[float, Path]]:
+    """One full decode pass (no input seeking: Simulator recordings are sparse, variable-rate
+    H.264, and fast seeks return stale frames). Returns (time, png) for every selected frame."""
+    dest.mkdir(parents=True, exist_ok=True)
     res = run([
-        "ffmpeg", "-v", "error", "-y", "-ss", f"{at:.3f}", "-i", str(video),
-        "-frames:v", "1", "-vf", vf, str(dest),
+        "ffmpeg", "-hide_banner", "-y", "-i", str(video), "-vf",
+        f"{selector},showinfo,scale={FRAME_WIDTH}:-2{label_filter(font)}",
+        "-fps_mode", "vfr", str(dest / "f_%04d.png"),
     ])
-    return res.returncode == 0 and dest.exists()
+    times = [float(m.group(1)) for m in SHOWINFO_PTS.finditer(res.stderr)]
+    files = sorted(dest.glob("f_*.png"))
+    frames = list(zip(times, files))
+    if not font:
+        stamp_with_pillow(frames)
+    return frames
+
+
+def stamp_with_pillow(frames: list[tuple[float, Path]]) -> None:
+    """Fallback when ffmpeg lacks drawtext (Homebrew's build on Codemagic): label with Pillow
+    if it is installed, otherwise leave frames unlabelled (times stay in strips.json)."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return
+    try:
+        font = ImageFont.load_default(size=22)
+    except TypeError:  # Pillow < 10.1
+        font = ImageFont.load_default()
+    for at, path in frames:
+        with Image.open(path) as source:
+            image = source.convert("RGB")
+        draw = ImageDraw.Draw(image)
+        text = f"{at:.1f} s"
+        left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+        width, height = right - left, bottom - top
+        y = image.height - height - 20
+        draw.rectangle((2, y - 6, 2 + width + 12, y + height + 8), fill=(0, 0, 0))
+        draw.text((8 - left, y - top), text, fill=(255, 255, 255), font=font)
+        image.save(path)
 
 
 def tile(frames: list[Path], columns: int, rows: int, dest: Path) -> bool:
@@ -97,19 +130,6 @@ def tile(frames: list[Path], columns: int, rows: int, dest: Path) -> bool:
     return res.returncode == 0 and dest.exists()
 
 
-def change_times(video: Path) -> list[float]:
-    res = run([
-        "ffmpeg", "-hide_banner", "-i", str(video), "-vf",
-        f"fps={CHANGE_SAMPLE_FPS},select='gt(scene,{CHANGE_THRESHOLD})',showinfo",
-        "-f", "null", "-",
-    ])
-    times = [float(m.group(1)) for m in SHOWINFO_PTS.finditer(res.stderr)]
-    if len(times) > CHANGE_MAX_FRAMES:
-        step = len(times) / CHANGE_MAX_FRAMES
-        times = [times[int(i * step)] for i in range(CHANGE_MAX_FRAMES)]
-    return times
-
-
 def strip_video(video: Path, out: Path, font: str | None) -> dict[str, object] | None:
     duration = duration_of(video)
     if duration < 0.5:
@@ -119,30 +139,31 @@ def strip_video(video: Path, out: Path, font: str | None) -> dict[str, object] |
     entry: dict[str, object] = {"video": video.name, "duration_s": round(duration, 2)}
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        overview_times = [(i + 0.5) * duration / OVERVIEW_FRAMES for i in range(OVERVIEW_FRAMES)]
-        frames = [work / f"o_{i:02d}.png" for i in range(OVERVIEW_FRAMES)]
-        ok = [f for t, f in zip(overview_times, frames) if extract_frame(video, t, f, font)]
-        rows = -(-len(ok) // OVERVIEW_COLUMNS)
-        if tile(ok, OVERVIEW_COLUMNS, max(rows, 1), out / f"{stem}-overview.png"):
+        # fps holds the last frame through static stretches; frame k sits at k * half. Odd k are
+        # the midpoints of OVERVIEW_FRAMES equal slices.
+        half = duration / (2 * OVERVIEW_FRAMES)
+        overview = decode_frames(video, f"fps=fps=1/{half:.5f}", work / "overview", font)[1::2][:OVERVIEW_FRAMES]
+        rows = -(-len(overview) // OVERVIEW_COLUMNS)
+        if tile([f for _, f in overview], OVERVIEW_COLUMNS, max(rows, 1), out / f"{stem}-overview.png"):
             entry["overview"] = f"{stem}-overview.png"
-            entry["overview_times_s"] = [round(t, 2) for t in overview_times]
+            entry["overview_times_s"] = [round(t, 2) for t, _ in overview]
 
-        times = change_times(video)
+        changes = decode_frames(
+            video, f"fps={CHANGE_SAMPLE_FPS},select='gt(scene,{CHANGE_THRESHOLD})'", work / "changes", font,
+        )
+        if len(changes) > CHANGE_MAX_FRAMES:
+            stride = len(changes) / CHANGE_MAX_FRAMES
+            changes = [changes[int(i * stride)] for i in range(CHANGE_MAX_FRAMES)]
         per_page = CHANGE_COLUMNS * CHANGE_ROWS
         pages: list[str] = []
-        for page_index in range(0, len(times), per_page):
-            page_times = times[page_index:page_index + per_page]
-            page_frames = []
-            for offset, at in enumerate(page_times):
-                dest = work / f"c_{page_index + offset:04d}.png"
-                if extract_frame(video, at, dest, font):
-                    page_frames.append(dest)
-            rows = -(-len(page_frames) // CHANGE_COLUMNS)
+        for page_index in range(0, len(changes), per_page):
+            page = [f for _, f in changes[page_index:page_index + per_page]]
+            rows = -(-len(page) // CHANGE_COLUMNS)
             name = f"{stem}-changes-{page_index // per_page + 1:02d}.png"
-            if tile(page_frames, CHANGE_COLUMNS, max(rows, 1), out / name):
+            if tile(page, CHANGE_COLUMNS, max(rows, 1), out / name):
                 pages.append(name)
         entry["changes"] = pages
-        entry["change_times_s"] = [round(t, 2) for t in times]
+        entry["change_times_s"] = [round(t, 2) for t, _ in changes]
     return entry
 
 

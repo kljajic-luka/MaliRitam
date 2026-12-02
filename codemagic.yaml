@@ -237,6 +237,8 @@ workflows:
           if ! command -v ffmpeg >/dev/null 2>&1; then
             brew install ffmpeg || echo "WARN: ffmpeg install failed; frame strips will be skipped." >&2
           fi
+          # Homebrew's ffmpeg has no drawtext; Pillow stamps the frame times instead (optional).
+          python3 -m pip install --quiet --user pillow || echo "WARN: Pillow unavailable; strips stay unlabelled." >&2
           ./scripts/gen-xcodeproj.sh
       - name: Run recorded Simulator journeys, capture screenshots, videos & frame strips
         script: |
