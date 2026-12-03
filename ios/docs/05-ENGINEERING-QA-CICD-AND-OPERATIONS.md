@@ -105,7 +105,7 @@ flowchart LR
     PR["Pull Request -> main"] --> CM["Codemagic: ios-pr-check (mac_mini_m2)\nAuto on every PR (fast-pass docs/site-only)\nXcodeGen + Debug & Release build\nswift test --parallel (5 modules incl. RhythmBackup)\nSwiftLint strict + audit_copy_and_release.sh"]
     PR --> FastCore["GitHub Actions Tier 1 & 2 (Linux)\nCopy, Docs, Privacy, Hooks, Gitleaks\nLinux Core Swift 6 tests"]
     CM -. "Manual" .-> SimQA["Codemagic ios-screenshots\nVisual QA + MotionTour + performAccessibilityAudit()\nLabeled screenshots + per-journey recordings + frame strips"]
-    Main["main"] -. "Manual workflow_dispatch" .-> TF["GitHub testflight-upload.yml (macos-26, Xcode 26.6)\nSigned archive + binary audit + TestFlight upload"]
+    Main["main"] -. "Manual workflow_dispatch" .-> TF["GitHub testflight-upload.yml (xcode-27, Xcode 27.2)\nSigned archive + binary audit + TestFlight upload"]
 ```
 
 ### Codemagic Automatic PR Check (`codemagic.yaml` · `ios-pr-check`)
@@ -118,12 +118,13 @@ Per **`Founder Decision #20`**, every PR targeting `main` that touches `*.swift`
   3. `swift test --package-path ios/LittleRhythmCore --parallel` (all 5 modules including `RhythmBackup`).
   4. Strict SwiftLint on changed Swift files (`.swiftlint.yml` for `<= 400`-line files; `.swiftlint-safety.yml` for grandfathered `> 400`-line files).
   5. `./ios/scripts/audit_copy_and_release.sh` (bilingual copy/privacy lint, `plutil -lint`, `LittleRhythmCoreCLIHarness`, unsigned `Release` iOS Simulator compile, and `ZERO_LEAKS` + `PrivacyInfo.xcprivacy` binary audit).
-- **Pinned Xcode (`ADR-035`):** `ios-pr-check` and `ios-screenshots` pin the same Xcode as `.github/workflows/testflight-upload.yml` (currently `26.6`), so the PR gate compiles exactly what ships. The manual `ios-xcode-latest-probe` workflow checks `main` against Codemagic's newest Xcode before the pin moves.
+- **Pinned Xcode (`ADR-035`, `ADR-038`):** `ios-pr-check` and `ios-screenshots` pin the same Xcode as `.github/workflows/testflight-upload.yml` and GitHub Tier 3 (currently `27.2` on GitHub's `xcode-27` image), so the PR gate compiles exactly what ships; `scripts/ci/test-release-tools.py` fails on drift. The manual `ios-xcode-latest-probe` workflow checks `main` against Codemagic's newest Xcode before the pin moves.
+- **Codemagic billing off (`FD #20` note):** while Codemagic reports `BILLING_NOT_ENABLED`, the evidence for a Swift/build PR is one manual GitHub Tier 3 run on the exact head SHA; any merge override stays the Product Owner's call.
 - **Manual visual QA:** `ios-screenshots` in `codemagic.yaml` remains strictly manual (no `triggering:` block) to preserve macOS build minutes. It builds once, then runs 9 visual-QA, motion-tour, flow, AX5, and mascot-memory journeys, each with its own Simulator screen recording and test-results JSON (`logs/journeys.tsv` lists pass/fail per journey); `scripts/ci/frame_strips.py` turns every recording into time-stamped frame strips (`strips/`).
 - **Hedgehog rig RAM CI gate (Audit v2 row 8, spec §7):** Journey `09-mascot-memory` runs `MascotMemoryUITests` (`XCTMemoryMetric` on steady-state Home with the animated hedgehog rig vs. `-UIAccessibilityReduceMotionEnabled 1`), and `scripts/ci/check_mascot_memory.py` enforces `animated_peak_mb - reduce_motion_peak_mb <= 12.0` (saving `qa-artifacts/logs/mascot-memory.json`). This is the founder-accepted CI substitute for the Mac Instruments rig RAM check while no MacBook is available.
 
 ### Minute Budget Split (`ADR-035`)
-- **GitHub Actions (3,000 included min/month, macOS billed 10×):** Linux Tier 1–2 on PRs (no `push: main` runs; `cancel-in-progress: true`) plus the manual TestFlight release lane. Tier 3 (`macos-26`) is manual-only and skipped on PRs.
+- **GitHub Actions (3,000 included min/month, macOS billed 10×):** Linux Tier 1–2 on PRs (no `push: main` runs; `cancel-in-progress: true`) plus the manual TestFlight release lane. Tier 3 (`xcode-27`, Xcode `27.2`) is manual-only and skipped on PRs.
 - **Codemagic:** the per-PR macOS gate plus manual simulator QA. No macOS check runs on both services.
 
 ### CI Gate Rules (Mandatory for Merge)

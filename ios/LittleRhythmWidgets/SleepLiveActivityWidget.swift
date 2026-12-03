@@ -144,29 +144,43 @@ public struct SleepLiveActivityWidget: Widget {
     }
 
     private func lockScreenBanner(state: SleepActivityAttributes.ContentState, phase: LiveActivityPhase) -> some View {
+        LiveActivityHostReader { isStandBy in
+            lockScreenRow(state: state, phase: phase, isStandBy: isStandBy)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: CGFloat(SleepLiveActivityLayout.maxLockScreenHeight))
+        .activityBackgroundTint(SleepLivePalette.background)
+        .activitySystemActionForegroundColor(SleepLivePalette.primaryText)
+    }
+
+    /// StandBy (`ADR-038`, Spec §6.6): no hedgehog, larger bold numbers; Night ink tint fills edge to edge.
+    private func lockScreenRow(
+        state: SleepActivityAttributes.ContentState, phase: LiveActivityPhase, isStandBy: Bool
+    ) -> some View {
         let locale = state.appLocale
         let cap: DynamicTypeSize = phase == .calmFinal ? .xLarge : .xxxLarge
-        return SleepAdaptiveActionRow(locale: locale, compactButton: false, showMascot: true, maxTypeSize: cap) {
+        let showMascot = isStandBy ? LiveActivitySurfaceLayout.standByShowsMascot : true
+        return SleepAdaptiveActionRow(
+            locale: locale, compactButton: false, showMascot: showMascot, maxTypeSize: cap
+        ) {
             if phase == .live {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(SleepLockScreenText.neutralBanner(startedClockText: state.startedClockText, locale: locale))
                         .font(.footnote.weight(.medium)).fontDesign(.rounded).monospacedDigit()
                         .foregroundStyle(SleepLivePalette.mutedText).lineLimit(1)
                     Text(timerInterval: state.safeTimerInterval, countsDown: false)
-                        .font(.title3.weight(.bold)).fontDesign(.rounded).monospacedDigit()
+                        .font((isStandBy ? Font.title : Font.title3).weight(.bold))
+                        .fontDesign(.rounded).monospacedDigit()
                         .contentTransition(.identity).foregroundStyle(SleepLivePalette.primaryText)
                         .multilineTextAlignment(.leading).lineLimit(1)
                 }
             } else {
                 SleepCalmFinalStack(
-                    state: state, locale: locale, headlineFont: .subheadline.weight(.semibold), spacing: 3
+                    state: state, locale: locale,
+                    headlineFont: isStandBy ? .headline.weight(.bold) : .subheadline.weight(.semibold), spacing: 3
                 )
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .frame(maxWidth: .infinity, maxHeight: CGFloat(SleepLiveActivityLayout.maxLockScreenHeight))
-        .activityBackgroundTint(SleepLivePalette.background)
-        .activitySystemActionForegroundColor(SleepLivePalette.primaryText)
     }
 
     private func sleepDynamicIsland(context: ActivityViewContext<SleepActivityAttributes>) -> DynamicIsland {
@@ -192,7 +206,11 @@ public struct SleepLiveActivityWidget: Widget {
         } compactLeading: {
             SleepLiveMascot(size: SleepLiveActivityLayout.compactMascotSize, label: title)
         } compactTrailing: {
-            compactTrailingView(state: state, phase: phase, locale: locale)
+            DynamicIslandWidthAdaptive {
+                compactTrailingView(state: state, phase: phase, locale: locale)
+            } limited: {
+                limitedWidthTrailing(state: state, phase: phase, locale: locale)
+            }
         } minimal: {
             SleepLiveMascot(size: SleepLiveActivityLayout.minimalMascotSize, label: minimalLabel)
         }
@@ -232,6 +250,27 @@ public struct SleepLiveActivityWidget: Widget {
                 .font(.subheadline.weight(.semibold)).fontDesign(.rounded).monospacedDigit()
                 .foregroundStyle(SleepLivePalette.accent).lineLimit(1).dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .accessibilityLabel(text)
+        }
+    }
+
+    /// iOS 27 landscape / two activities (`ADR-038`): the ticking timer cannot fit the 28 pt circle,
+    /// so live shows a moon glyph (the expanded view keeps the timer) and the calm final card keeps "8 h+".
+    @ViewBuilder
+    private func limitedWidthTrailing(
+        state: SleepActivityAttributes.ContentState, phase: LiveActivityPhase, locale: AppLocale
+    ) -> some View {
+        if phase == .live {
+            let spoken = SleepLiveActivityCopy.liveStartedBanner(
+                startedClockText: state.startedClockText, locale: locale
+            )
+            LimitedWidthGlyph(systemName: "moon.zzz.fill", color: SleepLivePalette.accent, spokenLabel: spoken)
+        } else {
+            Text(SleepLiveActivityCopy.compactOverEightHours(locale: locale))
+                .font(.caption2.weight(.bold)).fontDesign(.rounded).monospacedDigit()
+                .foregroundStyle(SleepLivePalette.accent).lineLimit(1).minimumScaleFactor(0.6)
+                .accessibilityLabel(
+                    SleepLiveActivityCopy.calmFinalHeadline(startedClockText: state.startedClockText, locale: locale)
+                )
         }
     }
 

@@ -4,11 +4,13 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ## [Unreleased]
 ### Added
+- On iOS 27, the sleep and nursing Live Activities fit the smaller Dynamic Island in landscape and with two activities (a moon, drop, side letter or pause sign instead of a ticking timer), and in StandBy they fill the screen in night ink with larger numbers and no hedgehog.
 - At night, Nauka source links and the Settings safe-sleep links open a dark in-app card first, so Safari, which may be bright, opens only when chosen.
 - The manual Simulator QA run now records every test journey on video and turns each recording into time-stamped frame strips, so motion can be reviewed on an iPad (premium audit v2).
 - The manual Simulator QA run now measures the animated hedgehog's memory overhead against Reduce Motion (`XCTMemoryMetric`) and fails if it exceeds the 12 MB budget, replacing the Mac-only Instruments check (premium audit v2).
 
 ### Changed
+- TestFlight builds and the macOS checks now use Xcode 27.2 (iOS 27 SDK) on GitHub's Xcode 27 machines, and CI fails if the three Xcode pins ever differ (`ADR-038`); the macOS check now still runs the app builds when a core test fails.
 - At night, Početna shows the time of the last feed ("Poslednje hranjenje · 02:14") instead of a ticking counter.
 - Pressing a log pad no longer adds its own small tick on top of the "saved" vibration, and "undone" now feels like one soft tap, clearly different from "saved".
 - The hedgehog blinks at more natural, irregular intervals, blinks less at night, and nods only once when several logs are saved in quick succession.

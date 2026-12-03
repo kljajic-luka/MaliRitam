@@ -152,6 +152,9 @@ Unchanged structure; article body in New York 17 pt; reader-hedgehog empty state
 - Expanded/Lock: the hedgehog (≤ 120 px asset), "Spava od 21:15", `Text(timerInterval:)`, a **Završi san** button (`.requiresAuthentication` stays). Height ≤ 160 pt, payload < 4 KB.
 - **8-hour rule:** iOS ends a Live Activity after 8 h. Before 7 h 45 min, the app schedules an update to a **calm final card**: "Spava od 21:15 · više od 8 h · Tačno vreme vidiš u aplikaciji", with no ticking timer, where **Završi san** still works. The duration is always computed from the persisted start date. Pure phase logic lives in Core with tests (`< 7h45`, `≥ 7h45`, `≥ 8h`, across midnight and DST).
 
+- **iOS 27 limited width (`ADR-038`):** when `isDynamicIslandLimitedInWidth` is true (landscape, iPhone Duo, two activities), compact and minimal views fit a 28 pt circle: the hedgehog stays leading and the trailing timer becomes a moon glyph ("8 h+" on the calm final card), with the spoken "Spava od 21:15" kept. The nursing activity shows a drop plus the side initial or a pause glyph.
+- **StandBy (`ADR-038`):** the Lock Screen view is shown scaled up without the container background, with the Night ink tint edge to edge, no hedgehog, and a larger bold timer.
+
 ### 6.6 Widgets & StandBy
 - Small: "Od hranjenja" + hedgehog + a 1-tap Hranjenje intent. Small (sleep running): "Spava 0:42 · od 13:20" + Završi san. Medium: 3 counts + 3 intent pads.
 - **Tinted/Clear:** the hedgehog becomes a single-colour silhouette (a dedicated template asset, `.widgetAccentedRenderingMode`), never a white blob.

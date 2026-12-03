@@ -206,13 +206,16 @@ jobs:
   # Codemagic `ios-screenshots` (the former GitHub Tier 4 duplicated it at 10× the cost).
   # =========================================================================
   ios-pr-verification:
-    name: "Tier 3: Core Tests, SwiftLint & Release Isolation (macOS-26)"
+    name: "Tier 3: Core Tests, SwiftLint & Release Isolation (Xcode 27)"
     needs: [fast-guardrails, security-and-format]
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-26
+    # FD #25 part 2: GitHub's `xcode-27` image (Xcode 27 is not on `macos-26`). Keep XCODE_APP equal to
+    # testflight-upload.yml and `xcode:` in codemagic.yaml so the gate compiles what ships (ADR-035, ADR-038).
+    runs-on: xcode-27
     timeout-minutes: 25
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      XCODE_APP: /Applications/Xcode_27.2.app
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -220,18 +223,25 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Select pinned Xcode 26.6 & log exact toolchain versions
+      - name: Select pinned Xcode 27.2 & log exact toolchain versions
         run: |
-          if [[ -d "/Applications/Xcode_26.6.app" ]]; then
-            sudo xcode-select -s "/Applications/Xcode_26.6.app"
+          if [[ ! -d "$XCODE_APP" ]]; then
+            echo "ERROR: pinned $XCODE_APP is missing on this runner image; installed:" >&2
+            ls -d /Applications/Xcode*.app >&2 || true
+            exit 1
           fi
+          sudo xcode-select -s "$XCODE_APP"
           xcodebuild -version
           swift --version
 
       - name: Ensure Metal Toolchain (separate Xcode 26+ download; needed for PaperGrain.metal)
         run: xcodebuild -downloadComponent MetalToolchain
 
+      # One paid macOS run must show every result: a red test step no longer skips the builds and audits
+      # below; "Fail job if Core tests failed" still turns the job red at the end (ADR-038).
       - name: Run full LittleRhythmCore Swift 6 tests (all 5 modules incl. RhythmBackup)
+        id: core_tests
+        continue-on-error: true
         working-directory: ios/LittleRhythmCore
         run: swift test --parallel
 
@@ -306,17 +316,27 @@ jobs:
         working-directory: ios
         run: ./scripts/audit_copy_and_release.sh
 
+      - name: Fail job if Core tests failed
+        if: steps.core_tests.outcome != 'success'
+        env:
+          CORE_TESTS_OUTCOME: ${{ steps.core_tests.outcome }}
+        run: |
+          echo "::error::LittleRhythmCore swift test outcome: ${CORE_TESTS_OUTCOME} (see the test step log)."
+          exit 1
+
       - name: Tier 3 Summary
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
+          CORE_TESTS_OUTCOME: ${{ steps.core_tests.outcome }}
         run: |
           # Single-quoted lines: backticks inside double quotes would re-execute the commands.
           {
-            printf '%s\n' '### Tier 3: iOS Verification (`macos-26` / Xcode 26.6)'
+            printf '%s\n' '### Tier 3: iOS Verification (`xcode-27` / Xcode 27.2)'
             printf '%s\n' "- Job status: **${JOB_STATUS}**"
             printf '%s\n' '- `xcodegen` project generation + 3-config isolation'
             printf '%s\n' '- `swift test --parallel` (`LittleRhythmCore`)'
+            printf '%s\n' "- Core tests outcome: **${CORE_TESTS_OUTCOME}**"
             printf '%s\n' '- Unsigned `Debug` / `BetaSynthetic` simulator builds'
             printf '%s\n' '- `audit_copy_and_release.sh` (`ZERO_LEAKS` in Release)'
           } >> "$GITHUB_STEP_SUMMARY"

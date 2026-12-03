@@ -101,7 +101,7 @@ Open your GitHub repository in iPad Safari -> **Settings -> Secrets and variable
 > **Save a safe offline copy** of `dist.key`, `apple-dist.p12`, and `AuthKey_<KEY_ID>.p8` in your personal password manager or encrypted iPad Files folder, then clear clipboard history once secrets are saved.
 
 ### 1.5 Trigger Build #1 & Install on Your iPhone (1 Tap)
-1. Ensure GitHub Actions billing/quota is available (CI runs on a `$0` budget with macOS verification tiers manual-only; each TestFlight upload runs on `macos-26`).
+1. Ensure GitHub Actions billing/quota is available (CI runs on a `$0` budget with macOS verification tiers manual-only; each TestFlight upload runs on GitHub's `xcode-27` image with Xcode `27.2`, `ADR-038`).
 2. When you approve the upload after Apple Developer enrollment completes, **Build #1 is cut directly from `main`** (typically tagged `v1.0.0-beta.1` on `main` via `./scripts/release.sh` — never from a separate freeze branch). In iPad Safari, open **GitHub -> Actions -> `TestFlight Cloud Upload (Mac-Free iPad Pipeline)` -> Run workflow**:
    - Use workflow from: **`main`** (or select a `v*` tag such as `v1.0.0-beta.1` directly)
    - `release_tag`: enter **`v1.0.0-beta.1`** when running from `main` against a release tag *(or leave blank to build `main` / the selected tag directly)*

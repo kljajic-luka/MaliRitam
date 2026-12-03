@@ -30,7 +30,7 @@ At 3 a.m., premium mostly means what the app leaves out: no bright flash, no sur
 | One causal save moment | Save haptic and Undo pill already land in the same step on every save path; by day the pad press tick doubled up with the save | **Done:** press tick retired + lint guard (`ADR-037` §3) |
 | Distinct undo feel | `undoSoft` had the same two-tap shape as `logCommit` | **Done:** single soft tap (`ADR-037` §3) |
 | Hedgehog more random, more still | Uniform 3.8–7.2 s, 15% doubles, no witness cap | **Done:** `ADR-037` §4 |
-| iOS 27 Live Activity (`isDynamicIslandLimitedInWidth`, StandBy tint) | Not used; release and PR builds are pinned to Xcode 26.6 | **Next mission** (`FD #25` part 2) |
+| iOS 27 Live Activity (`isDynamicIslandLimitedInWidth`, StandBy tint) | Built on Xcode 27.2 (`ADR-038`): 28 pt limited-width glyphs, StandBy edge-to-edge Night ink with large numbers | **Done in code** (`FD #25` part 2); device look `BLOCKED (needs TestFlight on iPhone)` |
 | Liquid Glass slider (ultraclear ↔ tinted) check | Needs iOS 27 device/Simulator | `BLOCKED (needs TestFlight on iPhone)` |
 | Differentiate Without Color on the Ritam ring | Not reviewed in this PR | Deferred to B1.x |
 | Icon Composer 2 rebuild, extra-large widget | New surfaces | Post-pilot |
