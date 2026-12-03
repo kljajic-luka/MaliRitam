@@ -57,6 +57,7 @@ Send individually or in a small closed group (replace `<TESTFLIGHT_PUBLIC_LINK>`
 
 Because Mali Ritam has **zero analytics SDKs** (`Data Not Collected`), live observation is how we catch Day-1 friction (`ios/GLAVNI_KOMPAS.md` §3):
 
+- **Recruitment rule (`FD #25`):** Across Wave 1 + Wave 2, include **at least 2 two-parent households** where both parents care for the baby at night, so the lack of partner sync (planned for `v1.1`) is tested honestly rather than guessed.
 - **Privacy rule:** Use **synthetic sample entries** during the 10-minute session (no real baby name or `Dnevna nega` notes on screen; do not record screens with personal data).
 - **Golden rule of silence:** Ask the mom to think aloud and **do not jump in to explain** when she pauses. Any hesitation `> 5 seconds` is an exact friction point to log anonymously.
 - **5 tasks (~10 min total):**
@@ -72,19 +73,21 @@ Because Mali Ritam has **zero analytics SDKs** (`Data Not Collected`), live obse
 
 Keep check-ins warm, brief (2–3 minutes via Viber/WhatsApp voice or text), and **non-leading**:
 
-### Day-7 Check-In (6 short questions)
+### Day-7 Check-In (7 short questions)
 1. **3 a.m. reality:** *Kako ti je bilo beleženje hranjenja, pelene ili spavanja noću, jednom rukom? Da li je nešto trajalo predugo ili smetalo očima?*
 2. **Instant clarity:** *Da li te je neki ekran, dugme ili izraz zbunio na prvi pogled?*
 3. **Ritam intent (`FD #14` #6 — NEVER ask "Do you compare days?"):** *Kad si poslednji put otvorila `Ritam`, šta si tražila?* *(Follow up only if she mentions the ring/strip: „Da li ti je 24-časovni krug i spisak 7 dana odmah bio jasan?”)*
 4. **Multi-caregiver check (`FD #14` #6):** *Da li je još neko (partner, baka, dadilja) ove nedelje trebalo da zabeleži ili proveri bebin dan? Kako ste to rešili?*
 5. **Reassurance (`FD #16`):** *Da li te je aplikacija smirila? Postoji li neki broj za koji si poželela da ti neko objasni „da li je ovo u redu?“*
 6. **One thing to fix:** *Ako bismo sutra smeli da popravimo samo jednu sitnicu za tebe, šta bi to bilo?*
+7. **Night surprises (`FD #25` night polish):** *Da li te je aplikacija noću ikada iznenadila — svetlom, vibracijom ili nečim što se pomerilo?*
 
-### Day-21 Final Check-In (5 short questions)
+### Day-21 Final Check-In (6 short questions)
 1. **3 a.m. keeper & recommendation (`FD #13` #6):** *Da li i dalje beležiš i da li bi nastavila da koristiš Mali Ritam u 3 ujutru i preporučila ga drugarici koja dobija bebu? Zašto da ili zašto ne?*
 2. **Ritam after 3 weeks (`FD #14` #6):** *Kad si poslednji put otvorila `Ritam`, šta si tražila i da li ti je ekran odmah odgovorio na to?*
 3. **Family sharing (`Za smenu` / `Za pregled` / `Razglednica`):** *Da li si delila `Za smenu`, `Za pregled` ili `Dnevnu razglednicu` — i kako je reagovao partner, baka ili pedijatar?*
 4. **Future multi-device pulse (no PII):** *Ako još neko prati bebine unose pored tebe, koji telefon koristi (iPhone ili Android)?*
+4a. **Partner sync weight (`FD #25`, two-parent households only):** *Da li ste poželeli da i drugi roditelj na svom telefonu vidi iste unose? Koliko bi vam to značilo, od 1 (nimalo) do 5 (presudno)?*
 5. **Optional nursery-sensing gut check (`FD #21`):** *Kad bi aplikacija (100% lokalno na telefonu, bez slanja zvuka bilo gde) umela samo da zabeleži trenutak kad beba zaplače noću, da li bi ti to bilo umirujuće ili nametljivo?*
 
 ---

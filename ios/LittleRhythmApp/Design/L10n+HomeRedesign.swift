@@ -7,6 +7,12 @@ extension L10n {
     public var homeThemeSwitchToNightAction: String { pick("Prebaci na noćni izgled", "Switch to Night mode") }
     public var homeThemeSwitchToDayAction: String { pick("Prebaci na dnevni izgled", "Switch to Day mode") }
     public var homeHeroSinceFeedLabel: String { pick("Od hranjenja", "Since last feed") }
+    /// Night Calm hero label above the still clock time (proofreader flag `home.hero.nightLastFeed`).
+    public var homeHeroNightLastFeedLabel: String { pick("Poslednje hranjenje", "Last feed") }
+    /// VoiceOver sentence for the Night Calm hero, e.g. "Poslednje hranjenje u 02:14" / "Last feed at 02:14".
+    public func homeHeroNightLastFeedSentence(clock: String) -> String {
+        pick("Poslednje hranjenje u \(clock)", "Last feed at \(clock)")
+    }
     public var homeHeroSleepingTitle: String { pick("Spava", "Sleeping") }
     public var homeHeroBreastLabel: String { pick("Dojka", "Breast") }
     public var homeDanasSleepTileLabel: String { pick("Spavanje", "Sleep") }

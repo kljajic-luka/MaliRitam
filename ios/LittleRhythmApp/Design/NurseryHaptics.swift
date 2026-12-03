@@ -85,12 +85,6 @@ public final class NurseryHaptics {
         play(.undoSoft, enabled: enabled, clock: clock)
     }
 
-    /// Daytime-only subtle press-in tick reserved for the 3 primary Home bedside pads.
-    public func playPrimaryPadPressIn(enabled: Bool, clock: (any Clock)? = nil) {
-        guard enabled, !isNightCalm(clock: clock) else { return }
-        play(.selectTick, enabled: true, clock: clock)
-    }
-
     public func playSoftTick(enabled: Bool, clock: (any Clock)? = nil) {
         play(.selectTick, enabled: enabled, clock: clock)
     }

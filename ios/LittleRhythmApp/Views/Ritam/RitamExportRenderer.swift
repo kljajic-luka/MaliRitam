@@ -83,12 +83,16 @@ enum RitamExportRenderer {
 }
 
 #if canImport(UIKit)
+/// UIKit share sheet. `colorScheme` is applied explicitly (Night polish, `FD #25`): a UIKit controller presented from a
+/// SwiftUI sheet does not always inherit `preferredColorScheme`, and a white share sheet at 3 a.m. is a flash.
 struct ActivityShareSheet: UIViewControllerRepresentable {
     let items: [URL]
+    var colorScheme: ColorScheme?
     let onComplete: @MainActor () -> Void
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        controller.overrideUserInterfaceStyle = Self.interfaceStyle(for: colorScheme)
         let completion = onComplete
         controller.completionWithItemsHandler = { _, _, _, _ in
             Task { @MainActor in
@@ -98,7 +102,17 @@ struct ActivityShareSheet: UIViewControllerRepresentable {
         return controller
     }
 
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {
+        uiViewController.overrideUserInterfaceStyle = Self.interfaceStyle(for: colorScheme)
+    }
+
+    static func interfaceStyle(for colorScheme: ColorScheme?) -> UIUserInterfaceStyle {
+        switch colorScheme {
+        case .dark: return .dark
+        case .light: return .light
+        default: return .unspecified
+        }
+    }
 }
 #endif
 

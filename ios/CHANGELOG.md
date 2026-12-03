@@ -4,10 +4,17 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ## [Unreleased]
 ### Added
+- At night, Nauka source links and the Settings safe-sleep links open a dark in-app card first, so Safari, which may be bright, opens only when chosen.
 - The manual Simulator QA run now records every test journey on video and turns each recording into time-stamped frame strips, so motion can be reviewed on an iPad (premium audit v2).
 - The manual Simulator QA run now measures the animated hedgehog's memory overhead against Reduce Motion (`XCTMemoryMetric`) and fails if it exceeds the 12 MB budget, replacing the Mac-only Instruments check (premium audit v2).
 
+### Changed
+- At night, Početna shows the time of the last feed ("Poslednje hranjenje · 02:14") instead of a ticking counter.
+- Pressing a log pad no longer adds its own small tick on top of the "saved" vibration, and "undone" now feels like one soft tap, clearly different from "saved".
+- The hedgehog blinks at more natural, irregular intervals, blinks less at night, and nods only once when several logs are saved in quick succession.
+
 ### Fixed
+- The export share sheet now stays dark at night instead of briefly showing a light system sheet.
 - Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".
 - Automated UI test journeys now tap the Back button by identifier/label instead of toolbar index, wait for tab fades and Ritam clock draw-in before accessibility audits and screenshots, and defer AX5 captures to the real-AX5 accessibility suite.
 - Zapisi day headers now place each day's summary on its own left-aligned line beneath the date instead of wrapping raggedly on the right.

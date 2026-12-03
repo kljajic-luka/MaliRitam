@@ -96,7 +96,7 @@ struct HomeQuickCaptureActions: View {
                 title: sleepTitle, tokens: sleepTokens, palette: palette, stacked: stacked
             )
         }
-        .buttonStyle(BedsidePadButtonStyle(playsPressInHaptic: !hasActiveSleep))
+        .buttonStyle(BedsidePadButtonStyle())
         .disabled(hasActiveSleep && isSubmitting)
         .holdForTimerAction(
             isEnabled: !hasActiveSleep, title: l10n.homeStartSleepTimerMenuAction,

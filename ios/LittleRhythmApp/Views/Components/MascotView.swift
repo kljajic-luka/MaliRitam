@@ -14,6 +14,8 @@ public enum MascotMoment: String, Hashable, Sendable {
 
 @MainActor private enum MascotMomentLedger {
     static var played: Set<String> = []
+    /// Monotonic uptime of the last witness, so a burst of logs gets one nod (`MascotDirector.witnessBurstSeconds`).
+    static var lastWitnessUptime: TimeInterval?
     static func hasPlayed(_ key: String) -> Bool { played.contains(key) }
     static func record(_ key: String) {
         if played.count > 64 { played.removeAll() }
@@ -169,8 +171,18 @@ public struct MascotView: View {
     private func play(_ moment: MascotMoment?) {
         guard let moment, let momentKey else { return }
         let key = "\(moment.rawValue)-\(momentKey)"
-        guard !MascotMomentLedger.hasPlayed(key), start(moment) else { return }
+        guard !MascotMomentLedger.hasPlayed(key) else { return }
+        if moment == .witness {
+            let now = ProcessInfo.processInfo.systemUptime
+            let since = MascotMomentLedger.lastWitnessUptime.map { now - $0 }
+            guard MascotDirector.allowsWitness(secondsSinceLastWitness: since) else {
+                MascotMomentLedger.record(key)
+                return
+            }
+        }
+        guard start(moment) else { return }
         MascotMomentLedger.record(key)
+        if moment == .witness { MascotMomentLedger.lastWitnessUptime = ProcessInfo.processInfo.systemUptime }
         onMomentPlayed?(moment)
     }
 

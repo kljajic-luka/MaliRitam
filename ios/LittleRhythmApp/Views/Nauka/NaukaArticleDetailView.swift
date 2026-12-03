@@ -181,7 +181,10 @@ struct NaukaArticleDetailView: View {
                                 if idx > 0 {
                                     NotebookHairlineDivider(palette: palette)
                                 }
-                                Link(destination: url) {
+                                NightSafeLink(
+                                    url: url, title: linkItem.title(for: locale),
+                                    detail: article.attribution(for: locale), palette: palette, l10n: l10n
+                                ) {
                                     HStack(spacing: NotebookSpacing.sm) {
                                         Text(linkItem.title(for: locale))
                                             .font(.subheadline)

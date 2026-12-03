@@ -25,6 +25,8 @@
 
 ## 2. Šta radimo tačno sada (Apple odobrenje → TestFlight `Build #1` → tvoj iPhone → 5 mama)
 
+0. **[Noćno poliranje i novi Xcode pre `Build #1` — Odluka #25]** Jedan PR za noć: na `Početnoj` noću piše vreme poslednjeg hranjenja umesto brojača, izvori u `Nauci` se noću prvo otvaraju u tamnoj kartici (Safari samo na tvoj izbor), jedna vibracija po radnji („poništeno“ se oseća drugačije od „sačuvano“) i mirniji ježić. Zatim posebna sesija: prelazak na noviji Xcode i iOS 27 izgled za Live Activity, **čak i ako `Build #1` kasni par dana**.
+
 1. **[Apple odobrenje + iPad Safari priprema]** Čim Apple odobri nalog (ako i dalje čeka oko `4. decembra 2026.`, javljamo se Apple Developer Support-u), po [`QA_DEVICE_RUNBOOK.md`](QA_DEVICE_RUNBOOK.md) §1 rezervišeš naziv aplikacije (`Mali Ritam` / `Little Rhythm`), podesiš Bundle ID-ove, App Group i 7 GitHub tajni sa **`App Manager`** API ključem, i proveriš da su `maliritam.com` i EU sanduče `support@maliritam.com` aktivni.
 2. **[Oznaka `v1.0.0-beta.1` i 1-klik TestFlight `Build #1`]** Oznaku `v1.0.0-beta.1` pravimo na čistom `main`-u (`./scripts/release.sh v1.0.0-beta.1`) i pokrećemo `.github/workflows/testflight-upload.yml` za **Build #1**.
 3. **[Tvoj iPhone test → Talas 1 (`5` mama) → Talas 2 (`10–15` mama u januaru)]** Prolaziš dve kratke noćne provere na svom telefonu ([`FOUNDER_IPHONE_SCRIPT.md`](../docs/pilot/FOUNDER_IPHONE_SCRIPT.md) ≤ 15 min + [R10 spisak](../docs/plans/2026-12-01-r10-founder-iphone-checklist.md) ≤ 20 min) i `3–5` stvarnih noći; kad potvrdiš da je sve čisto, asistent pokreće **Talas 1** po [`PILOT_KIT.md`](../docs/pilot/PILOT_KIT.md).

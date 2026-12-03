@@ -13,7 +13,6 @@ public enum HapticEvent: Hashable, Sendable {
     case swipeDetent
     case keepsakeBloom
     case hedgehogPurr
-    case padPressIn
     case scrubberDetent
     case destructiveConfirm
     case error
@@ -23,7 +22,7 @@ public enum HapticEvent: Hashable, Sendable {
         case .destructiveConfirm: return .warning
         case .error: return .error
         case .selection, .tabChange, .feedSaved, .diaperSaved, .sleepStarted, .sleepStopped,
-            .undo, .swipeDetent, .keepsakeBloom, .hedgehogPurr, .padPressIn, .scrubberDetent:
+            .undo, .swipeDetent, .keepsakeBloom, .hedgehogPurr, .scrubberDetent:
             return nil
         }
     }
@@ -37,7 +36,7 @@ public enum HapticEvent: Hashable, Sendable {
         case .swipeDetent: return .swipeDetent
         case .keepsakeBloom: return .keepsakeBloom
         case .hedgehogPurr: return .hedgehogPurr
-        case .padPressIn, .scrubberDetent, .destructiveConfirm, .error: return nil
+        case .scrubberDetent, .destructiveConfirm, .error: return nil
         }
     }
 
@@ -46,8 +45,6 @@ public enum HapticEvent: Hashable, Sendable {
         guard enabled else { return }
         if let pattern {
             engine.play(pattern, enabled: true, clock: clock)
-        } else if self == .padPressIn {
-            engine.playPrimaryPadPressIn(enabled: true, clock: clock)
         } else if self == .scrubberDetent {
             engine.playScrubberDetent(enabled: true, clock: clock)
         }

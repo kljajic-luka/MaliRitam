@@ -1527,7 +1527,10 @@ public struct SettingsSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let haloURL = URL(string: "https://www.halobeba.rs/") {
-                    Link(destination: haloURL) {
+                    NightSafeLink(
+                        url: haloURL, title: pick("Halo Beba (UNICEF Srbija)", "Halo Beba (UNICEF Serbia)"),
+                        palette: palette, l10n: l10n
+                    ) {
                         HStack {
                             Text(pick("Halo Beba (UNICEF Srbija)", "Halo Beba (UNICEF Serbia)"))
                                 .font(.subheadline.weight(.medium))
@@ -1541,7 +1544,9 @@ public struct SettingsSheet: View {
                 }
 
                 if let aapURL = URL(string: "https://www.aap.org/") {
-                    Link(destination: aapURL) {
+                    NightSafeLink(
+                        url: aapURL, title: "American Academy of Pediatrics (AAP)", palette: palette, l10n: l10n
+                    ) {
                         HStack {
                             Text("American Academy of Pediatrics (AAP)")
                                 .font(.subheadline.weight(.medium))

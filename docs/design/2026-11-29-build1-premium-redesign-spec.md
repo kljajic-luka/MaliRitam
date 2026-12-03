@@ -114,11 +114,11 @@ Rules: animation never delays a save; everything is interruptible; no `.easeIn` 
 | logCommit | 2 transients, 75 ms apart | (0.50, 0.30) → (0.32, 0.22) | (0.30, 0.20) → (0.19, 0.18) |
 | timerLatch | continuous 0–45 ms (attack 0.2) + transient at 45 ms | C(0.25, 0.20) → T(0.55, 0.45) | C(0.15, 0.15) → T(0.33, 0.25) |
 | swipeDetent | 1 transient at 25% drag | 0.55, 0.60 | 0.30, 0.28 |
-| undoSoft | 2 transients, 60 ms, descending | (0.40, 0.28) → (0.22, 0.18) | (0.24, 0.20) → (0.13, 0.15) |
+| undoSoft | 1 soft transient (a different shape from logCommit; `ADR-037`) | 0.30, 0.15 | 0.18, 0.12 |
 | keepsakeBloom (reserved; used by celebrate) | continuous 0–120 ms + transient at 90 ms | C(0.38, 0.18) + T(0.42, 0.25) | C(0.23, 0.15) + T(0.25, 0.18) |
 | hedgehog purr (tap) | one soft transient | 0.25, 0.18 | 0.15, 0.15 |
 
-Max one pattern per action; none during scroll; respect the in-app `Taktilni odziv` toggle. **No sound anywhere** (no `AVAudioSession` usage added).
+Max one pattern per action (no pad press-in tick; `ADR-037`); none during scroll; respect the in-app `Taktilni odziv` toggle. **No sound anywhere** (no `AVAudioSession` usage added).
 
 ## 6. Screens
 
@@ -127,6 +127,7 @@ Top to bottom:
 1. **Header:** baby name (or "Mali Ritam" if none), age chip (butter), **moon/sun toggle** (44 × 44, top right). The toggle overrides the `21:00–07:00` clock until the next automatic switch. Stored as a `UserPreferences` value, not in the database.
 2. **Hero card** (surface, radius 26): the **hedgehog, about 88–104 pt**, on the left, with its ground shadow. On the right: label, hero value (34 pt, tabular) and a sub-line.
    - No timer: "Od hranjenja · 1 h 50 min · Dojka, leva · 06:50" (the existing stale > 24 h rules stay).
+   - No timer, Night theme (`ADR-037`): "Poslednje hranjenje · 02:14 · Dojka, leva": a still clock time, no ticking interval.
    - Timer running: "Spava · 1:18:04 · od 01:45" (rule R2: this is the only in-progress signal on screen).
    - **Morning bubble** (07:00–11:00 only, Day only, hidden when a timer runs): a butter speech bubble with one factual line about last night, e.g. "Dobro jutro. Noćas 2 buđenja, najduži san 5 h 10 min." No judgement words. Hidden if there is no night data. It is a pure function in Core with tests.
 3. **Danas:** 3 soft tiles (sleep, feeds, wet diapers): icon + number + label, 0.5 pt edge, correct Serbian plurals, number roll on save.
@@ -168,10 +169,10 @@ Hedgehog icon from the art brief (I1 light, I2 dark, I3 tinted) as a classic ass
 |---|---|---|---|
 | Breathing (idle) | belly swells about 1.8% via a Metal `.distortionEffect` on the belly region; feet planted; **4.5 s** | 5.8–6 s, ≤ 1% | static |
 | Breathing (sleeping) | 5.5 s | 6 s; 3 drift dots at 22% opacity | static |
-| Blink | hard swap open → half → closed → half → open (**180 ms**), every **3.8–7.2 s**, 15% chance of a double blink | same, slower | single static open frame |
+| Blink | hard swap open → half → closed → half → open (**180 ms**), every **4–9 s**, about 1 in 8 a **12–16 s** pause, 1 in 8 a double blink (`ADR-037`) | slower, every **6–11 s** | single static open frame |
 | Ears | twitch ±4°, 280 ms, 80 ms behind head moves; then **6–14 s of stillness** | off | off |
 | Tap | purr haptic + ear wiggle + happy eyes (≈ 280 ms) | breath slows only | static |
-| Witness (after a feed or diaper log) | clip V2 (1.6 s) or rig: 2.5° tilt + slow blink + blush | 1.2° nod, no blush | none |
+| Witness (after a feed or diaper log; at most one per 60 s burst, `ADR-037`) | clip V2 (1.6 s) or rig: 2.5° tilt + slow blink + blush | 1.2° nod, no blush | none |
 | Sleep start / stop | clip V3 curl (3.0 s) / V4 wake (2.4 s) | V3 yes, V4 → instant | crossfade 160 ms |
 | Wave | clip V1 in onboarding + once per morning 07–10 | never | none |
 | Reader / Shelter | clips V5 / V6 on Nauka empty and waits > 2 s / privacy, backup, empty, error | slow still | static |
