@@ -11,12 +11,13 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| **(this PR)** | `claude/focused-fermat-rfbet5` | **Account C** *(Xcode 27.2 + iOS 27 Live Activity · `FD #25` part 2 · `ADR-038`)* | Docs commit: PR `#139` admin-override record + flaky `DeviceBackupPolicyAndRestoreTests` "Legacy pre-S4" (`TECH_DEBT`, `FD #20` note). Code: Tier 3 + `testflight-upload.yml` on `xcode-27` / Xcode `27.2`, `codemagic.yaml` `27.2`, pin-parity test; `DynamicIslandWidthAdaptive` (28 pt limited-width glyphs) + StandBy layout for sleep & feed Live Activities. | Linux `check.sh` PASS; Codemagic off (`BILLING_NOT_ENABLED`); one manual GitHub Tier 3 (`xcode-27`) run on the PR head; merge = Product Owner call (`FD #20` note). |
+| — | — | — | No open PRs. | — |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#140** | `7234946` | **Account C** *(Xcode 27.2 + iOS 27 Live Activity · `FD #25` part 2 · `ADR-038`)* | **MERGED (admin override, Product Owner)** — Xcode 27.2 on GitHub `xcode-27` for Tier 3 + TestFlight + Codemagic pin with drift test; limited-width Dynamic Island glyphs + StandBy layout for sleep & feed Live Activities; `ActivityState.pending`; Tier 3 runs builds after red tests; PR `#139` record + flaky-test debt. Tier 3 on head `17c5a9c` (run `47151522055`): builds + audit green, Core 291/292 (known flaky test). |
 | **#139** | `65992f6` | **Claude Code** *(Night Polish · `FD #25` · `ADR-037`)* | **MERGED (admin override)** — Night clock-time hero, `NightSafeLink`, one haptic per action, calmer hedgehog. Codemagic did not run (`BILLING_NOT_ENABLED`); GitHub Tier 3 (`macos-26`, Xcode `26.6`) green on head `adb117d`, run `47121626998` attempt 2 (attempt 1 red only on the flaky "Legacy pre-S4" test). |
 | **#133** | `f73be76` | **Account A** *(Audit v2 #1 · `FD #23`)* | **MERGED** — Night stays Night by default on new installs (`autoNightHoursEnabled = true`, legacy decode fallback `false`, `ADR-027` dated amendment, `FD #23`/`#24`, `CircadianWelcomeTests` + `NightStaysNightStorageTests`, green Codemagic `ios-pr-check` on `bb94e69`, `0` DDL). |
 | **#132** | `de482cf` | **Account C** *(Premium Audit v2)* | **MERGED** — `ios-screenshots` per-journey recordings + `scripts/ci/frame_strips.py` + contract test + [Audit v2](audits/2026-12-02-premium-audit-v2.md) + ranked polish backlog (`0` Swift / `0` DDL). |

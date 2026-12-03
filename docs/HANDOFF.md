@@ -2,7 +2,7 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Tech debt](TECH_DEBT.md) · [Pilot readiness gate](pilot/READINESS.md) · [Founder tracker](https://claude.ai/artifact/GDREWqM7gdKber8LQq4YEg)
 
-- **Handoff:** 2026-12-03 · Claude Code session (Account C) · `FD #25` part 2 on `claude/focused-fermat-rfbet5` (`ADR-038`).
+- **Handoff:** 2026-12-03 · Claude Code session (Account C) · `FD #25` part 2 (`ADR-038`): PR [#140](https://github.com/kljajic-luka/MaliRitam/pull/140) **merged** as `7234946` (squash by the Product Owner, required Codemagic check bypassed per the `FD #20` note).
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
 
 ## Completed
@@ -15,8 +15,8 @@
 ## Verification
 
 - **PASS (Linux):** `./scripts/check.sh --base origin/main` (all 7 stages; `LittleRhythmCore` Linux suite incl. the new limited-width test; swift-format + SwiftLint strict on changed files).
-- **GitHub Tier 3 on `xcode-27` / Xcode 27.2:** run `47132842240` attempt 2 on `32ca64e`: XcodeGen 3-config isolation, Debug + BetaSynthetic simulator builds (app + widget extension with the new Live Activity layouts) and `audit_copy_and_release.sh` (`ZERO_LEAKS`) **green**; job red only because of the flaky "Legacy pre-S4" test (291/292 green). That run surfaced the `ActivityState.pending` warning, now handled in `f2e8f1f` (one `case` line in `SleepLiveActivityController`, the fix the compiler suggested); **not yet compiled on Mac**. All 3 Tier 3 attempts on `f2e8f1f` (run `47139911416`) were never picked up by a runner. Overall today, `xcode-27` got a runner on 2 of 7 tries (15 min queue each; 0 min billed when not acquired). See the P1 runner-availability debt.
-- **Codemagic `ios-pr-check`:** cannot run (`BILLING_NOT_ENABLED`). Merging needs the Product Owner's call (`FD #20` note).
+- **GitHub Tier 3 on `xcode-27` / Xcode 27.2:** run `47132842240` attempt 2 on `32ca64e`: XcodeGen 3-config isolation, Debug + BetaSynthetic simulator builds (app + widget extension with the new Live Activity layouts) and `audit_copy_and_release.sh` (`ZERO_LEAKS`) **green**; job red only because of the flaky "Legacy pre-S4" test (291/292 green). That run surfaced the `ActivityState.pending` warning, now handled in `f2e8f1f` (one `case` line in `SleepLiveActivityController`). **Final merge head `17c5a9c`:** run [`47151522055`](https://github.com/kljajic-luka/MaliRitam/actions/runs/47151522055): builds + Release audit green, Core 291/292 (only the flaky "Legacy pre-S4" test red), `.pending` warning gone. Today `xcode-27` got a runner on 3 of 8 tries (15 min queue each; 0 min billed when not acquired). See the P1 runner-availability debt.
+- **Codemagic `ios-pr-check`:** cannot run (`BILLING_NOT_ENABLED`); the Product Owner merged `#140` on the GitHub Tier 3 evidence above (`FD #20` note). Product Owner confirmed: one manual GitHub macOS run per ready PR head while Codemagic is off; Build #1 stays on Xcode 27.2 and re-runs if no `xcode-27` runner picks it up.
 - **BLOCKED (needs TestFlight on iPhone):** landscape Dynamic Island, two activities at once, StandBy (day + night red mode), and that the hedgehog still shows on the normal Lock Screen.
 
 ## Next Single Mission
