@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(this PR)* | `claude/optimistic-gauss-oyg3rn` | **Claude Code** *(Night Polish · `FD #25` · `ADR-037`)* | Night clock-time hero, `NightSafeLink` dark source card + dark UIKit share sheet, one haptic per action (pad press tick retired, single-tap `undoSoft`) + save/undo lint guard, calmer hedgehog blinks + one witness per 60 s burst, pilot two-parent households + partner-sync question (`0` DDL). | Linux `./scripts/check.sh` PASS; Codemagic `ios-pr-check` required (zero bypass). |
+| **#139** | `claude/optimistic-gauss-oyg3rn` | **Claude Code** *(Night Polish · `FD #25` · `ADR-037`)* | Night clock-time hero, `NightSafeLink` dark source card + dark UIKit share sheet, one haptic per action (pad press tick retired, single-tap `undoSoft`) + save/undo lint guard, calmer hedgehog blinks + one witness per 60 s burst, pilot two-parent households + partner-sync question (`0` DDL). | Linux `./scripts/check.sh` PASS; Codemagic `ios-pr-check` required (zero bypass). |
 
 ## Recently Merged PRs
 

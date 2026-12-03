@@ -2,7 +2,7 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness gate](pilot/READINESS.md) · [Night polish review](research/2026-12-03-premium-polish-night-review.md) · [Founder tracker](https://claude.ai/artifact/GDREWqM7gdKber8LQq4YEg)
 
-- **Handoff:** 2026-12-03 · Claude Code session · Night Polish PR (`Founder Decision #25`, `ADR-037`) on `claude/optimistic-gauss-oyg3rn`: the one pre-TestFlight night PR the Product Owner chose after a brainstorm on an external premium-polish review.
+- **Handoff:** 2026-12-03 · Claude Code session · Night Polish PR [#139](https://github.com/kljajic-luka/MaliRitam/pull/139) (`Founder Decision #25`, `ADR-037`) on `claude/optimistic-gauss-oyg3rn`: the one pre-TestFlight night PR the Product Owner chose after a brainstorm on an external premium-polish review.
 - **Hardware:** iPad + iPhone only (no MacBook; never ask the Product Owner for local Mac/Xcode commands).
 
 ## Completed
