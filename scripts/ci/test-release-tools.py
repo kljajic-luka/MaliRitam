@@ -60,6 +60,29 @@ def test_workflow_contract() -> None:
         ast.parse(textwrap.dedent(match.group(1)))
 
 
+IOS_CI_YML = REPO_ROOT / ".github/workflows/ios-ci.yml"
+
+
+def test_xcode_pin_parity() -> None:
+    """ADR-035 / ADR-038: the PR gates compile with exactly the Xcode that ships to TestFlight."""
+    xcode_app_re = re.compile(r"^\s+XCODE_APP:\s*/Applications/Xcode_([0-9.]+)\.app\s*$", re.M)
+    pins: dict[str, set[str]] = {}
+    for path in (WORKFLOW_PATH, IOS_CI_YML):
+        text = path.read_text(encoding="utf-8")
+        found = set(xcode_app_re.findall(text))
+        assert found, f"{path.name} must pin XCODE_APP=/Applications/Xcode_<version>.app"
+        dev_dirs = set(re.findall(r"DEVELOPER_DIR:\s*/Applications/Xcode_([0-9.]+)\.app/Contents/Developer", text))
+        assert dev_dirs == found, f"{path.name}: DEVELOPER_DIR {sorted(dev_dirs)} != XCODE_APP {sorted(found)}"
+        assert "runs-on: xcode-27" in text, f"{path.name}: the release Xcode lives on GitHub's xcode-27 image"
+        pins[path.name] = found
+    codemagic = CODEMAGIC_YML.read_text(encoding="utf-8")
+    pinned = set(re.findall(r'^\s+xcode:\s*"([0-9.]+)"\s*$', codemagic, re.M))
+    assert pinned, "codemagic.yaml must pin a quoted Xcode version for ios-pr-check / ios-screenshots"
+    pins["codemagic.yaml"] = pinned
+    versions = set().union(*pins.values())
+    assert len(versions) == 1, f"Xcode pins drifted across CI (ADR-035): {pins}"
+
+
 def test_docs_contract() -> None:
     runbook = RUNBOOK_MD.read_text(encoding="utf-8")
     sec_13 = runbook.split("### 1.3", 1)[1].split("### 1.4", 1)[0]
@@ -521,6 +544,7 @@ def test_mascot_memory_checker() -> None:
 
 def main() -> int:
     test_workflow_contract()
+    test_xcode_pin_parity()
     test_docs_contract()
     test_release_sh_flow()
     test_codemagic_marker_contract()

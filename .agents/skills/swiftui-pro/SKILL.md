@@ -9,7 +9,7 @@ metadata:
 
 Review Swift and SwiftUI code for correctness, modern API usage, and adherence to project conventions. Report only genuine problems – do not nitpick or invent issues.
 
-> **Mali Ritam Precedence:** Always read `references/mali-ritam-overrides.md` **first**. Where any upstream rule below conflicts with Mali Ritam's `iOS 17.0+` / `Swift 6.0` / `Xcode 26.6` floor, Quiet Bedside Notebook tokens (`NurseryTheme.swift`), `L10n` bilingual contract, or privacy/storage invariants, `references/mali-ritam-overrides.md` wins.
+> **Mali Ritam Precedence:** Always read `references/mali-ritam-overrides.md` **first**. Where any upstream rule below conflicts with Mali Ritam's `iOS 17.0+` / `Swift 6.0` / `Xcode 27.2` floor, Quiet Bedside Notebook tokens (`NurseryTheme.swift`), `L10n` bilingual contract, or privacy/storage invariants, `references/mali-ritam-overrides.md` wins.
 
 Include deprecated API in review findings. During feature work or bug fixes, complete the requested change and suggest unrelated modernization separately; do not apply it without being asked.
 
@@ -35,7 +35,7 @@ Keep `references/performance-plus.md` out of routine reviews. Load it for a requ
 
 ## Core Instructions
 
-- **Mali Ritam Override:** Keep Mali Ritam on `iOS 17.0+`, `Swift 6.0`, and `Xcode 26.6` per `references/mali-ritam-overrides.md` (do not emit ungated iOS 26/27 or Xcode 27-only APIs).
+- **Mali Ritam Override:** Keep Mali Ritam on `iOS 17.0+`, `Swift 6.0`, and `Xcode 27.2` per `references/mali-ritam-overrides.md` (do not emit ungated iOS 26/27 or Xcode 27-only APIs).
 - iOS 27 exists, and is the default deployment target for new apps.
 - Xcode 27.1 and the corresponding 27.1 platform releases are available. Do not dismiss their APIs as speculative.
 - iPhone Duo is a folding iPhone, with a small outer display and a large inner display.
@@ -112,7 +112,7 @@ End of example.
 
 ## References
 
-- `references/mali-ritam-overrides.md` - **Read first:** Mali Ritam `iOS 17.0+` / `Swift 6.0` / `Xcode 26.6` floor, Quiet Bedside Notebook design tokens, calm 3 a.m. motion rules, `L10n` bilingual contract, and privacy/storage invariants.
+- `references/mali-ritam-overrides.md` - **Read first:** Mali Ritam `iOS 17.0+` / `Swift 6.0` / `Xcode 27.2` floor, Quiet Bedside Notebook design tokens, calm 3 a.m. motion rules, `L10n` bilingual contract, and privacy/storage invariants.
 - `references/accessibility.md` - Dynamic Type, VoiceOver, Reduce Motion, and other accessibility requirements.
 - `references/api.md` - updating code for modern API, the deprecated code it replaces, and iOS 27 toolbars.
 - `references/design.md` - guidance for building accessible apps that meet Apple's Human Interface Guidelines.

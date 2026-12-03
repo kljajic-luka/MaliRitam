@@ -9,7 +9,7 @@
 ## 1. Platform, SDK & Swift Language Floor
 
 - **Deployment Target:** Strictly **`iOS 17.0+`** — NEVER raise the deployment target for visual polish or newer SwiftUI modifiers.
-- **Language & Toolchain Baseline:** **`Swift 6.0`** (`SWIFT_STRICT_CONCURRENCY = complete`) and **`Xcode 26.6`** (`macos-26` CI). Linux devbox verification runs Swift `6.3.2` (`./scripts/check.sh`).
+- **Language & Toolchain Baseline:** **`Swift 6.0`** (`SWIFT_STRICT_CONCURRENCY = complete`) and **`Xcode 27.2`** (GitHub `xcode-27` image, `ADR-038`; iOS 27-only APIs need `#available(iOS 27.0, *)`). Linux devbox verification runs Swift `6.3.2` (`./scripts/check.sh`).
 - **Ignore Upstream iOS 27 / Xcode 27 Defaults for Production Code:**
   - Do **not** require or introduce Xcode 27-only syntax/APIs (`@ContentBuilder`, `ForEach` inside `toolbar()`, `ToolbarItem.hidden(_:)`).
   - Do **not** introduce iOS 26/27-only APIs (`ToolbarOverflowMenu`, `reorderable()`, `ConcentricRectangle()`, `WebView`, `.tabBarMinimizeBehavior`, ungated `ForEach(items.enumerated())`) unless wrapped in `#available(iOS 26, *)` / `#available(iOS 27, *)` with a clean iOS 17 fallback (for example, `#available(iOS 26, *)` `.glassEffect(.regular, in: .capsule)` on the floating `UndoToastHost` falling back to `palette.elevatedSurface` `.capsule` on iOS 17–25, per `ADR-025`).

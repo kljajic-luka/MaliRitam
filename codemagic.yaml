@@ -16,9 +16,10 @@ workflows:
         - $CM_BUILD_DIR/ios/LittleRhythmCore/.build
         - $HOME/Library/Caches/org.swift.swiftpm
     environment:
-      # Pinned (ADR-035): must equal the Xcode in .github/workflows/testflight-upload.yml (macos-26 tops out at 26.6),
-      # so the PR gate compiles exactly what ships. Probe newer Xcode with the manual `ios-xcode-latest-probe`.
-      xcode: "26.6"
+      # Pinned (ADR-035, ADR-038): must equal XCODE_APP in .github/workflows/testflight-upload.yml and Tier 3 in
+      # ios-ci.yml (GitHub `xcode-27` image), so the PR gate compiles exactly what ships.
+      # Probe newer Xcode with the manual `ios-xcode-latest-probe`.
+      xcode: "27.2"
       groups:
         - github # secure LR_GITHUB_TOKEN for scripts/ci/cm_pr_failure_comment.sh
       vars:
@@ -221,7 +222,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 60  # Audit v2: 9 recorded journeys (incl. mascot memory XCTMemoryMetric) + frame strips
     environment:
-      xcode: "26.6"
+      xcode: "27.2"
       vars:
         HOMEBREW_NO_AUTO_UPDATE: "1"
     scripts:

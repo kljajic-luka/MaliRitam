@@ -138,4 +138,16 @@ struct LiveActivityPhaseTests {
         #expect(SleepLiveActivityCopy.compactOverEightHours(locale: .srLatn) == "8 h+")
         #expect(SleepLiveActivityCopy.compactOverEightHours(locale: .en) == "8 h+")
     }
+
+    @Test("iOS 27 limited-width Dynamic Island content fits the 28 pt circle and StandBy hides the hedgehog")
+    func limitedWidthAndStandBySurfaceBounds() {
+        let circle = LiveActivitySurfaceLayout.limitedWidthCircleDiameter
+        #expect(circle == 28.0)
+        #expect(LiveActivitySurfaceLayout.limitedWidthGlyphSize <= circle)
+        #expect(SleepLiveActivityLayout.compactMascotSize <= circle)
+        #expect(SleepLiveActivityLayout.minimalMascotSize <= circle)
+        // The regular compact timer cannot fit the circle, which is why limited width swaps it for a glyph.
+        #expect(SleepLiveActivityLayout.compactTrailingMinWidth > circle)
+        #expect(LiveActivitySurfaceLayout.standByShowsMascot == false)
+    }
 }

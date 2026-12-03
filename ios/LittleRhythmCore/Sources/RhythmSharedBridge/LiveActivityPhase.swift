@@ -77,6 +77,17 @@ public enum SleepLiveActivityLayout {
     public static let mascotAssetName = "mascot_liveactivity_sleep"
 }
 
+/// Shared system-surface bounds for the sleep and feed Live Activities on iOS 27 (`FD #25` part 2, `ADR-038`).
+public enum LiveActivitySurfaceLayout {
+    /// When `isDynamicIslandLimitedInWidth` is true (landscape, iPhone Duo, two Live Activities),
+    /// each compact and minimal view must fit inside this circle, so ticking timers give way to one glyph.
+    public static let limitedWidthCircleDiameter: Double = 28.0
+    /// Glyph and hedgehog side inside the limited-width circle (leaves breathing room on the round edge).
+    public static let limitedWidthGlyphSize: Double = 18.0
+    /// StandBy (no widget container background) drops the hedgehog and shows large bold numbers (Spec §6.6).
+    public static let standByShowsMascot = false
+}
+
 /// Privacy-preserving bilingual copy for the sleep Live Activity (`ADR-034`, Spec §6.5 & §8).
 public enum SleepLiveActivityCopy {
     public static func liveStartedBanner(startedClockText: String, locale: AppLocale) -> String {
