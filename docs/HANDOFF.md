@@ -15,7 +15,7 @@
 ## Verification
 
 - **PASS (Linux):** `./scripts/check.sh --base origin/main` (all 7 stages; `LittleRhythmCore` Linux suite incl. the new limited-width test; swift-format + SwiftLint strict on changed files).
-- **GitHub Tier 3 on `xcode-27` / Xcode 27.2:** one manual run on the PR head (see the PR body for the run link and result). This is the only proof that the widget extension compiles against the iOS 27 SDK.
+- **GitHub Tier 3 on `xcode-27` / Xcode 27.2:** run `47132842240` attempt 2 on `32ca64e`: XcodeGen 3-config isolation, Debug + BetaSynthetic simulator builds (app + widget extension with the new Live Activity layouts) and `audit_copy_and_release.sh` (`ZERO_LEAKS`) **green**; job red only because of the flaky "Legacy pre-S4" test (291/292 green). That run surfaced the `ActivityState.pending` warning, now handled; the final head gets one more Tier 3 run (see the PR body). `xcode-27` jobs were not picked up by a runner on 2 of 4 tries (15 min queue, 0 min billed): re-run if TestFlight upload sits queued.
 - **Codemagic `ios-pr-check`:** cannot run (`BILLING_NOT_ENABLED`). Merging needs the Product Owner's call (`FD #20` note).
 - **BLOCKED (needs TestFlight on iPhone):** landscape Dynamic Island, two activities at once, StandBy (day + night red mode), and that the hedgehog still shows on the normal Lock Screen.
 

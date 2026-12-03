@@ -80,7 +80,9 @@ public final class SleepLiveActivityController {
                 continue
             }
             switch activity.activityState {
-            case .active, .stale:
+            // `.pending` (iOS 27 SDK, ADR-038): requested but not yet shown; keep it and send the latest state,
+            // exactly as the `@unknown default` branch did before Xcode 27.2.
+            case .active, .stale, .pending:
                 matched = true
                 await activity.update(content)
             case .ended where phase == .calmFinal:
