@@ -136,7 +136,7 @@ final class FullAppTourUITests: XCTestCase {
 
     @discardableResult
     private func tapIfPresent(_ element: XCUIElement, timeout: TimeInterval = 4) -> Bool {
-        guard element.waitForExistence(timeout: timeout) else { return false }
+        guard element.waitForExistence(timeout: timeout), element.isHittable else { return false }
         element.tap()
         pause(1.0)
         return true
