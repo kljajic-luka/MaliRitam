@@ -99,6 +99,15 @@ enum CoreDiagnosticsLog {
         #endif
     }
 
+    /// A legacy `isExcludedFromBackup` flag could not be verified clear after bounded retries (`ADR-032`, `ADR-039`).
+    static func backupInclusionUnverified(role: String) {
+        #if canImport(OSLog)
+        backup.error("backup_inclusion_unverified role=\(role, privacy: .private)")
+        #else
+        _ = role
+        #endif
+    }
+
     static func databaseErased() {
         #if canImport(OSLog)
         storage.notice("sqlite_erased")

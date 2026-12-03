@@ -84,9 +84,7 @@ struct DeviceBackupPolicyAndRestoreTests {
             #expect(try await upgraded.fetchActiveEvents().map(\.id) == [seeded.id])
             #expect(FileManager.default.fileExists(atPath: crashDBURL.path + "-wal"))
             #if canImport(Darwin)
-            #expect(try backupExcludedFlag(at: crashDir) == false)
-            #expect(try backupExcludedFlag(at: crashDBURL) == false)
-            try assertSidecarsBackupFlag(for: crashDBURL, expectedExcluded: false, requireWALExists: true)
+            try assertLegacyFlagsCleared(dir: crashDir, dbURL: crashDBURL, context: "first reopen")
             #endif
         }
 
@@ -284,6 +282,25 @@ extension DeviceBackupPolicyAndRestoreTests {
             #expect(try backupExcludedFlag(at: target) == true)
         }
         try assertSidecarsBackupFlag(for: dbURL, expectedExcluded: true, requireWALExists: true)
+    }
+
+    /// Directory, DB and existing `-wal`/`-shm` must all read not excluded. On failure the issue lists each flag and a
+    /// re-read 300 ms later, so one red run shows whether the OS state lagged or the flag never cleared.
+    private func assertLegacyFlagsCleared(dir: URL, dbURL: URL, context: String) throws {
+        var targets: [(name: String, url: URL)] = [(name: "dir", url: dir), (name: "db", url: dbURL)]
+        for suffix in ["-wal", "-shm"] where FileManager.default.fileExists(atPath: dbURL.path + suffix) {
+            targets.append((name: suffix, url: URL(fileURLWithPath: dbURL.path + suffix)))
+        }
+        var flags: [Bool?] = []
+        for target in targets { flags.append(try backupExcludedFlag(at: target.url)) }
+        guard flags.contains(where: { $0 != false }) else { return }
+        Thread.sleep(forTimeInterval: 0.3)
+        var later: [Bool?] = []
+        for target in targets { later.append(try backupExcludedFlag(at: target.url)) }
+        let names = targets.map(\.name)
+        Issue.record(
+            "ADR-032 \(context): legacy exclusion not cleared for \(names). now \(flags); after 300 ms \(later)"
+        )
     }
 
     private func assertSidecarsBackupFlag(for dbURL: URL, expectedExcluded: Bool, requireWALExists: Bool) throws {

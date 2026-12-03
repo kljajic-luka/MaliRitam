@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| — | — | — | No open PRs. | — |
+| *(this PR)* | `fix/legacy-backup-flag-clear-verified` | **Account B** *(Core / Storage · `ADR-032` / `ADR-039`)* | Verified, fail-open clearing of legacy backup-exclusion flags; fixes the flaky macOS "Legacy pre-S4" test (TECH_DEBT P1). Data-layer PR: Data-safety checklist + Product Owner approval required. | Codemagic off (`BILLING_NOT_ENABLED`); one manual GitHub Tier 3 run on the final head, result in the PR. |
 
 ## Recently Merged PRs
 
