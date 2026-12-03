@@ -28,12 +28,10 @@ final class FullAppTourUITests: XCTestCase {
         scrollThrough(app, name: "home-scroll", swipes: 3)
 
         let pads = [("home.action.feed", "feed"), ("home.action.sleep", "sleep"), ("home.action.diaper", "diaper")]
-        for (pad, name) in pads {
-            if tapIfPresent(app.buttons[pad]) {
-                snap(app, "capture-\(name)-sheet")
-                scrollThrough(app, name: "capture-\(name)-more", swipes: 1)
-                dismissSheet(app)
-            }
+        for (pad, name) in pads where tapIfPresent(app.buttons[pad]) {
+            snap(app, "capture-\(name)-sheet")
+            scrollThrough(app, name: "capture-\(name)-more", swipes: 1)
+            dismissSheet(app)
         }
         if tapIfPresent(app.buttons["home.recent.allEntries"]) { snap(app, "home-all-entries") }
     }
