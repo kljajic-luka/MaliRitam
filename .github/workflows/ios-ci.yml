@@ -237,7 +237,11 @@ jobs:
       - name: Ensure Metal Toolchain (separate Xcode 26+ download; needed for PaperGrain.metal)
         run: xcodebuild -downloadComponent MetalToolchain
 
+      # One paid macOS run must show every result: a red test step no longer skips the builds and audits
+      # below; "Fail job if Core tests failed" still turns the job red at the end (ADR-038).
       - name: Run full LittleRhythmCore Swift 6 tests (all 5 modules incl. RhythmBackup)
+        id: core_tests
+        continue-on-error: true
         working-directory: ios/LittleRhythmCore
         run: swift test --parallel
 
@@ -312,10 +316,19 @@ jobs:
         working-directory: ios
         run: ./scripts/audit_copy_and_release.sh
 
+      - name: Fail job if Core tests failed
+        if: steps.core_tests.outcome != 'success'
+        env:
+          CORE_TESTS_OUTCOME: ${{ steps.core_tests.outcome }}
+        run: |
+          echo "::error::LittleRhythmCore swift test outcome: ${CORE_TESTS_OUTCOME} (see the test step log)."
+          exit 1
+
       - name: Tier 3 Summary
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
+          CORE_TESTS_OUTCOME: ${{ steps.core_tests.outcome }}
         run: |
           # Single-quoted lines: backticks inside double quotes would re-execute the commands.
           {
@@ -323,6 +336,7 @@ jobs:
             printf '%s\n' "- Job status: **${JOB_STATUS}**"
             printf '%s\n' '- `xcodegen` project generation + 3-config isolation'
             printf '%s\n' '- `swift test --parallel` (`LittleRhythmCore`)'
+            printf '%s\n' "- Core tests outcome: **${CORE_TESTS_OUTCOME}**"
             printf '%s\n' '- Unsigned `Debug` / `BetaSynthetic` simulator builds'
             printf '%s\n' '- `audit_copy_and_release.sh` (`ZERO_LEAKS` in Release)'
           } >> "$GITHUB_STEP_SUMMARY"
