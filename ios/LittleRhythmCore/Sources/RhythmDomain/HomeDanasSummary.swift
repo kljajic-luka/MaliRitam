@@ -84,6 +84,9 @@ public enum HomeFeedHeroPresentation: Equatable, Sendable {
     case empty
     case relative(elapsedSeconds: TimeInterval, anchorQualifier: FeedTimestampAnchor?)
     case staleAbsolute(effectiveDateUtc: Date)
+    /// Night Calm: a still clock time ("Poslednje hranjenje u 02:14") instead of a ticking interval. The time already
+    /// follows the caregiver's start/end anchor setting, so no "od početka" qualifier is shown next to it.
+    case nightClock(effectiveDateUtc: Date)
 
     public var isStale: Bool {
         if case .staleAbsolute = self { return true }
@@ -122,11 +125,15 @@ public struct HomeDanasSummary: Equatable, Sendable {
     /// or a quiet absolute date (`> 24 h`, hiding the start/end anchor qualifier).
     public static func feedHeroPresentation(
         for lastFeed: HomeLastFeedSummary?,
-        staleThresholdSeconds: TimeInterval = staleFeedThresholdSeconds
+        staleThresholdSeconds: TimeInterval = staleFeedThresholdSeconds,
+        nightClock: Bool = false
     ) -> HomeFeedHeroPresentation {
         guard let lastFeed else { return .empty }
         if lastFeed.elapsedSeconds > staleThresholdSeconds {
             return .staleAbsolute(effectiveDateUtc: lastFeed.effectiveDateUtc)
+        }
+        if nightClock {
+            return .nightClock(effectiveDateUtc: lastFeed.effectiveDateUtc)
         }
         return .relative(
             elapsedSeconds: lastFeed.elapsedSeconds,
@@ -134,8 +141,9 @@ public struct HomeDanasSummary: Equatable, Sendable {
         )
     }
 
-    public func feedHeroPresentation() -> HomeFeedHeroPresentation {
-        Self.feedHeroPresentation(for: lastFeed)
+    /// `nightClock` is true in Night Calm so the hero reads a still clock time instead of a counter.
+    public func feedHeroPresentation(nightClock: Bool = false) -> HomeFeedHeroPresentation {
+        Self.feedHeroPresentation(for: lastFeed, nightClock: nightClock)
     }
 
     /// Builds a `HomeDanasSummary` directly from events and optional active timer drafts.

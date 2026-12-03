@@ -96,15 +96,11 @@ public enum HapticPatternCatalog {
             night: [.transient(intensity: 0.30, sharpness: 0.28)],
             triggerDragProgress: swipeDetentProgressThreshold
         ),
+        // Night polish (`FD #25`): one soft round tap, a different *shape* from `logCommit`'s two taps, so "undone"
+        // is told apart from "saved" without looking (about 60% of the commit's first-tap intensity).
         .undoSoft: HapticEnvelopePair(
-            day: [
-                .transient(at: 0.0, intensity: 0.40, sharpness: 0.28),
-                .transient(at: 0.060, intensity: 0.22, sharpness: 0.18),
-            ],
-            night: [
-                .transient(at: 0.0, intensity: 0.24, sharpness: 0.20),
-                .transient(at: 0.060, intensity: 0.13, sharpness: 0.15),
-            ]
+            day: [.transient(intensity: 0.30, sharpness: 0.15)],
+            night: [.transient(intensity: 0.18, sharpness: 0.12)]
         ),
         .keepsakeBloom: HapticEnvelopePair(
             day: [

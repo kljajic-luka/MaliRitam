@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(bundled)* | `feat/audit-v2-build1-5-of-5` | **Account C + A** *(Audit v2 `#2`–`#10` + Audit v3)* | Consolidated Build #1 5/5 polish bundle (`#2` copy/case + lint guard, `#3` compact dual-timer, `#4` synchronized Save/Undo motion, `#5` calm empty Home, `#6` 8-journey UI tests, `#7` one header row, `#8` asymmetric tab switch fade + Spec §4, `#9` Zapisi summary row, `#10` hedgehog `XCTMemoryMetric <= 12 MB` CI + Audit v3 & living docs; `0` DDL) | Consolidating into 1 PR for 1 Codemagic `ios-pr-check` run |
+| *(this PR)* | `claude/optimistic-gauss-oyg3rn` | **Claude Code** *(Night Polish · `FD #25` · `ADR-037`)* | Night clock-time hero, `NightSafeLink` dark source card + dark UIKit share sheet, one haptic per action (pad press tick retired, single-tap `undoSoft`) + save/undo lint guard, calmer hedgehog blinks + one witness per 60 s burst, pilot two-parent households + partner-sync question (`0` DDL). | Linux `./scripts/check.sh` PASS; Codemagic `ios-pr-check` required (zero bypass). |
 
 ## Recently Merged PRs
 
@@ -94,6 +94,7 @@
 
 ## Single-Mission Next Queue (Pick ONE Chat at a Time)
 
+0. **Newer Xcode + iOS 27 Live Activity (`FD #25` part 2, before Build #1 even if it slips):** run the manual Codemagic `ios-xcode-latest-probe`, fix what breaks, move `ios-pr-check` + `testflight-upload.yml` to the newer Xcode, then add the landscape Dynamic Island (`isDynamicIslandLimitedInWidth`) and StandBy tint layouts.
 1. **TestFlight Build #1 (`v1.0.0-beta.1`, Founder iPad Safari + `Account C`):** Upon Apple Developer approval (contact Support ~4 Dec if pending) -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1, 7 GitHub Secrets using `App Manager` key) -> tag `v1.0.0-beta.1` (`./scripts/release.sh v1.0.0-beta.1`) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone pass ([`pilot/FOUNDER_IPHONE_SCRIPT.md`](pilot/FOUNDER_IPHONE_SCRIPT.md) + [R10 checklist](plans/2026-12-01-r10-founder-iphone-checklist.md)) -> **Wave 1** (`5` close moms via [`pilot/PILOT_KIT.md`](pilot/PILOT_KIT.md)).
 2. **After Wave 1 (`L1`–`L6` of `docs/plans/2026-11-29-five-of-five-roadmap.md`):** Off-main-actor store open (`L1`), split `AppStore.swift` + `LittleRhythmAppTests` (`L2`), remaining file budgets & `check.sh --all` (`L3`), docs consolidation & STRIDE threat model (`L4`), GitHub Issues/Milestones planning (`L5`), and Codemagic coverage summary (`L6`).
 3. **Post-Pilot Product Roadmap (`Founder Decision #16`, `#17`, `#19`, `#21`):** `"Zašto?"` age-range sheets (after pediatrician sign-off), `Uspomene`/photos, guardrailed sleep-record celebration, weekly card, CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028`/`ADR-029` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.

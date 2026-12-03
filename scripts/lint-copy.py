@@ -201,6 +201,7 @@ def main() -> int:
     check_ledger_widget_privacy(ios_root, repo_root, violations)
     check_app_icon_slots(ios_root, violations)
     check_home_copy_consistency(ios_root, repo_root, strings, violations)
+    check_night_polish_guards(ios_root, repo_root, violations)
 
     if violations:
         for v in violations:
@@ -865,6 +866,44 @@ def check_home_copy_consistency(ios_root: Path, repo_root: Path, strings: dict, 
                 violations.append(
                     f"Localizable.xcstrings [{key}][{lang}]: Danas tile label '{val}' must use sentence case (uppercase initial)"
                 )
+
+
+
+_SAVE_HAPTIC_RE = re.compile(r"haptics\.play(?:LogCommit|FeedSaved|DiaperSaved|SleepStopped)\(")
+
+
+def check_night_polish_guards(ios_root: Path, repo_root: Path, violations: list[str]) -> None:
+    """Night polish (FD #25): save haptic and Undo pill in one step, no pad press tick, no raw Safari jump in Nauka."""
+    state_dir = ios_root / "LittleRhythmApp/State"
+    save_sites = 0
+    for path in sorted(state_dir.glob("AppStore*.swift")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        rel = path.relative_to(repo_root)
+        for index, line in enumerate(lines):
+            if not _SAVE_HAPTIC_RE.search(line):
+                continue
+            save_sites += 1
+            window = lines[index + 1 : index + 3]
+            banner_at = next((i for i, nxt in enumerate(window) if "showUndoBanner(" in nxt), None)
+            if banner_at is None or any("await " in nxt for nxt in window[: banner_at + 1]):
+                violations.append(
+                    f"{rel}:{index + 1}: save haptic must be followed within 2 lines by showUndoBanner(...) "
+                    "with no await in between (haptic and Undo pill land on the same frame)."
+                )
+    if save_sites == 0:
+        violations.append("Night polish guard found no save-haptic call sites in LittleRhythmApp/State/AppStore*.swift.")
+
+    for path in sorted((ios_root / "LittleRhythmApp").rglob("*.swift")):
+        code = _strip_swift(path.read_text(encoding="utf-8"), keep_strings=False)
+        if re.search(r"\bpadPressIn\b|\bplayPrimaryPadPressIn\b", code):
+            violations.append(f"{path.relative_to(repo_root)}: pad press-in tick is retired (one action = one haptic).")
+
+    for path in sorted((ios_root / "LittleRhythmApp/Views/Nauka").glob("*.swift")):
+        code = _strip_swift(path.read_text(encoding="utf-8"), keep_strings=False)
+        if re.search(r"\bLink\s*\(\s*destination\s*:", code):
+            violations.append(
+                f"{path.relative_to(repo_root)}: use NightSafeLink for Nauka sources (no bright Safari jump at night)."
+            )
 
 
 if __name__ == "__main__":

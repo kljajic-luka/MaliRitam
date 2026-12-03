@@ -61,17 +61,22 @@ struct HomeHeroCard: View {
     }
 
     var body: some View {
-        let presentation = summary.feedHeroPresentation()
+        let presentation = summary.feedHeroPresentation(nightClock: palette.resolvedTheme == .night)
         let isStale = presentation.isStale
+        let isNightClock: Bool = {
+            if case .nightClock = presentation { return true }
+            return false
+        }()
+        let heroLabel = isNightClock ? l10n.homeHeroNightLastFeedLabel : l10n.homeHeroSinceFeedLabel
         let heroValue = feedHeroText(for: presentation)
         let anchorText: String? = {
-            if case .relative(_, let anchor?) = presentation {
-                return l10n.feedAnchorQualifier(anchor)
-            }
+            if case .relative(_, let anchor?) = presentation { return l10n.feedAnchorQualifier(anchor) }
             return nil
         }()
-        let subLine = feedSubLine
+        let subLine = isNightClock ? feedSubLineDetail : feedSubLine
         let readoutState = HomeHeroReadoutState(heroValue: heroValue, anchorText: anchorText, subLine: subLine)
+        let spokenValue =
+            isNightClock ? l10n.homeHeroNightLastFeedSentence(clock: heroValue) : "\(heroLabel) · \(heroValue)"
 
         HStack(alignment: .center, spacing: NotebookSpacing.md) {
             if dynamicTypeSize < .accessibility3 {
@@ -85,7 +90,7 @@ struct HomeHeroCard: View {
                 )
             }
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                Text(l10n.homeHeroSinceFeedLabel)
+                Text(heroLabel)
                     .font(.subheadline.weight(.medium)).foregroundStyle(palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
@@ -112,10 +117,7 @@ struct HomeHeroCard: View {
             .motion(.select, value: readoutState)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(
-                subLine.map { "\(l10n.homeHeroSinceFeedLabel) · \(heroValue), \($0)" }
-                    ?? "\(l10n.homeHeroSinceFeedLabel) · \(heroValue)"
-            )
+            .accessibilityLabel(subLine.map { "\(spokenValue), \($0)" } ?? spokenValue)
             .accessibilityAddTraits(.isHeader)
         }
         .padding(NotebookSpacing.md).frame(maxWidth: .infinity, alignment: .leading)
@@ -153,6 +155,7 @@ struct HomeHeroCard: View {
         switch presentation {
         case .empty: return "—"
         case .relative(let elapsedSeconds, _): return l10n.homeDanasCompactDuration(seconds: elapsedSeconds)
+        case .nightClock(let effectiveDateUtc): return SerbianFormatter.formatClock24(effectiveDateUtc, in: timeZone)
         case .staleAbsolute(let effectiveDateUtc):
             return SerbianFormatter.formatAbsoluteShortDateTime(
                 effectiveDateUtc, referenceDate: summary.generatedAtUtc,
@@ -166,6 +169,11 @@ struct HomeHeroCard: View {
         let clockText = SerbianFormatter.formatClock24(lastFeed.effectiveDateUtc, in: timeZone)
         let detail = feedMethodDetail(for: lastFeed)
         return detail.map { "\($0) · \(clockText)" } ?? clockText
+    }
+
+    /// Night Calm sub-line: method detail only, since the hero already shows the clock time.
+    private var feedSubLineDetail: String? {
+        summary.lastFeed.flatMap { feedMethodDetail(for: $0) }
     }
 
     private func feedMethodDetail(for lastFeed: HomeLastFeedSummary) -> String? {

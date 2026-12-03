@@ -45,10 +45,7 @@ struct HapticPatternsTests {
 
         let undoSoft = HapticPatternCatalog.envelope(for: .undoSoft, nightCalm: false)
         #expect(
-            undoSoft.events == [
-                .transient(at: 0.0, intensity: 0.40, sharpness: 0.28),
-                .transient(at: 0.060, intensity: 0.22, sharpness: 0.18),
-            ]
+            undoSoft.events == [.transient(intensity: 0.30, sharpness: 0.15)]
         )
 
         let bloom = HapticPatternCatalog.envelope(for: .keepsakeBloom, nightCalm: false)
@@ -90,10 +87,7 @@ struct HapticPatternsTests {
 
         let undoSoft = HapticPatternCatalog.envelope(for: .undoSoft, nightCalm: true)
         #expect(
-            undoSoft.events == [
-                .transient(at: 0.0, intensity: 0.24, sharpness: 0.20),
-                .transient(at: 0.060, intensity: 0.13, sharpness: 0.15),
-            ]
+            undoSoft.events == [.transient(intensity: 0.18, sharpness: 0.12)]
         )
 
         let bloom = HapticPatternCatalog.envelope(for: .keepsakeBloom, nightCalm: true)
@@ -149,11 +143,12 @@ struct HapticPatternsTests {
             }
         }
 
+        // Night polish (`FD #25`): undo is one soft round tap, never the two-tap shape of `logCommit`.
         for nightCalm in [false, true] {
             let undo = HapticPatternCatalog.envelope(for: .undoSoft, nightCalm: nightCalm)
-            #expect(undo.events.count == 2)
-            #expect(undo.events[1].intensity < undo.events[0].intensity)
-            #expect(undo.events[1].sharpness < undo.events[0].sharpness)
+            let commit = HapticPatternCatalog.envelope(for: .logCommit, nightCalm: nightCalm)
+            #expect(undo.events.count == 1 && undo.events.count != commit.events.count)
+            #expect(undo.events.first.map { $0.eventType == .transient } == true)
         }
     }
 }

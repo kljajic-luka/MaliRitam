@@ -167,7 +167,7 @@ public struct FamilyPostcardSheet: View {
                 isPresented: Binding(get: { shareFileURL != nil }, set: { if !$0 { shareFileURL = nil } })
             ) {
                 if let fileURL = shareFileURL {
-                    ActivityShareSheet(items: [fileURL]) {
+                    ActivityShareSheet(items: [fileURL], colorScheme: palette.colorScheme) {
                         shareFileURL = nil
                         DatabaseLocator.purgeVisualExportTempFiles()
                     }

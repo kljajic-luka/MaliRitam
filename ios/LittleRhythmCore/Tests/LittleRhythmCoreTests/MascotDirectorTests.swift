@@ -20,7 +20,7 @@ struct MascotDirectorTests {
     func policyTable() {
         let idle = MascotDirector.policy(for: .idle, conditions: day)
         #expect(idle.isAnimated && idle.breathPeriodSeconds == 4.5 && idle.bellySwell == 0.018)
-        #expect(idle.blinks && idle.blinkIntervalSeconds == 3.8...7.2 && idle.doubleBlinkChance == 0.15)
+        #expect(idle.blinks && idle.blinkIntervalSeconds == 4.0...9.0 && idle.doubleBlinkChance == 0.125)
         #expect(abs(idle.blinkStepSeconds * 3 - 0.18) < 1e-9 && idle.earsTwitch && idle.maxFrameRate <= 30)
 
         let idleNight = MascotDirector.policy(for: .idle, conditions: night)
@@ -50,7 +50,7 @@ struct MascotDirectorTests {
         #expect(MascotDirector.policy(for: .reader, conditions: day).isAnimated)
     }
 
-    @Test("Blinks run open → half → closed → half → open in 180 ms, 3.8–7.2 s apart, ~15% doubles")
+    @Test("Blinks run open → half → closed → half → open in 180 ms, 4–9 s apart or a 12–16 s pause, ~1/8 doubles")
     func blinkSchedule() {
         var schedule = MascotRigSchedule(policy: MascotDirector.policy(for: .idle, conditions: day), seed: 42)
         var starts: [Double] = []
@@ -75,7 +75,8 @@ struct MascotDirectorTests {
         let gaps = zip(starts.dropFirst(), starts).map { $0 - $1 }
         let doubles = gaps.filter { $0 < 1 }.count
         let singles = gaps.filter { $0 >= 1 }
-        #expect(singles.allSatisfy { $0 >= 3.8 + 0.18 - 0.01 && $0 <= 7.2 + 0.5 })
+        #expect(
+            singles.allSatisfy { ($0 >= 4.0 + 0.18 - 0.01 && $0 <= 9.0 + 0.5) || ($0 >= 12.0 && $0 <= 16.0 + 0.5) })
         let ratio = Double(doubles) / Double(max(1, singles.count))
         #expect(ratio > 0.07 && ratio < 0.25)
     }

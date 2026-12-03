@@ -318,4 +318,13 @@ extension L10n {
     public func scrubberQuickChipLabel(_ minutes: Int) -> String {
         minutes == 0 ? offsetNow : "-\(minutes)m"
     }
+
+    // MARK: - Night polish (FD #25): dark source card instead of a bright Safari jump at night
+
+    /// Proofreader flag `nightSource.safariNote`.
+    public var nightSourceSafariNote: String {
+        pick("Stranica se otvara u Safariju i može biti svetla.", "The page opens in Safari and may be bright.")
+    }
+    /// Proofreader flag `nightSource.openInSafari`.
+    public var nightSourceOpenInSafariAction: String { pick("Otvori u Safariju", "Open in Safari") }
 }

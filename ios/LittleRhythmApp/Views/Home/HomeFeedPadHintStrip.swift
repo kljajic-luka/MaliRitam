@@ -98,28 +98,22 @@ struct BedsidePadSurfaceModifier: ViewModifier {
     }
 }
 
+/// Bedside pad press: `0.97` compression only. No press-in tick (Night polish, `FD #25`): one action = one haptic,
+/// so the save's `logCommit` (or the sheet it opens) is the only thing a caregiver feels.
 struct BedsidePadButtonStyle: ButtonStyle {
-    var playsPressInHaptic: Bool = true
-
     func makeBody(configuration: Configuration) -> some View {
-        PadBody(configuration: configuration, playsPressInHaptic: playsPressInHaptic)
+        PadBody(configuration: configuration)
     }
 
     private struct PadBody: View {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.motionClock) private var clock
-        @State private var pressInTrigger = 0
         let configuration: Configuration
-        let playsPressInHaptic: Bool
 
         var body: some View {
             let resolved = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
             configuration.label
                 .tactilePressEffect(isPressed: configuration.isPressed, resolved: resolved)
-                .onChange(of: configuration.isPressed) { wasPressed, isPressed in
-                    if playsPressInHaptic && !wasPressed && isPressed { pressInTrigger += 1 }
-                }
-                .haptic(.padPressIn, trigger: pressInTrigger)
         }
     }
 }

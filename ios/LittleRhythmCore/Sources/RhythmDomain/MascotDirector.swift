@@ -37,7 +37,10 @@ public struct MascotRigPolicy: Equatable, Sendable {
     public let bellySwell: Double
     public let blinks: Bool
     public let blinkStepSeconds: Double
+    /// The common gap between blinks; a rarer long pause (`longBlinkPauseSeconds`) skews the spread to the right.
     public let blinkIntervalSeconds: ClosedRange<Double>
+    public let longBlinkPauseChance: Double
+    public let longBlinkPauseSeconds: ClosedRange<Double>
     public let doubleBlinkChance: Double
     public let earsTwitch: Bool
     public let showsDriftDots: Bool
@@ -74,6 +77,15 @@ public enum MascotDirector {
     public static let tapNightBreathSlowdown = 1.4
     public static let tapNightSlowSeconds = 6.0
     public static let witnessSeconds = 1.6
+    /// Night polish (`FD #25`): one witness per burst of logs, so three quick logs read as one calm nod.
+    public static let witnessBurstSeconds = 60.0
+    /// Right-skewed human-like blink spread: mostly 4–9 s by day, about 1 in 8 a 12–16 s pause (mean ≈ 7.4 s,
+    /// close to the measured adult interblink mean), fewer blinks in Night Calm, double blink about 1 in 8.
+    public static let dayBlinkIntervalSeconds: ClosedRange<Double> = 4.0...9.0
+    public static let nightBlinkIntervalSeconds: ClosedRange<Double> = 6.0...11.0
+    public static let longBlinkPauseChance = 0.125
+    public static let longBlinkPauseSeconds: ClosedRange<Double> = 12.0...16.0
+    public static let doubleBlinkChance = 0.125
     public static let crossfadeSeconds = 0.16
     public static let recentCommitSeconds = 4.0
     public static let morningWaveHours = 7..<10
@@ -91,8 +103,10 @@ public enum MascotDirector {
             bellySwell: animated ? (night ? 0.009 : 0.018) : 0,
             blinks: animated && !sleeping && !pose,
             blinkStepSeconds: step,
-            blinkIntervalSeconds: night ? 4.75...9.0 : 3.8...7.2,
-            doubleBlinkChance: 0.15,
+            blinkIntervalSeconds: night ? nightBlinkIntervalSeconds : dayBlinkIntervalSeconds,
+            longBlinkPauseChance: longBlinkPauseChance,
+            longBlinkPauseSeconds: longBlinkPauseSeconds,
+            doubleBlinkChance: doubleBlinkChance,
             earsTwitch: animated && !night && !sleeping && !pose,
             showsDriftDots: sleeping && night && !conditions.reduceMotion,
             driftDotOpacity: 0.22,
@@ -104,6 +118,12 @@ public enum MascotDirector {
     public static func witness(conditions: MascotConditions) -> (tiltDegrees: Double, blush: Bool)? {
         guard !conditions.reduceMotion else { return nil }
         return conditions.isNightCalm ? (1.2, false) : (2.5, true)
+    }
+
+    /// A witness plays only if none played in the last `witnessBurstSeconds` (`nil` = none yet this run).
+    public static func allowsWitness(secondsSinceLastWitness: Double?) -> Bool {
+        guard let secondsSinceLastWitness else { return true }
+        return secondsSinceLastWitness < 0 || secondsSinceLastWitness >= witnessBurstSeconds
     }
 
     /// The one-shot moment Home plays for a freshly committed log, if any.
@@ -182,7 +202,7 @@ public struct MascotRigSchedule: Sendable {
     public init(policy: MascotRigPolicy, seed: UInt64, startTime: Double = 0) {
         self.policy = policy
         rng = SplitMix64(seed: seed)
-        nextBlinkAt = startTime + Double.random(in: policy.blinkIntervalSeconds, using: &rng)
+        nextBlinkAt = startTime + Self.blinkGap(policy: policy, using: &rng)
         nextTwitchAt = startTime + Double.random(in: MascotDirector.earStillnessSeconds, using: &rng)
     }
 
@@ -225,8 +245,8 @@ public struct MascotRigSchedule: Sendable {
 
     /// After a long pause (background, offscreen, Low Power) start fresh instead of draining one blink per frame.
     private mutating func skipBacklog(at time: Double) {
-        if time - nextBlinkAt > policy.blinkIntervalSeconds.upperBound {
-            nextBlinkAt = time + Double.random(in: policy.blinkIntervalSeconds, using: &rng)
+        if time - nextBlinkAt > max(policy.blinkIntervalSeconds.upperBound, policy.longBlinkPauseSeconds.upperBound) {
+            nextBlinkAt = time + Self.blinkGap(policy: policy, using: &rng)
         }
         if time - nextTwitchAt > MascotDirector.earStillnessSeconds.upperBound {
             nextTwitchAt = time + Double.random(in: MascotDirector.earStillnessSeconds, using: &rng)
@@ -238,7 +258,7 @@ public struct MascotRigSchedule: Sendable {
             blinkStart = nextBlinkAt
             blinkRepeats = Double.random(in: 0..<1, using: &rng) < policy.doubleBlinkChance ? 2 : 1
             blinkStepScale = 1
-            nextBlinkAt = blinkEnd + Double.random(in: policy.blinkIntervalSeconds, using: &rng)
+            nextBlinkAt = blinkEnd + Self.blinkGap(policy: policy, using: &rng)
         }
         guard blinkStart >= 0, time >= blinkStart, time < blinkEnd else { return .open }
         let single = blinkSingleSeconds
@@ -246,6 +266,12 @@ public struct MascotRigSchedule: Sendable {
         guard local < single else { return .open }
         let index = min(Int(local / (policy.blinkStepSeconds * blinkStepScale)), MascotDirector.blinkFrames.count - 1)
         return MascotDirector.blinkFrames[index]
+    }
+
+    /// Draws one right-skewed blink gap: usually the common range, occasionally a long still pause.
+    private static func blinkGap(policy: MascotRigPolicy, using rng: inout SplitMix64) -> Double {
+        let isLongPause = Double.random(in: 0..<1, using: &rng) < policy.longBlinkPauseChance
+        return Double.random(in: isLongPause ? policy.longBlinkPauseSeconds : policy.blinkIntervalSeconds, using: &rng)
     }
 
     private var blinkSingleSeconds: Double {
