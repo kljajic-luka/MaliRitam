@@ -16,6 +16,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The hedgehog blinks at more natural, irregular intervals, blinks less at night, and nods only once when several logs are saved in quick succession.
 
 ### Fixed
+- Your baby's log history is now checked on every save to make sure it stays included in your iPhone and iCloud backup, even on phones that first installed an earlier test version (`ADR-039`).
 - The export share sheet now stays dark at night instead of briefly showing a light system sheet.
 - Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".
 - Automated UI test journeys now tap the Back button by identifier/label instead of toolbar index, wait for tab fades and Ritam clock draw-in before accessibility audits and screenshots, and defer AX5 captures to the real-AX5 accessibility suite.

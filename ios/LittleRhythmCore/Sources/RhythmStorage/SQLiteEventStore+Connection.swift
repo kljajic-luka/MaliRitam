@@ -106,19 +106,11 @@ extension SQLiteEventStore {
             [.posixPermissions: 0o700],
             ofItemAtPath: directoryURL.path
         )
-        #if canImport(Darwin)
+        // A parent directory flagged excluded keeps everything inside it out of device backup regardless of the
+        // per-file flags, so a legacy (pre-S4) directory flag is cleared unconditionally and verified (ADR-032).
         if !excludeFromBackup {
-            var dirURL = directoryURL
-            dirURL.removeCachedResourceValue(forKey: .isExcludedFromBackupKey)
-            if (try? dirURL.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup) == true {
-                var values = URLResourceValues()
-                values.isExcludedFromBackup = false
-                try? dirURL.setResourceValues(values)
-            }
+            clearBackupExclusion(at: directoryURL, role: "directory", skipIfAlreadyClear: false)
         }
-        #else
-        _ = excludeFromBackup
-        #endif
     }
 
     static func applySecurityAttributes(
@@ -144,6 +136,14 @@ extension SQLiteEventStore {
             try applyBackupPolicy(to: fileURL, excludeFromBackup: excludeFromBackup)
             try applyCompleteFileProtection(to: fileURL, applyFileProtection: applyFileProtection)
         }
+
+        // Re-check the parent directory on every reapply (open and each write) so a directory flag that was not
+        // cleared earlier, or that reappears, heals on the next write instead of silently excluding the database.
+        if !excludeFromBackup {
+            clearBackupExclusion(
+                at: databaseURL.deletingLastPathComponent(), role: "directory", skipIfAlreadyClear: true
+            )
+        }
     }
 
     private static func applyBackupPolicy(
@@ -158,6 +158,10 @@ extension SQLiteEventStore {
             try targetURL.setResourceValues(values)
         } catch {
             throw StorageError.backupExclusionFailed(error.localizedDescription)
+        }
+        // Read the flag back: a legacy `true` that survives the write above is retried instead of ignored.
+        if !excludeFromBackup {
+            clearBackupExclusion(at: fileURL, role: "file", skipIfAlreadyClear: true)
         }
         #else
         _ = (fileURL, excludeFromBackup)
