@@ -11,12 +11,13 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| UX appeal PR-3 | `claude/mali-ritam-ux-review-1g8qyz` | Account A · Swift | Feed and diaper capture, welcome and optional CSV import | One Tier 3 on the final head, then Product Owner merge approval. |
+| UX appeal PR-4 | `claude/mali-ritam-ux-review-1g8qyz` | Account A · Swift and Core | Visual postcard default, factual text, and simpler Za smenu | One Tier 3 on the final head, then Product Owner merge approval. |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#145** | `9069045` | **Account A** *(UX appeal PR-3)* | **MERGED** under FD #20 with Product Owner approval. Capture, welcome, CSV import and follow-up Zapisi scroll fix. Tier 3 run `47298066059` green on `081e29c`. |
 | **#144** | `4a44171` | **Account A** *(UX appeal PR-2)* | **MERGED** under FD #20 with Product Owner approval. Zapisi tour, inactive labels, English copy and manual walkthrough workflow. Tier 3 run `47294916324` green on `cce86e3`. |
 | **#143** | `aca3ac0` | **Account A** *(UX appeal PR-1 · FD #26)* | **MERGED** — Pro pillars and pre-Build-#1 timing recorded; Linux green, 0 macOS minutes. |
 | **#142** | *(squash)* | **Account B** *(Core / Storage · `ADR-032` / `ADR-039`)* | **MERGED (Product Owner call, Codemagic off)** — Verified, fail-open clearing of legacy backup-exclusion flags; fixes the flaky macOS "Legacy pre-S4" test (TECH_DEBT P1). Independent review `APPROVE WITH MINOR NOTES`; Tier 1/2 green and manual Tier 3 green on head `dca1341`, run `47173387958` (`0` DDL). |

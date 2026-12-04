@@ -160,7 +160,7 @@ public struct RitamView: View {
             Spacer(minLength: NotebookSpacing.xs)
             Button {
                 store.pendingPostcardDay = selectedDay
-                store.pendingPostcardFormat = .sticker
+                store.pendingPostcardFormat = .postcard
                 isShareSheetPresented = true
             } label: {
                 Image(systemName: "square.and.arrow.up")

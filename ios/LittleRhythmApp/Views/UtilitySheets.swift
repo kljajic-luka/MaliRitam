@@ -12,7 +12,6 @@ public struct ShiftHandoffSheet: View {
     let palette: NurseryPalette
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var copiedConfirmation: Bool = false
 
@@ -97,32 +96,6 @@ public struct ShiftHandoffSheet: View {
                         }
                     }
                     .notebookLedgerSurface(palette: palette)
-
-                    VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                        Text(l10n.handoffRecentTitle)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(palette.secondaryText)
-
-                        if store.handoff.recentLast24h.isEmpty {
-                            EmptyStateView(
-                                state: .resting,
-                                title: l10n.handoffNoRecord,
-                                message: l10n.handoffNoRecent24h,
-                                palette: palette,
-                                compact: true
-                            )
-                        } else {
-                            VStack(spacing: 0) {
-                                ForEach(Array(store.handoff.recentLast24h.enumerated()), id: \.element.id) { index, event in
-                                    if index > 0 {
-                                        NotebookHairlineDivider(palette: palette)
-                                    }
-                                    recentHandoffRow(event: event, now: now, tz: tz, unit: unit)
-                                }
-                            }
-                            .notebookLedgerSurface(palette: palette)
-                        }
-                    }
 
                     if let nick = nicknameCandidate, !nick.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         Toggle(
@@ -253,49 +226,6 @@ public struct ShiftHandoffSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(NotebookSpacing.md)
         .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder
-    private func recentHandoffRow(
-        event: BabyEvent,
-        now: Date,
-        tz: TimeZone,
-        unit: VolumeUnit
-    ) -> some View {
-        let timeText = SerbianFormatter.formatObservationTime(
-            event,
-            now: now,
-            displayTimeZone: tz,
-            locale: locale
-        )
-        let summary = SerbianFormatter.formatEventSummary(event, locale: locale, volumeUnit: unit)
-
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                Text(timeText)
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.primaryText)
-                Text(summary)
-                    .font(.subheadline)
-                    .foregroundStyle(palette.secondaryText)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(NotebookSpacing.md)
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.sm) {
-                Text(timeText)
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(palette.primaryText)
-                Spacer(minLength: NotebookSpacing.xs)
-                Text(summary)
-                    .font(.subheadline)
-                    .foregroundStyle(palette.secondaryText)
-                    .multilineTextAlignment(.trailing)
-            }
-            .padding(NotebookSpacing.md)
-        }
     }
 }
 

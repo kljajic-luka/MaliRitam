@@ -146,6 +146,7 @@ final class MotionTourUITests: XCTestCase {
 
         tapAndPause(app.buttons["ritam.share"])
         XCTAssertTrue(app.buttons["postcard.theme.toggle"].waitForExistence(timeout: 5))
+        tapAndPause(app.buttons["Stiker"])
         pauseForVideo(seconds: 0.8)
         try auditTab(app, screen: "wow.stickerNight")
 

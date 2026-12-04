@@ -225,6 +225,8 @@ final class LittleRhythmAppUITests: XCTestCase {
         let postcardMenuItem = app.buttons["Dnevna razglednica"]
         XCTAssertTrue(postcardMenuItem.waitForExistence(timeout: 5))
         postcardMenuItem.tap()
+        XCTAssertTrue(app.buttons["postcard.action.shareImage"].waitForExistence(timeout: 5))
+        app.buttons["Tekst"].tap()
         let postcardHint = elementContaining(in: app, text: "Pregled poruke za poslednja 24 sata")
         XCTAssertTrue(postcardHint.waitForExistence(timeout: 5))
         XCTAssertFalse(elementContaining(in: app, text: "Vitamin D").exists)

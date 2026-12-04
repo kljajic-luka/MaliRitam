@@ -113,12 +113,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
             let postcardButton = app.buttons["Dnevna razglednica"]
             XCTAssertTrue(postcardButton.waitForExistence(timeout: 3))
             postcardButton.tap()
-            XCTAssertTrue(
-                app.descendants(matching: .any)
-                    .matching(NSPredicate(format: "label CONTAINS %@", "Pregled poruke za poslednja 24 sata"))
-                    .firstMatch
-                    .waitForExistence(timeout: 3)
-            )
+            XCTAssertTrue(app.buttons["postcard.action.shareImage"].waitForExistence(timeout: 5))
             attachScreenshot(of: app, named: "11-handoff-checkup-postcard-light.png")
         }
     }

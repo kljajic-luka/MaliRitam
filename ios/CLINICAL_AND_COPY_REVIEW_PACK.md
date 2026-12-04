@@ -59,9 +59,9 @@ Svi tekstovi u tabu `Nauka` citiraju isključivo izvorne naučne radove i zvani�
 - **Potpuna izolacija privatnosti:** Stavke i unosi iz sekcije `Dnevna nega` nikada ne ulaze u `Za smenu`, `Za pregled`, `Dnevna razglednica`, CSV izvoz, Vidžet na početnom ekranu niti aktivnosti na zaključanom ekranu.
 
 ### 3.2 Rodno neutralna `Dnevna razglednica` (`FamilyPostcardFormatter`)
-- Prikazuje isključivo kategorije koje imaju stvarno zabeležene unose u poslednja 24 sata (bez lažnih nula za kategorije koje nisu beležene i bez privatnih beleški ili stavki nege):
-  - Primer sa unosima: *„Pozdrav od nas. Kratki pregled za našu bebu (6 nedelja) u poslednja 24 sata: zabeleženo 9 sati i 30 minuta sna, 2 zabeležena hranjenja, 1 mokra pelena i 1 prljava pelena, 6 min na stomaku.“*
-  - Primer bez unosa u poslednja 24 sata: *„Pozdrav od nas. U poslednja 24 sata u beležnici još nema zabeleženih unosa za našu bebu.“*
+- Tekst koristi nadimak u nominativu kada je deljenje nadimka uključeno. U suprotnom počinje sa „Naša beba“. Ističe najduži završeni san u prikazanom periodu ili broj hranjenja. Pregled sadrži samo zabeležene kategorije i izostavlja privatnu negu i beleške.
+  - Primer sa unosima: *„Mia, dan 43 na ovom svetu. Najduži san: 3 h 10 min.“* Sledeći red: *„Za 24 sata: 9 h 30 min sna, 8 hranjenja, 6 pelena.“*
+  - Primer bez unosa: *„Naša beba.“* Sledeći red: *„Za 24 sata: još nema zabeleženih unosa.“*
 
 ---
 
@@ -108,7 +108,7 @@ schema_version,occurred_at_utc,utc_offset,entered_tz,kind,ended_at_utc,feed_meth
 - **Potvrđujem da su svi tekstovi (baza ključeva, 5 naučnih članaka, dekoder i 18 poruka podrške):**
   - [ ] Dosledno napisani na srpskom jeziku (ekavski izgovor, latinično pismo `sr-Latn`) sa ispravnim dijakritičkim znacima (`č, ć, ž, š, đ`).
   - [ ] Potpuno rodno neutralni u odnosu na bebu i gramatički ispravni u oblicima množine (`1 sat / 2 sata / 5 sati`, `24 sata`, `1 pelena / 2 pelene / 5 pelena`).
-  - [ ] **Za proveru lektora (`PR-D / D3`):** Mirna tačka na početku `Dnevna razglednica` poruke (*„Pozdrav od nas.“* umesto *„Pozdrav od nas!“*) zvuči prirodno i toplo na srpskom jeziku.
+  - [ ] **Za proveru lektora (UX appeal PR-4, umesto uvoda iz PR #80):** „Naša beba“, „{ime}, dan {broj} na ovom svetu.“, „Najduži san: {trajanje}.“, „Hranjenja: {broj}.“, „Za 24 sata: {pregled}.“, „Za 24 sata: još nema zabeleženih unosa.“ i oblici u pregledu „{trajanje} sna“, „{broj} hranjenje / hranjenja“, „{broj} pelena / pelene“.
   - [ ] **Za proveru lektora (UX appeal PR-3):** Brzi unos hranjenja — „Podoj“ (`feed.quick.nursing`), „Flašica · %@“ sa prikazanom količinom (`feed.quick.bottleAmount`).
   - [ ] **Za proveru lektora (UX appeal PR-3):** Dobrodošlica — „Kako hranite bebu?“ (`onboarding.feeding.question`), „Dojenje“ (`profile.feeding.breastfeeding`), „Flašica“ (`profile.feeding.bottle`), „Kombinovano“ (`profile.feeding.combined`), „Izbor možeš promeniti u podešavanjima.“ (`onboarding.feeding.settingsNote`), „Prelaziš sa Nara ili Huckleberry? Uvezi istoriju“ (`onboarding.importHistory`).
 - **Status:** `[ ] Odobreno bez izmena` / `[ ] Odobreno uz predložene izmene ispod`

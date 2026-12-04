@@ -152,7 +152,7 @@ struct RitamExportBuilderTests {
         #expect(daySnap.totalSleepSeconds24h == 5_400)
 
         let text = FamilyPostcardFormatter.format(snapshot: daySnap, locale: .srLatn)
-        #expect(text.contains("1 zabeleženo hranjenje"))
-        #expect(text.contains("zabeleženo 1 sat i 30 minuta sna"))
+        #expect(text.contains("1 hranjenje"))
+        #expect(text.contains("1 h 30 min sna"))
     }
 }

@@ -115,7 +115,7 @@ public final class AppStore {
     public private(set) var isBootstrapped: Bool = false
     public private(set) var pendingFirstLogSettle: Bool = false
     public var pendingPostcardDay: RhythmDaySummary? = nil
-    public var pendingPostcardFormat: RitamExportFormat = .text
+    public var pendingPostcardFormat: RitamExportFormat = .postcard
 
     public var isStorageUnavailable: Bool { storageConnectionState.isUnavailable }
     public var canPersistUserWrites: Bool { storageConnectionState.allowsUserWrites }
@@ -1188,14 +1188,14 @@ public final class AppStore {
 
     // MARK: - Family Postcard ("Dnevna razglednica")
 
-    public func generateFamilyPostcard() async -> (snapshot: FamilyPostcardSnapshot, text: String)? {
+    public func generateFamilyPostcard(includeNickname: Bool = false) async -> (snapshot: FamilyPostcardSnapshot, text: String)? {
         lastErrorMessage = nil
         do {
             let snapshot = try await service.familyPostcardSnapshot()
             let now = clock.now
             let tz = clock.timeZone
             let locale = preferences.preferredLocale
-            let nickname = babyProfile.nickname ?? preferences.optionalBabyNickname
+            let nickname = includeNickname ? (babyProfile.nickname ?? preferences.optionalBabyNickname) : nil
             // One age format everywhere (ADR-031): the same world-day label Home and the postcard show.
             let ageLabel = babyProfile.birthDateIso.flatMap {
                 SerbianFormatter.formatWorldDayLabel(birthDateIso: $0, now: now, timeZone: tz, locale: locale)

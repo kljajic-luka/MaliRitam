@@ -302,12 +302,14 @@ public struct CheckupSnapshot: Equatable, Sendable {
 public struct FamilyPostcardSnapshot: Equatable, Sendable {
     public let generatedAtUtc: Date
     public let totalSleepSeconds24h: TimeInterval
+    public let longestCompletedSleepSeconds24h: TimeInterval?
     public let isSleepActive: Bool
     public let feedCount24h: Int
     public let bottleVolumeMl24h: Int
     public let wetDiaperCount24h: Int
     public let dirtyDiaperCount24h: Int
     public let unspecifiedDiaperCount24h: Int
+    public let diaperChangeCount24h: Int
     public let tummyTimeMinutes24h: Int
     public let hasAnyRecords: Bool
 
@@ -321,16 +323,20 @@ public struct FamilyPostcardSnapshot: Equatable, Sendable {
         dirtyDiaperCount24h: Int,
         unspecifiedDiaperCount24h: Int,
         tummyTimeMinutes24h: Int,
-        hasAnyRecords: Bool
+        hasAnyRecords: Bool,
+        diaperChangeCount24h: Int,
+        longestCompletedSleepSeconds24h: TimeInterval? = nil
     ) {
         self.generatedAtUtc = generatedAtUtc
         self.totalSleepSeconds24h = totalSleepSeconds24h
+        self.longestCompletedSleepSeconds24h = longestCompletedSleepSeconds24h
         self.isSleepActive = isSleepActive
         self.feedCount24h = feedCount24h
         self.bottleVolumeMl24h = bottleVolumeMl24h
         self.wetDiaperCount24h = wetDiaperCount24h
         self.dirtyDiaperCount24h = dirtyDiaperCount24h
         self.unspecifiedDiaperCount24h = unspecifiedDiaperCount24h
+        self.diaperChangeCount24h = diaperChangeCount24h
         self.tummyTimeMinutes24h = tummyTimeMinutes24h
         self.hasAnyRecords = hasAnyRecords
     }
@@ -343,12 +349,14 @@ public struct FamilyPostcardSnapshot: Equatable, Sendable {
     ) -> FamilyPostcardSnapshot {
         let windowStart = now.addingTimeInterval(-24 * 3600)
         var totalSleepSeconds: TimeInterval = 0
+        var longestCompletedSleep: TimeInterval = 0
         var isSleepActive = false
         var feedCount = 0
         var bottleVolumeMl = 0
         var wetDiapers = 0
         var dirtyDiapers = 0
         var unspecifiedDiapers = 0
+        var diaperChanges = 0
         var tummyMinutes = 0
 
         for event in events where !event.isDeleted {
@@ -357,7 +365,9 @@ public struct FamilyPostcardSnapshot: Equatable, Sendable {
                 let s = max(event.occurredAtUtc, windowStart)
                 let e = min(details.endedAtUtc, now)
                 if e > s {
-                    totalSleepSeconds += e.timeIntervalSince(s)
+                    let duration = e.timeIntervalSince(s)
+                    totalSleepSeconds += duration
+                    longestCompletedSleep = max(longestCompletedSleep, duration)
                 }
             case .feed(let details):
                 if event.occurredAtUtc >= windowStart && event.occurredAtUtc <= now {
@@ -368,6 +378,7 @@ public struct FamilyPostcardSnapshot: Equatable, Sendable {
                 }
             case .diaper(let details):
                 if event.occurredAtUtc >= windowStart && event.occurredAtUtc <= now {
+                    diaperChanges += 1
                     switch details.diaperType {
                     case .wet:
                         wetDiapers += 1
@@ -415,7 +426,9 @@ public struct FamilyPostcardSnapshot: Equatable, Sendable {
             dirtyDiaperCount24h: dirtyDiapers,
             unspecifiedDiaperCount24h: unspecifiedDiapers,
             tummyTimeMinutes24h: tummyMinutes,
-            hasAnyRecords: hasAny
+            hasAnyRecords: hasAny,
+            diaperChangeCount24h: diaperChanges,
+            longestCompletedSleepSeconds24h: longestCompletedSleep > 0 ? longestCompletedSleep : nil
         )
     }
 }

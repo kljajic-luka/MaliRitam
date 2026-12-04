@@ -1,8 +1,7 @@
 import Foundation
 import RhythmDomain
 
-/// Gender-neutral, sparse-first formatter for Family Postcard ("Dnevna razglednica").
-/// Strictly omits zero categories, contains zero adequacy judgments, and strictly excludes `Dnevna nega`.
+/// Gender-neutral postcard text with a factual highlight from the shared 24-hour window.
 public enum FamilyPostcardFormatter {
     public static func format(
         snapshot: FamilyPostcardSnapshot,
@@ -11,164 +10,80 @@ public enum FamilyPostcardFormatter {
         optionalNickname: String? = nil,
         optionalAgeLabel: String? = nil
     ) -> String {
-        let subject = resolveSubject(optionalNickname: optionalNickname, locale: locale)
-        let ageSuffix = resolveAgeSuffix(optionalAgeLabel)
-
-        guard snapshot.hasAnyRecords else {
-            return formatEmptyMessage(subject: subject, ageSuffix: ageSuffix, locale: locale)
-        }
-
-        let parts = collectSummaryParts(snapshot: snapshot, locale: locale, volumeUnit: volumeUnit)
-        guard !parts.isEmpty else {
-            return formatEmptyMessage(subject: subject, ageSuffix: ageSuffix, locale: locale)
-        }
-
-        let summary = parts.joined(separator: ", ")
-        switch locale {
-        case .srLatn:
-            return "Pozdrav od nas. Kratki pregled \(subject)\(ageSuffix) u poslednja 24 sata: \(summary)."
-        case .en:
-            return "A warm hello from us. A brief note \(subject)\(ageSuffix) over the last 24 hours: \(summary)."
-        }
+        let cleanName = optionalNickname?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let subject = cleanName.flatMap { $0.isEmpty ? nil : $0 } ?? (locale == .srLatn ? "Naša beba" : "Our baby")
+        let opening = openingLine(subject: subject, ageLabel: optionalAgeLabel, locale: locale)
+        let highlight = snapshot.hasAnyRecords ? highlightText(snapshot: snapshot, locale: locale) : nil
+        let firstLine = [opening, highlight].compactMap { $0 }.joined(separator: " ")
+        let parts =
+            snapshot.hasAnyRecords ? summaryParts(snapshot: snapshot, locale: locale, volumeUnit: volumeUnit) : []
+        let lastDay = locale == .srLatn ? "Za 24 sata" : "Last 24 hours"
+        let empty = locale == .srLatn ? "još nema zabeleženih unosa" : "no recorded entries yet"
+        let summary = parts.isEmpty ? empty : parts.joined(separator: ", ")
+        return "\(firstLine)\n\(lastDay): \(summary)."
     }
 
-    private static func resolveSubject(optionalNickname: String?, locale: AppLocale) -> String {
-        if let clean = optionalNickname?.trimmingCharacters(in: .whitespacesAndNewlines), !clean.isEmpty {
-            return locale == .srLatn ? "za bebu \(clean)" : "for \(clean)"
+    private static func openingLine(subject: String, ageLabel: String?, locale: AppLocale) -> String {
+        guard let age = ageLabel?.trimmingCharacters(in: .whitespacesAndNewlines), !age.isEmpty else {
+            return "\(subject)."
         }
-        return locale == .srLatn ? "za našu bebu" : "from us"
+        let postcardAge =
+            locale == .en
+            ? age.replacingOccurrences(of: " in this world", with: " in the world", options: [.anchored, .backwards])
+            : age
+        return "\(subject), \(postcardAge.prefix(1).lowercased())\(postcardAge.dropFirst())."
     }
 
-    private static func resolveAgeSuffix(_ optionalAgeLabel: String?) -> String {
-        if let clean = optionalAgeLabel?.trimmingCharacters(in: .whitespacesAndNewlines), !clean.isEmpty {
-            return " (\(clean))"
+    private static func highlightText(snapshot: FamilyPostcardSnapshot, locale: AppLocale) -> String? {
+        if let seconds = snapshot.longestCompletedSleepSeconds24h, seconds > 0 {
+            let duration = SerbianFormatter.formatCompactDuration(seconds: seconds)
+            return locale == .srLatn ? "Najduži san: \(duration)." : "Longest sleep: \(duration)."
         }
-        return ""
+        guard snapshot.feedCount24h > 0 else { return nil }
+        return locale == .srLatn ? "Hranjenja: \(snapshot.feedCount24h)." : "Feeds: \(snapshot.feedCount24h)."
     }
 
-    private static func formatEmptyMessage(subject: String, ageSuffix: String, locale: AppLocale) -> String {
-        switch locale {
-        case .srLatn:
-            return
-                "Pozdrav od nas. Kratki pregled \(subject)\(ageSuffix) za poslednja 24 sata: još nema zabeleženih unosa."
-        case .en:
-            return
-                "A warm hello from us. A brief note \(subject)\(ageSuffix) for the last 24 hours: no recorded entries yet."
-        }
-    }
-
-    private static func collectSummaryParts(
+    private static func summaryParts(
         snapshot: FamilyPostcardSnapshot,
         locale: AppLocale,
         volumeUnit: VolumeUnit
     ) -> [String] {
         var parts: [String] = []
-        if let sleepClause = formatSleepClause(snapshot: snapshot, locale: locale) {
-            parts.append(sleepClause)
+        if snapshot.totalSleepSeconds24h > 0 {
+            let duration = SerbianFormatter.formatCompactDuration(seconds: snapshot.totalSleepSeconds24h)
+            parts.append(locale == .srLatn ? "\(duration) sna" : "\(duration) of sleep")
+        } else if snapshot.isSleepActive {
+            parts.append(locale == .srLatn ? "spavanje trenutno traje" : "sleep currently in progress")
         }
-        if let feedClause = formatFeedClause(snapshot: snapshot, locale: locale, volumeUnit: volumeUnit) {
-            parts.append(feedClause)
+        if snapshot.feedCount24h > 0 {
+            parts.append(feedClause(snapshot: snapshot, locale: locale, volumeUnit: volumeUnit))
         }
-        if let diaperClause = formatDiaperClause(snapshot: snapshot, locale: locale) {
-            parts.append(diaperClause)
+        if snapshot.diaperChangeCount24h > 0 {
+            let count = snapshot.diaperChangeCount24h
+            let text =
+                locale == .srLatn
+                ? SerbianFormatter.formatPlural(count: count, one: "pelena", few: "pelene", many: "pelena")
+                : (count == 1 ? "1 diaper" : "\(count) diapers")
+            parts.append(text)
         }
         if snapshot.tummyTimeMinutes24h > 0 {
-            let tummyClause =
-                locale == .srLatn
-                ? "\(snapshot.tummyTimeMinutes24h) min na stomaku"
-                : "\(snapshot.tummyTimeMinutes24h) min of tummy time"
-            parts.append(tummyClause)
+            let minutes = snapshot.tummyTimeMinutes24h
+            parts.append(locale == .srLatn ? "\(minutes) min na stomaku" : "\(minutes) min of tummy time")
         }
         return parts
     }
 
-    private static func formatSleepClause(snapshot: FamilyPostcardSnapshot, locale: AppLocale) -> String? {
-        if snapshot.totalSleepSeconds24h >= 60 {
-            return formatSleepDuration(seconds: snapshot.totalSleepSeconds24h, locale: locale)
-        }
-        if snapshot.isSleepActive {
-            return locale == .srLatn ? "spavanje trenutno traje" : "sleep currently in progress"
-        }
-        if snapshot.totalSleepSeconds24h > 0 {
-            return formatSleepDuration(seconds: snapshot.totalSleepSeconds24h, locale: locale)
-        }
-        return nil
-    }
-
-    private static func formatSleepDuration(seconds: TimeInterval, locale: AppLocale) -> String {
-        let dur = SerbianFormatter.formatDuration(seconds: seconds, locale: locale)
-        return locale == .srLatn ? "zabeleženo \(dur) sna" : "\(dur) of recorded sleep"
-    }
-
-    private static func formatFeedClause(
-        snapshot: FamilyPostcardSnapshot,
-        locale: AppLocale,
-        volumeUnit: VolumeUnit
-    ) -> String? {
-        guard snapshot.feedCount24h > 0 else { return nil }
-        let feedPart: String
-        switch locale {
-        case .srLatn:
-            feedPart = SerbianFormatter.formatPlural(
-                count: snapshot.feedCount24h,
-                one: "zabeleženo hranjenje",
-                few: "zabeležena hranjenja",
-                many: "zabeleženih hranjenja"
-            )
-        case .en:
-            feedPart = snapshot.feedCount24h == 1 ? "1 recorded feed" : "\(snapshot.feedCount24h) recorded feeds"
-        }
+    private static func feedClause(
+        snapshot: FamilyPostcardSnapshot, locale: AppLocale, volumeUnit: VolumeUnit
+    ) -> String {
+        let count = snapshot.feedCount24h
+        let feedPart =
+            locale == .srLatn
+            ? SerbianFormatter.formatPlural(count: count, one: "hranjenje", few: "hranjenja", many: "hranjenja")
+            : (count == 1 ? "1 feed" : "\(count) feeds")
         guard snapshot.bottleVolumeMl24h > 0 else { return feedPart }
-        let volStr = SerbianFormatter.formatVolume(ml: snapshot.bottleVolumeMl24h, unit: volumeUnit, locale: locale)
-        let bottleSuffix = locale == .srLatn ? "\(volStr) na flašicu" : "\(volStr) by bottle"
-        return "\(feedPart) (\(bottleSuffix))"
-    }
-
-    private static func formatDiaperClause(snapshot: FamilyPostcardSnapshot, locale: AppLocale) -> String? {
-        var clauses: [String] = []
-        if snapshot.wetDiaperCount24h > 0 {
-            clauses.append(formatWetDiapers(snapshot.wetDiaperCount24h, locale: locale))
-        }
-        if snapshot.dirtyDiaperCount24h > 0 {
-            clauses.append(formatDirtyDiapers(snapshot.dirtyDiaperCount24h, locale: locale))
-        }
-        if snapshot.unspecifiedDiaperCount24h > 0 && clauses.isEmpty {
-            clauses.append(formatUnspecifiedDiapers(snapshot.unspecifiedDiaperCount24h, locale: locale))
-        }
-        guard !clauses.isEmpty else { return nil }
-        return clauses.joined(separator: locale == .srLatn ? " i " : " and ")
-    }
-
-    private static func formatWetDiapers(_ count: Int, locale: AppLocale) -> String {
-        switch locale {
-        case .srLatn:
-            return SerbianFormatter.formatPlural(
-                count: count, one: "mokra pelena", few: "mokre pelene", many: "mokrih pelena"
-            )
-        case .en:
-            return count == 1 ? "1 wet diaper" : "\(count) wet diapers"
-        }
-    }
-
-    private static func formatDirtyDiapers(_ count: Int, locale: AppLocale) -> String {
-        switch locale {
-        case .srLatn:
-            return SerbianFormatter.formatPlural(
-                count: count, one: "prljava pelena", few: "prljave pelene", many: "prljavih pelena"
-            )
-        case .en:
-            return count == 1 ? "1 dirty diaper" : "\(count) dirty diapers"
-        }
-    }
-
-    private static func formatUnspecifiedDiapers(_ count: Int, locale: AppLocale) -> String {
-        switch locale {
-        case .srLatn:
-            return SerbianFormatter.formatPlural(
-                count: count, one: "zabeležena pelena", few: "zabeležene pelene", many: "zabeleženih pelena"
-            )
-        case .en:
-            return count == 1 ? "1 recorded diaper" : "\(count) recorded diapers"
-        }
+        let volume = SerbianFormatter.formatVolume(ml: snapshot.bottleVolumeMl24h, unit: volumeUnit, locale: locale)
+        let suffix = locale == .srLatn ? "\(volume) na flašicu" : "\(volume) by bottle"
+        return "\(feedPart) (\(suffix))"
     }
 }

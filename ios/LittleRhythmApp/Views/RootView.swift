@@ -298,7 +298,7 @@ extension RootView {
 
     private func prepareUtility(_ utility: UtilitySheetKind) {
         store.dismissError()
-        if utility == .postcard { (store.pendingPostcardDay, store.pendingPostcardFormat) = (nil, .text) }
+        if utility == .postcard { (store.pendingPostcardDay, store.pendingPostcardFormat) = (nil, .postcard) }
     }
 
     private func openUtility(_ utility: UtilitySheetKind) {
