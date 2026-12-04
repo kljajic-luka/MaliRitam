@@ -11,12 +11,14 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| UX appeal PR-5 | `claude/mali-ritam-ux-review-1g8qyz` | Account A · Swift | Calm first-day empty Home and shared one-row tab header (Variant A) | One Tier 3 on the final head, then Product Owner merge approval. |
+| — | — | — | None open (UX appeal mission complete). | Next lane: TestFlight Build #1 (see Single-Mission Next Queue). |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#148** | *(squash)* | **Account A** *(UX appeal PR-7 · site only)* | **MERGED (admin squash, site-only, `0` macOS min)** — Refreshed the 8 `site/assets/screens` PNGs (`750 × 1630`, same names) from Walkthrough 2 (`47346720246`) captures; `check-site.py` and `check.sh` green. `*-en.png` reuse the Serbian captures for now. |
+| **#147** | `a82eae3` | **Account A** *(UX appeal PR-5)* | **MERGED** under FD #20 with Product Owner approval. Calm first-day empty Home (Item 4) + shared single-row `RitamTabHeader` across all 4 tabs, Variant A (Item 5); Item 7 kept as-is. Tier 3 run `47344671313` green on `f307ab0` (`5m 08s`; total PR-5 `8m 58s`); Walkthrough 2 (`47346720246`, `14m 05s`) passed 5/5 journeys. |
 | **#146** | `57e061f` | **Account A** *(UX appeal PR-4)* | **MERGED** under FD #20 with Product Owner approval. Nominative postcards, visual-first postcard sheet, and simplified Za smenu. Tier 3 run `47305792271` green on `697a89f` (`6m 01s`). |
 | **#145** | `9069045` | **Account A** *(UX appeal PR-3)* | **MERGED** under FD #20 with Product Owner approval. Capture, welcome, CSV import and follow-up Zapisi scroll fix. Tier 3 run `47298066059` green on `081e29c`. |
 | **#144** | `4a44171` | **Account A** *(UX appeal PR-2)* | **MERGED** under FD #20 with Product Owner approval. Zapisi tour, inactive labels, English copy and manual walkthrough workflow. Tier 3 run `47294916324` green on `cce86e3`. |
@@ -101,7 +103,7 @@
 
 ## Single-Mission Next Queue (Pick ONE Chat at a Time)
 
-0. **UX appeal before Build #1 (Account A, FD #26):** PR-1 records Pro scope and milestone timing. Continue with the tour and English copy, capture and welcome, postcard and handoff, approved Home and shared-header mockups, then the site captures. The Ritam tuning decision follows walkthrough 1.
+0. **UX appeal before Build #1 (Account A, FD #26) — COMPLETE:** PR-1 (`#143`), PR-2 (`#144`), PR-3 (`#145`), PR-4 (`#146`), PR-5 (`#147`, approved FD #24 Home + shared-header Variant A; Item 7 ring kept as-is), Walkthrough 2 (`47346720246`, 5/5 passed), and site-only PR-7 (`site/assets/screens` refresh) complete before Build #1.
 1. **TestFlight Build #1 (`v1.0.0-beta.1`, Founder iPad Safari + `Account C`):** Upon Apple Developer approval (contact Support ~4 Dec if pending) -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1, 7 GitHub Secrets using `App Manager` key) -> tag `v1.0.0-beta.1` (`./scripts/release.sh v1.0.0-beta.1`) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone pass ([`pilot/FOUNDER_IPHONE_SCRIPT.md`](pilot/FOUNDER_IPHONE_SCRIPT.md) + [R10 checklist](plans/2026-12-01-r10-founder-iphone-checklist.md)) -> **Wave 1** (`5` close moms via [`pilot/PILOT_KIT.md`](pilot/PILOT_KIT.md)).
 2. **After Wave 1 (`L1`–`L6` of `docs/plans/2026-11-29-five-of-five-roadmap.md`):** Off-main-actor store open (`L1`), split `AppStore.swift` + `LittleRhythmAppTests` (`L2`), remaining file budgets & `check.sh --all` (`L3`), docs consolidation & STRIDE threat model (`L4`), GitHub Issues/Milestones planning (`L5`), and Codemagic coverage summary (`L6`).
 3. **Post-Pilot Product Roadmap (`Founder Decision #16`, `#17`, `#19`, `#21`):** `"Zašto?"` age-range sheets (after pediatrician sign-off), `Uspomene`/photos, guardrailed sleep-record celebration, weekly card, CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028`/`ADR-029` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.

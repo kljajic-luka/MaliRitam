@@ -27,6 +27,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The hedgehog blinks at more natural, irregular intervals, blinks less at night, and nods only once when several logs are saved in quick succession.
 - First-day empty Početna hides extra companion cards until your first entry arrives and keeps the first-feed hint inside the calm welcome card.
 - All four tabs now share the same single-row scrolling header with the theme toggle and utility menu ("⋯") at the top.
+- Refreshed the `maliritam.com` site screenshots with real Build #1 Simulator captures showing the pastel theme, night home view, updated feed sheet, and shared single-row tab header.
 
 ### Fixed
 - Zapisi brings the selected filter into view when the tab appears. The simulator tour can return to Sve after visiting the filters on the right.
