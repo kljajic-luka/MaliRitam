@@ -1203,11 +1203,20 @@ private enum CoreTestRunner {
                 ".toolbar",
                 ".presentationDetents([.medium, .large], selection:",
                 ".presentationDragIndicator(.visible)",
-                "frame(width: 44, height: 44)",
-                "frame(minWidth: 44, minHeight: 44)",
                 "UndoToastHost"
             ] {
                 try check(rootText.contains(token), "RootView.swift missing '\(token)'")
+            }
+
+            let tabHeaderURL = iosRootURL.appendingPathComponent(
+                "LittleRhythmApp/Views/Components/RitamTabHeader.swift"
+            )
+            let tabHeaderText = try String(contentsOf: tabHeaderURL, encoding: .utf8)
+            for token in [
+                "struct RitamTabHeader: View",
+                "frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)"
+            ] {
+                try check(tabHeaderText.contains(token), "RitamTabHeader.swift missing '\(token)'")
             }
 
             let undoBannerURL = iosRootURL.appendingPathComponent("LittleRhythmApp/Views/Components/UndoBannerView.swift")
