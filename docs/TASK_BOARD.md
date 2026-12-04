@@ -11,12 +11,13 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| UX appeal PR-7 | `claude/mali-ritam-ux-review-1g8qyz` | Account A · Site only | Refresh `site/assets/screens` from Walkthrough 2 captures | Site-only (0 macOS min); Linux Tier 1 + `check-site.py` green, admin squash-merge on PO approval. |
+| — | — | — | None open (UX appeal mission complete). | Next lane: TestFlight Build #1 (see Single-Mission Next Queue). |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#148** | *(squash)* | **Account A** *(UX appeal PR-7 · site only)* | **MERGED (admin squash, site-only, `0` macOS min)** — Refreshed the 8 `site/assets/screens` PNGs (`750 × 1630`, same names) from Walkthrough 2 (`47346720246`) captures; `check-site.py` and `check.sh` green. `*-en.png` reuse the Serbian captures for now. |
 | **#147** | `a82eae3` | **Account A** *(UX appeal PR-5)* | **MERGED** under FD #20 with Product Owner approval. Calm first-day empty Home (Item 4) + shared single-row `RitamTabHeader` across all 4 tabs, Variant A (Item 5); Item 7 kept as-is. Tier 3 run `47344671313` green on `f307ab0` (`5m 08s`; total PR-5 `8m 58s`); Walkthrough 2 (`47346720246`, `14m 05s`) passed 5/5 journeys. |
 | **#146** | `57e061f` | **Account A** *(UX appeal PR-4)* | **MERGED** under FD #20 with Product Owner approval. Nominative postcards, visual-first postcard sheet, and simplified Za smenu. Tier 3 run `47305792271` green on `697a89f` (`6m 01s`). |
 | **#145** | `9069045` | **Account A** *(UX appeal PR-3)* | **MERGED** under FD #20 with Product Owner approval. Capture, welcome, CSV import and follow-up Zapisi scroll fix. Tier 3 run `47298066059` green on `081e29c`. |
