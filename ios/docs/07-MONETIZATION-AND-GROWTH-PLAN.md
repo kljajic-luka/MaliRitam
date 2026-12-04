@@ -35,16 +35,19 @@
 
 ---
 
-## 3. Exact `Mali Ritam Pro` Scope (`Release 1.1.0` — Day-1–14 Urgency; `watchOS` Cut)
+## 3. Mali Ritam Pro Scope
 
-> **`watchOS` Capital-Allocation Decision (`ADR-022`):** **Cut `watchOS` from `v1.1.0` (deferred indefinitely / `v1.2+`).** Apple Watch ownership sits around `~31%–34%` in the US and lower across Europe/Serbia, `WatchConnectivity` introduces chronic timer-drift QA burden, and our **free Lock Screen Live Activities + 6 free Siri / Action Button shortcuts** already deliver hands-free 3 a.m. logging to 100% of iPhone parents.
+[Founder Decision #26](../../docs/FOUNDER_DECISIONS.md) organizes the one-time Pro unlock into three pillars. [ADR-030 §6](../DECISIONS.md#adr-030--delight-layer-cute-pastel-direction-on-device-baby-photos--uspomene-tab) assigns the journal and book to Pro. Pricing remains as listed in §2, and the free-core commitments in §1 still apply.
 
-| Pro Pillar (`v1.1.0`) | Included Capabilities | Free Baseline Preserved Forever |
+> **`watchOS` capital-allocation decision (`ADR-022`):** Deferred from v1.1.0. Free Lock Screen Live Activities and Siri / Action Button shortcuts already support hands-free logging.
+
+| Pro Pillar | Included Capabilities | Free Baseline |
 |---|---|---|
-| **1. Zero-Server Routine-Only iCloud Family Sync (`CKShare`)** | Opt-in iPhone-to-iPhone household sync for routine Feed, Sleep & Diaper logs across co-parents (`isFamilyShareable = true` covers both parents under one purchase; **`Dnevna nega` & clinical notes physically excluded**). | Full single-phone offline logging, one-way `Za smenu` handoff text/cards, manual `.json`/`.mrbak`/`.csv` portability. |
-| **2. Pumping & Freezer Stash Engine + Newborn Weight Log** | Dedicated expressed-milk / pumping volume tracker, supply trend view & **Freezer Stash Countdown**, plus a simple **non-percentile Newborn Weight Log** in `Za pregled` for Days 3–14 recovery visits. | Standard breast (L/R timer) & bottle (`ml`/`oz`) logging, 24h / 3-day `Za pregled` summary. |
-| **3. Extended Rhythm (`30/90/365d`) & Checkup PDF (`Za pregled Pro`)** | 30 / 90 / 365-day visual Rhythm archive + printable bilingual **1-Page Factual Pediatrician Visit PDF** (**1 free Checkup PDF preview** included ahead of the 2-week visit) + Keepsake PDF bonus. | 7-day Rhythm radial clock & charts, unlimited raw CSV & JSON exports. |
-| **4. Multi-Baby / Twins, Handoff Templates & Bedside Craft** | Multi-Baby / Twins profile switcher (bound by `babyId`; core logging never locked on refund/revocation) + saved **Shift Handoff templates** (`Baka`, `Tata`, `Dadilja`) + extra calm paper/ink palettes & alternate icons. *(Month 1–6 Solids/Allergen ledger parked as `v1.2` expansion.)* | Single baby profile, standard `Za smenu` handoff, Day (`Jutarnji lan`) & Night (`Noćni mir`) themes, full AX5/Contrast, 6 Siri/Action Button shortcuts. |
+| **1. Zajedno · v1.1 headline** | Opt-in iCloud partner sync via routine-only CloudKit `CKShare` for Feed, Sleep, and Diaper logs. Apple Family Sharing covers both caregivers with one purchase. `Dnevna nega` and clinical notes remain local. | Single-phone offline logging, standard `Za smenu`, and manual JSON, encrypted backup, and CSV portability. |
+| **2. Uspomene · v1.2** | Keepsake journal and first-year book, monthly photo PDF, extra postcard and sticker styles, and hedgehog outfits. A photo storage and backup-size spec precedes implementation. | Daily postcard and the core hedgehog. |
+| **3. Practical tools** | Pumping and freezer stash tracking, factual newborn weight log, 30/90/365-day Ritam, printable bilingual checkup PDF, multi-baby profiles, saved handoff templates, and extra palettes. | Standard nursing and bottle logging, 7-day Ritam, 24-hour and 3-day `Za pregled`, one free checkup PDF preview, raw exports, a single baby profile, standard handoff, Day and Night themes, accessibility, and shortcuts. |
+
+The solids and allergen ledger remains parked as a v1.2 expansion.
 
 ---
 

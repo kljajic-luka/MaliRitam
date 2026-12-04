@@ -3,7 +3,7 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-12-03`
+- **Last Updated (UTC):** `2026-12-04`
 - **Verified `main` Head:** Includes `#77`, `#72`, `#78`, `#79`, `#80`, `#81`, `#84`–`#87` (`Pastel skin` `ADR-031`), `#82` (`Roadmap S1`), `#88`–`#90` (`Roadmap S2`), `#93` (`Roadmap S3`), `#94`–`#95` (`Redesign R0–R1`), `#97` (`Redesign R4 batch 1`), `#98` (`Redesign R2`), `#99`–`#100` (CI automation), `#101`–`#102` (`Redesign R3`), `#103` (`Roadmap S4`), **`#105`** (`Redesign R5` `feaab36`), **`#107`** (`Redesign R4b`), `#108`–`#109` (CI, `ADR-035`), **`#110`** (`Redesign R6` `8fe153b`), **`#112`** (`Redesign R8` `5e433f3`), **`#113`** (`Redesign R7` `78d8c9d`), **`#117`** (`Redesign R8b` `bac173b`), **`#115`** (`Redesign R9` `85e8c01`), **`#121`** (`Roadmap S5` `b493715`), **`#124`** (`Roadmap S6` `7dce47a`), **`#126`** (`Roadmap S7` `df726a5`), **`#128`** (`Redesign R10` `c976d8b`), **`#129`** (`Roadmap S8` `d8139aa`), **`#130`** (`P1 CI honesty` `ec74591`), **`#132`** (`Premium Audit v2` `de482cf`), and **`#133`** (`Audit v2 #1 Night stays Night` `f73be76`) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; automatic PR compile/tests & manual simulator previews wired in `codemagic.yaml`)**
 
@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| — | — | — | No open PRs. | — |
+| UX appeal PR-1 | `claude/mali-ritam-ux-review-1g8qyz` | Account A · docs | FD #26 and Pro roadmap §3 | Docs-only; GitHub Linux guardrails, zero macOS runs. |
 
 ## Recently Merged PRs
 
@@ -97,7 +97,7 @@
 
 ## Single-Mission Next Queue (Pick ONE Chat at a Time)
 
-0. **Newer Xcode + iOS 27 Live Activity (`FD #25` part 2, before Build #1 even if it slips):** run the manual Codemagic `ios-xcode-latest-probe`, fix what breaks, move `ios-pr-check` + `testflight-upload.yml` to the newer Xcode, then add the landscape Dynamic Island (`isDynamicIslandLimitedInWidth`) and StandBy tint layouts.
+0. **UX appeal before Build #1 (Account A, FD #26):** PR-1 records Pro scope and milestone timing. Continue with the tour and English copy, capture and welcome, postcard and handoff, approved Home and shared-header mockups, then the site captures. The Ritam tuning decision follows walkthrough 1.
 1. **TestFlight Build #1 (`v1.0.0-beta.1`, Founder iPad Safari + `Account C`):** Upon Apple Developer approval (contact Support ~4 Dec if pending) -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1, 7 GitHub Secrets using `App Manager` key) -> tag `v1.0.0-beta.1` (`./scripts/release.sh v1.0.0-beta.1`) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone pass ([`pilot/FOUNDER_IPHONE_SCRIPT.md`](pilot/FOUNDER_IPHONE_SCRIPT.md) + [R10 checklist](plans/2026-12-01-r10-founder-iphone-checklist.md)) -> **Wave 1** (`5` close moms via [`pilot/PILOT_KIT.md`](pilot/PILOT_KIT.md)).
 2. **After Wave 1 (`L1`–`L6` of `docs/plans/2026-11-29-five-of-five-roadmap.md`):** Off-main-actor store open (`L1`), split `AppStore.swift` + `LittleRhythmAppTests` (`L2`), remaining file budgets & `check.sh --all` (`L3`), docs consolidation & STRIDE threat model (`L4`), GitHub Issues/Milestones planning (`L5`), and Codemagic coverage summary (`L6`).
 3. **Post-Pilot Product Roadmap (`Founder Decision #16`, `#17`, `#19`, `#21`):** `"Zašto?"` age-range sheets (after pediatrician sign-off), `Uspomene`/photos, guardrailed sleep-record celebration, weekly card, CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028`/`ADR-029` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.

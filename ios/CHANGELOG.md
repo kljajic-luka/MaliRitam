@@ -10,6 +10,8 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The manual Simulator QA run now measures the animated hedgehog's memory overhead against Reduce Motion (`XCTMemoryMetric`) and fails if it exceeds the 12 MB budget, replacing the Mac-only Instruments check (premium audit v2).
 
 ### Changed
+- The Pro roadmap puts iCloud partner sync first, adds keepsakes in v1.2, and includes practical tools alongside the free core.
+- The UX-appeal updates are scheduled before the first TestFlight build, with the first sleep-record milestone scheduled after the pilot.
 - TestFlight builds and the macOS checks now use Xcode 27.2 (iOS 27 SDK) on GitHub's Xcode 27 machines, and CI fails if the three Xcode pins ever differ (`ADR-038`); the macOS check now still runs the app builds when a core test fails.
 - At night, Početna shows the time of the last feed ("Poslednje hranjenje · 02:14") instead of a ticking counter.
 - Pressing a log pad no longer adds its own small tick on top of the "saved" vibration, and "undone" now feels like one soft tap, clearly different from "saved".
