@@ -39,4 +39,35 @@ extension L10n {
     public var onboardingSkipAction: String {
         locale.localizedCopy("onboarding.skip", fallback: pick("Preskoči za sada", "Skip for now"))
     }
+
+    var onboardingFeedingQuestion: String {
+        locale.localizedCopy("onboarding.feeding.question", fallback: pick("Kako hranite bebu?", "How do you feed?"))
+    }
+
+    var onboardingFeedingSettingsNote: String {
+        locale.localizedCopy(
+            "onboarding.feeding.settingsNote",
+            fallback: pick("Izbor možeš promeniti u podešavanjima.", "Change this anytime in Settings.")
+        )
+    }
+
+    var onboardingImportHistory: String {
+        locale.localizedCopy(
+            "onboarding.importHistory",
+            fallback: pick(
+                "Prelaziš sa Nara ili Huckleberry? Uvezi istoriju", "Switching from Nara or Huckleberry? Import history"
+            )
+        )
+    }
+
+    func feedingFocusName(_ mode: FeedingMode) -> String {
+        switch mode {
+        case .breastfeeding:
+            locale.localizedCopy("profile.feeding.breastfeeding", fallback: pick("Dojenje", "Breastfeeding"))
+        case .formula:
+            locale.localizedCopy("profile.feeding.bottle", fallback: pick("Flašica", "Bottle"))
+        case .combo:
+            locale.localizedCopy("profile.feeding.combined", fallback: pick("Kombinovano", "Combined"))
+        }
+    }
 }

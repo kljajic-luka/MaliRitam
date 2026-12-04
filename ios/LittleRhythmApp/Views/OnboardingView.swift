@@ -12,6 +12,8 @@ public struct OnboardingView: View {
     @State private var includeBirthDate = false
     @State private var birthDateDraft = Date()
     @State private var isFinishing = false
+    @State private var feedingMode: FeedingMode?
+    @State private var isImportPresented = false
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -38,6 +40,7 @@ public struct OnboardingView: View {
                     birthDateDraft: $birthDateDraft, maxDate: store.currentNow, timeZone: store.currentTimeZone,
                     l10n: l10n, palette: palette
                 )
+                feedingChoices
                 if dynamicTypeSize.isAccessibilitySize { actions }
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
@@ -54,6 +57,10 @@ public struct OnboardingView: View {
         }
         .ritamCanvasBackground(palette: palette)
         .onAppear { birthDateDraft = store.currentNow }
+        .sheet(isPresented: $isImportPresented) {
+            OnboardingCSVImportSheet(store: store, palette: palette) { _ in }
+                .ritamSheetPresentation(palette: palette)
+        }
     }
 
     private var welcome: some View {
@@ -109,8 +116,58 @@ public struct OnboardingView: View {
             }
             .buttonStyle(PressableButtonStyle())
             .accessibilityIdentifier("onboarding.skip")
+
+            Button {
+                isImportPresented = true
+            } label: {
+                Text(l10n.onboardingImportHistory)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(palette.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableButtonStyle())
+            .accessibilityIdentifier("onboarding.importHistory")
         }
         .disabled(isFinishing)
+    }
+
+    private var feedingChoices: some View {
+        let layout =
+            dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: NotebookSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: NotebookSpacing.xs))
+        return VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
+            Text(l10n.onboardingFeedingQuestion)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(palette.primaryText)
+                .accessibilityAddTraits(.isHeader)
+
+            layout {
+                ForEach(FeedingMode.allCases, id: \.self) { mode in
+                    Button {
+                        feedingMode = feedingMode == mode ? nil : mode
+                    } label: {
+                        Text(l10n.feedingFocusName(mode))
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(
+                        NurseryChipButtonStyle(
+                            palette: palette, isSelected: feedingMode == mode, accent: palette.accent
+                        )
+                    )
+                    .accessibilityAddTraits(feedingMode == mode ? .isSelected : [])
+                    .accessibilityIdentifier("onboarding.feeding.\(mode.rawValue)")
+                }
+            }
+            Text(l10n.onboardingFeedingSettingsNote)
+                .font(.footnote)
+                .foregroundStyle(palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var languageMenu: some View {
@@ -136,10 +193,11 @@ public struct OnboardingView: View {
         isFinishing = true
         defer { isFinishing = false }
         let trimmed = nicknameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-        if saveProfile && (!trimmed.isEmpty || includeBirthDate) {
+        if feedingMode != nil || (saveProfile && (!trimmed.isEmpty || includeBirthDate)) {
             var updated = store.babyProfile
-            if !trimmed.isEmpty { updated.nickname = String(trimmed.prefix(32)) }
-            if includeBirthDate {
+            if let feedingMode { updated.feedingMode = feedingMode }
+            if saveProfile && !trimmed.isEmpty { updated.nickname = String(trimmed.prefix(32)) }
+            if saveProfile && includeBirthDate {
                 var calendar = Calendar(identifier: .gregorian)
                 calendar.timeZone = store.currentTimeZone
                 let parts = calendar.dateComponents([.year, .month, .day], from: birthDateDraft)
@@ -148,7 +206,7 @@ public struct OnboardingView: View {
                 )
                 updated.manualStage = nil
             }
-            guard await store.saveBabyProfile(updated) else { return }
+            guard await store.saveBabyProfile(updated, playHaptic: false) else { return }
         }
         await store.completeOnboarding()
     }

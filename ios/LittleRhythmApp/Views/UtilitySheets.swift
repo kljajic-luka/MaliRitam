@@ -833,15 +833,15 @@ public struct SettingsSheet: View {
 
                 if dynamicTypeSize.isAccessibilitySize {
                     VStack(spacing: NotebookSpacing.xs) {
-                        feedingModeChip(.breastfeeding, title: pick("Dojenje", "Breastfeeding"))
-                        feedingModeChip(.formula, title: pick("Flašica", "Formula"))
-                        feedingModeChip(.combo, title: pick("Kombinovano", "Combined"))
+                        feedingModeChip(.breastfeeding, title: l10n.feedingFocusName(.breastfeeding))
+                        feedingModeChip(.formula, title: l10n.feedingFocusName(.formula))
+                        feedingModeChip(.combo, title: l10n.feedingFocusName(.combo))
                     }
                 } else {
                     HStack(spacing: NotebookSpacing.xs) {
-                        feedingModeChip(.breastfeeding, title: pick("Dojenje", "Breastfeeding"))
-                        feedingModeChip(.formula, title: pick("Flašica", "Formula"))
-                        feedingModeChip(.combo, title: pick("Kombinovano", "Combined"))
+                        feedingModeChip(.breastfeeding, title: l10n.feedingFocusName(.breastfeeding))
+                        feedingModeChip(.formula, title: l10n.feedingFocusName(.formula))
+                        feedingModeChip(.combo, title: l10n.feedingFocusName(.combo))
                     }
                 }
 

@@ -64,7 +64,7 @@ final class MotionTourUITests: XCTestCase {
 
     private func exerciseHomeFeedAndNursing(_ app: XCUIApplication, danasBlock: XCUIElement) {
         tapAndPause(app.buttons["home.action.feed"])
-        let recordNow = app.buttons["Zabeleži sada"]
+        let recordNow = app.buttons["feed.sheet.recordNow"]
         XCTAssertTrue(recordNow.waitForExistence(timeout: 5))
         recordNow.tap()
         XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
@@ -135,7 +135,7 @@ final class MotionTourUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
 
         tapAndPause(app.buttons["home.action.feed"])
-        tapAndPause(app.buttons["Zabeleži sada"])
+        tapAndPause(app.buttons["feed.sheet.recordNow"])
         pauseForVideo(seconds: 1.6)
         waitUntilAbsent(app.staticTexts["Hranjenje je sačuvano"], timeout: 5)
         try auditTab(app, screen: "wow.firstLogSettle")

@@ -4,6 +4,7 @@ import SwiftUI
 enum SaveMomentVariant: Sendable {
     case primary
     case secondary
+    case quiet
 }
 
 /// Reusable ADR-025 durable save CTA shared across all capture sheets.
@@ -18,7 +19,7 @@ struct SaveMomentButton: View {
     let title: String
     let palette: NurseryPalette
     var variant: SaveMomentVariant = .primary
-    var idleSymbol: String = "plus"
+    var idleSymbol: String? = "plus"
     var alignment: Alignment?
     var dismissOnCommit: Bool = true
     var isDisabled: Bool = false
@@ -38,15 +39,23 @@ struct SaveMomentButton: View {
     }
 
     private var resolvedAlignment: Alignment {
-        alignment ?? (variant == .primary ? .center : .leading)
+        alignment ?? (variant == .secondary ? .leading : .center)
     }
 
     private var backgroundColor: Color {
-        variant == .primary ? palette.accent : palette.surface
+        switch variant {
+        case .primary: palette.accent
+        case .secondary: palette.surface
+        case .quiet: .clear
+        }
     }
 
     private var foregroundColor: Color {
-        variant == .primary ? palette.onAccentText : palette.primaryText
+        switch variant {
+        case .primary: palette.onAccentText
+        case .secondary: palette.primaryText
+        case .quiet: palette.secondaryText
+        }
     }
 
     private var glyphColor: Color {
@@ -54,7 +63,7 @@ struct SaveMomentButton: View {
     }
 
     private var borderColor: Color {
-        variant == .primary ? Color.clear : palette.border
+        variant == .secondary ? palette.border : Color.clear
     }
 
     var body: some View {
@@ -66,9 +75,9 @@ struct SaveMomentButton: View {
             buttonContent
                 .padding(.horizontal, NotebookSpacing.md)
                 .padding(.vertical, NotebookSpacing.sm)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight, alignment: resolvedAlignment)
+                .frame(maxWidth: .infinity, minHeight: minimumHeight, alignment: resolvedAlignment)
                 .background(shape.fill(backgroundColor))
-                .overlay(shape.stroke(borderColor, lineWidth: variant == .primary ? 0 : 1))
+                .overlay(shape.stroke(borderColor, lineWidth: variant == .secondary ? 1 : 0))
                 .contentShape(shape)
         }
         .buttonStyle(PressableButtonStyle())
@@ -79,9 +88,15 @@ struct SaveMomentButton: View {
         }
     }
 
+    private var minimumHeight: CGFloat {
+        variant == .quiet ? NotebookSpacing.minHitTarget : NotebookSpacing.actionRowMinHeight
+    }
+
     @ViewBuilder
     private var buttonContent: some View {
-        if resolvedAlignment == .center {
+        if variant == .quiet || idleSymbol == nil {
+            titleLabel
+        } else if resolvedAlignment == .center {
             HStack(spacing: NotebookSpacing.xs) {
                 morphingGlyph
                 titleLabel
@@ -97,7 +112,7 @@ struct SaveMomentButton: View {
 
     private var titleLabel: some View {
         Text(title)
-            .font(.headline.weight(.semibold))
+            .font((variant == .quiet ? Font.subheadline : .headline).weight(.semibold))
             .foregroundStyle(foregroundColor)
             .multilineTextAlignment(resolvedAlignment == .center ? .center : .leading)
             .lineLimit(nil)
@@ -114,7 +129,7 @@ struct SaveMomentButton: View {
         let bounce = resolved.springBounce ?? 0
         let symbolTransition: ContentTransition =
             resolved.allowsSymbolReplace ? .symbolEffect(.replace.downUp.byLayer) : .opacity
-        return Image(systemName: didSave ? "checkmark" : idleSymbol)
+        return Image(systemName: didSave ? "checkmark" : (idleSymbol ?? "plus"))
             .font(.headline.weight(.semibold))
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .foregroundStyle(glyphColor)

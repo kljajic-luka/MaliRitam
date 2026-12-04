@@ -988,12 +988,12 @@ public final class AppStore {
     // MARK: - Baby Profile & Preferences
 
     @discardableResult
-    public func saveBabyProfile(_ profile: BabyProfile) async -> Bool {
+    public func saveBabyProfile(_ profile: BabyProfile, playHaptic: Bool = true) async -> Bool {
         guard canPersistUserWrites else { return false }
         lastErrorMessage = nil
         do {
             _ = try await service.saveBabyProfile(profile)
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            haptics.playSoftTick(enabled: playHaptic && preferences.hapticsEnabled)
             await reloadAll()
             return true
         } catch {

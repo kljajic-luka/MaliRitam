@@ -164,7 +164,7 @@ final class FullAppTourUITests: XCTestCase {
         }
         // Exists is true even when Care's auto-centering has moved Sve outside the viewport.
         for _ in 0..<4 where !filterIsVisible(chip, in: filters) {
-            if chip.frame.midX < filters.frame.minX {
+            if chip.frame.minX < filters.frame.minX {
                 filters.swipeRight()
             } else {
                 filters.swipeLeft()
@@ -180,7 +180,9 @@ final class FullAppTourUITests: XCTestCase {
     }
 
     private func filterIsVisible(_ chip: XCUIElement, in filters: XCUIElement) -> Bool {
-        chip.isHittable && filters.frame.contains(CGPoint(x: chip.frame.midX, y: chip.frame.midY))
+        // XCTest can fail while looking up hittability for an off-screen chip.
+        let frame = chip.frame
+        return !frame.isEmpty && filters.frame.contains(frame)
     }
 
     private func openHeaderMenu(_ app: XCUIApplication) -> Bool {

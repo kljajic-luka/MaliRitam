@@ -4,12 +4,16 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ## [Unreleased]
 ### Added
+- Welcome lets you choose how you feed and open the CSV history importer before starting.
 - On iOS 27, the sleep and nursing Live Activities fit the smaller Dynamic Island in landscape and with two activities (a moon, drop, side letter or pause sign instead of a ticking timer), and in StandBy they fill the screen in night ink with larger numbers and no hedgehog.
 - At night, Nauka source links and the Settings safe-sleep links open a dark in-app card first, so Safari, which may be bright, opens only when chosen.
 - The manual Simulator QA run now records every test journey on video and turns each recording into time-stamped frame strips, so motion can be reviewed on an iPad (premium audit v2).
 - The manual Simulator QA run now measures the animated hedgehog's memory overhead against Reduce Motion (`XCTMemoryMetric`) and fails if it exceeds the 12 MB budget, replacing the Mac-only Instruments check (premium audit v2).
 
 ### Changed
+- Quick feed logging offers the next nursing side or a bottle amount from the last feed, with choices based on your feeding preference when there is no usable history.
+- Diaper logging puts stool appearance before three equal choices for wet, dirty, or both, with a quiet option to save without a type.
+- The English feeding preference in Settings says Bottle.
 - Inactive tab labels are a little bolder in Day and Night.
 - English mom notes, error messages, and science card titles use more conversational language.
 - The Pro roadmap puts iCloud partner sync first, adds keepsakes in v1.2, and includes practical tools alongside the free core.

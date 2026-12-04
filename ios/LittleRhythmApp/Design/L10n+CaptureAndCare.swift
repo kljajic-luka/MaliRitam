@@ -281,6 +281,15 @@ extension L10n {
         pick("Bez pauze (\(minutes) min)", "Skip \(minutes)m gap")
     }
 
+    var feedQuickNursing: String {
+        locale.localizedCopy("feed.quick.nursing", fallback: pick("Podoj", "Nursing"))
+    }
+
+    func feedQuickBottleAmount(_ amount: String) -> String {
+        let format = locale.localizedCopy("feed.quick.bottleAmount", fallback: pick("Flašica · %@", "Bottle · %@"))
+        return String(format: format, amount)
+    }
+
     public func feedQuickLogOppositeSide(_ side: BreastSide) -> String {
         switch side {
         case .left: return pick("Zabeleži podoj · Leva (sledeća)", "Log nursing · Left (next)")
