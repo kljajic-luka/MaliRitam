@@ -65,7 +65,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(feedAction.exists)
         tapScrollingIfNeeded(feedAction, in: app)
 
-        let recordNowButton = app.buttons["Zabeleži sada"]
+        let recordNowButton = app.buttons["feed.sheet.recordNow"]
         XCTAssertTrue(recordNowButton.waitForExistence(timeout: 3))
         XCTAssertTrue(elementContaining(in: app, text: "Unesi ranije vreme").exists)
         try auditAccessibility(app, screen: "feedSheet")
@@ -82,11 +82,12 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(diaperAction.exists)
         tapScrollingIfNeeded(diaperAction, in: app)
 
-        let dirtyButton = app.buttons["Prljava"]
+        let dirtyButton = app.buttons["diaper.sheet.dirty"]
         XCTAssertTrue(dirtyButton.waitForExistence(timeout: 5))
         let seedyChip = app.buttons["Zrnasta"]
-        if seedyChip.exists { seedyChip.tap() }
-        dirtyButton.tap()
+        XCTAssertTrue(seedyChip.waitForExistence(timeout: 5))
+        seedyChip.tap()
+        tapScrollingIfNeeded(dirtyButton, in: app)
         waitUntilAbsent(dirtyButton)
 
         XCTAssertTrue(elementContaining(in: app, text: "Prljava pelena").waitForExistence(timeout: 5))

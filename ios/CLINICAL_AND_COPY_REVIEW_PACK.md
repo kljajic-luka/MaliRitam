@@ -109,5 +109,7 @@ schema_version,occurred_at_utc,utc_offset,entered_tz,kind,ended_at_utc,feed_meth
   - [ ] Dosledno napisani na srpskom jeziku (ekavski izgovor, latinično pismo `sr-Latn`) sa ispravnim dijakritičkim znacima (`č, ć, ž, š, đ`).
   - [ ] Potpuno rodno neutralni u odnosu na bebu i gramatički ispravni u oblicima množine (`1 sat / 2 sata / 5 sati`, `24 sata`, `1 pelena / 2 pelene / 5 pelena`).
   - [ ] **Za proveru lektora (`PR-D / D3`):** Mirna tačka na početku `Dnevna razglednica` poruke (*„Pozdrav od nas.“* umesto *„Pozdrav od nas!“*) zvuči prirodno i toplo na srpskom jeziku.
+  - [ ] **Za proveru lektora (UX appeal PR-3):** Brzi unos hranjenja — „Podoj“ (`feed.quick.nursing`), „Flašica · %@“ sa prikazanom količinom (`feed.quick.bottleAmount`).
+  - [ ] **Za proveru lektora (UX appeal PR-3):** Dobrodošlica — „Kako hranite bebu?“ (`onboarding.feeding.question`), „Dojenje“ (`profile.feeding.breastfeeding`), „Flašica“ (`profile.feeding.bottle`), „Kombinovano“ (`profile.feeding.combined`), „Izbor možeš promeniti u podešavanjima.“ (`onboarding.feeding.settingsNote`), „Prelaziš sa Nara ili Huckleberry? Uvezi istoriju“ (`onboarding.importHistory`).
 - **Status:** `[ ] Odobreno bez izmena` / `[ ] Odobreno uz predložene izmene ispod`
 - **Datum i potpis:** ________________________________________________

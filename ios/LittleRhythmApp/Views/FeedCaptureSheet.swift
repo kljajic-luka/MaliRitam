@@ -14,6 +14,9 @@ public struct FeedCaptureSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    // Keep the user's quick choice mounted while publishing the result of a save.
+    @State private var lastFeed: FeedDetails?
+    @State private var quickNextSide: BreastSide?
     @State private var mode: CaptureMode
     @State private var showEarlierTime = false
     @State private var offsetChoice: QuickOffsetChoice = .now
@@ -31,6 +34,12 @@ public struct FeedCaptureSheet: View {
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
         self.palette = palette
+        if let event = store.home.lastFeed, case .feed(let details) = event.payload {
+            self._lastFeed = State(initialValue: details)
+        } else {
+            self._lastFeed = State(initialValue: nil)
+        }
+        self._quickNextSide = State(initialValue: store.suggestedNextBreastSide)
         self._customDate = State(initialValue: store.currentNow)
         self._mode = State(initialValue: store.home.activeFeed != nil ? .timer : .quick)
     }
@@ -38,13 +47,6 @@ public struct FeedCaptureSheet: View {
     private var l10n: L10n { store.l10n }
     private var volumeUnit: VolumeUnit { store.babyProfile.volumeUnit }
     private var locale: AppLocale { store.preferences.preferredLocale }
-
-    private var hasModifiedOptions: Bool {
-        showEarlierTime
-            || offsetChoice != .now
-            || method != nil
-            || !noteText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
 
     private var maxAllowedDate: Date {
         store.currentNow.addingTimeInterval(TimeInterval(EventValidator.maxFutureSkewSeconds))
@@ -62,11 +64,13 @@ public struct FeedCaptureSheet: View {
                 Text(l10n.feedModeTimer).tag(CaptureMode.timer)
             }
             .pickerStyle(.segmented)
+            .disabled(store.isSubmitting || isFinishingSave)
             .haptic(.selection, trigger: mode)
 
             Group {
                 if mode == .quick {
                     quickLogContent
+                        .disabled(store.isSubmitting || isFinishingSave)
                 } else {
                     FeedNursingTimerSection(store: store, palette: palette) {
                         isFinishingSave = true
@@ -98,7 +102,16 @@ public struct FeedCaptureSheet: View {
                 }
             }
 
-            primarySaveButton(title: hasModifiedOptions ? l10n.saveAction : l10n.recordNowAction)
+            if method == nil {
+                quickChoices
+                quickButton(
+                    offsetChoice == .now ? l10n.recordNowAction : l10n.saveAction, id: "recordNow", variant: .quiet
+                ) {
+                    await commitQuickFeed(details: FeedDetails())
+                }
+            } else {
+                primarySaveButton()
+            }
 
             NotebookHairlineDivider(palette: palette)
 
@@ -123,10 +136,6 @@ public struct FeedCaptureSheet: View {
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if let nextSide = store.suggestedNextBreastSide {
-                oppositeSideQuickLogChip(side: nextSide)
-            }
-
             methodPickerSection
 
             optionalMethodDetails
@@ -138,23 +147,8 @@ public struct FeedCaptureSheet: View {
                 palette: palette
             )
 
-            if hasModifiedOptions {
-                primarySaveButton(title: l10n.saveAction)
-            }
+            if method != nil { primarySaveButton(id: "saveDetailsBottom") }
         }
-    }
-
-    private func oppositeSideQuickLogChip(side: BreastSide) -> some View {
-        SaveMomentButton(
-            title: l10n.feedQuickLogOppositeSide(side),
-            palette: palette,
-            variant: .secondary,
-            alignment: .leading,
-            isDisabled: store.isSubmitting || isFinishingSave,
-            onCommit: { await commitQuickFeed(overrideSide: side) },
-            onCommittedDismiss: { dismiss() }
-        )
-        .accessibilityIdentifier("feed.sheet.quickOppositeSide")
     }
 
     private var methodPickerSection: some View {
@@ -202,38 +196,28 @@ public struct FeedCaptureSheet: View {
         }
     }
 
-    private func primarySaveButton(title: String) -> some View {
-        SaveMomentButton(
-            title: title,
-            palette: palette,
-            isDisabled: store.isSubmitting || isFinishingSave,
-            onCommit: { await commitQuickFeed() },
-            onCommittedDismiss: { dismiss() }
-        )
+    private func primarySaveButton(id: String = "saveDetails") -> some View {
+        quickButton(l10n.saveAction, id: id) {
+            await commitQuickFeed(
+                details: FeedDetails(
+                    method: method,
+                    breastSide: method == .breast ? breastSide : nil,
+                    leftDurationSeconds: method == .breast && leftDurationMinutes > 0 ? leftDurationMinutes * 60 : nil,
+                    rightDurationSeconds: method == .breast && rightDurationMinutes > 0
+                        ? rightDurationMinutes * 60 : nil,
+                    bottleContent: method == .bottle ? bottleContent : nil,
+                    volumeMl: method == .bottle ? volumeMl : nil
+                ))
+        }
     }
 
     @MainActor
-    private func commitQuickFeed(overrideSide: BreastSide? = nil) async -> Bool {
-        let resolvedMethod: FeedMethod? = overrideSide != nil ? .breast : method
-        let resolvedSide: BreastSide? = overrideSide ?? (resolvedMethod == .breast ? breastSide : nil)
-        let leftSec =
-            (overrideSide == nil && resolvedMethod == .breast && leftDurationMinutes > 0)
-            ? leftDurationMinutes * 60 : nil
-        let rightSec =
-            (overrideSide == nil && resolvedMethod == .breast && rightDurationMinutes > 0)
-            ? rightDurationMinutes * 60 : nil
-        let details = FeedDetails(
-            method: resolvedMethod,
-            breastSide: resolvedSide,
-            leftDurationSeconds: leftSec,
-            rightDurationSeconds: rightSec,
-            endedAtUtc: nil,
-            bottleContent: resolvedMethod == .bottle ? bottleContent : nil,
-            volumeMl: resolvedMethod == .bottle ? volumeMl : nil,
-            note: sanitizeCaptureNote(noteText)
-        )
+    private func commitQuickFeed(details: FeedDetails) async -> Bool {
+        var details = details
+        details.note = sanitizeCaptureNote(noteText)
         let didSave = await store.logFeed(
-            offset: offsetChoice.toQuickTimeOffset(customDate: customDate), details: details)
+            offset: offsetChoice.toQuickTimeOffset(customDate: customDate), details: details
+        )
         if didSave { isFinishingSave = true }
         return didSave
     }
@@ -279,5 +263,70 @@ public struct FeedCaptureSheet: View {
                 }
             }
         }
+    }
+}
+
+private extension FeedCaptureSheet {
+    @ViewBuilder
+    var quickChoices: some View {
+        if lastFeed?.method == .bottle {
+            let amount = Int(store.preferences.effectiveDefaultBottleVolumeMl.rounded())
+            let volume = SerbianFormatter.formatVolume(ml: amount, unit: volumeUnit, locale: locale)
+            quickButton(l10n.feedQuickBottleAmount(volume), id: "quickBottle") {
+                await commitQuickFeed(details: FeedDetails(method: .bottle, volumeMl: amount))
+            }
+        } else if let lastFeed, lastFeed.method == .breast, let side = lastFeed.breastSide, side != .both,
+            let nextSide = quickNextSide
+        {
+            quickButton(l10n.feedQuickLogOppositeSide(nextSide), id: "quickOppositeSide") {
+                await commitQuickFeed(details: FeedDetails(method: .breast, breastSide: nextSide))
+            }
+        } else {
+            profileQuickChoices
+        }
+    }
+
+    @ViewBuilder
+    var profileQuickChoices: some View {
+        switch store.babyProfile.feedingMode {
+        case .breastfeeding:
+            quickNursingButton
+            quickBottleButton(variant: .quiet)
+        case .formula:
+            quickBottleButton()
+        case .combo:
+            let layout =
+                dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: NotebookSpacing.xs))
+                : AnyLayout(HStackLayout(spacing: NotebookSpacing.xs))
+            layout {
+                quickNursingButton
+                quickBottleButton()
+            }
+        }
+    }
+
+    var quickNursingButton: some View {
+        quickButton(l10n.feedQuickNursing, id: "quickNursing") {
+            await commitQuickFeed(details: FeedDetails(method: .breast))
+        }
+    }
+
+    func quickBottleButton(variant: SaveMomentVariant = .primary) -> some View {
+        quickButton(l10n.feedMethodBottle, id: "quickBottle", variant: variant) {
+            await commitQuickFeed(details: FeedDetails(method: .bottle))
+        }
+    }
+
+    func quickButton(
+        _ title: String, id: String, variant: SaveMomentVariant = .primary,
+        commit: @escaping @MainActor () async -> Bool
+    ) -> some View {
+        SaveMomentButton(
+            title: title, palette: palette, variant: variant, idleSymbol: nil,
+            isDisabled: store.isSubmitting || isFinishingSave,
+            onCommit: commit, onCommittedDismiss: { dismiss() }
+        )
+        .accessibilityIdentifier("feed.sheet.\(id)")
     }
 }

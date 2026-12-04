@@ -38,6 +38,7 @@ public struct DiaperCaptureSheet: View {
 
     public var body: some View {
         CaptureSheetScaffold(store: store, palette: palette, title: l10n.actionDiaper, didCommit: isFinishingSave) {
+            stoolNoteSection
             diaperTypeSection
 
             NotebookHairlineDivider(palette: palette)
@@ -56,8 +57,6 @@ public struct DiaperCaptureSheet: View {
                 hapticsEnabled: store.preferences.hapticsEnabled
             )
 
-            stoolNoteSection
-
             CaptureNoteInputSection(
                 title: l10n.noteOptionalTitle,
                 placeholder: l10n.notePlaceholder,
@@ -71,26 +70,16 @@ public struct DiaperCaptureSheet: View {
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
             CaptureSectionLabel(text: l10n.diaperTypeTitle, palette: palette)
 
-            instantDiaperButton(
-                title: l10n.diaperWet,
-                diaperType: .wet,
-                isFilledPrimary: false
-            )
-            instantDiaperButton(
-                title: l10n.diaperDirty,
-                diaperType: .dirty,
-                isFilledPrimary: false
-            )
-            instantDiaperButton(
-                title: l10n.diaperBoth,
-                diaperType: .both,
-                isFilledPrimary: false
-            )
-            instantDiaperButton(
-                title: l10n.diaperUnspecifiedSave,
-                diaperType: nil,
-                isFilledPrimary: true
-            )
+            let layout =
+                dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: NotebookSpacing.xs))
+                : AnyLayout(HStackLayout(spacing: NotebookSpacing.xs))
+            layout {
+                instantDiaperButton(title: l10n.diaperWet, diaperType: .wet)
+                instantDiaperButton(title: l10n.diaperDirty, diaperType: .dirty)
+                instantDiaperButton(title: l10n.diaperBoth, diaperType: .both)
+            }
+            instantDiaperButton(title: l10n.diaperUnspecifiedSave, diaperType: nil)
         }
     }
 
@@ -139,18 +128,18 @@ public struct DiaperCaptureSheet: View {
 
     private func instantDiaperButton(
         title: String,
-        diaperType: DiaperType?,
-        isFilledPrimary: Bool
+        diaperType: DiaperType?
     ) -> some View {
         SaveMomentButton(
             title: title,
             palette: palette,
-            variant: isFilledPrimary ? .primary : .secondary,
-            alignment: isFilledPrimary ? .center : .leading,
+            variant: diaperType == nil ? .quiet : .primary,
+            idleSymbol: nil,
             isDisabled: store.isSubmitting || isFinishingSave,
             onCommit: { await commitDiaper(type: diaperType) },
             onCommittedDismiss: { dismiss() }
         )
+        .accessibilityIdentifier("diaper.sheet.\(diaperType?.rawValue ?? "unspecified")")
     }
 
     @MainActor

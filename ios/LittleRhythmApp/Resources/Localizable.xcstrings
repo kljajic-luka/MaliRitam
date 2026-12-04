@@ -3179,6 +3179,40 @@
         }
       }
     },
+    "feed.quick.bottleAmount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottle · %@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flašica · %@"
+          }
+        }
+      }
+    },
+    "feed.quick.nursing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nursing"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podoj"
+          }
+        }
+      }
+    },
     "feed.side.both": {
       "extractionState": "manual",
       "localizations": {
@@ -5805,6 +5839,40 @@
         }
       }
     },
+    "onboarding.feeding.question": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do you feed?"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kako hranite bebu?"
+          }
+        }
+      }
+    },
+    "onboarding.feeding.settingsNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change this anytime in Settings."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izbor možeš promeniti u podešavanjima."
+          }
+        }
+      }
+    },
     "onboarding.importCSVSubtitle": {
       "extractionState": "manual",
       "localizations": {
@@ -5835,6 +5903,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prenesi zapise iz Nara / Huckleberry CSV"
+          }
+        }
+      }
+    },
+    "onboarding.importHistory": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switching from Nara or Huckleberry? Import history"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prelaziš sa Nara ili Huckleberry? Uvezi istoriju"
           }
         }
       }
@@ -6450,6 +6535,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lokalni zapisi su zaštićeni"
+          }
+        }
+      }
+    },
+    "profile.feeding.bottle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottle"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flašica"
+          }
+        }
+      }
+    },
+    "profile.feeding.breastfeeding": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breastfeeding"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dojenje"
+          }
+        }
+      }
+    },
+    "profile.feeding.combined": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combined"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kombinovano"
           }
         }
       }

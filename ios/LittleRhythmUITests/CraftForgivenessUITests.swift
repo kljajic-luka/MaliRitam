@@ -10,12 +10,12 @@ final class CraftForgivenessUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testTwoStepOnboardingFeedHintAndSettingsImportCSV() throws {
+    func testWelcomeFeedHintAndSettingsImportCSV() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-UITestResetLocalData"]
         app.launch()
 
-        XCTAssertFalse(app.buttons["onboarding.importCSV"].exists)
+        XCTAssertTrue(app.buttons["onboarding.importHistory"].exists)
         let skipButton = app.buttons["onboarding.skip"]
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
         skipButton.tap()
@@ -52,7 +52,7 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.action.sleep"].exists)
 
         feedPad.tap()
-        XCTAssertTrue(app.buttons["Zabeleži sada"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["feed.sheet.recordNow"].waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Unesi ranije vreme").exists)
 
         let timerSegment = app.buttons["Tajmer dojenja"]
@@ -85,7 +85,7 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(thirtyMinAgoChip.waitForExistence(timeout: 5))
         thirtyMinAgoChip.tap()
 
-        let saveButton = app.buttons["Sačuvaj"].firstMatch
+        let saveButton = app.buttons["feed.sheet.recordNow"]
         XCTAssertTrue(saveButton.waitForExistence(timeout: 5))
         saveButton.tap()
         waitUntilAbsent(saveButton)
@@ -115,7 +115,7 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 12))
 
         app.buttons["home.action.feed"].tap()
-        let recordNow = app.buttons["Zabeleži sada"]
+        let recordNow = app.buttons["feed.sheet.recordNow"]
         XCTAssertTrue(recordNow.waitForExistence(timeout: 5))
         app.buttons["Otkaži"].firstMatch.tap()
         waitUntilAbsent(recordNow)
@@ -131,8 +131,9 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["×2"].exists)
 
         app.buttons["home.action.diaper"].tap()
-        let wetButton = app.buttons["Mokra"]
+        let wetButton = app.buttons["diaper.sheet.wet"]
         XCTAssertTrue(wetButton.waitForExistence(timeout: 5))
+        if !wetButton.isHittable { app.swipeUp() }
         wetButton.tap()
         waitUntilAbsent(wetButton)
         XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
@@ -143,7 +144,7 @@ final class CraftForgivenessUITests: XCTestCase {
         let breastChip = app.buttons["Dojenje"]
         XCTAssertTrue(breastChip.waitForExistence(timeout: 5))
         breastChip.tap()
-        let saveButton = app.buttons["Sačuvaj"].firstMatch
+        let saveButton = app.buttons["feed.sheet.saveDetails"]
         XCTAssertTrue(saveButton.waitForExistence(timeout: 5))
         saveButton.tap()
         waitUntilAbsent(saveButton)

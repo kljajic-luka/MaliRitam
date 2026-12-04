@@ -105,9 +105,29 @@ final class R9AccessibilityUITests: XCTestCase {
         science.tap()
         try verifyReader(in: app, language: language, auditFailures: &auditFailures)
         try verifyRitam(in: app, language: language, auditFailures: &auditFailures)
+        verifyFirstLog(in: app)
         app.terminate()
         let failures = layoutFailures + auditFailures
         XCTAssertTrue(failures.isEmpty, failures.joined(separator: "\n"))
+    }
+
+    private func verifyFirstLog(in app: XCUIApplication) {
+        app.buttons["primary.tab.home"].tap()
+        let feed = app.buttons["home.action.feed"]
+        XCTAssertTrue(feed.waitForExistence(timeout: 5))
+        feed.tap()
+        let nursing = app.buttons["feed.sheet.quickNursing"]
+        XCTAssertTrue(nursing.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["feed.sheet.quickBottle"].exists)
+        scrollTo(nursing, in: app)
+        XCTAssertGreaterThanOrEqual(nursing.frame.height, 44)
+        nursing.tap()
+        let history = app.buttons["primary.tab.history"]
+        XCTAssertTrue(history.waitForExistence(timeout: 5))
+        history.tap()
+        let rows = app.buttons.matching(identifier: "zapisi.row.menu")
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(rows.count, 1)
     }
 
     private func verifyReader(
