@@ -26,9 +26,11 @@ struct HistoryFilterBar: View {
                 }
                 .padding(.vertical, NotebookSpacing.sm)
             }
+            .accessibilityIdentifier("zapisi.filters")
             .contentMargins(.leading, NotebookSpacing.screenInset, for: .scrollContent)
             .contentMargins(.trailing, NotebookSpacing.xl, for: .scrollContent)
             .haptic(.selection, trigger: selectedFilter)
+            .onAppear { scrollProxy.scrollTo(selectedFilter, anchor: .center) }
             .onChange(of: selectedFilter) { _, newFilter in
                 withAnimation(resolvedSelect.animation) {
                     scrollProxy.scrollTo(newFilter, anchor: .center)

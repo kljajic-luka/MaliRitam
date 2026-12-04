@@ -22,22 +22,22 @@ extension L10n {
         case .unsupportedApp:
             return pick(
                 "Izabrana datoteka nije rezervna kopija aplikacije Mali Ritam.",
-                "Selected file is not a Little Rhythm backup."
+                "This file isn't a Little Rhythm backup."
             )
         case .unsupportedSchemaVersion(let version):
             return pick(
                 "Verzija rezervne kopije (\(version)) nije podržana.",
-                "Backup version (\(version)) is not supported."
+                "This app doesn't support backup version (\(version))."
             )
         case .invalidPayload:
             return pick(
                 "Datoteka rezervne kopije nije ispravna ili je oštećena.",
-                "The backup file is invalid or corrupted."
+                "The backup file isn't valid or may be damaged."
             )
         case .validationFailed:
             return pick(
                 "Podaci u rezervnoj kopiji nisu prošli proveru ispravnosti.",
-                "Backup records failed structural validation."
+                "The records in this backup couldn't be validated."
             )
         }
     }
@@ -59,12 +59,12 @@ extension L10n {
         case .invalidEnvelope:
             return pick(
                 "Šifrovana rezervna kopija nije u prepoznatom formatu.",
-                "Encrypted backup format could not be recognized."
+                "Couldn't recognize the encrypted backup format."
             )
         case .keyDerivationFailed:
             return pick(
                 "Nije uspela priprema ključa za šifrovanje.",
-                "Could not derive encryption key."
+                "Couldn't prepare the encryption key."
             )
         case .authenticationFailed:
             return pick(
@@ -74,7 +74,7 @@ extension L10n {
         case .encodingFailed:
             return pick(
                 "Nije uspelo šifrovanje rezervne kopije.",
-                "Could not encrypt the backup."
+                "Couldn't encrypt the backup."
             )
         }
     }
@@ -86,22 +86,22 @@ extension L10n {
         case .invalidJSON:
             return pick(
                 "JSON datoteka iz veb aplikacije nije ispravnog formata.",
-                "The web app JSON file is not valid."
+                "The web app JSON file isn't valid."
             )
         case .unsupportedApp:
             return pick(
                 "Izabrana JSON datoteka nije izvoz Mali Ritam veb aplikacije.",
-                "Selected JSON file is not a Mali Ritam web export."
+                "This JSON file isn't a Mali Ritam web export."
             )
         case .unsupportedVersion(let version):
             return pick(
                 "Verzija veb izvoza (\(version)) nije podržana.",
-                "Web export version (\(version)) is not supported."
+                "This app doesn't support web export version (\(version))."
             )
         case .invalidRows:
             return pick(
                 "Pojedini redovi u datoteci nisu mogli da se učitaju.",
-                "Some rows in the file could not be imported."
+                "Some rows in the file couldn't be imported."
             )
         }
     }
@@ -115,12 +115,12 @@ extension L10n {
         case .malformedCSV:
             return pick(
                 "CSV datoteka nije ispravnog formata.",
-                "The CSV file could not be parsed."
+                "Couldn't read the CSV file."
             )
         case .unrecognizedFormat:
             return pick(
                 "CSV zaglavlje ne odgovara Nara Baby ili Huckleberry izvozu.",
-                "CSV headers do not match Nara Baby or Huckleberry exports."
+                "These CSV headers don't match a Nara Baby or Huckleberry export."
             )
         }
     }
@@ -136,11 +136,11 @@ extension L10n {
         case .noActiveFeedDraft:
             return pick("Nema aktivnog tajmera dojenja.", "No nursing timer is currently running.")
         case .babyNotFound:
-            return pick("Profil bebe nije pronađen.", "Baby profile could not be found.")
+            return pick("Profil bebe nije pronađen.", "Couldn't find the baby profile.")
         case .careItemNotFound:
-            return pick("Stavka nege nije pronađena.", "Care item could not be found.")
+            return pick("Stavka nege nije pronađena.", "Couldn't find the care item.")
         case .careEntryNotFound:
-            return pick("Zapis nege nije pronađen.", "Care entry could not be found.")
+            return pick("Zapis nege nije pronađen.", "Couldn't find the care entry.")
         case .duplicateCareIdempotencyKey:
             return pick("Isti unos nege je već sačuvan.", "This care entry was already saved.")
         default:

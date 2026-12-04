@@ -141,7 +141,7 @@ public struct L10n: Sendable {
         )
     }
     public var onboardingCSVReadError: String {
-        pick("Izabrana datoteka nije mogla da se učita.", "The selected file could not be read.")
+        pick("Izabrana datoteka nije mogla da se učita.", "Couldn't read the selected file.")
     }
 
     // MARK: - Home & Active Timers

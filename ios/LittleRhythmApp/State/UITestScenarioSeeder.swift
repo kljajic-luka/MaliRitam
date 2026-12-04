@@ -128,6 +128,16 @@ enum UITestScenarioSeeder {
             try await repository.saveActiveFeedDraft(feedDraft)
             return SeedOutcome(initialTab: .home, initialUndoBanner: nil)
 
+        case "ritam-day-two-light", "ritam-day-two-dark":
+            try await seedRitamDayTwo(
+                repository: repository,
+                babyId: babyId,
+                theme: scenario == "ritam-day-two-light" ? .day : .night,
+                now: now,
+                timeZone: tz
+            )
+            return SeedOutcome(initialTab: .rhythm, initialUndoBanner: nil)
+
         case "ritam-light":
             _ = try await seedRichSevenDayDataset(
                 repository: repository,
@@ -226,6 +236,53 @@ enum UITestScenarioSeeder {
             careItems: [],
             careEntries: [],
             preferences: prefs
+        )
+    }
+
+    private static func seedRitamDayTwo(
+        repository: any EventRepository & CareRepository,
+        babyId: UUID,
+        theme: ThemePreference,
+        now: Date,
+        timeZone: TimeZone
+    ) async throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let start = calendar.startOfDay(for: now)
+        let profile = BabyProfile(
+            id: babyId,
+            birthDateIso: isoDateDaysAgo(1, from: now, in: timeZone),
+            createdAtUtc: start,
+            updatedAtUtc: now
+        )
+        let preferences = UserPreferences(
+            hasCompletedOnboarding: true,
+            themePreference: theme,
+            preferredLocale: .srLatn,
+            activeBabyId: babyId
+        )
+        let sleeps = [(90, 220), (360, 470), (730, 810)].map { from, to in
+            (
+                from,
+                EventPayload.sleep(SleepDetails(endedAtUtc: start.addingTimeInterval(Double(to * 60))))
+            )
+        }
+        let feeds = [250, 510, 690, 925].map { minute in
+            (minute, EventPayload.feed(FeedDetails(method: .bottle, volumeMl: 35)))
+        }
+        let diapers = [(530, DiaperType.wet), (875, DiaperType.both)].map { minute, type in
+            (minute, EventPayload.diaper(DiaperDetails(diaperType: type)))
+        }
+        let events = (sleeps + feeds + diapers).map { minute, payload in
+            makeEvent(
+                occurredAtUtc: start.addingTimeInterval(Double(minute * 60)),
+                babyId: babyId,
+                timeZone: timeZone,
+                payload: payload
+            )
+        }
+        try await repository.replaceAllDataAtomically(
+            babies: [profile], events: events, careItems: [], careEntries: [], preferences: preferences
         )
     }
 

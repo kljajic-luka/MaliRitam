@@ -1,0 +1,126 @@
+name: Simulator Recording (Manual Walkthrough)
+# Records iPhone Simulator videos + screenshots of the app for the Product Owner walkthrough (synthetic data only).
+# BUDGET RULE (ADR-035): macOS minutes here cost 10x, so this is manual (`workflow_dispatch`) only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_existing:
+        description: "Also re-record the 8 existing codemagic.yaml ios-screenshots journeys (adds ~15 min)"
+        type: boolean
+        default: false
+      scope:
+        description: "Walkthrough scope"
+        type: choice
+        default: ritam-tour
+        options: [ritam-tour, full]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulator-recording
+  cancel-in-progress: true
+
+jobs:
+  record:
+    name: "Record Simulator journeys (Xcode 27.2)"
+    # Same pinned image + Xcode as ios-ci.yml Tier 3 and testflight-upload.yml (ADR-035, ADR-038).
+    runs-on: xcode-27
+    timeout-minutes: 75
+    env:
+      XCODE_APP: /Applications/Xcode_27.2.app
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Select pinned Xcode 27.2
+        run: |
+          if [[ ! -d "$XCODE_APP" ]]; then
+            echo "ERROR: pinned $XCODE_APP is missing on this runner image; installed:" >&2
+            ls -d /Applications/Xcode*.app >&2 || true
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - name: Ensure Metal Toolchain (needed for PaperGrain.metal)
+        run: xcodebuild -downloadComponent MetalToolchain
+
+      - name: Ensure an iPhone Simulator exists
+        run: |
+          if xcrun simctl list devices available | grep -q "iPhone"; then
+            echo "iPhone simulator already available."
+            exit 0
+          fi
+          runtime_id() {
+            xcrun simctl list runtimes available -j | python3 -c '
+          import json, sys
+          r = [x for x in json.load(sys.stdin)["runtimes"] if x.get("platform") == "iOS" and x.get("isAvailable")]
+          print(r[-1]["identifier"] if r else "")'
+          }
+          RUNTIME="$(runtime_id)"
+          if [[ -z "$RUNTIME" ]]; then
+            echo "No iOS runtime installed; downloading the iOS platform."
+            xcodebuild -downloadPlatform iOS
+            RUNTIME="$(runtime_id)"
+          fi
+          TYPE="$(xcrun simctl list devicetypes -j | python3 -c '
+          import json, sys
+          t = [x for x in json.load(sys.stdin)["devicetypes"] if x["name"].startswith("iPhone") and not any(w in x["name"] for w in ("SE", "mini", "Plus", "Pro", "Max", "Air"))]
+          print(t[-1]["identifier"] if t else "")')"
+          if [[ -z "$RUNTIME" || -z "$TYPE" ]]; then
+            echo "ERROR: runtime='$RUNTIME' devicetype='$TYPE'" >&2
+            xcrun simctl list runtimes >&2
+            exit 1
+          fi
+          xcrun simctl create "Tour iPhone" "$TYPE" "$RUNTIME"
+
+      - name: Install XcodeGen & ffmpeg, generate Xcode project
+        run: |
+          brew install xcodegen ffmpeg
+          ./scripts/gen-xcodeproj.sh
+
+      - name: Record journeys
+        env:
+          WALKTHROUGH_SCOPE: ${{ inputs.scope }}
+          INCLUDE_EXISTING: ${{ github.event.inputs.include_existing == 'true' && '1' || '0' }}
+        run: ./scripts/ci/record_tour.sh
+
+      - name: Compress videos for sharing (720 px wide)
+        if: always()
+        run: |
+          mkdir -p ios/qa-artifacts/web
+          shopt -s nullglob
+          for f in ios/qa-artifacts/motion/*.mp4; do
+            ffmpeg -v error -y -i "$f" -vf "fps=30,scale=720:-2" -c:v libx264 -preset slow -crf 26 \
+              -pix_fmt yuv420p -movflags +faststart -an "ios/qa-artifacts/web/$(basename "$f")"
+          done
+          du -sh ios/qa-artifacts/web || true
+
+      - name: Upload recordings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-recording-${{ github.run_id }}
+          path: |
+            ios/qa-artifacts/web/*.mp4
+            ios/qa-artifacts/screenshots/*.png
+            ios/qa-artifacts/logs/*.tsv
+            ios/qa-artifacts/logs/*.json
+            ios/qa-artifacts/logs/*.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            printf '%s\n' '### Simulator recording (`xcode-27` / Xcode 27.2)'
+            printf '%s\n' '```'
+            cat ios/qa-artifacts/logs/journeys.tsv 2>/dev/null || echo "no journeys.tsv (build failed before recording)"
+            printf '%s\n' '```'
+          } >> "$GITHUB_STEP_SUMMARY"

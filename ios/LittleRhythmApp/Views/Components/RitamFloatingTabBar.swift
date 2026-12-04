@@ -93,7 +93,7 @@ struct RitamFloatingTabBar: View {
                         .accessibilityHidden(true)
                 }
                 Text(item.title)
-                    .font(.footnote.weight(isSelected ? .semibold : .medium))
+                    .font(.footnote.weight(.semibold))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
