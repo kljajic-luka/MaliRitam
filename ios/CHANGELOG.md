@@ -10,6 +10,8 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The manual Simulator QA run now measures the animated hedgehog's memory overhead against Reduce Motion (`XCTMemoryMetric`) and fails if it exceeds the 12 MB budget, replacing the Mac-only Instruments check (premium audit v2).
 
 ### Changed
+- Inactive tab labels are a little bolder in Day and Night.
+- English mom notes, error messages, and science card titles use more conversational language.
 - The Pro roadmap puts iCloud partner sync first, adds keepsakes in v1.2, and includes practical tools alongside the free core.
 - The UX-appeal updates are scheduled before the first TestFlight build, with the first sleep-record milestone scheduled after the pilot.
 - TestFlight builds and the macOS checks now use Xcode 27.2 (iOS 27 SDK) on GitHub's Xcode 27 machines, and CI fails if the three Xcode pins ever differ (`ADR-038`); the macOS check now still runs the app builds when a core test fails.
@@ -18,6 +20,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The hedgehog blinks at more natural, irregular intervals, blinks less at night, and nods only once when several logs are saved in quick succession.
 
 ### Fixed
+- Zapisi brings the selected filter into view when the tab appears. The simulator tour can return to Sve after visiting the filters on the right.
 - Your baby's log history is now checked on every save to make sure it stays included in your iPhone and iCloud backup, even on phones that first installed an earlier test version (`ADR-039`).
 - The export share sheet now stays dark at night instead of briefly showing a light system sheet.
 - Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".

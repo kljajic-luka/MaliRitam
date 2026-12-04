@@ -29,12 +29,12 @@ public enum MomSupportCatalog {
         MomSupportNote(
             id: "water-sip",
             textSr: "Zabeleženo. Uzmi gutljaj vode dok možeš.",
-            textEn: "Saved. Take a sip of water when you have a free moment."
+            textEn: "Saved. Take a sip of water when you've got a moment."
         ),
         MomSupportNote(
             id: "one-thing-less",
             textSr: "Ne moraš sve da držiš u glavi — ovaj zapis sada čuva vreme umesto tebe.",
-            textEn: "You do not have to hold everything in your head — this note keeps the time for you."
+            textEn: "You don't have to hold everything in your head — this note keeps the time for you."
         ),
         MomSupportNote(
             id: "one-entry-enough",
@@ -49,12 +49,12 @@ public enum MomSupportCatalog {
         MomSupportNote(
             id: "ask-help",
             textSr: "Ako je neko od poverenja pored tebe, slobodno zatraži pet minuta predaha.",
-            textEn: "If someone you trust is nearby, it is okay to ask for five quiet minutes."
+            textEn: "If someone you trust is nearby, it's okay to ask for five quiet minutes."
         ),
         MomSupportNote(
             id: "quiet-night",
             textSr: "Mirna noć se gradi korak po korak — ne moraš sve da pratiš da bi bilo dovoljno.",
-            textEn: "Quiet nights happen one step at a time — you do not need to log everything."
+            textEn: "Quiet nights happen one step at a time — you don't need to log everything."
         ),
         MomSupportNote(
             id: "gap-ok",
@@ -79,12 +79,12 @@ public enum MomSupportCatalog {
         MomSupportNote(
             id: "no-perfection",
             textSr: "Ovaj dnevnik ne traži savršenstvo — služi tebi samo onda kada olakšava dan ili noć.",
-            textEn: "This log never expects perfection — it is only here to make your day or night easier."
+            textEn: "This log never expects perfection — it's here to make your day or night easier."
         ),
         MomSupportNote(
             id: "trust-yourself",
             textSr: "Zabeleženo za kasnije, da se ne preispituješ u polusnu.",
-            textEn: "Saved for later, so you do not have to second-guess yourself half-asleep."
+            textEn: "Saved for later, so you don't have to second-guess yourself half-asleep."
         ),
         MomSupportNote(
             id: "unclench-jaw",
@@ -94,7 +94,7 @@ public enum MomSupportCatalog {
         MomSupportNote(
             id: "no-memory-tax",
             textSr: "Papir pamti umesto tebe. Ne moraš u tri ujutru da računaš koliko je prošlo.",
-            textEn: "The notebook remembers for you. You do not need to do mental math at three in the morning."
+            textEn: "The notebook remembers for you. You don't need to do mental math at three in the morning."
         ),
         MomSupportNote(
             id: "small-pause",
@@ -104,7 +104,7 @@ public enum MomSupportCatalog {
         MomSupportNote(
             id: "kind-to-self",
             textSr: "Učiš zajedno sa bebom, iz dana u dan — blagost prema sebi je deo brige.",
-            textEn: "You are learning alongside the baby day by day — gentleness toward yourself matters too."
+            textEn: "You're learning alongside the baby day by day — gentleness toward yourself matters too."
         ),
         MomSupportNote(
             id: "night-shift-quiet",
@@ -115,7 +115,7 @@ public enum MomSupportCatalog {
             id: "daylight-shift",
             textSr: "Kada se smena promeni, podaci su spremni — možeš mirno da sklopiš oči.",
             textEn: "When the shift turns over, the notes are ready — you can close your eyes in peace."
-        )
+        ),
     ]
 
     public static func note(forIndex index: Int) -> MomSupportNote {
@@ -126,7 +126,8 @@ public enum MomSupportCatalog {
 
     public static func nextNote(after currentId: String?) -> MomSupportNote {
         guard let currentId,
-              let idx = allNotes.firstIndex(where: { $0.id == currentId }) else {
+            let idx = allNotes.firstIndex(where: { $0.id == currentId })
+        else {
             return allNotes[0]
         }
         return note(forIndex: idx + 1)

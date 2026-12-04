@@ -918,7 +918,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notebook cannot be opened right now"
+            "value": "Your notebook can't open right now"
           }
         },
         "sr-Latn": {
@@ -934,7 +934,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your existing records on this iPhone have not been erased. New entries are paused until local storage reconnects."
+            "value": "Your existing records on this iPhone haven't been erased. New entries are paused until local storage reconnects."
           }
         },
         "sr-Latn": {
@@ -2130,7 +2130,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The backup file is invalid or corrupted."
+            "value": "The backup file isn't valid or may be damaged."
           }
         },
         "sr-Latn": {
@@ -2164,7 +2164,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selected file is not a Little Rhythm backup."
+            "value": "This file isn't a Little Rhythm backup."
           }
         },
         "sr-Latn": {
@@ -2181,7 +2181,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Backup version (%lld) is not supported."
+            "value": "This app doesn't support backup version (%lld)."
           }
         },
         "sr-Latn": {
@@ -2198,7 +2198,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Backup records failed structural validation."
+            "value": "The records in this backup couldn't be validated."
           }
         },
         "sr-Latn": {
@@ -2232,7 +2232,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Item name cannot be empty."
+            "value": "The item name can't be empty."
           }
         },
         "sr-Latn": {
@@ -2283,7 +2283,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Device time zone could not be recognized."
+            "value": "Couldn't recognize this device's time zone."
           }
         },
         "sr-Latn": {
@@ -2385,7 +2385,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not encrypt the backup."
+            "value": "Couldn't encrypt the backup."
           }
         },
         "sr-Latn": {
@@ -2402,7 +2402,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encrypted backup format could not be recognized."
+            "value": "Couldn't recognize the encrypted backup format."
           }
         },
         "sr-Latn": {
@@ -2419,7 +2419,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not derive encryption key."
+            "value": "Couldn't prepare the encryption key."
           }
         },
         "sr-Latn": {
@@ -2470,7 +2470,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The CSV file could not be parsed."
+            "value": "Couldn't read the CSV file."
           }
         },
         "sr-Latn": {
@@ -2487,7 +2487,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CSV headers do not match Nara Baby or Huckleberry exports."
+            "value": "These CSV headers don't match a Nara Baby or Huckleberry export."
           }
         },
         "sr-Latn": {
@@ -2504,7 +2504,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not save the entry."
+            "value": "Couldn't save the entry."
           }
         },
         "sr-Latn": {
@@ -2555,7 +2555,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Baby profile could not be found."
+            "value": "Couldn't find the baby profile."
           }
         },
         "sr-Latn": {
@@ -2572,7 +2572,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Care entry could not be found."
+            "value": "Couldn't find the care entry."
           }
         },
         "sr-Latn": {
@@ -2589,7 +2589,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Care item could not be found."
+            "value": "Couldn't find the care item."
           }
         },
         "sr-Latn": {
@@ -2725,7 +2725,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feed end time cannot be before start time."
+            "value": "The feed can't end before it starts."
           }
         },
         "sr-Latn": {
@@ -2810,7 +2810,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Device time zone could not be recognized."
+            "value": "Couldn't recognize this device's time zone."
           }
         },
         "sr-Latn": {
@@ -2946,7 +2946,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The web app JSON file is not valid."
+            "value": "The web app JSON file isn't valid."
           }
         },
         "sr-Latn": {
@@ -2963,7 +2963,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Some rows in the file could not be imported."
+            "value": "Some rows in the file couldn't be imported."
           }
         },
         "sr-Latn": {
@@ -2980,7 +2980,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selected JSON file is not a Mali Ritam web export."
+            "value": "This JSON file isn't a Mali Ritam web export."
           }
         },
         "sr-Latn": {
@@ -2997,7 +2997,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Web export version (%lld) is not supported."
+            "value": "This app doesn't support web export version (%lld)."
           }
         },
         "sr-Latn": {
@@ -5743,7 +5743,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The selected file could not be read."
+            "value": "Couldn't read the selected file."
           }
         },
         "sr-Latn": {

@@ -166,7 +166,7 @@ public struct BackupImportSheet: View {
                 Text(
                     pick(
                         "Ova radnja je nepovratna. Postojeći unosi koji nisu u izabranoj kopiji biće trajno uklonjeni.",
-                        "This action cannot be undone. Existing entries not in the selected backup will be permanently removed."
+                        "This can't be undone. Existing entries that aren't in the selected backup will be permanently removed."
                     )
                 )
             }
@@ -309,7 +309,7 @@ public struct BackupImportSheet: View {
             if exportPassphrase != exportPassphraseConfirm {
                 localError = pick(
                     "Lozinke se ne poklapaju.",
-                    "Passphrases do not match."
+                    "The passphrases don't match."
                 )
                 return
             }
@@ -796,7 +796,7 @@ public struct BackupImportSheet: View {
         }
         return pick(
             "Izabrana datoteka nije mogla da se učita.",
-            "The selected file could not be read."
+            "Couldn't read the selected file."
         )
     }
 

@@ -11,12 +11,13 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| UX appeal PR-1 | `claude/mali-ritam-ux-review-1g8qyz` | Account A · docs | FD #26 and Pro roadmap §3 | Docs-only; GitHub Linux guardrails, zero macOS runs. |
+| UX appeal PR-2 | `claude/mali-ritam-ux-review-1g8qyz` | Account A · Swift | Zapisi tour, tab label weight, English copy | Linux gates, one Tier 3 on the final head, then Product Owner merge approval. |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#143** | `aca3ac0` | **Account A** *(UX appeal PR-1 · FD #26)* | **MERGED** — Pro pillars and pre-Build-#1 timing recorded; Linux green, 0 macOS minutes. |
 | **#142** | *(squash)* | **Account B** *(Core / Storage · `ADR-032` / `ADR-039`)* | **MERGED (Product Owner call, Codemagic off)** — Verified, fail-open clearing of legacy backup-exclusion flags; fixes the flaky macOS "Legacy pre-S4" test (TECH_DEBT P1). Independent review `APPROVE WITH MINOR NOTES`; Tier 1/2 green and manual Tier 3 green on head `dca1341`, run `47173387958` (`0` DDL). |
 | **#140** | `7234946` | **Account C** *(Xcode 27.2 + iOS 27 Live Activity · `FD #25` part 2 · `ADR-038`)* | **MERGED (admin override, Product Owner)** — Xcode 27.2 on GitHub `xcode-27` for Tier 3 + TestFlight + Codemagic pin with drift test; limited-width Dynamic Island glyphs + StandBy layout for sleep & feed Live Activities; `ActivityState.pending`; Tier 3 runs builds after red tests; PR `#139` record + flaky-test debt. Tier 3 on head `17c5a9c` (run `47151522055`): builds + audit green, Core 291/292 (known flaky test). |
 | **#139** | `65992f6` | **Claude Code** *(Night Polish · `FD #25` · `ADR-037`)* | **MERGED (admin override)** — Night clock-time hero, `NightSafeLink`, one haptic per action, calmer hedgehog. Codemagic did not run (`BILLING_NOT_ENABLED`); GitHub Tier 3 (`macos-26`, Xcode `26.6`) green on head `adb117d`, run `47121626998` attempt 2 (attempt 1 red only on the flaky "Legacy pre-S4" test). |

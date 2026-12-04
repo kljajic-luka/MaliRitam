@@ -26,7 +26,7 @@ extension L10n {
         {
             return message
         }
-        return pick("Došlo je do greške pri čuvanju zapisa.", "Could not save the entry.")
+        return pick("Došlo je do greške pri čuvanju zapisa.", "Couldn't save the entry.")
     }
 
     private func validationErrorMessage(_ validation: ValidationError) -> String {
@@ -60,7 +60,7 @@ extension L10n {
                 "Nursing duration must be between \(min) and \(maxMins) min."
             )
         case .feedEndBeforeStart:
-            return pick("Kraj hranjenja ne može biti pre početka.", "Feed end time cannot be before start time.")
+            return pick("Kraj hranjenja ne može biti pre početka.", "The feed can't end before it starts.")
         case .feedDurationRequiresBreastFeed:
             return pick(
                 "Trajanje po strani važi samo kada je izabrano dojenje.",
@@ -109,7 +109,7 @@ extension L10n {
                 "Selected time is too far ahead of the device clock."
             )
         case .invalidTimeZone:
-            return pick("Vremenska zona uređaja nije prepoznata.", "Device time zone could not be recognized.")
+            return pick("Vremenska zona uređaja nije prepoznata.", "Couldn't recognize this device's time zone.")
         case .duplicateSubmission:
             return pick("Isti unos je upravo sačuvan.", "The same entry was just saved.")
         case .invalidNicknameLength(let max):
@@ -122,14 +122,14 @@ extension L10n {
                 "Birth date must be valid and not in the future."
             )
         default:
-            return pick("Došlo je do greške pri čuvanju zapisa.", "Could not save the entry.")
+            return pick("Došlo je do greške pri čuvanju zapisa.", "Couldn't save the entry.")
         }
     }
 
     private func careValidationErrorMessage(_ careValidation: CareValidationError) -> String {
         switch careValidation {
         case .emptyItemName:
-            return pick("Naziv stavke ne može biti prazan.", "Item name cannot be empty.")
+            return pick("Naziv stavke ne može biti prazan.", "The item name can't be empty.")
         case .itemNameTooLong(let max):
             return pick(
                 "Naziv stavke može imati najviše \(max) znakova.",
@@ -148,7 +148,7 @@ extension L10n {
                 "Selected time is too far ahead of the device clock."
             )
         case .invalidTimeZone:
-            return pick("Vremenska zona uređaja nije prepoznata.", "Device time zone could not be recognized.")
+            return pick("Vremenska zona uređaja nije prepoznata.", "Couldn't recognize this device's time zone.")
         case .recentDuplicateEntry:
             return pick(
                 "Ova beleška je već nedavno sačuvana (zaštita od slučajnog duplog dodira).",
@@ -162,14 +162,14 @@ extension L10n {
     public var storageUnavailableTitle: String {
         pick(
             "Sveska trenutno ne može da se otvori",
-            "Notebook cannot be opened right now"
+            "Your notebook can't open right now"
         )
     }
 
     public var storageUnavailableBody: String {
         pick(
             "Tvoji dosadašnji zapisi na ovom iPhone-u nisu obrisani. Novi unosi su privremeno pauzirani dok se lokalna baza ponovo ne poveže.",
-            "Your existing records on this iPhone have not been erased. New entries are paused until local storage reconnects."
+            "Your existing records on this iPhone haven't been erased. New entries are paused until local storage reconnects."
         )
     }
 
