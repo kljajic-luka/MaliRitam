@@ -1,11 +1,11 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Single-row Home header (`Audit v2 #7`): baby name + age chip on the left,
-/// circular moon/sun theme toggle and unified utility menu on the right.
-struct HomeHeaderBar: View {
+/// Shared single-row tab header (`UX appeal Item 5`): screen title + optional subtitle chip on the left,
+/// circular moon/sun theme toggle and unified utility menu (`Za smenu` inside `"⋯"`) on the right.
+struct RitamTabHeader: View {
     let title: String
-    let ageChip: String?
+    var subtitleChip: String?
     let l10n: L10n
     let palette: NurseryPalette
     let onToggleTheme: () -> Void
@@ -28,8 +28,8 @@ struct HomeHeaderBar: View {
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 Text(title).titleRounded(.title2, weight: .bold).foregroundStyle(palette.primaryText)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                if let ageChip {
-                    Text(ageChip).font(.footnote.weight(.semibold)).foregroundStyle(palette.tintDelightInk)
+                if let subtitleChip {
+                    Text(subtitleChip).font(.footnote.weight(.semibold)).foregroundStyle(palette.tintDelightInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, NotebookSpacing.sm).padding(.vertical, NotebookSpacing.xxs)
                         .background(Capsule().fill(palette.tintDelight))
@@ -50,6 +50,7 @@ struct HomeHeaderBar: View {
                         .frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)
                         .background(Circle().fill(palette.surface))
                         .overlay(Circle().strokeBorder(buttonBorderColor, lineWidth: borderWidth))
+                        .accessibilityHidden(true)
                 }
                 .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel(toggleLabel)
@@ -74,7 +75,9 @@ struct HomeHeaderBar: View {
                         .frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)
                         .background(Circle().fill(palette.surface))
                         .overlay(Circle().strokeBorder(buttonBorderColor, lineWidth: borderWidth))
+                        .accessibilityHidden(true)
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel(l10n.moreMenuTitle)
                 .accessibilityIdentifier("home.header.menu")
             }

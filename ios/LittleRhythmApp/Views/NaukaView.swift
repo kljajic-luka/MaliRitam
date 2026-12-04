@@ -9,13 +9,22 @@ import SwiftUI
 public struct NaukaView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
+    let onOpenUtility: (UtilitySheetKind) -> Void
+    let onToggleTheme: () -> Void
 
     @State private var selectedDecoderId: String = ScienceCatalog.blumbergDecoderItems.first?.id ?? "twitch"
     @State private var selectedArticleId: ScienceArticleID?
 
-    public init(store: AppStore, palette: NurseryPalette) {
+    public init(
+        store: AppStore,
+        palette: NurseryPalette,
+        onOpenUtility: @escaping (UtilitySheetKind) -> Void = { _ in },
+        onToggleTheme: @escaping () -> Void = {}
+    ) {
         self.store = store
         self.palette = palette
+        self.onOpenUtility = onOpenUtility
+        self.onToggleTheme = onToggleTheme
     }
 
     private var locale: AppLocale { store.preferences.preferredLocale }
@@ -24,6 +33,13 @@ public struct NaukaView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
+                RitamTabHeader(
+                    title: store.l10n.tabScience,
+                    l10n: store.l10n,
+                    palette: palette,
+                    onToggleTheme: onToggleTheme,
+                    onOpenUtility: onOpenUtility
+                )
                 headerSection
 
                 NaukaBlumbergDecoderSection(
@@ -37,7 +53,8 @@ public struct NaukaView: View {
                 footerDisclaimer
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
-            .padding(.vertical, NotebookSpacing.md)
+            .padding(.top, NotebookSpacing.xs)
+            .padding(.bottom, NotebookSpacing.md)
         }
         .ritamCanvasBackground(palette: palette)
         .navigationDestination(item: $selectedArticleId) { articleId in

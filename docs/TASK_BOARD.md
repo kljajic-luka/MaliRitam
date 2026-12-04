@@ -11,12 +11,13 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| UX appeal PR-4 | `claude/mali-ritam-ux-review-1g8qyz` | Account A · Swift and Core | Visual postcard default, factual text, and simpler Za smenu | One Tier 3 on the final head, then Product Owner merge approval. |
+| UX appeal PR-5 | `claude/mali-ritam-ux-review-1g8qyz` | Account A · Swift | Calm first-day empty Home and shared one-row tab header (Variant A) | One Tier 3 on the final head, then Product Owner merge approval. |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#146** | `57e061f` | **Account A** *(UX appeal PR-4)* | **MERGED** under FD #20 with Product Owner approval. Nominative postcards, visual-first postcard sheet, and simplified Za smenu. Tier 3 run `47305792271` green on `697a89f` (`6m 01s`). |
 | **#145** | `9069045` | **Account A** *(UX appeal PR-3)* | **MERGED** under FD #20 with Product Owner approval. Capture, welcome, CSV import and follow-up Zapisi scroll fix. Tier 3 run `47298066059` green on `081e29c`. |
 | **#144** | `4a44171` | **Account A** *(UX appeal PR-2)* | **MERGED** under FD #20 with Product Owner approval. Zapisi tour, inactive labels, English copy and manual walkthrough workflow. Tier 3 run `47294916324` green on `cce86e3`. |
 | **#143** | `aca3ac0` | **Account A** *(UX appeal PR-1 · FD #26)* | **MERGED** — Pro pillars and pre-Build-#1 timing recorded; Linux green, 0 macOS minutes. |

@@ -36,7 +36,9 @@ struct NaukaArticleDetailView: View {
         }
         .ritamCanvasBackground(palette: palette)
         #if os(iOS)
+        .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(palette.background, for: .navigationBar)
         #endif
         .accessibilityIdentifier("nauka.reader.\(article.id.rawValue)")
     }

@@ -18,7 +18,6 @@ public struct RootView: View {
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var activeCaptureSheet: CaptureSheetKind?
     @State private var captureSheetDetent: PresentationDetent = .large
@@ -44,13 +43,6 @@ public struct RootView: View {
     }
     private var hasOpenSheet: Bool {
         activeCaptureSheet != nil || activeUtilitySheet != nil || isRhythmSegmentsSheetPresented
-    }
-    private var trailingToolbarPlacement: ToolbarItemPlacement {
-        #if os(iOS)
-        return .topBarTrailing
-        #else
-        return .automatic
-        #endif
     }
 
     public var body: some View {
@@ -144,23 +136,30 @@ public struct RootView: View {
 
     private var selectedTabView: some View {
         NavigationStack {
-            switch store.selectedTab {
-            case .home:
-                homeNavigationChrome {
+            tabNavigationChrome {
+                switch store.selectedTab {
+                case .home:
                     HomeView(
                         store: store, palette: palette, isCaptureSheetOpen: activeCaptureSheet != nil,
                         onOpenCapture: openCapture, onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
                     )
-                }
-            case .rhythm:
-                notebookNavigationChrome(title: l10n.tabRhythm) {
-                    RitamView(store: store, palette: palette) { isRhythmSegmentsSheetPresented = $0 }
-                }
-            case .science:
-                notebookNavigationChrome(title: l10n.tabScience) { NaukaView(store: store, palette: palette) }
-            case .history:
-                notebookNavigationChrome(title: l10n.tabHistory) {
-                    HistoryView(store: store, palette: palette) { openUtility(.careManagement) }
+                case .rhythm:
+                    RitamView(
+                        store: store, palette: palette,
+                        onSegmentsSheetPresentationChanged: { isRhythmSegmentsSheetPresented = $0 },
+                        onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
+                    )
+                case .science:
+                    NaukaView(
+                        store: store, palette: palette,
+                        onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
+                    )
+                case .history:
+                    HistoryView(
+                        store: store, palette: palette,
+                        onOpenCareManagement: { openUtility(.careManagement) },
+                        onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
+                    )
                 }
             }
         }
@@ -215,7 +214,7 @@ extension RootView {
     }
 
     @ViewBuilder
-    private func homeNavigationChrome<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    private func tabNavigationChrome<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         let base = VStack(spacing: 0) {
             inlineErrorBanner
             content()
@@ -227,68 +226,10 @@ extension RootView {
         #endif
     }
 
-    @ViewBuilder
-    private func notebookNavigationChrome<Content: View>(
-        title: String, @ViewBuilder content: () -> Content
-    ) -> some View {
-        let base = VStack(spacing: 0) {
-            inlineErrorBanner
-            content()
-        }
-        .navigationTitle(title)
-        .toolbar { ToolbarItemGroup(placement: trailingToolbarPlacement) { trailingToolbarItems } }
-        #if os(iOS)
-        base.navigationBarTitleDisplayMode(.large)
-            .toolbarBackground(palette.background, for: .navigationBar)
-        #else
-        base
-        #endif
-    }
-
-    @ViewBuilder
-    private var trailingToolbarItems: some View {
-        if !dynamicTypeSize.isAccessibilitySize {
-            Button {
-                openUtility(.handoff)
-            } label: {
-                Text(l10n.screenHandoffTitle).font(.subheadline.weight(.medium)).foregroundStyle(palette.primaryText)
-                    .lineLimit(1).frame(minWidth: 44, minHeight: 44)
-            }
-        }
-        Menu {
-            if dynamicTypeSize.isAccessibilitySize {
-                Button(l10n.screenHandoffTitle, systemImage: "arrow.left.arrow.right") { openUtility(.handoff) }
-            }
-            Button(l10n.screenCheckupTitle, systemImage: "doc.text") { openUtility(.checkup) }
-            Button(l10n.screenPostcardTitle, systemImage: "envelope.open") { openUtility(.postcard) }
-            Divider()
-            Button(
-                resolvedTheme == .night ? l10n.themeDayName : l10n.themeNightName,
-                systemImage: resolvedTheme == .night ? "sun.max" : "moon"
-            ) {
-                toggleQuickTheme()
-            }
-        } label: {
-            toolbarIcon("ellipsis.circle")
-        }
-        .accessibilityLabel(l10n.moreMenuTitle)
-        Button {
-            openUtility(.settings)
-        } label: {
-            toolbarIcon("gearshape")
-        }
-        .accessibilityLabel(l10n.screenSettingsTitle)
-    }
-
     private func toggleQuickTheme() { Task { await store.cycleQuickTheme(systemIsDark: effectiveSystemIsDark) } }
 
     private func syncUnforcedSystemScheme(_ scheme: ColorScheme) {
         if forcedColorScheme == nil { unforcedSystemIsDark = (scheme == .dark) }
-    }
-
-    private func toolbarIcon(_ systemName: String) -> some View {
-        Image(systemName: systemName).font(.body.weight(.regular)).foregroundStyle(palette.primaryText)
-            .frame(width: 44, height: 44).accessibilityHidden(true)
     }
 
     private func openCapture(_ kind: CaptureSheetKind) {
