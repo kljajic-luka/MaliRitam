@@ -37,7 +37,7 @@ struct HistoryFilterBar: View {
                 }
             }
         }
-        .background(palette.background)
+        .background(Color.clear)
     }
 
     private func filterChip(_ filter: HistoryFilter) -> some View {

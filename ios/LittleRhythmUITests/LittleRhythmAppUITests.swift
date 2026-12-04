@@ -54,6 +54,9 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(elementContaining(in: app, text: "Ovde je mirno dok ne stigne prvi zapis.").exists)
         XCTAssertTrue(app.buttons["home.action.feed"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["home.feedPadHint.dismiss"].exists)
+        XCTAssertFalse(elementContaining(in: app, text: "Dnevna nega").exists)
+        XCTAssertFalse(elementContaining(in: app, text: "Vreme na stomaku").exists)
         XCTAssertTrue(app.buttons["home.action.diaper"].exists)
         XCTAssertTrue(app.buttons["home.action.sleep"].exists)
         waitForAnimationsToSettle(seconds: 0.7)
@@ -207,24 +210,20 @@ final class LittleRhythmAppUITests: XCTestCase {
     }
 
     private func verifyUtilitySheets(in app: XCUIApplication) {
-        tapToolbarButton("Za smenu", in: app)
+        XCTAssertTrue(app.buttons["home.theme.toggle"].waitForExistence(timeout: 5))
+
+        openHeaderMenuItem("Za smenu", in: app)
         let handoffHint = elementContaining(in: app, text: "Ovo su samo zabeleženi unosi, ne ceo pregled dana.")
         XCTAssertTrue(handoffHint.waitForExistence(timeout: 5))
         XCTAssertFalse(elementContaining(in: app, text: "Vitamin D").exists)
         dismissSheetAndWait(in: app)
 
-        tapToolbarButton("Pregledi", in: app)
-        let checkupMenuItem = app.buttons["Za pregled"]
-        XCTAssertTrue(checkupMenuItem.waitForExistence(timeout: 5))
-        checkupMenuItem.tap()
+        openHeaderMenuItem("Za pregled", in: app)
         let checkupHint = elementContaining(in: app, text: "Prikaz sadrži samo ono što je zabeleženo.")
         XCTAssertTrue(checkupHint.waitForExistence(timeout: 5))
         dismissSheetAndWait(in: app)
 
-        tapToolbarButton("Pregledi", in: app)
-        let postcardMenuItem = app.buttons["Dnevna razglednica"]
-        XCTAssertTrue(postcardMenuItem.waitForExistence(timeout: 5))
-        postcardMenuItem.tap()
+        openHeaderMenuItem("Dnevna razglednica", in: app)
         XCTAssertTrue(app.buttons["postcard.action.shareImage"].waitForExistence(timeout: 5))
         app.buttons["Tekst"].tap()
         let postcardHint = elementContaining(in: app, text: "Pregled poruke za poslednja 24 sata")
@@ -232,7 +231,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertFalse(elementContaining(in: app, text: "Vitamin D").exists)
         dismissSheetAndWait(in: app)
 
-        tapToolbarButton("Podešavanja", in: app)
+        openHeaderMenuItem("Podešavanja", in: app)
         XCTAssertTrue(elementContaining(in: app, text: "Profil bebe (opciono)").waitForExistence(timeout: 5))
         dismissSheetAndWait(in: app)
     }
@@ -256,14 +255,17 @@ final class LittleRhythmAppUITests: XCTestCase {
         waitForExpectations(timeout: timeout)
     }
 
-    private func tapToolbarButton(_ label: String, in app: XCUIApplication) {
-        let navButton = app.navigationBars.buttons[label].firstMatch
-        let target = navButton.waitForExistence(timeout: 3) ? navButton : app.buttons[label].firstMatch
-        XCTAssertTrue(target.waitForExistence(timeout: 5))
+    private func openHeaderMenuItem(_ label: String, in app: XCUIApplication) {
+        let menuButton = app.buttons["home.header.menu"].firstMatch
+        XCTAssertTrue(menuButton.waitForExistence(timeout: 5))
         let hittable = NSPredicate(format: "exists == true AND isHittable == true")
-        expectation(for: hittable, evaluatedWith: target)
+        expectation(for: hittable, evaluatedWith: menuButton)
         waitForExpectations(timeout: 5)
-        target.tap()
+        menuButton.tap()
+
+        let menuItem = app.buttons[label].firstMatch
+        XCTAssertTrue(menuItem.waitForExistence(timeout: 5))
+        menuItem.tap()
     }
 
     private func tapNavigationBackButton(in app: XCUIApplication, timeout: TimeInterval = 3) {

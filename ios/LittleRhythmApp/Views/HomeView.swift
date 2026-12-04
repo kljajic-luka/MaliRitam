@@ -104,34 +104,34 @@ public struct HomeView: View {
         let morningSummary = store.morningSummary(resolvedTheme: palette.resolvedTheme)
         return ScrollView {
             VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
-                HomeHeaderBar(
-                    title: headerTitle, ageChip: ageChipLabel(now: now, timeZone: timeZone, locale: locale),
+                RitamTabHeader(
+                    title: headerTitle, subtitleChip: ageChipLabel(now: now, timeZone: timeZone, locale: locale),
                     l10n: l10n, palette: palette, onToggleTheme: onToggleTheme, onOpenUtility: onOpenUtility
                 )
                 if isFirstRunEmptyHome {
-                    HomeEmptyStateCard(l10n: l10n, palette: palette)
+                    HomeEmptyStateCard(l10n: l10n, palette: palette, showFeedPadHint: store.shouldShowFeedPadHint)
                         .homeAppearStagger(index: 0, isVisible: hasAppeared)
                 } else {
                     heroSection(
                         summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
                     )
                     .homeAppearStagger(index: 0, isVisible: hasAppeared)
-                }
-                if dynamicTypeSize >= .accessibility3, store.shouldShowFeedPadHint {
-                    HomeFeedPadHintStrip(l10n: l10n, palette: palette) { Task { await store.markFeedPadHintSeen() } }
-                }
-                if !isFirstRunEmptyHome {
+                    if dynamicTypeSize >= .accessibility3, store.shouldShowFeedPadHint {
+                        HomeFeedPadHintStrip(l10n: l10n, palette: palette) {
+                            Task { await store.markFeedPadHintSeen() }
+                        }
+                    }
                     HomeDanasBlock(summary: summary, l10n: l10n, palette: palette)
                         .homeAppearStagger(index: 1, isVisible: hasAppeared)
                     HomeRecentEntriesSection(
                         store: store, palette: palette, now: now, timeZone: timeZone, locale: locale
                     )
                     .homeAppearStagger(index: 2, isVisible: hasAppeared)
+                    NotebookHairlineDivider(palette: palette).padding(.vertical, NotebookSpacing.xs)
+                        .homeAppearStagger(index: 3, isVisible: hasAppeared)
+                    companionSections(now: now, timeZone: timeZone, locale: locale)
+                        .homeAppearStagger(index: 4, isVisible: hasAppeared)
                 }
-                NotebookHairlineDivider(palette: palette).padding(.vertical, NotebookSpacing.xs)
-                    .homeAppearStagger(index: 3, isVisible: hasAppeared)
-                companionSections(now: now, timeZone: timeZone, locale: locale)
-                    .homeAppearStagger(index: 4, isVisible: hasAppeared)
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.lg)
@@ -172,7 +172,7 @@ public struct HomeView: View {
         HomeQuickCaptureActions(
             hasActiveSleep: store.home.activeSleep != nil, hasActiveFeed: store.home.activeFeed != nil,
             suggestedNextBreastSide: store.suggestedNextBreastSide,
-            showFeedPadHint: dynamicTypeSize < .accessibility3 && store.shouldShowFeedPadHint,
+            showFeedPadHint: !isFirstRunEmptyHome && dynamicTypeSize < .accessibility3 && store.shouldShowFeedPadHint,
             isSubmitting: store.isSubmitting, l10n: l10n, palette: palette,
             onOpenCapture: { kind in
                 if kind == .feed { Task { await store.markFeedPadHintSeen() } }

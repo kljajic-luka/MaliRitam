@@ -85,7 +85,7 @@ enum AccessibilityAuditSupport {
         if label == "Pelena" || label == "Hranjenje" || label == "Spavanje" {
             return true
         }
-        if label == "—" || label == "Danas" || label == "Za smenu" || label == "mali ritam" {
+        if label == "—" || label == "Danas" || label == "mali ritam" {
             return true
         }
         return false
@@ -111,10 +111,6 @@ enum AccessibilityAuditSupport {
         if label == "—" || label == "Danas" || label.hasSuffix(" h") || label.hasSuffix(" min") {
             return true
         }
-        // The dock's first-log hint moves into the scroll view at AX3+ by design (HomeView); R9 AX5 tests cover it.
-        if label == "Dodirni „Hranjenje“ za prvi unos." || label == "Tap Feed to log your first feed." {
-            return true
-        }
         return isInsideScrollView(element, rect: element.frame, in: app)
     }
 
@@ -129,7 +125,7 @@ enum AccessibilityAuditSupport {
         return isInsideScrollView(element, rect: element.frame, in: app)
     }
 
-    /// Exempts `.contrast` issues ONLY when the element is NOT part of a navigation bar or tab bar
+    /// Exempts `.contrast` issues ONLY when the element is NOT part of a navigation/tab/header bar
     /// AND is either clipped off-screen or a `ScrollView` descendant intersecting translucent chrome
     /// (including iOS 26's ~44 pt `UIScrollEdgeEffect` fade strip immediately above the floating tab bar).
     private static func shouldExemptChromeContrast(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
@@ -162,18 +158,15 @@ enum AccessibilityAuditSupport {
         return isInsideScrollView(element, rect: rect, in: app)
     }
 
-    /// Top of the pinned Home log dock: the first-log hint strip when shown, else the pads (minus the dock inset).
+    /// Top of the pinned Home log dock (the pads minus the dock inset).
     private static func dockTop(in app: XCUIApplication) -> CGFloat? {
         let feedPad = app.buttons["home.action.feed"]
         guard feedPad.exists else { return nil }
-        let hint = app.descendants(matching: .any)["home.feedPadHint"].firstMatch
-        let padTop = feedPad.frame.minY
-        let hintInDock = hint.exists && hint.frame.maxY <= padTop + 1 && hint.frame.maxY > padTop - 24
-        return (hintInDock ? hint.frame.minY : padTop) - 8
+        return feedPad.frame.minY - 8
     }
 
     private static func isDockElement(_ element: XCUIElement) -> Bool {
-        element.identifier.hasPrefix("home.action.") || element.identifier.hasPrefix("home.feedPadHint")
+        element.identifier.hasPrefix("home.action.")
     }
 
     private static func topMostNavigationBar(in app: XCUIApplication) -> XCUIElement? {
@@ -193,6 +186,8 @@ enum AccessibilityAuditSupport {
         let type = element.elementType
         if type == .navigationBar || type == .tabBar || element.identifier.hasPrefix("primary.tab.")
             || element.identifier.hasPrefix("home.action.")
+            || element.identifier == "home.theme.toggle"
+            || element.identifier == "home.header.menu"
         {
             return true
         }

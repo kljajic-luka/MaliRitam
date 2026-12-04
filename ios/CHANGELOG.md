@@ -25,6 +25,8 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - At night, Početna shows the time of the last feed ("Poslednje hranjenje · 02:14") instead of a ticking counter.
 - Pressing a log pad no longer adds its own small tick on top of the "saved" vibration, and "undone" now feels like one soft tap, clearly different from "saved".
 - The hedgehog blinks at more natural, irregular intervals, blinks less at night, and nods only once when several logs are saved in quick succession.
+- First-day empty Početna hides extra companion cards until your first entry arrives and keeps the first-feed hint inside the calm welcome card.
+- All four tabs now share the same single-row scrolling header with the theme toggle and utility menu ("⋯") at the top.
 
 ### Fixed
 - Zapisi brings the selected filter into view when the tab appears. The simulator tour can return to Sve after visiting the filters on the right.

@@ -81,6 +81,7 @@ final class R9AccessibilityUITests: XCTestCase {
 
         let feedPad = app.buttons["home.action.feed"]
         XCTAssertTrue(feedPad.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["home.feedPadHint.dismiss"].exists)
         let diaperPad = app.buttons["home.action.diaper"]
         let sleepPad = app.buttons["home.action.sleep"]
         capture(app, named: "R9 Home · AX5 · \(language)")
@@ -135,6 +136,7 @@ final class R9AccessibilityUITests: XCTestCase {
     ) throws {
         let article = app.buttons["nauka.article.fenton"]
         XCTAssertTrue(article.waitForExistence(timeout: 5))
+        verifySharedHeaderTargets(in: app)
         try audit(
             app, screen: "r9.nauka.ax5.\(language)", recordedFailures: &auditFailures
         )
@@ -154,12 +156,24 @@ final class R9AccessibilityUITests: XCTestCase {
         app.buttons["primary.tab.rhythm"].tap()
         let today = app.buttons["ritam.day.0"]
         XCTAssertTrue(today.waitForExistence(timeout: 5))
+        verifySharedHeaderTargets(in: app)
         try audit(
             app, screen: "r9.ritam.ax5.\(language)", recordedFailures: &auditFailures
         )
         scrollTo(today, in: app)
         XCTAssertGreaterThanOrEqual(today.frame.height, 44)
         capture(app, named: "R9 Ritam · AX5 · \(language)")
+    }
+
+    private func verifySharedHeaderTargets(in app: XCUIApplication) {
+        let themeToggle = app.buttons["home.theme.toggle"]
+        let headerMenu = app.buttons["home.header.menu"]
+        XCTAssertTrue(themeToggle.waitForExistence(timeout: 5))
+        XCTAssertTrue(headerMenu.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(themeToggle.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(themeToggle.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(headerMenu.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(headerMenu.frame.height, 44)
     }
 
     private func launch(_ scenario: String) -> XCUIApplication {

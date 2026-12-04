@@ -10,6 +10,8 @@ public struct RitamView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
     let onSegmentsSheetPresentationChanged: ((Bool) -> Void)?
+    let onOpenUtility: (UtilitySheetKind) -> Void
+    let onToggleTheme: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
@@ -22,11 +24,15 @@ public struct RitamView: View {
     public init(
         store: AppStore,
         palette: NurseryPalette,
-        onSegmentsSheetPresentationChanged: ((Bool) -> Void)? = nil
+        onSegmentsSheetPresentationChanged: ((Bool) -> Void)? = nil,
+        onOpenUtility: @escaping (UtilitySheetKind) -> Void = { _ in },
+        onToggleTheme: @escaping () -> Void = {}
     ) {
         self.store = store
         self.palette = palette
         self.onSegmentsSheetPresentationChanged = onSegmentsSheetPresentationChanged
+        self.onOpenUtility = onOpenUtility
+        self.onToggleTheme = onToggleTheme
     }
 
     private var locale: AppLocale { store.preferences.preferredLocale }
@@ -110,6 +116,13 @@ public struct RitamView: View {
     ) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
+                RitamTabHeader(
+                    title: l10n.tabRhythm,
+                    l10n: l10n,
+                    palette: palette,
+                    onToggleTheme: onToggleTheme,
+                    onOpenUtility: onOpenUtility
+                )
                 headerRow
                 heroRingSection(snapshot: snapshot)
                 if !rows.contains(where: \.hasAnyRecords) {
@@ -147,7 +160,8 @@ public struct RitamView: View {
                 footerDisclaimer
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
-            .padding(.vertical, NotebookSpacing.md)
+            .padding(.top, NotebookSpacing.xs)
+            .padding(.bottom, NotebookSpacing.md)
         }
     }
 
@@ -212,6 +226,9 @@ public struct RitamView: View {
         }
     }
 
+}
+
+extension RitamView {
     private var historyEntryPoint: some View {
         Button {
             store.selectedTab = .history

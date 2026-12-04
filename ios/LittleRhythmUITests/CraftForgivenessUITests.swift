@@ -22,6 +22,7 @@ final class CraftForgivenessUITests: XCTestCase {
 
         XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["home.feedPadHint.dismiss"].exists)
 
         let headerMenu = app.buttons["home.header.menu"]
         XCTAssertTrue(headerMenu.waitForExistence(timeout: 5))

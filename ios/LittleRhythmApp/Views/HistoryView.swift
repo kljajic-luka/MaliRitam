@@ -8,6 +8,8 @@ public struct HistoryView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
     let onOpenCareManagement: (() -> Void)?
+    let onOpenUtility: (UtilitySheetKind) -> Void
+    let onToggleTheme: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
@@ -16,10 +18,18 @@ public struct HistoryView: View {
     @State private var editingCareEntry: CareEntry?
     @State private var showCareManagementFallback = false
 
-    public init(store: AppStore, palette: NurseryPalette, onOpenCareManagement: (() -> Void)? = nil) {
+    public init(
+        store: AppStore,
+        palette: NurseryPalette,
+        onOpenCareManagement: (() -> Void)? = nil,
+        onOpenUtility: @escaping (UtilitySheetKind) -> Void = { _ in },
+        onToggleTheme: @escaping () -> Void = {}
+    ) {
         self.store = store
         self.palette = palette
         self.onOpenCareManagement = onOpenCareManagement
+        self.onOpenUtility = onOpenUtility
+        self.onToggleTheme = onToggleTheme
     }
 
     private var l10n: L10n { store.l10n }
@@ -29,27 +39,17 @@ public struct HistoryView: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let nickname = store.preferences.optionalBabyNickname, !nickname.isEmpty {
-                Text(nickname)
-                    .font(.subheadline)
-                    .foregroundStyle(palette.secondaryText)
-                    .padding(.horizontal, NotebookSpacing.screenInset)
-                    .padding(.top, NotebookSpacing.xs)
+        timelineList
+            .ritamCanvasBackground(palette: palette)
+            .sheet(item: $editingEvent) { event in
+                sheetStyled(EventEditSheet(store: store, palette: palette, event: event))
             }
-            HistoryFilterBar(selectedFilter: $store.historyFilter, l10n: l10n, palette: palette)
-            timelineList
-        }
-        .ritamCanvasBackground(palette: palette)
-        .sheet(item: $editingEvent) { event in
-            sheetStyled(EventEditSheet(store: store, palette: palette, event: event))
-        }
-        .sheet(item: $editingCareEntry) { entry in
-            sheetStyled(CareEntryEditSheet(store: store, palette: palette, entry: entry))
-        }
-        .sheet(isPresented: $showCareManagementFallback) {
-            sheetStyled(CareItemsManagementSheet(store: store, palette: palette))
-        }
+            .sheet(item: $editingCareEntry) { entry in
+                sheetStyled(CareEntryEditSheet(store: store, palette: palette, entry: entry))
+            }
+            .sheet(isPresented: $showCareManagementFallback) {
+                sheetStyled(CareItemsManagementSheet(store: store, palette: palette))
+            }
     }
 
     private var timelineList: some View {
@@ -69,6 +69,29 @@ public struct HistoryView: View {
         let totalEntryCount = store.history.count + store.careEntries.filter { !$0.isDeleted }.count
 
         return List {
+            VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
+                RitamTabHeader(
+                    title: l10n.tabHistory,
+                    l10n: l10n,
+                    palette: palette,
+                    onToggleTheme: onToggleTheme,
+                    onOpenUtility: onOpenUtility
+                )
+                if let nickname = store.preferences.optionalBabyNickname, !nickname.isEmpty {
+                    Text(nickname)
+                        .font(.subheadline)
+                        .foregroundStyle(palette.secondaryText)
+                }
+            }
+            .listRowInsets(rowInsets(top: NotebookSpacing.xs, bottom: NotebookSpacing.xxs))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+
+            HistoryFilterBar(selectedFilter: $store.historyFilter, l10n: l10n, palette: palette)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+
             HistoryCareManagementRow(
                 title: l10n.careSectionTitle,
                 actionLabel: l10n.historyManageCareAction,
@@ -233,6 +256,9 @@ public struct HistoryView: View {
         }
     }
 
+}
+
+extension HistoryView {
     private func rowInsets(top: CGFloat, bottom: CGFloat) -> EdgeInsets {
         let inset = NotebookSpacing.screenInset
         return EdgeInsets(top: top, leading: inset, bottom: bottom, trailing: inset)
