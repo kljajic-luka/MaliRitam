@@ -11,6 +11,9 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The manual Simulator QA run now measures the animated hedgehog's memory overhead against Reduce Motion (`XCTMemoryMetric`) and fails if it exceeds the 12 MB budget, replacing the Mac-only Instruments check (premium audit v2).
 
 ### Changed
+- Daily postcards open on the visual postcard with the text version one tap away.
+- Postcard text starts with the baby's optional nickname and highlights the longest completed sleep in the last 24 hours, or the number of feeds.
+- Za smenu shows the last feed, diaper and sleep together above its share controls.
 - Quick feed logging offers the next nursing side or a bottle amount from the last feed, with choices based on your feeding preference when there is no usable history.
 - Diaper logging puts stool appearance before three equal choices for wet, dirty, or both, with a quiet option to save without a type.
 - The English feeding preference in Settings says Bottle.

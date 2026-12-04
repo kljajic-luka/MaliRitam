@@ -80,24 +80,17 @@ public struct FamilyPostcardSheet: View {
 
     private var formattedPostcardText: String {
         let anchorDate = initialDayOverride?.date ?? store.currentNow
-        let activeSnapshot: FamilyPostcardSnapshot = {
-            if let initialDayOverride {
-                var cal = Calendar(identifier: .gregorian)
-                cal.timeZone = store.currentTimeZone
-                let start = cal.startOfDay(for: initialDayOverride.date)
-                let end = cal.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
-                let snapshotNow = initialDayOverride.dayIndex == 0 ? store.currentNow : end
-                return FamilyPostcardSnapshot.build(
-                    events: store.history.filter { $0.occurredAtUtc >= start && $0.occurredAtUtc < end },
-                    activeSleep: initialDayOverride.dayIndex == 0 ? store.home.activeSleep : nil,
-                    now: snapshotNow
-                )
-            }
-            return snapshot
-                ?? FamilyPostcardSnapshot.build(
-                    events: store.history, activeSleep: store.home.activeSleep, now: store.currentNow
-                )
-        }()
+        let historicalDay = initialDayOverride.flatMap { $0.dayIndex > 0 ? $0.date : nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = store.currentTimeZone
+        let snapshotNow = historicalDay.flatMap { calendar.dateInterval(of: .day, for: $0)?.end } ?? store.currentNow
+        let events = historicalDay == nil ? store.history : store.history.filter { $0.occurredAtUtc < snapshotNow }
+        let activeSnapshot =
+            snapshot
+            ?? FamilyPostcardSnapshot.build(
+                events: events, activeSleep: historicalDay == nil ? store.home.activeSleep : nil,
+                now: snapshotNow, monotonic: store.currentMonotonicSample()
+            )
         let ageLabel = store.babyProfile.birthDateIso.flatMap {
             SerbianFormatter.formatWorldDayLabel(
                 birthDateIso: $0, now: anchorDate, timeZone: store.currentTimeZone, locale: locale
@@ -160,7 +153,7 @@ public struct FamilyPostcardSheet: View {
                 renderTask?.cancel()
                 DatabaseLocator.purgeVisualExportTempFiles()
                 store.pendingPostcardDay = nil
-                store.pendingPostcardFormat = .text
+                store.pendingPostcardFormat = .postcard
             }
             #if canImport(UIKit)
             .sheet(

@@ -124,19 +124,19 @@ struct CalmCopyAndStaleHeroTests {
         )
     }
 
-    @Test("D3: Serbian Family Postcard uses calm period greeting across empty, populated, and fallback branches")
-    func postcardUsesCalmPeriodGreeting() {
+    @Test("Serbian Family Postcard uses calm nominative-first copy across empty, populated, and fallback branches")
+    func postcardUsesCalmNominativeOpening() {
         let now = belgrade(23, 18, 0)
         let empty = FamilyPostcardSnapshot.build(events: [], now: now)
         let emptyText = FamilyPostcardFormatter.format(snapshot: empty, locale: .srLatn)
-        #expect(emptyText.hasPrefix("Pozdrav od nas."))
-        #expect(!emptyText.contains("Pozdrav od nas!"))
+        #expect(emptyText.hasPrefix("Naša beba."))
+        #expect(!emptyText.contains("!"))
 
         let feed = makeEvent(now.addingTimeInterval(-3_600), .feed(FeedDetails(method: .breast, breastSide: .left)))
         let populated = FamilyPostcardSnapshot.build(events: [feed], now: now)
         let populatedText = FamilyPostcardFormatter.format(snapshot: populated, locale: .srLatn)
-        #expect(populatedText.hasPrefix("Pozdrav od nas."))
-        #expect(!populatedText.contains("Pozdrav od nas!"))
+        #expect(populatedText.hasPrefix("Naša beba."))
+        #expect(!populatedText.contains("!"))
 
         let syntheticFallback = FamilyPostcardSnapshot(
             generatedAtUtc: now,
@@ -148,10 +148,11 @@ struct CalmCopyAndStaleHeroTests {
             dirtyDiaperCount24h: 0,
             unspecifiedDiaperCount24h: 0,
             tummyTimeMinutes24h: 0,
-            hasAnyRecords: true
+            hasAnyRecords: true,
+            diaperChangeCount24h: 0
         )
         let fallbackText = FamilyPostcardFormatter.format(snapshot: syntheticFallback, locale: .srLatn)
-        #expect(fallbackText.hasPrefix("Pozdrav od nas."))
-        #expect(!fallbackText.contains("Pozdrav od nas!"))
+        #expect(fallbackText.hasPrefix("Naša beba."))
+        #expect(!fallbackText.contains("!"))
     }
 }

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import LittleRhythmCore
 
 @Suite("Formatting, Postcard, CSV & Copy Safety")
@@ -9,7 +10,7 @@ struct FormattingAndCSVTests {
         let cases: [(Int, String)] = [
             (0, "0 minuta"), (1, "1 minut"), (2, "2 minuta"), (3, "3 minuta"),
             (4, "4 minuta"), (5, "5 minuta"), (11, "11 minuta"), (12, "12 minuta"),
-            (14, "14 minuta"), (21, "21 minut"), (22, "22 minuta"), (25, "25 minuta")
+            (14, "14 minuta"), (21, "21 minut"), (22, "22 minuta"), (25, "25 minuta"),
         ]
 
         for (count, expected) in cases {
@@ -42,11 +43,18 @@ struct FormattingAndCSVTests {
 
         let belgrade = SyntheticFixtures.belgradeTZ
         let now = SyntheticFixtures.date(in: belgrade, year: 2026, month: 11, day: 21, hour: 15, minute: 0)
-        #expect(SerbianFormatter.formatDayHeading(for: "2026-11-21", now: now, timeZone: belgrade, locale: .srLatn) == "Danas")
-        #expect(SerbianFormatter.formatDayHeading(for: "2026-11-20", now: now, timeZone: belgrade, locale: .srLatn) == "Juče")
-        #expect(SerbianFormatter.formatDayHeading(for: "2026-11-18", now: now, timeZone: belgrade, locale: .en).contains("Nov 18"))
+        #expect(
+            SerbianFormatter.formatDayHeading(for: "2026-11-21", now: now, timeZone: belgrade, locale: .srLatn)
+                == "Danas")
+        #expect(
+            SerbianFormatter.formatDayHeading(for: "2026-11-20", now: now, timeZone: belgrade, locale: .srLatn)
+                == "Juče")
+        #expect(
+            SerbianFormatter.formatDayHeading(for: "2026-11-18", now: now, timeZone: belgrade, locale: .en).contains(
+                "Nov 18"))
 
-        let bornToday = SerbianFormatter.formatBabyAge(birthDateIso: "2026-11-21", now: now, timeZone: belgrade, locale: .srLatn)
+        let bornToday = SerbianFormatter.formatBabyAge(
+            birthDateIso: "2026-11-21", now: now, timeZone: belgrade, locale: .srLatn)
         #expect(bornToday == "Danas rođena beba")
 
         for note in StoolNote.allCases {
@@ -70,7 +78,8 @@ struct FormattingAndCSVTests {
             payload: .diaper(DiaperDetails(diaperType: .wet))
         )
         #expect(
-            SerbianFormatter.formatObservationTime(todayEvent, now: now, displayTimeZone: belgrade, locale: .srLatn) == "danas u 02:14"
+            SerbianFormatter.formatObservationTime(todayEvent, now: now, displayTimeZone: belgrade, locale: .srLatn)
+                == "danas u 02:14"
         )
 
         let yesterdayEvent = SyntheticFixtures.makeEvent(
@@ -79,7 +88,8 @@ struct FormattingAndCSVTests {
             payload: .feed(FeedDetails())
         )
         #expect(
-            SerbianFormatter.formatObservationTime(yesterdayEvent, now: now, displayTimeZone: belgrade, locale: .srLatn) == "juče u 22:14"
+            SerbianFormatter.formatObservationTime(yesterdayEvent, now: now, displayTimeZone: belgrade, locale: .srLatn)
+                == "juče u 22:14"
         )
 
         let olderSameYear = SyntheticFixtures.makeEvent(
@@ -88,7 +98,8 @@ struct FormattingAndCSVTests {
             payload: .diaper(DiaperDetails())
         )
         #expect(
-            SerbianFormatter.formatObservationTime(olderSameYear, now: now, displayTimeZone: belgrade, locale: .srLatn) == "18. nov u 08:05"
+            SerbianFormatter.formatObservationTime(olderSameYear, now: now, displayTimeZone: belgrade, locale: .srLatn)
+                == "18. nov u 08:05"
         )
 
         let priorYear = SyntheticFixtures.makeEvent(
@@ -97,7 +108,8 @@ struct FormattingAndCSVTests {
             payload: .diaper(DiaperDetails())
         )
         #expect(
-            SerbianFormatter.formatObservationTime(priorYear, now: now, displayTimeZone: belgrade, locale: .srLatn) == "31.12.2025. u 23:50"
+            SerbianFormatter.formatObservationTime(priorYear, now: now, displayTimeZone: belgrade, locale: .srLatn)
+                == "31.12.2025. u 23:50"
         )
 
         let nyDate = SyntheticFixtures.date(in: newYork, year: 2026, month: 11, day: 21, hour: 8, minute: 0)
@@ -169,7 +181,8 @@ struct FormattingAndCSVTests {
 
     @Test("FamilyPostcardFormatter is sparse-safe, gender-neutral, and excludes Care")
     func familyPostcardSparseSafeAndGenderNeutral() {
-        let now = SyntheticFixtures.date(in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 18, minute: 0)
+        let now = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 21, hour: 18, minute: 0)
         let empty = FamilyPostcardSnapshot.build(events: [], now: now)
         let emptySr = FamilyPostcardFormatter.format(snapshot: empty, locale: .srLatn)
         #expect(emptySr.contains("još nema zabeleženih unosa"))
@@ -182,24 +195,39 @@ struct FormattingAndCSVTests {
         )
         let feedSnap = FamilyPostcardSnapshot.build(events: [feedOnly], now: now)
         let feedSr = FamilyPostcardFormatter.format(snapshot: feedSnap, locale: .srLatn, optionalNickname: "Zvezda")
-        #expect(feedSr.contains("za bebu Zvezda"))
-        #expect(feedSr.contains("1 zabeleženo hranjenje"))
+        #expect(feedSr == "Zvezda. Hranjenja: 1.\nZa 24 sata: 1 hranjenje.")
         #expect(!feedSr.contains("pelena"))
         #expect(!feedSr.contains("sna"))
 
         let fullEvents = [
             feedOnly,
-            SyntheticFixtures.makeEvent(occurredAtUtc: now.addingTimeInterval(-7200), payload: .sleep(SleepDetails(endedAtUtc: now.addingTimeInterval(-3600)))),
-            SyntheticFixtures.makeEvent(occurredAtUtc: now.addingTimeInterval(-1800), payload: .diaper(DiaperDetails(diaperType: .both))),
-            SyntheticFixtures.makeEvent(occurredAtUtc: now.addingTimeInterval(-900), payload: .tummyTime(TummyTimeDetails(durationMinutes: 5)))
+            SyntheticFixtures.makeEvent(
+                occurredAtUtc: now.addingTimeInterval(-7200),
+                payload: .sleep(SleepDetails(endedAtUtc: now.addingTimeInterval(-3600)))),
+            SyntheticFixtures.makeEvent(
+                occurredAtUtc: now.addingTimeInterval(-1800), payload: .diaper(DiaperDetails(diaperType: .both))),
+            SyntheticFixtures.makeEvent(
+                occurredAtUtc: now.addingTimeInterval(-900), payload: .tummyTime(TummyTimeDetails(durationMinutes: 5))),
         ]
         let fullSnap = FamilyPostcardSnapshot.build(events: fullEvents, now: now)
-        let fullEn = FamilyPostcardFormatter.format(snapshot: fullSnap, locale: .en, optionalNickname: "Star")
-        #expect(fullEn.contains("for Star"))
-        #expect(fullEn.contains("1 hr of recorded sleep"))
-        #expect(fullEn.contains("1 recorded feed"))
-        #expect(fullEn.contains("1 wet diaper and 1 dirty diaper"))
-        #expect(fullEn.contains("5 min of tummy time"))
+        let ageEn = SerbianFormatter.formatWorldDayLabel(
+            birthDateIso: "2026-10-10", now: now, timeZone: SyntheticFixtures.belgradeTZ, locale: .en
+        )
+        #expect(ageEn == "Day 43 in this world")
+        let fullEn = FamilyPostcardFormatter.format(
+            snapshot: fullSnap, locale: .en, optionalNickname: "Star", optionalAgeLabel: ageEn
+        )
+        #expect(
+            fullEn
+                == "Star, day 43 in the world. Longest sleep: 1 h.\nLast 24 hours: 1 h of sleep, 1 feed, 1 diaper, 5 min of tummy time."
+        )
+        let fullSr = FamilyPostcardFormatter.format(
+            snapshot: fullSnap, optionalNickname: "Mia", optionalAgeLabel: "Dan 43 na ovom svetu"
+        )
+        #expect(
+            fullSr
+                == "Mia, dan 43 na ovom svetu. Najduži san: 1 h.\nZa 24 sata: 1 h sna, 1 hranjenje, 1 pelena, 5 min na stomaku."
+        )
 
         // < 60s completed sleep edge case must never emit trailing ": ."
         let shortSleep = SyntheticFixtures.makeEvent(
@@ -213,8 +241,8 @@ struct FormattingAndCSVTests {
         let shortEn = FamilyPostcardFormatter.format(snapshot: shortSnap, locale: .en)
         #expect(!shortSr.contains(": ."))
         #expect(!shortEn.contains(": ."))
-        #expect(shortSr.contains("zabeleženo 1 minut sna"))
-        #expect(shortEn.contains("1 min of recorded sleep"))
+        #expect(shortSr.contains("Najduži san: < 1 min.\nZa 24 sata: < 1 min sna"))
+        #expect(shortEn.contains("Longest sleep: < 1 min.\nLast 24 hours: < 1 min of sleep"))
 
         // Defense-in-depth if synthetic snapshot has hasAnyRecords == true with all zero counts
         let syntheticEmptyParts = FamilyPostcardSnapshot(
@@ -227,7 +255,8 @@ struct FormattingAndCSVTests {
             dirtyDiaperCount24h: 0,
             unspecifiedDiaperCount24h: 0,
             tummyTimeMinutes24h: 0,
-            hasAnyRecords: true
+            hasAnyRecords: true,
+            diaperChangeCount24h: 0
         )
         let fallbackSr = FamilyPostcardFormatter.format(snapshot: syntheticEmptyParts, locale: .srLatn)
         let fallbackEn = FamilyPostcardFormatter.format(snapshot: syntheticEmptyParts, locale: .en)
@@ -235,6 +264,41 @@ struct FormattingAndCSVTests {
         #expect(!fallbackEn.contains(": ."))
         #expect(fallbackSr.contains("još nema zabeleženih unosa"))
         #expect(fallbackEn.contains("no recorded entries yet"))
+    }
+
+    @Test("Postcard highlights the longest completed interval inside the 24-hour window")
+    func postcardClipsSleepToWindowAndCountsBothDiapersOnce() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let sleepEvents = [1_470, 900, 620].map { minutesAgo in
+            let start = now.addingTimeInterval(-Double(minutesAgo * 60))
+            let length = minutesAgo == 1_470 ? 220 : 190
+            return SyntheticFixtures.makeEvent(
+                occurredAtUtc: start,
+                payload: .sleep(SleepDetails(endedAtUtc: start.addingTimeInterval(Double(length * 60))))
+            )
+        }
+        let feeds = (1...8).map { hoursAgo in
+            SyntheticFixtures.makeEvent(
+                occurredAtUtc: now.addingTimeInterval(-Double(hoursAgo * 3_600)),
+                payload: .feed(FeedDetails())
+            )
+        }
+        let diapers = (1...6).map { hoursAgo in
+            SyntheticFixtures.makeEvent(
+                occurredAtUtc: now.addingTimeInterval(-Double(hoursAgo * 3_600)),
+                payload: .diaper(DiaperDetails(diaperType: .both))
+            )
+        }
+        let snapshot = FamilyPostcardSnapshot.build(events: sleepEvents + feeds + diapers, now: now)
+        let text = FamilyPostcardFormatter.format(
+            snapshot: snapshot, optionalNickname: "Mia", optionalAgeLabel: "Dan 43 na ovom svetu"
+        )
+        let anonymous = FamilyPostcardFormatter.format(snapshot: snapshot, optionalAgeLabel: "Dan 43 na ovom svetu")
+        #expect(anonymous.hasPrefix("Naša beba, dan 43 na ovom svetu."))
+        #expect(
+            text
+                == "Mia, dan 43 na ovom svetu. Najduži san: 3 h 10 min.\nZa 24 sata: 9 h 30 min sna, 8 hranjenja, 6 pelena."
+        )
     }
 
     @Test("CSV exporter v2 exports 18 factual columns, unit display, and neutralizes formula injection")
@@ -287,7 +351,8 @@ struct FormattingAndCSVTests {
         let lines = result.content.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
         #expect(lines.count == 5)
         #expect(
-            lines[0] == "schema_version,occurred_at_utc,utc_offset,entered_tz,kind,ended_at_utc,feed_method,breast_side,left_duration_sec,right_duration_sec,bottle_content,volume_ml,volume_display,diaper_type,stool_note,sleep_tags,tummy_time_min,note"
+            lines[0]
+                == "schema_version,occurred_at_utc,utc_offset,entered_tz,kind,ended_at_utc,feed_method,breast_side,left_duration_sec,right_duration_sec,bottle_content,volume_ml,volume_display,diaper_type,stool_note,sleep_tags,tummy_time_min,note"
         )
         #expect(lines[1].hasPrefix("2,"))
         #expect(lines[1].contains("crib|active_twitchy"))
@@ -332,17 +397,19 @@ struct FormattingAndCSVTests {
             "dobio", "dobila", "hidratacija", "doza", "terapija",
             "dijagnoza", "lek", "hydrated", "he", "she", "his", "her",
             "boy", "girl", "dose", "diagnosis", "propustila", "kasniš",
-            "streak"
+            "streak",
         ]
         let forbiddenPhrases = [
             "sve je u redu", "siguran dokaz", "dovoljno mleka",
             "dovoljno sna", "odlično napreduje", "zdrav ritam",
             "preporučena strana", "prozor budnosti", "trening sna",
-            "moraš danas", "enough milk", "all is well", "healthy rhythm"
+            "moraš danas", "enough milk", "all is well", "healthy rhythm",
         ]
 
         #expect(MomSupportCatalog.allNotes.count == 18)
-        #expect(MomSupportCatalog.nextNote(after: MomSupportCatalog.allNotes.first?.id).id == MomSupportCatalog.allNotes[1].id)
+        #expect(
+            MomSupportCatalog.nextNote(after: MomSupportCatalog.allNotes.first?.id).id
+                == MomSupportCatalog.allNotes[1].id)
         for note in MomSupportCatalog.allNotes {
             let srLower = note.textSr.lowercased()
             let enLower = note.textEn.lowercased()
