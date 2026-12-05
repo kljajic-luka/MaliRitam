@@ -292,13 +292,19 @@ extension L10n {
 
     public func feedQuickLogOppositeSide(_ side: BreastSide) -> String {
         switch side {
-        case .left: return pick("Zabeleži podoj · Leva (sledeća)", "Log nursing · Left (next)")
-        case .right: return pick("Zabeleži podoj · Desna (sledeća)", "Log nursing · Right (next)")
+        case .left: return pick("Zabeleži podoj · Leva", "Log nursing · Left")
+        case .right: return pick("Zabeleži podoj · Desna", "Log nursing · Right")
         case .both: return pick("Zabeleži podoj · Obe", "Log nursing · Both")
         }
     }
 
-    public var feedNextSideBadge: String { pick("Sledeća", "Next") }
+    public func feedLastSideBadge(_ side: BreastSide) -> String? {
+        switch side {
+        case .left: return pick("Poslednja: Leva", "Last: Left")
+        case .right: return pick("Poslednja: Desna", "Last: Right")
+        case .both: return nil
+        }
+    }
 
     public func homeStartNursingTimerMenuAction(side: BreastSide) -> String {
         switch side {

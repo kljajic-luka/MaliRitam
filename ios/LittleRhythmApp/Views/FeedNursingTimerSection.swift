@@ -272,7 +272,7 @@ struct FeedNursingTimerSection: View {
             title: title,
             startOffset: timerStartOffset,
             palette: palette,
-            isSuggested: side == store.suggestedNextBreastSide
+            isLastRecordedSide: side == store.lastRecordedSingleBreastSide
         )
     }
 }

@@ -248,3 +248,47 @@ struct CraftForgivenessV5Tests {
         return ReviewPromptEligibility.isEligible(events: events, context: context)
     }
 }
+
+extension CraftForgivenessV5Tests {
+    @Test("LastRecordedBreastSideResolver reports recorded single side only and never guesses opposite side")
+    func lastRecordedBreastSideResolverDirectCases() {
+        #expect(LastRecordedBreastSideResolver.singleSide(from: .left) == .left)
+        #expect(
+            LastRecordedBreastSideResolver.singleSide(from: .left)
+                != OppositeBreastResolver.nextSide(after: .left)
+        )
+        #expect(LastRecordedBreastSideResolver.singleSide(from: .right) == .right)
+        #expect(LastRecordedBreastSideResolver.singleSide(from: .both) == nil)
+        #expect(LastRecordedBreastSideResolver.singleSide(from: nil) == nil)
+    }
+
+    @Test("LastRecordedBreastSideResolver respects HomeSnapshot last single side, bottles, both, and deletes")
+    func lastRecordedBreastSideResolverSnapshotCases() throws {
+        let now = try date(day: 26, hour: 12, minute: 0)
+        let leftFeed = makeBreastFeed(at: now.addingTimeInterval(-3_600), side: .left)
+        let rightFeed = makeBreastFeed(at: now.addingTimeInterval(-7_200), side: .right)
+        let bottle = SyntheticFixtures.makeEvent(
+            occurredAtUtc: now.addingTimeInterval(-1_800), timeZone: belgrade,
+            payload: .feed(FeedDetails(method: .bottle, volumeMl: 90))
+        )
+        let bothFeed = makeBreastFeed(at: now.addingTimeInterval(-900), side: .both)
+        let deletedLeft = makeBreastFeed(at: now.addingTimeInterval(-600), side: .left, deletedAt: now)
+
+        #expect(lastRecordedSide(in: [leftFeed], now: now) == .left)
+        #expect(lastRecordedSide(in: [rightFeed, bottle], now: now) == .right)
+        #expect(lastRecordedSide(in: [leftFeed, bothFeed], now: now) == nil)
+        #expect(lastRecordedSide(in: [rightFeed, deletedLeft], now: now) == .right)
+    }
+
+    private func makeBreastFeed(at date: Date, side: BreastSide, deletedAt: Date? = nil) -> BabyEvent {
+        SyntheticFixtures.makeEvent(
+            occurredAtUtc: date, timeZone: belgrade,
+            payload: .feed(FeedDetails(method: .breast, breastSide: side)), deletedAtUtc: deletedAt
+        )
+    }
+
+    private func lastRecordedSide(in events: [BabyEvent], now: Date) -> BreastSide? {
+        let snap = HomeSnapshot.build(events: events, activeSleep: nil, now: now, timeZone: belgrade)
+        return LastRecordedBreastSideResolver.singleSide(from: snap.lastBreastSideMemory?.side)
+    }
+}
