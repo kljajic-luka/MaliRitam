@@ -89,6 +89,7 @@ const M = (() => {
   class Ears {
     constructor(seed) { this.r = rng(seed); this.nextAt = 2 + this.r() * 5; this.t0 = -9; this.both = true; this.first = 'left'; }
     update(t, night) {
+      if (night) return { left: 0, right: 0 }; // FD #28 / today's engine: ear twitches are day only
       if (t >= this.nextAt) { this.t0 = t; this.both = this.r() < 0.5; this.first = this.r() < 0.5 ? 'left' : 'right';
         this.nextAt = t + (6 + this.r() * 8) * (night ? NIGHT.gaps : 1); }
       const tw = (u) => u < 0 || u > 1 ? 0 : 4 * Math.sin(2 * Math.PI * u) * (1 - u);

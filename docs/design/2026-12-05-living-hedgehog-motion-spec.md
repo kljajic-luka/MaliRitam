@@ -2,7 +2,7 @@
 
 > **Status:** Decided by the Product Owner (`2026-12-05`, interactive session; recorded as `FD #28`). Design only: this PR ships no Swift. Implementation starts **after the three Zajedno lanes merge** ([`2026-12-05-zajedno-build1-parallel-sessions.md`](../plans/2026-12-05-zajedno-build1-parallel-sessions.md)), in the PR series of §8.
 > **Session plan and decisions M1–M10:** [`docs/plans/2026-12-05-hedgehog-motion-design-session.md`](../plans/2026-12-05-hedgehog-motion-design-session.md). **Variant catalogue (all 18 variants, exact maths):** [`design/mascot/motion/VARIANTS.md`](../../design/mascot/motion/VARIANTS.md). **Motion lab** (what the Product Owner judged): [`design/mascot/motion/lab/`](../../design/mascot/motion/lab/) · private artifact `https://claude.ai/artifact/LYCxe3D4FYdcZDZSoFXNQP`. **Art to generate:** [`design/mascot/motion/VEO_PROMPT_PACK.md`](../../design/mascot/motion/VEO_PROMPT_PACK.md). **Art intake:** [`scripts/mascot/process_motion_clips.py`](../../scripts/mascot/process_motion_clips.py).
-> Where this spec and an ADR disagree, the ADR wins, except the 10 MB → 12 MB mascot cap, which `FD #28` amends (`ADR-034` amendment lands in PR M4).
+> Where this spec and an ADR disagree, the ADR wins, except two amendments that `FD #28` makes: the 10 MB → 12 MB mascot cap (`ADR-034` amendment, written in PR M4) and the night idle set of §4.1 (`ADR-024` §7.9 amendment: the calmer A2 behaviours at night, ear twitches day only as today; written in PR M1).
 
 ## 1. What the Product Owner chose
 
@@ -14,29 +14,29 @@ The pick line from the lab: **`A3 B2 C2 D2 H2 T3 E2 s0.15 w0.30 b0.014 sp0.006 l
 | P2 | Feeding pose | A **new blanket-cuddle still** (N1), not the existing leaf pose (checkpoint 1). |
 | P3 | Bundle budget | Mascot cap **raised from 10 MB to 12 MB** (checkpoint 1). Amends `ADR-034`. |
 | P4 | Depth tools | **Shader warp now**; painted head/spine plates are optional extras (checkpoint 1). |
-| P5 | Awake life | **A3 Curious companion** by day; **the calmer A2 behaviour set at night** (checkpoint 3). |
+| P5 | Awake life | **A3 Curious companion** by day; **the calmer A2 behaviour set at night** (checkpoint 3). Ear twitches stay day only, as today. |
 | P6 | Sleeping | **B2 Dreaming.** |
 | P7 | Widgets | **C2 Dream blur** (`.blurReplace`). |
-| P8 | Save reaction | **D2 Proud breath.** |
+| P8 | Save reaction | **D2 Deep breath** (renamed from the lab's "Proud breath" so no name praises or grades). |
 | P9 | Hug received (in app) | **H2 Self-hug** (with the tiny painted heart N3). |
 | P10 | Touch | **T3 Purr shiver.** |
 | P11 | Depth | **E2 Layered** (shadow + ear depth): shadow opacity **0.15**, width **0.30**, belly swell **0.014**. **Spines move only in reactions** (T3, D2), never in the always-on breath (checkpoint 3). |
-| P12 | New AI art | **3 stills + 2 clips:** N1 blanket cuddle, N2 heart hold, N3 tiny heart; K2 wake-and-stretch (replaces today's wake clip, day only), K3 snuggle into the blanket (day + night). No heart clip (checkpoint 3). |
+| P12 | New AI art | **3 stills + 2 clips:** N1 blanket cuddle, N2 heart hold, N3 tiny heart; K2 wake-and-stretch (replaces today's wake clip, day only), K3 snuggle into the blanket (day only; at night a crossfade to N1, to keep the budget). No heart clip (checkpoint 3). |
 
 ## 2. What changes compared with today
 
 | Area | Today (`MascotDirector`, `MascotRigView`, `MascotBellyBreath.metal`) | After this spec |
 |---|---|---|
-| Breath curve | symmetric `0.5 − 0.5·cos`, period day 4.5 s / night 5.9 s; sleeping 5.5 / 6.0 s | asymmetric inhale/exhale/rest, per-breath jitter, sighs (§3.1); awake 3.6 / 4.7 s, sleeping 5.6 / 6.8 s (`M7`: one breath every 3–4 s awake) |
+| Breath curve | symmetric `0.5 − 0.5·cos`, period day 4.5 s / night 5.9 s; sleeping 5.5 / 6.0 s | asymmetric inhale/exhale/rest, per-breath jitter, sighs (§3.1); awake 3.6 / 4.7 s, sleeping 5.6 / 7.3 s (`M7`: one breath every 3–4 s awake) |
 | Body warp | belly swell only (`swell` 0.018 day / 0.009 night) | one `mascotLivingBody` shader: chest rise + belly swell + head tilt + weight shift + nose twitch + squash; spine ring only during reactions (§3.2) |
 | Depth | none | contact shadow under the rig (§3.3), ear follow-through and lift (§3.4) |
-| Idle behaviour | blinks + ear twitches | + weight shift and a behaviour bag every 6–14 s by day (A3), A2 set every 12.8–32 s at night (§4.1) |
+| Idle behaviour | blinks + ear twitches (day only) | + weight shift and a behaviour bag every 6–14 s by day (A3), A2 set every 12.8–32 s at night (§4.1); ear twitches stay day only |
 | Sleeping | breath + night drift dots | + sighs, nose twitch every 18–35 s, re-curl every 60–120 s (§4.2); the dots stay as today |
-| Save reaction | witness: 2.5° tilt + blink + blush, 1.6 s | **D2 Proud breath**, 1.5 s (§4.3) |
+| Save reaction | witness: 2.5° tilt + blink + blush, 1.6 s | **D2 Deep breath**, 1.5 s (§4.3) |
 | Tap | happy eyes + both-ear twitch (day); breath ×1.4 (night) | **T3 Purr shiver** (day); night unchanged (§4.5) |
 | Hug received | none | **H2 Self-hug** with the N3 heart (§4.4) |
 | Widgets | static `mascot_widget_idle` | state stills with one `.blurReplace` transition per entry (§5) |
-| Clips | V3 curl (day+night), V4 wake (day) | V3 kept; V4 → **K2 wake-and-stretch** (day); new **K3 snuggle** (day+night) |
+| Clips | V3 curl (day+night), V4 wake (day) | V3 kept; V4 → **K2 wake-and-stretch** (day); new **K3 snuggle** (day only; at night a crossfade) |
 
 ## 3. Shared model
 
@@ -57,7 +57,7 @@ Per breath (seeded): `T × (1 ± 0.08)`, amplitude `× (1 ± 0.12)`. A **sigh** 
 
 | Constant | Awake day | Awake night | Sleeping day | Sleeping night |
 |---|---|---|---|---|
-| `T` (s) | 3.6 | 4.7 | 5.6 | 6.8 (×1.3 rule, rounded) |
+| `T` (s) | 3.6 | 4.7 | 5.6 | 7.3 (5.6 × 1.3) |
 | `chest` | 0.010 | 0.006 | 0.016 | 0.0096 |
 | `swell` | 0.014 | 0.0084 | 0.022 | 0.0132 |
 | belly centre / radius | (0.63, 0.70) / (0.20, 0.19) | same | (0.52, 0.55) / (0.40, 0.40) | same |
@@ -100,7 +100,9 @@ static float2 rot(float2 v, float a) { float c = cos(a), s = sin(a); return floa
 }
 ```
 
-SwiftUI: `.distortionEffect(ShaderLibrary.mascotLivingBody(.float2(size), .float2(C), …, .float(sy)), maxSampleOffset: CGSize(width: 0.03 * size.width, height: 0.03 * size.height), isEnabled: frame.isWarping)`. Angles in radians. `isEnabled` is false when every term is at rest (Reduce Motion, paused), as today.
+SwiftUI: `.distortionEffect(ShaderLibrary.mascotLivingBody(.float2(size), .float2(C), …, .float(sy)), maxSampleOffset: CGSize(width: 0.06 * size.width, height: 0.06 * size.height), isEnabled: frame.isWarping)`. Angles in radians. `isEnabled` is false when every term is at rest (Reduce Motion, paused), as today.
+
+`0.06` covers the measured worst case (0.058 of the canvas, at the ear tips during a look-up with a re-curl). Core clamps the uniforms so it can never exceed that: `θ` ±3°, `φ` ±1.6°, `chest` ≤ 0.040, `spine` ≤ 0.010, `sx`/`sy` within 0.97–1.03 (a unit test checks the clamps).
 
 | Uniform | Awake | Sleeping |
 |---|---|---|
@@ -114,7 +116,7 @@ SwiftUI: `.distortionEffect(ShaderLibrary.mascotLivingBody(.float2(size), .float
 
 ### 3.3 Contact shadow (E2; drawn in SwiftUI under the rig, not warped)
 
-`Ellipse()` filled with `RadialGradient(colors: [#3A2A22.opacity(α), .clear], center: .center, startRadius: 0, endRadius: 0.5)`, frame `(2·0.30·size) × (2·0.034·size)` centred at `(0.56, floorY − 0.004)`; sleeping: centre `(0.52, …)`, width × 0.40/0.30, height 0.040.
+`Ellipse()` filled with `EllipticalGradient(colors: [#3A2A22.opacity(α), .clear], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)` (fractions of the frame, so it stays elliptical), frame `(2·0.30·size) × (2·0.034·size)` centred at `(0.56, floorY − 0.004)`; sleeping: centre `(0.52, …)`, width × 0.40/0.30, height 0.040.
 
 - `α₀` = **0.15 day / 0.28 night** (× 1.875 so it still reads on `#101413`).
 - Breathes against the body: `.scaleEffect(x: 1 − 0.5·chest·b, y: 1)`, `opacity α₀·(1 − 0.12·b)`; slides `x += 0.04·sin φ·size` on weight shift.
@@ -124,7 +126,7 @@ SwiftUI: `.distortionEffect(ShaderLibrary.mascotLivingBody(.float2(size), .float
 
 Each ear rotates about its pivot (`rig.ear_pivots_unit`) by `twitch + depth`, **before** the warp:
 
-- twitch (unchanged): `4°·sin(2πu)·(1 − u)` over 0.28 s, second ear +0.08 s, stillness 6–14 s (`MascotDirector` constants).
+- twitch (unchanged): `4°·sin(2πu)·(1 − u)` over 0.28 s, second ear +0.08 s, stillness 6–14 s (`MascotDirector` constants). **Day only, as today**; at night only the depth terms below move the ears.
 - depth: `−1.4·(θL − θ)` (trail the head turn, settle after it) and lift `−0.006·bL·size` in y.
 - `θL` = `θ` through a critically-soft spring `ω = 9 rad/s`, `ζ = 0.75` (one small overshoot, < 8%). Integrate it in Core with fixed sub-steps so tests are deterministic.
 
@@ -140,10 +142,10 @@ Motion & Haptics Spec table (`.agents/skills/premium-ui/SKILL.md` §5 format):
 |---|---|---|---|---|---|---|---|
 | Any mascot · always on (awake) | mascot life (own timings) | breath §3.1; φ = 0.9°·(0.6 sin(2πt/11 + a) + 0.4 sin(2πt/17 + b)) | 1. breath 2. blinks 3. ear twitches 4. weight shift 5. **A3** behaviour bag | none, ever | A2 bag, gaps × 1.6, amplitudes × 0.6, periods × 1.3 | R1 still + static shadow | No (`allowsHitTesting(false)` except the Home hero tap target) |
 | Any mascot · sleeping | mascot life | breath §3.1 (i = 0.45) | 1. breath + sighs 5–8 2. nose twitch 18–35 s 3. re-curl 60–120 s 4. drift dots (night, as today) | none | amplitudes × 0.6, periods × 1.3 | S1 still + static shadow | No |
-| Home hero · log saved (feed, diaper; today's witness triggers + 60 s burst gate) | **D2 Proud breath** | chest +0.022: in 0–0.6 s, hold to 1.1 s, out to 1.5 s (ease-in-out) | 1. proud inhale 2. happy eyes 0.55–1.1 s 3. spine ripple on the exhale | none (`logCommit` already fired) | chest +0.012, half eyes | nothing (static) | No: starts after commit, never delays it |
+| Home hero · log saved (feed, diaper; today's witness triggers + 60 s burst gate) | **D2 Deep breath** | chest +0.022: in 0–0.6 s, hold to 1.1 s, out to 1.5 s (ease-in-out) | 1. deep inhale 2. happy eyes 0.55–1.1 s 3. spine ripple on the exhale | none (`logCommit` already fired) | chest +0.012, half eyes | nothing (static) | No: starts after commit, never delays it |
 | Home hero · hug received (Zajedno `hugReceived`) | **H2 Self-hug** | squash sx 0.975 / sy 1.015 about P: in 0–0.4 s, hold, release 1.5–2.0 s | 1. squeeze 2. happy eyes 0.1–1.6 s + blush 0.7 3. N3 heart rises 0.10 and fades 0.3–1.5 s | **none** (Zajedno D19) | half eyes, blush 0.35 | crossfade 0.16 s to N2 still, hold 1.7 s, crossfade back | No |
 | Home hero · tap | **T3 Purr shiver** | happy eyes 0–0.6 s; spine += 0.004·sin(2π·6t)·e^(−6t) for 0.6 s | 1. touch-down purr 2. happy eyes 3. spine ripple | `hedgehogPurr` once at touch-down (day 0.25/0.18, night 0.15/0.15), gated by Taktilni odziv | slow blink + breath T × 1.4 for 6 s (today's rule); no shiver, no happy eyes | nothing visual; purr still fires | No |
-| Home hero · feed started (in app) | **K3 snuggle clip** | 25 frames @ 12 fps (2.0 s), 160 ms crossfades in/out | 1. clip 2. hold N1 still | none | night frames (graded) | crossfade 0.16 s to N1 | No |
+| Home hero · feed started (in app) | **K3 snuggle clip** | 25 frames @ 12 fps (2.0 s), 160 ms crossfades in/out | 1. clip 2. hold N1 still | none | **not played**: 0.16 s crossfade R1 → N1 (no night frames) | crossfade 0.16 s to N1 | No |
 | Home hero · sleep timer stopped (day) | **K2 wake-and-stretch clip** | 37 frames @ 12 fps (3.0 s) | 1. clip 2. hold R1 | none | **not played**: 0.16 s crossfade S1 → R1 (today's rule) | crossfade 0.16 s | No |
 
 ### 4.1 A3 by day, A2 at night (P5)
@@ -161,7 +163,7 @@ Shuffle bag (no behaviour repeats until the bag is empty), one behaviour after a
 | Both-ear perk | ✓ | — | +5° both ears, 0.15 s up, hold to 0.3 s, down by 0.5 s |
 | Shoulder lift | ✓ | — | chest += 0.012·sin(π·u/0.9) |
 
-Night amplitudes × 0.6 apply to behaviours too. When the bag switches (day ↔ night), it is emptied and refilled.
+Night amplitudes × 0.6 apply to behaviours too. When the bag switches (day ↔ night), it is emptied and refilled. The A2 ear flick is a behaviour, not the always-on twitch: at night it is the only ear movement besides the depth terms (§3.4). This is the `ADR-024` §7.9 amendment written in PR M1.
 
 ### 4.2 B2 Dreaming
 
@@ -179,8 +181,8 @@ WidgetKit runs no timeline, frame sequence or shader. When a new timeline entry 
 Image(entry.mascot.assetName)                 // §5.1 table
     .resizable().scaledToFit()
     .id(entry.mascot)
-    .transition(reduceMotion ? .opacity : .blurReplace)
-    .animation(.smooth(duration: reduceMotion ? 0.16 : 0.7), value: entry.mascot)
+    .transition(reduceMotion ? AnyTransition.opacity : AnyTransition(.blurReplace))
+    .animation(entry.isStale ? nil : .smooth(duration: reduceMotion ? 0.16 : 0.7), value: entry.mascot)
 Text(entry.line).contentTransition(.opacity)
 ```
 
@@ -188,7 +190,7 @@ Text(entry.line).contentTransition(.opacity)
 
 | Entry state (priority top-down) | Still (widget catalog) | Source |
 |---|---|---|
-| Partner data stale > 30 min (Zajedno D15) | `mascot_widget_idle` — **no transition** (`.transaction { $0.animation = nil }`) | exists |
+| Partner data stale > 30 min (Zajedno D15) | `mascot_widget_idle` — **no transition** (`entry.isStale` → `.animation(nil)`) | exists |
 | Hug received ≤ 10 min ago (Zajedno) | `mascot_widget_heart` | N2 (new) |
 | Sleep running | `mascot_widget_sleep` (24 pt in the small widget, as today) | exists (unused today) |
 | Feed running | `mascot_widget_cuddle` | N1 (new) |
@@ -198,7 +200,8 @@ Text(entry.line).contentTransition(.opacity)
 | Evening 18:00–21:00 | `mascot_widget_reader` | P1 pose |
 | Otherwise | `mascot_widget_idle` | exists |
 
-- The timeline (one entry per minute for 60 min, `.atEnd`) also gets an entry at 07:00, 10:00, 18:00, 21:00 and 10 min after a timer ends, so the still changes on time.
+- The timeline (one entry per minute for 60 min, `.atEnd`) also gets an entry at 07:00, 10:00, 18:00, 21:00 and 10 min after a timer ends, so the still changes on time. Times of day use the device's local time zone, as Night Calm does today.
+- `WidgetProjection` gets two new fields, **`activeFeedStartedAtUtc`** and **`lastHugReceivedUtc`** (timestamps only: no partner name, no note). Both are wiped with the projection when widgets are disabled or data is erased, and covered by the projection sanitization tests (invariant 3). `lastHugReceivedUtc` is written by the Zajedno hug path, so PR M5 coordinates with Zajedno Lane 2.
 - Tinted / Clear modes: reuse `mascot_widget_idle_tinted` (awake states) and `mascot_widget_sleep_tinted` (sleep, night). No new tinted art.
 - StandBy keeps hiding the mascot. Lock Screen Live Activity keeps `mascot_liveactivity_sleep` unchanged (no animation; `ADR-031` §4b limits).
 - New widget stills ship as **HEIC** (Any + Dark, `@2x` 160 px / `@3x` 240 px): PNG would cost about 3× and break the 12 MB cap.
@@ -206,9 +209,9 @@ Text(entry.line).contentTransition(.opacity)
 ## 6. Night, Reduce Motion, battery, accessibility
 
 - **Night Calm** (21:00–07:00 or Night palette, today's rule): amplitudes × 0.6, periods × 1.3, behaviour gaps × 1.6, the A2 bag, no happy eyes from behaviours, night art (the graded `_night` layers). No flashing ever.
-- **Reduce Motion:** no warp, no shadow motion, no blinks, no behaviours, no clips: R1 (awake) or S1 (sleeping) with the static shadow; reactions as in §4 (only H2 shows anything: a 0.16 s crossfade to the N2 still). Widgets use `.opacity`.
+- **Reduce Motion:** no warp, no shadow motion, no blinks, no behaviours, no clips: R1 (awake) or S1 (sleeping) with the static shadow; reactions as in §4 (only H2 shows anything: a 0.16 s crossfade to the N2 still). Clips become 0.16 s crossfades: K2 → R1, K3 → N1. Widgets use `.opacity`.
 - **Battery:** `TimelineView(.animation(minimumInterval: 1/30))`; paused off-screen (`onScrollVisibilityChange`), in background, in Low Power Mode and under Reduce Motion (today's `MascotDirector` rules, unchanged). One shader pass over a ≤ 200 pt layer; no per-frame image swaps except while a clip plays. Never a haptic on breathing or behaviours.
-- **One loop per screen** (`ADR-024`): while a feed or sleep `timerActive` pulse is visible on Home, the hero holds its still pose with blinks only (`suppressContinuous`, as today); one-shot reactions and clips still play.
+- **One loop per screen** (`ADR-024`): while a feed or sleep `timerActive` pulse is visible on Home, the hero holds its still pose and is **fully still, with no blinks** (`suppressContinuous` stops blinks too, as today); one-shot reactions and clips still play.
 - **Accessibility:** VoiceOver labels unchanged (`accessibilityHidden(true)` on the art), `accessibilityIgnoresInvertColors(true)`, no new focusable elements.
 
 ## 7. Budgets
@@ -222,13 +225,13 @@ Measured on `2026-12-05` (`process_motion_clips.py --check`, real catalog); new-
 | Today: all mascot PNG + HEIC, app + widget catalogs | 9,778,224 |
 | K2 wake-and-stretch, day, 37 × ~30.4 KB (288 px HEIC) | +~1,125,000 |
 | − V4 wake frames it replaces (deleted in PR M4) | −1,248,636 |
-| K3 snuggle, day + night, 2 × 25 × ~30.4 KB | +~1,520,000 |
+| K3 snuggle, day only, 25 × ~30.4 KB | +~760,000 |
 | N1, N2 pose stills, day + night, 600 px HEIC | +~420,000 |
 | N3 heart sprite, day + night, 64/96 px PNG | +~20,000 |
 | Widget stills × 5 (Any + Dark, HEIC) — wave, reader, awake_soft measured 230,244 | +~385,000 |
-| **Projected total** | **≈ 12.0 MB (≈ 0.58 MB headroom)** |
+| **Projected total** | **≈ 11.24 MB (≈ 1.34 MB headroom)** |
 
-New clip frames are **288 px (96 pt @3x)**, not 360 px: the Home hero is 92 pt, so iOS only scales down. If a real take comes in heavier, the levers are, in order: K3 night frames → crossfade instead; delete the unused legacy `mascot_<state>_<day|night>` PNGs except `mascot_resting_*` (≈ 0.9 MB, only `resting` is referenced).
+New clip frames are **288 px (96 pt @3x)**, not 360 px: the Home hero is 92 pt, so iOS only scales down. If a real take comes in heavier, the levers are, in order: trim K3 to 1.5 s (19 frames); delete the unused legacy `mascot_<state>_<day|night>` PNGs except `mascot_resting_*` (≈ 0.9 MB, only `resting` is referenced).
 
 ### 7.2 Memory (gate: animated − Reduce Motion peak ≤ 12 MB, `XCTMemoryMetric`, Codemagic `09-mascot-memory`)
 
@@ -238,6 +241,8 @@ New clip frames are **288 px (96 pt @3x)**, not 360 px: the Home hero is 92 pt, 
 | Distortion offscreen at 200 pt @3x / 92 pt @3x | 1.44 MB / 0.30 MB |
 | Contact shadow (vector gradient) | ~0 |
 | Clip player: 3 frames decoded ahead + start/end stills, 288 px | ≈ 1.7 MB peak, released after the clip (`process_motion_clips.py` reports it) |
+
+The clip player decodes frames itself (ImageIO from `NSDataAsset` data sets, a 3-frame window) and drops them after the clip. Loading clip frames as `Image(decorative:)` asset images would let the system cache every decoded frame (≈ 12 MB for K2 + K3) and break the gate.
 | N3 sprite | < 0.05 MB |
 
 Re-run the memory journey after PR M2 and PR M6 (Codemagic manual `ios-screenshots` workflow).
@@ -248,12 +253,12 @@ Each PR: one goal, ≤ 450 net Swift LOC, files ≤ 300 lines (≤ 400 hard), re
 
 | PR | Goal | Main files | Proof |
 |---|---|---|---|
-| **M1** Core | `MascotLife` in `RhythmDomain`: breath track (§3.1), behaviour bag (A3 day / A2 night), tilt spring, dream schedule (B2), reactions D2/H2/T3/night-tap, `MascotRigFrame` (all §3.2 uniforms + eyes, ears, blush, shadow). Pure, seeded, injected clock. | `MascotLife.swift`, `MascotReactions.swift`, `MascotLifeTests.swift` | `@Test`s: breath continuity and shape; jitter and sigh cadence bounds; bag never repeats before empty; night uses A2 and × 0.6 / × 1.3 / × 1.6; spring overshoot < 8%; reaction lengths (1.5 / 2.0 / 0.7 s); Reduce Motion → rest frame; same seed → same frames. |
+| **M1** Core | `MascotLife` in `RhythmDomain`: breath track (§3.1), behaviour bag (A3 day / A2 night), tilt spring, dream schedule (B2), reactions D2/H2/T3/night-tap, `MascotRigFrame` (all §3.2 uniforms + eyes, ears, blush, shadow). Pure, seeded, injected clock. | `MascotLife.swift`, `MascotReactions.swift`, `MascotLifeTests.swift` | `@Test`s: breath continuity and shape; jitter and sigh cadence bounds; bag never repeats before empty; night uses A2 and × 0.6 / × 1.3 / × 1.6; spring overshoot < 8%; reaction lengths (1.5 / 2.0 / 0.7 s); Reduce Motion → rest frame; same seed → same frames; uniform clamps (§3.2); no ear twitch at night. **`ADR-024` §7.9 amendment** (night idle set) in `ios/DECISIONS.md`. |
 | **M2** Body | `MascotLivingBody.metal` (replaces `MascotBellyBreath.metal`), `MascotRigView` wiring, contact shadow, ear depth; Reduce Motion still. | `MascotLivingBody.metal`, `MascotRigView.swift`, `MascotShadow.swift` | Simulator screenshots Day/Night/Reduce Motion; memory journey ≤ 12 MB; identity check: all-zero uniforms render pixel-identical to the R1 still. |
-| **M3** Reactions | D2 on log commit (replaces witness), T3 on tap with the existing purr, H2 on `ZajednoRemoteChange.hugReceived` (needs Zajedno merged) with the N3 sprite (H2 falls back to happy eyes + blush until N3 exists). | `MascotView.swift`, `HomeHeroCard.swift` | UI test: tap → one purr, no second haptic; hug → no haptic; logging is never delayed (2-tap). |
+| **M3** Reactions | D2 on log commit (replaces witness), T3 on tap with the existing purr, H2 on `ZajednoRemoteChange.hugReceived` (needs Zajedno merged) with the N3 sprite (H2 falls back to happy eyes + blush until N3 exists). | `MascotView.swift`, `HomeHeroCard.swift`, new `MascotReactionsView.swift` (keeps both under 300 lines) | UI test: tap → one purr, no second haptic; hug → no haptic; logging is never delayed (2-tap). |
 | **M4** Art intake | After the Product Owner delivers the Veo/Flow art: `process_motion_clips.py` → N1, N2, N3, K2, K3, widget stills; delete V4 wake frames; **`ADR-034` amendment (12 MB)** in `ios/DECISIONS.md`; `design/mascot/motion/manifest.json`. | asset catalogs, `DECISIONS.md` | Script `PASS` (start/end match, flicker, fringe, budget); contact sheet; founder visual approval. |
-| **M5** Widgets | §5: state → still mapping, `.blurReplace`, time-of-day and partner states, boundary entries, tinted reuse. | `LedgerWidgetSupport.swift`, `LedgerWidgetPresentation.swift`, widget layouts | `verify-caregiver-journeys` (widgets), Simulator widget timeline screenshots per state, Reduce Motion → opacity. |
-| **M6** Clips | `MascotClipPlayer`: 288 px frames, 3-frame prefetch window, K2 on day sleep stop (night crossfade), K3 on feed start then hold N1. | `MascotClipPlayer.swift`, `MascotClip.swift` (Core contract + tests) | Memory journey; clip lands on its still (no size pop) at 1× and 0.25× speed in Simulator. |
+| **M5** Widgets | §5: state → still mapping, `.blurReplace`, time-of-day and partner states, boundary entries, tinted reuse; `WidgetProjection` fields `activeFeedStartedAtUtc` and `lastHugReceivedUtc` with sanitization tests. | `LedgerWidgetSupport.swift`, `LedgerWidgetPresentation.swift`, widget layouts | `verify-caregiver-journeys` (widgets), Simulator widget timeline screenshots per state, Reduce Motion → opacity. |
+| **M6** Clips | `MascotClipPlayer`: 288 px frames as ImageIO data sets (§7.2), 3-frame prefetch window, K2 on day sleep stop, K3 on day feed start then hold N1 (night and Reduce Motion: crossfades). | `MascotClipPlayer.swift`, `MascotClip.swift` (Core contract + tests) | Memory journey; clip lands on its still (no size pop) at 1× and 0.25× speed in Simulator. |
 
 ## 9. Acceptance (founder iPhone pass after M6)
 

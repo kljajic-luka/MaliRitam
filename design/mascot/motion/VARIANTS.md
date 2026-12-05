@@ -89,7 +89,7 @@ Art: S1 (`rig_sleep`). Ball centre `(0.52, 0.55)`, radius `(0.40, 0.40)`.
 
 | Variant | Breath | Life on top |
 |---|---|---|
-| **B1 Deep slow** | `T = 5.6 s` day / `6.8 s` night, inhale 0.45 of the cycle; `chest 0.016`, `swell 0.022`, `spine 0.008`, lag 0.12 s | Shadow only. |
+| **B1 Deep slow** | `T = 5.6 s` day / `7.3 s` night, inhale 0.45 of the cycle; `chest 0.016`, `swell 0.022`, `spine 0.008`, lag 0.12 s | Shadow only. |
 | **B2 Dreaming** | as B1, sigh every 5–8 breaths | Nose twitch every 18–35 s (2 pulses); a **re-curl** every 60–120 s (squash `sx 1.015, sy 0.985` + `φ 0.8°` over 1.8 s, spring back with follow-through). |
 | **B3 Rocked by breath** | as B1, `T = 6.2 s` | Body rocks with the breath (`φ = 0.5°·(b − 0.5)`), plus the three drift dots (today's look, night only). |
 
@@ -127,7 +127,7 @@ Real widget sizes in the lab: small widget mascot 32 pt (24 pt with a sleep runn
 | Variant | Keyframes |
 |---|---|
 | **D1 Warm nod** | `θ`: 0 → 2.5° (0–0.35 s, ease out) → hold → 0 (1.2–1.6 s, ease in-out); slow blink at 0.40 s; blush `0.5·sin(π·t/1.6)`; ears trail by `θL`. Night: 1.2°, no blush. |
-| **D2 Proud breath** | one extra breath on top: chest `+0.022` (0–0.6 s inhale, 0.6–1.1 s hold, 1.1–1.5 s exhale), happy eyes 0.55–1.1 s, spine settle ripple on the exhale. Night: chest `+0.012`, half eyes instead of happy. |
+| **D2 Deep breath** (lab name was "Proud breath") | one extra breath on top: chest `+0.022` (0–0.6 s inhale, 0.6–1.1 s hold, 1.1–1.5 s exhale), happy eyes 0.55–1.1 s, spine settle ripple on the exhale. Night: chest `+0.012`, half eyes instead of happy. |
 | **D3 Ear perk** | both ears `+6°` (0–0.25 s, right ear 0.08 s later), happy eyes 0.2–0.7 s, body lift `sy 1.012` (0.1–0.45 s) then back with no overshoot by 1.2 s. Night: ears `+3°`, no happy eyes. |
 
 ### D-hug: hug received while the app is open (Zajedno D4/D19; quiet, never buzzes)

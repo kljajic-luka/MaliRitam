@@ -72,6 +72,17 @@ class Plates(unittest.TestCase):
         b, _ = pm.key_frame(back)
         self.assertGreater(pm.b1.silhouette_iou(a, b), 0.98)
 
+    def test_a_small_square_still_is_scaled_to_the_2048_grid(self):
+        small = body(512, 512, 256, 490, 368)
+        self.assertEqual(pm.plate_to_2048(small).shape, (2048, 2048, 3))
+
+    def test_iphone_still_formats_are_found(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("N1.jpg", "N2.HEIC", "N3.png", "notes.txt"):
+                (Path(tmp) / name).write_bytes(b"x")
+            found = {p.name for sid in ("N1", "N2", "N3") for p in pm.takes(Path(tmp), sid, pm.STILL_EXT)}
+            self.assertEqual(found, {"N1.jpg", "N2.HEIC", "N3.png"})
+
 
 class Key(unittest.TestCase):
     def test_magenta_near_field_is_keyed_and_body_is_clean(self):
@@ -133,6 +144,10 @@ class Flicker(unittest.TestCase):
 
 
 class ScoreAndBudget(unittest.TestCase):
+    def test_owned_bytes_never_counts_the_shipped_idle_and_sleep_widget_stills(self):
+        shipped = sum(f.stat().st_size for f in pm.b1.WIDGET_DIR.glob("mascot_widget_*.imageset/*.png"))
+        self.assertLessEqual(pm.owned_bytes(), pm.catalog_total() - shipped)
+
     def _rep(self, ok: bool, iou: float = 0.99) -> dict:
         end = {"pass": ok, "iou": iou, "drift": 0.01}
         return {"start": end, "end": end, "flicker": {"pass": True, "planted_worst": 0.01, "light_worst": 0.002},
@@ -153,6 +168,7 @@ class ScoreAndBudget(unittest.TestCase):
         self.assertEqual(set(pm.CLIPS), {"K2_wake_stretch", "K3_cuddle"})
         self.assertEqual(pm.CLIPS["K2_wake_stretch"].replaces, "wake")
         self.assertEqual((pm.CLIPS["K3_cuddle"].start, pm.CLIPS["K3_cuddle"].end), ("R1", "N1"))
+        self.assertEqual(pm.CLIPS["K3_cuddle"].appearances, ("day",))  # night: crossfade (spec §4)
         self.assertEqual(set(pm.STILLS), {"N1", "N2"})
         self.assertEqual(pm.SPRITE[0], "N3")
 

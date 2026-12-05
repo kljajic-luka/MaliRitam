@@ -48,7 +48,7 @@ RIG_DIR = b1.RIG_DIR
 # Swift session). Counted exactly like process_build1_art.py: every PNG/HEIC in both catalogs.
 MASCOT_BUDGET_BYTES = 12 * 1024 * 1024
 RUNTIME_OVERHEAD_BUDGET_MB = 12.0  # XCTMemoryMetric gate (scripts/ci/check_mascot_memory.py)
-PREFETCH_FRAMES = 3  # frames decoded ahead by the player (spec §6.2)
+PREFETCH_FRAMES = 3  # frames decoded ahead by the ImageIO player window (spec §7.2, PR M6)
 
 NEW_CLIP_PX = 288  # 96 pt @3x: the 92 pt Home hero only ever scales down
 NEW_CLIP_HEIC_QUALITY = 75
@@ -78,7 +78,8 @@ class ClipSpec:
 
 CLIPS = {
     "K2_wake_stretch": ClipSpec("K2_wake_stretch", "wakestretch", "S1", "R1", ("day",), 12, 3.0, "wake"),
-    "K3_cuddle": ClipSpec("K3_cuddle", "cuddle", "R1", "N1", ("day", "night"), 12, 2.0),
+    # Day only: at night the hero shows the sleeping pose, so the app crossfades to N1 (spec §4).
+    "K3_cuddle": ClipSpec("K3_cuddle", "cuddle", "R1", "N1", ("day",), 12, 2.0),
 }
 # New pose stills on the rig canvas: id -> catalog pose name.
 STILLS = {"N1": "cuddle", "N2": "heart"}
@@ -118,7 +119,7 @@ def b1_heif() -> None:
 
 
 def takes(src: Path, key: str, ext: str) -> list[Path]:
-    """K3_cuddle_take1.mp4, K3_cuddle_take2.mov ... or a single K3_cuddle.mp4 (N1.png for stills)."""
+    """K3_cuddle_take1.mp4, K3_cuddle_take2.mov ... or a single K3_cuddle.mp4 (N1.png / N1.jpg for stills)."""
     found = sorted(p for p in src.glob(f"{key}*") if p.suffix.lower() in ext.split("|"))
     return found
 
@@ -323,7 +324,10 @@ def plate_to_2048(rgb: np.ndarray) -> np.ndarray:
     and centred on a 16:9 magenta field; undo that so a 16:9 still edit lands on the 2048 grid."""
     h, w = rgb.shape[:2]
     if h == w:
-        return rgb
+        if h == 2048:
+            return rgb
+        img = b1.to_image(rgb).resize((2048, 2048), Image.LANCZOS)  # e.g. a 1024 px square still
+        return np.asarray(img, dtype=np.float64) / 255.0
     img = b1.to_image(rgb).resize((round(w * 2048 / h), 2048), Image.LANCZOS)
     x0 = (img.width - 2048) // 2
     return np.asarray(img.crop((x0, 0, x0 + 2048, 2048)), dtype=np.float64) / 255.0
@@ -392,9 +396,10 @@ def rig_composite(eyes: str, tod: str) -> np.ndarray:
     return b1.composite(layers)
 
 
-def widget_stills(write: bool) -> dict:
+def widget_stills(write: bool, fresh: dict[str, np.ndarray] | None = None) -> dict:
     """Widget state stills as HEIC (PNG would cost ~3x and break the 12 MB cap): Any + Dark,
-    @2x 160 px / @3x 240 px, into the widget extension's own catalog (it cannot read the app's)."""
+    @2x 160 px / @3x 240 px, into the widget extension's own catalog (it cannot read the app's).
+    fresh: pose name -> day canvas processed in this run (so --check measures N1/N2 too)."""
     b1_heif()
     report: dict = {}
     for name, (kind, part) in WIDGET_STILLS.items():
@@ -402,6 +407,8 @@ def widget_stills(write: bool) -> dict:
         for tod in ("day", "night"):
             if kind == "rig":
                 variants[tod] = rig_composite(part, tod)
+            elif fresh and part in fresh:
+                variants[tod] = b1.night_grade(fresh[part]) if tod == "night" else fresh[part]
             else:
                 src = POSE_DIR / f"mascot_pose_{part}_{tod}.imageset/mascot_pose_{part}_{tod}.heic"
                 if not src.exists():
@@ -433,15 +440,29 @@ def widget_stills(write: bool) -> dict:
 
 # ---------------------------------------------------------------- run
 
+STILL_EXT = ".png|.jpg|.jpeg|.heic|.webp"  # whatever an iPhone saves
+
+
+def owned_bytes() -> int:
+    """Bytes of catalog files this script (re)writes, so a second write run is not counted twice."""
+    globs = [(CLIP_DIR, f"mascot_clip_{c.short}_*.imageset/*") for c in CLIPS.values()]
+    globs += [(POSE_DIR, f"mascot_pose_{p}_*.imageset/*") for p in STILLS.values()]
+    globs += [(RIG_DIR, f"{SPRITE[1]}_*.imageset/*"), (b1.WIDGET_DIR, "mascot_widget_*.imageset/*")]
+    seen = {f for folder, g in globs for f in folder.glob(g) if f.suffix in (".png", ".heic")}
+    seen = {f for f in seen if f.parent.name.removesuffix(".imageset") not in
+            ("mascot_widget_idle", "mascot_widget_idle_tinted", "mascot_widget_sleep", "mascot_widget_sleep_tinted")}
+    return sum(f.stat().st_size for f in seen)
+
+
 def run(src: Path, check_only: bool, mode: str) -> int:
     b1_heif()
-    baseline = catalog_total()
+    baseline = catalog_total() - owned_bytes()
     refs = {s: load_ref(s, POSE_PX) for s in REF_STILLS}
     manifest: dict = {"tool": "process_motion_clips.py", "date": dt.date.today().isoformat(),
                       "decision": "FD #28", "clip_px": NEW_CLIP_PX, "stills": {}, "clips": {}}
     failures: list[str] = []
     for sid in STILLS:
-        found = takes(src, sid, ".png")
+        found = takes(src, sid, STILL_EXT)
         if not found:
             print(f"SKIP [{sid}]: no still in {src}")
             continue
@@ -449,7 +470,7 @@ def run(src: Path, check_only: bool, mode: str) -> int:
         manifest["stills"][sid] = rep
         if not rep["pass"]:
             failures.append(f"{sid}: {rep}")
-    sprite = takes(src, SPRITE[0], ".png")
+    sprite = takes(src, SPRITE[0], STILL_EXT)
     if sprite:
         manifest["sprite"] = rep = process_sprite(sprite[0], write=not check_only)
         if not rep["pass"]:
@@ -481,7 +502,8 @@ def run(src: Path, check_only: bool, mode: str) -> int:
         new_bytes += best["bytes"]
         replaced += catalog_bytes(spec.replaces) if spec.replaces else 0
     new_bytes += sum(s["bytes"] for s in manifest["stills"].values()) + manifest.get("sprite", {}).get("bytes", 0)
-    manifest["widget_stills"] = widgets = widget_stills(write=not check_only)
+    fresh = {STILLS[sid]: refs[sid] for sid in STILLS if sid in refs}
+    manifest["widget_stills"] = widgets = widget_stills(write=not check_only, fresh=fresh)
     new_bytes += sum(w.get("bytes", 0) for w in widgets.values())
     failures += [f"widget still {n}: fringe" for n, w in widgets.items() if w.get("pass") is False]
     manifest["budget"] = budget = budget_report(baseline, new_bytes, replaced, NEW_CLIP_PX)

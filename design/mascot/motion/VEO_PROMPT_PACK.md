@@ -31,7 +31,7 @@
 
 **Negative list (add as the last sentence: "Avoid: …"):**
 
-> Avoid: camera movement, zoom, lighting change, flicker, glow, extra or missing paws, ears or eyes, morphing or melting spines, changing proportions, texture boiling, sliding feet, fast or bouncy motion, open mouth with teeth, text, letters, logos, watermark, floor, cast shadow, background gradient, pink or blue colours, bottles, pacifiers, diapers, medicine, clothing.
+> Avoid: camera movement, zoom, lighting change, flicker, glow, extra or missing paws, ears or eyes, morphing or melting spines, changing proportions, texture boiling, sliding feet, fast or bouncy motion, open mouth with teeth, text, letters, logos, watermark, floor, cast shadow, background gradient, pink or blue gender colours, bottles, pacifiers, diapers, medicine, clothing.
 
 ## 2. Stills
 
@@ -85,17 +85,17 @@ Not needed for the first wave (founder choice: *warp now, layers optional*). The
 
 ### K3 · Snuggle into the blanket (feed started, in the app)
 
-- **Purpose:** plays once on the Home hedgehog when a feed is started in the app, then the hedgehog stays in the N1 cuddle pose while the feed runs (no other loop on that screen). Day and night versions (night is our colour grade, not a second generation).
+- **Purpose:** plays once on the Home hedgehog when a feed is started in the app, then the hedgehog stays in the N1 cuddle pose while the feed runs (no other loop on that screen). **Day only:** at night the app crossfades softly to N1 instead, so no night version is needed.
 - **First frame:** `R1_plate_16x9.jpg` (sitting) · **Last frame:** your **`N1.png`** (blanket cuddle).
 - **Final length in the app:** 2.0 s (25 frames at 12 fps). Flow length: 8 s.
 
 | App time | Flow time | Action |
 |---|---|---|
 | 0.0–0.4 s | 0.0–1.6 s | The eyes soften toward half-closed; a small settle of the shoulders. |
-| 0.4–1.4 s | 1.6–5.6 s | The paws lift the small folded blanket up from just in front of its feet and gather it softly against the belly. |
+| 0.4–1.4 s | 1.6–5.6 s | A small folded blanket slides gently into view from the lower edge of the frame, and the paws gather it softly against the belly. |
 | 1.4–2.0 s | 5.6–8.0 s | It hugs the blanket a little closer, one slow content breath, and lands exactly on the cuddle pose. |
 
-> *[style lock]* The sitting hedgehog gets cozy over the whole clip: its eyes soften to half-closed, it gently lifts a small soft folded butter-cream blanket from just in front of its feet and gathers it against its terracotta belly with both paws, hugs it a little closer and takes one slow content breath. It ends exactly in the cuddle pose of the last frame. Spread the action evenly over the full eight seconds, unhurried and calm. *[motion lock]* *[negative list]*
+> *[style lock]* The sitting hedgehog gets cozy over the whole clip: its eyes soften to half-closed, a small soft folded butter-cream blanket slides gently into view from the lower edge of the frame and it gathers the blanket against its terracotta belly with both paws, hugs it a little closer and takes one slow content breath. It ends exactly in the cuddle pose of the last frame. Spread the action evenly over the full eight seconds, unhurried and calm. *[motion lock]* *[negative list]*
 
 ### Choosing the best take (on your phone)
 

@@ -18,7 +18,7 @@ const CARDS = {
   ],
   B: [
     { code: 'B1', name: 'Deep slow', chip: 'In-app', look: 'Just a deep, slow breath and the shadow.',
-      recipe: `${BREATH} (inhale 45%)\nT 5.6 s day / 6.8 s night\nchest 0.016 · swell 0.022 (ball centre 0.52,0.55, radius 0.40) · spine 0.008 · lag 0.12 s\n${WARP}` },
+      recipe: `${BREATH} (inhale 45%)\nT 5.6 s day / 7.3 s night\nchest 0.016 · swell 0.022 (ball centre 0.52,0.55, radius 0.40) · spine 0.008 · lag 0.12 s\n${WARP}` },
     { code: 'B2', name: 'Dreaming', chip: 'In-app', look: 'Sighs, a nose twitch every 18–35 s, a tiny re-curl every 1–2 min.', rare: true,
       recipe: `B1 + sigh every 5–8 breaths\nnose twitch: 2 pulses 0.12 s, every 18–35 s (local warp at 0.735, 0.57)\nre-curl every 60–120 s: sx 1.015 · sy 0.985 · φ 0.8°, 1.0 s in, 0.8 s out, spring follow-through` },
     { code: 'B3', name: 'Rocked by breath', chip: 'In-app', look: 'The ball rocks gently with each breath; dream dots at night.',
@@ -35,7 +35,7 @@ const CARDS = {
   Dsave: [
     { code: 'D1', name: 'Warm nod', chip: 'In-app', look: 'A small tilt toward you, a slow blink, warm cheeks.', play: 'D1',
       recipe: `1.6 s · θ 0→2.5° (0–0.35 s ease-out), hold, →0 (1.2–1.6 s)\nslow blink at 0.40 s (step ×2) · blush 0.5·sin(π t/1.6)\nnight: 1.2°, no blush · no haptic (logCommit already fired) · burst gate 60 s` },
-    { code: 'D2', name: 'Proud breath', chip: 'In-app', look: 'One bigger, proud breath with happy eyes.', play: 'D2',
+    { code: 'D2', name: 'Deep breath', chip: 'In-app', look: 'One bigger, deeper breath with happy eyes.', play: 'D2',
       recipe: `1.5 s · chest +0.022: in 0–0.6 s, hold to 1.1 s, out to 1.5 s\nhappy eyes 0.55–1.1 s · spine ripple on the exhale 0.004·sin(6πu)e^(−4u)\nnight: +0.012, half eyes` },
     { code: 'D3', name: 'Ear perk', chip: 'In-app', look: 'Both ears perk up, happy eyes, a tiny lift.', play: 'D3',
       recipe: `1.2 s · ears +6° (0–0.25 s ease-out, right ear +0.08 s), back by 1.2 s\nhappy eyes 0.2–0.7 s · sy 1.012 (0.1–0.45 s), no overshoot\nnight: ears +3°, no happy eyes` },
