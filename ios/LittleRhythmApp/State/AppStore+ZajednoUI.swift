@@ -20,6 +20,7 @@ public final class ZajednoUIModel {
     var stateTask: Task<Void, Never>?
     var changesTask: Task<Void, Never>?
     var hugConfirmationTask: Task<Void, Never>?
+    var pendingRemoteReload: Bool = false
 
     var isUsingFakeSync: Bool {
         #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
@@ -94,12 +95,14 @@ extension AppStore {
         #endif
 
         let sync = activeZajednoSync
+        let stateStream = sync.stateUpdates()
+        let changeStream = sync.remoteChanges()
         applyObservedZajednoState(await sync.currentState())
         model.unseenHugs = await sync.unseenHugs()
 
         model.stateTask?.cancel()
         model.stateTask = Task { @MainActor [weak self] in
-            for await nextState in sync.stateUpdates() {
+            for await nextState in stateStream {
                 guard let self, !Task.isCancelled else { break }
                 self.applyObservedZajednoState(nextState)
                 self.zajedno.unseenHugs = await sync.unseenHugs()
@@ -108,7 +111,7 @@ extension AppStore {
 
         model.changesTask?.cancel()
         model.changesTask = Task { @MainActor [weak self] in
-            for await change in sync.remoteChanges() {
+            for await change in changeStream {
                 guard let self, !Task.isCancelled else { break }
                 await self.handleZajednoRemoteChange(change)
             }

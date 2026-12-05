@@ -162,9 +162,9 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
         let activeContainer = container
         let activeEngine = syncEngine
         resetEngineStateInMemory()
-        await activeEngine?.cancelOperations()
         try await syncStore.stopSharing(now: Date())
         stateHub.yield(.off)
+        await activeEngine?.cancelOperations()
 
         if let config, let activeContainer {
             let zoneID = ZajednoCloudKitCodec.zoneID(for: config)
@@ -195,8 +195,13 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
             throw ZajednoSyncAdapterError.iCloudUnavailable(reason)
         }
         activeUnavailableReason = nil
+        if config.role == .owner {
+            try await ensureOwnerZoneExists(config: config, container: ckContainer)
+        }
+        await startSyncEngineIfNeeded(for: config, container: ckContainer)
+        await enqueuePendingRecordChangesIfAny(config: config)
         let share = try await fetchOrSaveZoneShare(config: config, container: ckContainer)
-        activeZoneParticipantCount = share.participants.count
+        activeZoneParticipantCount = Self.acceptedParticipantCount(in: share)
         await broadcastCurrentState()
         return ZajednoPreparedShare(share: share, container: ckContainer)
     }
@@ -216,8 +221,11 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
     }
 
     func handleUIShareSaved(_ shareBox: ZajednoUncheckedBox<CKShare>) async {
+        guard (try? await syncStore.isEnabled()) == true else {
+            return
+        }
         let share = shareBox.value
-        activeZoneParticipantCount = share.participants.count
+        activeZoneParticipantCount = Self.acceptedParticipantCount(in: share)
         let archived = ZajednoCloudKitCodec.archiveShareSystemFields(share)
         try? await syncStore.saveShareSystemFieldsData(archived, at: Date())
         await broadcastCurrentState()
@@ -251,7 +259,7 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
         )
         let archived = ZajednoCloudKitCodec.archiveShareSystemFields(resolved.share)
         try? await syncStore.saveShareSystemFieldsData(archived, at: Date())
-        activeZoneParticipantCount = resolved.share.participants.count
+        activeZoneParticipantCount = Self.acceptedParticipantCount(in: resolved.share)
         await startSyncEngineIfNeeded(for: config, container: ckContainer)
         _ = try? await syncEngine?.fetchChanges(CKSyncEngine.FetchChangesOptions())
         await enqueuePendingRecordChangesIfAny(config: config)

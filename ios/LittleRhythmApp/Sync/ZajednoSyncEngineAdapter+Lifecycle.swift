@@ -244,6 +244,10 @@ extension ZajednoSyncEngineAdapter {
         }
     }
 
+    static func acceptedParticipantCount(in share: CKShare) -> Int {
+        share.participants.filter { $0.acceptanceStatus == .accepted }.count
+    }
+
     static func isTransientCloudKitError(_ code: CKError.Code) -> Bool {
         switch code {
         case .networkFailure, .networkUnavailable, .requestRateLimited,

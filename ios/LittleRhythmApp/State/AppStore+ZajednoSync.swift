@@ -148,11 +148,20 @@ extension AppStore {
     }
 
     func reloadAllFromZajednoRemote() async {
-        guard !isReloadingFromZajednoRemote else { return }
+        guard !isReloadingFromZajednoRemote else {
+            zajedno.pendingRemoteReload = true
+            return
+        }
         isReloadingFromZajednoRemote = true
-        defer { isReloadingFromZajednoRemote = false }
+        defer {
+            isReloadingFromZajednoRemote = false
+            zajedno.pendingRemoteReload = false
+        }
 
-        try? await service.syncWidgetProjection()
-        await reloadAll()
+        repeat {
+            zajedno.pendingRemoteReload = false
+            try? await service.syncWidgetProjection()
+            await reloadAll()
+        } while zajedno.pendingRemoteReload
     }
 }

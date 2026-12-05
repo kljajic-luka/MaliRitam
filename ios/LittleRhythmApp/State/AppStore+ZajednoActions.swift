@@ -34,6 +34,7 @@ extension AppStore {
 
         do {
             try await activeZajednoSync.sendHug()
+            guard case .sharing = model.state else { return }
             haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
             model.hugConfirmationTask?.cancel()
             model.hugSentConfirmation = true
