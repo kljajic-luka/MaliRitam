@@ -235,6 +235,7 @@ public struct HistoryView: View {
                 volumeUnit: store.babyProfile.volumeUnit,
                 l10n: l10n,
                 palette: palette,
+                authorLine: store.zajednoAuthorLine(for: event, in: timeZone),
                 isResumable: resumable.isResumable(eventId: event.id),
                 isSubmitting: store.isSubmitting,
                 onResume: { Task { _ = await store.resumeRecentEvent(id: event.id) } },

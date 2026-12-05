@@ -54,6 +54,7 @@ struct HomeRecentEntriesSection: View {
                                     locale: locale,
                                     volumeUnit: store.babyProfile.volumeUnit,
                                     feedTimestampAnchor: store.preferences.feedTimestampAnchor,
+                                    authorLine: store.zajednoAuthorLine(for: event, in: timeZone),
                                     isResumable: resumable.isResumable(eventId: event.id),
                                     isSubmitting: store.isSubmitting,
                                     l10n: l10n,
@@ -126,6 +127,7 @@ private struct HomeRecentLedgerRow: View {
     let locale: AppLocale
     let volumeUnit: VolumeUnit
     let feedTimestampAnchor: FeedTimestampAnchor
+    var authorLine: String?
     let isResumable: Bool
     let isSubmitting: Bool
     let l10n: L10n
@@ -168,6 +170,7 @@ private struct HomeRecentLedgerRow: View {
                     .monospacedDigit()
                     .foregroundStyle(palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
+                ZajednoAuthorLineView(authorLine: authorLine, palette: palette)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

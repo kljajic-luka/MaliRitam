@@ -109,6 +109,7 @@ public struct HomeView: View {
                     l10n: l10n, palette: palette, onToggleTheme: onToggleTheme, onOpenUtility: onOpenUtility
                 )
                 if isFirstRunEmptyHome {
+                    ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
                     HomeEmptyStateCard(l10n: l10n, palette: palette, showFeedPadHint: store.shouldShowFeedPadHint)
                         .homeAppearStagger(index: 0, isVisible: hasAppeared)
                 } else {
@@ -116,6 +117,7 @@ public struct HomeView: View {
                         summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
                     )
                     .homeAppearStagger(index: 0, isVisible: hasAppeared)
+                    ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
                     if dynamicTypeSize >= .accessibility3, store.shouldShowFeedPadHint {
                         HomeFeedPadHintStrip(l10n: l10n, palette: palette) {
                             Task { await store.markFeedPadHintSeen() }
@@ -194,6 +196,7 @@ public struct HomeView: View {
 
     @ViewBuilder
     private func companionSections(now: Date, timeZone: TimeZone, locale: AppLocale) -> some View {
+        ZajednoSendHugRow(store: store, palette: palette)
         HomeOptionalCareSection(
             store: store, palette: palette, now: now, timeZone: timeZone, locale: locale,
             onOpenCareManagement: { onOpenUtility(.careManagement) },
