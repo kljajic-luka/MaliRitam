@@ -137,6 +137,7 @@ extension SQLiteEventStore {
         try executeRaw("DELETE FROM events;")
         try executeRaw("DELETE FROM babies;")
         try executeRaw("DELETE FROM preferences;")
+        recordOutboxMutations = false
     }
 
     private func importEventsSync(_ events: [BabyEvent]) throws -> BatchCounts {

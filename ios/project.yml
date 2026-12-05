@@ -83,6 +83,7 @@ targets:
         product: LittleRhythmCore
       - target: LittleRhythmWidgets
         embed: true
+      - sdk: CloudKit.framework
 
   LittleRhythmWidgets:
     type: app-extension

@@ -7,6 +7,10 @@ import UIKit
 
 @main
 public struct LittleRhythmApp: App {
+    #if canImport(UIKit) && os(iOS)
+    @UIApplicationDelegateAdaptor(ZajednoAppDelegate.self) private var appDelegate
+    #endif
+
     @State private var store = AppStore.makePersistentStore()
 
     public init() {

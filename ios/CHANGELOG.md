@@ -10,6 +10,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The manual Simulator QA run now records every test journey on video and turns each recording into time-stamped frame strips, so motion can be reviewed on an iPad (premium audit v2).
 - The manual Simulator QA run now measures the animated hedgehog's memory overhead against Reduce Motion (`XCTMemoryMetric`) and fails if it exceeds the 12 MB budget, replacing the Mac-only Instruments check (premium audit v2).
 - Added a calm, automatic weekly change card on Početna (09:00–20:00, at most once per calendar week) and an "Ova nedelja" comparison view in Ritam showing longest recorded sleep and evening feed clusters with counts and a ±30% logging-change guard.
+- Added the dormant private iCloud partner-sync foundation (Zajedno) with two-phone conflict merge rules and strict exclusion of Dnevna nega notes.
 
 ### Changed
 - Daily postcards open on the visual postcard with the text version one tap away.

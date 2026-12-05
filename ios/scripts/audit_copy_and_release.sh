@@ -159,12 +159,13 @@ if [[ ! -f "$APP_BUNDLE/PrivacyInfo.xcprivacy" || ! -f "$WIDGET_BUNDLE/PrivacyIn
   exit 1
 fi
 
-LEAKS="$(strings "$APP_BIN" "$WIDGET_BIN" | grep -E 'UITestResetLocalData|UITestSeedScenario|UITestScenarioSeeder|UITestClockISO|UITestTimeZone|SyntheticFixtures|SKProduct|CKContainer' || true)"
-if [[ -n "$LEAKS" ]]; then
-  echo "FAIL: Forbidden test/monetization symbols leaked into Release binary:" >&2
-  echo "$LEAKS" >&2
+LEAKS="$(strings "$APP_BIN" "$WIDGET_BIN" | grep -E 'UITestResetLocalData|UITestSeedScenario|UITestScenarioSeeder|UITestClockISO|UITestTimeZone|SyntheticFixtures|SKProduct' || true)"
+WIDGET_CK_LEAKS="$(strings "$WIDGET_BIN" | grep -E 'CKContainer' || true)"
+if [[ -n "$LEAKS" || -n "$WIDGET_CK_LEAKS" ]]; then
+  echo "FAIL: Forbidden test/monetization/widget-CloudKit symbols leaked into Release binary:" >&2
+  printf '%s\n%s\n' "$LEAKS" "$WIDGET_CK_LEAKS" >&2
   exit 1
 fi
 
-echo "    PASS: Release binaries contain ZERO test seeder, synthetic fixture, StoreKit, or CloudKit symbols, and both bundles ship PrivacyInfo.xcprivacy."
+echo "    PASS: Release binaries contain ZERO test seeder, synthetic fixture, or StoreKit symbols (and ZERO CloudKit symbols in widget extension), and both bundles ship PrivacyInfo.xcprivacy."
 echo "ALL COPY & RELEASE ISOLATION AUDITS PASSED."

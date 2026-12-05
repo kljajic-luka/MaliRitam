@@ -23,17 +23,129 @@ extension SQLiteEventStore {
                    state, attempt_count, created_at_utc, updated_at_utc
             FROM outbox_ops
             WHERE state = 'pending'
-            ORDER BY created_at_utc ASC;
+            ORDER BY created_at_utc ASC, rowid ASC;
             """
         let statement = try prepare(query)
         defer { sqlite3_finalize(statement) }
         return try collectRows(statement) { try decodeOutboxRow($0) }
     }
 
+    public func fetchRetryableOutboxOps(maxAttempts: Int = 8, limit: Int = 64) async throws -> [OutboxOp] {
+        let query = """
+            SELECT op_id, entity_type, entity_id, base_rev, op_kind, payload_json,
+                   state, attempt_count, created_at_utc, updated_at_utc
+            FROM outbox_ops
+            WHERE state IN ('pending', 'failed') AND attempt_count < ?
+            ORDER BY created_at_utc ASC, rowid ASC
+            LIMIT ?;
+            """
+        let statement = try prepare(query)
+        defer { sqlite3_finalize(statement) }
+        try bindInt(max(1, maxAttempts), at: 1, stmt: statement)
+        try bindInt(max(1, limit), at: 2, stmt: statement)
+        return try collectRows(statement) { try decodeOutboxRow($0) }
+    }
+
+    public func markOutboxOpsInFlight(opIds: [UUID], at now: Date) async throws {
+        guard !opIds.isEmpty else { return }
+        try withTransaction {
+            let query = "UPDATE outbox_ops SET state = 'in_flight', updated_at_utc = ? WHERE op_id = ?;"
+            for opId in opIds {
+                let statement = try prepare(query)
+                defer { sqlite3_finalize(statement) }
+                try bindDouble(now.timeIntervalSince1970, at: 1, stmt: statement)
+                try bindText(opId.uuidString, at: 2, stmt: statement)
+                try stepDone(statement)
+            }
+        }
+        try reapplySidecarSecurityIfFileBacked()
+    }
+
+    public func acknowledgeOutboxOps(opIds: [UUID], at now: Date) async throws {
+        guard !opIds.isEmpty else { return }
+        try withTransaction {
+            let query = "UPDATE outbox_ops SET state = 'acked', updated_at_utc = ? WHERE op_id = ?;"
+            for opId in opIds {
+                let statement = try prepare(query)
+                defer { sqlite3_finalize(statement) }
+                try bindDouble(now.timeIntervalSince1970, at: 1, stmt: statement)
+                try bindText(opId.uuidString, at: 2, stmt: statement)
+                try stepDone(statement)
+            }
+            let pruneSQL = """
+                DELETE FROM outbox_ops
+                WHERE state = 'acked'
+                  AND op_id NOT IN (
+                      SELECT op_id FROM outbox_ops
+                      WHERE state = 'acked'
+                      ORDER BY updated_at_utc DESC, rowid DESC
+                      LIMIT 64
+                  );
+                """
+            try executeRaw(pruneSQL)
+        }
+        try reapplySidecarSecurityIfFileBacked()
+    }
+
+    public func failOutboxOps(opIds: [UUID], at now: Date) async throws {
+        guard !opIds.isEmpty else { return }
+        try withTransaction {
+            let query = """
+                UPDATE outbox_ops
+                SET state = 'failed',
+                    attempt_count = attempt_count + 1,
+                    updated_at_utc = ?
+                WHERE op_id = ?;
+                """
+            for opId in opIds {
+                let statement = try prepare(query)
+                defer { sqlite3_finalize(statement) }
+                try bindDouble(now.timeIntervalSince1970, at: 1, stmt: statement)
+                try bindText(opId.uuidString, at: 2, stmt: statement)
+                try stepDone(statement)
+            }
+        }
+        try reapplySidecarSecurityIfFileBacked()
+    }
+
+    public func requeueInFlightOutboxOps(at now: Date) async throws {
+        try withTransaction {
+            let query = "UPDATE outbox_ops SET state = 'pending', updated_at_utc = ? WHERE state = 'in_flight';"
+            let statement = try prepare(query)
+            defer { sqlite3_finalize(statement) }
+            try bindDouble(now.timeIntervalSince1970, at: 1, stmt: statement)
+            try stepDone(statement)
+        }
+        try reapplySidecarSecurityIfFileBacked()
+    }
+
+    public func requeueOutboxOps(opIds: [UUID], at now: Date) async throws {
+        guard !opIds.isEmpty else { return }
+        try withTransaction {
+            let query = "UPDATE outbox_ops SET state = 'pending', updated_at_utc = ? WHERE op_id = ?;"
+            for opId in opIds {
+                let statement = try prepare(query)
+                defer { sqlite3_finalize(statement) }
+                try bindDouble(now.timeIntervalSince1970, at: 1, stmt: statement)
+                try bindText(opId.uuidString, at: 2, stmt: statement)
+                try stepDone(statement)
+            }
+        }
+        try reapplySidecarSecurityIfFileBacked()
+    }
+
     public func clearOutboxOps() async throws {
         try withTransaction {
             try executeRaw("DELETE FROM outbox_ops;")
         }
+        try reapplySidecarSecurityIfFileBacked()
+    }
+
+    func enqueueCustomOutboxMutation<Payload: Encodable>(_ mutation: OutboxMutation<Payload>) async throws {
+        try withTransaction {
+            try maybeEnqueueOutbox(mutation)
+        }
+        try reapplySidecarSecurityIfFileBacked()
     }
 
     public func hasAppliedIntentOp(id: UUID) async throws -> Bool {
@@ -48,17 +160,7 @@ extension SQLiteEventStore {
     public func markIntentOpApplied(id: UUID, at appliedAtUtc: Date) async throws {
         let key = Self.replayedIntentKey(for: id)
         try withTransaction {
-            let upsertSQL = """
-                INSERT INTO sync_metadata (key, value, updated_at_utc)
-                VALUES (?, '1', ?)
-                ON CONFLICT(key) DO UPDATE SET updated_at_utc = excluded.updated_at_utc;
-                """
-            let statement = try prepare(upsertSQL)
-            defer { sqlite3_finalize(statement) }
-            try bindText(key, at: 1, stmt: statement)
-            try bindDouble(appliedAtUtc.timeIntervalSince1970, at: 2, stmt: statement)
-            try stepDone(statement)
-
+            try saveSyncMetadataValueSync("1", forKey: key, at: appliedAtUtc)
             let pruneSQL = """
                 DELETE FROM sync_metadata
                 WHERE key LIKE 'replayed_intent_op.%'
@@ -82,10 +184,15 @@ extension SQLiteEventStore {
         guard recordOutboxMutations else { return }
 
         let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
+        encoder.dateEncodingStrategy = .custom { date, nestedEncoder in
+            var container = nestedEncoder.singleValueContainer()
+            let strategy = Date.ISO8601FormatStyle.iso8601
+                .year().month().day().time(includingFractionalSeconds: true)
+            try container.encode(date.formatted(strategy))
+        }
         encoder.outputFormatting = [.sortedKeys]
         let data = try encoder.encode(mutation.payload)
-        guard let payloadJson = String(data: data, encoding: .utf8) else {
+        guard let payloadJson = String(bytes: data, encoding: .utf8) else {
             throw StorageError.queryFailed("Outbox JSON encode failed")
         }
 
