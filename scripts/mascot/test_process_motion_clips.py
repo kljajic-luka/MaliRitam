@@ -76,6 +76,12 @@ class Plates(unittest.TestCase):
         small = body(512, 512, 256, 490, 368)
         self.assertEqual(pm.plate_to_2048(small).shape, (2048, 2048, 3))
 
+    def test_an_exact_still_name_wins_over_the_k3_end_plate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("N1.png", "N1_frame_16x9.jpg"):
+                (Path(tmp) / name).write_bytes(b"x")
+            self.assertEqual([p.name for p in pm.takes(Path(tmp), "N1", pm.STILL_EXT)], ["N1.png"])
+
     def test_iphone_still_formats_are_found(self):
         with tempfile.TemporaryDirectory() as tmp:
             for name in ("N1.jpg", "N2.HEIC", "N3.png", "notes.txt"):
@@ -100,6 +106,17 @@ class Key(unittest.TestCase):
         keyed, border = pm.key_frame(rgb, "green")
         self.assertGreater(border, 0.99)
         self.assertGreater(keyed[70, 60, 3], 0.99)
+
+    def test_a_prop_crossing_the_frame_edge_is_not_dirt_but_a_dirty_field_is(self):
+        rgb = body(200, 320, 160, 190, 150)
+        rgb[150:200, 200:320] = CREAM  # a blanket entering from the lower right, joined to the body
+        rgb[150:200, 160:200] = CREAM
+        _, clean = pm.key_frame(rgb)
+        self.assertGreater(clean, pm.MIN_BORDER_BG)
+        dirty = body(200, 320, 160, 190, 150)
+        dirty[:, :8] = np.array([0.80, 0.25, 0.80])  # a tinted strip in the field, along the edge
+        _, frac = pm.key_frame(dirty)
+        self.assertLess(frac, pm.MIN_BORDER_BG)
 
     def test_rejects_a_field_that_is_not_a_key_colour(self):
         with self.assertRaises(ValueError):
@@ -143,6 +160,43 @@ class Flicker(unittest.TestCase):
         self.assertFalse(pm.flicker([a, b])["pass"])
 
 
+    def test_a_moving_body_is_animation_not_boil(self):
+        frames = [rgba_on_canvas(144, dx=0.02 * i) for i in range(4)]  # slides: silhouette moves
+        rep = pm.flicker(frames)
+        self.assertTrue(rep["pass"])
+        self.assertEqual((rep["hold_pairs"], rep["moving_pairs"]), (0, 3))
+
+    def test_boil_on_a_held_body_fails_even_away_from_the_feet(self):
+        a = rgba_on_canvas(144)
+        b = a.copy()
+        rng = np.random.default_rng(2)
+        b[30:80, :, :3] = np.clip(b[30:80, :, :3] + rng.normal(0, 0.2, b[30:80, :, :3].shape), 0, 1)
+        rep = pm.flicker([a, b])
+        self.assertEqual(rep["hold_pairs"], 1)
+        self.assertFalse(rep["pass"])
+
+
+class Edge(unittest.TestCase):
+    def test_art_sliced_by_the_canvas_edge_fails(self):
+        f = rgba_on_canvas(144)
+        g = f.copy()
+        g[120:, 100:, :] = np.array([0.95, 0.88, 0.75, 1.0])  # a blanket running off the corner
+        rep = pm.edge_cut([f, g])
+        self.assertTrue(pm.edge_cut([f])["pass"])
+        self.assertFalse(rep["pass"])
+        self.assertEqual(rep["frames_cut"], [1])
+
+    def test_edge_fade_clears_the_edge_and_never_touches_the_hedgehog(self):
+        still = rgba_on_canvas(144)
+        g = still.copy()
+        g[120:, 100:, :] = np.array([0.95, 0.88, 0.75, 1.0])
+        out = pm.edge_fade([g], pm.edge_protect([still]))[0]
+        self.assertTrue(pm.edge_cut([out])["pass"])
+        inside = still[..., 3] > 0.5
+        self.assertTrue(np.array_equal(out[..., 3][inside], g[..., 3][inside]))
+        self.assertEqual(float(out[-1, -1, 3]), 0.0)
+
+
 class ScoreAndBudget(unittest.TestCase):
     def test_owned_bytes_never_counts_the_shipped_idle_and_sleep_widget_stills(self):
         shipped = sum(f.stat().st_size for f in pm.b1.WIDGET_DIR.glob("mascot_widget_*.imageset/*.png"))
@@ -155,6 +209,10 @@ class ScoreAndBudget(unittest.TestCase):
 
     def test_failing_take_ranks_after_passing_take(self):
         self.assertLess(pm.score(self._rep(True, 0.97)), pm.score(self._rep(False, 0.99)))
+
+    def test_an_edge_cut_ranks_a_take_down(self):
+        cut = {**self._rep(True), "edge": {"pass": False}}
+        self.assertLess(pm.score(self._rep(True, 0.97)), pm.score(cut))
 
     def test_budget_arithmetic(self):
         b = pm.budget_report(current=10_000_000, new_bytes=2_000_000, replaced_bytes=1_200_000, px=288)
@@ -169,6 +227,8 @@ class ScoreAndBudget(unittest.TestCase):
         self.assertEqual(pm.CLIPS["K2_wake_stretch"].replaces, "wake")
         self.assertEqual((pm.CLIPS["K3_cuddle"].start, pm.CLIPS["K3_cuddle"].end), ("R1", "N1"))
         self.assertEqual(pm.CLIPS["K3_cuddle"].appearances, ("day",))  # night: crossfade (spec §4)
+        self.assertTrue(pm.CLIPS["K3_cuddle"].edge_fade)  # the blanket enters from off-frame
+        self.assertFalse(pm.CLIPS["K2_wake_stretch"].edge_fade)
         self.assertEqual(set(pm.STILLS), {"N1", "N2"})
         self.assertEqual(pm.SPRITE[0], "N3")
 

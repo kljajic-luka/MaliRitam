@@ -85,7 +85,7 @@ NIGHT_GRADE = {"exposure": 0.70, "knee": 0.5, "tint": (1.00, 0.94, 0.85), "desat
 
 MAGENTA_EXCESS_LIMIT = 0.06  # min(R,B) - G on edge pixels
 MAGENTA_EDGE_MAX_FRACTION = 0.005
-MASCOT_BUDGET_BYTES = 10 * 1024 * 1024
+MASCOT_BUDGET_BYTES = 12 * 1024 * 1024  # FD #28 / ADR-034 amendment (was 10 MB); one cap for both scripts
 
 # Clips (R4b): 12 fps "on twos", HEIC with alpha (spec section 7 asset rule; PNG frames would be
 # ~10x the budget). One @3x image per frame on the rig canvas at CLIP_POINT_SIZE (the Home hero
