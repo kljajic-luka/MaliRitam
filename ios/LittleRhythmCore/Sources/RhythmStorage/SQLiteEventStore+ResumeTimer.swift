@@ -45,7 +45,7 @@ extension SQLiteEventStore {
             var prefs = try loadPreferencesSync()
             switch kind {
             case .feed:
-                return try toggleFeedGapInTransactionSync(includeGap: includeGap, prefs: &prefs)
+                return try toggleFeedGapInTransactionSync(includeGap: includeGap, prefs: &prefs, now: now)
             case .sleep:
                 return try toggleSleepGapInTransactionSync(
                     includeGap: includeGap, prefs: &prefs, now: now, monotonic: monotonic
@@ -61,6 +61,9 @@ extension SQLiteEventStore {
             let draft = try fetchActiveFeedDraftSync()
             var prefs = try loadPreferencesSync()
             try executeRaw("DELETE FROM active_feed_draft WHERE singleton_id = 1;")
+            if let draft {
+                try enqueueClearedFeedDraftOutboxSync(draft: draft, at: now)
+            }
 
             var restoredEvent: BabyEvent?
             if let draft, let meta = prefs.resumedFeedMeta, meta.draftId == draft.id {
@@ -81,6 +84,9 @@ extension SQLiteEventStore {
             let draft = try fetchActiveSleepDraftSync()
             var prefs = try loadPreferencesSync()
             try executeRaw("DELETE FROM active_sleep_draft WHERE singleton_id = 1;")
+            if let draft {
+                try enqueueClearedSleepDraftOutboxSync(draft: draft, at: now)
+            }
 
             var restoredEvent: BabyEvent?
             if let draft, let meta = prefs.resumedSleepMeta, meta.draftId == draft.id {
@@ -134,7 +140,7 @@ extension SQLiteEventStore {
             lastResumedMonotonicSeconds: anchor.lastResumedMonotonicSeconds
         )
         try softDeleteEventInTransactionSync(event, at: now)
-        try insertActiveFeedDraftSync(draft)
+        try insertActiveFeedDraftSync(draft, enqueueOutbox: true, at: now)
         let meta = ResumedTimerSessionMeta(
             draftId: draft.id,
             originalEventId: event.id,
@@ -176,7 +182,7 @@ extension SQLiteEventStore {
             startedMonotonicSeconds: anchor.startedMonotonicSeconds
         )
         try softDeleteEventInTransactionSync(event, at: now)
-        try insertActiveSleepDraftSync(draft)
+        try insertActiveSleepDraftSync(draft, enqueueOutbox: true, at: now)
         let meta = ResumedTimerSessionMeta(
             draftId: draft.id,
             originalEventId: event.id,
@@ -194,7 +200,8 @@ extension SQLiteEventStore {
 
     private func toggleFeedGapInTransactionSync(
         includeGap: Bool,
-        prefs: inout UserPreferences
+        prefs: inout UserPreferences,
+        now: Date
     ) throws -> ResumedTimerDraft {
         guard var draft = try fetchActiveFeedDraftSync() else { throw StorageError.noActiveFeedDraft }
         guard var meta = prefs.resumedFeedMeta, meta.draftId == draft.id else {
@@ -209,7 +216,7 @@ extension SQLiteEventStore {
                 draft.leftAccumulatedSeconds = max(0, draft.leftAccumulatedSeconds + delta)
             }
             meta.includeGap = includeGap
-            try updateActiveFeedDraftSync(draft)
+            try updateActiveFeedDraftSync(draft, enqueueOutbox: true, at: now)
             prefs.resumedFeedMeta = meta
             try savePreferencesSync(prefs)
         }
@@ -239,77 +246,10 @@ extension SQLiteEventStore {
             draft.bootSessionId = anchor.bootSessionId
             draft.startedMonotonicSeconds = anchor.startedMonotonicSeconds
             meta.includeGap = includeGap
-            try updateActiveSleepDraftSync(draft)
+            try updateActiveSleepDraftSync(draft, enqueueOutbox: true, at: now)
             prefs.resumedSleepMeta = meta
             try savePreferencesSync(prefs)
         }
         return .sleep(draft, meta)
-    }
-
-    private func softDeleteEventInTransactionSync(_ event: BabyEvent, at deletedAt: Date) throws {
-        var deleted = event
-        let baseRevision = deleted.revision
-        deleted.deletedAtUtc = deletedAt
-        deleted.updatedAtUtc = deletedAt
-        deleted.revision = baseRevision + 1
-
-        let query = """
-            UPDATE events SET deleted_at_utc = ?, updated_at_utc = ?, revision = ?
-            WHERE id = ? AND deleted_at_utc IS NULL;
-            """
-        let statement = try prepare(query)
-        defer { sqlite3_finalize(statement) }
-        try bindDouble(deletedAt.timeIntervalSince1970, at: 1, stmt: statement)
-        try bindDouble(deletedAt.timeIntervalSince1970, at: 2, stmt: statement)
-        try bindInt(deleted.revision, at: 3, stmt: statement)
-        try bindText(deleted.id.uuidString, at: 4, stmt: statement)
-        try stepDone(statement)
-        guard try changesCount() == 1 else { throw StorageError.eventNotFound(deleted.id) }
-        try maybeEnqueueOutbox(
-            OutboxMutation(
-                entityType: "event", entityId: deleted.id, baseRevision: baseRevision,
-                opKind: .softDelete, payload: deleted, timestamp: deletedAt
-            )
-        )
-    }
-
-    private func restoreEventAsUpsertSync(id: UUID, at restoredAt: Date) throws -> BabyEvent? {
-        guard var existing = try fetchEventSync(id: id, includeDeleted: true) else { return nil }
-        if existing.deletedAtUtc == nil { return existing }
-        let baseRevision = existing.revision
-        existing.deletedAtUtc = nil
-        existing.updatedAtUtc = restoredAt
-        existing.revision = baseRevision + 1
-
-        let query = "UPDATE events SET deleted_at_utc = NULL, updated_at_utc = ?, revision = ? WHERE id = ?;"
-        let statement = try prepare(query)
-        defer { sqlite3_finalize(statement) }
-        try bindDouble(restoredAt.timeIntervalSince1970, at: 1, stmt: statement)
-        try bindInt(existing.revision, at: 2, stmt: statement)
-        try bindText(id.uuidString, at: 3, stmt: statement)
-        try stepDone(statement)
-        try maybeEnqueueOutbox(
-            OutboxMutation(
-                entityType: "event", entityId: existing.id, baseRevision: baseRevision,
-                opKind: .upsert, payload: existing, timestamp: restoredAt
-            )
-        )
-        return existing
-    }
-
-    private func fetchLatestBreastSideExcludingSync(eventId: UUID) throws -> BreastSide? {
-        let query = """
-            SELECT breast_side FROM events
-            WHERE deleted_at_utc IS NULL AND id != ? AND kind = 'feed'
-              AND feed_method = 'breast' AND breast_side IS NOT NULL
-            ORDER BY occurred_at_utc DESC, id DESC LIMIT 1;
-            """
-        let statement = try prepare(query)
-        defer { sqlite3_finalize(statement) }
-        try bindText(eventId.uuidString, at: 1, stmt: statement)
-        let nested: BreastSide?? = try fetchSingleRow(statement) { row in
-            columnText(row, index: 0).flatMap(BreastSide.init(rawValue:))
-        }
-        return nested.flatMap { $0 }
     }
 }

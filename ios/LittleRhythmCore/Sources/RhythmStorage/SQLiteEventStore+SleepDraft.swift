@@ -17,7 +17,7 @@ extension SQLiteEventStore {
             if try fetchActiveSleepDraftSync() != nil {
                 throw StorageError.activeSleepAlreadyRunning
             }
-            try insertActiveSleepDraftSync(draft)
+            try insertActiveSleepDraftSync(draft, enqueueOutbox: true, at: draft.createdAtUtc)
         }
         try reapplySidecarSecurityIfFileBacked()
     }
@@ -27,12 +27,16 @@ extension SQLiteEventStore {
             guard try fetchActiveSleepDraftSync() != nil else {
                 throw StorageError.noActiveSleepDraft
             }
-            try updateActiveSleepDraftSync(draft)
+            try updateActiveSleepDraftSync(draft, enqueueOutbox: true, at: Date())
         }
         try reapplySidecarSecurityIfFileBacked()
     }
 
-    func updateActiveSleepDraftSync(_ draft: ActiveSleepDraft) throws {
+    func updateActiveSleepDraftSync(
+        _ draft: ActiveSleepDraft,
+        enqueueOutbox: Bool = true,
+        at now: Date = Date()
+    ) throws {
         let tagsJson = try Self.encodeTagsJson(draft.tags)
         let query = """
             UPDATE active_sleep_draft
@@ -51,12 +55,20 @@ extension SQLiteEventStore {
         try bindOptionalText(draft.bootSessionId, at: 6, stmt: statement)
         try bindOptionalDouble(draft.startedMonotonicSeconds, at: 7, stmt: statement)
         try stepDone(statement)
+        if enqueueOutbox {
+            try enqueueActiveSleepDraftOutboxSync(draft, at: now)
+        }
     }
 
     public func clearActiveSleepDraft() async throws {
         try withTransaction {
+            let existing = try fetchActiveSleepDraftSync()
             try executeRaw("DELETE FROM active_sleep_draft WHERE singleton_id = 1;")
+            if let existing {
+                try enqueueClearedSleepDraftOutboxSync(draft: existing, at: Date())
+            }
         }
+        try reapplySidecarSecurityIfFileBacked()
     }
 
     public func commitActiveSleep(
@@ -73,6 +85,7 @@ extension SQLiteEventStore {
             guard endedAtUtc > startInstant else {
                 throw ValidationError.sleepEndBeforeOrEqualStart
             }
+            let originDeviceId = try loadPreferencesSync().installDeviceId
             let completed = BabyEvent(
                 id: newEventId,
                 babyId: draft.babyId,
@@ -83,10 +96,12 @@ extension SQLiteEventStore {
                 createdAtUtc: now,
                 updatedAtUtc: now,
                 deletedAtUtc: nil,
-                revision: 1
+                revision: 1,
+                originDeviceId: originDeviceId
             )
             try insertEventRow(completed)
             try executeRaw("DELETE FROM active_sleep_draft WHERE singleton_id = 1;")
+            try enqueueClearedSleepDraftOutboxSync(draft: draft, at: now)
             try maybeEnqueueOutbox(
                 OutboxMutation(
                     entityType: "event",
@@ -137,7 +152,11 @@ extension SQLiteEventStore {
         }
     }
 
-    func insertActiveSleepDraftSync(_ draft: ActiveSleepDraft) throws {
+    func insertActiveSleepDraftSync(
+        _ draft: ActiveSleepDraft,
+        enqueueOutbox: Bool = true,
+        at now: Date = Date()
+    ) throws {
         let tagsJson = try Self.encodeTagsJson(draft.tags)
         let query = """
             INSERT INTO active_sleep_draft (
@@ -158,5 +177,8 @@ extension SQLiteEventStore {
         try bindOptionalText(draft.bootSessionId, at: 8, stmt: statement)
         try bindOptionalDouble(draft.startedMonotonicSeconds, at: 9, stmt: statement)
         try stepDone(statement)
+        if enqueueOutbox {
+            try enqueueActiveSleepDraftOutboxSync(draft, at: now)
+        }
     }
 }

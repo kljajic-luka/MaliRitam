@@ -14,6 +14,7 @@ enum CoreDiagnosticsLog {
     private static let migration = Logger(subsystem: subsystem, category: "migration")
     private static let timers = Logger(subsystem: subsystem, category: "timers")
     private static let backup = Logger(subsystem: subsystem, category: "backup")
+    private static let sync = Logger(subsystem: subsystem, category: "sync")
     #endif
 
     static func databaseOpened(schemaVersion: Int, excludeFromBackup: Bool) {
@@ -168,6 +169,53 @@ enum CoreDiagnosticsLog {
         timers.info("timer_discard kind=feed restored=\(restoredPrevious, privacy: .private)")
         #else
         _ = restoredPrevious
+        #endif
+    }
+
+    static func syncEnabled(isOwner: Bool, seedCount: Int) {
+        #if canImport(OSLog)
+        sync.info(
+            "zajedno_enabled owner=\(isOwner, privacy: .private) seeded=\(seedCount, privacy: .private)"
+        )
+        #else
+        _ = (isOwner, seedCount)
+        #endif
+    }
+
+    static func syncStopped() {
+        #if canImport(OSLog)
+        sync.notice("zajedno_stopped")
+        #endif
+    }
+
+    static func syncBatchPrepared(wireCount: Int, filteredCount: Int) {
+        #if canImport(OSLog)
+        sync.info(
+            "zajedno_batch wire=\(wireCount, privacy: .private) filtered=\(filteredCount, privacy: .private)"
+        )
+        #else
+        _ = (wireCount, filteredCount)
+        #endif
+    }
+
+    static func syncRemoteApplied(recordCount: Int, changeCount: Int, didMutate: Bool) {
+        #if canImport(OSLog)
+        sync.info(
+            "zajedno_remote records=\(recordCount, privacy: .private) changes=\(changeCount, privacy: .private) mutated=\(didMutate, privacy: .private)"
+        )
+        #else
+        _ = (recordCount, changeCount, didMutate)
+        #endif
+    }
+
+    static func syncError(operation: String, error: any Error) {
+        #if canImport(OSLog)
+        let nsError = error as NSError
+        sync.error(
+            "zajedno_error op=\(operation, privacy: .private) domain=\(nsError.domain, privacy: .private) code=\(nsError.code, privacy: .private)"
+        )
+        #else
+        _ = (operation, error)
         #endif
     }
 }

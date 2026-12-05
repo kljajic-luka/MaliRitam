@@ -19,7 +19,7 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
     let databaseURL: URL?
     let applyFileProtection: Bool
     public nonisolated let excludeFromBackup: Bool
-    let recordOutboxMutations: Bool
+    var recordOutboxMutations: Bool
 
     public init(
         databaseURL: URL,
@@ -59,6 +59,9 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
                 databaseURL: databaseURL,
                 applyFileProtection: applyFileProtection
             )
+            if !self.recordOutboxMutations {
+                self.recordOutboxMutations = (try? Self.readZajednoEnabledSync(openedDatabase)) ?? false
+            }
             try Self.applySecurityAttributes(
                 to: databaseURL,
                 applyFileProtection: applyFileProtection,
@@ -98,6 +101,9 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
         do {
             try Self.executeRaw("PRAGMA foreign_keys = ON;", on: openedDatabase)
             try Self.migrateIfNeeded(openedDatabase)
+            if !self.recordOutboxMutations {
+                self.recordOutboxMutations = (try? Self.readZajednoEnabledSync(openedDatabase)) ?? false
+            }
         } catch {
             sqlite3_close_v2(openedDatabase)
             self.databaseHandle = nil
@@ -109,6 +115,14 @@ public actor SQLiteEventStore: EventRepository, CareRepository {
         if let databaseHandle {
             sqlite3_close_v2(databaseHandle)
         }
+    }
+
+    public func setOutboxRecordingEnabled(_ enabled: Bool) {
+        recordOutboxMutations = enabled
+    }
+
+    public func isOutboxRecordingEnabled() -> Bool {
+        recordOutboxMutations
     }
 
     public func schemaVersion() async throws -> Int {

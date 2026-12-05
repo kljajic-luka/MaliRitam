@@ -17,7 +17,7 @@ extension SQLiteEventStore {
             if try fetchActiveFeedDraftSync() != nil {
                 throw StorageError.activeFeedAlreadyRunning
             }
-            try insertActiveFeedDraftSync(draft)
+            try insertActiveFeedDraftSync(draft, enqueueOutbox: true, at: draft.createdAtUtc)
         }
         try reapplySidecarSecurityIfFileBacked()
     }
@@ -27,12 +27,16 @@ extension SQLiteEventStore {
             guard try fetchActiveFeedDraftSync() != nil else {
                 throw StorageError.noActiveFeedDraft
             }
-            try updateActiveFeedDraftSync(draft)
+            try updateActiveFeedDraftSync(draft, enqueueOutbox: true, at: Date())
         }
         try reapplySidecarSecurityIfFileBacked()
     }
 
-    func updateActiveFeedDraftSync(_ draft: ActiveFeedDraft) throws {
+    func updateActiveFeedDraftSync(
+        _ draft: ActiveFeedDraft,
+        enqueueOutbox: Bool = true,
+        at now: Date = Date()
+    ) throws {
         let normalizedSide: BreastSide = draft.activeSide == .right ? .right : .left
         let query = """
             UPDATE active_feed_draft
@@ -56,12 +60,20 @@ extension SQLiteEventStore {
         try bindOptionalText(draft.bootSessionId, at: 10, stmt: statement)
         try bindOptionalDouble(draft.lastResumedMonotonicSeconds, at: 11, stmt: statement)
         try stepDone(statement)
+        if enqueueOutbox {
+            try enqueueActiveFeedDraftOutboxSync(draft, at: now)
+        }
     }
 
     public func clearActiveFeedDraft() async throws {
         try withTransaction {
+            let existing = try fetchActiveFeedDraftSync()
             try executeRaw("DELETE FROM active_feed_draft WHERE singleton_id = 1;")
+            if let existing {
+                try enqueueClearedFeedDraftOutboxSync(draft: existing, at: Date())
+            }
         }
+        try reapplySidecarSecurityIfFileBacked()
     }
 
     public func commitActiveFeed(
@@ -74,6 +86,7 @@ extension SQLiteEventStore {
             guard let draft = try fetchActiveFeedDraftSync() else {
                 throw StorageError.noActiveFeedDraft
             }
+            let originDeviceId = try loadPreferencesSync().installDeviceId
             let completed = BabyEvent(
                 id: newEventId,
                 babyId: draft.babyId,
@@ -84,10 +97,12 @@ extension SQLiteEventStore {
                 createdAtUtc: now,
                 updatedAtUtc: now,
                 deletedAtUtc: nil,
-                revision: 1
+                revision: 1,
+                originDeviceId: originDeviceId
             )
             try insertEventRow(completed)
             try executeRaw("DELETE FROM active_feed_draft WHERE singleton_id = 1;")
+            try enqueueClearedFeedDraftOutboxSync(draft: draft, at: now)
             try maybeEnqueueOutbox(
                 OutboxMutation(
                     entityType: "event",
@@ -148,7 +163,11 @@ extension SQLiteEventStore {
         }
     }
 
-    func insertActiveFeedDraftSync(_ draft: ActiveFeedDraft) throws {
+    func insertActiveFeedDraftSync(
+        _ draft: ActiveFeedDraft,
+        enqueueOutbox: Bool = true,
+        at now: Date = Date()
+    ) throws {
         let normalizedSide: BreastSide = draft.activeSide == .right ? .right : .left
         let query = """
             INSERT INTO active_feed_draft (
@@ -174,5 +193,8 @@ extension SQLiteEventStore {
         try bindOptionalText(draft.bootSessionId, at: 12, stmt: statement)
         try bindOptionalDouble(draft.lastResumedMonotonicSeconds, at: 13, stmt: statement)
         try stepDone(statement)
+        if enqueueOutbox {
+            try enqueueActiveFeedDraftOutboxSync(draft, at: now)
+        }
     }
 }
