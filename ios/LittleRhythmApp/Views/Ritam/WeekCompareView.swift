@@ -52,6 +52,7 @@ struct WeekCompareView: View {
     let report: WeeklyChangeReport
     let l10n: L10n
     let palette: NurseryPalette
+    let now: Date
     let timeZone: TimeZone
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -69,10 +70,10 @@ struct WeekCompareView: View {
         let columnCount: Int
         if dynamicTypeSize.isAccessibilitySize {
             columnCount = 2
-        } else if dynamicTypeSize >= .xxLarge {
-            columnCount = 4
+        } else if dynamicTypeSize >= .xLarge {
+            columnCount = 3
         } else {
-            columnCount = 7
+            columnCount = 4
         }
         return Array(repeating: GridItem(.flexible(), spacing: NotebookSpacing.xs), count: columnCount)
     }
@@ -102,6 +103,7 @@ struct WeekCompareView: View {
                         .lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                whyCountsList
             } else if isSuppressed {
                 Text(l10n.weeklyChangeNotEnoughTitle)
                     .font(.body)
@@ -142,6 +144,7 @@ struct WeekCompareView: View {
             }
         }
         .buttonStyle(NurseryChipButtonStyle(palette: palette, isSelected: showWhyDetails, accent: palette.accent))
+        .accessibilityAddTraits(showWhyDetails ? .isSelected : [])
         .accessibilityIdentifier("ritam.weekCompare.why")
     }
 
@@ -172,6 +175,7 @@ struct WeekCompareView: View {
                         evening: eveningsByKey[night.dateKey],
                         l10n: l10n,
                         palette: palette,
+                        now: now,
                         timeZone: timeZone
                     )
                 }

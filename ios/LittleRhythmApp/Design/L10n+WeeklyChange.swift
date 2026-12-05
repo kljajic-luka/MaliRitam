@@ -138,10 +138,11 @@ extension L10n {
     public func weeklyChangeNightA11y(
         night: WeeklyChangeNightRecord,
         evening: WeeklyChangeEveningRecord?,
+        now: Date,
         timeZone: TimeZone
     ) -> String {
         let dayLabel = SerbianFormatter.formatDayHeading(
-            for: night.dateKey, now: night.date, timeZone: timeZone, locale: locale
+            for: night.dateKey, now: now, timeZone: timeZone, locale: locale
         )
         var parts: [String] = [dayLabel]
         if let stretch = night.longestStretch {

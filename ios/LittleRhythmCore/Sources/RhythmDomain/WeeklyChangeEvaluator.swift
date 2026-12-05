@@ -45,7 +45,8 @@ public enum WeeklyChangeEvaluator {
         let currentStart = startOfWeek(containing: now, calendar: calendar)
         let previousStart = calendar.date(byAdding: .day, value: -7, to: currentStart) ?? currentStart
         let currentEnd = calendar.date(byAdding: .day, value: 7, to: currentStart) ?? currentStart
-        let buckets = bucketEvents(events: events, now: now, babyId: babyId, calendar: calendar)
+        let scanFloor = calendar.date(byAdding: .day, value: -1, to: previousStart) ?? previousStart
+        let buckets = bucketEvents(events: events, since: scanFloor, now: now, babyId: babyId, calendar: calendar)
 
         let currentWeek = buildWeekRange(
             startDate: currentStart, endDate: currentEnd, buckets: buckets, calendar: calendar)
@@ -105,11 +106,12 @@ extension WeeklyChangeEvaluator {
     }
 
     private static func bucketEvents(
-        events: [BabyEvent], now: Date, babyId: UUID?, calendar: Calendar
+        events: [BabyEvent], since floorDate: Date, now: Date, babyId: UUID?, calendar: Calendar
     ) -> WeeklyEventBuckets {
         var buckets = WeeklyEventBuckets()
         let filtered = events.filter {
-            !$0.isDeleted && $0.occurredAtUtc <= now && (babyId == nil || $0.babyId == babyId)
+            !$0.isDeleted && $0.occurredAtUtc >= floorDate && $0.occurredAtUtc <= now
+                && (babyId == nil || $0.babyId == babyId)
         }
         for event in filtered {
             let dayStart = calendar.startOfDay(for: event.occurredAtUtc)

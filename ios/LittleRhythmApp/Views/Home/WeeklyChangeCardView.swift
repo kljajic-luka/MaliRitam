@@ -97,7 +97,6 @@ struct WeeklyChangeCardView: View {
 
     private var openButton: some View {
         Button {
-            actionHapticCount += 1
             onOpen()
         } label: {
             Text(l10n.weeklyChangeOpenAction)

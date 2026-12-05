@@ -1463,6 +1463,7 @@ public final class AppStore {
             DiagnosticsManager.shared.storage.info("All local data erased")
             selectedTab = .home
             focusedScienceArticleId = nil
+            pendingOpenWeeklyCompare = false
             historyFilter = .all
             dismissUndoBanner()
             await reloadAll()

@@ -15,7 +15,7 @@ struct WeekCompareMiniRing: View, Equatable {
         let palette = NurseryPalette.palette(for: theme)
         Canvas { context, size in
             let center = CGPoint(x: size.width / 2.0, y: size.height / 2.0)
-            let radius = max(10.0, min(size.width, size.height) / 2.0 - 5.5)
+            let radius = max(10.0, min(size.width, size.height) / 2.0 - 7.8)
             drawTracks(in: context, center: center, radius: radius, palette: palette)
             drawStretches(in: context, center: center, radius: radius, palette: palette)
             drawEveningFeeds(in: context, center: center, radius: radius, palette: palette)
@@ -61,9 +61,11 @@ struct WeekCompareMiniRing: View, Equatable {
         in context: GraphicsContext, center: CGPoint, radius: CGFloat, palette: NurseryPalette
     ) {
         let sleepColor = increasedContrast ? palette.sleepAccent : palette.chartDaySleep
-        for stretch in stretches {
+        let ordered = stretches.sorted { ($0.id == longestStretchId ? 1 : 0) < ($1.id == longestStretchId ? 1 : 0) }
+        for stretch in ordered {
             let isCounted = stretch.id == longestStretchId
-            let opacity = isCounted ? 1.0 : 0.35
+            let secondaryOpacity = theme == .night ? 0.58 : 0.40
+            let opacity = isCounted ? 1.0 : secondaryOpacity
             let strokeWidth: CGFloat = isCounted ? 5.5 : 4.0
             let startAngle = angle(forMinute: stretch.startMinuteOfDay)
             let endMinute =
@@ -88,7 +90,7 @@ struct WeekCompareMiniRing: View, Equatable {
         in context: GraphicsContext, center: CGPoint, radius: CGFloat, palette: NurseryPalette
     ) {
         let feedColor = increasedContrast ? palette.feedAccent : palette.chartFeedMarker
-        let orbitRadius = Double(radius) + 4.5
+        let orbitRadius = Double(radius) + 5.2
         let dotRadius: CGFloat = hasFeedCluster ? 2.2 : 1.7
         for minute in eveningFeedMinutes {
             let point = RhythmConceptCGeometry.pointOnCircle(
@@ -112,6 +114,7 @@ struct WeekCompareDayCell: View {
     let evening: WeeklyChangeEveningRecord?
     let l10n: L10n
     let palette: NurseryPalette
+    let now: Date
     let timeZone: TimeZone
 
     @Environment(\.colorSchemeContrast) private var contrast
@@ -138,12 +141,12 @@ struct WeekCompareDayCell: View {
                 .calmCaption(.caption, design: .rounded, weight: .semibold)
                 .monospacedDigit()
                 .foregroundStyle(night.longestStretch != nil ? palette.primaryText : palette.secondaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, NotebookSpacing.xxs)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(l10n.weeklyChangeNightA11y(night: night, evening: evening, timeZone: timeZone))
+        .accessibilityLabel(l10n.weeklyChangeNightA11y(night: night, evening: evening, now: now, timeZone: timeZone))
     }
 }

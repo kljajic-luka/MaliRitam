@@ -135,6 +135,7 @@ public struct RitamView: View {
                             report: store.weeklyChangeReport(at: currentNow),
                             l10n: l10n,
                             palette: palette,
+                            now: currentNow,
                             timeZone: timeZone
                         )
                     } else {
