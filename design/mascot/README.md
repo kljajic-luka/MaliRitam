@@ -32,6 +32,8 @@ Per Founder Decision #3 (Raroque method: **30+ prompts, deliberate style mixing,
 
 Every required state ships with **both** a `day` and a `night` variant using the canonical naming convention **`mascot_<state>_<day|night>`**:
 
+> **Superseded (`2026-12-05`, PR M4, `FD #28`):** the Build #1 rig, poses and clips ([`build1/`](build1/README.md), [`motion/`](motion/README.md)) replaced these Session 11 stills. Only `mascot_resting_*` is still drawn (the Ritam export canvas), so it is the only one left in the app catalog; the other 14 unreferenced PNGs were removed to keep the mascot art inside the 12 MB cap. Their 2048 px masters stay in [`incoming/`](incoming/README.md). The table below is kept as history.
+
 | State | Canonical Asset Names | Primary Surfaces | SwiftUI Animation Behavior |
 |---|---|---|---|
 | **`idle`** | `mascot_idle_day`, `mascot_idle_night` | General empty/waiting states, Home empty/first-day state, default fallback | Breathe scale `1.0 <-> 1.02` (`3.2 s` `easeInOut` repeat) + eyelid crossfade to `blink` every `4–7 s` (`0.12 s`) |

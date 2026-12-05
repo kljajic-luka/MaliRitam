@@ -7,17 +7,20 @@ design/mascot/motion/VEO_PROMPT_PACK.md (K-clips, N-stills), scores every take, 
 chosen ones as HEIC-with-alpha imagesets on the SAME 200 pt rig canvas as today's clips.
 
     pip install pillow-heif   # dev machine only; ffmpeg/ffprobe must be on PATH
-    git fetch origin art/motion-raw
-    mkdir -p /tmp/motion-raw && git archive origin/art/motion-raw design/mascot/incoming \\
+    git fetch origin art/build1-raw   # the FD #28 drop (commit 7cf3be9); see incoming/MOTION_RAW.md
+    mkdir -p /tmp/motion-raw && git archive origin/art/build1-raw design/mascot/incoming \\
         | tar -x --strip-components=3 -C /tmp/motion-raw
     python3 scripts/mascot/process_motion_clips.py --src /tmp/motion-raw --check   # score takes only
     python3 scripts/mascot/process_motion_clips.py --src /tmp/motion-raw           # write the best takes
+    # PR M6 only, once the player plays K2: also delete the V4 wake frames it replaces
+    python3 scripts/mascot/process_motion_clips.py --src /tmp/motion-raw --retire-replaced
 
 Steps (one function each): key (magenta by default, green on request) with despill ->
 fit the clip camera to the rig still at its sitting end -> 24 -> 12 fps on twos (per clip) ->
-start/end match vs the still (silhouette IoU + colour drift) -> flicker (planted-zone and
-lighting) -> fringe on #FFF7EE and #101413 (decoded HEIC) -> night grade -> HEIC export ->
-manifest entries + memory and bundle budget report.
+soft edge fade for props that enter from off-frame (K3 blanket) -> start/end match vs the
+still (silhouette IoU + colour drift) -> canvas-edge cut -> flicker (planted-zone boil while
+the zone holds still, and lighting) -> fringe on #FFF7EE and #101413 (decoded HEIC) ->
+night grade -> HEIC export -> manifest entries, contact sheet + memory and bundle budget report.
 """
 
 from __future__ import annotations
@@ -44,9 +47,9 @@ CLIP_DIR = b1.CLIP_DIR
 POSE_DIR = b1.POSE_DIR
 RIG_DIR = b1.RIG_DIR
 
-# Budget (FD #28 raises ADR-034's 10 MB mascot cap to 12 MB; the ADR amendment lands with the
-# Swift session). Counted exactly like process_build1_art.py: every PNG/HEIC in both catalogs.
-MASCOT_BUDGET_BYTES = 12 * 1024 * 1024
+# Budget (FD #28 raises ADR-034's 10 MB mascot cap to 12 MB; ADR-034 amendment, PR M4). Counted
+# exactly like process_build1_art.py, and the same constant: every PNG/HEIC in both catalogs.
+MASCOT_BUDGET_BYTES = b1.MASCOT_BUDGET_BYTES
 RUNTIME_OVERHEAD_BUDGET_MB = 12.0  # XCTMemoryMetric gate (scripts/ci/check_mascot_memory.py)
 PREFETCH_FRAMES = 3  # frames decoded ahead by the ImageIO player window (spec §7.2, PR M6)
 
@@ -59,9 +62,16 @@ BG_TOLERANCE = 0.07  # a Veo/Flow field is near, not exactly, #FF00FF after H.26
 MIN_BORDER_BG = 0.98  # share of border pixels that must be background
 MIN_END_IOU = {"same_pose": 0.96, "other_pose": 0.90}  # sitting/curled end vs its still
 MAX_END_DRIFT = 0.07  # mean |rgb| inside the shared silhouette, end frame vs still
-MAX_PLANTED_FLICKER = 0.035  # feet/seat zone, frame to frame (texture boil / sliding)
+MAX_PLANTED_FLICKER = 0.035  # boil: body or feet/seat zone, frame to frame, while the body holds
+MIN_HOLD_IOU = 0.99  # body silhouette IoU between frames; below it the body is moving
+#   (uncurling, tucking feet, a paw or prop passing): that is animation, judged by eye, not boil
 MAX_LIGHT_FLICKER = 0.015  # mean body luminance jump frame to frame (lighting flicker)
 MAX_POSE_FLOOR_DRIFT = 0.012  # unit canvas; new stills sit on the R1 floor line
+MAX_EDGE_CUT = 0.01  # unit canvas: longest opaque run on the outermost row/column of the rig
+#   canvas; the hero has no frame, so anything longer reads as a hard straight slice in the app
+EDGE_BAND = 0.01  # edge fade: fully clear this close to the canvas edge
+EDGE_FADE = 0.06  # edge fade: then smoothstep to opaque over this distance (0.10 ghosted K3's paw)
+EDGE_PROTECT = 0.025  # unit canvas: the start/end silhouettes, grown by this, are never faded
 
 
 @dataclass(frozen=True)
@@ -73,13 +83,15 @@ class ClipSpec:
     appearances: tuple[str, ...]
     fps_out: int  # 12 = on twos (storybook), 24 = on ones
     duration_s: float  # target length: Veo/Flow takes are ~8 s of slow action, retimed evenly
-    replaces: str | None = None  # catalog clip it supersedes (its bytes leave the budget)
+    replaces: str | None = None  # catalog clip it supersedes (deleted with --retire-replaced, PR M6)
+    edge_fade: bool = False  # a prop enters from off-frame: fade it in instead of a hard edge cut
 
 
 CLIPS = {
     "K2_wake_stretch": ClipSpec("K2_wake_stretch", "wakestretch", "S1", "R1", ("day",), 12, 3.0, "wake"),
     # Day only: at night the hero shows the sleeping pose, so the app crossfades to N1 (spec §4).
-    "K3_cuddle": ClipSpec("K3_cuddle", "cuddle", "R1", "N1", ("day",), 12, 2.0),
+    # The blanket slides in from the lower right, past the rig canvas edge: fade it in (spec §7.1).
+    "K3_cuddle": ClipSpec("K3_cuddle", "cuddle", "R1", "N1", ("day",), 12, 2.0, edge_fade=True),
 }
 # New pose stills on the rig canvas: id -> catalog pose name.
 STILLS = {"N1": "cuddle", "N2": "heart"}
@@ -119,9 +131,11 @@ def b1_heif() -> None:
 
 
 def takes(src: Path, key: str, ext: str) -> list[Path]:
-    """K3_cuddle_take1.mp4, K3_cuddle_take2.mov ... or a single K3_cuddle.mp4 (N1.png / N1.jpg for stills)."""
+    """K3_cuddle_take1.mp4, K3_cuddle_take2.mov ... or a single K3_cuddle.mp4 (N1.png / N1.jpg for stills).
+    An exact name wins, so N1_frame_16x9.jpg (K3's end plate) is never read as the N1 still."""
     found = sorted(p for p in src.glob(f"{key}*") if p.suffix.lower() in ext.split("|"))
-    return found
+    exact = [p for p in found if p.stem == key]
+    return exact or found
 
 
 # ---------------------------------------------------------------- 1. key
@@ -137,7 +151,9 @@ def key_frame(rgb: np.ndarray, mode: str = "magenta") -> tuple[np.ndarray, float
 
     magenta: m = min(R,B) - G (every character colour is below 0).
     green:   m = G - max(R,B) (fallback only: the sage spines sit close to green; check fringes).
-    Returns RGBA (0..1) and the share of border pixels that are background.
+    Returns RGBA (0..1) and the share of border pixels that are clean: flat field, or opaque art
+    (alpha > 0.5, even an island the main-component pass drops, such as K3's blanket while it is
+    still off the rig canvas). Dirt is what is left: near-key, half-transparent field.
     """
     bg = estimate_bg(rgb)
     if mode == "magenta":
@@ -162,10 +178,11 @@ def key_frame(rgb: np.ndarray, mode: str = "magenta") -> tuple[np.ndarray, float
     else:
         excess = np.clip(color[..., 1] - np.maximum(color[..., 0], color[..., 2]), 0.0, None)
         color[..., 1] -= excess
+    clean = hard_bg | (alpha > 0.5)
     alpha = alpha * b1.main_component(alpha)
     color[alpha == 0] = 0.0
-    border = np.concatenate([hard_bg[:12].ravel(), hard_bg[-12:].ravel(),
-                             hard_bg[:, :12].ravel(), hard_bg[:, -12:].ravel()])
+    border = np.concatenate([clean[:12].ravel(), clean[-12:].ravel(),
+                             clean[:, :12].ravel(), clean[:, -12:].ravel()])
     return np.dstack([color, alpha]), float(border.mean())
 
 
@@ -216,29 +233,100 @@ def end_match(frame: np.ndarray, still: np.ndarray, same_pose: bool) -> dict:
 
 
 def flicker(frames: list[np.ndarray], floor_y: float = 0.9574) -> dict:
-    """Planted zone (feet/seat: the bottom 12% of the body above the floor) must not boil or
-    slide; mean body luminance must not jump (lighting flicker)."""
+    """Texture must not boil while the body holds still; mean body luminance must not jump
+    (lighting flicker, every pair).
+
+    Boil is measured on hold pairs only (body silhouette IoU >= MIN_HOLD_IOU): the worse of the
+    whole body and the planted zone (feet/seat: the bottom 12% above the floor, where boil shows
+    first). When the silhouette moves (K2 uncurls from a ball, feet tuck, K3's blanket passes the
+    feet), the pixel change is the animation itself; those pairs are counted in `moving_pairs`
+    and judged by eye on the contact sheet."""
     n = frames[0].shape[0]
     y0, y1 = int((floor_y - 0.12) * n), int(floor_y * n)
-    planted, light = [], []
+    boil, light, moving = [], [], 0
     for a, b in zip(frames, frames[1:]):
-        zone = (a[y0:y1, :, 3] > 0.99) & (b[y0:y1, :, 3] > 0.99)
-        if zone.any():
-            planted.append(float(np.abs(b1.grey(a[y0:y1, :, :3]) - b1.grey(b[y0:y1, :, :3]))[zone].mean()))
+        sa, sb = a[..., 3] > 0.5, b[..., 3] > 0.5
+        hold = float((sa & sb).sum() / max((sa | sb).sum(), 1)) >= MIN_HOLD_IOU
         ma, mb = a[..., 3] > 0.99, b[..., 3] > 0.99
+        diff = np.abs(b1.grey(a[..., :3]) - b1.grey(b[..., :3]))
+        if not hold:
+            moving += 1
+        elif (ma & mb).any():
+            zone = (ma & mb)[y0:y1]
+            body = float(diff[ma & mb].mean())
+            feet = float(diff[y0:y1][zone].mean()) if zone.any() else 0.0
+            boil.append(max(body, feet))
         if ma.any() and mb.any():
             light.append(abs(float(b1.grey(a[..., :3])[ma].mean()) - float(b1.grey(b[..., :3])[mb].mean())))
-    worst_p, worst_l = max(planted, default=0.0), max(light, default=0.0)
+    worst_p, worst_l = max(boil, default=0.0), max(light, default=0.0)
     return {"planted_worst": round(worst_p, 4), "light_worst": round(worst_l, 4),
             "max_planted": MAX_PLANTED_FLICKER, "max_light": MAX_LIGHT_FLICKER,
+            "hold_pairs": len(boil), "moving_pairs": moving,
             "pass": worst_p <= MAX_PLANTED_FLICKER and worst_l <= MAX_LIGHT_FLICKER}
+
+
+def edge_protect(stills: list[np.ndarray]) -> np.ndarray:
+    """Union of the start/end still silhouettes, grown by EDGE_PROTECT: the hedgehog itself."""
+    from PIL import ImageFilter
+
+    n = stills[0].shape[0]
+    union = np.zeros((n, n), bool)
+    for s in stills:
+        union |= s[..., 3] > 0.5
+    size = 2 * int(round(EDGE_PROTECT * n)) + 1
+    grown = Image.fromarray((union * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(size))
+    return np.asarray(grown) > 127
+
+
+def edge_fade(frames: list[np.ndarray], protect: np.ndarray) -> list[np.ndarray]:
+    """A prop entering from off-frame (K3 blanket) would be cut by the rig canvas edge as a hard
+    straight line; outside the hedgehog's own silhouette, fade alpha to 0 toward the edge
+    (smoothstep over EDGE_FADE, fully clear inside EDGE_BAND). The hedgehog is never touched."""
+    n = frames[0].shape[0]
+    yy, xx = np.mgrid[0:n, 0:n]
+    dist = np.minimum(np.minimum(xx, n - 1 - xx), np.minimum(yy, n - 1 - yy)) / n
+    u = np.clip((dist - EDGE_BAND) / EDGE_FADE, 0.0, 1.0)
+    weight = np.where(protect, 1.0, u * u * (3 - 2 * u))
+    out = []
+    for f in frames:
+        g = f.copy()
+        g[..., 3] *= weight
+        g[g[..., 3] < 0.004] = 0.0
+        out.append(g)
+    return out
+
+
+def edge_cut(frames: list[np.ndarray]) -> dict:
+    """Longest opaque run on the outermost row/column of the rig canvas, per frame (unit). The
+    hero has no frame, so art reaching the edge is sliced by an invisible straight line."""
+    n = frames[0].shape[0]
+
+    def longest(line: np.ndarray) -> int:
+        best = run = 0
+        for v in line:
+            run = run + 1 if v else 0
+            best = max(best, run)
+        return best
+
+    worst, cut = 0, []
+    for i, f in enumerate(frames):
+        a = f[..., 3] > 0.5
+        length = max(longest(a[0]), longest(a[-1]), longest(a[:, 0]), longest(a[:, -1]))
+        worst = max(worst, length)
+        if length / n > MAX_EDGE_CUT:
+            cut.append(i)
+    return {"longest_unit": round(worst / n, 4), "max_unit": MAX_EDGE_CUT, "frames_cut": cut,
+            "pass": worst / n <= MAX_EDGE_CUT}
+
+
+CHECKS = ("start", "end", "edge", "flicker", "fringe")
 
 
 def score(report: dict) -> float:
     """Rank takes: failing checks dominate, then end matches, then flicker."""
     s = 0.0
-    for k in ("start", "end", "flicker", "fringe"):
-        s += 0.0 if report[k]["pass"] else 10.0
+    for k in CHECKS:
+        s += 0.0 if report.get(k, {"pass": True})["pass"] else 10.0
     s += (1 - report["start"]["iou"]) + (1 - report["end"]["iou"])
     s += report["start"]["drift"] + report["end"]["drift"]
     s += report["flicker"]["planted_worst"] * 4 + report["flicker"]["light_worst"] * 8
@@ -269,6 +357,37 @@ def catalog_bytes(short: str) -> int:
     return sum(p.stat().st_size for p in CLIP_DIR.glob(f"mascot_clip_{short}_*.imageset/*.heic"))
 
 
+def retire_clip(short: str) -> int:
+    """Delete a replaced clip's imagesets (PR M6, once the player no longer names them)."""
+    import shutil
+
+    sets = sorted(CLIP_DIR.glob(f"mascot_clip_{short}_*.imageset"))
+    for iset in sets:
+        shutil.rmtree(iset)
+    return len(sets)
+
+
+def contact_sheet(rows: list[tuple[str, list[tuple[np.ndarray, bool]]]], path: Path, cell: int = 144) -> None:
+    """Founder review sheet: one labelled row per item (wrapped at 12), each frame on its app
+    background (#FFF7EE day, #101413 night). JPEG: it is a review picture, not an asset."""
+    from PIL import ImageDraw
+
+    cols, label_w = 12, 150
+    lines = [(label if k == 0 else "", frames[k:k + cols])
+             for label, frames in rows for k in range(0, len(frames), cols)]
+    sheet = Image.new("RGB", (label_w + cols * cell, len(lines) * cell), (250, 244, 236))
+    draw = ImageDraw.Draw(sheet)
+    for r, (label, frames) in enumerate(lines):
+        y = r * cell
+        draw.text((8, y + 8), label, fill=(70, 50, 40))
+        for c, (f, night) in enumerate(frames):
+            x = label_w + c * cell
+            draw.rectangle([x, y, x + cell - 1, y + cell - 1], fill=(16, 20, 19) if night else (255, 247, 238))
+            im = b1.to_image(f).convert("RGBa").resize((cell, cell), Image.LANCZOS).convert("RGBA")
+            sheet.paste(im, (x, y), im)
+    sheet.save(path, "JPEG", quality=86, optimize=True)
+
+
 # ---------------------------------------------------------------- per take
 
 def process_take(path: Path, spec: ClipSpec, mode: str, refs: dict[str, np.ndarray]) -> tuple[dict, list]:
@@ -287,6 +406,8 @@ def process_take(path: Path, spec: ClipSpec, mode: str, refs: dict[str, np.ndarr
     canvas = [to_canvas(k, fit, NEW_CLIP_PX, ref_px) for k in keyed]
     small = {s: np.asarray(b1.to_image(r).convert("RGBa").resize((NEW_CLIP_PX,) * 2, Image.LANCZOS)
                            .convert("RGBA"), dtype=np.float64) / 255.0 for s, r in refs.items()}
+    if spec.edge_fade:
+        canvas = edge_fade(canvas, edge_protect([small[spec.start], small[spec.end]]))
     report = {
         "file": path.name, "sha256": b1.sha256(path), "source_frames": len(frames), "source_fps": fps,
         "frames_out": len(idx), "fps_out": spec.fps_out, "duration_s": round(len(idx) / spec.fps_out, 2),
@@ -294,6 +415,7 @@ def process_take(path: Path, spec: ClipSpec, mode: str, refs: dict[str, np.ndarr
         "border_bg_min": round(min(border), 4),
         "start": end_match(canvas[0], small[spec.start], same_pose=True),
         "end": end_match(canvas[-1], small[spec.end], same_pose=True),
+        "edge": {**edge_cut(canvas), "faded": spec.edge_fade},
         "flicker": flicker(canvas),
         "fringe": {"pass": True, "worst": 0.0},  # filled from the decoded HEIC in encode()
     }
@@ -364,7 +486,7 @@ def process_still(path: Path, sid: str, r1: np.ndarray, write: bool) -> tuple[di
     return out, canvas
 
 
-def process_sprite(path: Path, write: bool) -> dict:
+def process_sprite(path: Path, write: bool) -> tuple[dict, np.ndarray]:
     """N3 tiny heart (2048 magenta, centred) -> trimmed, padded square, day + night @2x/@3x PNG."""
     keyed, frac = key_frame(b1.load_rgb(path), "magenta")
     x0, y0, x1, y1 = b1.bbox(keyed[..., 3])
@@ -383,7 +505,7 @@ def process_sprite(path: Path, write: bool) -> dict:
             out["bytes"] += len(buf.getvalue())
         if write:
             b1.write_imageset(RIG_DIR, f"{name}_{tod}", {"any": data}, (pt * 2, pt * 3))
-    return out
+    return out, square
 
 
 def rig_composite(eyes: str, tod: str) -> np.ndarray:
@@ -454,12 +576,19 @@ def owned_bytes() -> int:
     return sum(f.stat().st_size for f in seen)
 
 
-def run(src: Path, check_only: bool, mode: str) -> int:
+CONTACT_SHEET = MOTION_DIR / "contact_sheet.jpg"
+
+
+def run(src: Path, check_only: bool, mode: str, retire: bool = False) -> int:
+    """retire: also delete the clips the new ones replace (V4 wake). Only in PR M6, together with
+    the player change: until then today's player still plays V4 by name, and without its frames
+    the day wake would become a hard cut (MascotClipPlayer.isAvailable -> no clip)."""
     b1_heif()
     baseline = catalog_total() - owned_bytes()
     refs = {s: load_ref(s, POSE_PX) for s in REF_STILLS}
     manifest: dict = {"tool": "process_motion_clips.py", "date": dt.date.today().isoformat(),
                       "decision": "FD #28", "clip_px": NEW_CLIP_PX, "stills": {}, "clips": {}}
+    sheet: list[tuple[str, list[np.ndarray]]] = []
     failures: list[str] = []
     for sid in STILLS:
         found = takes(src, sid, STILL_EXT)
@@ -468,11 +597,14 @@ def run(src: Path, check_only: bool, mode: str) -> int:
             continue
         rep, refs[sid] = process_still(found[0], sid, refs["R1"], write=not check_only)
         manifest["stills"][sid] = rep
+        sheet.append((f"{sid} {STILLS[sid]} day / night", [(refs[sid], False), (b1.night_grade(refs[sid]), True)]))
         if not rep["pass"]:
             failures.append(f"{sid}: {rep}")
     sprite = takes(src, SPRITE[0], STILL_EXT)
     if sprite:
-        manifest["sprite"] = rep = process_sprite(sprite[0], write=not check_only)
+        rep, square = process_sprite(sprite[0], write=not check_only)
+        manifest["sprite"] = rep
+        sheet.append(("N3 heart day / night", [(square, False), (b1.night_grade(square), True)]))
         if not rep["pass"]:
             failures.append(f"{SPRITE[0]}: {rep}")
     new_bytes = replaced = 0
@@ -488,19 +620,31 @@ def run(src: Path, check_only: bool, mode: str) -> int:
             rep["bytes"] = encode(canvas, spec, rep, write=False)
             rep["score"] = score(rep)
             ranked.append((rep["score"], rep, canvas))
+            failed = [k for k in CHECKS if not rep[k]["pass"]]
             print(f"  {key} {path.name}: score {rep['score']} start {rep['start']['iou']} "
-                  f"end {rep['end']['iou']} flicker {rep['flicker']['planted_worst']}")
+                  f"end {rep['end']['iou']} edge {rep['edge']['longest_unit']} "
+                  f"boil {rep['flicker']['planted_worst']} light {rep['flicker']['light_worst']}"
+                  f"{' FAIL ' + ','.join(failed) if failed else ''}")
         ranked.sort(key=lambda r: r[0])
         best_score, best, canvas = ranked[0]
         if not check_only:
             encode(canvas, spec, best, write=True)
-        ok = all(best[k]["pass"] for k in ("start", "end", "flicker", "fringe"))
+        ok = all(best[k]["pass"] for k in CHECKS)
         if not ok:
             failures.append(f"{key}: best take {best['file']} fails a check; regenerate (prompt pack §5)")
-        manifest["clips"][key] = {"spec": spec.__dict__, "best": best,
+        # "id", not "key": gitleaks' generic-api-key rule reads `"key": "<id>"` as a secret.
+        spec_out = {("id" if k == "key" else k): v for k, v in spec.__dict__.items()}
+        manifest["clips"][key] = {"spec": spec_out, "best": best,
                                   "takes": [{"file": r[1]["file"], "score": r[0]} for r in ranked]}
+        sheet.append((f"{key} {best['file'].rsplit('_', 1)[-1].split('.')[0]} (day)", [(f, False) for f in canvas]))
         new_bytes += best["bytes"]
-        replaced += catalog_bytes(spec.replaces) if spec.replaces else 0
+        if spec.replaces and retire:
+            replaced += catalog_bytes(spec.replaces)
+            manifest["clips"][key]["retired"] = spec.replaces
+            if not check_only:
+                print(f"retired mascot_clip_{spec.replaces}_*: {retire_clip(spec.replaces)} imagesets")
+        elif spec.replaces:
+            manifest["clips"][key]["replaces_kept_until"] = "PR M6 (player switch)"
     new_bytes += sum(s["bytes"] for s in manifest["stills"].values()) + manifest.get("sprite", {}).get("bytes", 0)
     fresh = {STILLS[sid]: refs[sid] for sid in STILLS if sid in refs}
     manifest["widget_stills"] = widgets = widget_stills(write=not check_only, fresh=fresh)
@@ -511,6 +655,15 @@ def run(src: Path, check_only: bool, mode: str) -> int:
         failures.append(f"budget: {budget}")
     if not check_only:
         b1.write_json(MANIFEST, manifest)
+        row = []  # the widget stills as written (decoded HEIC, what the widget draws)
+        for name in WIDGET_STILLS:
+            for suffix, night in (("", False), ("_dark", True)):
+                path = b1.WIDGET_DIR / f"{name}.imageset/{name}{suffix}@3x.heic"
+                if path.exists():
+                    row.append((np.asarray(Image.open(path).convert("RGBA"), dtype=np.float64) / 255.0, night))
+        sheet.insert(3, ("widget stills\n(any / dark, in\nWIDGET_STILLS order)", row))
+        contact_sheet(sheet, CONTACT_SHEET)
+        print(f"wrote {CONTACT_SHEET.relative_to(REPO)}")
     print(json.dumps(manifest["budget"], indent=1))
     for f in failures:
         print(f"FAIL {f}")
@@ -541,10 +694,12 @@ def main() -> int:
     ap.add_argument("--plates", action="store_true", help="write the 16:9 Flow frame plates from R1/S1")
     ap.add_argument("--check", action="store_true", help="score and check only; write nothing")
     ap.add_argument("--key", choices=("magenta", "green"), default="magenta")
+    ap.add_argument("--retire-replaced", action="store_true",
+                    help="PR M6 only: also delete the clips the new ones replace (V4 wake)")
     args = ap.parse_args()
     if args.plates:
         return write_plates(args.src)
-    return run(args.src, args.check, args.key)
+    return run(args.src, args.check, args.key, args.retire_replaced)
 
 
 if __name__ == "__main__":

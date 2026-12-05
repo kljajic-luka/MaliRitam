@@ -1,0 +1,332 @@
+{
+  "tool": "process_motion_clips.py",
+  "date": "2026-12-05",
+  "decision": "FD #28",
+  "clip_px": 288,
+  "stills": {
+    "N1": {
+      "file": "N1.png",
+      "sha256": "6b105b72f1a7834c1bef33a386314f1eba31505952ce1f7eec21f59542ce7976",
+      "border_bg": 1.0,
+      "floor_drift_unit": 0.0033,
+      "iou_vs_R1": 0.981,
+      "pass": true,
+      "bytes": 201583
+    },
+    "N2": {
+      "file": "N2.png",
+      "sha256": "fa5e8058c314c460a046c5f9060e29134dc1a5de89e9f22860d3ea249f7f74c2",
+      "border_bg": 1.0,
+      "floor_drift_unit": 0.0033,
+      "iou_vs_R1": 0.9791,
+      "pass": true,
+      "bytes": 207935
+    }
+  },
+  "clips": {
+    "K2_wake_stretch": {
+      "spec": {
+        "id": "K2_wake_stretch",
+        "short": "wakestretch",
+        "start": "S1",
+        "end": "R1",
+        "appearances": [
+          "day"
+        ],
+        "fps_out": 12,
+        "duration_s": 3.0,
+        "replaces": "wake",
+        "edge_fade": false
+      },
+      "best": {
+        "file": "K2_wake_stretch_take1.mp4",
+        "sha256": "2d4e64f25b5cd4f511712ce78c0146deb974148d90d7293fdd4d1231e00fe63a",
+        "source_frames": 188,
+        "source_fps": 24.0,
+        "frames_out": 37,
+        "fps_out": 12,
+        "duration_s": 3.08,
+        "frame_indices": [
+          0,
+          5,
+          10,
+          16,
+          21,
+          26,
+          31,
+          36,
+          42,
+          47,
+          52,
+          57,
+          62,
+          68,
+          73,
+          78,
+          83,
+          88,
+          94,
+          99,
+          104,
+          109,
+          114,
+          119,
+          125,
+          130,
+          135,
+          140,
+          145,
+          151,
+          156,
+          161,
+          166,
+          171,
+          177,
+          182,
+          187
+        ],
+        "fit": {
+          "scale": 0.7019,
+          "tx": -370.0071,
+          "ty": -92.1368
+        },
+        "border_bg_min": 1.0,
+        "start": {
+          "iou": 0.9953,
+          "drift": 0.0225,
+          "min_iou": 0.96,
+          "max_drift": 0.07,
+          "match_to_still": {
+            "scale": 1.0037,
+            "anchor_unit": [
+              0.4965,
+              0.9653
+            ],
+            "offset_unit": [
+              0.0017,
+              0.0035
+            ]
+          },
+          "pass": true
+        },
+        "end": {
+          "iou": 0.995,
+          "drift": 0.0261,
+          "min_iou": 0.96,
+          "max_drift": 0.07,
+          "match_to_still": {
+            "scale": 1.0038,
+            "anchor_unit": [
+              0.5035,
+              0.9549
+            ],
+            "offset_unit": [
+              0.0017,
+              0.0
+            ]
+          },
+          "pass": true
+        },
+        "edge": {
+          "longest_unit": 0.0,
+          "max_unit": 0.01,
+          "frames_cut": [],
+          "pass": true,
+          "faded": false
+        },
+        "flicker": {
+          "planted_worst": 0.0076,
+          "light_worst": 0.0118,
+          "max_planted": 0.035,
+          "max_light": 0.015,
+          "hold_pairs": 8,
+          "moving_pairs": 28,
+          "pass": true
+        },
+        "fringe": {
+          "pass": true,
+          "worst": 0.00073
+        },
+        "bytes": 1276131,
+        "score": 0.1831
+      },
+      "takes": [
+        {
+          "file": "K2_wake_stretch_take1.mp4",
+          "score": 0.1831
+        },
+        {
+          "file": "K2_wake_stretch_take2.mp4",
+          "score": 10.2579
+        }
+      ],
+      "replaces_kept_until": "PR M6 (player switch)"
+    },
+    "K3_cuddle": {
+      "spec": {
+        "id": "K3_cuddle",
+        "short": "cuddle",
+        "start": "R1",
+        "end": "N1",
+        "appearances": [
+          "day"
+        ],
+        "fps_out": 12,
+        "duration_s": 2.0,
+        "replaces": null,
+        "edge_fade": true
+      },
+      "best": {
+        "file": "K3_cuddle_take1.mp4",
+        "sha256": "27e96db34b83e1d16652b3135f2c14f767ecd3be967cb739e822cf4d72dc8558",
+        "source_frames": 188,
+        "source_fps": 24.0,
+        "frames_out": 25,
+        "fps_out": 12,
+        "duration_s": 2.08,
+        "frame_indices": [
+          0,
+          8,
+          16,
+          23,
+          31,
+          39,
+          47,
+          55,
+          62,
+          70,
+          78,
+          86,
+          94,
+          101,
+          109,
+          117,
+          125,
+          132,
+          140,
+          148,
+          156,
+          164,
+          171,
+          179,
+          187
+        ],
+        "fit": {
+          "scale": 0.7019,
+          "tx": -369.3052,
+          "ty": -92.1368
+        },
+        "border_bg_min": 0.9985,
+        "start": {
+          "iou": 0.9968,
+          "drift": 0.0189,
+          "min_iou": 0.96,
+          "max_drift": 0.07,
+          "match_to_still": {
+            "scale": 1.0038,
+            "anchor_unit": [
+              0.5069,
+              0.9549
+            ],
+            "offset_unit": [
+              -0.0017,
+              0.0
+            ]
+          },
+          "pass": true
+        },
+        "end": {
+          "iou": 0.9879,
+          "drift": 0.0318,
+          "min_iou": 0.96,
+          "max_drift": 0.07,
+          "match_to_still": {
+            "scale": 1.0038,
+            "anchor_unit": [
+              0.5069,
+              0.9583
+            ],
+            "offset_unit": [
+              0.0,
+              0.0
+            ]
+          },
+          "pass": true
+        },
+        "edge": {
+          "longest_unit": 0.0,
+          "max_unit": 0.01,
+          "frames_cut": [],
+          "pass": true,
+          "faded": true
+        },
+        "flicker": {
+          "planted_worst": 0.0216,
+          "light_worst": 0.0094,
+          "max_planted": 0.035,
+          "max_light": 0.015,
+          "hold_pairs": 8,
+          "moving_pairs": 16,
+          "pass": true
+        },
+        "fringe": {
+          "pass": true,
+          "worst": 0.0
+        },
+        "bytes": 796003,
+        "score": 0.2276
+      },
+      "takes": [
+        {
+          "file": "K3_cuddle_take1.mp4",
+          "score": 0.2276
+        },
+        {
+          "file": "K3_cuddle_take2.mp4",
+          "score": 10.3476
+        }
+      ]
+    }
+  },
+  "sprite": {
+    "file": "N3.png",
+    "sha256": "9bde744fea28e65f7393be419fd27c65ca3b30c631718a601fceaafc78291087",
+    "border_bg": 1.0,
+    "pt": 32,
+    "pass": true,
+    "bytes": 34856
+  },
+  "widget_stills": {
+    "mascot_widget_cuddle": {
+      "bytes": 76260,
+      "pass": true
+    },
+    "mascot_widget_heart": {
+      "bytes": 75061,
+      "pass": true
+    },
+    "mascot_widget_wave": {
+      "bytes": 79350,
+      "pass": true
+    },
+    "mascot_widget_reader": {
+      "bytes": 77320,
+      "pass": true
+    },
+    "mascot_widget_awake_soft": {
+      "bytes": 73574,
+      "pass": true
+    }
+  },
+  "budget": {
+    "current_bytes": 8918626,
+    "new_bytes": 2898073,
+    "replaced_bytes": 0,
+    "projected_bytes": 11816699,
+    "limit_bytes": 12582912,
+    "pass": true,
+    "decoded_frame_mb": 0.332,
+    "player_peak_mb": 1.66,
+    "runtime_overhead_budget_mb": 12.0
+  }
+}
