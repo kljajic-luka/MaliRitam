@@ -40,8 +40,13 @@ public struct ZajednoDetailView: View {
                 case .off:
                     offSection
                 case .unavailable(let reason):
-                    ZajednoUnavailableSection(reason: reason, l10n: l10n, palette: palette) {
-                        Task { await store.refreshZajedno() }
+                    ZajednoUnavailableSection(
+                        reason: reason,
+                        isWorking: store.zajedno.isWorking,
+                        l10n: l10n,
+                        palette: palette
+                    ) {
+                        Task { await store.retryZajednoAvailability() }
                     }
                 case .waitingForPartner:
                     waitingSection
@@ -78,6 +83,29 @@ public struct ZajednoDetailView: View {
                 .hapticsEnabled(store.preferences.hapticsEnabled)
                 .motionClock(store.clock)
         }
+        .sheet(
+            item: $zajedno.activeCloudShareSession,
+            onDismiss: { Task { await store.refreshZajedno() } },
+            content: { session in
+                ZajednoCloudSharingView(
+                    session: session,
+                    colorScheme: palette.colorScheme,
+                    shareTitle: "\(l10n.appName) · \(l10n.zajednoTitle)",
+                    onDidSaveShare: { Task { await store.refreshZajedno() } },
+                    onDidStopSharing: {
+                        Task {
+                            store.zajedno.activeCloudShareSession = nil
+                            await store.stopZajednoSharing()
+                        }
+                    },
+                    onFailedToSave: {
+                        store.zajedno.errorMessage = l10n.zajednoActionError
+                    }
+                )
+                .preferredColorScheme(palette.colorScheme)
+                .tint(palette.accent)
+            }
+        )
         .alert(l10n.zajednoStopSharingConfirmTitle, isPresented: $showStopConfirm) {
             Button(l10n.cancelAction, role: .cancel) {}
             Button(l10n.zajednoStopSharingAction, role: .destructive) {
@@ -88,7 +116,9 @@ public struct ZajednoDetailView: View {
             Text(l10n.zajednoStopSharingKeepCopyNote)
         }
     }
+}
 
+private extension ZajednoDetailView {
     private var offSection: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.md) {
             VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
@@ -115,7 +145,7 @@ public struct ZajednoDetailView: View {
                 isNameFieldFocused = false
                 Task { await store.enableZajednoAndOpenInvite(displayName: displayNameDraft) }
             } label: {
-                Text(l10n.zajednoInviteAction)
+                inviteActionLabel(l10n.zajednoInviteAction)
             }
             .buttonStyle(
                 NurseryPrimaryButtonStyle(
@@ -124,6 +154,7 @@ public struct ZajednoDetailView: View {
                 )
             )
             .disabled(store.zajedno.isWorking)
+            .accessibilityLabel(l10n.zajednoInviteAction)
             .accessibilityIdentifier("zajedno.invite.button")
         }
     }
@@ -148,9 +179,9 @@ public struct ZajednoDetailView: View {
             displayNameCard(showsSaveButton: true)
 
             Button {
-                store.zajedno.isShareSheetPresented = true
+                Task { await store.openZajednoInviteSheet() }
             } label: {
-                Text(l10n.zajednoResendInviteAction)
+                inviteActionLabel(l10n.zajednoResendInviteAction)
             }
             .buttonStyle(
                 NurseryPrimaryButtonStyle(
@@ -158,9 +189,21 @@ public struct ZajednoDetailView: View {
                     foregroundColor: palette.onAccentText
                 )
             )
+            .disabled(store.zajedno.isWorking)
+            .accessibilityLabel(l10n.zajednoResendInviteAction)
             .accessibilityIdentifier("zajedno.resendInvite.button")
 
             stopSharingBlock
+        }
+    }
+
+    private func inviteActionLabel(_ title: String) -> some View {
+        HStack(spacing: NotebookSpacing.xs) {
+            if store.zajedno.isWorking {
+                ProgressView()
+                    .tint(palette.onAccentText)
+            }
+            Text(title)
         }
     }
 

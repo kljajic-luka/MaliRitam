@@ -143,6 +143,7 @@ extension ZajednoSyncEngineAdapter {
         pendingRemoteDataRefresh = false
         didApplyRemoteDataInCurrentFetch = false
         activeZoneParticipantCount = nil
+        activeUnavailableReason = nil
     }
 
     func broadcastCurrentState() async {
@@ -151,7 +152,7 @@ extension ZajednoSyncEngineAdapter {
     }
 
     func emitUnavailable(_ reason: ZajednoUnavailableReason) async {
-        guard (try? await syncStore.isEnabled()) == true else { return }
+        activeUnavailableReason = reason
         stateHub.yield(.unavailable(reason))
     }
 

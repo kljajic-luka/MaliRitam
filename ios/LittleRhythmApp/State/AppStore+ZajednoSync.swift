@@ -44,6 +44,17 @@ final class ZajednoAppRuntime: ZajednoShareProviding {
         try await adapter.prepareShareForUI()
     }
 
+    func recheckAvailability() async {
+        await adapter.recheckAvailability()
+    }
+
+    func unavailableReason(from error: any Error) -> ZajednoUnavailableReason? {
+        if case ZajednoSyncAdapterError.iCloudUnavailable(let reason) = error {
+            return reason
+        }
+        return nil
+    }
+
     func resumeIfPreviouslyEnabled() async {
         await adapter.resumeIfPreviouslyEnabled()
     }
@@ -60,6 +71,8 @@ final class ZajednoAppRuntime: ZajednoShareProviding {
 
     var syncService: any ZajednoSyncing { dormant }
 
+    func recheckAvailability() async {}
+    func unavailableReason(from error: any Error) -> ZajednoUnavailableReason? { nil }
     func resumeIfPreviouslyEnabled() async {}
     func notifyLocalMutation() async {}
     func stopEngineForLocalErase() async {}
@@ -74,6 +87,19 @@ extension AppStore {
 
     public var zajednoShareProvider: (any ZajednoShareProviding)? {
         zajednoRuntime
+    }
+
+    func makeZajednoCloudShareSession(
+        using provider: any ZajednoShareProviding
+    ) async throws -> ZajednoCloudShareSession? {
+        #if canImport(CloudKit)
+        let prepared = try await provider.prepareShare()
+        let adapter = (provider as? ZajednoAppRuntime)?.adapter
+        return ZajednoCloudShareSession(prepared: prepared, adapter: adapter)
+        #else
+        _ = provider
+        return nil
+        #endif
     }
 
     func attachZajednoRuntimeIfNeeded() {
@@ -97,6 +123,11 @@ extension AppStore {
         _ = syncStore
         zajednoRuntime = ZajednoAppRuntime()
         #endif
+        if zajedno.hasStartedObservation {
+            Task { @MainActor [weak self] in
+                await self?.restartZajednoObservationIfStarted()
+            }
+        }
     }
 
     func resumeZajednoIfPreviouslyEnabled() async {

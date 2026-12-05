@@ -1,7 +1,8 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Invite share-sheet container; wraps `UICloudSharingController` once PR A connects `ZajednoShareProviding`.
+/// Fallback invite sheet for fake-sync previews/UI tests and non-CloudKit builds;
+/// real iOS CloudKit invites present `ZajednoCloudSharingView` (`UICloudSharingController`).
 public struct ZajednoShareSheetView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette

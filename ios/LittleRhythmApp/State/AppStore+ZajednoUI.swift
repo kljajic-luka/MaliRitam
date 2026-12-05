@@ -13,8 +13,9 @@ public final class ZajednoUIModel {
     public internal(set) var hugSentConfirmation: Bool = false
     public internal(set) var errorMessage: String?
     public var isShareSheetPresented: Bool = false
+    public var activeCloudShareSession: ZajednoCloudShareSession?
 
-    var sync: any ZajednoSyncing = ZajednoDormantSync()
+    var overrideSync: (any ZajednoSyncing)?
     var hasStartedObservation: Bool = false
     var stateTask: Task<Void, Never>?
     var changesTask: Task<Void, Never>?
@@ -22,7 +23,7 @@ public final class ZajednoUIModel {
 
     var isUsingFakeSync: Bool {
         #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
-        return sync is ZajednoFakeSync
+        return overrideSync is ZajednoFakeSync
         #else
         return false
         #endif
@@ -50,6 +51,10 @@ extension AppStore {
         ZajednoUIModelRegistry.model(for: self)
     }
 
+    var activeZajednoSync: any ZajednoSyncing {
+        zajedno.overrideSync ?? zajednoSync
+    }
+
     public var hasZajednoHomeBanner: Bool {
         let model = zajedno
         if model.activeTimerConflict != nil { return true }
@@ -68,7 +73,7 @@ extension AppStore {
         model.stateTask = nil
         model.changesTask = nil
         model.hasStartedObservation = false
-        model.sync = sync
+        model.overrideSync = sync
         if isBootstrapped {
             Task { @MainActor [weak self] in
                 await self?.startZajednoObservation()
@@ -88,15 +93,15 @@ extension AppStore {
         await configureUITestZajednoSyncIfRequested()
         #endif
 
-        let sync = model.sync
-        model.state = await sync.currentState()
+        let sync = activeZajednoSync
+        applyObservedZajednoState(await sync.currentState())
         model.unseenHugs = await sync.unseenHugs()
 
         model.stateTask?.cancel()
         model.stateTask = Task { @MainActor [weak self] in
             for await nextState in sync.stateUpdates() {
                 guard let self, !Task.isCancelled else { break }
-                self.zajedno.state = nextState
+                self.applyObservedZajednoState(nextState)
                 self.zajedno.unseenHugs = await sync.unseenHugs()
             }
         }
@@ -110,11 +115,35 @@ extension AppStore {
         }
     }
 
+    func restartZajednoObservationIfStarted() async {
+        let model = zajedno
+        guard model.hasStartedObservation, model.overrideSync == nil else { return }
+        model.stateTask?.cancel()
+        model.changesTask?.cancel()
+        model.stateTask = nil
+        model.changesTask = nil
+        model.hasStartedObservation = false
+        await startZajednoObservation()
+    }
+
     public func refreshZajedno() async {
         let model = zajedno
-        let sync = model.sync
-        model.state = await sync.currentState()
+        let sync = activeZajednoSync
+        applyObservedZajednoState(await sync.currentState())
         model.unseenHugs = await sync.unseenHugs()
+    }
+
+    public func retryZajednoAvailability() async {
+        let model = zajedno
+        guard !model.isWorking else { return }
+        model.isWorking = true
+        model.errorMessage = nil
+        defer { model.isWorking = false }
+
+        if let runtime = zajednoRuntime, model.overrideSync == nil {
+            await runtime.recheckAvailability()
+        }
+        await refreshZajedno()
     }
 
     public func enableZajednoAndOpenInvite(displayName: String) async {
@@ -124,99 +153,25 @@ extension AppStore {
         model.errorMessage = nil
         defer { model.isWorking = false }
 
+        let sync = activeZajednoSync
         let sanitized = ZajednoDisplayName.sanitized(displayName)
         do {
             if !sanitized.isEmpty {
-                try await model.sync.setDisplayName(sanitized)
+                try await sync.setDisplayName(sanitized)
             }
-            try await model.sync.enable()
+            try await sync.enable()
             await refreshZajedno()
             if case .unavailable = model.state { return }
             if !sanitized.isEmpty {
                 _ = await updatePreferences { $0.optionalCaregiverName = sanitized }
             }
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
-            model.isShareSheetPresented = true
+            try await presentZajednoInviteUI(model: model)
         } catch {
-            await refreshZajedno()
-            model.errorMessage = l10n.zajednoActionError
+            await handleZajednoActionError(error, model: model)
         }
     }
 
-    @discardableResult
-    public func saveZajednoDisplayName(_ rawName: String) async -> Bool {
-        let model = zajedno
-        let sanitized = ZajednoDisplayName.sanitized(rawName)
-        guard !sanitized.isEmpty, !model.isWorking else { return false }
-        model.isWorking = true
-        model.errorMessage = nil
-        defer { model.isWorking = false }
-
-        do {
-            try await model.sync.setDisplayName(sanitized)
-            _ = await updatePreferences { $0.optionalCaregiverName = sanitized }
-            await refreshZajedno()
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
-            postAccessibilityAnnouncement(l10n.zajednoDisplayNameSaved, delayMilliseconds: 150)
-            return true
-        } catch {
-            model.errorMessage = l10n.zajednoActionError
-            return false
-        }
-    }
-
-    public func sendZajednoHug() async {
-        let model = zajedno
-        guard case .sharing = model.state, !model.isSendingHug, !model.hugSentConfirmation else { return }
-        model.isSendingHug = true
-        model.errorMessage = nil
-        defer { model.isSendingHug = false }
-
-        do {
-            try await model.sync.sendHug()
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
-            model.hugConfirmationTask?.cancel()
-            model.hugSentConfirmation = true
-            postAccessibilityAnnouncement(l10n.zajednoHugSentConfirmation, delayMilliseconds: 150)
-            model.hugConfirmationTask = Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .seconds(2.5))
-                guard !Task.isCancelled else { return }
-                self?.zajedno.hugSentConfirmation = false
-            }
-        } catch {
-            model.errorMessage = l10n.zajednoActionError
-        }
-    }
-
-    public func acknowledgeIncomingHug() async {
-        let model = zajedno
-        guard
-            let latest = ZajednoPresentation.latestUnseenIncomingHug(
-                hugs: model.unseenHugs,
-                state: model.state
-            )
-        else {
-            return
-        }
-        model.errorMessage = nil
-        do {
-            try await model.sync.markHugsSeen(through: latest.hug.sentAtUtc)
-            model.unseenHugs = await model.sync.unseenHugs()
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
-            postAccessibilityAnnouncement(l10n.zajednoHugAcknowledgedAnnouncement, delayMilliseconds: 150)
-        } catch {
-            model.errorMessage = l10n.zajednoActionError
-        }
-    }
-
-    public func dismissZajednoTimerConflict() {
-        guard zajedno.activeTimerConflict != nil else { return }
-        zajedno.activeTimerConflict = nil
-        haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
-        postAccessibilityAnnouncement(l10n.zajednoConflictDismissedNote, delayMilliseconds: 150)
-    }
-
-    public func stopZajednoSharing() async {
+    public func openZajednoInviteSheet() async {
         let model = zajedno
         guard !model.isWorking else { return }
         model.isWorking = true
@@ -224,49 +179,9 @@ extension AppStore {
         defer { model.isWorking = false }
 
         do {
-            try await model.sync.stopSharing()
-            model.hugConfirmationTask?.cancel()
-            model.hugConfirmationTask = nil
-            model.activeTimerConflict = nil
-            model.unseenHugs = []
-            model.hugSentConfirmation = false
-            model.isShareSheetPresented = false
-            await refreshZajedno()
-            haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
-            postAccessibilityAnnouncement(l10n.zajednoStopSharingAnnouncement, delayMilliseconds: 150)
+            try await presentZajednoInviteUI(model: model)
         } catch {
-            model.errorMessage = l10n.zajednoActionError
-        }
-    }
-
-    public func resetZajednoUIAfterErase() async {
-        let model = zajedno
-        model.hugConfirmationTask?.cancel()
-        model.hugConfirmationTask = nil
-        model.activeTimerConflict = nil
-        model.unseenHugs = []
-        model.hugSentConfirmation = false
-        model.isShareSheetPresented = false
-        model.errorMessage = nil
-        await refreshZajedno()
-    }
-
-    public func zajednoAuthorLine(for event: BabyEvent, in timeZone: TimeZone) -> String? {
-        ZajednoPresentation.authorLine(for: event, state: zajedno.state, timeZone: timeZone)
-    }
-
-    private func handleZajednoRemoteChange(_ change: ZajednoRemoteChange) async {
-        switch change {
-        case .timerMerged(let kind, let keptStartedAtUtc):
-            zajedno.activeTimerConflict = ZajednoTimerConflictNotice(
-                kind: kind,
-                keptStartedAtUtc: keptStartedAtUtc
-            )
-            await reloadAll()
-        case .hugReceived:
-            zajedno.unseenHugs = await zajedno.sync.unseenHugs()
-        case .sleepStarted, .sleepEnded, .feedEnded, .diaperLogged, .historyChanged:
-            await reloadAll()
+            await handleZajednoActionError(error, model: model)
         }
     }
 }

@@ -4,7 +4,7 @@ import LittleRhythmCore
 
 extension AppStore {
     func simulateFakePartnerJoinForUITest() async {
-        guard let fake = zajedno.sync as? ZajednoFakeSync else { return }
+        guard let fake = zajedno.overrideSync as? ZajednoFakeSync else { return }
         await fake.simulatePartnerJoined(id: "partner-device-1", displayName: "Marko", at: clock.now)
         await tagSeededEventsForZajednoUITestIfNeeded()
         await refreshZajedno()
@@ -31,7 +31,7 @@ extension AppStore {
                 keptStartedAtUtc: now.addingTimeInterval(-25 * 60)
             )
         }
-        zajedno.sync = fake
+        zajedno.overrideSync = fake
     }
 
     private static func makeUITestSharingSummary(now: Date) -> ZajednoShareSummary {

@@ -149,6 +149,7 @@ extension ZajednoSyncEngineAdapter {
                 if let reason = await checkAccountUnavailableReason(on: ckContainer) {
                     await emitUnavailable(reason)
                 } else {
+                    activeUnavailableReason = nil
                     await broadcastCurrentState()
                 }
             }

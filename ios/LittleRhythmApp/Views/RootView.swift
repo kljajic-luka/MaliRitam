@@ -87,7 +87,11 @@ public struct RootView: View {
                 store.resumeUndoTimer()
                 Task {
                     await store.reloadAll()
-                    await store.refreshZajedno()
+                    if case .unavailable = store.zajedno.state {
+                        await store.retryZajednoAvailability()
+                    } else {
+                        await store.refreshZajedno()
+                    }
                 }
             } else {
                 store.pauseUndoTimer()

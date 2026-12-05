@@ -186,6 +186,7 @@ struct ZajednoDisplayNameCard: View {
 
 struct ZajednoUnavailableSection: View {
     let reason: ZajednoUnavailableReason
+    let isWorking: Bool
     let l10n: L10n
     let palette: NurseryPalette
     let onRetry: () -> Void
@@ -210,10 +211,16 @@ struct ZajednoUnavailableSection: View {
             .accessibilityIdentifier("zajedno.unavailable.card")
 
             Button(action: onRetry) {
-                Text(l10n.zajednoRetryAction)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .center)
+                HStack(spacing: NotebookSpacing.xs) {
+                    if isWorking {
+                        ProgressView()
+                            .tint(palette.accent)
+                    }
+                    Text(l10n.zajednoRetryAction)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
             }
             .buttonStyle(
                 NotebookSecondaryActionRowStyle(
@@ -222,6 +229,8 @@ struct ZajednoUnavailableSection: View {
                     foregroundColor: palette.accent
                 )
             )
+            .disabled(isWorking)
+            .accessibilityLabel(l10n.zajednoRetryAction)
             .accessibilityIdentifier("zajedno.retry.button")
         }
     }
