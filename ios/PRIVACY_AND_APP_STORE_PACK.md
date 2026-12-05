@@ -8,7 +8,7 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
 
 ### Politika privatnosti, dopunski uslovi i podrška — Mali Ritam (`sr-Latn`)
 
-**Poslednje ažuriranje:** 30. novembar 2026.
+**Poslednje ažuriranje:** 5. decembar 2026.
 
 **Mali Ritam** (*Little Rhythm*) je lokalna iOS aplikacija za beleženje svakodnevnih zapažanja o bebi (hranjenje, dojenje po stranama, pelena, spavanje, vreme na stomaku i privatne lične beleške o dnevnoj nezi), pregled 24-časovnog ritma (`Ritam`) i opšte razvojne nauke (`Nauka`). Vaša privatnost je zaštićena samom arhitekturom aplikacije:
 
@@ -38,6 +38,11 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
    - Statična veb-stranica (`maliritam.com`) isporučuje se preko **Cloudflare Pages** mreže bez kolačića, bez analitičkih i reklamnih skripti i bez obrazaca za prikupljanje e-adresa. Radi tehničke isporuke i zaštite od napada (*legitimni interes*, GDPR čl. 6(1)(f) / ZZPL čl. 12), mrežna infrastruktura privremeno obrađuje IP adresu posetioca (za posetioce iz Evrope prvenstveno preko EU čvorova, uz primenu **Standardnih ugovornih klauzula — SCC** u smislu ZZPL čl. 65 i GDPR čl. 46 kada saobraćaj prolazi van EEP/Srbije).
    - Zatvoreno TestFlight testiranje koristi ograničeni javni TestFlight link kako autor ne bi prikupljao niti slao e-adrese testera.
    - Ako nam pišete e-poštom, obrađujemo vašu adresu i poruku isključivo radi odgovora na vaš upit (čuvanje na EU serveru u skladu sa ZZPL čl. 64) i brišemo rešene poruke u roku od **90 dana**. **Molimo vas da u porukama podršci nikada ne šaljete imena dece, datume rođenja niti stvarne zapise o bebi.**
+10. **Opciono porodično deljenje (`Zajedno`) putem vašeg Apple iCloud naloga (`CloudKit`):**
+   - Deljenje sa drugim roditeljem ili starateljem je podrazumevano **isključeno (dormantno)** — sve dok ga izričito ne uključite u aplikaciji, aplikacija ne poziva `CloudKit` niti pravi mrežne zahteve.
+   - Kada ga uključite, sinhronizuju se isključivo osnovni zapisi ritma (hranjenje, pelena, spavanje, vreme na stomaku, opcioni nadimak i datum rođenja bebe, ime učesnika i kratki signali zagrljaja) unutar **vaše privatne Apple `iCloud` baze i deljene CloudKit zone** sa šifrovanim poljima (`CKRecord.encryptedValues`).
+   - Privatna sekcija `Dnevna nega`, podaci za dijagnostiku i vidžet podaci **nikada** ne ulaze u `Zajedno` sinhronizaciju i ostaju isključivo na vašem telefonu.
+   - Autor aplikacije nema pristup vašem `CloudKit` kontejneru, ključevima niti zapisima, i možete u svakom trenutku zaustaviti deljenje bez brisanja lokalne istorije ni na jednom telefonu.
 
 #### Dopunski uslovi korišćenja (`sr-Latn`)
 
@@ -51,7 +56,7 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
 
 ### Privacy Policy, Supplemental Terms & Support — Little Rhythm (`en`)
 
-**Last Updated:** November 30, 2026
+**Last Updated:** December 5, 2026
 
 **Little Rhythm** (*Mali Ritam*) is a local-first iOS companion for logging everyday infant observations (feeding, dual-side nursing timer, diapers, sleep, tummy time, and private daily care notes), visualizing 24-hour rhythm patterns (`Rhythm`), and reading peer-reviewed developmental science (`Science`). Privacy is enforced by architecture:
 
@@ -81,6 +86,11 @@ This pack contains ready-to-publish bilingual (**Serbian `sr-Latn` + English `en
    - Our static website (`maliritam.com`) is served via **Cloudflare Pages** with zero cookies, zero analytics or tracking scripts, and zero email-capture forms. Cloudflare processes visitor IP addresses transiently for content delivery and DDoS security (*legitimate interest*, GDPR Art. 6(1)(f)), serving European traffic primarily from EU edge nodes and applying **Standard Contractual Clauses (SCCs)** (GDPR Art. 46 / Serbian ZZPL Art. 65) where edge routing crosses outside the EEA/Serbia.
    - Closed TestFlight testing uses a seat-capped TestFlight Public Link so tester email addresses are not collected by the developer.
    - Support emails are hosted on an EU-adequate provider (`ZZPL` Art. 64), used solely to answer your inquiry, and purged within **90 days** of resolution. **Please never include baby names, birth dates, or real care logs in support emails.**
+10. **Optional Co-Caregiver Sharing (`Zajedno`) via Your Own Apple iCloud (`CloudKit`):**
+   - Partner sharing is **dormant (off) by default** — until you explicitly opt in inside the app, Little Rhythm makes zero `CloudKit` or network calls.
+   - When enabled, only core rhythm records (feeds, diapers, sleep, tummy time, optional baby nickname and birth date, caregiver display name, and brief pre-set hug pings) sync exclusively inside **your own private Apple `iCloud` database and shared CloudKit zone** using encrypted record fields (`CKRecord.encryptedValues`).
+   - Private `Daily care notes`, diagnostics, and widget projections are **strictly excluded** from `Zajedno` sync and remain solely on your phone.
+   - The developer has zero server access to your `CloudKit` container, encryption keys, or shared records, and either caregiver can stop sharing at any time without deleting local history on either device.
 
 #### Custom Supplemental Terms of Use (`en`)
 
@@ -188,16 +198,16 @@ Deploy the zero-dependency snippet below as `index.html` on **Cloudflare Pages**
 ## 3. App Store Connect, Review Notes & Organic ASO Guide (Release 1.0)
 
 ### 3.1 Core Storefront & Compliance Settings
-- **Bundle Identifiers & App Group:** `com.kljaja.littlerhythm` (App), `com.kljaja.littlerhythm.widgets` (Widgets & Live Activities), and `group.com.kljaja.littlerhythm` (register the App Group and both explicit App IDs manually in **iPad Safari** at `developer.apple.com` before the first CI archive; API keys cannot create App Groups).
+- **Bundle Identifiers, App Group & iCloud Container:** `com.kljaja.littlerhythm` (App — App Group + iCloud CloudKit + Push Notifications), `com.kljaja.littlerhythm.widgets` (Widgets & Live Activities — App Group ONLY, zero iCloud/CloudKit/Push), `group.com.kljaja.littlerhythm`, and `iCloud.com.kljaja.littlerhythm` (register the App Group, iCloud Container, and both explicit App IDs manually in **iPad Safari** at `developer.apple.com` before archiving; API keys cannot create App Groups or iCloud Containers).
 - **Category & Medical Device Declaration:** Primary = **`Lifestyle`**, Optional Secondary = **`Reference`**; **Regulated Medical Device Status = `No`**.
-- **Age Rating (`9+` — Mandatory 2026 Matrix):** Select **`9+`** (*Health or Wellness Topics* = **`Yes`**, *Medical or Treatment Information* = **`None`** after UI copy cleanup; *Social Media* = **`No`**, *Shared Location* = **`No`**, *Dating and Relationships* = **`No`** ahead of the Jan 12, 2027 cutoff). Avoid claiming `4+`, which triggers Guideline `2.3.6` rejections on infant wellness apps.
-- **Monetization & Export/Territory Compliance (`v1.0`):** `100% Free` (`€0 / $0`), zero StoreKit/CloudKit entitlements linked. Keep `ITSAppUsesNonExemptEncryption = NO` in `Info.plist`, complete the App Store Connect encryption prompt honestly, and **uncheck France (`FR`)** in v1.0 territory availability until a French **ANSSI** encryption declaration is filed for `CryptoKit` `.mrbak` backups.
+- **Age Rating (`9+` — Mandatory 2026 Matrix):** Select **`9+`** (*Health or Wellness Topics* = **`Yes`**, *Medical or Treatment Information* = **`None`** after UI copy cleanup; *Social Media* = **`No`**, *Shared Location* = **`No`**, *Dating and Relationships* = **`No`** ahead of the Jan 12, 2027 cutoff). **User-Generated Content (UGC) / Zajedno disclosure:** Answer App Store Connect prompts honestly if asked about user-entered text shared between devices: invited two-device co-parents using opt-in `Zajedno` sync (`CKShare` private invite only — zero public profiles, zero user discovery, zero open feeds) sync user-entered event notes and participant display names across their own invited Apple IDs, while hug pings use fixed presets and `Dnevna nega` / `Daily care` stays strictly device-local; *Unrestricted Web Access* = **`No`**. Avoid claiming `4+`, which triggers Guideline `2.3.6` rejections on infant wellness apps.
+- **Monetization & Export/Territory Compliance (`v1.0`):** `100% Free` (`€0 / $0`), zero StoreKit / IAP entitlements linked; dormant opt-in CloudKit + `aps-environment` push entitlements are enabled solely on the main app (`com.kljaja.littlerhythm`) for optional private iCloud co-parent sync (`CKRecord.encryptedValues`, excluded from the widget extension and off by default). Keep `ITSAppUsesNonExemptEncryption = NO` in `Info.plist`, complete the App Store Connect encryption prompt honestly, and **uncheck France (`FR`)** in v1.0 territory availability until a French **ANSSI** encryption declaration is filed for `CryptoKit` `.mrbak` backups.
 - **EU Digital Services Act (DSA) Rollout:**
   - **Stage A (Closed TestFlight):** Declare **`Non-Trader`** and invite the 10–30 Serbian beta families via a **30-seat TestFlight Public Link** (zero tester emails uploaded to US servers).
   - **Stage B (Public Free `v1.0`):** Submit **Individual Trader** verification using a *Pošta Srbije Poštanski fah* (biometric Serbian passport + stamped *Pošta* confirmation + certified English translation, keeping a paid natural-person Belgrade mailbox as backup) + prepaid Serbian eSIM + EU-hosted `support@` alias. If Apple's DSA review takes extra weeks, launch `v1.0` immediately in **Serbia, Bosnia & Herzegovina, Montenegro, UK, Switzerland, and US**, then enable **EU-27** once Trader P.O. Box verification clears.
 - **Primary Metadata Locale:** `English (U.K.)` (`en-GB`), explicitly highlighting *"Full Serbian (Latinica, Ekavica) and English in-app interface"*. Never place Serbian copy inside the Croatian (`hr`) metadata slot.
 - **App Privacy & Accessibility Nutrition Labels:**
-  - **App Privacy:** **`Data Not Collected`** (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`, `CA92.1` + `C617.1` bundled in both app and widget extension).
+  - **App Privacy:** **`Data Not Collected`** (`NSPrivacyTracking = false`, `NSPrivacyCollectedDataTypes = []`, `CA92.1` + `C617.1` bundled in both app and widget extension; optional `Zajedno` sync stores encrypted records exclusively in the user's private & shared Apple iCloud CloudKit zone, never collected by or accessible to the developer).
   - **Accessibility Nutrition Labels:** Enable **Dark Interface**, **Sufficient Contrast**, **Differentiate Without Color Alone**, **Larger Text**, and **VoiceOver**.
 - **Screenshots, iPad Check & April 2027 Mandate:** Strip alpha channels from all app icons and screenshots (`sips -g hasAlpha` must report `no`), verify iPhone-compatibility layout on your physical **iPad** via TestFlight (App Review routinely tests iPhone apps on iPadOS), capture `6.9"` screenshots (`1260 × 2736`, synthetic data only — Lead Screenshot #1 in dark bedside mode: *"No Account · Data Not Collected · Free CSV Import & Siri Shortcuts"*, keeping competitor names strictly off store screenshots), and schedule **Xcode 27.1+ / iOS 27 SDK + iPhone Duo** (`1398 × 2034` & `2007 × 2853`) CI screenshot generation before **April 2027**.
 - **Release Mode:** Select **Manually release this version**.
@@ -207,8 +217,8 @@ Append verbatim at the bottom of the App Store description so metadata never fai
 > **Important Non-Medical Notice:** Little Rhythm (Mali Ritam) is a personal daily observation notebook and cited developmental reference, not a medical device. It does not diagnose, treat, calculate doses, or provide medical advice. Always consult your pediatrician or a qualified healthcare professional in addition to using this app and before making any medical decisions.
 
 ### 3.3 Copy-Paste App Review Notes Template (Guidelines `2.1`, `2.3`, `1.4.1`, `1.4.2`, `2.5.19`)
-> **100% Offline Local Parenting Notebook (Zero Login / Zero SDKs / Zero Hidden Flags):**
-> - **Instant Access (No Account Wall):** Launch directly into the `Home` (`Početna`) tab — no sign-up or network connection is used. Switch between Serbian (`sr-Latn`) and English (`en`) anytime in top-right `Settings` (`Podešavanja`).
+> **100% Local-First Parenting Notebook (Zero Login / Zero SDKs / Optional Private iCloud Partner Sync Off by Default):**
+> - **Instant Access (No Account Wall):** Launch directly into the `Home` (`Početna`) tab — no sign-up or developer server connection is used, and optional Apple iCloud (`CloudKit`) partner sync (`Zajedno`) remains strictly dormant (off) unless explicitly opted into by the user. Reviewers can verify all core logging, timer, chart, backup, and science features immediately without signing into iCloud. Switch between Serbian (`sr-Latn`) and English (`en`) anytime in top-right `Settings` (`Podešavanja`).
 > - **Non-Medical Scope (Guidelines 1.4.1 & 1.4.2):** Mali Ritam records parent-entered timestamps only. It is not a medical device (`Regulated Medical Device = No`), integrates zero HealthKit APIs, and contains zero dosing calculators, medication schedules, diagnostic scores, or wake-window predictions. The `Science` (`Nauka`) tab displays static educational summaries with inline peer-reviewed university/AAP/UNICEF citations and explicit pediatrician disclaimers. `Daily care notes` (`Dnevna nega`) is a passive local timestamp note excluded from all exports, widgets, and Lock Screen views.
 > - **2-Minute Verification Steps:** (1) Tap `Feed` or `Diaper` -> `Save now` (`<= 2` taps) and test the 8-second `Undo` banner; (2) Start a `Sleep` or `Nursing` timer and lock the device to inspect the neutral Lock Screen Live Activity; (3) Open `Settings -> Backup & import` to inspect local `.json`/`.mrbak` backup and offline CSV import; (4) Verify live Privacy Policy & Supplemental Terms URL linked in `Settings` and App Store Connect.
 

@@ -41,7 +41,7 @@
         <p class="lead">Mali Ritam · iOS aplikacija</p>
         <!-- Word-for-word from ios/PRIVACY_AND_APP_STORE_PACK.md §1 (sr-Latn). Edit the pack first; scripts/check-site.py enforces parity. -->
         <div class="legal-text" data-pack="sr-privacy">
-    <p class="updated"><strong>Poslednje ažuriranje:</strong> 30. novembar 2026.</p>
+    <p class="updated"><strong>Poslednje ažuriranje:</strong> 5. decembar 2026.</p>
     <p><strong>Mali Ritam</strong> (<em>Little Rhythm</em>) je lokalna iOS aplikacija za beleženje svakodnevnih zapažanja o bebi (hranjenje, dojenje po stranama, pelena, spavanje, vreme na stomaku i privatne lične beleške o dnevnoj nezi), pregled 24-časovnog ritma (Ritam) i opšte razvojne nauke (Nauka). Vaša privatnost je zaštićena samom arhitekturom aplikacije:</p>
     <ol>
       <li>
@@ -106,6 +106,15 @@
           <li>Ako nam pišete e-poštom, obrađujemo vašu adresu i poruku isključivo radi odgovora na vaš upit (čuvanje na EU serveru u skladu sa ZZPL čl. 64) i brišemo rešene poruke u roku od <strong>90 dana</strong>. <strong>Molimo vas da u porukama podršci nikada ne šaljete imena dece, datume rođenja niti stvarne zapise o bebi.</strong></li>
         </ul>
       </li>
+      <li>
+        <strong>Opciono porodično deljenje (<code>Zajedno</code>) putem vašeg Apple iCloud naloga (<code>CloudKit</code>):</strong>
+        <ul>
+          <li>Deljenje sa drugim roditeljem ili starateljem je podrazumevano <strong>isključeno (dormantno)</strong> — sve dok ga izričito ne uključite u aplikaciji, aplikacija ne poziva <code>CloudKit</code> niti pravi mrežne zahteve.</li>
+          <li>Kada ga uključite, sinhronizuju se isključivo osnovni zapisi ritma (hranjenje, pelena, spavanje, vreme na stomaku, opcioni nadimak i datum rođenja bebe, ime učesnika i kratki signali zagrljaja) unutar <strong>vaše privatne Apple <code>iCloud</code> baze i deljene CloudKit zone</strong> sa šifrovanim poljima (<code>CKRecord.encryptedValues</code>).</li>
+          <li>Privatna sekcija <code>Dnevna nega</code>, podaci za dijagnostiku i vidžet podaci <strong>nikada</strong> ne ulaze u <code>Zajedno</code> sinhronizaciju i ostaju isključivo na vašem telefonu.</li>
+          <li>Autor aplikacije nema pristup vašem <code>CloudKit</code> kontejneru, ključevima niti zapisima, i možete u svakom trenutku zaustaviti deljenje bez brisanja lokalne istorije ni na jednom telefonu.</li>
+        </ul>
+      </li>
     </ol>
         </div>
         <p><a href="/terms/">Dopunski uslovi korišćenja →</a> · <a href="/feedback/">Podrška i utisci →</a></p>
@@ -116,7 +125,7 @@
         <p class="lead">Little Rhythm · iOS app</p>
         <!-- Word-for-word from ios/PRIVACY_AND_APP_STORE_PACK.md §1 (en). Edit the pack first; scripts/check-site.py enforces parity. -->
         <div class="legal-text" data-pack="en-privacy">
-    <p class="updated"><strong>Last Updated:</strong> November 30, 2026</p>
+    <p class="updated"><strong>Last Updated:</strong> December 5, 2026</p>
     <p><strong>Little Rhythm</strong> (<em>Mali Ritam</em>) is a local-first iOS companion for logging everyday infant observations (feeding, dual-side nursing timer, diapers, sleep, tummy time, and private daily care notes), visualizing 24-hour rhythm patterns (Rhythm), and reading peer-reviewed developmental science (Science). Privacy is enforced by architecture:</p>
     <ol>
       <li>
@@ -179,6 +188,15 @@
           <li>Our static website (maliritam.com) is served via <strong>Cloudflare Pages</strong> with zero cookies, zero analytics or tracking scripts, and zero email-capture forms. Cloudflare processes visitor IP addresses transiently for content delivery and DDoS security (<em>legitimate interest</em>, GDPR Art. 6(1)(f)), serving European traffic primarily from EU edge nodes and applying <strong>Standard Contractual Clauses (SCCs)</strong> (GDPR Art. 46 / Serbian ZZPL Art. 65) where edge routing crosses outside the EEA/Serbia.</li>
           <li>Closed TestFlight testing uses a seat-capped TestFlight Public Link so tester email addresses are not collected by the developer.</li>
           <li>Support emails are hosted on an EU-adequate provider (ZZPL Art. 64), used solely to answer your inquiry, and purged within <strong>90 days</strong> of resolution. <strong>Please never include baby names, birth dates, or real care logs in support emails.</strong></li>
+        </ul>
+      </li>
+      <li>
+        <strong>Optional Co-Caregiver Sharing (<code>Zajedno</code>) via Your Own Apple iCloud (<code>CloudKit</code>):</strong>
+        <ul>
+          <li>Partner sharing is <strong>dormant (off) by default</strong> — until you explicitly opt in inside the app, Little Rhythm makes zero <code>CloudKit</code> or network calls.</li>
+          <li>When enabled, only core rhythm records (feeds, diapers, sleep, tummy time, optional baby nickname and birth date, caregiver display name, and brief pre-set hug pings) sync exclusively inside <strong>your own private Apple <code>iCloud</code> database and shared CloudKit zone</strong> using encrypted record fields (<code>CKRecord.encryptedValues</code>).</li>
+          <li>Private <code>Daily care notes</code>, diagnostics, and widget projections are <strong>strictly excluded</strong> from <code>Zajedno</code> sync and remain solely on your phone.</li>
+          <li>The developer has zero server access to your <code>CloudKit</code> container, encryption keys, or shared records, and either caregiver can stop sharing at any time without deleting local history on either device.</li>
         </ul>
       </li>
     </ol>

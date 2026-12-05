@@ -20,20 +20,26 @@ Open **[developer.apple.com/account](https://developer.apple.com/account)** in i
    - Go to **Certificates, Identifiers & Profiles -> Identifiers -> `+` -> App Groups**.
    - Description: `Mali Ritam Shared Widget Group`
    - Identifier: **`group.com.kljaja.littlerhythm`** -> **Continue -> Register**.
-2. **Register Explicit App ID #1 (Main iPhone App):**
+2. **Create the iCloud Container:**
+   - Go to **Identifiers -> `+` -> iCloud Containers**.
+   - Description: `Mali Ritam Shared CloudKit Container`
+   - Identifier: **`iCloud.com.kljaja.littlerhythm`** -> **Continue -> Register**.
+3. **Register Explicit App ID #1 (Main iPhone App):**
    - Go to **Identifiers -> `+` -> App IDs -> App**.
    - Description: `Mali Ritam`
    - Bundle ID (**Explicit**): **`com.kljaja.littlerhythm`**
-   - Capabilities: check **App Groups** -> click **Configure** -> select **`group.com.kljaja.littlerhythm`** -> **Save -> Continue -> Register**.
-   - *(Do NOT enable iCloud/CloudKit, Push Notifications, or In-App Purchase for Release 1.0.)*
-3. **Register Explicit App ID #2 (Widgets & Live Activities Extension):**
+   - Capabilities: check **App Groups** -> select **`group.com.kljaja.littlerhythm`**; check **iCloud** -> select **Include CloudKit support** -> **Configure** -> select **`iCloud.com.kljaja.littlerhythm`**; check **Push Notifications** -> **Save -> Continue -> Register**.
+   - *(Note: Keep In-App Purchase unchecked for v1.0; if updating an existing App ID, regenerate the `com.kljaja.littlerhythm` App Store distribution provisioning profile afterward.)*
+4. **Register Explicit App ID #2 (Widgets & Live Activities Extension):**
    - Go to **Identifiers -> `+` -> App IDs -> App**.
    - Description: `Mali Ritam Widgets`
    - Bundle ID (**Explicit**): **`com.kljaja.littlerhythm.widgets`**
-   - Capabilities: check **App Groups** -> click **Configure** -> select **`group.com.kljaja.littlerhythm`** -> **Save -> Continue -> Register**.
-4. **Create the App Record in App Store Connect:**
+   - Capabilities: check **App Groups** -> click **Configure** -> select **`group.com.kljaja.littlerhythm`** -> **Save -> Continue -> Register**. *(Do NOT enable iCloud/CloudKit or Push Notifications on the widget extension.)*
+5. **Create the App Record in App Store Connect:**
    - Open **[appstoreconnect.apple.com](https://appstoreconnect.apple.com)** in iPad Safari -> **Apps -> `+` -> New App**.
    - Platform: **iOS**, Primary Language: **English (U.K.)**, Bundle ID: **`com.kljaja.littlerhythm`**, SKU: `maliritam-ios-v1`.
+6. **Deploy CloudKit Schema to Production (Before Two-iPhone TestFlight Sync):**
+   - Open **[icloud.developer.apple.com](https://icloud.developer.apple.com)** in iPad Safari, select **`iCloud.com.kljaja.littlerhythm`**, run one Development/Debug sync smoke test to seed the **`ZajednoItem`** schema and encrypted fields in Development, then tap **Deploy Schema Changes -> Deploy to Production** so TestFlight and App Store builds can sync cleanly.
 
 ### 1.2 Generate Persistent `-legacy` Apple Distribution `.p12` Offline on iPad (`a-Shell`)
 Install the free, open-source **[a-Shell](https://apps.apple.com/app/a-shell/id1473805438)** app on your iPad (or `a-Shell mini` — includes `openssl` and runs 100% offline).

@@ -409,10 +409,11 @@ jobs:
             exit 1
           fi
 
-          LEAKS="$(strings "$APP_BIN" "$WIDGET_BIN" | grep -E 'UITestResetLocalData|UITestSeedScenario|UITestScenarioSeeder|SyntheticFixtures|SKProduct|CKContainer' || true)"
-          if [[ -n "$LEAKS" ]]; then
-            echo "FAIL: Forbidden test/synthetic/unused framework symbols leaked into archived Release binary:" >&2
-            echo "$LEAKS" >&2
+          LEAKS="$(strings "$APP_BIN" "$WIDGET_BIN" | grep -E 'UITestResetLocalData|UITestSeedScenario|UITestScenarioSeeder|SyntheticFixtures|SKProduct' || true)"
+          WIDGET_CK_LEAKS="$(strings "$WIDGET_BIN" | grep -E 'CKContainer' || true)"
+          if [[ -n "$LEAKS" || -n "$WIDGET_CK_LEAKS" ]]; then
+            echo "FAIL: Forbidden test/synthetic/widget-CloudKit symbols leaked into archived Release binary:" >&2
+            printf '%s\n%s\n' "$LEAKS" "$WIDGET_CK_LEAKS" >&2
             exit 1
           fi
 
