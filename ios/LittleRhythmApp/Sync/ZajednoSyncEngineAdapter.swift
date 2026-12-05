@@ -68,11 +68,11 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
 
     public init(
         syncStore: ZajednoSyncStore,
-        containerIdentifier: String = ZajednoCloudKitCodec.resolveContainerIdentifier(),
+        containerIdentifier: String? = nil,
         onRemoteDataApplied: @escaping @Sendable () async -> Void
     ) {
         self.syncStore = syncStore
-        self.containerIdentifier = containerIdentifier
+        self.containerIdentifier = containerIdentifier ?? ZajednoCloudKitCodec.resolveContainerIdentifier()
         self.onRemoteDataApplied = onRemoteDataApplied
     }
 
