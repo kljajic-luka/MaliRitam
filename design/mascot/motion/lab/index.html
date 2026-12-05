@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Hedgehog Lab</title>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <strong class="brand">Living hedgehog lab</strong>
+    <nav class="sections" aria-label="Sections">
+      <a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a>
+    </nav>
+    <button class="picks-btn" id="picksBtn" type="button">My picks <span id="pickCount">0</span>/7</button>
+  </div>
+  <div class="toggles" role="group" aria-label="View options">
+    <label><input type="checkbox" id="tNight"> Night</label>
+    <label><input type="checkbox" id="tDim"> 3 a.m. dim</label>
+    <label><input type="checkbox" id="tRM"> Reduce Motion</label>
+  </div>
+</header>
+
+<main id="stage">
+  <section class="intro band">
+    <div class="intro-pic"><canvas id="heroBig" width="400" height="400" aria-label="The living hedgehog, breathing"></canvas></div>
+    <div class="intro-text">
+      <h1>Which hedgehog feels most alive?</h1>
+      <p>This is our real painted hedgehog, moved by the same maths the app will use. For each moment (A to E) compare the variants, then tap <b>Pick this one</b>. When you are done, open <b>My picks</b> and paste the line into the chat.</p>
+      <p class="hint">Try it at night too: switch on <b>Night</b> and <b>3 a.m. dim</b>, and check <b>Reduce Motion</b> (the hedgehog must stay a calm, still picture).</p>
+    </div>
+  </section>
+
+  <section class="band" id="a">
+    <h2>A · Awake, always alive</h2>
+    <p class="lede">The hedgehog sits beside you and breathes. Look at the belly and chest, the blinks, the ears, and whether the spines settle a beat after the breath. The small size is the real Home size (92 pt).</p>
+    <div class="cards" data-group="A"></div>
+  </section>
+
+  <section class="band" id="b">
+    <h2>B · Sleeping, the signature pose</h2>
+    <p class="lede">Slower, deeper breaths. B2 has rare dream moments (a nose twitch, a tiny re-curl): tap <b>Show a rare moment</b> instead of waiting a minute.</p>
+    <div class="cards" data-group="B"></div>
+    <div class="clipref">
+      <canvas id="clipCv" width="400" height="400" aria-label="Today's curl and wake clips"></canvas>
+      <div>
+        <h3>For reference: today's clips</h3>
+        <p>The curl-to-sleep and wake clips already in the app (12 frames a second, crossfaded into the still at both ends).</p>
+        <div class="row"><button type="button" id="playCurl">Play curl to sleep</button><button type="button" id="playWake">Play wake</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="c">
+    <h2>C · Widgets: a living moment at each change</h2>
+    <p class="lede">Widgets cannot animate all the time. iOS plays <b>one</b> short transition when the widget gets news (sleep started, a feed, a hug), then the picture stays still. Press <b>Next entry</b> and judge the change. The hedgehog is shown at its real widget size.</p>
+    <div class="row stepper">
+      <button type="button" id="nextEntry">Next entry ▸</button>
+      <span id="entryLabel" aria-live="polite"></span>
+      <label><input type="checkbox" id="tBig"> Show proposed 64 pt</label>
+    </div>
+    <div class="cards" data-group="C"></div>
+  </section>
+
+  <section class="band" id="d">
+    <h2>D · Reactions</h2>
+    <p class="lede">Short moments on top of the awake breathing (it uses your pick from A, or A2). They celebrate the baby, never grade you, and never block logging.</p>
+    <h3 class="sub">After you save a log</h3>
+    <div class="cards" data-group="Dsave"></div>
+    <h3 class="sub">A hug arrives from your partner</h3>
+    <p class="lede small">Hugs stay quiet: no vibration.</p>
+    <div class="cards" data-group="Dhug"></div>
+    <h3 class="sub">You touch the hedgehog</h3>
+    <p class="lede small">Tap the hedgehog itself. On the phone it also purrs once (a soft vibration); this page cannot vibrate.</p>
+    <div class="cards" data-group="Dtouch"></div>
+  </section>
+
+  <section class="band" id="e">
+    <h2>E · Depth</h2>
+    <p class="lede">What makes the painting feel like a small round body: a soft shadow that breathes, ears that move a beat behind the head, and spines that settle late. The sliders change depth everywhere on this page.</p>
+    <div class="sliders" id="sliders"></div>
+    <div class="cards" data-group="E"></div>
+  </section>
+
+  <footer class="band foot">
+    <h2>How to send your picks</h2>
+    <p>Tap <b>My picks</b> at the top, then <b>Copy</b>, and paste the line into the Claude chat. If Copy does not work, the line is shown so you can select it.</p>
+    <p class="hint">Design lab only: nothing here is the app. Placeholders (marked) stand in for new art that does not exist yet.</p>
+  </footer>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">My picks</h2>
+    <p id="pickLine" class="pickline"></p>
+    <p id="pickMissing" class="hint"></p>
+    <div class="row"><button type="button" id="copyPicks">Copy</button><button type="button" id="clearPicks" class="quiet">Clear</button><button type="button" id="closeSheet" class="quiet">Close</button></div>
+    <p id="copyMsg" class="hint" aria-live="polite"></p>
+  </div>
+</div>
+
+<script src="model.js"></script>
+<script src="render.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
