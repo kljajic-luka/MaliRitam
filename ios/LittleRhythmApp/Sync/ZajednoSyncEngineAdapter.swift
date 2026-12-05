@@ -63,6 +63,7 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
     var cachedServerRecords: [String: CKRecord] = [:]
     var inFlightOpsByRecordName: [String: [UUID]] = [:]
     var pendingRemoteDataRefresh = false
+    var didApplyRemoteDataInCurrentFetch = false
     var activeZoneParticipantCount: Int?
 
     public init(
@@ -206,19 +207,21 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
             metadata: metadata,
             container: ckContainer
         )
-        let sharedBabyId =
-            ZajednoCloudKitCodec.readSharedBabyId(from: acceptedShare)
-            ?? ZajednoCloudKitCodec.readSharedBabyId(from: metadata.share)
-            ?? UUID()
+        let resolved = try await resolveAcceptedShareAndBabyId(
+            acceptedShare: acceptedShare,
+            metadata: metadata,
+            zoneID: zoneID,
+            container: ckContainer
+        )
         let config = try await syncStore.acceptShare(
             zoneName: zoneID.zoneName,
             ownerName: zoneID.ownerName,
-            sharedBabyId: sharedBabyId,
+            sharedBabyId: resolved.sharedBabyId,
             now: Date()
         )
-        let archived = ZajednoCloudKitCodec.archiveShareSystemFields(acceptedShare)
+        let archived = ZajednoCloudKitCodec.archiveShareSystemFields(resolved.share)
         try? await syncStore.saveShareSystemFieldsData(archived, at: Date())
-        activeZoneParticipantCount = acceptedShare.participants.count
+        activeZoneParticipantCount = resolved.share.participants.count
         await startSyncEngineIfNeeded(for: config, container: ckContainer)
         _ = try? await syncEngine?.fetchChanges(CKSyncEngine.FetchChangesOptions())
         await enqueuePendingRecordChangesIfAny(config: config)
@@ -236,10 +239,16 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
     }
 
     func handleRemotePushFetch() async -> Bool {
+        if syncEngine == nil {
+            await resumeIfPreviouslyEnabled()
+        }
         guard let syncEngine else { return false }
+        didApplyRemoteDataInCurrentFetch = false
         do {
             try await syncEngine.fetchChanges(CKSyncEngine.FetchChangesOptions())
-            return pendingRemoteDataRefresh
+            let didApply = didApplyRemoteDataInCurrentFetch
+            didApplyRemoteDataInCurrentFetch = false
+            return didApply
         } catch {
             ZajednoSyncLog.error("pushFetch", error: error)
             return false

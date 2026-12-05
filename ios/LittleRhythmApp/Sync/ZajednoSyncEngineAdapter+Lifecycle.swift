@@ -141,6 +141,7 @@ extension ZajednoSyncEngineAdapter {
         cachedServerRecords.removeAll()
         inFlightOpsByRecordName.removeAll()
         pendingRemoteDataRefresh = false
+        didApplyRemoteDataInCurrentFetch = false
         activeZoneParticipantCount = nil
     }
 
@@ -155,10 +156,102 @@ extension ZajednoSyncEngineAdapter {
     }
 
     func handleRemoteShareEnded() async {
+        let activeEngine = syncEngine
         resetEngineStateInMemory()
+        await activeEngine?.cancelOperations()
         try? await syncStore.stopSharing(now: Date())
         stateHub.yield(.off)
         await onRemoteDataApplied()
+    }
+
+    func resolveAcceptedShareAndBabyId(
+        acceptedShare: CKShare,
+        metadata: CKShare.Metadata,
+        zoneID: CKRecordZone.ID,
+        container: CKContainer
+    ) async throws -> (share: CKShare, sharedBabyId: UUID) {
+        if let id = ZajednoCloudKitCodec.readSharedBabyId(from: acceptedShare) {
+            return (acceptedShare, id)
+        }
+        if let id = ZajednoCloudKitCodec.readSharedBabyId(from: metadata.share) {
+            return (acceptedShare, id)
+        }
+        let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zoneID)
+        if let fetchedShare = try? await container.sharedCloudDatabase.record(for: shareID) as? CKShare,
+            let id = ZajednoCloudKitCodec.readSharedBabyId(from: fetchedShare)
+        {
+            return (fetchedShare, id)
+        }
+        ZajednoSyncLog.notice("missing_shared_baby_id", reason: "share_metadata")
+        throw ZajednoSyncAdapterError.missingShareMetadata
+    }
+
+    func resolveServerRecordConflict(
+        record: CKRecord,
+        error: CKError,
+        opIds: [UUID],
+        engine: CKSyncEngine,
+        now: Date
+    ) async {
+        let name = record.recordID.recordName
+        guard let serverRecord = error.serverRecord else {
+            try? await syncStore.failBatch(opIds: opIds, at: now)
+            return
+        }
+        cachedServerRecords[name] = serverRecord
+        guard let decoded = ZajednoCloudKitCodec.decodeRecord(serverRecord),
+            let outcome = try? await syncStore.applyRemoteRecords([decoded], now: now)
+        else {
+            try? await syncStore.failBatch(opIds: opIds, at: now)
+            engine.state.add(pendingRecordZoneChanges: [.saveRecord(record.recordID)])
+            return
+        }
+        for change in outcome.changes {
+            remoteChangeHub.yield(change)
+        }
+        if outcome.didMutateLocalData {
+            pendingRemoteDataRefresh = true
+            try? await syncStore.acknowledgeBatch(opIds: opIds, at: now)
+            if !outcome.reuploadRecords.isEmpty, let config = try? await syncStore.loadConfig() {
+                let zoneID = ZajednoCloudKitCodec.zoneID(for: config)
+                let ids = outcome.reuploadRecords.map {
+                    CKSyncEngine.PendingRecordZoneChange.saveRecord(
+                        CKRecord.ID(recordName: $0.recordName, zoneID: zoneID))
+                }
+                engine.state.add(pendingRecordZoneChanges: ids)
+            }
+        } else {
+            try? await syncStore.failBatch(opIds: opIds, at: now)
+            engine.state.add(pendingRecordZoneChanges: [.saveRecord(record.recordID)])
+        }
+    }
+
+    func handleMissingZoneFailure(
+        record: CKRecord,
+        opIds: [UUID],
+        engine: CKSyncEngine,
+        now: Date
+    ) async {
+        let config = try? await syncStore.loadConfig()
+        if config?.role == .participant {
+            await handleRemoteShareEnded()
+        } else if let config {
+            let zone = CKRecordZone(zoneID: ZajednoCloudKitCodec.zoneID(for: config))
+            engine.state.add(pendingDatabaseChanges: [.saveZone(zone)])
+            engine.state.add(pendingRecordZoneChanges: [.saveRecord(record.recordID)])
+            try? await syncStore.requeueBatch(opIds: opIds, at: now)
+        }
+    }
+
+    static func isTransientCloudKitError(_ code: CKError.Code) -> Bool {
+        switch code {
+        case .networkFailure, .networkUnavailable, .requestRateLimited,
+            .serviceUnavailable, .zoneBusy, .notAuthenticated,
+            .accountTemporarilyUnavailable:
+            return true
+        default:
+            return false
+        }
     }
 
     private func loadSavedEngineSerialization() async -> CKSyncEngine.State.Serialization? {

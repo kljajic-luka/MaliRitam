@@ -119,6 +119,21 @@ extension SQLiteEventStore {
         try reapplySidecarSecurityIfFileBacked()
     }
 
+    public func requeueOutboxOps(opIds: [UUID], at now: Date) async throws {
+        guard !opIds.isEmpty else { return }
+        try withTransaction {
+            let query = "UPDATE outbox_ops SET state = 'pending', updated_at_utc = ? WHERE op_id = ?;"
+            for opId in opIds {
+                let statement = try prepare(query)
+                defer { sqlite3_finalize(statement) }
+                try bindDouble(now.timeIntervalSince1970, at: 1, stmt: statement)
+                try bindText(opId.uuidString, at: 2, stmt: statement)
+                try stepDone(statement)
+            }
+        }
+        try reapplySidecarSecurityIfFileBacked()
+    }
+
     public func clearOutboxOps() async throws {
         try withTransaction {
             try executeRaw("DELETE FROM outbox_ops;")

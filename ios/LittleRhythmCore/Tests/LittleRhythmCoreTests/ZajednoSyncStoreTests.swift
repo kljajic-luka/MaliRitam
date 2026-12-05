@@ -156,6 +156,44 @@ struct ZajednoSyncStoreTests {
         let remainingBatches = try await syncStore.preparePendingWireBatches(now: now)
         #expect(remainingBatches.map(\.record.recordName) == [diaperRecordName])
     }
+
+    @Test("Numerous Dnevna nega care ops never starve feed ops, and requeueBatch preserves attemptCount == 0")
+    func careOpsNeverStarveFeedOpsAndRequeueResetsCleanly() async throws {
+        let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let now = SyntheticFixtures.date(in: belgrade, year: 2026, month: 12, day: 5, hour: 14, minute: 0)
+        let clock = FixedClock(now: now, timeZone: belgrade)
+        let store = try SQLiteEventStore(databaseURL: dbURL)
+        let service = EventService(repository: store, clock: clock)
+        let careService = CareTherapyService(repository: store, eventRepository: store, clock: clock)
+        let syncStore = ZajednoSyncStore(store: store)
+        _ = try await syncStore.enableAsOwner(zoneName: "ZajednoSharedV1", ownerName: "Owner", now: now)
+        let seeded = try await syncStore.preparePendingWireBatches(now: now)
+        try await syncStore.acknowledgeBatch(opIds: seeded.flatMap(\.opIds), at: now)
+
+        let item = try await careService.createItem(name: "Kapi", category: .drops, actionVerb: .applying)
+        for _ in 0..<50 {
+            _ = try await careService.logEntry(
+                itemId: item.id,
+                bypassDuplicateGuard: true
+            )
+        }
+        let feedEvent = try await service.logFeed(details: FeedDetails(method: .bottle, volumeMl: 95))
+        let expectedName = ZajednoWireRecord.eventRecordName(eventId: feedEvent.id)
+
+        let peeked = try await syncStore.peekPendingRecordNames(limit: 40)
+        #expect(peeked == [expectedName])
+
+        let batches = try await syncStore.preparePendingWireBatches(limit: 40, now: now)
+        #expect(batches.map(\.record.recordName) == [expectedName])
+
+        let opIds = batches.flatMap(\.opIds)
+        try await syncStore.requeueBatch(opIds: opIds, at: now)
+        let pendingOps = try await store.fetchPendingOutboxOps()
+        #expect(pendingOps.count == opIds.count)
+        #expect(pendingOps.allSatisfy { $0.attemptCount == 0 })
+    }
 }
 
 private extension SQLiteEventStore {

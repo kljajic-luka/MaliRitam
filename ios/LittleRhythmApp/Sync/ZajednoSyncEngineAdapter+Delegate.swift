@@ -33,11 +33,17 @@ extension ZajednoSyncEngineAdapter {
     private func finishFetchCycleIfNeeded() async {
         guard pendingRemoteDataRefresh else { return }
         pendingRemoteDataRefresh = false
+        didApplyRemoteDataInCurrentFetch = true
         await onRemoteDataApplied()
         await broadcastCurrentState()
     }
 
     private func finishSendCycle() async {
+        if pendingRemoteDataRefresh {
+            pendingRemoteDataRefresh = false
+            didApplyRemoteDataInCurrentFetch = true
+            await onRemoteDataApplied()
+        }
         if let config = try? await syncStore.loadConfig() {
             await enqueuePendingRecordChangesIfAny(config: config)
         }
@@ -259,28 +265,19 @@ extension ZajednoSyncEngineAdapter {
 
         switch error.code {
         case .serverRecordChanged:
-            if let serverRecord = error.serverRecord {
-                cachedServerRecords[name] = serverRecord
-                if let decoded = ZajednoCloudKitCodec.decodeRecord(serverRecord) {
-                    _ = try? await syncStore.applyRemoteRecords([decoded], now: now)
-                    pendingRemoteDataRefresh = true
-                }
-            }
-            if !opIds.isEmpty {
-                try? await syncStore.failBatch(opIds: opIds, at: now)
+            await resolveServerRecordConflict(record: record, error: error, opIds: opIds, engine: engine, now: now)
+        case .zoneNotFound, .userDeletedZone:
+            await handleMissingZoneFailure(record: record, opIds: opIds, engine: engine, now: now)
+        case .unknownItem:
+            cachedServerRecords.removeValue(forKey: name)
+            if (try? await syncStore.isEnabled()) == true {
+                try? await syncStore.requeueBatch(opIds: opIds, at: now)
                 engine.state.add(pendingRecordZoneChanges: [.saveRecord(record.recordID)])
             }
-        case .zoneNotFound, .userDeletedZone:
-            let config = try? await syncStore.loadConfig()
-            if config?.role == .participant {
-                await handleRemoteShareEnded()
-            } else if let config {
-                let zone = CKRecordZone(zoneID: ZajednoCloudKitCodec.zoneID(for: config))
-                engine.state.add(pendingDatabaseChanges: [.saveZone(zone)])
-                try? await syncStore.failBatch(opIds: opIds, at: now)
-            }
         default:
-            if !opIds.isEmpty {
+            if ZajednoSyncEngineAdapter.isTransientCloudKitError(error.code) {
+                try? await syncStore.requeueBatch(opIds: opIds, at: now)
+            } else {
                 try? await syncStore.failBatch(opIds: opIds, at: now)
             }
         }

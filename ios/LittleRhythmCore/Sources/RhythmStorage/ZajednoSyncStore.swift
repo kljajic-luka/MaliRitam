@@ -89,7 +89,8 @@ public actor ZajednoSyncStore {
         guard try await isEnabled(), let config = try await loadConfig() else {
             return []
         }
-        let ops = try await store.fetchRetryableOutboxOps(maxAttempts: 8, limit: limit)
+        let scanLimit = max(limit * 10, 500)
+        let ops = try await store.fetchRetryableOutboxOps(maxAttempts: 8, limit: scanLimit)
         let localDeviceId = try await store.loadPreferences().installDeviceId
         var ordered: [String] = []
         var seen = Set<String>()
@@ -106,6 +107,9 @@ public actor ZajednoSyncStore {
             }
             if seen.insert(record.recordName).inserted {
                 ordered.append(record.recordName)
+                if ordered.count >= limit {
+                    break
+                }
             }
         }
         return ordered
@@ -119,7 +123,8 @@ public actor ZajednoSyncStore {
         guard try await isEnabled(), let config = try await loadConfig() else {
             return []
         }
-        let ops = try await store.fetchRetryableOutboxOps(maxAttempts: 8, limit: limit)
+        let scanLimit = max(limit * 10, 500)
+        let ops = try await store.fetchRetryableOutboxOps(maxAttempts: 8, limit: scanLimit)
         guard !ops.isEmpty else { return [] }
 
         let localDeviceId = try await store.loadPreferences().installDeviceId
@@ -127,7 +132,8 @@ public actor ZajednoSyncStore {
             ops: ops,
             config: config,
             localDeviceId: localDeviceId,
-            allowedRecordNames: allowedRecordNames
+            allowedRecordNames: allowedRecordNames,
+            maxRecords: max(1, limit)
         )
         if !collected.ignoredOpIds.isEmpty {
             try await store.acknowledgeOutboxOps(opIds: collected.ignoredOpIds, at: now)
@@ -148,6 +154,10 @@ public actor ZajednoSyncStore {
 
     public func failBatch(opIds: [UUID], at now: Date = Date()) async throws {
         try await store.failOutboxOps(opIds: opIds, at: now)
+    }
+
+    public func requeueBatch(opIds: [UUID], at now: Date = Date()) async throws {
+        try await store.requeueOutboxOps(opIds: opIds, at: now)
     }
 
     public func requeueInFlight(at now: Date = Date()) async throws {
@@ -198,7 +208,8 @@ public actor ZajednoSyncStore {
         ops: [OutboxOp],
         config: ZajednoSyncConfig,
         localDeviceId: String?,
-        allowedRecordNames: Set<String>?
+        allowedRecordNames: Set<String>?,
+        maxRecords: Int
     ) -> CollectedWireBatches {
         var orderedNames: [String] = []
         var latestByName: [String: ZajednoWireRecord] = [:]
@@ -216,6 +227,7 @@ public actor ZajednoSyncStore {
                     continue
                 }
                 if latestByName[record.recordName] == nil {
+                    guard orderedNames.count < maxRecords else { continue }
                     orderedNames.append(record.recordName)
                 }
                 latestByName[record.recordName] = record
