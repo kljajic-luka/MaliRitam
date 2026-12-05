@@ -533,10 +533,14 @@ def _strip_swift(src: str, keep_strings: bool) -> str:
 def check_cloudkit_v1_source(src: str, rel_path: str) -> list[str]:
     cleaned = _strip_swift(src, keep_strings=True)
     found: list[str] = []
-    if CLOUDKIT_IMPORT_RE.search(cleaned):
-        found.append(f"{rel_path}: forbidden v1.0 'import CloudKit' (Apple Guideline 5.1.3(ii) gate)")
+    normalized = rel_path.replace("\\", "/")
+    in_sync_module = normalized.startswith("ios/LittleRhythmApp/Sync/")
+    if CLOUDKIT_IMPORT_RE.search(cleaned) and not in_sync_module:
+        found.append(
+            f"{rel_path}: forbidden 'import CloudKit' outside ios/LittleRhythmApp/Sync/ (Apple Guideline 5.1.3(ii) gate)"
+        )
     if KVS_SYMBOL_RE.search(cleaned):
-        found.append(f"{rel_path}: forbidden v1.0 'NSUbiquitousKeyValueStore' (Apple Guideline 5.1.3(ii) gate)")
+        found.append(f"{rel_path}: forbidden 'NSUbiquitousKeyValueStore' (Apple Guideline 5.1.3(ii) gate)")
     return found
 
 
