@@ -44,11 +44,23 @@ Every data-layer PR must include a written pass/fail/BLOCKED checklist covering 
 4. **File protection & backup flags asserted:** Automated tests or audits explicitly assert `0o700`, `WAL`, `PRAGMA synchronous = FULL`, `FileProtectionType.complete` on primary SQLite (App Support only, never App Group), and per-file `isExcludedFromBackup` flags per `ADR-032`.
 5. **No writes into memory on error:** Confirms database open, migration, write, or spool errors never fall back silently to an in-memory store or discard caregiver entries without surfacing a clear recovery UI.
 
+## Security & Sync Boundary Checklist (CSO Pass — Mandatory for CloudKit, Entitlements, Widgets/App Group, Crypto & Network/AI PRs)
+
+Whenever a PR touches `LittleRhythmApp/Sync/*`, CloudKit/`CKShare`, entitlements, Widgets/Live Activities/App Group, `RhythmBackup`, diagnostics export, or future `v1.2` network/Worker/AI surfaces, run an adversarial threat pass covering all six items:
+
+1. **Explicit allow-list egress (zero Privacy-Vault leak):** Prove every outbound or cross-process payload (`CKRecord`, `WidgetProjection.json`, diagnostics excerpt, share/export card, or future Worker JSON) uses an explicit allow-list — never a deny-list — and has a negative test proving `Dnevna nega` (`'medication'`), private notes, and prohibited PII cannot leave the boundary.
+2. **Auth, revocation & locked-device edges:** Verify `CKShare` revocation/stop-sharing, stale-participant/re-invite handling, `.requiresAuthentication` on Lock Screen intents, and `isProtectedDataAvailable == false` behavior at 3 a.m.
+3. **Fail-closed untrusted input validation:** Verify malformed, oversized, truncated, or future-schema remote/imported payloads (`CKRecord`, `.mrbak`, CSV/JSON) fail closed without crashing, bypassing bounds, or corrupting SQLite.
+4. **File protection & container boundaries:** Confirm any newly written file or container explicitly sets `FileProtectionType` and `isExcludedFromBackup` per `ADR-004`/`ADR-032`, and never stores primary SQLite or private notes in App Group or `UserDefaults`.
+5. **Log & error surface redaction:** Inspect error and catch paths to confirm `os.Logger` marks dynamic IDs, record names, volumes, durations, and dates `privacy: .private` (zero baby names, free-text notes, or `print`/`debugPrint`).
+6. **Privilege & privacy-label integrity:** Confirm zero third-party SDKs, least-privilege entitlements and CI permissions, and honest `PrivacyInfo.xcprivacy` declarations.
+
 ## Output Format (Match Product Owner's Language)
 
 - **Verdict:** `APPROVE` / `APPROVE WITH MINOR NOTES` / `REQUEST CHANGES`
 - **Key invariant & proof:** Observable outcome, full tested SHA, command/test or artifact link, observed result.
 - **Red-to-Green Check:** Confirmed or missing (cite exact test name and file).
 - **Data-Safety Checklist (if data-layer PR):** Explicit pass/BLOCKED line per item 1–5 above.
+- **Security / CSO Checklist (if sync/entitlements/App Group/crypto/network PR):** Explicit pass/FAIL/BLOCKED line per item 1–6 above.
 - **Findings (if any):** File link + concrete risk for a caregiver at 3 a.m. or App Review.
 - **Unverified / Hardware Gate:** Explicit list of `BLOCKED (needs Mac/device)` items.

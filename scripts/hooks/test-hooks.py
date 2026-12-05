@@ -176,6 +176,8 @@ def test_guard_hook() -> int:
         ("claude deny legacy-web Read", json.dumps({"tool_name": "Read", "tool_input": {"file_path": "/repo/legacy-web/package.json"}}), "deny"),
         ("claude deny Bash git push --force", json.dumps({"tool_name": "Bash", "tool_input": {"command": "git push --force origin feat/x"}}), "deny"),
         ("claude allow Bash swift test", json.dumps({"tool_name": "Bash", "tool_input": {"command": "swift test --package-path ios/LittleRhythmCore"}}), "allow"),
+        ("claude ask Edit sensitive project.yml", json.dumps({"tool_name": "Edit", "tool_input": {"file_path": "/repo/ios/project.yml"}}), "ask"),
+        ("antigravity ask write_file Info.plist", json.dumps({"toolCall": {"name": "write_file", "args": {"Path": "/repo/ios/LittleRhythmApp/Info.plist"}}}), "ask"),
     ]
 
     for label, payload, expected in cases:
@@ -196,7 +198,62 @@ def test_guard_hook() -> int:
         ):
             assert run_hook(GUARD, payload)["decision"] == "deny"
 
-    return len(cases) + 2
+    # Opt-in lane freeze tests (env var, repo .git/ dir, worktree gitdir: file, traversal & symlink escape)
+    freeze_tests = 0
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp = Path(tmpdir)
+        repo = tmp / "repo"
+        (repo / ".git").mkdir(parents=True)
+        (repo / "ios/LittleRhythmCore/Sources").mkdir(parents=True)
+        (repo / "ios/LittleRhythmCoreExtra").mkdir(parents=True)
+        (repo / "ios/LittleRhythmApp/Views").mkdir(parents=True)
+
+        core_file = repo / "ios/LittleRhythmCore/Sources/Sync.swift"
+        sibling_prefix_file = repo / "ios/LittleRhythmCoreExtra/Sneaky.swift"
+        app_file = repo / "ios/LittleRhythmApp/Views/HomeView.swift"
+        app_file.write_text("struct HomeView {}\n", encoding="utf-8")
+
+        base_env = {"MALI_RITAM_FREEZE_ROOT": str(repo), "MALI_RITAM_FREEZE_PATHS": ""}
+
+        # 1. Env var freeze: inside allowed (including with repo cwd), outside/sibling/traversal denied, read allowed
+        env_freeze = {**base_env, "MALI_RITAM_FREEZE_PATHS": "ios/LittleRhythmCore"}
+        assert run_hook(GUARD, json.dumps({"toolCall": {"name": "edit_file", "args": {"Path": str(core_file), "cwd": str(repo)}}}), env_freeze)["decision"] == "allow"
+        assert run_hook(GUARD, json.dumps({"tool_name": "Write", "tool_input": {"file_path": str(core_file)}}), env_freeze)["decision"] == "allow"
+        assert run_hook(GUARD, json.dumps({"toolCall": {"name": "edit_file", "args": {"Path": str(app_file)}}}), env_freeze)["decision"] == "deny"
+        assert run_hook(GUARD, json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(sibling_prefix_file)}}), env_freeze)["decision"] == "deny"
+        assert run_hook(GUARD, json.dumps({"toolCall": {"name": "write_file", "args": {"Path": f"{repo}/ios/LittleRhythmCore/../LittleRhythmApp/Views/HomeView.swift"}}}), env_freeze)["decision"] == "deny"
+        assert run_hook(GUARD, json.dumps({"toolCall": {"name": "view_file", "args": {"AbsolutePath": str(app_file)}}}), env_freeze)["decision"] == "allow"
+        # Deny beats ask for sensitive config outside frozen prefix
+        assert run_hook(GUARD, json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(repo / "ios/project.yml")}}), env_freeze)["decision"] == "deny"
+        # Symlink inside frozen dir pointing outside -> denied
+        escape_link = repo / "ios/LittleRhythmCore/Sources/escape.swift"
+        escape_link.symlink_to(app_file)
+        assert run_hook(GUARD, json.dumps({"toolCall": {"name": "edit_file", "args": {"Path": str(escape_link)}}}), env_freeze)["decision"] == "deny"
+        # Invalid '..' entry in freeze config -> fail closed
+        bad_freeze = {**base_env, "MALI_RITAM_FREEZE_PATHS": "../outside"}
+        assert run_hook(GUARD, json.dumps({"toolCall": {"name": "edit_file", "args": {"Path": str(core_file)}}}), bad_freeze)["decision"] == "deny"
+        freeze_tests += 9
+
+        # 2. Normal repo .git/mali-ritam-lane-freeze file (with comments)
+        (repo / ".git/mali-ritam-lane-freeze").write_text("# Lane 1\nios/LittleRhythmCore\n", encoding="utf-8")
+        assert run_hook(GUARD, json.dumps({"toolCall": {"name": "write_file", "args": {"Path": str(core_file)}}}), base_env)["decision"] == "allow"
+        assert run_hook(GUARD, json.dumps({"toolCall": {"name": "write_file", "args": {"Path": str(app_file)}}}), base_env)["decision"] == "deny"
+        freeze_tests += 2
+
+        # 3. Git worktree (.git file with gitdir: pointer)
+        wt = tmp / "worktree-lane2"
+        wt_gitdir = repo / ".git/worktrees/lane2"
+        wt_gitdir.mkdir(parents=True)
+        (wt / "ios/LittleRhythmApp/Views").mkdir(parents=True)
+        (wt / "ios/LittleRhythmCore").mkdir(parents=True)
+        (wt / ".git").write_text(f"gitdir: {wt_gitdir}\n", encoding="utf-8")
+        (wt_gitdir / "mali-ritam-lane-freeze").write_text("ios/LittleRhythmApp/Views\n", encoding="utf-8")
+        wt_env = {"MALI_RITAM_FREEZE_ROOT": str(wt), "MALI_RITAM_FREEZE_PATHS": ""}
+        assert run_hook(GUARD, json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(wt / "ios/LittleRhythmApp/Views/HomeView.swift")}}), wt_env)["decision"] == "allow"
+        assert run_hook(GUARD, json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(wt / "ios/LittleRhythmCore/Sync.swift")}}), wt_env)["decision"] == "deny"
+        freeze_tests += 2
+
+    return len(cases) + 2 + freeze_tests
 
 
 def test_stop_hook() -> int:
