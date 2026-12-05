@@ -632,7 +632,9 @@ def run(src: Path, check_only: bool, mode: str, retire: bool = False) -> int:
         ok = all(best[k]["pass"] for k in CHECKS)
         if not ok:
             failures.append(f"{key}: best take {best['file']} fails a check; regenerate (prompt pack §5)")
-        manifest["clips"][key] = {"spec": spec.__dict__, "best": best,
+        # "id", not "key": gitleaks' generic-api-key rule reads `"key": "<id>"` as a secret.
+        spec_out = {("id" if k == "key" else k): v for k, v in spec.__dict__.items()}
+        manifest["clips"][key] = {"spec": spec_out, "best": best,
                                   "takes": [{"file": r[1]["file"], "score": r[0]} for r in ranked]}
         sheet.append((f"{key} {best['file'].rsplit('_', 1)[-1].split('.')[0]} (day)", [(f, False) for f in canvas]))
         new_bytes += best["bytes"]

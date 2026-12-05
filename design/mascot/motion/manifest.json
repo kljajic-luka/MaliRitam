@@ -26,7 +26,7 @@
   "clips": {
     "K2_wake_stretch": {
       "spec": {
-        "key": "K2_wake_stretch",
+        "id": "K2_wake_stretch",
         "short": "wakestretch",
         "start": "S1",
         "end": "R1",
@@ -164,7 +164,7 @@
     },
     "K3_cuddle": {
       "spec": {
-        "key": "K3_cuddle",
+        "id": "K3_cuddle",
         "short": "cuddle",
         "start": "R1",
         "end": "N1",
