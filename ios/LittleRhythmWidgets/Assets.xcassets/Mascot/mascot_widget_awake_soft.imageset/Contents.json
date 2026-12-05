@@ -1,0 +1,40 @@
+{
+  "images": [
+    {
+      "filename": "mascot_widget_awake_soft@2x.heic",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "mascot_widget_awake_soft@3x.heic",
+      "idiom": "universal",
+      "scale": "3x"
+    },
+    {
+      "filename": "mascot_widget_awake_soft_dark@2x.heic",
+      "idiom": "universal",
+      "scale": "2x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    },
+    {
+      "filename": "mascot_widget_awake_soft_dark@3x.heic",
+      "idiom": "universal",
+      "scale": "3x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

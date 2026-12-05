@@ -218,20 +218,25 @@ Text(entry.line).contentTransition(.opacity)
 
 ### 7.1 Bundle (cap 12 MB = 12,582,912 B, `FD #28`)
 
-Measured on `2026-12-05` (`process_motion_clips.py --check`, real catalog); new-art rows are estimates from re-encoding today's frames at the new sizes and are re-measured by the script on the real takes.
+Measured on `2026-12-05` by `process_motion_clips.py` on the real takes (PR M4; per-item bytes in [`design/mascot/motion/manifest.json`](../../design/mascot/motion/manifest.json)). The estimates this table held before the art existed were within 2%.
 
 | Item | Bytes |
 |---|---|
-| Today: all mascot PNG + HEIC, app + widget catalogs | 9,778,224 |
-| K2 wake-and-stretch, day, 37 × ~30.4 KB (288 px HEIC) | +~1,125,000 |
-| − V4 wake frames it replaces (deleted in PR M4) | −1,248,636 |
-| K3 snuggle, day only, 25 × ~30.4 KB | +~760,000 |
-| N1, N2 pose stills, day + night, 600 px HEIC | +~420,000 |
-| N3 heart sprite, day + night, 64/96 px PNG | +~20,000 |
-| Widget stills × 5 (Any + Dark, HEIC) — wave, reader, awake_soft measured 230,244 | +~385,000 |
-| **Projected total** | **≈ 11.24 MB (≈ 1.34 MB headroom)** |
+| Before M4: all mascot PNG + HEIC, app + widget catalogs | 9,778,224 |
+| − 14 unreferenced Session 11 `mascot_<state>_<day\|night>` PNGs (all but `mascot_resting_*`, removed in M4) | −859,598 |
+| K2 wake-and-stretch (take 1), day, 37 frames, 288 px HEIC | +1,276,131 |
+| K3 snuggle (take 1), day only, 25 frames | +796,003 |
+| N1, N2 pose stills, day + night, 600 px HEIC | +409,518 |
+| N3 heart sprite, day + night, 64/96 px PNG | +34,856 |
+| Widget stills × 5 (Any + Dark, HEIC): cuddle, heart, wave, reader, awake_soft | +381,565 |
+| **After M4** (V4 wake frames still in the catalog) | **11,816,699 (≈ 0.77 MB headroom)** |
+| PR M6: − V4 wake frames, once the player plays K2 (`--retire-replaced`) | −1,248,636 → ≈ 10.57 MB |
 
-New clip frames are **288 px (96 pt @3x)**, not 360 px: the Home hero is 92 pt, so iOS only scales down. If a real take comes in heavier, the levers are, in order: trim K3 to 1.5 s (19 frames); delete the unused legacy `mascot_<state>_<day|night>` PNGs except `mascot_resting_*` (≈ 0.9 MB, only `resting` is referenced).
+**Why V4 stays until M6** (changed from the original plan, which deleted it in M4): today's player plays V4 by name, and `MascotClipPlayer.isAvailable` skips a clip whose frames are missing, so deleting V4 before M6 would turn the day wake into a hard cut in any build made in between. M4 spent the second lever below instead.
+
+New clip frames are **288 px (96 pt @3x)**, not 360 px: the Home hero is 92 pt, so iOS only scales down. Levers if a later take comes in heavier, in order: trim K3 to 1.5 s (19 frames); ~~delete the unused legacy PNGs~~ (spent in M4).
+
+**K3 edge fade.** In both K3 takes the blanket slides in from the lower right, past the edge of the rig canvas. The Home hero has no frame, so the canvas edge would slice the blanket with a straight line for about 0.25 s (take 1) or 0.8 s (take 2). The pipeline fades art outside the start/end silhouettes (grown by 2.5%) to clear over the outer 7% of the canvas (`edge_fade`, K3 only), and every clip must pass the edge-cut check (no opaque run longer than 1% of the side on the outermost row or column). A 10% fade was tried first and ghosted the reaching paw.
 
 ### 7.2 Memory (gate: animated − Reduce Motion peak ≤ 12 MB, `XCTMemoryMetric`, Codemagic `09-mascot-memory`)
 
@@ -256,9 +261,9 @@ Each PR: one goal, ≤ 450 net Swift LOC, files ≤ 300 lines (≤ 400 hard), re
 | **M1** Core | `MascotLife` in `RhythmDomain`: breath track (§3.1), behaviour bag (A3 day / A2 night), tilt spring, dream schedule (B2), reactions D2/H2/T3/night-tap, `MascotRigFrame` (all §3.2 uniforms + eyes, ears, blush, shadow). Pure, seeded, injected clock. | `MascotLife.swift`, `MascotReactions.swift`, `MascotLifeTests.swift` | `@Test`s: breath continuity and shape; jitter and sigh cadence bounds; bag never repeats before empty; night uses A2 and × 0.6 / × 1.3 / × 1.6; spring overshoot < 8%; reaction lengths (1.5 / 2.0 / 0.7 s); Reduce Motion → rest frame; same seed → same frames; uniform clamps (§3.2); no ear twitch at night. **`ADR-024` §7.9 amendment** (night idle set) in `ios/DECISIONS.md`. |
 | **M2** Body | `MascotLivingBody.metal` (replaces `MascotBellyBreath.metal`), `MascotRigView` wiring, contact shadow, ear depth; Reduce Motion still. | `MascotLivingBody.metal`, `MascotRigView.swift`, `MascotShadow.swift` | Simulator screenshots Day/Night/Reduce Motion; memory journey ≤ 12 MB; identity check: all-zero uniforms render pixel-identical to the R1 still. |
 | **M3** Reactions | D2 on log commit (replaces witness), T3 on tap with the existing purr, H2 on `ZajednoRemoteChange.hugReceived` (needs Zajedno merged) with the N3 sprite (H2 falls back to happy eyes + blush until N3 exists). | `MascotView.swift`, `HomeHeroCard.swift`, new `MascotReactionsView.swift` (keeps both under 300 lines) | UI test: tap → one purr, no second haptic; hug → no haptic; logging is never delayed (2-tap). |
-| **M4** Art intake | After the Product Owner delivers the Veo/Flow art: `process_motion_clips.py` → N1, N2, N3, K2, K3, widget stills; delete V4 wake frames; **`ADR-034` amendment (12 MB)** in `ios/DECISIONS.md`; `design/mascot/motion/manifest.json`. | asset catalogs, `DECISIONS.md` | Script `PASS` (start/end match, flicker, fringe, budget); contact sheet; founder visual approval. |
+| **M4** Art intake | After the Product Owner delivers the Veo/Flow art: `process_motion_clips.py` → N1, N2, N3, K2, K3, widget stills; remove the 14 unreferenced legacy PNGs (V4 wake frames stay until M6, §7.1); **`ADR-034` amendment (12 MB)** in `ios/DECISIONS.md`; `design/mascot/motion/manifest.json` + `contact_sheet.jpg`. | asset catalogs, `DECISIONS.md` | Script `PASS` (start/end match, edge cut, boil on holds + lighting flicker, fringe, budget); contact sheet; founder visual approval. |
 | **M5** Widgets | §5: state → still mapping, `.blurReplace`, time-of-day and partner states, boundary entries, tinted reuse; `WidgetProjection` fields `activeFeedStartedAtUtc` and `lastHugReceivedUtc` with sanitization tests. | `LedgerWidgetSupport.swift`, `LedgerWidgetPresentation.swift`, widget layouts | `verify-caregiver-journeys` (widgets), Simulator widget timeline screenshots per state, Reduce Motion → opacity. |
-| **M6** Clips | `MascotClipPlayer`: 288 px frames as ImageIO data sets (§7.2), 3-frame prefetch window, K2 on day sleep stop, K3 on day feed start then hold N1 (night and Reduce Motion: crossfades). | `MascotClipPlayer.swift`, `MascotClip.swift` (Core contract + tests) | Memory journey; clip lands on its still (no size pop) at 1× and 0.25× speed in Simulator. |
+| **M6** Clips | `MascotClipPlayer`: 288 px frames as ImageIO data sets (§7.2; M4 writes them as `.imageset` like today's clips, so M6 moves `mascot_clip_wakestretch_*` / `mascot_clip_cuddle_*` to data sets), 3-frame prefetch window, K2 on day sleep stop, K3 on day feed start then hold N1 (night and Reduce Motion: crossfades); then `process_motion_clips.py --retire-replaced` deletes the V4 wake frames. | `MascotClipPlayer.swift`, `MascotClip.swift` (Core contract + tests), asset catalog | Memory journey; clip lands on its still (no size pop) at 1× and 0.25× speed in Simulator. |
 
 ## 9. Acceptance (founder iPhone pass after M6)
 

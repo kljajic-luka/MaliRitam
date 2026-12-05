@@ -64,7 +64,7 @@ All decisions are **pending the founder's visual approval on iPhone**. A rejecte
 6. **Export.** The script downscales with premultiplied alpha and writes PNGs for the rig layers. Clip frames and pose stills are HEIC with alpha (R4b).
 7. **Clips (R4b).** Every pixel within **2 units** of `#FF00FF` is background (H.264 decodes the field as `#FF00FE`); the rest goes through the same key. The script fits the clip camera to R1, takes every second frame plus the last one (12 fps "on twos"), writes HEIC with alpha, and re-checks the magenta fringe on the **decoded** HEIC (the default 4:2:0 chroma brought the fringe back, so frames use 4:4:4).
 8. **Pose stills (R4b).** P1, P2 and R8 go through the same key, are checked against R1 (floor and centre drift, and no detached props dropped by the key), night-graded, and written as one `@3x` HEIC each. The fringe check runs on the decoded HEIC.
-9. **Self-checks.** Alignment; magenta fringe on the edge pixels of every `@3x` layer, both as a layer and composited on `#FFF7EE` and `#101413`; and the budget (all mascot PNG and HEIC files in the app and the widget extension ≤ 10 MB; about 9.8 MB after R4b).
+9. **Self-checks.** Alignment; magenta fringe on the edge pixels of every `@3x` layer, both as a layer and composited on `#FFF7EE` and `#101413`; and the budget (all mascot PNG and HEIC files in the app and the widget extension ≤ 10 MB at the time; about 9.8 MB after R4b. The cap is 12 MB since `FD #28` / the `ADR-034` amendment in PR M4, see [`../motion/manifest.json`](../motion/manifest.json)).
 
 ## Extension assets (for Sessions R3 and R8)
 
