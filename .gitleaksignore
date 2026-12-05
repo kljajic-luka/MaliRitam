@@ -2,5 +2,7 @@
 43c9773ae7c12a253c325cb526c80dcd21c0b49d:docs/HANDOFF.md:generic-api-key:27
 # The first draft of this file quoted that prose on line 1 (branch-only commit, dropped by the squash merge).
 59dc5331b8a2da2b870b7a2b7db26b535dd58b5f:.gitleaksignore:generic-api-key:1
-# False positive: the clip id field ("key": "K2_wake_stretch") in the motion manifest of a PR #156 branch commit; renamed to "id" in the next commit, dropped by the squash merge.
+# False positive: the clip id field of the motion manifest in a PR #156 branch commit (renamed to id later; dropped by the squash merge).
 4fcd087e7c1ff73a7d4d380f8074957da03dad58:design/mascot/motion/manifest.json:generic-api-key:29
+# The first draft of the comment above quoted that field (PR #156 branch-only commit, dropped by the squash merge).
+d71ffc2a983fe87c83dcdecffad25c8f1a12809b:.gitleaksignore:generic-api-key:5
