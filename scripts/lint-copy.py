@@ -203,6 +203,7 @@ def main() -> int:
     check_home_copy_consistency(ios_root, repo_root, strings, violations)
     check_night_polish_guards(ios_root, repo_root, violations)
     check_feed_side_fact_badge(ios_root, repo_root, violations)
+    check_weekly_change_copy_and_neutrality(ios_root, repo_root, violations)
 
     if violations:
         for v in violations:
@@ -955,6 +956,34 @@ def check_feed_side_fact_badge(ios_root: Path, repo_root: Path, violations: list
             violations.append(f"{rel}: must not pass isSuggested or feedNextSideBadge")
         if "lastRecordedSingleBreastSide" not in code:
             violations.append(f"{rel}: FeedNursingTimerSection must bind badge state to store.lastRecordedSingleBreastSide")
+
+
+def check_weekly_change_copy_and_neutrality(ios_root: Path, repo_root: Path, violations: list[str]) -> None:
+    """FD #27 D21 / spec §4: Weekly Change copy stays strictly neutral and ships required suppressed/footer copy."""
+    l10n_weekly = ios_root / "LittleRhythmApp/Design/L10n+WeeklyChange.swift"
+    if not l10n_weekly.exists():
+        violations.append("Missing ios/LittleRhythmApp/Design/L10n+WeeklyChange.swift")
+    else:
+        rel = l10n_weekly.relative_to(repo_root)
+        src = l10n_weekly.read_text(encoding="utf-8")
+        for required in (
+            "Nema dovoljno uporedivih noći za poređenje ove dve nedelje.",
+            "Prikazano je samo ono što je zabeleženo.",
+            "Showing only what's been recorded.",
+        ):
+            if required not in src:
+                violations.append(f"{rel}: missing required spec §4 copy '{required}'")
+
+    domain_dir = ios_root / "LittleRhythmCore/Sources/RhythmDomain"
+    directional_re = re.compile(r"\b(?:better|worse|improvement|regression|trendDirection|score)\b", re.I)
+    for path in sorted(domain_dir.glob("WeeklyChange*.swift")):
+        rel = path.relative_to(repo_root)
+        code = _strip_swift(path.read_text(encoding="utf-8"), keep_strings=False)
+        match = directional_re.search(code)
+        if match:
+            violations.append(
+                f"{rel}: directional/judgment identifier '{match.group(0)}' violates FD #27 D21 neutrality"
+            )
 
 
 if __name__ == "__main__":

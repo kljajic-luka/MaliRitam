@@ -86,6 +86,7 @@ public final class AppStore {
 
     public var selectedTab: RootTab = .home
     public var focusedScienceArticleId: ScienceArticleID? = nil
+    public var pendingOpenWeeklyCompare: Bool = false
 
     public private(set) var preferences: UserPreferences
     public private(set) var babyProfile: BabyProfile
@@ -1462,6 +1463,7 @@ public final class AppStore {
             DiagnosticsManager.shared.storage.info("All local data erased")
             selectedTab = .home
             focusedScienceArticleId = nil
+            pendingOpenWeeklyCompare = false
             historyFilter = .all
             dismissUndoBanner()
             await reloadAll()

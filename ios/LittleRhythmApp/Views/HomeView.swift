@@ -127,6 +127,7 @@ public struct HomeView: View {
                         store: store, palette: palette, now: now, timeZone: timeZone, locale: locale
                     )
                     .homeAppearStagger(index: 2, isVisible: hasAppeared)
+                    WeeklyChangeHomeSlot(store: store, palette: palette, now: now, timeZone: timeZone)
                     NotebookHairlineDivider(palette: palette).padding(.vertical, NotebookSpacing.xs)
                         .homeAppearStagger(index: 3, isVisible: hasAppeared)
                     companionSections(now: now, timeZone: timeZone, locale: locale)
