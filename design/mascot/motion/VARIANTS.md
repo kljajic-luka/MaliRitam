@@ -1,6 +1,7 @@
 # Living hedgehog: motion variant catalogue (lab source of truth)
 
 > Session: [`docs/plans/2026-12-05-hedgehog-motion-design-session.md`](../../../docs/plans/2026-12-05-hedgehog-motion-design-session.md) (decisions M1–M10). Founder answers at checkpoint 1 (`2026-12-05`): all five moment groups A–E; **new blanket-cuddle still** for the feeding pose (placeholder until the art exists); mascot bundle cap **raised to 12 MB** (amends `ADR-034`'s 10 MB, recorded as `FD #28`); **shader warp now**, painted head/spine plates optional.
+> **Founder picks (checkpoint 2–3, `2026-12-05`):** `A3 B2 C2 D2 H2 T3 E2 s0.15 w0.30 b0.014 sp0.006 l0.08`; A3 by day with the **A2 bag at night**; **spines move only in reactions** (E2 for the always-on breath; the T3 and D2 ripples stay); new art = N1, N2, N3 stills + K2, K3 clips. The final per-moment recipes live in the spec below.
 > The lab ([`lab/`](lab/)) implements every formula here exactly, so that what the Product Owner picks on the phone is what the Swift session builds. The final choice per moment lives in [`docs/design/2026-12-05-living-hedgehog-motion-spec.md`](../../../docs/design/2026-12-05-living-hedgehog-motion-spec.md).
 
 All coordinates are **unit coordinates of the 200 pt rig canvas** (`0…1`, y down), from `design/mascot/build1/manifest.json` → `rig`. Times are seconds. Angles are degrees, positive = clockwise on screen.
@@ -13,10 +14,10 @@ All coordinates are **unit coordinates of the 200 pt rig canvas** (`0…1`, y do
 |---|---|---|
 | `floorY` | `0.9574` | `rig.floor_y` |
 | Body pivot `P` (weight shift, tilt) | `(0.60, 0.9574)` | `MascotRigView` head-tilt anchor |
-| Head pivot `H` (head tilt, look up) | `(0.62, 0.62)` (neck, above the paws) | new; tune in lab |
+| Head pivot `H` (head tilt, look up) | `(0.62, 0.60)` (neck, above the paws) | new; placed by eye in the lab |
 | Ear pivots | left `(0.4706, 0.3443)`, right `(0.7779, 0.3193)` | `rig.ear_pivots_unit` |
 | Eye centres | left `(0.5716, 0.4247)`, right `(0.7623, 0.4179)` | `rig.eye_centres_unit` |
-| Nose `N` | `(0.735, 0.475)` | new; tune in lab |
+| Nose `N` | awake `(0.735, 0.475)`, sleeping `(0.735, 0.57)` | new; placed by eye in the lab |
 | Cheeks (blush) | `(0.54, 0.47)`, `(0.78, 0.455)`; ellipse `0.08 × 0.045`, blur `0.012`, `#E8957E` | `MascotRigView` |
 | Belly (awake) | centre `(0.63, 0.70)`, radius `(0.20, 0.19)` | `MascotRigView` |
 | Body (sleep ball) | centre `(0.52, 0.55)`, radius `(0.40, 0.40)` | `MascotRigView` |

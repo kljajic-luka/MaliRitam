@@ -73,7 +73,9 @@ const t0 = performance.now();
 const now = () => (performance.now() - t0) / 1000;
 const dpr = Math.min(3, window.devicePixelRatio || 1);
 const px = (css) => Math.min(400, Math.round(css * dpr));
-const depth = (flags) => ({ shadowOn: true, earsOn: true, spineOn: true, ...flags, shadowA: S.sl.shadowA, shadowW: S.sl.shadowW, swell: S.sl.swell, spine: S.sl.spine, lag: S.sl.lag });
+// Cards without their own depth flags follow the E pick (FD #28 picked E2: spines move only in reactions).
+const pickedDepth = () => (CARDS.E.find((c) => c.code === (S.picks.E || 'E3')) || CARDS.E[2]).depth;
+const depth = (flags) => ({ ...pickedDepth(), ...flags, shadowA: S.sl.shadowA, shadowW: S.sl.shadowW, swell: S.sl.swell, spine: S.sl.spine, lag: S.sl.lag });
 
 // ---------- living tiles
 const tiles = [];

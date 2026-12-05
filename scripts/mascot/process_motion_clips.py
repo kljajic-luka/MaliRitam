@@ -8,8 +8,8 @@ chosen ones as HEIC-with-alpha imagesets on the SAME 200 pt rig canvas as today'
 
     pip install pillow-heif   # dev machine only; ffmpeg/ffprobe must be on PATH
     git fetch origin art/motion-raw
-    mkdir -p /tmp/motion-raw && git archive origin/art/motion-raw design/mascot/incoming/motion \\
-        | tar -x --strip-components=4 -C /tmp/motion-raw
+    mkdir -p /tmp/motion-raw && git archive origin/art/motion-raw design/mascot/incoming \\
+        | tar -x --strip-components=3 -C /tmp/motion-raw
     python3 scripts/mascot/process_motion_clips.py --src /tmp/motion-raw --check   # score takes only
     python3 scripts/mascot/process_motion_clips.py --src /tmp/motion-raw           # write the best takes
 
@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import io
 import json
 import sys
 from dataclasses import dataclass
@@ -70,17 +71,27 @@ class ClipSpec:
     end: str  # still id at the last frame
     appearances: tuple[str, ...]
     fps_out: int  # 12 = on twos (storybook), 24 = on ones
+    duration_s: float  # target length: Veo/Flow takes are ~8 s of slow action, retimed evenly
     replaces: str | None = None  # catalog clip it supersedes (its bytes leave the budget)
 
 
 CLIPS = {
-    "K2_wake_stretch": ClipSpec("K2_wake_stretch", "wakestretch", "S1", "R1", ("day",), 12, "wake"),
-    "K4_heart": ClipSpec("K4_heart", "heart", "R1", "N2", ("day", "night"), 12),
-    "K3_cuddle": ClipSpec("K3_cuddle", "cuddle", "R1", "N1", ("day", "night"), 12),  # optional
+    "K2_wake_stretch": ClipSpec("K2_wake_stretch", "wakestretch", "S1", "R1", ("day",), 12, 3.0, "wake"),
+    "K3_cuddle": ClipSpec("K3_cuddle", "cuddle", "R1", "N1", ("day", "night"), 12, 2.0),
 }
-# New still id -> catalog pose name.
+# New pose stills on the rig canvas: id -> catalog pose name.
 STILLS = {"N1": "cuddle", "N2": "heart"}
+SPRITE = ("N3", "mascot_sprite_heart", 32)  # id, catalog name, point size (H2 rising heart)
 REF_STILLS = {"R1": "mascot_rig_idle_day", "S1": "mascot_rig_sleep_day"}
+# Widget state stills (spec §5): name -> source (catalog pose, or rig composite with an eye patch).
+WIDGET_STILLS = {
+    "mascot_widget_cuddle": ("pose", "cuddle"),
+    "mascot_widget_heart": ("pose", "heart"),
+    "mascot_widget_wave": ("pose", "wave"),
+    "mascot_widget_reader": ("pose", "reader"),
+    "mascot_widget_awake_soft": ("rig", "eyes_half"),
+}
+WIDGET_HEIC_QUALITY = 78
 SITTING = {"R1", "N1", "N2"}
 
 
@@ -106,7 +117,7 @@ def b1_heif() -> None:
 
 
 def takes(src: Path, key: str, ext: str) -> list[Path]:
-    """K4_heart_take1.mp4, K4_heart_take2.mov ... or a single K4_heart.mp4."""
+    """K3_cuddle_take1.mp4, K3_cuddle_take2.mov ... or a single K3_cuddle.mp4 (N1.png for stills)."""
     found = sorted(p for p in src.glob(f"{key}*") if p.suffix.lower() in ext.split("|"))
     return found
 
@@ -179,8 +190,13 @@ def to_canvas(rgba: np.ndarray, fit: dict, px: int, ref_px: int) -> np.ndarray:
 
 # ---------------------------------------------------------------- 3. frame rate
 
-def frame_indices(n: int, src_fps: float, fps_out: int) -> list[int]:
-    """fps_out 12 = on twos; 24 = on ones. Always keeps the last frame (lands on the still)."""
+def frame_indices(n: int, src_fps: float, fps_out: int, duration_s: float | None = None) -> list[int]:
+    """Source frames to keep. Without a duration: 12 = on twos, 24 = on ones. With a duration
+    (Veo/Flow: ~8 s of slow action): retime evenly to round(duration * fps_out) + 1 frames.
+    Always keeps the first and last frame (the clip starts and lands on its stills)."""
+    if duration_s is not None:
+        count = min(n, int(round(duration_s * fps_out)) + 1)
+        return sorted({int(round(i * (n - 1) / max(count - 1, 1))) for i in range(count)})
     step = max(int(round(src_fps / fps_out)), 1)
     return sorted(set(range(0, n, step)) | {n - 1})
 
@@ -229,8 +245,14 @@ def score(report: dict) -> float:
 
 # ---------------------------------------------------------------- budget
 
-def budget_report(new_bytes: int, replaced_bytes: int, px: int, prefetch: int = PREFETCH_FRAMES) -> dict:
-    current = b1.tree_bytes(b1.APP_CATALOG / "Mascot") + b1.tree_bytes(b1.WIDGET_DIR)
+def catalog_total() -> int:
+    """Every mascot PNG/HEIC in the app and widget catalogs (as process_build1_art.py counts)."""
+    return b1.tree_bytes(b1.APP_CATALOG / "Mascot") + b1.tree_bytes(b1.WIDGET_DIR)
+
+
+def budget_report(current: int, new_bytes: int, replaced_bytes: int, px: int,
+                  prefetch: int = PREFETCH_FRAMES) -> dict:
+    """current = catalog bytes measured BEFORE this run wrote anything."""
     projected = current - replaced_bytes + new_bytes
     frame_mb = px * px * 4 / 1e6
     return {"current_bytes": current, "new_bytes": new_bytes, "replaced_bytes": replaced_bytes,
@@ -249,7 +271,7 @@ def catalog_bytes(short: str) -> int:
 
 def process_take(path: Path, spec: ClipSpec, mode: str, refs: dict[str, np.ndarray]) -> tuple[dict, list]:
     frames, fps = b1.decode_clip(path)
-    idx = frame_indices(len(frames), fps, spec.fps_out)
+    idx = frame_indices(len(frames), fps, spec.fps_out, spec.duration_s)
     keyed, border = [], []
     for i in idx:
         k, frac = key_frame(frames[i].astype(np.float64) / 255.0, mode)
@@ -280,6 +302,7 @@ def process_take(path: Path, spec: ClipSpec, mode: str, refs: dict[str, np.ndarr
 
 
 def encode(canvas: list[np.ndarray], spec: ClipSpec, report: dict, write: bool) -> int:
+    b1_heif()
     total, worst = 0, 0.0
     for tod in spec.appearances:
         for n, rgba in enumerate(canvas):
@@ -294,9 +317,29 @@ def encode(canvas: list[np.ndarray], spec: ClipSpec, report: dict, write: bool) 
     return total
 
 
-def process_still(path: Path, sid: str, r1: np.ndarray, write: bool) -> dict:
-    """N-still (2048 magenta) -> rig canvas via crop_2048 -> day + night @3x HEIC pose."""
-    rgb = b1.load_rgb(path)
+def plate_to_2048(rgb: np.ndarray) -> np.ndarray:
+    """Frame plates (design/mascot/motion/frames/) are the 2048 still scaled to the frame height
+    and centred on a 16:9 magenta field; undo that so a 16:9 still edit lands on the 2048 grid."""
+    h, w = rgb.shape[:2]
+    if h == w:
+        return rgb
+    img = b1.to_image(rgb).resize((round(w * 2048 / h), 2048), Image.LANCZOS)
+    x0 = (img.width - 2048) // 2
+    return np.asarray(img.crop((x0, 0, x0 + 2048, 2048)), dtype=np.float64) / 255.0
+
+
+def make_plate(rgb2048: np.ndarray, size: tuple[int, int] = (1920, 1080)) -> Image.Image:
+    """A 2048 magenta still -> 16:9 Flow first/last-frame plate (still scaled to the height)."""
+    w, h = size
+    field = Image.new("RGB", size, (255, 0, 255))
+    field.paste(b1.to_image(rgb2048).resize((h, h), Image.LANCZOS), ((w - h) // 2, 0))
+    return field
+
+
+def process_still(path: Path, sid: str, r1: np.ndarray, write: bool) -> tuple[dict, np.ndarray]:
+    """N-still (2048 square, or a 16:9 edit of a frame plate) -> rig canvas via crop_2048 ->
+    day + night @3x HEIC pose."""
+    rgb = plate_to_2048(b1.load_rgb(path))
     keyed, frac = key_frame(rgb, "magenta")
     box = tuple(json.loads((b1.DESIGN_DIR / "manifest.json").read_text())["rig"]["crop_2048"])
     canvas = np.asarray(b1.resize_premultiplied(b1.crop(keyed, box), POSE_PX), dtype=np.float64) / 255.0
@@ -313,13 +356,85 @@ def process_still(path: Path, sid: str, r1: np.ndarray, write: bool) -> dict:
         out["bytes"] += len(blob)
         if write:
             b1.write_heic_imageset(POSE_DIR, f"mascot_pose_{STILLS[sid]}_{tod}", blob)
+    return out, canvas
+
+
+def process_sprite(path: Path, write: bool) -> dict:
+    """N3 tiny heart (2048 magenta, centred) -> trimmed, padded square, day + night @2x/@3x PNG."""
+    keyed, frac = key_frame(b1.load_rgb(path), "magenta")
+    x0, y0, x1, y1 = b1.bbox(keyed[..., 3])
+    side = int(max(x1 - x0, y1 - y0) * 1.12)
+    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    square = b1.crop(keyed, (cx - side // 2, cy - side // 2, cx - side // 2 + side, cy - side // 2 + side))
+    sid, name, pt = SPRITE
+    out = {"file": path.name, "sha256": b1.sha256(path), "border_bg": round(frac, 4), "pt": pt,
+           "pass": frac >= MIN_BORDER_BG, "bytes": 0}
+    for tod in ("day", "night"):
+        data = b1.night_grade(square) if tod == "night" else square
+        out["pass"] &= b1.fringe_report(b1.resize_premultiplied(data, pt * 3))["pass"]
+        for px in (pt * 2, pt * 3):
+            buf = io.BytesIO()
+            b1.resize_premultiplied(data, px).save(buf, "PNG", optimize=True)
+            out["bytes"] += len(buf.getvalue())
+        if write:
+            b1.write_imageset(RIG_DIR, f"{name}_{tod}", {"any": data}, (pt * 2, pt * 3))
     return out
+
+
+def rig_composite(eyes: str, tod: str) -> np.ndarray:
+    """base + ears + one eye patch, as the app composes them (no warp)."""
+    layers = []
+    for part in ("base", "ear_left", "ear_right", eyes):
+        name = f"mascot_rig_{part}_{tod}"
+        img = Image.open(RIG_DIR / f"{name}.imageset/{name}@3x.png").convert("RGBA")
+        layers.append(np.asarray(img, dtype=np.float64) / 255.0)
+    return b1.composite(layers)
+
+
+def widget_stills(write: bool) -> dict:
+    """Widget state stills as HEIC (PNG would cost ~3x and break the 12 MB cap): Any + Dark,
+    @2x 160 px / @3x 240 px, into the widget extension's own catalog (it cannot read the app's)."""
+    b1_heif()
+    report: dict = {}
+    for name, (kind, part) in WIDGET_STILLS.items():
+        variants = {}
+        for tod in ("day", "night"):
+            if kind == "rig":
+                variants[tod] = rig_composite(part, tod)
+            else:
+                src = POSE_DIR / f"mascot_pose_{part}_{tod}.imageset/mascot_pose_{part}_{tod}.heic"
+                if not src.exists():
+                    break
+                variants[tod] = np.asarray(Image.open(src).convert("RGBA"), dtype=np.float64) / 255.0
+        if len(variants) < 2:
+            report[name] = {"skipped": "pose still not processed yet"}
+            continue
+        iset, images, total, ok = b1.WIDGET_DIR / f"{name}.imageset", [], 0, True
+        for appearance, tod in (("any", "day"), ("dark", "night")):
+            for scale, px in zip(("2x", "3x"), b1.WIDGET_PX):
+                img = b1.resize_premultiplied(variants[tod], px)
+                blob, fr, _ = b1.encode_heic(np.asarray(img, dtype=np.float64) / 255.0, WIDGET_HEIC_QUALITY)
+                ok &= fr["pass"]
+                total += len(blob)
+                fname = f"{name}{'' if appearance == 'any' else '_dark'}@{scale}.heic"
+                entry: dict = {"filename": fname, "idiom": "universal", "scale": scale}
+                if appearance == "dark":
+                    entry["appearances"] = [{"appearance": "luminosity", "value": "dark"}]
+                images.append(entry)
+                if write:
+                    iset.mkdir(parents=True, exist_ok=True)
+                    (iset / fname).write_bytes(blob)
+        if write:
+            b1.write_json(iset / "Contents.json", b1.contents(images))
+        report[name] = {"bytes": total, "pass": ok}
+    return report
 
 
 # ---------------------------------------------------------------- run
 
 def run(src: Path, check_only: bool, mode: str) -> int:
     b1_heif()
+    baseline = catalog_total()
     refs = {s: load_ref(s, POSE_PX) for s in REF_STILLS}
     manifest: dict = {"tool": "process_motion_clips.py", "date": dt.date.today().isoformat(),
                       "decision": "FD #28", "clip_px": NEW_CLIP_PX, "stills": {}, "clips": {}}
@@ -329,11 +444,15 @@ def run(src: Path, check_only: bool, mode: str) -> int:
         if not found:
             print(f"SKIP [{sid}]: no still in {src}")
             continue
-        manifest["stills"][sid] = rep = process_still(found[0], sid, refs["R1"], write=not check_only)
+        rep, refs[sid] = process_still(found[0], sid, refs["R1"], write=not check_only)
+        manifest["stills"][sid] = rep
         if not rep["pass"]:
             failures.append(f"{sid}: {rep}")
-        if not check_only or (POSE_DIR / f"mascot_pose_{STILLS[sid]}_day.imageset").exists():
-            refs[sid] = load_ref(sid, POSE_PX)
+    sprite = takes(src, SPRITE[0], ".png")
+    if sprite:
+        manifest["sprite"] = rep = process_sprite(sprite[0], write=not check_only)
+        if not rep["pass"]:
+            failures.append(f"{SPRITE[0]}: {rep}")
     new_bytes = replaced = 0
     for key, spec in CLIPS.items():
         found = takes(src, key, ".mp4|.mov")
@@ -360,8 +479,11 @@ def run(src: Path, check_only: bool, mode: str) -> int:
                                   "takes": [{"file": r[1]["file"], "score": r[0]} for r in ranked]}
         new_bytes += best["bytes"]
         replaced += catalog_bytes(spec.replaces) if spec.replaces else 0
-    new_bytes += sum(s["bytes"] for s in manifest["stills"].values())
-    manifest["budget"] = budget = budget_report(new_bytes, replaced, NEW_CLIP_PX)
+    new_bytes += sum(s["bytes"] for s in manifest["stills"].values()) + manifest.get("sprite", {}).get("bytes", 0)
+    manifest["widget_stills"] = widgets = widget_stills(write=not check_only)
+    new_bytes += sum(w.get("bytes", 0) for w in widgets.values())
+    failures += [f"widget still {n}: fringe" for n, w in widgets.items() if w.get("pass") is False]
+    manifest["budget"] = budget = budget_report(baseline, new_bytes, replaced, NEW_CLIP_PX)
     if not budget["pass"]:
         failures.append(f"budget: {budget}")
     if not check_only:
@@ -373,12 +495,32 @@ def run(src: Path, check_only: bool, mode: str) -> int:
     return 1 if failures else 0
 
 
+PLATES_DIR = MOTION_DIR / "frames"
+
+
+def write_plates(src: Path) -> int:
+    """R1/S1 originals (art/build1-raw) -> 16:9 first/last-frame plates for Flow (JPEG q95)."""
+    PLATES_DIR.mkdir(parents=True, exist_ok=True)
+    for sid in ("R1", "S1"):
+        path = src / f"{sid}.png"
+        if not path.exists():
+            print(f"FAIL [plates]: missing {path}")
+            return 1
+        out = PLATES_DIR / f"{sid}_plate_16x9.jpg"
+        make_plate(b1.load_rgb(path)).save(out, "JPEG", quality=95, subsampling=0)
+        print(f"wrote {out.relative_to(REPO)} ({out.stat().st_size // 1024} KB)")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--src", type=Path, required=True, help="folder with K*/N* raw takes")
+    ap.add_argument("--src", type=Path, required=True, help="folder with K*/N* raw takes (or R1/S1 for --plates)")
+    ap.add_argument("--plates", action="store_true", help="write the 16:9 Flow frame plates from R1/S1")
     ap.add_argument("--check", action="store_true", help="score and check only; write nothing")
     ap.add_argument("--key", choices=("magenta", "green"), default="magenta")
     args = ap.parse_args()
+    if args.plates:
+        return write_plates(args.src)
     return run(args.src, args.check, args.key)
 
 

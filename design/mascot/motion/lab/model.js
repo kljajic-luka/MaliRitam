@@ -155,7 +155,10 @@ const M = (() => {
     trigger(name, t, ctx) { this.react = { name, t0: t, ctx }; if (name === 'TN') this.breath.slowUntil = t + 6; }
     nextBehaviour(t) { this.behNext = t; }
     pickBehaviour(night) {
-      if (!this.bag.length) { this.bag = BAGS[this.v.bag].slice(); for (let i = this.bag.length - 1; i > 0; i--) { const j = Math.floor(this.r() * (i + 1)); [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]; } }
+      // FD #28: A3 by day, the calmer A2 set at night (ADR-037 calmer hedgehog at night).
+      const bagName = night ? 'A2' : this.v.bag;
+      if (this.bagName !== bagName) { this.bag = []; this.bagName = bagName; }
+      if (!this.bag.length) { this.bag = BAGS[bagName].slice(); for (let i = this.bag.length - 1; i > 0; i--) { const j = Math.floor(this.r() * (i + 1)); [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]; } }
       let name = this.bag.pop();
       if (night && BEHAVIOURS[name].day) name = 'slowBlink';
       return name;
@@ -182,7 +185,7 @@ const M = (() => {
             const name = this.pickBehaviour(night), B = BEHAVIOURS[name];
             this.beh = { name, t0: t, side: this.r() < 0.5 ? 'left' : 'right' };
             if (B.start) B.start(this);
-            const [a, g] = GAPS[v.bag]; this.behNext = t + B.dur + (a + this.r() * (g - a)) * (night ? NIGHT.gaps : 1);
+            const [a, g] = GAPS[night ? 'A2' : v.bag]; this.behNext = t + B.dur + (a + this.r() * (g - a)) * (night ? NIGHT.gaps : 1);
           }
           if (this.beh) { const B = BEHAVIOURS[this.beh.name], u = t - this.beh.t0;
             if (u > B.dur) this.beh = null; else apply(p, B.fn(u, this.beh, night), nA); }
