@@ -6,6 +6,8 @@ public struct ZajednoSettingsSection: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
         self.palette = palette
@@ -25,7 +27,10 @@ public struct ZajednoSettingsSection: View {
             let names = summary.participants
                 .map { ZajednoDisplayName.sanitized($0.displayName) }
                 .filter { !$0.isEmpty }
-            return names.isEmpty ? l10n.zajednoTitle : names.joined(separator: " · ")
+            if names.isEmpty {
+                return l10n.zajednoConnectedPhonesCount(summary.participants.count)
+            }
+            return names.joined(separator: " · ")
         }
     }
 
@@ -37,8 +42,9 @@ public struct ZajednoSettingsSection: View {
                 Image(systemName: "person.2")
                     .font(.headline.weight(.regular))
                     .symbolRenderingMode(.hierarchical)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(palette.accent)
-                    .frame(width: 28, alignment: .center)
+                    .frame(width: dynamicTypeSize.isAccessibilitySize ? 34 : 28, alignment: .center)
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -61,6 +67,7 @@ public struct ZajednoSettingsSection: View {
 
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.regular))
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(palette.accent)
                     .accessibilityHidden(true)
             }

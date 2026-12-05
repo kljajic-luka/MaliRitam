@@ -115,7 +115,7 @@ extension L10n {
     public var zajednoShareUnavailableBody: String {
         pick(
             "Deljenje se uključuje kada se poveže iCloud sinhronizacija.",
-            "CloudKit sharing activates once the sync engine is connected."
+            "iCloud sharing will be available once sync connects."
         )
     }
     public var zajednoActionError: String {
@@ -126,6 +126,38 @@ extension L10n {
     }
     public var zajednoSimulatePartnerJoinAction: String {
         pick("Simuliraj prihvatanje poziva", "Simulate partner accept")
+    }
+    public func zajednoConnectedPhonesCount(_ count: Int) -> String {
+        let safe = max(1, count)
+        let mod10 = safe % 10
+        let mod100 = safe % 100
+        let srWord: String
+        if mod10 == 1 && mod100 != 11 {
+            srWord = "\(safe) telefon povezan"
+        } else if (2...4).contains(mod10) && !(12...14).contains(mod100) {
+            srWord = "\(safe) telefona povezana"
+        } else {
+            srWord = "\(safe) telefona povezano"
+        }
+        return pick(srWord, safe == 1 ? "1 phone connected" : "\(safe) phones connected")
+    }
+    public var zajednoHugAcknowledgedAnnouncement: String {
+        pick("Zagrljaj je zatvoren", "Hug dismissed")
+    }
+    public var zajednoConflictDismissedNote: String {
+        pick("Obaveštenje o tajmeru je zatvoreno", "Timer notice dismissed")
+    }
+    public var zajednoStopSharingAnnouncement: String {
+        pick(
+            "Deljenje je isključeno. Zapisi ostaju na ovom telefonu.",
+            "Sharing stopped. Records stay on this phone."
+        )
+    }
+    public var zajednoDismissConflictLabel: String {
+        pick("Sakrij obaveštenje o tajmeru", "Dismiss timer notice")
+    }
+    public var zajednoAcknowledgeHugLabel: String {
+        pick("Zatvori obaveštenje o zagrljaju", "Dismiss hug notice")
     }
 
     // MARK: - Opt-in Partner Alert Copy (Spec §2.3, wired in PR C)

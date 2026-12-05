@@ -7,9 +7,12 @@ public struct ZajednoDetailView: View {
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @FocusState private var isNameFieldFocused: Bool
     @State private var displayNameDraft: String = ""
+    @State private var hasEditedName: Bool = false
     @State private var nameSavedFeedback: Bool = false
     @State private var showStopConfirm: Bool = false
+    @State private var saveNameTask: Task<Void, Never>?
     @State private var nameFeedbackTask: Task<Void, Never>?
 
     public init(store: AppStore, palette: NurseryPalette) {
@@ -37,7 +40,9 @@ public struct ZajednoDetailView: View {
                 case .off:
                     offSection
                 case .unavailable(let reason):
-                    unavailableSection(reason: reason)
+                    ZajednoUnavailableSection(reason: reason, l10n: l10n, palette: palette) {
+                        Task { await store.refreshZajedno() }
+                    }
                 case .waitingForPartner:
                     waitingSection
                 case .sharing(let summary):
@@ -47,14 +52,23 @@ public struct ZajednoDetailView: View {
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.vertical, NotebookSpacing.md)
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(palette.background)
         .navigationTitle(l10n.zajednoTitle)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .onAppear { syncDraftFromStore() }
-        .onChange(of: zajedno.state) { _, _ in syncDraftFromStore() }
-        .onDisappear { nameFeedbackTask?.cancel() }
+        .onAppear { syncDraftFromStore(force: true) }
+        .onChange(of: zajedno.state) { _, _ in syncDraftFromStore(force: false) }
+        .onChange(of: displayNameDraft) { _, _ in
+            if isNameFieldFocused {
+                hasEditedName = true
+            }
+        }
+        .onDisappear {
+            saveNameTask?.cancel()
+            nameFeedbackTask?.cancel()
+        }
         .sheet(isPresented: $zajedno.isShareSheetPresented) {
             ZajednoShareSheetView(store: store, palette: palette)
                 .presentationDetents([.medium, .large])
@@ -80,7 +94,7 @@ public struct ZajednoDetailView: View {
             VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
                 if dynamicTypeSize < .accessibility3 {
                     MascotView(
-                        state: palette.resolvedTheme == .night ? .sleeping : .wave,
+                        state: palette.resolvedTheme == .night ? .sleeping : .idle,
                         palette: palette,
                         size: 76
                     )
@@ -98,6 +112,7 @@ public struct ZajednoDetailView: View {
             displayNameCard(showsSaveButton: false)
 
             Button {
+                isNameFieldFocused = false
                 Task { await store.enableZajednoAndOpenInvite(displayName: displayNameDraft) }
             } label: {
                 Text(l10n.zajednoInviteAction)
@@ -113,46 +128,14 @@ public struct ZajednoDetailView: View {
         }
     }
 
-    private func unavailableSection(reason: ZajednoUnavailableReason) -> some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.md) {
-            VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-                if dynamicTypeSize < .accessibility3 {
-                    MascotView(state: .privacy, palette: palette, size: 76)
-                        .accessibilityHidden(true)
-                }
-
-                Text(l10n.zajednoUnavailableMessage(for: reason))
-                    .font(.subheadline)
-                    .foregroundStyle(palette.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .nurseryCard(palette: palette)
-            .accessibilityIdentifier("zajedno.unavailable.card")
-
-            Button {
-                Task { await store.refreshZajedno() }
-            } label: {
-                Text(l10n.zajednoRetryAction)
-                    .frame(maxWidth: .infinity, alignment: .center)
-            }
-            .buttonStyle(
-                NotebookSecondaryActionRowStyle(
-                    palette: palette,
-                    minHeight: NotebookSpacing.actionRowMinHeight,
-                    foregroundColor: palette.accent
-                )
-            )
-            .accessibilityIdentifier("zajedno.retry.button")
-        }
-    }
-
     private var waitingSection: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.md) {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                 Text(l10n.zajednoWaitingTitle)
                     .titleRounded(.headline)
                     .foregroundStyle(palette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
 
                 Text(l10n.zajednoWaitingBody)
                     .font(.subheadline)
@@ -204,6 +187,7 @@ public struct ZajednoDetailView: View {
     private func displayNameCard(showsSaveButton: Bool) -> some View {
         ZajednoDisplayNameCard(
             displayNameDraft: $displayNameDraft,
+            isNameFieldFocused: $isNameFieldFocused,
             showsSaveButton: showsSaveButton,
             nameSavedFeedback: nameSavedFeedback,
             isWorking: store.zajedno.isWorking,
@@ -225,23 +209,29 @@ public struct ZajednoDetailView: View {
     }
 
     private func saveDisplayName() {
-        Task {
+        isNameFieldFocused = false
+        saveNameTask?.cancel()
+        saveNameTask = Task {
             let saved = await store.saveZajednoDisplayName(displayNameDraft)
-            guard saved else { return }
+            guard !Task.isCancelled, saved else { return }
+            hasEditedName = false
             nameSavedFeedback = true
             nameFeedbackTask?.cancel()
             nameFeedbackTask = Task { @MainActor in
-                try? await Task.sleep(for: .seconds(2))
+                try? await Task.sleep(for: .seconds(3))
                 guard !Task.isCancelled else { return }
                 nameSavedFeedback = false
             }
         }
     }
 
-    private func syncDraftFromStore() {
+    private func syncDraftFromStore(force: Bool) {
+        if !force && (isNameFieldFocused || hasEditedName) {
+            return
+        }
         let fromParticipant = ZajednoPresentation.currentParticipantName(in: store.zajedno.state)
         let candidate = fromParticipant ?? store.preferences.optionalCaregiverName ?? ""
-        if displayNameDraft.isEmpty || fromParticipant != nil {
+        if force || displayNameDraft.isEmpty || fromParticipant != nil {
             displayNameDraft = ZajednoDisplayName.sanitized(candidate)
         }
     }

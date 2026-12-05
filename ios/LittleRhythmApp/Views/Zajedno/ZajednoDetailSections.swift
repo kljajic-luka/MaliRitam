@@ -7,15 +7,18 @@ struct ZajednoParticipantsCard: View {
     let l10n: L10n
     let palette: NurseryPalette
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Text(l10n.zajednoParticipantsHeader)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(palette.secondaryText)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 0) {
-                ForEach(Array(summary.participants.enumerated()), id: \.element.id) { index, participant in
-                    if index > 0 {
+                ForEach(summary.participants) { participant in
+                    if participant.id != summary.participants.first?.id {
                         NotebookHairlineDivider(palette: palette)
                     }
                     participantRow(participant)
@@ -28,6 +31,7 @@ struct ZajednoParticipantsCard: View {
                         .calmCaption()
                         .monospacedDigit()
                         .foregroundStyle(palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(NotebookSpacing.md)
                 }
@@ -36,35 +40,60 @@ struct ZajednoParticipantsCard: View {
         }
     }
 
+    @ViewBuilder
     private func participantRow(_ participant: ZajednoParticipant) -> some View {
         let cleanName = ZajednoDisplayName.sanitized(participant.displayName)
         let title = cleanName.isEmpty ? l10n.zajednoDisplayNamePlaceholder : cleanName
-        return HStack(spacing: NotebookSpacing.sm) {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+                    participantLabel(participant, title: title)
+                    if participant.isCurrentDevice {
+                        currentPhoneTag
+                    }
+                }
+            } else {
+                HStack(spacing: NotebookSpacing.sm) {
+                    participantLabel(participant, title: title)
+                    Spacer(minLength: NotebookSpacing.xs)
+                    if participant.isCurrentDevice {
+                        currentPhoneTag
+                    }
+                }
+            }
+        }
+        .padding(NotebookSpacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func participantLabel(_ participant: ZajednoParticipant, title: String) -> some View {
+        HStack(alignment: .top, spacing: NotebookSpacing.sm) {
             Image(systemName: participant.isCurrentDevice ? "iphone" : "person.fill")
                 .font(.subheadline.weight(.regular))
                 .symbolRenderingMode(.hierarchical)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(palette.accent)
                 .accessibilityHidden(true)
 
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(palette.primaryText)
-
-            Spacer(minLength: NotebookSpacing.xs)
-
-            if participant.isCurrentDevice {
-                Text(l10n.zajednoThisPhoneTag)
-                    .calmCaption()
-                    .foregroundStyle(palette.secondaryText)
-            }
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(NotebookSpacing.md)
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var currentPhoneTag: some View {
+        Text(l10n.zajednoThisPhoneTag)
+            .calmCaption()
+            .foregroundStyle(palette.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
 struct ZajednoDisplayNameCard: View {
     @Binding var displayNameDraft: String
+    @FocusState.Binding var isNameFieldFocused: Bool
     let showsSaveButton: Bool
     let nameSavedFeedback: Bool
     let isWorking: Bool
@@ -79,6 +108,8 @@ struct ZajednoDisplayNameCard: View {
             Text(l10n.zajednoDisplayNamePrompt)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
 
             if showsSaveButton && dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -94,6 +125,15 @@ struct ZajednoDisplayNameCard: View {
                 nameField
             }
 
+            if nameSavedFeedback {
+                Text(l10n.zajednoDisplayNameSaved)
+                    .calmCaption()
+                    .foregroundStyle(palette.accent)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
+                    .accessibilityIdentifier("zajedno.displayName.savedConfirmation")
+            }
+
             Text(l10n.zajednoDisplayNameFootnote)
                 .calmCaption()
                 .foregroundStyle(palette.secondaryText)
@@ -101,6 +141,7 @@ struct ZajednoDisplayNameCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .nurseryCard(palette: palette)
+        .motion(.select, value: nameSavedFeedback)
     }
 
     private var nameField: some View {
@@ -110,11 +151,26 @@ struct ZajednoDisplayNameCard: View {
             palette: palette,
             axis: .horizontal
         )
+        .focused($isNameFieldFocused)
+        .submitLabel(.done)
+        .onSubmit {
+            if showsSaveButton {
+                onSave()
+            } else {
+                isNameFieldFocused = false
+            }
+        }
+        .onChange(of: displayNameDraft) { _, updated in
+            if updated.count > ZajednoDisplayName.maxLength {
+                displayNameDraft = String(updated.prefix(ZajednoDisplayName.maxLength))
+            }
+        }
+        .accessibilityLabel(l10n.zajednoDisplayNamePrompt)
         .accessibilityIdentifier("zajedno.displayName.field")
     }
 
     private var saveNameButton: some View {
-        Button(nameSavedFeedback ? l10n.zajednoDisplayNameSaved : l10n.saveAction, action: onSave)
+        Button(l10n.saveAction, action: onSave)
             .buttonStyle(
                 NurseryChipButtonStyle(
                     palette: palette,
@@ -123,7 +179,51 @@ struct ZajednoDisplayNameCard: View {
                 )
             )
             .disabled(ZajednoDisplayName.sanitized(displayNameDraft).isEmpty || isWorking)
+            .motion(.select, value: nameSavedFeedback)
             .accessibilityIdentifier("zajedno.displayName.save")
+    }
+}
+
+struct ZajednoUnavailableSection: View {
+    let reason: ZajednoUnavailableReason
+    let l10n: L10n
+    let palette: NurseryPalette
+    let onRetry: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: NotebookSpacing.md) {
+            VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
+                if dynamicTypeSize < .accessibility3 {
+                    MascotView(state: .privacy, palette: palette, size: 76)
+                        .accessibilityHidden(true)
+                }
+
+                Text(l10n.zajednoUnavailableMessage(for: reason))
+                    .font(.subheadline)
+                    .foregroundStyle(palette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .nurseryCard(palette: palette)
+            .accessibilityIdentifier("zajedno.unavailable.card")
+
+            Button(action: onRetry) {
+                Text(l10n.zajednoRetryAction)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .buttonStyle(
+                NotebookSecondaryActionRowStyle(
+                    palette: palette,
+                    minHeight: NotebookSpacing.actionRowMinHeight,
+                    foregroundColor: palette.accent
+                )
+            )
+            .accessibilityIdentifier("zajedno.retry.button")
+        }
     }
 }
 
@@ -137,6 +237,8 @@ struct ZajednoStopSharingBlock: View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             Button(action: onRequestStop) {
                 Text(l10n.zajednoStopSharingAction)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
             .buttonStyle(

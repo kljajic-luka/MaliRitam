@@ -11,6 +11,13 @@ struct ZajednoHomeBanner: View {
 
     private var l10n: L10n { store.l10n }
 
+    private var bannerLayout: AnyLayout {
+        if dynamicTypeSize.isAccessibilitySize {
+            return AnyLayout(VStackLayout(alignment: .leading, spacing: NotebookSpacing.xs))
+        }
+        return AnyLayout(HStackLayout(alignment: .center, spacing: NotebookSpacing.sm))
+    }
+
     var body: some View {
         let incomingHug = ZajednoPresentation.latestUnseenIncomingHug(
             hugs: store.zajedno.unseenHugs,
@@ -22,11 +29,15 @@ struct ZajednoHomeBanner: View {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                 if let conflict {
                     timerConflictCard(conflict)
+                        .transition(.opacity)
                 }
                 if let incomingHug {
                     incomingHugCard(incomingHug)
+                        .transition(.opacity)
                 }
             }
+            .motion(.select, value: incomingHug?.hug.id)
+            .motion(.select, value: conflict != nil)
         }
     }
 
@@ -34,18 +45,9 @@ struct ZajednoHomeBanner: View {
         let clockText = ZajednoPresentation.formatClock24(conflict.keptStartedAtUtc, in: timeZone)
         let message = l10n.zajednoTimerConflictNotice(kind: conflict.kind, clock: clockText)
 
-        return Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                    conflictTextContent(message)
-                    conflictDismissButton
-                }
-            } else {
-                HStack(alignment: .center, spacing: NotebookSpacing.sm) {
-                    conflictTextContent(message)
-                    conflictDismissButton
-                }
-            }
+        return bannerLayout {
+            conflictTextContent(message)
+            conflictDismissButton
         }
         .padding(NotebookSpacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -59,6 +61,7 @@ struct ZajednoHomeBanner: View {
             Image(systemName: "clock.badge.exclamationmark")
                 .font(.subheadline.weight(.regular))
                 .symbolRenderingMode(.hierarchical)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(palette.warningAccent)
                 .accessibilityHidden(true)
 
@@ -76,12 +79,10 @@ struct ZajednoHomeBanner: View {
             store.dismissZajednoTimerConflict()
         } label: {
             Text(l10n.dismissAction)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(palette.accent)
-                .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(PressableButtonStyle())
+        .buttonStyle(NurseryChipButtonStyle(palette: palette, isSelected: false, accent: palette.accent))
+        .accessibilityLabel(l10n.zajednoDismissConflictLabel)
+        .accessibilityInputLabels([l10n.dismissAction, l10n.zajednoDismissConflictLabel])
         .accessibilityIdentifier("zajedno.timerConflict.dismiss")
     }
 
@@ -89,30 +90,17 @@ struct ZajednoHomeBanner: View {
         let clockText = ZajednoPresentation.formatClock24(incoming.hug.sentAtUtc, in: timeZone)
         let message = l10n.zajednoHugReceived(senderName: incoming.senderDisplayName, clock: clockText)
 
-        return Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                    Text(message)
-                        .font(.subheadline.weight(.medium))
-                        .monospacedDigit()
-                        .foregroundStyle(palette.primaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                    hugAcknowledgeButton
-                }
-            } else {
-                HStack(alignment: .center, spacing: NotebookSpacing.sm) {
-                    if dynamicTypeSize < .accessibility3 {
-                        ZajednoHugHedgehogBadge(palette: palette)
-                    }
-                    Text(message)
-                        .font(.subheadline.weight(.medium))
-                        .monospacedDigit()
-                        .foregroundStyle(palette.primaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    hugAcknowledgeButton
-                }
+        return bannerLayout {
+            if dynamicTypeSize < .accessibility3 {
+                ZajednoHugHedgehogBadge(palette: palette)
             }
+            Text(message)
+                .font(.subheadline.weight(.medium))
+                .monospacedDigit()
+                .foregroundStyle(palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            hugAcknowledgeButton
         }
         .padding(NotebookSpacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -128,6 +116,8 @@ struct ZajednoHomeBanner: View {
             Text(l10n.zajednoHugAcknowledgeAction)
         }
         .buttonStyle(NurseryChipButtonStyle(palette: palette, isSelected: false, accent: palette.accent))
+        .accessibilityLabel(l10n.zajednoAcknowledgeHugLabel)
+        .accessibilityInputLabels([l10n.zajednoHugAcknowledgeAction, l10n.zajednoAcknowledgeHugLabel])
         .accessibilityIdentifier("zajedno.hug.acknowledge")
     }
 }
@@ -151,6 +141,7 @@ private struct ZajednoHugHedgehogBadge: View {
                     .strokeBorder(palette.tintFeedInk.opacity(0.28), lineWidth: 0.5)
                 Image(systemName: "heart.fill")
                     .font(.footnote.weight(.semibold))
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(palette.tintFeedInk)
                     .accessibilityHidden(true)
             }
@@ -159,70 +150,5 @@ private struct ZajednoHugHedgehogBadge: View {
         }
         .frame(width: 58, height: 58)
         .accessibilityHidden(true)
-    }
-}
-
-/// Fixed-content one-tap hug action on Home (`D4`, `D19`): only rendered when two phones are sharing.
-struct ZajednoSendHugRow: View {
-    @Bindable var store: AppStore
-    let palette: NurseryPalette
-
-    private var l10n: L10n { store.l10n }
-
-    private var isSharingWithPartner: Bool {
-        guard case .sharing(let summary) = store.zajedno.state else { return false }
-        return summary.participants.count >= 2
-    }
-
-    var body: some View {
-        if isSharingWithPartner {
-            let sent = store.zajedno.hugSentConfirmation
-            Button {
-                Task { await store.sendZajednoHug() }
-            } label: {
-                HStack(spacing: NotebookSpacing.sm) {
-                    ZStack {
-                        Circle()
-                            .fill(palette.tintFeed)
-                        Image(systemName: sent ? "checkmark" : "heart.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .symbolRenderingMode(.hierarchical)
-                            .foregroundStyle(palette.tintFeedInk)
-                            .accessibilityHidden(true)
-                    }
-                    .frame(width: 32, height: 32)
-
-                    Text(sent ? l10n.zajednoHugSentConfirmation : l10n.zajednoHugButton)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(palette.primaryText)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, NotebookSpacing.md)
-                .padding(.vertical, NotebookSpacing.sm)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight, alignment: .leading)
-                .ritamCardSurface(palette: palette)
-            }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(store.zajedno.isSendingHug)
-            .motion(.select, value: sent)
-            .accessibilityIdentifier("zajedno.hug.send")
-        }
-    }
-}
-
-/// Quiet caption line showing who logged an entry when sharing (`Marko · 02:41`).
-struct ZajednoAuthorLineView: View {
-    let authorLine: String?
-    let palette: NurseryPalette
-
-    var body: some View {
-        if let authorLine {
-            Text(authorLine)
-                .calmCaption()
-                .monospacedDigit()
-                .foregroundStyle(palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("zajedno.authorLine")
-        }
     }
 }

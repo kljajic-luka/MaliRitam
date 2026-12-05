@@ -20,8 +20,7 @@ final class ZajednoExperienceUITests: XCTestCase {
         nameField.typeText("Ana\n")
 
         let inviteButton = app.buttons["zajedno.invite.button"]
-        scrollIfNeeded(to: inviteButton, in: app)
-        XCTAssertTrue(inviteButton.waitForExistence(timeout: 5))
+        scrollTo(inviteButton, in: app)
         inviteButton.tap()
 
         let simulateAccept = app.buttons["zajedno.share.simulateAccept"]
@@ -31,8 +30,7 @@ final class ZajednoExperienceUITests: XCTestCase {
         XCTAssertTrue(elementContaining(in: app, text: "Marko").waitForExistence(timeout: 5))
 
         let stopButton = app.buttons["zajedno.stopSharing.button"]
-        scrollIfNeeded(to: stopButton, in: app)
-        XCTAssertTrue(stopButton.waitForExistence(timeout: 5))
+        scrollTo(stopButton, in: app)
         stopButton.tap()
 
         let confirmStop = app.buttons["zajedno.stopSharing.confirm"]
@@ -49,6 +47,25 @@ final class ZajednoExperienceUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["home.emptyState"].exists)
     }
 
+    func testZajednoWaitingAndDisplayNameSave() throws {
+        let app = launchPopulatedApp(zajednoMode: "waiting")
+        openZajednoSettings(in: app)
+
+        XCTAssertTrue(elementContaining(in: app, text: "Poziv je spreman").waitForExistence(timeout: 5))
+
+        let nameField = app.textFields["zajedno.displayName.field"]
+        scrollTo(nameField, in: app)
+        nameField.tap()
+        nameField.typeText(" Beba")
+
+        let saveButton = app.buttons["zajedno.displayName.save"]
+        scrollTo(saveButton, in: app)
+        saveButton.tap()
+
+        let confirmation = elementContaining(in: app, text: "Ime je sačuvano")
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+    }
+
     func testZajednoIncomingHugSendHugAndAuthorLine() throws {
         let app = launchPopulatedApp(zajednoMode: "hug")
 
@@ -61,13 +78,11 @@ final class ZajednoExperienceUITests: XCTestCase {
         ackButton.tap()
         waitUntilAbsent(hugBanner)
 
-        let authorLine = app.descendants(matching: .any)["zajedno.authorLine"].firstMatch
-        XCTAssertTrue(authorLine.waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Marko ·").exists)
+        let authorEntry = elementContaining(in: app, text: "Marko ·")
+        XCTAssertTrue(authorEntry.waitForExistence(timeout: 5))
 
         let sendHugButton = app.buttons["zajedno.hug.send"]
-        scrollIfNeeded(to: sendHugButton, in: app)
-        XCTAssertTrue(sendHugButton.waitForExistence(timeout: 5))
+        scrollTo(sendHugButton, in: app)
         sendHugButton.tap()
         XCTAssertTrue(elementContaining(in: app, text: "Zagrljaj je poslat").waitForExistence(timeout: 5))
     }
@@ -107,6 +122,8 @@ final class ZajednoExperienceUITests: XCTestCase {
             "-UITestResetLocalData",
             "-UITestSeedScenario", "home-populated-light",
             "-UITestZajednoMode", zajednoMode,
+            "-UITestClockISO", "2026-11-30T10:00:00Z",
+            "-UITestTimeZone", "Europe/Belgrade",
         ]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 12))
@@ -123,15 +140,33 @@ final class ZajednoExperienceUITests: XCTestCase {
         settingsButton.tap()
 
         let zajednoRow = app.descendants(matching: .any)["settings.zajedno.row"].firstMatch
-        scrollIfNeeded(to: zajednoRow, in: app)
-        XCTAssertTrue(zajednoRow.waitForExistence(timeout: 5))
+        scrollTo(zajednoRow, in: app)
         zajednoRow.tap()
     }
 
-    private func scrollIfNeeded(to element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<4 where !element.exists || !element.isHittable {
-            app.swipeUp()
+    private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
+        let scroll = app.scrollViews.firstMatch
+        var previousMinY = element.exists ? element.frame.minY : CGFloat.nan
+        var stalled = 0
+        for _ in 0..<18 {
+            if element.isHittable { return }
+            let swipeUpTarget = scroll.exists ? scroll : app
+            if stalled % 2 == 0 {
+                swipeUpTarget.swipeUp(velocity: .default)
+            } else {
+                let start = swipeUpTarget.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8))
+                let end = swipeUpTarget.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.25))
+                start.press(forDuration: 0.01, thenDragTo: end)
+            }
+            let currentMinY = element.exists ? element.frame.minY : CGFloat.nan
+            if !previousMinY.isNaN && !currentMinY.isNaN && abs(currentMinY - previousMinY) < 1 {
+                stalled += 1
+            } else {
+                stalled = 0
+            }
+            previousMinY = currentMinY
         }
+        XCTAssertTrue(element.waitForExistence(timeout: 3) && element.isHittable, element.debugDescription)
     }
 
     private func waitUntilAbsent(_ element: XCUIElement, timeout: TimeInterval = 5) {

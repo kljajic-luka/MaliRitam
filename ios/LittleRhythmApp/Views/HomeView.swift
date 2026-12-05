@@ -109,7 +109,10 @@ public struct HomeView: View {
                     l10n: l10n, palette: palette, onToggleTheme: onToggleTheme, onOpenUtility: onOpenUtility
                 )
                 if isFirstRunEmptyHome {
-                    ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
+                    if store.hasZajednoHomeBanner {
+                        ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
+                            .transition(.opacity)
+                    }
                     HomeEmptyStateCard(l10n: l10n, palette: palette, showFeedPadHint: store.shouldShowFeedPadHint)
                         .homeAppearStagger(index: 0, isVisible: hasAppeared)
                 } else {
@@ -117,7 +120,11 @@ public struct HomeView: View {
                         summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
                     )
                     .homeAppearStagger(index: 0, isVisible: hasAppeared)
-                    ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
+                    if store.hasZajednoHomeBanner {
+                        ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
+                            .transition(.opacity)
+                            .homeAppearStagger(index: 0, isVisible: hasAppeared)
+                    }
                     if dynamicTypeSize >= .accessibility3, store.shouldShowFeedPadHint {
                         HomeFeedPadHintStrip(l10n: l10n, palette: palette) {
                             Task { await store.markFeedPadHintSeen() }
@@ -136,6 +143,7 @@ public struct HomeView: View {
                         .homeAppearStagger(index: 4, isVisible: hasAppeared)
                 }
             }
+            .motion(.select, value: store.hasZajednoHomeBanner)
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.lg)
         }
@@ -196,7 +204,9 @@ public struct HomeView: View {
 
     @ViewBuilder
     private func companionSections(now: Date, timeZone: TimeZone, locale: AppLocale) -> some View {
-        ZajednoSendHugRow(store: store, palette: palette)
+        if store.isZajednoSharingWithPartner {
+            ZajednoSendHugRow(store: store, palette: palette)
+        }
         HomeOptionalCareSection(
             store: store, palette: palette, now: now, timeZone: timeZone, locale: locale,
             onOpenCareManagement: { onOpenUtility(.careManagement) },

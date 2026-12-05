@@ -7,6 +7,7 @@ public struct ZajednoShareSheetView: View {
     let palette: NurseryPalette
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -20,8 +21,10 @@ public struct ZajednoShareSheetView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: NotebookSpacing.md) {
                     VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-                        MascotView(state: .privacy, palette: palette, size: 72)
-                            .accessibilityHidden(true)
+                        if dynamicTypeSize < .accessibility3 {
+                            MascotView(state: .privacy, palette: palette, size: 72)
+                                .accessibilityHidden(true)
+                        }
 
                         Text(l10n.zajednoSharePreviewBody)
                             .font(.subheadline)
