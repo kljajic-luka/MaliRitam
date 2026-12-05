@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+sys.dont_write_bytecode = True  # no __pycache__ next to the scripts (not git-ignored)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import process_motion_clips as pm  # noqa: E402
 

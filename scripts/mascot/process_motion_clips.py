@@ -33,6 +33,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+sys.dont_write_bytecode = True  # no __pycache__ next to the scripts (not git-ignored)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import process_build1_art as b1  # noqa: E402  (sibling script: shared, tested helpers)
 
