@@ -28,6 +28,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - First-day empty Početna hides extra companion cards until your first entry arrives and keeps the first-feed hint inside the calm welcome card.
 - All four tabs now share the same single-row scrolling header with the theme toggle and utility menu ("⋯") at the top.
 - Refreshed the `maliritam.com` site screenshots with real Build #1 Simulator captures showing the pastel theme, night home view, updated feed sheet, and shared single-row tab header.
+- The nursing side badge now states the last recorded side ("Poslednja: Leva" / "Last: Left") on that side instead of labeling the opposite side as "Next".
 
 ### Fixed
 - Zapisi brings the selected filter into view when the tab appears. The simulator tour can return to Sve after visiting the filters on the right.

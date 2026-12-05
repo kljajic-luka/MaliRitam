@@ -202,6 +202,7 @@ def main() -> int:
     check_app_icon_slots(ios_root, violations)
     check_home_copy_consistency(ios_root, repo_root, strings, violations)
     check_night_polish_guards(ios_root, repo_root, violations)
+    check_feed_side_fact_badge(ios_root, repo_root, violations)
 
     if violations:
         for v in violations:
@@ -904,6 +905,56 @@ def check_night_polish_guards(ios_root: Path, repo_root: Path, violations: list[
             violations.append(
                 f"{path.relative_to(repo_root)}: use NightSafeLink for Nauka sources (no bright Safari jump at night)."
             )
+
+
+def check_feed_side_fact_badge(ios_root: Path, repo_root: Path, violations: list[str]) -> None:
+    """FD #27 D8: nursing side badge states the last recorded side factually and never auto-labels a side as 'Next'."""
+    l10n_path = ios_root / "LittleRhythmApp/Design/L10n+CaptureAndCare.swift"
+    if not l10n_path.exists():
+        violations.append("Missing ios/LittleRhythmApp/Design/L10n+CaptureAndCare.swift")
+    else:
+        rel = l10n_path.relative_to(repo_root)
+        l10n_code = _strip_swift(l10n_path.read_text(encoding="utf-8"), keep_strings=True)
+        if re.search(r"\bfeedNextSideBadge\b", l10n_code):
+            violations.append(f"{rel}: remove feedNextSideBadge (FD #27 D8 uses factual feedLastSideBadge instead)")
+
+        quick_block = _extract_swift_decl_block(l10n_code, r"\bfunc\s+feedQuickLogOppositeSide\s*\(")
+        if not quick_block:
+            violations.append(f"{rel}: missing feedQuickLogOppositeSide declaration")
+        elif "(sledeća)" in quick_block.lower() or "(next)" in quick_block.lower():
+            violations.append(
+                f"{rel}: feedQuickLogOppositeSide must not label a side as '(sledeća)' or '(next)' (FD #27 D8)"
+            )
+
+        badge_block = _extract_swift_decl_block(l10n_code, r"\bfunc\s+feedLastSideBadge\s*\(")
+        if not badge_block:
+            violations.append(f"{rel}: missing feedLastSideBadge declaration")
+        else:
+            for expected in ("Poslednja: Leva", "Last: Left", "Poslednja: Desna", "Last: Right"):
+                if f'"{expected}"' not in badge_block:
+                    violations.append(f"{rel}: feedLastSideBadge missing expected factual label '{expected}'")
+
+    side_buttons_path = ios_root / "LittleRhythmApp/Views/FeedNursingSideButtons.swift"
+    if not side_buttons_path.exists():
+        violations.append("Missing ios/LittleRhythmApp/Views/FeedNursingSideButtons.swift")
+    else:
+        rel = side_buttons_path.relative_to(repo_root)
+        code = _strip_swift(side_buttons_path.read_text(encoding="utf-8"), keep_strings=True)
+        if re.search(r"\bfeedNextSideBadge\b|\bisSuggested\b", code):
+            violations.append(f"{rel}: must not reference feedNextSideBadge or isSuggested (use feedLastSideBadge/isLastRecordedSide)")
+        if "feedLastSideBadge" not in code or "isLastRecordedSide" not in code:
+            violations.append(f"{rel}: FeedStartSideButton must render feedLastSideBadge via isLastRecordedSide")
+
+    timer_section_path = ios_root / "LittleRhythmApp/Views/FeedNursingTimerSection.swift"
+    if not timer_section_path.exists():
+        violations.append("Missing ios/LittleRhythmApp/Views/FeedNursingTimerSection.swift")
+    else:
+        rel = timer_section_path.relative_to(repo_root)
+        code = _strip_swift(timer_section_path.read_text(encoding="utf-8"), keep_strings=True)
+        if re.search(r"\bfeedNextSideBadge\b|\bisSuggested\b", code):
+            violations.append(f"{rel}: must not pass isSuggested or feedNextSideBadge")
+        if "lastRecordedSingleBreastSide" not in code:
+            violations.append(f"{rel}: FeedNursingTimerSection must bind badge state to store.lastRecordedSingleBreastSide")
 
 
 if __name__ == "__main__":

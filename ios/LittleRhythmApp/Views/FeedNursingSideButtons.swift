@@ -156,7 +156,17 @@ struct FeedStartSideButton: View {
     let title: String
     let startOffset: FeedTimerStartOffset
     let palette: NurseryPalette
-    var isSuggested: Bool = false
+    var isLastRecordedSide: Bool = false
+
+    private var lastRecordedBadgeText: String? {
+        isLastRecordedSide ? store.l10n.feedLastSideBadge(side) : nil
+    }
+
+    private var buttonAccessibilityLabel: String {
+        let base = "\(title), \(startOffset.title(store.l10n))"
+        guard let badge = lastRecordedBadgeText else { return base }
+        return "\(base), \(badge)"
+    }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
@@ -177,9 +187,12 @@ struct FeedStartSideButton: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
-                if isSuggested {
-                    Text(store.l10n.feedNextSideBadge)
+                if let badge = lastRecordedBadgeText {
+                    Text(badge)
                         .calmCaption(.caption2, weight: .semibold)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, NotebookSpacing.xs)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(palette.onAccentText.opacity(0.18)))
@@ -194,6 +207,9 @@ struct FeedStartSideButton: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(store.isSubmitting)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(buttonAccessibilityLabel)
+        .accessibilityIdentifier("feed.timer.start.\(side.rawValue)")
     }
 }
 

@@ -18,6 +18,11 @@ extension AppStore {
         OppositeBreastResolver.nextSide(after: home.lastBreastSideMemory?.side)
     }
 
+    /// Most recently recorded single-side nursing breast (`.left` or `.right`), or `nil` for `.both`/none.
+    public var lastRecordedSingleBreastSide: BreastSide? {
+        LastRecordedBreastSideResolver.singleSide(from: home.lastBreastSideMemory?.side)
+    }
+
     /// Active resumed feed metadata when the running feed draft was resumed from a recent event.
     public var activeResumedFeedMeta: ResumedTimerSessionMeta? {
         guard let draftId = home.activeFeed?.id,
