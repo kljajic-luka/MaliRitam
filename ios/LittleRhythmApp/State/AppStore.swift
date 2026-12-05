@@ -124,6 +124,9 @@ public final class AppStore {
     var pendingPersistentDatabaseURL: URL? = nil
     var protectedDataUnlockTask: Task<Void, Never>? = nil
 
+    @ObservationIgnored var zajednoRuntime: ZajednoAppRuntime? = nil
+    @ObservationIgnored var isReloadingFromZajednoRemote = false
+
     private var momNoteIndex: Int = 0
     private var undoDismissTask: Task<Void, Never>?
     private var announcementTask: Task<Void, Never>?
@@ -295,7 +298,9 @@ public final class AppStore {
         DatabaseLocator.purgeTemporaryExportFiles()
         DatabaseLocator.purgeVisualExportTempFiles()
         if canPersistUserWrites {
+            attachZajednoRuntimeIfNeeded()
             await reloadAll()
+            await resumeZajednoIfPreviouslyEnabled()
         }
         #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
         if let outcome = pendingSeedOutcome {
@@ -442,6 +447,7 @@ public final class AppStore {
             #if canImport(WidgetKit) && os(iOS)
             WidgetCenter.shared.reloadAllTimelines()
             #endif
+            notifyZajednoLocalMutationIfActive()
 
             if !isBootstrapped {
                 isBootstrapped = true
@@ -1189,7 +1195,9 @@ public final class AppStore {
 
     // MARK: - Family Postcard ("Dnevna razglednica")
 
-    public func generateFamilyPostcard(includeNickname: Bool = false) async -> (snapshot: FamilyPostcardSnapshot, text: String)? {
+    public func generateFamilyPostcard(includeNickname: Bool = false) async -> (
+        snapshot: FamilyPostcardSnapshot, text: String
+    )? {
         lastErrorMessage = nil
         do {
             let snapshot = try await service.familyPostcardSnapshot()
@@ -1453,6 +1461,7 @@ public final class AppStore {
         currentMomNote = nil
 
         do {
+            await stopZajednoBeforeErase()
             try await service.eraseAllData()
             DatabaseLocator.purgeTemporaryExportFiles()
             DatabaseLocator.purgeVisualExportTempFiles()

@@ -80,18 +80,26 @@ extension ZajednoSyncEngineAdapter {
     }
 
     func resolveAcceptedZoneID(
-        accepted: CKShare.Metadata,
-        original: CKShare.Metadata,
+        acceptedShare: CKShare,
+        metadata: CKShare.Metadata,
         container: CKContainer
     ) async throws -> CKRecordZone.ID {
-        if let shareZoneID = accepted.share?.recordID.zoneID ?? original.share?.recordID.zoneID {
-            return shareZoneID
+        let acceptedZoneID = acceptedShare.recordID.zoneID
+        if acceptedZoneID.ownerName != CKCurrentUserDefaultName {
+            return acceptedZoneID
+        }
+        let metadataZoneID = metadata.share.recordID.zoneID
+        if metadataZoneID.ownerName != CKCurrentUserDefaultName {
+            return metadataZoneID
         }
         let sharedZones = try await container.sharedCloudDatabase.allRecordZones()
+        if let matching = sharedZones.first(where: { $0.zoneID.zoneName == ZajednoCloudKitCodec.customZoneName }) {
+            return matching.zoneID
+        }
         if let first = sharedZones.first {
             return first.zoneID
         }
-        throw ZajednoSyncAdapterError.missingShareMetadata
+        return acceptedZoneID
     }
 
     func startSyncEngineIfNeeded(for config: ZajednoSyncConfig, container: CKContainer) async {

@@ -7,6 +7,7 @@ import CloudKit
 #if canImport(UIKit) && os(iOS)
 import UIKit
 
+@MainActor
 public final class ZajednoAppDelegate: NSObject, UIApplicationDelegate {
     public func application(
         _ application: UIApplication,
@@ -27,13 +28,17 @@ public final class ZajednoAppDelegate: NSObject, UIApplicationDelegate {
             return .noData
         }
         #if canImport(CloudKit)
-        return await ZajednoSyncCoordinator.shared.handleRemoteNotification(userInfo: userInfo)
+        guard CKNotification(fromRemoteNotificationDictionary: userInfo) != nil else {
+            return .noData
+        }
+        return await ZajednoSyncCoordinator.shared.handleCloudKitRemotePush()
         #else
         return .noData
         #endif
     }
 }
 
+@MainActor
 public final class ZajednoSceneDelegate: NSObject, UIWindowSceneDelegate {
     public func scene(
         _ scene: UIScene,

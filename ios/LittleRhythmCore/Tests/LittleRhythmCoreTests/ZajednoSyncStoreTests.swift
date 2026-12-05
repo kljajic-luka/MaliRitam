@@ -126,6 +126,36 @@ struct ZajednoSyncStoreTests {
         #expect(try await !syncStore.isEnabled())
         #expect(try await store.fetchPendingOutboxOps().isEmpty)
     }
+
+    @Test("preparePendingWireBatches with allowedRecordNames claims only scoped records and leaves others pending")
+    func preparePendingWireBatchesScopedRecordNames() async throws {
+        let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let now = SyntheticFixtures.date(in: belgrade, year: 2026, month: 12, day: 5, hour: 13, minute: 0)
+        let clock = FixedClock(now: now, timeZone: belgrade)
+        let store = try SQLiteEventStore(databaseURL: dbURL)
+        let service = EventService(repository: store, clock: clock)
+        let syncStore = ZajednoSyncStore(store: store)
+        _ = try await syncStore.enableAsOwner(zoneName: "ZajednoSharedV1", ownerName: "Owner", now: now)
+        let seeded = try await syncStore.preparePendingWireBatches(now: now)
+        try await syncStore.acknowledgeBatch(opIds: seeded.flatMap(\.opIds), at: now)
+
+        let feedEvent = try await service.logFeed(details: FeedDetails(method: .bottle, volumeMl: 80))
+        let diaperEvent = try await service.logDiaper(details: DiaperDetails(diaperType: .wet))
+
+        let feedRecordName = ZajednoWireRecord.eventRecordName(eventId: feedEvent.id)
+        let diaperRecordName = ZajednoWireRecord.eventRecordName(eventId: diaperEvent.id)
+
+        let scopedBatches = try await syncStore.preparePendingWireBatches(
+            allowedRecordNames: [feedRecordName],
+            now: now
+        )
+        #expect(scopedBatches.map(\.record.recordName) == [feedRecordName])
+
+        let remainingBatches = try await syncStore.preparePendingWireBatches(now: now)
+        #expect(remainingBatches.map(\.record.recordName) == [diaperRecordName])
+    }
 }
 
 private extension SQLiteEventStore {

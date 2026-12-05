@@ -24,6 +24,7 @@ extension AppStore {
                 clock: clock,
                 storageConnectionState: .persistent
             )
+            store.attachZajednoRuntimeIfNeeded()
             store.startProtectedDataUnlockMonitor()
             return store
         } catch {
@@ -93,6 +94,8 @@ extension AppStore {
             repository = components.repository
             pendingPersistentDatabaseURL = nil
             updateStorageConnectionState(.persistent)
+            attachZajednoRuntimeIfNeeded()
+            await resumeZajednoIfPreviouslyEnabled()
             lastErrorMessage = nil
             DiagnosticsManager.shared.storage.info("Reconnected persistent SQLite store")
             return true

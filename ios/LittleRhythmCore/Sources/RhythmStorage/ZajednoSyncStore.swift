@@ -113,6 +113,7 @@ public actor ZajednoSyncStore {
 
     public func preparePendingWireBatches(
         limit: Int = 40,
+        allowedRecordNames: Set<String>? = nil,
         now: Date = Date()
     ) async throws -> [ZajednoPreparedOutboxBatch] {
         guard try await isEnabled(), let config = try await loadConfig() else {
@@ -122,7 +123,12 @@ public actor ZajednoSyncStore {
         guard !ops.isEmpty else { return [] }
 
         let localDeviceId = try await store.loadPreferences().installDeviceId
-        let collected = collectWireBatches(ops: ops, config: config, localDeviceId: localDeviceId)
+        let collected = collectWireBatches(
+            ops: ops,
+            config: config,
+            localDeviceId: localDeviceId,
+            allowedRecordNames: allowedRecordNames
+        )
         if !collected.ignoredOpIds.isEmpty {
             try await store.acknowledgeOutboxOps(opIds: collected.ignoredOpIds, at: now)
         }
@@ -191,7 +197,8 @@ public actor ZajednoSyncStore {
     private func collectWireBatches(
         ops: [OutboxOp],
         config: ZajednoSyncConfig,
-        localDeviceId: String?
+        localDeviceId: String?,
+        allowedRecordNames: Set<String>?
     ) -> CollectedWireBatches {
         var orderedNames: [String] = []
         var latestByName: [String: ZajednoWireRecord] = [:]
@@ -205,6 +212,9 @@ public actor ZajednoSyncStore {
                 localBabyId: config.localBabyId,
                 localDeviceId: localDeviceId
             ) {
+                if let allowedRecordNames, !allowedRecordNames.contains(record.recordName) {
+                    continue
+                }
                 if latestByName[record.recordName] == nil {
                     orderedNames.append(record.recordName)
                 }

@@ -153,19 +153,25 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
     public func stopSharing() async throws {
         let config = try? await syncStore.loadConfig()
         let activeContainer = container
+        let activeEngine = syncEngine
         resetEngineStateInMemory()
+        await activeEngine?.cancelOperations()
         try await syncStore.stopSharing(now: Date())
         stateHub.yield(.off)
 
-        if let config, let activeContainer, config.role == .owner {
+        if let config, let activeContainer {
             let zoneID = ZajednoCloudKitCodec.zoneID(for: config)
             let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zoneID)
-            _ = try? await activeContainer.privateCloudDatabase.deleteRecord(withID: shareID)
+            let database =
+                config.role == .owner ? activeContainer.privateCloudDatabase : activeContainer.sharedCloudDatabase
+            _ = try? await database.deleteRecord(withID: shareID)
         }
     }
 
     public func stopEngineForLocalErase() async {
+        let activeEngine = syncEngine
         resetEngineStateInMemory()
+        await activeEngine?.cancelOperations()
         stateHub.yield(.off)
     }
 
@@ -194,41 +200,45 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
             throw ZajednoSyncAdapterError.iCloudUnavailable(reason)
         }
         let metadata = metadataBox.value
-        let accepted = try await ckContainer.accept(metadata)
-        let zoneID = try await resolveAcceptedZoneID(accepted: accepted, original: metadata, container: ckContainer)
-        let sharedBabyId = ZajednoCloudKitCodec.readSharedBabyId(from: accepted.share ?? metadata.share) ?? UUID()
+        let acceptedShare = try await ckContainer.accept(metadata)
+        let zoneID = try await resolveAcceptedZoneID(
+            acceptedShare: acceptedShare,
+            metadata: metadata,
+            container: ckContainer
+        )
+        let sharedBabyId =
+            ZajednoCloudKitCodec.readSharedBabyId(from: acceptedShare)
+            ?? ZajednoCloudKitCodec.readSharedBabyId(from: metadata.share)
+            ?? UUID()
         let config = try await syncStore.acceptShare(
             zoneName: zoneID.zoneName,
             ownerName: zoneID.ownerName,
             sharedBabyId: sharedBabyId,
             now: Date()
         )
-        if let share = accepted.share ?? metadata.share {
-            let archived = ZajednoCloudKitCodec.archiveShareSystemFields(share)
-            try? await syncStore.saveShareSystemFieldsData(archived, at: Date())
-            activeZoneParticipantCount = share.participants.count
-        }
+        let archived = ZajednoCloudKitCodec.archiveShareSystemFields(acceptedShare)
+        try? await syncStore.saveShareSystemFieldsData(archived, at: Date())
+        activeZoneParticipantCount = acceptedShare.participants.count
         await startSyncEngineIfNeeded(for: config, container: ckContainer)
-        _ = try? await syncEngine?.fetchChanges()
+        _ = try? await syncEngine?.fetchChanges(CKSyncEngine.FetchChangesOptions())
         await enqueuePendingRecordChangesIfAny(config: config)
         await onRemoteDataApplied()
         await broadcastCurrentState()
     }
 
     public func notifyLocalMutation() async {
-        guard let syncEngine,
+        guard syncEngine != nil,
             let config = try? await syncStore.loadConfig()
         else {
             return
         }
         await enqueuePendingRecordChangesIfAny(config: config)
-        _ = syncEngine
     }
 
     func handleRemotePushFetch() async -> Bool {
         guard let syncEngine else { return false }
         do {
-            try await syncEngine.fetchChanges()
+            try await syncEngine.fetchChanges(CKSyncEngine.FetchChangesOptions())
             return pendingRemoteDataRefresh
         } catch {
             ZajednoSyncLog.error("pushFetch", error: error)

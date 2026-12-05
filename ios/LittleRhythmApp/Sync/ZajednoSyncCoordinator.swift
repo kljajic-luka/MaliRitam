@@ -46,10 +46,8 @@ public final class ZajednoSyncCoordinator {
     }
 
     #if canImport(UIKit) && os(iOS)
-    public func handleRemoteNotification(userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
-        guard let adapter,
-            CKNotification(fromRemoteNotificationDictionary: userInfo) != nil
-        else {
+    public func handleCloudKitRemotePush() async -> UIBackgroundFetchResult {
+        guard let adapter else {
             return .noData
         }
         let didChange = await adapter.handleRemotePushFetch()

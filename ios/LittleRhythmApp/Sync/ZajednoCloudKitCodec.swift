@@ -81,8 +81,10 @@ enum ZajednoCloudKitCodec {
         else {
             return nil
         }
-        let versionNumber = record.encryptedValues[schemaVersionField] as? Int64
-        let schemaVersion = Int(versionNumber ?? Int64(ZajednoWireRecord.currentWireSchemaVersion))
+        let versionNumber: Int? =
+            (record.encryptedValues[schemaVersionField] as? NSNumber)?.intValue
+            ?? (record.encryptedValues[schemaVersionField] as? Int64).map(Int.init)
+        let schemaVersion = versionNumber ?? ZajednoWireRecord.currentWireSchemaVersion
         return try? ZajednoWireRecord.decodePayloadJSON(
             kind: kind,
             recordName: record.recordID.recordName,

@@ -16,7 +16,7 @@ extension ZajednoSyncEngineAdapter {
         case .accountChange(let accountEvent):
             await handleAccountChange(accountEvent.changeType)
         case .fetchedDatabaseChanges(let dbChanges):
-            await handleFetchedDatabaseChanges(deletions: dbChanges.deletions)
+            await handleFetchedDatabaseChanges(dbChanges)
         case .fetchedRecordZoneChanges(let zoneChanges):
             await handleFetchedRecordZoneChanges(zoneChanges, engine: engine)
         case .didFetchChanges:
@@ -53,22 +53,57 @@ extension ZajednoSyncEngineAdapter {
         else {
             return ZajednoUncheckedBox(value: nil)
         }
-        let zoneID = ZajednoCloudKitCodec.zoneID(for: config)
-        let context = contextBox.value
-        if case .zoneIDs(let zoneIDs) = context.options.scope, !zoneIDs.contains(zoneID) {
-            return ZajednoUncheckedBox(value: nil)
-        }
-
         let engine = engineBox.value
-        let batches = (try? await syncStore.preparePendingWireBatches(limit: 40, now: Date())) ?? []
-        guard !batches.isEmpty else {
-            let pending = engine.state.pendingRecordZoneChanges
-            if !pending.isEmpty {
-                engine.state.remove(pendingRecordZoneChanges: pending)
+        let zoneID = ZajednoCloudKitCodec.zoneID(for: config)
+        let scope = contextBox.value.options.scope
+        let candidateNames = (try? await syncStore.peekPendingRecordNames(limit: 40)) ?? []
+        let scopedNames = Set(
+            candidateNames.filter { name in
+                scope.contains(.saveRecord(CKRecord.ID(recordName: name, zoneID: zoneID)))
             }
+        )
+        guard !scopedNames.isEmpty else {
+            clearScopedPendingChanges(in: engine, scope: scope)
             return ZajednoUncheckedBox(value: nil)
         }
 
+        let batches =
+            (try? await syncStore.preparePendingWireBatches(
+                limit: 40,
+                allowedRecordNames: scopedNames,
+                now: Date()
+            )) ?? []
+        guard !batches.isEmpty else {
+            clearScopedPendingChanges(in: engine, scope: scope)
+            return ZajednoUncheckedBox(value: nil)
+        }
+
+        let ckRecords = await encodeCKRecords(from: batches, zoneID: zoneID)
+        guard !ckRecords.isEmpty else {
+            return ZajednoUncheckedBox(value: nil)
+        }
+        let batchResult = CKSyncEngine.RecordZoneChangeBatch(
+            recordsToSave: ckRecords,
+            recordIDsToDelete: [],
+            atomicByZone: false
+        )
+        return ZajednoUncheckedBox(value: batchResult)
+    }
+
+    private func clearScopedPendingChanges(
+        in engine: CKSyncEngine,
+        scope: CKSyncEngine.SendChangesOptions.Scope
+    ) {
+        let scopedPending = engine.state.pendingRecordZoneChanges.filter { scope.contains($0) }
+        if !scopedPending.isEmpty {
+            engine.state.remove(pendingRecordZoneChanges: scopedPending)
+        }
+    }
+
+    private func encodeCKRecords(
+        from batches: [ZajednoPreparedOutboxBatch],
+        zoneID: CKRecordZone.ID
+    ) async -> [CKRecord] {
         var ckRecords: [CKRecord] = []
         for batch in batches {
             do {
@@ -85,15 +120,7 @@ extension ZajednoSyncEngineAdapter {
                 try? await syncStore.failBatch(opIds: batch.opIds, at: Date())
             }
         }
-        guard !ckRecords.isEmpty else {
-            return ZajednoUncheckedBox(value: nil)
-        }
-        let batchResult = CKSyncEngine.RecordZoneChangeBatch(
-            recordsToSave: ckRecords,
-            recordIDsToDelete: [],
-            atomicByZone: false
-        )
-        return ZajednoUncheckedBox(value: batchResult)
+        return ckRecords
     }
 
     private func persistEngineSerialization(_ serialization: CKSyncEngine.State.Serialization) async {
@@ -124,12 +151,15 @@ extension ZajednoSyncEngineAdapter {
         }
     }
 
-    private func handleFetchedDatabaseChanges(
-        deletions: [CKSyncEngine.Event.FetchedDatabaseChanges.Deletion]
-    ) async {
-        guard let config = try? await syncStore.loadConfig() else { return }
+    private func handleFetchedDatabaseChanges(_ dbChanges: CKSyncEngine.Event.FetchedDatabaseChanges) async {
+        guard syncEngine != nil,
+            (try? await syncStore.isEnabled()) == true,
+            let config = try? await syncStore.loadConfig()
+        else {
+            return
+        }
         let activeZoneID = ZajednoCloudKitCodec.zoneID(for: config)
-        if deletions.contains(where: { $0.zoneID == activeZoneID }) {
+        if dbChanges.deletions.contains(where: { $0.zoneID == activeZoneID }) {
             ZajednoSyncLog.notice("remote_zone_deleted", reason: "database_change")
             await handleRemoteShareEnded()
         }
@@ -139,6 +169,9 @@ extension ZajednoSyncEngineAdapter {
         _ zoneChanges: CKSyncEngine.Event.FetchedRecordZoneChanges,
         engine: CKSyncEngine
     ) async {
+        guard syncEngine != nil, (try? await syncStore.isEnabled()) == true else {
+            return
+        }
         let config = try? await syncStore.loadConfig()
         if config?.role == .participant,
             zoneChanges.deletions.contains(where: { $0.recordID.recordName == CKRecordNameZoneWideShare })
@@ -164,6 +197,14 @@ extension ZajednoSyncEngineAdapter {
                 wireRecords.append(decoded)
             }
         }
+        await applyDecodedRemoteRecords(wireRecords, config: config, engine: engine)
+    }
+
+    private func applyDecodedRemoteRecords(
+        _ wireRecords: [ZajednoWireRecord],
+        config: ZajednoSyncConfig?,
+        engine: CKSyncEngine
+    ) async {
         guard !wireRecords.isEmpty else { return }
         guard let outcome = try? await syncStore.applyRemoteRecords(wireRecords, now: Date()) else {
             return
