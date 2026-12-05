@@ -39,6 +39,10 @@ final class ZajednoExperienceUITests: XCTestCase {
 
         XCTAssertTrue(app.buttons["zajedno.invite.button"].waitForExistence(timeout: 5))
 
+        let backButton = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(backButton.waitForExistence(timeout: 5))
+        backButton.tap()
+
         let closeButton = app.buttons["Zatvori"]
         XCTAssertTrue(closeButton.waitForExistence(timeout: 5))
         closeButton.tap()

@@ -71,6 +71,37 @@ struct ZajednoExperienceTests {
         )
     }
 
+    @Test("Alert policy: each opted-in partner event resolves expected alert decision")
+    func alertPolicyEachPartnerOptIn() {
+        let now = SyntheticFixtures.date(in: zone, year: 2026, month: 12, day: 5, hour: 3, minute: 10)
+        let sharing = sharingState()
+
+        #expect(
+            ZajednoAlertPolicy.decision(
+                for: .sleepEnded(endedAtUtc: now, durationSec: 5400, byParticipantId: "dev-marko"),
+                preferences: ZajednoAlertPreferences(sleepEnded: true),
+                currentDeviceId: "dev-ana",
+                state: sharing
+            ) == ZajednoAlertDecision(kind: .sleepEnded, occurredAtUtc: now, durationSeconds: 5400)
+        )
+        #expect(
+            ZajednoAlertPolicy.decision(
+                for: .feedEnded(endedAtUtc: now, byParticipantId: "dev-marko"),
+                preferences: ZajednoAlertPreferences(feedEnded: true),
+                currentDeviceId: "dev-ana",
+                state: sharing
+            ) == ZajednoAlertDecision(kind: .feedEnded, occurredAtUtc: now)
+        )
+        #expect(
+            ZajednoAlertPolicy.decision(
+                for: .diaperLogged(occurredAtUtc: now, byParticipantId: "dev-marko"),
+                preferences: ZajednoAlertPreferences(diaperLogged: true),
+                currentDeviceId: "dev-ana",
+                state: sharing
+            ) == ZajednoAlertDecision(kind: .diaperLogged, occurredAtUtc: now)
+        )
+    }
+
     @Test("Alert policy: never fires when off/waiting/unavailable, on self actions, or on hugs/merges")
     func alertPolicySuppressions() {
         let allOn = ZajednoAlertPreferences(

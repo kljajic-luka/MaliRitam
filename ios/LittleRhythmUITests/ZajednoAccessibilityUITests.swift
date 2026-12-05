@@ -26,7 +26,7 @@ final class ZajednoAccessibilityUITests: XCTestCase {
         scrollTo(sendHug, in: app)
         XCTAssertTrue(sendHug.isHittable)
 
-        openZajednoDetail(in: app, screen: "zajedno.settings.ax5.day", failures: &auditFailures)
+        try openZajednoDetail(in: app, screen: "zajedno.settings.ax5.day", failures: &auditFailures)
 
         XCTAssertTrue(app.textFields["zajedno.displayName.field"].waitForExistence(timeout: 5))
         let stopButton = app.buttons["zajedno.stopSharing.button"]
@@ -39,12 +39,13 @@ final class ZajednoAccessibilityUITests: XCTestCase {
     func testZajednoNightConflictAndUnavailableAudit() throws {
         var auditFailures: [String] = []
         let conflictApp = launchApp(scenario: "home-populated-dark", zajednoMode: "conflict")
-        XCTAssertTrue(conflictApp.descendants(matching: .any)["zajedno.timerConflict.banner"].firstMatch.exists)
+        let conflictBanner = conflictApp.descendants(matching: .any)["zajedno.timerConflict.banner"].firstMatch
+        XCTAssertTrue(conflictBanner.waitForExistence(timeout: 12))
         try runAudit(conflictApp, screen: "zajedno.home.conflict.night", failures: &auditFailures)
         conflictApp.terminate()
 
         let unavailableApp = launchApp(scenario: "home-populated-dark", zajednoMode: "unavailable")
-        openZajednoDetail(in: unavailableApp, screen: "zajedno.settings.night", failures: &auditFailures)
+        try openZajednoDetail(in: unavailableApp, screen: "zajedno.settings.night", failures: &auditFailures)
         XCTAssertTrue(
             unavailableApp.descendants(matching: .any)["zajedno.unavailable.card"].firstMatch.waitForExistence(
                 timeout: 5
@@ -77,7 +78,7 @@ final class ZajednoAccessibilityUITests: XCTestCase {
         return app
     }
 
-    private func openZajednoDetail(in app: XCUIApplication, screen: String, failures: inout [String]) {
+    private func openZajednoDetail(in app: XCUIApplication, screen: String, failures: inout [String]) throws {
         let headerMenu = app.buttons["home.header.menu"]
         XCTAssertTrue(headerMenu.waitForExistence(timeout: 5))
         headerMenu.tap()
@@ -88,9 +89,7 @@ final class ZajednoAccessibilityUITests: XCTestCase {
 
         let zajednoRow = app.descendants(matching: .any)["settings.zajedno.row"].firstMatch
         scrollTo(zajednoRow, in: app)
-        if let auditFailures = try? captureAudit(app, screen: screen) {
-            failures.append(contentsOf: auditFailures)
-        }
+        try runAudit(app, screen: screen, failures: &failures)
         zajednoRow.tap()
     }
 
@@ -98,12 +97,6 @@ final class ZajednoAccessibilityUITests: XCTestCase {
         var found: [String] = []
         try AccessibilityAuditSupport.audit(app, screen: screen, recordedFailures: &found)
         failures.append(contentsOf: found)
-    }
-
-    private func captureAudit(_ app: XCUIApplication, screen: String) throws -> [String] {
-        var found: [String] = []
-        try AccessibilityAuditSupport.audit(app, screen: screen, recordedFailures: &found)
-        return found
     }
 
     private func scrollTo(_ element: XCUIElement, in app: XCUIApplication) {
