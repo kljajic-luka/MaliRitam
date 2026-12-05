@@ -16,6 +16,7 @@ public struct RitamView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
 
+    @State private var selectedSection: RitamSection = .day
     @State private var displayMode: RhythmConceptCDisplayMode?
     @State private var segmentsSheetDay: RhythmDaySummary?
     @State private var isShareSheetPresented: Bool = false
@@ -86,6 +87,10 @@ public struct RitamView: View {
             if displayMode == nil {
                 displayMode = RhythmConceptCBuilder.defaultMode(now: now, timeZone: timeZone)
             }
+            consumePendingWeeklyOpen()
+        }
+        .onChange(of: store.pendingOpenWeeklyCompare) { _, _ in
+            consumePendingWeeklyOpen()
         }
         .sheet(item: $segmentsSheetDay) { day in
             RhythmDaySegmentsSheet(
@@ -123,41 +128,20 @@ public struct RitamView: View {
                     onToggleTheme: onToggleTheme,
                     onOpenUtility: onOpenUtility
                 )
-                headerRow
-                heroRingSection(snapshot: snapshot)
-                if !rows.contains(where: \.hasAnyRecords) {
-                    EmptyStateView(
-                        state: .sleeping,
-                        title: l10n.rhythmEmptyTitle,
-                        message: l10n.rhythmEmptyBody,
-                        palette: palette,
-                        compact: true
-                    )
+                RitamSectionSwitcher(selection: $selectedSection, l10n: l10n, palette: palette)
+                Group {
+                    if selectedSection == .thisWeek {
+                        WeekCompareView(
+                            report: store.weeklyChangeReport(at: currentNow),
+                            l10n: l10n,
+                            palette: palette,
+                            timeZone: timeZone
+                        )
+                    } else {
+                        daySectionContent(rows: rows, snapshot: snapshot, currentNow: currentNow)
+                    }
                 }
-                NotebookHairlineDivider(palette: palette)
-                RhythmConceptCDayStrip(
-                    rows: rows,
-                    spannedDayIndices: snapshot.spannedDayIndices,
-                    showHint: store.shouldShowRitamConceptCHint,
-                    palette: palette,
-                    locale: locale,
-                    l10n: l10n,
-                    now: currentNow,
-                    timeZone: timeZone,
-                    onSelectDay: handleSelectDay
-                )
-                historyEntryPoint
-                RhythmSelectedDayBreakdown(
-                    selectedDay: selectedDay,
-                    volumeUnit: store.babyProfile.volumeUnit,
-                    tummyTimeTitle: l10n.tummyTimeTitle,
-                    palette: palette,
-                    locale: locale,
-                    now: currentNow,
-                    timeZone: timeZone
-                )
-                RhythmStageTimeline(activeStage: store.developmentalStage, palette: palette, locale: locale)
-                footerDisclaimer
+                .motion(.select, value: selectedSection)
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.top, NotebookSpacing.xs)
@@ -279,5 +263,52 @@ extension RitamView {
         withAnimation(resolved.animation) { displayMode = nextMode }
         selectionHapticCount += 1
         Task { await store.markRitamConceptCHintSeen() }
+    }
+
+    @ViewBuilder
+    private func daySectionContent(
+        rows: [RhythmStripDayRow], snapshot: RhythmConceptCSnapshot, currentNow: Date
+    ) -> some View {
+        headerRow
+        heroRingSection(snapshot: snapshot)
+        if !rows.contains(where: \.hasAnyRecords) {
+            EmptyStateView(
+                state: .sleeping,
+                title: l10n.rhythmEmptyTitle,
+                message: l10n.rhythmEmptyBody,
+                palette: palette,
+                compact: true
+            )
+        }
+        NotebookHairlineDivider(palette: palette)
+        RhythmConceptCDayStrip(
+            rows: rows,
+            spannedDayIndices: snapshot.spannedDayIndices,
+            showHint: store.shouldShowRitamConceptCHint,
+            palette: palette,
+            locale: locale,
+            l10n: l10n,
+            now: currentNow,
+            timeZone: timeZone,
+            onSelectDay: handleSelectDay
+        )
+        historyEntryPoint
+        RhythmSelectedDayBreakdown(
+            selectedDay: selectedDay,
+            volumeUnit: store.babyProfile.volumeUnit,
+            tummyTimeTitle: l10n.tummyTimeTitle,
+            palette: palette,
+            locale: locale,
+            now: currentNow,
+            timeZone: timeZone
+        )
+        RhythmStageTimeline(activeStage: store.developmentalStage, palette: palette, locale: locale)
+        footerDisclaimer
+    }
+
+    private func consumePendingWeeklyOpen() {
+        guard store.pendingOpenWeeklyCompare else { return }
+        selectedSection = .thisWeek
+        store.pendingOpenWeeklyCompare = false
     }
 }
