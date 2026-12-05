@@ -1,3 +1,5 @@
+> **Also in this folder (FD #28 motion drop, branch `art/build1-raw`):** `N1.png`, `N2.png`, `N3.png`, `K2_wake_stretch_take1.mp4` / `_take2.mp4`, `K3_cuddle_take1.mp4` / `_take2.mp4`, and `N1_frame_16x9.jpg`. Provenance, QC notes, and intake instructions: [`MOTION_RAW.md`](MOTION_RAW.md). The JPEG inventory below is the older Session 11 source drop and is unchanged.
+
 # Mascot Incoming Deliveries — Gouache Hedgehog 02
 
 Staging folder for founder-curated mascot source art. **These files are not shipped in the app bundle.** Session 11 (`PREMIUM-UI-011`, Account A) converts them into `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/*.imageset` per [`../README.md`](../README.md).
