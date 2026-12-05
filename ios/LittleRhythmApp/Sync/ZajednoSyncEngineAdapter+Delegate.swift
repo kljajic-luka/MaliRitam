@@ -149,6 +149,7 @@ extension ZajednoSyncEngineAdapter {
                 if let reason = await checkAccountUnavailableReason(on: ckContainer) {
                     await emitUnavailable(reason)
                 } else {
+                    activeUnavailableReason = nil
                     await broadcastCurrentState()
                 }
             }
@@ -192,7 +193,7 @@ extension ZajednoSyncEngineAdapter {
         for modification in zoneChanges.modifications {
             let record = modification.record
             if let share = record as? CKShare {
-                activeZoneParticipantCount = share.participants.count
+                activeZoneParticipantCount = Self.acceptedParticipantCount(in: share)
                 let archived = ZajednoCloudKitCodec.archiveShareSystemFields(share)
                 try? await syncStore.saveShareSystemFieldsData(archived, at: Date())
                 pendingRemoteDataRefresh = true

@@ -578,6 +578,7 @@ public struct SettingsSheet: View {
 
                     feedbackEntryRow
                     babyProfileSection
+                    ZajednoSettingsSection(store: store, palette: palette)
                     appearanceSection
                     languageSection
                     comfortPrivacySection
@@ -620,6 +621,7 @@ public struct SettingsSheet: View {
                 Button(l10n.settingsEraseConfirmAction, role: .destructive) {
                     Task {
                         await store.eraseAllLocalData()
+                        await store.resetZajednoUIAfterErase()
                         nicknameDraft = ""
                         hasBirthDate = false
                         manualStageDraft = nil

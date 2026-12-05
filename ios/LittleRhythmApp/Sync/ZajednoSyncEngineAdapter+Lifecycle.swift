@@ -143,6 +143,7 @@ extension ZajednoSyncEngineAdapter {
         pendingRemoteDataRefresh = false
         didApplyRemoteDataInCurrentFetch = false
         activeZoneParticipantCount = nil
+        activeUnavailableReason = nil
     }
 
     func broadcastCurrentState() async {
@@ -151,7 +152,7 @@ extension ZajednoSyncEngineAdapter {
     }
 
     func emitUnavailable(_ reason: ZajednoUnavailableReason) async {
-        guard (try? await syncStore.isEnabled()) == true else { return }
+        activeUnavailableReason = reason
         stateHub.yield(.unavailable(reason))
     }
 
@@ -241,6 +242,10 @@ extension ZajednoSyncEngineAdapter {
             engine.state.add(pendingRecordZoneChanges: [.saveRecord(record.recordID)])
             try? await syncStore.requeueBatch(opIds: opIds, at: now)
         }
+    }
+
+    static func acceptedParticipantCount(in share: CKShare) -> Int {
+        share.participants.filter { $0.acceptanceStatus == .accepted }.count
     }
 
     static func isTransientCloudKitError(_ code: CKError.Code) -> Bool {

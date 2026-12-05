@@ -109,36 +109,63 @@ public struct HomeView: View {
                     l10n: l10n, palette: palette, onToggleTheme: onToggleTheme, onOpenUtility: onOpenUtility
                 )
                 if isFirstRunEmptyHome {
+                    if store.hasZajednoHomeBanner {
+                        ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
+                            .transition(.opacity)
+                    }
                     HomeEmptyStateCard(l10n: l10n, palette: palette, showFeedPadHint: store.shouldShowFeedPadHint)
                         .homeAppearStagger(index: 0, isVisible: hasAppeared)
                 } else {
-                    heroSection(
-                        summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
+                    populatedHomeContent(
+                        summary: summary,
+                        morningSummary: morningSummary,
+                        now: now,
+                        timeZone: timeZone,
+                        locale: locale
                     )
-                    .homeAppearStagger(index: 0, isVisible: hasAppeared)
-                    if dynamicTypeSize >= .accessibility3, store.shouldShowFeedPadHint {
-                        HomeFeedPadHintStrip(l10n: l10n, palette: palette) {
-                            Task { await store.markFeedPadHintSeen() }
-                        }
-                    }
-                    HomeDanasBlock(summary: summary, l10n: l10n, palette: palette)
-                        .homeAppearStagger(index: 1, isVisible: hasAppeared)
-                    HomeRecentEntriesSection(
-                        store: store, palette: palette, now: now, timeZone: timeZone, locale: locale
-                    )
-                    .homeAppearStagger(index: 2, isVisible: hasAppeared)
-                    WeeklyChangeHomeSlot(store: store, palette: palette, now: now, timeZone: timeZone)
-                    NotebookHairlineDivider(palette: palette).padding(.vertical, NotebookSpacing.xs)
-                        .homeAppearStagger(index: 3, isVisible: hasAppeared)
-                    companionSections(now: now, timeZone: timeZone, locale: locale)
-                        .homeAppearStagger(index: 4, isVisible: hasAppeared)
                 }
             }
+            .motion(.select, value: store.hasZajednoHomeBanner)
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.lg)
         }
         .ritamCanvasBackground(palette: palette)
         .safeAreaInset(edge: .bottom, spacing: 0) { pinnedLogPads }
+    }
+
+    @ViewBuilder
+    private func populatedHomeContent(
+        summary: HomeDanasSummary,
+        morningSummary: MorningSummary?,
+        now: Date,
+        timeZone: TimeZone,
+        locale: AppLocale
+    ) -> some View {
+        heroSection(
+            summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
+        )
+        .homeAppearStagger(index: 0, isVisible: hasAppeared)
+        if store.hasZajednoHomeBanner {
+            ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
+                .transition(.opacity)
+                .homeAppearStagger(index: 0, isVisible: hasAppeared)
+        }
+        if dynamicTypeSize >= .accessibility3, store.shouldShowFeedPadHint {
+            HomeFeedPadHintStrip(l10n: l10n, palette: palette) {
+                Task { await store.markFeedPadHintSeen() }
+            }
+        }
+        HomeDanasBlock(summary: summary, l10n: l10n, palette: palette)
+            .homeAppearStagger(index: 1, isVisible: hasAppeared)
+        HomeRecentEntriesSection(
+            store: store, palette: palette, now: now, timeZone: timeZone, locale: locale
+        )
+        .homeAppearStagger(index: 2, isVisible: hasAppeared)
+        WeeklyChangeHomeSlot(store: store, palette: palette, now: now, timeZone: timeZone)
+        NotebookHairlineDivider(palette: palette).padding(.vertical, NotebookSpacing.xs)
+            .homeAppearStagger(index: 3, isVisible: hasAppeared)
+        companionSections(now: now, timeZone: timeZone, locale: locale)
+            .homeAppearStagger(index: 4, isVisible: hasAppeared)
     }
 
     @ViewBuilder
@@ -194,6 +221,9 @@ public struct HomeView: View {
 
     @ViewBuilder
     private func companionSections(now: Date, timeZone: TimeZone, locale: AppLocale) -> some View {
+        if store.isZajednoSharingWithPartner {
+            ZajednoSendHugRow(store: store, palette: palette)
+        }
         HomeOptionalCareSection(
             store: store, palette: palette, now: now, timeZone: timeZone, locale: locale,
             onOpenCareManagement: { onOpenUtility(.careManagement) },

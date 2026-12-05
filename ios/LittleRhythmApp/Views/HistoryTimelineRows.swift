@@ -9,6 +9,7 @@ struct HistoryEventRow: View {
     let volumeUnit: VolumeUnit
     let l10n: L10n
     let palette: NurseryPalette
+    var authorLine: String?
     var isResumable: Bool = false
     var isSubmitting: Bool = false
     var onResume: (() -> Void)?
@@ -104,6 +105,7 @@ struct HistoryEventRow: View {
                     .foregroundStyle(palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            ZajednoAuthorLineView(authorLine: authorLine, palette: palette)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

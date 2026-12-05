@@ -70,6 +70,7 @@ public struct RootView: View {
         .task {
             NurseryHaptics.shared.configure(clock: store.clock)
             await store.bootstrap()
+            await store.startZajednoObservation()
             NurseryHaptics.shared.prewarm(enabled: store.preferences.hapticsEnabled)
         }
         .onChange(of: store.isStorageUnavailable) { _, unavailable in
@@ -84,7 +85,14 @@ public struct RootView: View {
                 NurseryHaptics.shared.configure(clock: store.clock)
                 NurseryHaptics.shared.prewarm(enabled: store.preferences.hapticsEnabled)
                 store.resumeUndoTimer()
-                Task { await store.reloadAll() }
+                Task {
+                    await store.reloadAll()
+                    if case .unavailable = store.zajedno.state {
+                        await store.retryZajednoAvailability()
+                    } else {
+                        await store.refreshZajedno()
+                    }
+                }
             } else {
                 store.pauseUndoTimer()
                 if newPhase == .background { DatabaseLocator.purgeTemporaryExportFiles() }

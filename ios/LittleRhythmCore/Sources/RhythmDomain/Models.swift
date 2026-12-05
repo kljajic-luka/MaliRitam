@@ -729,6 +729,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var quickThemeOverride: QuickThemeOverride?
     public var backupReminderDismissedAtUtc: Date?
     public var weeklyChangeCardState: WeeklyChangeCardState
+    public var zajednoAlerts: ZajednoAlertPreferences
 
     /// `Founder Decision #23`: new installs (and erase resets) start with automatic Night hours (`21:00–06:29`).
     public static let newInstallAutoNightHoursEnabled = true
@@ -759,6 +760,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         copy.resumedFeedMeta = nil
         copy.resumedSleepMeta = nil
         copy.quickThemeOverride = nil
+        copy.zajednoAlerts = ZajednoAlertPreferences()
         return copy
     }
 
@@ -795,7 +797,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         hasSeenRitamConceptCHint: Bool = false,
         quickThemeOverride: QuickThemeOverride? = nil,
         backupReminderDismissedAtUtc: Date? = nil,
-        weeklyChangeCardState: WeeklyChangeCardState = WeeklyChangeCardState()
+        weeklyChangeCardState: WeeklyChangeCardState = WeeklyChangeCardState(),
+        zajednoAlerts: ZajednoAlertPreferences = ZajednoAlertPreferences()
     ) {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.themePreference = themePreference
@@ -830,6 +833,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.quickThemeOverride = quickThemeOverride
         self.backupReminderDismissedAtUtc = backupReminderDismissedAtUtc
         self.weeklyChangeCardState = weeklyChangeCardState
+        self.zajednoAlerts = zajednoAlerts
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -866,6 +870,7 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         case quickThemeOverride
         case backupReminderDismissedAtUtc
         case weeklyChangeCardState
+        case zajednoAlerts
     }
 
     public init(from decoder: Decoder) throws {
@@ -914,6 +919,9 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.weeklyChangeCardState =
             try c.decodeIfPresent(WeeklyChangeCardState.self, forKey: .weeklyChangeCardState)
             ?? WeeklyChangeCardState()
+        self.zajednoAlerts =
+            try c.decodeIfPresent(ZajednoAlertPreferences.self, forKey: .zajednoAlerts)
+            ?? ZajednoAlertPreferences()
     }
 }
 

@@ -65,6 +65,7 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
     var pendingRemoteDataRefresh = false
     var didApplyRemoteDataInCurrentFetch = false
     var activeZoneParticipantCount: Int?
+    var activeUnavailableReason: ZajednoUnavailableReason?
 
     public init(
         syncStore: ZajednoSyncStore,
@@ -77,6 +78,9 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
     }
 
     public func currentState() async -> ZajednoState {
+        if let activeUnavailableReason {
+            return .unavailable(activeUnavailableReason)
+        }
         do {
             return try await syncStore.currentStateSnapshot(
                 cloudKitParticipantCount: activeZoneParticipantCount
@@ -105,6 +109,7 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
                 await emitUnavailable(reason)
                 return
             }
+            activeUnavailableReason = nil
             try await syncStore.requeueInFlight(at: Date())
             await startSyncEngineIfNeeded(for: config, container: ckContainer)
             await enqueuePendingRecordChangesIfAny(config: config)
@@ -120,6 +125,7 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
             await emitUnavailable(reason)
             throw ZajednoSyncAdapterError.iCloudUnavailable(reason)
         }
+        activeUnavailableReason = nil
 
         let config = try await syncStore.enableAsOwner(
             zoneName: ZajednoCloudKitCodec.customZoneName,
@@ -156,9 +162,9 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
         let activeContainer = container
         let activeEngine = syncEngine
         resetEngineStateInMemory()
-        await activeEngine?.cancelOperations()
         try await syncStore.stopSharing(now: Date())
         stateHub.yield(.off)
+        await activeEngine?.cancelOperations()
 
         if let config, let activeContainer {
             let zoneID = ZajednoCloudKitCodec.zoneID(for: config)
@@ -188,10 +194,41 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
             await emitUnavailable(reason)
             throw ZajednoSyncAdapterError.iCloudUnavailable(reason)
         }
+        activeUnavailableReason = nil
+        if config.role == .owner {
+            try await ensureOwnerZoneExists(config: config, container: ckContainer)
+        }
+        await startSyncEngineIfNeeded(for: config, container: ckContainer)
+        await enqueuePendingRecordChangesIfAny(config: config)
         let share = try await fetchOrSaveZoneShare(config: config, container: ckContainer)
-        activeZoneParticipantCount = share.participants.count
+        activeZoneParticipantCount = Self.acceptedParticipantCount(in: share)
         await broadcastCurrentState()
         return ZajednoPreparedShare(share: share, container: ckContainer)
+    }
+
+    public func recheckAvailability() async {
+        let ckContainer = resolvedContainer()
+        if let reason = await checkAccountUnavailableReason(on: ckContainer) {
+            await emitUnavailable(reason)
+            return
+        }
+        activeUnavailableReason = nil
+        if (try? await syncStore.isEnabled()) == true {
+            await resumeIfPreviouslyEnabled()
+        } else {
+            await broadcastCurrentState()
+        }
+    }
+
+    func handleUIShareSaved(_ shareBox: ZajednoUncheckedBox<CKShare>) async {
+        guard (try? await syncStore.isEnabled()) == true else {
+            return
+        }
+        let share = shareBox.value
+        activeZoneParticipantCount = Self.acceptedParticipantCount(in: share)
+        let archived = ZajednoCloudKitCodec.archiveShareSystemFields(share)
+        try? await syncStore.saveShareSystemFieldsData(archived, at: Date())
+        await broadcastCurrentState()
     }
 
     func acceptCloudKitShare(_ metadataBox: ZajednoUncheckedBox<CKShare.Metadata>) async throws {
@@ -200,6 +237,7 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
             await emitUnavailable(reason)
             throw ZajednoSyncAdapterError.iCloudUnavailable(reason)
         }
+        activeUnavailableReason = nil
         let metadata = metadataBox.value
         let acceptedShare = try await ckContainer.accept(metadata)
         let zoneID = try await resolveAcceptedZoneID(
@@ -221,7 +259,7 @@ public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
         )
         let archived = ZajednoCloudKitCodec.archiveShareSystemFields(resolved.share)
         try? await syncStore.saveShareSystemFieldsData(archived, at: Date())
-        activeZoneParticipantCount = resolved.share.participants.count
+        activeZoneParticipantCount = Self.acceptedParticipantCount(in: resolved.share)
         await startSyncEngineIfNeeded(for: config, container: ckContainer)
         _ = try? await syncEngine?.fetchChanges(CKSyncEngine.FetchChangesOptions())
         await enqueuePendingRecordChangesIfAny(config: config)
