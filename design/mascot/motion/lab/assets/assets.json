@@ -1,0 +1,769 @@
+{
+ "clip_canvas_pt": 120,
+ "clip_fps": 12,
+ "clips": {
+  "curl_day": 37,
+  "curl_night": 37,
+  "wake_day": 30
+ },
+ "files": {
+  "clip_curl_day_00": {
+   "file": "clip_curl_day_00.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_00.imageset/mascot_clip_curl_day_00.heic",
+   "source_sha256": "af4a8a8bf8ad6bc8"
+  },
+  "clip_curl_day_01": {
+   "file": "clip_curl_day_01.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_01.imageset/mascot_clip_curl_day_01.heic",
+   "source_sha256": "cf8d760c540f58f9"
+  },
+  "clip_curl_day_02": {
+   "file": "clip_curl_day_02.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_02.imageset/mascot_clip_curl_day_02.heic",
+   "source_sha256": "bcff3207fa2f0549"
+  },
+  "clip_curl_day_03": {
+   "file": "clip_curl_day_03.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_03.imageset/mascot_clip_curl_day_03.heic",
+   "source_sha256": "e63cc9c123ccff8d"
+  },
+  "clip_curl_day_04": {
+   "file": "clip_curl_day_04.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_04.imageset/mascot_clip_curl_day_04.heic",
+   "source_sha256": "193c7b58d86e9012"
+  },
+  "clip_curl_day_05": {
+   "file": "clip_curl_day_05.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_05.imageset/mascot_clip_curl_day_05.heic",
+   "source_sha256": "96cb0eee75ebebaf"
+  },
+  "clip_curl_day_06": {
+   "file": "clip_curl_day_06.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_06.imageset/mascot_clip_curl_day_06.heic",
+   "source_sha256": "5714d70b59fdfaa9"
+  },
+  "clip_curl_day_07": {
+   "file": "clip_curl_day_07.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_07.imageset/mascot_clip_curl_day_07.heic",
+   "source_sha256": "1b738c60152ecc03"
+  },
+  "clip_curl_day_08": {
+   "file": "clip_curl_day_08.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_08.imageset/mascot_clip_curl_day_08.heic",
+   "source_sha256": "4589bd27cb801aa1"
+  },
+  "clip_curl_day_09": {
+   "file": "clip_curl_day_09.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_09.imageset/mascot_clip_curl_day_09.heic",
+   "source_sha256": "acf3c6c57a9da5fc"
+  },
+  "clip_curl_day_10": {
+   "file": "clip_curl_day_10.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_10.imageset/mascot_clip_curl_day_10.heic",
+   "source_sha256": "0cbfd67be5201619"
+  },
+  "clip_curl_day_11": {
+   "file": "clip_curl_day_11.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_11.imageset/mascot_clip_curl_day_11.heic",
+   "source_sha256": "08f2308aa8d27fdc"
+  },
+  "clip_curl_day_12": {
+   "file": "clip_curl_day_12.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_12.imageset/mascot_clip_curl_day_12.heic",
+   "source_sha256": "cae5409cd50e3982"
+  },
+  "clip_curl_day_13": {
+   "file": "clip_curl_day_13.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_13.imageset/mascot_clip_curl_day_13.heic",
+   "source_sha256": "85fa3d0ca73a244a"
+  },
+  "clip_curl_day_14": {
+   "file": "clip_curl_day_14.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_14.imageset/mascot_clip_curl_day_14.heic",
+   "source_sha256": "6bdaea905723cd8b"
+  },
+  "clip_curl_day_15": {
+   "file": "clip_curl_day_15.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_15.imageset/mascot_clip_curl_day_15.heic",
+   "source_sha256": "c21431a0156cbca2"
+  },
+  "clip_curl_day_16": {
+   "file": "clip_curl_day_16.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_16.imageset/mascot_clip_curl_day_16.heic",
+   "source_sha256": "1fb22d121f6da4d1"
+  },
+  "clip_curl_day_17": {
+   "file": "clip_curl_day_17.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_17.imageset/mascot_clip_curl_day_17.heic",
+   "source_sha256": "73c9ecbe856760e5"
+  },
+  "clip_curl_day_18": {
+   "file": "clip_curl_day_18.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_18.imageset/mascot_clip_curl_day_18.heic",
+   "source_sha256": "5ed7d3746896df02"
+  },
+  "clip_curl_day_19": {
+   "file": "clip_curl_day_19.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_19.imageset/mascot_clip_curl_day_19.heic",
+   "source_sha256": "6a0662668077aa0e"
+  },
+  "clip_curl_day_20": {
+   "file": "clip_curl_day_20.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_20.imageset/mascot_clip_curl_day_20.heic",
+   "source_sha256": "358b66a219266bac"
+  },
+  "clip_curl_day_21": {
+   "file": "clip_curl_day_21.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_21.imageset/mascot_clip_curl_day_21.heic",
+   "source_sha256": "bc19d582fd8f9c22"
+  },
+  "clip_curl_day_22": {
+   "file": "clip_curl_day_22.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_22.imageset/mascot_clip_curl_day_22.heic",
+   "source_sha256": "8043d21f4e435ca1"
+  },
+  "clip_curl_day_23": {
+   "file": "clip_curl_day_23.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_23.imageset/mascot_clip_curl_day_23.heic",
+   "source_sha256": "33187bf40385444d"
+  },
+  "clip_curl_day_24": {
+   "file": "clip_curl_day_24.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_24.imageset/mascot_clip_curl_day_24.heic",
+   "source_sha256": "f467a4ab1c7dd470"
+  },
+  "clip_curl_day_25": {
+   "file": "clip_curl_day_25.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_25.imageset/mascot_clip_curl_day_25.heic",
+   "source_sha256": "f09ee4b87ba84053"
+  },
+  "clip_curl_day_26": {
+   "file": "clip_curl_day_26.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_26.imageset/mascot_clip_curl_day_26.heic",
+   "source_sha256": "307a1fbb9583c101"
+  },
+  "clip_curl_day_27": {
+   "file": "clip_curl_day_27.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_27.imageset/mascot_clip_curl_day_27.heic",
+   "source_sha256": "8a0c75fdad3f85c8"
+  },
+  "clip_curl_day_28": {
+   "file": "clip_curl_day_28.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_28.imageset/mascot_clip_curl_day_28.heic",
+   "source_sha256": "8a16b267162efdd6"
+  },
+  "clip_curl_day_29": {
+   "file": "clip_curl_day_29.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_29.imageset/mascot_clip_curl_day_29.heic",
+   "source_sha256": "b81962df7ba0ff33"
+  },
+  "clip_curl_day_30": {
+   "file": "clip_curl_day_30.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_30.imageset/mascot_clip_curl_day_30.heic",
+   "source_sha256": "870c79807bdd95dc"
+  },
+  "clip_curl_day_31": {
+   "file": "clip_curl_day_31.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_31.imageset/mascot_clip_curl_day_31.heic",
+   "source_sha256": "ba6e7f003d7fc50c"
+  },
+  "clip_curl_day_32": {
+   "file": "clip_curl_day_32.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_32.imageset/mascot_clip_curl_day_32.heic",
+   "source_sha256": "6249f289b3ab98bf"
+  },
+  "clip_curl_day_33": {
+   "file": "clip_curl_day_33.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_33.imageset/mascot_clip_curl_day_33.heic",
+   "source_sha256": "b85d8e3c07773021"
+  },
+  "clip_curl_day_34": {
+   "file": "clip_curl_day_34.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_34.imageset/mascot_clip_curl_day_34.heic",
+   "source_sha256": "eff8d1725ca3f5d7"
+  },
+  "clip_curl_day_35": {
+   "file": "clip_curl_day_35.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_35.imageset/mascot_clip_curl_day_35.heic",
+   "source_sha256": "e0c4e2660fc966e0"
+  },
+  "clip_curl_day_36": {
+   "file": "clip_curl_day_36.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_day_36.imageset/mascot_clip_curl_day_36.heic",
+   "source_sha256": "56bafb1ae2805924"
+  },
+  "clip_curl_night_00": {
+   "file": "clip_curl_night_00.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_00.imageset/mascot_clip_curl_night_00.heic",
+   "source_sha256": "aab065eb5a727416"
+  },
+  "clip_curl_night_01": {
+   "file": "clip_curl_night_01.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_01.imageset/mascot_clip_curl_night_01.heic",
+   "source_sha256": "523bd8ec6ce4639b"
+  },
+  "clip_curl_night_02": {
+   "file": "clip_curl_night_02.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_02.imageset/mascot_clip_curl_night_02.heic",
+   "source_sha256": "2becc4e6603237ba"
+  },
+  "clip_curl_night_03": {
+   "file": "clip_curl_night_03.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_03.imageset/mascot_clip_curl_night_03.heic",
+   "source_sha256": "94b6ad91ec92367b"
+  },
+  "clip_curl_night_04": {
+   "file": "clip_curl_night_04.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_04.imageset/mascot_clip_curl_night_04.heic",
+   "source_sha256": "b69f4cb5e09724fa"
+  },
+  "clip_curl_night_05": {
+   "file": "clip_curl_night_05.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_05.imageset/mascot_clip_curl_night_05.heic",
+   "source_sha256": "2e942bc796e6275d"
+  },
+  "clip_curl_night_06": {
+   "file": "clip_curl_night_06.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_06.imageset/mascot_clip_curl_night_06.heic",
+   "source_sha256": "8bde7347cdf0e1cf"
+  },
+  "clip_curl_night_07": {
+   "file": "clip_curl_night_07.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_07.imageset/mascot_clip_curl_night_07.heic",
+   "source_sha256": "bb434c36903bda56"
+  },
+  "clip_curl_night_08": {
+   "file": "clip_curl_night_08.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_08.imageset/mascot_clip_curl_night_08.heic",
+   "source_sha256": "5f02d436200e5017"
+  },
+  "clip_curl_night_09": {
+   "file": "clip_curl_night_09.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_09.imageset/mascot_clip_curl_night_09.heic",
+   "source_sha256": "974c8825f4c888e1"
+  },
+  "clip_curl_night_10": {
+   "file": "clip_curl_night_10.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_10.imageset/mascot_clip_curl_night_10.heic",
+   "source_sha256": "521cd57fe198872d"
+  },
+  "clip_curl_night_11": {
+   "file": "clip_curl_night_11.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_11.imageset/mascot_clip_curl_night_11.heic",
+   "source_sha256": "96e8a0c2968b3c0b"
+  },
+  "clip_curl_night_12": {
+   "file": "clip_curl_night_12.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_12.imageset/mascot_clip_curl_night_12.heic",
+   "source_sha256": "5eb17f36ca01004a"
+  },
+  "clip_curl_night_13": {
+   "file": "clip_curl_night_13.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_13.imageset/mascot_clip_curl_night_13.heic",
+   "source_sha256": "1d9ebd39ee187bf4"
+  },
+  "clip_curl_night_14": {
+   "file": "clip_curl_night_14.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_14.imageset/mascot_clip_curl_night_14.heic",
+   "source_sha256": "e703cecfe2b0cf11"
+  },
+  "clip_curl_night_15": {
+   "file": "clip_curl_night_15.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_15.imageset/mascot_clip_curl_night_15.heic",
+   "source_sha256": "d20d7b47b7474c54"
+  },
+  "clip_curl_night_16": {
+   "file": "clip_curl_night_16.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_16.imageset/mascot_clip_curl_night_16.heic",
+   "source_sha256": "9d9f9f58593a37cb"
+  },
+  "clip_curl_night_17": {
+   "file": "clip_curl_night_17.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_17.imageset/mascot_clip_curl_night_17.heic",
+   "source_sha256": "99b0a74735639ed4"
+  },
+  "clip_curl_night_18": {
+   "file": "clip_curl_night_18.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_18.imageset/mascot_clip_curl_night_18.heic",
+   "source_sha256": "d433313c93961187"
+  },
+  "clip_curl_night_19": {
+   "file": "clip_curl_night_19.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_19.imageset/mascot_clip_curl_night_19.heic",
+   "source_sha256": "7906a808a82709a1"
+  },
+  "clip_curl_night_20": {
+   "file": "clip_curl_night_20.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_20.imageset/mascot_clip_curl_night_20.heic",
+   "source_sha256": "807bea798d8b70a1"
+  },
+  "clip_curl_night_21": {
+   "file": "clip_curl_night_21.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_21.imageset/mascot_clip_curl_night_21.heic",
+   "source_sha256": "8bfe3b3437cd8086"
+  },
+  "clip_curl_night_22": {
+   "file": "clip_curl_night_22.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_22.imageset/mascot_clip_curl_night_22.heic",
+   "source_sha256": "83307f98ed648505"
+  },
+  "clip_curl_night_23": {
+   "file": "clip_curl_night_23.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_23.imageset/mascot_clip_curl_night_23.heic",
+   "source_sha256": "a7e88b77b15e62fd"
+  },
+  "clip_curl_night_24": {
+   "file": "clip_curl_night_24.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_24.imageset/mascot_clip_curl_night_24.heic",
+   "source_sha256": "c6a309655be6e97f"
+  },
+  "clip_curl_night_25": {
+   "file": "clip_curl_night_25.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_25.imageset/mascot_clip_curl_night_25.heic",
+   "source_sha256": "f989e50a52ffb92f"
+  },
+  "clip_curl_night_26": {
+   "file": "clip_curl_night_26.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_26.imageset/mascot_clip_curl_night_26.heic",
+   "source_sha256": "42366d2dda6267bc"
+  },
+  "clip_curl_night_27": {
+   "file": "clip_curl_night_27.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_27.imageset/mascot_clip_curl_night_27.heic",
+   "source_sha256": "0fdb4c96ae2b47f0"
+  },
+  "clip_curl_night_28": {
+   "file": "clip_curl_night_28.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_28.imageset/mascot_clip_curl_night_28.heic",
+   "source_sha256": "750cceda7ad252dc"
+  },
+  "clip_curl_night_29": {
+   "file": "clip_curl_night_29.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_29.imageset/mascot_clip_curl_night_29.heic",
+   "source_sha256": "a8755f74aae373eb"
+  },
+  "clip_curl_night_30": {
+   "file": "clip_curl_night_30.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_30.imageset/mascot_clip_curl_night_30.heic",
+   "source_sha256": "8dcbe0d6273c0925"
+  },
+  "clip_curl_night_31": {
+   "file": "clip_curl_night_31.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_31.imageset/mascot_clip_curl_night_31.heic",
+   "source_sha256": "1b1847664c9296fb"
+  },
+  "clip_curl_night_32": {
+   "file": "clip_curl_night_32.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_32.imageset/mascot_clip_curl_night_32.heic",
+   "source_sha256": "793f4f0d776a5c5b"
+  },
+  "clip_curl_night_33": {
+   "file": "clip_curl_night_33.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_33.imageset/mascot_clip_curl_night_33.heic",
+   "source_sha256": "547c50efb81bf6c7"
+  },
+  "clip_curl_night_34": {
+   "file": "clip_curl_night_34.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_34.imageset/mascot_clip_curl_night_34.heic",
+   "source_sha256": "2e9e4ac967b118de"
+  },
+  "clip_curl_night_35": {
+   "file": "clip_curl_night_35.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_35.imageset/mascot_clip_curl_night_35.heic",
+   "source_sha256": "b309b5ecc8131775"
+  },
+  "clip_curl_night_36": {
+   "file": "clip_curl_night_36.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_curl_night_36.imageset/mascot_clip_curl_night_36.heic",
+   "source_sha256": "c1a7de92906cb357"
+  },
+  "clip_wake_day_00": {
+   "file": "clip_wake_day_00.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_00.imageset/mascot_clip_wake_day_00.heic",
+   "source_sha256": "766bd659cfd9875f"
+  },
+  "clip_wake_day_01": {
+   "file": "clip_wake_day_01.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_01.imageset/mascot_clip_wake_day_01.heic",
+   "source_sha256": "3be7bbf6e30a1206"
+  },
+  "clip_wake_day_02": {
+   "file": "clip_wake_day_02.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_02.imageset/mascot_clip_wake_day_02.heic",
+   "source_sha256": "9dd05823db590898"
+  },
+  "clip_wake_day_03": {
+   "file": "clip_wake_day_03.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_03.imageset/mascot_clip_wake_day_03.heic",
+   "source_sha256": "10c52b425669cd70"
+  },
+  "clip_wake_day_04": {
+   "file": "clip_wake_day_04.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_04.imageset/mascot_clip_wake_day_04.heic",
+   "source_sha256": "34b4ab0657d44e5f"
+  },
+  "clip_wake_day_05": {
+   "file": "clip_wake_day_05.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_05.imageset/mascot_clip_wake_day_05.heic",
+   "source_sha256": "c63256774e4e754a"
+  },
+  "clip_wake_day_06": {
+   "file": "clip_wake_day_06.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_06.imageset/mascot_clip_wake_day_06.heic",
+   "source_sha256": "95d1fcdd8ffd3685"
+  },
+  "clip_wake_day_07": {
+   "file": "clip_wake_day_07.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_07.imageset/mascot_clip_wake_day_07.heic",
+   "source_sha256": "ed8c8d88b3919a6f"
+  },
+  "clip_wake_day_08": {
+   "file": "clip_wake_day_08.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_08.imageset/mascot_clip_wake_day_08.heic",
+   "source_sha256": "f25f1a4870fdcce0"
+  },
+  "clip_wake_day_09": {
+   "file": "clip_wake_day_09.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_09.imageset/mascot_clip_wake_day_09.heic",
+   "source_sha256": "4dc445350e727520"
+  },
+  "clip_wake_day_10": {
+   "file": "clip_wake_day_10.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_10.imageset/mascot_clip_wake_day_10.heic",
+   "source_sha256": "a19a9e0ec6e44e39"
+  },
+  "clip_wake_day_11": {
+   "file": "clip_wake_day_11.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_11.imageset/mascot_clip_wake_day_11.heic",
+   "source_sha256": "1d11f1b22cbd3e04"
+  },
+  "clip_wake_day_12": {
+   "file": "clip_wake_day_12.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_12.imageset/mascot_clip_wake_day_12.heic",
+   "source_sha256": "aa4fd7f0688e518d"
+  },
+  "clip_wake_day_13": {
+   "file": "clip_wake_day_13.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_13.imageset/mascot_clip_wake_day_13.heic",
+   "source_sha256": "18e63aa8713e7925"
+  },
+  "clip_wake_day_14": {
+   "file": "clip_wake_day_14.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_14.imageset/mascot_clip_wake_day_14.heic",
+   "source_sha256": "f2be32f82fbbc4ab"
+  },
+  "clip_wake_day_15": {
+   "file": "clip_wake_day_15.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_15.imageset/mascot_clip_wake_day_15.heic",
+   "source_sha256": "83b6d7541415730a"
+  },
+  "clip_wake_day_16": {
+   "file": "clip_wake_day_16.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_16.imageset/mascot_clip_wake_day_16.heic",
+   "source_sha256": "29ea0b2cab0ff8cb"
+  },
+  "clip_wake_day_17": {
+   "file": "clip_wake_day_17.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_17.imageset/mascot_clip_wake_day_17.heic",
+   "source_sha256": "8055c5678ca15fa4"
+  },
+  "clip_wake_day_18": {
+   "file": "clip_wake_day_18.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_18.imageset/mascot_clip_wake_day_18.heic",
+   "source_sha256": "bbd0997e400f37f7"
+  },
+  "clip_wake_day_19": {
+   "file": "clip_wake_day_19.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_19.imageset/mascot_clip_wake_day_19.heic",
+   "source_sha256": "648e8938984ba3ac"
+  },
+  "clip_wake_day_20": {
+   "file": "clip_wake_day_20.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_20.imageset/mascot_clip_wake_day_20.heic",
+   "source_sha256": "60886ca0679293fb"
+  },
+  "clip_wake_day_21": {
+   "file": "clip_wake_day_21.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_21.imageset/mascot_clip_wake_day_21.heic",
+   "source_sha256": "9643bda8ea63263e"
+  },
+  "clip_wake_day_22": {
+   "file": "clip_wake_day_22.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_22.imageset/mascot_clip_wake_day_22.heic",
+   "source_sha256": "105edaaec0fd09d1"
+  },
+  "clip_wake_day_23": {
+   "file": "clip_wake_day_23.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_23.imageset/mascot_clip_wake_day_23.heic",
+   "source_sha256": "e2278cc213e39209"
+  },
+  "clip_wake_day_24": {
+   "file": "clip_wake_day_24.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_24.imageset/mascot_clip_wake_day_24.heic",
+   "source_sha256": "db7b3e05c9fcf0fc"
+  },
+  "clip_wake_day_25": {
+   "file": "clip_wake_day_25.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_25.imageset/mascot_clip_wake_day_25.heic",
+   "source_sha256": "618143f853e115ff"
+  },
+  "clip_wake_day_26": {
+   "file": "clip_wake_day_26.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_26.imageset/mascot_clip_wake_day_26.heic",
+   "source_sha256": "616d55493606b59d"
+  },
+  "clip_wake_day_27": {
+   "file": "clip_wake_day_27.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_27.imageset/mascot_clip_wake_day_27.heic",
+   "source_sha256": "adfa8a92f470c366"
+  },
+  "clip_wake_day_28": {
+   "file": "clip_wake_day_28.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_28.imageset/mascot_clip_wake_day_28.heic",
+   "source_sha256": "367f3e66adb76b56"
+  },
+  "clip_wake_day_29": {
+   "file": "clip_wake_day_29.webp",
+   "px": 360,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Clips/mascot_clip_wake_day_29.imageset/mascot_clip_wake_day_29.heic",
+   "source_sha256": "aa321824d59c60d2"
+  },
+  "pose_reader_day": {
+   "file": "pose_reader_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_reader_day.imageset/mascot_pose_reader_day.heic",
+   "source_sha256": "8200afde7a0d0431"
+  },
+  "pose_reader_night": {
+   "file": "pose_reader_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_reader_night.imageset/mascot_pose_reader_night.heic",
+   "source_sha256": "170841d6b692d3a2"
+  },
+  "pose_shelter_day": {
+   "file": "pose_shelter_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_shelter_day.imageset/mascot_pose_shelter_day.heic",
+   "source_sha256": "fd41bd8616693305"
+  },
+  "pose_shelter_night": {
+   "file": "pose_shelter_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_shelter_night.imageset/mascot_pose_shelter_night.heic",
+   "source_sha256": "87cabdf4c8c7968e"
+  },
+  "pose_wave_day": {
+   "file": "pose_wave_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_wave_day.imageset/mascot_pose_wave_day.heic",
+   "source_sha256": "6380e176c7d0c0f1"
+  },
+  "pose_wave_night": {
+   "file": "pose_wave_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/Poses/mascot_pose_wave_night.imageset/mascot_pose_wave_night.heic",
+   "source_sha256": "87a981303da70739"
+  },
+  "rig_base_day": {
+   "file": "rig_base_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_base_day.imageset/mascot_rig_base_day@3x.png",
+   "source_sha256": "1980d3d8d94fc9fa"
+  },
+  "rig_base_night": {
+   "file": "rig_base_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_base_night.imageset/mascot_rig_base_night@3x.png",
+   "source_sha256": "3d24b6b0fb0833d4"
+  },
+  "rig_ear_left_day": {
+   "file": "rig_ear_left_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_ear_left_day.imageset/mascot_rig_ear_left_day@3x.png",
+   "source_sha256": "5404bfc2c78e88be"
+  },
+  "rig_ear_left_night": {
+   "file": "rig_ear_left_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_ear_left_night.imageset/mascot_rig_ear_left_night@3x.png",
+   "source_sha256": "67ff08148c4ab1aa"
+  },
+  "rig_ear_right_day": {
+   "file": "rig_ear_right_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_ear_right_day.imageset/mascot_rig_ear_right_day@3x.png",
+   "source_sha256": "2a31e3af79370db9"
+  },
+  "rig_ear_right_night": {
+   "file": "rig_ear_right_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_ear_right_night.imageset/mascot_rig_ear_right_night@3x.png",
+   "source_sha256": "c28eebcb2a6c82b8"
+  },
+  "rig_eyes_closed_day": {
+   "file": "rig_eyes_closed_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_closed_day.imageset/mascot_rig_eyes_closed_day@3x.png",
+   "source_sha256": "21922752568de542"
+  },
+  "rig_eyes_closed_night": {
+   "file": "rig_eyes_closed_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_closed_night.imageset/mascot_rig_eyes_closed_night@3x.png",
+   "source_sha256": "d2c3bd7f24a4fdf8"
+  },
+  "rig_eyes_half_day": {
+   "file": "rig_eyes_half_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_half_day.imageset/mascot_rig_eyes_half_day@3x.png",
+   "source_sha256": "5adf456609aa82c5"
+  },
+  "rig_eyes_half_night": {
+   "file": "rig_eyes_half_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_half_night.imageset/mascot_rig_eyes_half_night@3x.png",
+   "source_sha256": "87803193f5d51354"
+  },
+  "rig_eyes_happy_day": {
+   "file": "rig_eyes_happy_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_happy_day.imageset/mascot_rig_eyes_happy_day@3x.png",
+   "source_sha256": "405c2002d1024e66"
+  },
+  "rig_eyes_happy_night": {
+   "file": "rig_eyes_happy_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_eyes_happy_night.imageset/mascot_rig_eyes_happy_night@3x.png",
+   "source_sha256": "e344b3bf31f00530"
+  },
+  "rig_idle_day": {
+   "file": "rig_idle_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_idle_day.imageset/mascot_rig_idle_day@3x.png",
+   "source_sha256": "549b900aa894b794"
+  },
+  "rig_idle_night": {
+   "file": "rig_idle_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_idle_night.imageset/mascot_rig_idle_night@3x.png",
+   "source_sha256": "121296d293d704d7"
+  },
+  "rig_sleep_day": {
+   "file": "rig_sleep_day.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_sleep_day.imageset/mascot_rig_sleep_day@3x.png",
+   "source_sha256": "556381abd702c785"
+  },
+  "rig_sleep_night": {
+   "file": "rig_sleep_night.webp",
+   "px": 400,
+   "source": "ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/Build1/mascot_rig_sleep_night.imageset/mascot_rig_sleep_night@3x.png",
+   "source_sha256": "d50338abd5da8095"
+  }
+ },
+ "note": "Browser copies of the shipped Build #1 mascot art for the motion lab; regenerate with scripts/mascot/build_motion_lab_assets.py. Never bundled.",
+ "rig_canvas_pt": 200
+}
