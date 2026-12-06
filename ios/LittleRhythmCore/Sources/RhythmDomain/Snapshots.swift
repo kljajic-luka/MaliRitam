@@ -61,7 +61,8 @@ public struct HomeSnapshot: Equatable, Sendable {
         now: Date,
         timeZone: TimeZone = .current
     ) -> HomeSnapshot {
-        let sortedActive = events
+        let sortedActive =
+            events
             .filter { !$0.isDeleted }
             .sorted(by: SnapshotSorting.newestFirst)
 
@@ -72,9 +73,10 @@ public struct HomeSnapshot: Equatable, Sendable {
 
         var breastMemory: BreastSideMemory?
         for event in sortedActive where event.kind == .feed {
-            if case let .feed(details) = event.payload,
-               details.method == .breast,
-               let side = details.breastSide {
+            if case .feed(let details) = event.payload,
+                details.method == .breast,
+                let side = details.breastSide
+            {
                 breastMemory = BreastSideMemory(
                     side: side,
                     occurredAtUtc: event.occurredAtUtc,
@@ -94,7 +96,8 @@ public struct HomeSnapshot: Equatable, Sendable {
         var tummyMinutesToday = 0
         for event in sortedActive where event.kind == .tummyTime {
             if event.occurredAtUtc >= todayStart && event.occurredAtUtc < tomorrowStart,
-               case let .tummyTime(details) = event.payload {
+                case .tummyTime(let details) = event.payload
+            {
                 tummyCountToday += 1
                 tummyMinutesToday += max(0, details.durationMinutes)
             }
@@ -156,7 +159,8 @@ public struct ShiftHandoffSnapshot: Equatable, Sendable {
         now: Date,
         feedTimestampAnchor: FeedTimestampAnchor = .start
     ) -> ShiftHandoffSnapshot {
-        let sortedActive = events
+        let sortedActive =
+            events
             .filter { !$0.isDeleted }
             .sorted(by: SnapshotSorting.newestFirst)
 
@@ -186,7 +190,7 @@ public struct ShiftHandoffSnapshot: Equatable, Sendable {
 }
 
 /// Supported time windows for the Checkup ("Za pregled") view.
-public enum CheckupRange: String, CaseIterable, Sendable {
+public enum CheckupRange: String, Codable, CaseIterable, Sendable {
     case last24Hours
     case lastThreeLocalDates
 }
@@ -408,7 +412,8 @@ public struct FamilyPostcardSnapshot: Equatable, Sendable {
             }
         }
 
-        let hasAny = totalSleepSeconds > 0
+        let hasAny =
+            totalSleepSeconds > 0
             || isSleepActive
             || feedCount > 0
             || wetDiapers > 0

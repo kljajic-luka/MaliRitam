@@ -141,8 +141,20 @@ public struct L10n: Sendable {
         )
     }
     public var onboardingCSVReadError: String {
-        pick("Izabrana datoteka nije mogla da se učita.", "Couldn't read the selected file.")
+        pick(
+            "Izabrana datoteka nije mogla da se učita. Proveri da li je preuzeta sa iCloud Drive-a.",
+            "Couldn't read the selected file. Check that the file is downloaded from iCloud Drive."
+        )
     }
+    public var postcardRenderError: String {
+        pick(
+            "Slika nije mogla da se pripremi. Pokušaj ponovo ili izaberi Tekst format.",
+            "Couldn't prepare the image. Try again or switch to the Text format."
+        )
+    }
+    public var csvImportingStatus: String { pick("Učitavam CSV…", "Importing CSV…") }
+    public var csvPreparingExportStatus: String { pick("Pripremam CSV…", "Preparing CSV…") }
+    public var storageRetryingLabel: String { pick("Povezujem se…", "Connecting…") }
 
     // MARK: - Home & Active Timers
 

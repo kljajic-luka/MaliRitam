@@ -1,7 +1,7 @@
 import Foundation
 
 /// Visual or plain-text export formats inside `FamilyPostcardSheet` (`ADR-027`).
-public enum RitamExportFormat: String, CaseIterable, Equatable, Sendable {
+public enum RitamExportFormat: String, Codable, CaseIterable, Equatable, Sendable {
     case sticker
     case postcard
     case text

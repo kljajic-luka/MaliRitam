@@ -32,11 +32,8 @@ struct SettingsDiagnosticsSection: View {
                         isPreparingDiagnostics = false
                     }
                 } label: {
-                    HStack(spacing: NotebookSpacing.xs) {
-                        if isPreparingDiagnostics { ProgressView().tint(palette.accent) }
-                        Text(l10n.settingsPrepareDiagnosticsButton)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .center)
+                    Text(l10n.settingsPrepareDiagnosticsButton)
+                        .frame(maxWidth: .infinity, alignment: .center)
                 }
                 .disabled(isPreparingDiagnostics)
                 .buttonStyle(
@@ -44,6 +41,10 @@ struct SettingsDiagnosticsSection: View {
                         palette: palette, minHeight: NotebookSpacing.actionRowMinHeight, foregroundColor: palette.accent
                     )
                 )
+
+                if isPreparingDiagnostics {
+                    MascotWorkingRow(status: l10n.diagnosticsPreparingBundle, palette: palette)
+                }
 
                 if let bundle = diagnosticBundleText {
                     ScrollView {

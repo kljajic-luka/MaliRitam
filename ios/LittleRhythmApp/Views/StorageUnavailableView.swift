@@ -65,14 +65,8 @@ public struct StorageUnavailableView: View {
                     Button {
                         Task { await retryConnection() }
                     } label: {
-                        HStack(spacing: NotebookSpacing.xs) {
-                            if isRetrying {
-                                ProgressView()
-                                    .tint(palette.onAccentText)
-                            }
-                            Text(l10n.storageUnavailableRetryAction)
-                        }
-                        .frame(maxWidth: .infinity)
+                        Text(isRetrying ? l10n.storageRetryingLabel : l10n.storageUnavailableRetryAction)
+                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(
                         NurseryPrimaryButtonStyle(
@@ -102,11 +96,8 @@ public struct StorageUnavailableView: View {
                     } else {
                         Button {
                         } label: {
-                            HStack(spacing: NotebookSpacing.xs) {
-                                ProgressView()
-                                Text(l10n.diagnosticsPreparingBundle)
-                            }
-                            .frame(maxWidth: .infinity)
+                            Text(l10n.diagnosticsPreparingBundle)
+                                .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(
                             NotebookSecondaryActionRowStyle(

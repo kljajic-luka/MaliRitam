@@ -155,6 +155,8 @@ struct SettingsComfortSection: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @State private var areLiveActivitiesEnabled = true
+    @State private var showCaregiverSavedBadge = false
+    @State private var caregiverBadgeTask: Task<Void, Never>?
 
     private var l10n: L10n { store.l10n }
 
@@ -202,6 +204,7 @@ struct SettingsComfortSection: View {
             }
             .notebookLedgerSurface(palette: palette)
             .onAppear { refreshLiveActivityStatus() }
+            .onDisappear { caregiverBadgeTask?.cancel() }
             .onChange(of: scenePhase) { _, nextPhase in
                 if nextPhase == .active { refreshLiveActivityStatus() }
             }
@@ -302,6 +305,13 @@ struct SettingsComfortSection: View {
                 .font(.subheadline)
                 .foregroundStyle(palette.secondaryText)
 
+            if showCaregiverSavedBadge {
+                Label(l10n.undoCreatedBannerText, systemImage: "checkmark.circle.fill")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(palette.accent)
+                    .transition(.opacity)
+            }
+
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                     notebookTextField(
@@ -329,7 +339,17 @@ struct SettingsComfortSection: View {
                 let ok = await store.updatePreferences { prefs in
                     prefs.optionalCaregiverName = trimmed.isEmpty ? nil : trimmed
                 }
-                if ok { caregiverNameDraft = store.preferences.optionalCaregiverName ?? "" }
+                if ok {
+                    caregiverNameDraft = store.preferences.optionalCaregiverName ?? ""
+                    caregiverBadgeTask?.cancel()
+                    showCaregiverSavedBadge = true
+                    store.postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
+                    caregiverBadgeTask = Task { @MainActor in
+                        try? await Task.sleep(for: .seconds(2))
+                        guard !Task.isCancelled else { return }
+                        showCaregiverSavedBadge = false
+                    }
+                }
             }
         }
         .buttonStyle(NurseryChipButtonStyle(palette: palette, isSelected: false, accent: palette.accent))

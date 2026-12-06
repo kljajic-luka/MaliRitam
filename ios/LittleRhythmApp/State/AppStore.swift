@@ -87,6 +87,9 @@ public final class AppStore {
     public var selectedTab: RootTab = .home
     public var focusedScienceArticleId: ScienceArticleID? = nil
     public var pendingOpenWeeklyCompare: Bool = false
+    var ritamSelectedSection: RitamSection = .day
+    var ritamDisplayMode: RhythmConceptCDisplayMode? = nil
+    var naukaSelectedDecoderId: String = ScienceCatalog.blumbergDecoderItems.first?.id ?? "twitch"
 
     public private(set) var preferences: UserPreferences
     public private(set) var babyProfile: BabyProfile
@@ -647,6 +650,7 @@ public final class AppStore {
             _ = try await service.updateActiveSleepDraft(startedAtUtc: startedAtUtc, tags: tags)
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             await reloadAll()
+            postAccessibilityAnnouncement(l10n.editSavedConfirmation)
             return true
         } catch {
             recordError(error, category: .timers, operation: "updateActiveSleep")
@@ -877,6 +881,7 @@ public final class AppStore {
             }
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             await reloadAll()
+            postAccessibilityAnnouncement(l10n.editSavedConfirmation)
             return true
         } catch {
             recordError(error, category: .storage, operation: "editEvent")
@@ -1172,6 +1177,7 @@ public final class AppStore {
             )
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
             await reloadAll()
+            postAccessibilityAnnouncement(l10n.editSavedConfirmation)
             return true
         } catch {
             recordError(error, category: .storage, operation: "editCareEntry")
@@ -1310,6 +1316,24 @@ public final class AppStore {
             now: clock.now,
             timeZone: clock.timeZone
         )
+    }
+
+    public func previewJSONBackupAsync(
+        data: Data,
+        passphrase: String?,
+        mode: BackupRestoreMode
+    ) async throws -> DecodedBackupPreview {
+        let now = clock.now
+        let timeZone = clock.timeZone
+        return try await Task.detached(priority: .userInitiated) {
+            try JSONBackupCodec.decodeAndValidate(
+                data,
+                passphrase: passphrase,
+                mode: mode,
+                now: now,
+                timeZone: timeZone
+            )
+        }.value
     }
 
     @discardableResult

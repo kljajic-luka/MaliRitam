@@ -20,7 +20,7 @@ extension AppStore {
             postAccessibilityAnnouncement(l10n.zajednoDisplayNameSaved, delayMilliseconds: 150)
             return true
         } catch {
-            model.errorMessage = l10n.zajednoActionError
+            model.errorMessage = l10n.zajednoErrorMessage(for: ZajednoSyncErrorClassifier.classify(error))
             return false
         }
     }
@@ -45,7 +45,7 @@ extension AppStore {
                 self?.zajedno.hugSentConfirmation = false
             }
         } catch {
-            model.errorMessage = l10n.zajednoActionError
+            model.errorMessage = l10n.zajednoErrorMessage(for: ZajednoSyncErrorClassifier.classify(error))
         }
     }
 
@@ -67,7 +67,7 @@ extension AppStore {
             haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
             postAccessibilityAnnouncement(l10n.zajednoHugAcknowledgedAnnouncement, delayMilliseconds: 150)
         } catch {
-            model.errorMessage = l10n.zajednoActionError
+            model.errorMessage = l10n.zajednoErrorMessage(for: ZajednoSyncErrorClassifier.classify(error))
         }
     }
 
@@ -92,7 +92,7 @@ extension AppStore {
             haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
             postAccessibilityAnnouncement(l10n.zajednoStopSharingAnnouncement, delayMilliseconds: 150)
         } catch {
-            model.errorMessage = l10n.zajednoActionError
+            model.errorMessage = l10n.zajednoErrorMessage(for: ZajednoSyncErrorClassifier.classify(error))
         }
     }
 
@@ -130,7 +130,7 @@ extension AppStore {
             model.errorMessage = nil
         } else {
             await refreshZajedno()
-            model.errorMessage = l10n.zajednoActionError
+            model.errorMessage = l10n.zajednoErrorMessage(for: ZajednoSyncErrorClassifier.classify(error))
         }
     }
 

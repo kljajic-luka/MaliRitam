@@ -1,6 +1,13 @@
 import Foundation
 import LittleRhythmCore
 
+public enum ZajednoErrorKind: Sendable {
+    case offline
+    case quotaExceeded
+    case expiredInvite
+    case other
+}
+
 extension L10n {
     // MARK: - Zajedno (PR B, FD #27)
 
@@ -52,6 +59,9 @@ extension L10n {
     }
 
     public var zajednoRetryAction: String { pick("Proveri ponovo", "Check again") }
+    public var zajednoCheckingICloudLabel: String { pick("Proveravam iCloud…", "Checking iCloud…") }
+    public var zajednoConnectingLabel: String { pick("Povezujem se…", "Connecting…") }
+    public var zajednoPreparingInviteLabel: String { pick("Pripremam pozivnicu…", "Preparing invite…") }
     public var zajednoWaitingTitle: String { pick("Poziv je spreman", "Invite is ready") }
     public var zajednoWaitingBody: String {
         pick(
@@ -111,6 +121,15 @@ extension L10n {
         )
     }
     public var zajednoStopSharingConfirmTitle: String { pick("Prestani deliti?", "Stop sharing?") }
+    public var zajednoStopSharingBanner: String {
+        pick(
+            "Deljenje je isključeno — svi zapisi su sačuvani na ovom telefonu.",
+            "Sharing stopped — all records are kept on this phone."
+        )
+    }
+    public var zajednoConnectedBanner: String {
+        pick("Deljenje je uključeno", "Sharing is active")
+    }
     public var zajednoSharePreviewTitle: String { pick("Pozivnica za Zajedno", "Together invite") }
     public var zajednoSharePreviewBody: String {
         pick(
@@ -129,6 +148,28 @@ extension L10n {
             "Trenutno nije moguće ažurirati Zajedno. Pokušaj ponovo kasnije.",
             "Could not update Together right now. Please try again later."
         )
+    }
+
+    public func zajednoErrorMessage(for kind: ZajednoErrorKind) -> String {
+        switch kind {
+        case .offline:
+            return pick(
+                "Nema internet veze. Proveri Wi-Fi ili mobilne podatke pa pokušaj ponovo.",
+                "No internet connection. Check Wi-Fi or cellular data and try again."
+            )
+        case .quotaExceeded:
+            return pick(
+                "iCloud skladište je puno. Oslobodi prostor u iCloud podešavanjima pa pokušaj ponovo.",
+                "iCloud storage is full. Free up space in iCloud Settings and try again."
+            )
+        case .expiredInvite:
+            return pick(
+                "Pozivnica je istekla ili više ne važi. Zatraži novu pozivnicu.",
+                "This invite has expired or is no longer valid. Ask for a new invite link."
+            )
+        case .other:
+            return zajednoActionError
+        }
     }
     public var zajednoSimulatePartnerJoinAction: String {
         pick("Simuliraj prihvatanje poziva", "Simulate partner accept")

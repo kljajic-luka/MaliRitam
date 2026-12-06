@@ -17,13 +17,18 @@ public final class ZajednoSyncCoordinator {
     #if canImport(CloudKit)
     private var adapter: ZajednoSyncEngineAdapter?
     private var pendingShareMetadata: CKShare.Metadata?
+    private var onAcceptShareError: (@MainActor (Error) -> Void)?
     #endif
 
     private init() {}
 
     #if canImport(CloudKit)
-    public func attach(adapter: ZajednoSyncEngineAdapter) {
+    public func attach(
+        adapter: ZajednoSyncEngineAdapter,
+        onAcceptShareError: (@MainActor (Error) -> Void)? = nil
+    ) {
         self.adapter = adapter
+        self.onAcceptShareError = onAcceptShareError
         guard let pending = pendingShareMetadata else { return }
         pendingShareMetadata = nil
         acceptShareMetadata(pending)
@@ -41,6 +46,7 @@ public final class ZajednoSyncCoordinator {
                 ZajednoSyncLog.info("share_accepted")
             } catch {
                 ZajednoSyncLog.error("acceptShare", error: error)
+                onAcceptShareError?(error)
             }
         }
     }
@@ -55,4 +61,24 @@ public final class ZajednoSyncCoordinator {
     }
     #endif
     #endif
+}
+
+public enum ZajednoSyncErrorClassifier {
+    public static func classify(_ error: Error) -> ZajednoErrorKind {
+        #if canImport(CloudKit)
+        if let ckError = error as? CKError {
+            switch ckError.code {
+            case .networkFailure, .networkUnavailable:
+                return .offline
+            case .quotaExceeded:
+                return .quotaExceeded
+            case .unknownItem, .permissionFailure, .alreadyShared, .invalidArguments:
+                return .expiredInvite
+            default:
+                break
+            }
+        }
+        #endif
+        return .other
+    }
 }

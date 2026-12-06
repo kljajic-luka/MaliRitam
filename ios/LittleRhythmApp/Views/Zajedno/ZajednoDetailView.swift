@@ -14,6 +14,8 @@ public struct ZajednoDetailView: View {
     @State private var showStopConfirm: Bool = false
     @State private var saveNameTask: Task<Void, Never>?
     @State private var nameFeedbackTask: Task<Void, Never>?
+    @State private var statusBannerMessage: String? = nil
+    @State private var statusBannerTask: Task<Void, Never>?
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -34,6 +36,13 @@ public struct ZajednoDetailView: View {
                     ) {
                         zajedno.errorMessage = nil
                     }
+                }
+                if let statusBannerMessage {
+                    InlineSuccessBanner(
+                        message: statusBannerMessage,
+                        actionTitle: l10n.closeAction,
+                        palette: palette
+                    ) { self.statusBannerMessage = nil }
                 }
 
                 switch zajedno.state {
@@ -64,7 +73,17 @@ public struct ZajednoDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .onAppear { syncDraftFromStore(force: true) }
-        .onChange(of: zajedno.state) { _, _ in syncDraftFromStore(force: false) }
+        .onChange(of: zajedno.state) { oldState, newState in
+            syncDraftFromStore(force: false)
+            switch (oldState, newState) {
+            case (.sharing, .off), (.waitingForPartner, .off):
+                showStatusBanner(l10n.zajednoStopSharingBanner)
+            case (.off, .sharing), (.waitingForPartner, .sharing):
+                showStatusBanner(l10n.zajednoConnectedBanner)
+            default:
+                break
+            }
+        }
         .onChange(of: displayNameDraft) { _, _ in
             if isNameFieldFocused {
                 hasEditedName = true
@@ -73,6 +92,7 @@ public struct ZajednoDetailView: View {
         .onDisappear {
             saveNameTask?.cancel()
             nameFeedbackTask?.cancel()
+            statusBannerTask?.cancel()
         }
         .sheet(isPresented: $zajedno.isShareSheetPresented) {
             ZajednoShareSheetView(store: store, palette: palette)
@@ -189,11 +209,19 @@ private extension ZajednoDetailView {
     private var waitingSection: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.md) {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                Text(l10n.zajednoWaitingTitle)
-                    .titleRounded(.headline)
-                    .foregroundStyle(palette.primaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: NotebookSpacing.sm) {
+                    MascotView(
+                        state: palette.resolvedTheme == .night ? .sleeping : .resting,
+                        palette: palette,
+                        size: 56
+                    )
+                    .accessibilityHidden(true)
+                    Text(l10n.zajednoWaitingTitle)
+                        .titleRounded(.headline)
+                        .foregroundStyle(palette.primaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
 
                 Text(l10n.zajednoWaitingBody)
                     .font(.subheadline)
@@ -225,13 +253,10 @@ private extension ZajednoDetailView {
     }
 
     private func inviteActionLabel(_ title: String) -> some View {
-        HStack(spacing: NotebookSpacing.xs) {
-            if store.zajedno.isWorking {
-                ProgressView()
-                    .tint(palette.onAccentText)
-            }
-            Text(title)
-        }
+        Text(store.zajedno.isWorking ? l10n.zajednoPreparingInviteLabel : title)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .center)
     }
 
     private func sharingSection(summary: ZajednoShareSummary) -> some View {
@@ -303,6 +328,16 @@ private extension ZajednoDetailView {
         let candidate = fromParticipant ?? store.preferences.optionalCaregiverName ?? ""
         if force || displayNameDraft.isEmpty || fromParticipant != nil {
             displayNameDraft = ZajednoDisplayName.sanitized(candidate)
+        }
+    }
+
+    private func showStatusBanner(_ message: String) {
+        statusBannerTask?.cancel()
+        statusBannerMessage = message
+        statusBannerTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            statusBannerMessage = nil
         }
     }
 }

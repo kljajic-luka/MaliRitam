@@ -218,16 +218,10 @@ struct ZajednoUnavailableSection: View {
             .accessibilityIdentifier("zajedno.unavailable.card")
 
             Button(action: onRetry) {
-                HStack(spacing: NotebookSpacing.xs) {
-                    if isWorking {
-                        ProgressView()
-                            .tint(palette.accent)
-                    }
-                    Text(l10n.zajednoRetryAction)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .center)
+                Text(isWorking ? l10n.zajednoCheckingICloudLabel : l10n.zajednoRetryAction)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .center)
             }
             .buttonStyle(
                 NotebookSecondaryActionRowStyle(

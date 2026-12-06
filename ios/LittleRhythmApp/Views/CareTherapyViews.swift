@@ -31,6 +31,9 @@ public struct CareItemsManagementSheet: View {
     @State private var customLogItem: CareItem? = nil
     @State private var duplicatePrompt: CareDuplicatePromptState? = nil
     @State private var showArchivedSection: Bool = false
+    @State private var inlineConfirmationMessage: String? = nil
+    @State private var lastLoggedCareEntryId: UUID? = nil
+    @State private var confirmationResetTask: Task<Void, Never>? = nil
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
@@ -56,6 +59,20 @@ public struct CareItemsManagementSheet: View {
                         ) {
                             localValidationError = nil
                             store.dismissError()
+                        }
+                    }
+                    if let inlineConfirmationMessage {
+                        InlineSuccessBanner(
+                            message: inlineConfirmationMessage,
+                            actionTitle: lastLoggedCareEntryId == nil ? nil : l10n.undoCreatedAction,
+                            palette: palette
+                        ) {
+                            guard let entryId = lastLoggedCareEntryId else { return }
+                            Task {
+                                await store.deleteCareEntry(id: entryId)
+                                self.lastLoggedCareEntryId = nil
+                                self.inlineConfirmationMessage = nil
+                            }
                         }
                     }
 
@@ -163,7 +180,9 @@ public struct CareItemsManagementSheet: View {
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(palette.secondaryText)
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: NotebookSpacing.xs)], spacing: NotebookSpacing.xs) {
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: 140), spacing: NotebookSpacing.xs)], spacing: NotebookSpacing.xs
+            ) {
                 ForEach(CareTemplateKey.allCases, id: \.rawValue) { key in
                     let draft = CareTherapyService.templateDraft(for: key, locale: locale)
                     Button {
@@ -221,7 +240,10 @@ public struct CareItemsManagementSheet: View {
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(palette.secondaryText)
 
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), spacing: NotebookSpacing.xs)], spacing: NotebookSpacing.xs) {
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 132), spacing: NotebookSpacing.xs)],
+                        spacing: NotebookSpacing.xs
+                    ) {
                         ForEach(CareCategory.allCases, id: \.rawValue) { category in
                             Button(categoryTitle(category)) {
                                 selectedCategory = (selectedCategory == category) ? nil : category
@@ -257,9 +279,13 @@ public struct CareItemsManagementSheet: View {
 
                 VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                     HStack {
-                        Text(pick("Uputstvo pedijatra (tvoja lična beleška)", "Pediatrician guidance (your personal note)"))
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(palette.secondaryText)
+                        Text(
+                            pick(
+                                "Uputstvo pedijatra (tvoja lična beleška)", "Pediatrician guidance (your personal note)"
+                            )
+                        )
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(palette.secondaryText)
                         Spacer()
                         Text("\(pediatricianNoteDraft.count)/\(CareValidator.maxPediatricianNoteLength)")
                             .calmCaption()
@@ -396,6 +422,7 @@ public struct CareItemsManagementSheet: View {
             let ok = await store.updateCareItem(existing)
             if ok {
                 resetEditor()
+                showInlineConfirmation(l10n.careItemSavedConfirmation, entryId: nil)
             }
         } else {
             let created = await store.createCareItem(
@@ -408,7 +435,21 @@ public struct CareItemsManagementSheet: View {
             )
             if created != nil {
                 resetEditor()
+                showInlineConfirmation(l10n.careItemSavedConfirmation, entryId: nil)
             }
+        }
+    }
+
+    private func showInlineConfirmation(_ message: String, entryId: UUID?) {
+        confirmationResetTask?.cancel()
+        lastLoggedCareEntryId = entryId
+        inlineConfirmationMessage = message
+        store.postAccessibilityAnnouncement(message, delayMilliseconds: 150)
+        confirmationResetTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled else { return }
+            inlineConfirmationMessage = nil
+            lastLoggedCareEntryId = nil
         }
     }
 
@@ -559,7 +600,10 @@ public struct CareItemsManagementSheet: View {
                     note: nil,
                     bypassDuplicateGuard: false
                 )
-                if case .failure(let error) = result {
+                switch result {
+                case .success(let entry):
+                    showInlineConfirmation(l10n.undoCreatedBannerText, entryId: entry.id)
+                case .failure(let error):
                     if case CareValidationError.recentDuplicateEntry(_, let lastAt) = error {
                         duplicatePrompt = CareDuplicatePromptState(
                             item: item,
@@ -699,10 +743,14 @@ public struct CareItemsManagementSheet: View {
             }
             .padding(.top, NotebookSpacing.xs)
         } label: {
-            Text(pick("Arhivirane stavke (\(store.archivedCareItems.count))", "Archived items (\(store.archivedCareItems.count))"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(palette.secondaryText)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+            Text(
+                pick(
+                    "Arhivirane stavke (\(store.archivedCareItems.count))",
+                    "Archived items (\(store.archivedCareItems.count))")
+            )
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(palette.secondaryText)
+            .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
         }
         .tint(palette.accent)
         .padding(NotebookSpacing.md)
@@ -725,11 +773,12 @@ public struct CareItemsManagementSheet: View {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = tz
         let clock = SerbianFormatter.formatClock24(date, in: tz)
-        let dayDiff = calendar.dateComponents(
-            [.day],
-            from: calendar.startOfDay(for: date),
-            to: calendar.startOfDay(for: now)
-        ).day ?? 0
+        let dayDiff =
+            calendar.dateComponents(
+                [.day],
+                from: calendar.startOfDay(for: date),
+                to: calendar.startOfDay(for: now)
+            ).day ?? 0
 
         if dayDiff == 0 {
             return locale == .srLatn ? "danas u \(clock)" : "today at \(clock)"
@@ -752,7 +801,7 @@ private struct CareCustomLogSheet: View {
     let item: CareItem
 
     @Environment(\.dismiss) private var dismiss
-    @State private var selectedOffsetMode: Int = 0 // 0=now, 1=5m, 2=15m, 3=30m, 4=custom
+    @State private var selectedOffsetMode: Int = 0  // 0=now, 1=5m, 2=15m, 3=30m, 4=custom
     @State private var customDate: Date
     @State private var loggedByDraft: String
     @State private var noteDraft: String = ""
@@ -806,7 +855,10 @@ private struct CareCustomLogSheet: View {
                         .titleRounded(.headline)
                         .foregroundStyle(palette.primaryText)
 
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 98), spacing: NotebookSpacing.xs)], spacing: NotebookSpacing.xs) {
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 98), spacing: NotebookSpacing.xs)],
+                        spacing: NotebookSpacing.xs
+                    ) {
                         offsetChip(0, title: l10n.offsetNow)
                         offsetChip(1, title: l10n.offset5m)
                         offsetChip(2, title: l10n.offset15m)
@@ -818,7 +870,8 @@ private struct CareCustomLogSheet: View {
                         DatePicker(
                             l10n.timeSectionTitle,
                             selection: $customDate,
-                            in: ...store.currentNow.addingTimeInterval(TimeInterval(CareValidator.maxFutureSkewSeconds)),
+                            in: ...store.currentNow.addingTimeInterval(
+                                TimeInterval(CareValidator.maxFutureSkewSeconds)),
                             displayedComponents: [.date, .hourAndMinute]
                         )
                         .labelsHidden()
@@ -832,7 +885,8 @@ private struct CareCustomLogSheet: View {
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(palette.secondaryText)
 
-                        notebookTextField(pick("Npr. Mama, Tata", "e.g. Mom, Dad"), text: $loggedByDraft, palette: palette)
+                        notebookTextField(
+                            pick("Npr. Mama, Tata", "e.g. Mom, Dad"), text: $loggedByDraft, palette: palette)
                     }
 
                     VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -851,8 +905,10 @@ private struct CareCustomLogSheet: View {
                                 )
                         }
 
-                        notebookTextField(pick("Kratka beleška", "Short note"), text: $noteDraft, palette: palette, axis: .vertical)
-                            .lineLimit(1...3)
+                        notebookTextField(
+                            pick("Kratka beleška", "Short note"), text: $noteDraft, palette: palette, axis: .vertical
+                        )
+                        .lineLimit(1...3)
                     }
 
                     Button {
@@ -930,6 +986,7 @@ private struct CareCustomLogSheet: View {
         )
         switch result {
         case .success:
+            await store.seedCaregiverNameIfUnset(cleanBy)
             dismiss()
         case .failure(let error):
             if case CareValidationError.recentDuplicateEntry(_, let lastAt) = error {
