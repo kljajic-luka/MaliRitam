@@ -223,3 +223,38 @@ struct OnboardingMascotStage: View {
         }
     }
 }
+
+struct OnboardingQuietFooterButton: View {
+    let title: String
+    let id: String
+    let palette: NurseryPalette
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(palette.secondaryText)
+                .contentTransition(.opacity)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityIdentifier(id)
+    }
+}
+
+struct OnboardingFooterGradientBacking: View {
+    let palette: NurseryPalette
+
+    var body: some View {
+        LinearGradient(
+            colors: [palette.background.opacity(0), palette.background.opacity(0.95), palette.background],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .ignoresSafeArea(edges: .bottom)
+    }
+}

@@ -23,7 +23,7 @@ public struct OnboardingView: View {
     @State private var feedingMode: FeedingMode?
     @State private var isFinishing = false
     @State private var isImportPresented = false
-    @State private var importedCSVConfirmation: String? = nil
+    @State private var importedCSVConfirmation: String?
     @State private var selectionHapticCount = 0
     @State private var finishHapticCount = 0
     @State private var mascotTiltCount = 0
@@ -175,7 +175,7 @@ public struct OnboardingView: View {
                     .padding(.horizontal, NotebookSpacing.screenInset)
                     .padding(.top, NotebookSpacing.sm)
                     .padding(.bottom, NotebookSpacing.md)
-                    .background(footerGradientBacking)
+                    .background(OnboardingFooterGradientBacking(palette: palette))
             }
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
@@ -299,12 +299,16 @@ public struct OnboardingView: View {
                 .accessibilityIdentifier("onboarding.quickFeed")
                 .transition(.opacity.combined(with: .offset(y: 6)))
 
-                quietFooterButton(l10n.onboardingImportCSVShort, id: "onboarding.importHistory") {
+                OnboardingQuietFooterButton(
+                    title: l10n.onboardingImportCSVShort, id: "onboarding.importHistory", palette: palette
+                ) {
                     isImportPresented = true
                 }
                 .transition(.opacity)
             } else {
-                quietFooterButton(l10n.onboardingSkipAction, id: "onboarding.skip") {
+                OnboardingQuietFooterButton(
+                    title: l10n.onboardingSkipAction, id: "onboarding.skip", palette: palette
+                ) {
                     handleSkipAction()
                 }
                 .transition(.opacity)
@@ -312,30 +316,6 @@ public struct OnboardingView: View {
         }
         .animation(reduceMotion ? .easeOut(duration: 0.18) : .smooth(duration: 0.36), value: step)
         .disabled(isFinishing)
-    }
-
-    private func quietFooterButton(_ title: String, id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(palette.secondaryText)
-                .contentTransition(.opacity)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityIdentifier(id)
-    }
-
-    private var footerGradientBacking: some View {
-        LinearGradient(
-            colors: [palette.background.opacity(0), palette.background.opacity(0.95), palette.background],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea(edges: .bottom)
     }
 
     private var directionalStepTransition: AnyTransition {

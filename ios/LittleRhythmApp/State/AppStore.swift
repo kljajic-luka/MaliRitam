@@ -88,7 +88,7 @@ public final class AppStore {
     public var focusedScienceArticleId: ScienceArticleID? = nil
     public var pendingOpenWeeklyCompare: Bool = false
     var ritamSelectedSection: RitamSection = .day
-    var ritamDisplayMode: RhythmConceptCDisplayMode? = nil
+    var ritamDisplayMode: RhythmConceptCDisplayMode?
     var naukaSelectedDecoderId: String = ScienceCatalog.blumbergDecoderItems.first?.id ?? "twitch"
 
     public private(set) var preferences: UserPreferences

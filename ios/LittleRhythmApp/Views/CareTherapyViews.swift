@@ -31,9 +31,9 @@ public struct CareItemsManagementSheet: View {
     @State private var customLogItem: CareItem? = nil
     @State private var duplicatePrompt: CareDuplicatePromptState? = nil
     @State private var showArchivedSection: Bool = false
-    @State private var inlineConfirmationMessage: String? = nil
-    @State private var lastLoggedCareEntryId: UUID? = nil
-    @State private var confirmationResetTask: Task<Void, Never>? = nil
+    @State private var inlineConfirmationMessage: String?
+    @State private var lastLoggedCareEntryId: UUID?
+    @State private var confirmationResetTask: Task<Void, Never>?
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store

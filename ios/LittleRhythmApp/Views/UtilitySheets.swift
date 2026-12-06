@@ -582,7 +582,7 @@ public struct SettingsSheet: View {
     @State private var showBackupImportFallback: Bool = false
     @State private var showFeedbackFallback: Bool = false
     @State private var showCSVImportSheet: Bool = false
-    @State private var importedCSVConfirmation: String? = nil
+    @State private var importedCSVConfirmation: String?
 
     public init(
         store: AppStore,

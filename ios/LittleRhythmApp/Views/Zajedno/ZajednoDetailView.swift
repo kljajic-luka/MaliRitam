@@ -14,7 +14,7 @@ public struct ZajednoDetailView: View {
     @State private var showStopConfirm: Bool = false
     @State private var saveNameTask: Task<Void, Never>?
     @State private var nameFeedbackTask: Task<Void, Never>?
-    @State private var statusBannerMessage: String? = nil
+    @State private var statusBannerMessage: String?
     @State private var statusBannerTask: Task<Void, Never>?
 
     public init(store: AppStore, palette: NurseryPalette) {
