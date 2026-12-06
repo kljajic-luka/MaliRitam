@@ -221,7 +221,9 @@ extension AppStore {
             #endif
         case .sleepStarted, .sleepEnded, .feedEnded, .diaperLogged:
             await reloadAllFromZajednoRemote()
-            await postZajednoAlertIfEligible(for: change)
+            if zajedno.overrideSync != nil {
+                await postZajednoAlertIfEligible(for: change)
+            }
         case .historyChanged:
             await reloadAllFromZajednoRemote()
         }

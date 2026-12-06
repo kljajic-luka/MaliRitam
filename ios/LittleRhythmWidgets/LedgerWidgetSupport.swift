@@ -150,9 +150,18 @@ struct LedgerMascotImage: View {
     var isStale: Bool = false
 
     var body: some View {
-        artwork
-            .accessibilityIgnoresInvertColors()
-            .animation(isStale ? nil : .smooth(duration: 0.35), value: pose)
+        ZStack(alignment: .bottomTrailing) {
+            artwork
+                .accessibilityIgnoresInvertColors()
+            if art == .silhouette && pose == .heart {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .widgetAccentable()
+                    .accessibilityHidden(true)
+            }
+        }
+        .animation(isStale ? nil : .smooth(duration: 0.35), value: pose)
     }
 
     @ViewBuilder

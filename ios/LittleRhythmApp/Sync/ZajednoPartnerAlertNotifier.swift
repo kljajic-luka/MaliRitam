@@ -18,6 +18,7 @@ public final class ZajednoPartnerAlertNotifier {
     public static let shared = ZajednoPartnerAlertNotifier()
 
     private var recentIdentifiers: [String] = []
+    private var inFlightIdentifiers: Set<String> = []
     private let maxRecentIdentifiers = 64
 
     private init() {}
@@ -77,7 +78,10 @@ public final class ZajednoPartnerAlertNotifier {
             locale: preferences.preferredLocale,
             timeZone: timeZone
         )
-        guard !recentIdentifiers.contains(payload.identifier) else { return }
+        guard !recentIdentifiers.contains(payload.identifier),
+            inFlightIdentifiers.insert(payload.identifier).inserted
+        else { return }
+        defer { inFlightIdentifiers.remove(payload.identifier) }
         guard await authorizationState() == .authorized else { return }
 
         #if canImport(UserNotifications) && !os(tvOS)

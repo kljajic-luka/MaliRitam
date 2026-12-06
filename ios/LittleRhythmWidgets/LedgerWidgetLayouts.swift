@@ -148,24 +148,20 @@ struct LedgerMediumView: View {
                             isStale: stale
                         )
                     }
-                    if freshness != nil || hugText != nil {
-                        HStack(spacing: 6) {
-                            if let freshness {
-                                Text(freshness.label(now: text.now, timeZone: text.timeZone, locale: text.locale))
-                                    .font(.caption2)
-                                    .monospacedDigit()
-                                    .foregroundStyle(style.secondaryText)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
-                            }
-                            if let hugText {
-                                Label(hugText, systemImage: "heart.fill")
-                                    .font(.caption2.weight(.medium))
-                                    .foregroundStyle(style.ink(.feed))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
-                            }
-                        }
+                    if let freshness {
+                        Text(freshness.label(now: text.now, timeZone: text.timeZone, locale: text.locale))
+                            .font(.caption2)
+                            .monospacedDigit()
+                            .foregroundStyle(style.secondaryText)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    if let hugText {
+                        Label(hugText, systemImage: "heart.fill")
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(style.ink(.feed))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                 }
                 Spacer(minLength: 0)
