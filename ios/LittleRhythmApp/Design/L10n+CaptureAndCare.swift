@@ -22,6 +22,7 @@ extension L10n {
     public var careOptionalAddPrompt: String {
         pick("Dnevna nega · Opciono · Dodaj stavku", "Daily care notes · Optional · Add item")
     }
+    public var careAddItemAction: String { pick("Dodaj stavku", "Add item") }
     public var careManageItems: String { pick("Upravljaj", "Manage") }
     public var careLastEntryPrefix: String { pick("Poslednji unos:", "Last entry:") }
     public var careNoEntriesYet: String { pick("Još nema unosa", "No entries yet") }

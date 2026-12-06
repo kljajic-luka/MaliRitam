@@ -109,7 +109,8 @@ public struct HistoryView: View {
                     l10n: l10n,
                     palette: palette,
                     onOpenCareManagement: openCareManagement,
-                    onShowAll: { withAnimation(resolvedSelect.animation) { store.historyFilter = .all } }
+                    onShowAll: { withAnimation(resolvedSelect.animation) { store.historyFilter = .all } },
+                    onGoHome: { store.selectedTab = .home }
                 )
                 .listRowInsets(rowInsets(top: NotebookSpacing.xs, bottom: NotebookSpacing.md))
                 .listRowSeparator(.hidden)

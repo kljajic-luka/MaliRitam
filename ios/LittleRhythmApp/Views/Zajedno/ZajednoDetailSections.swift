@@ -1,6 +1,10 @@
 import LittleRhythmCore
 import SwiftUI
 
+#if canImport(UIKit)
+import UIKit
+#endif
+
 struct ZajednoParticipantsCard: View {
     let summary: ZajednoShareSummary
     let timeZone: TimeZone
@@ -8,6 +12,7 @@ struct ZajednoParticipantsCard: View {
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -102,6 +107,7 @@ struct ZajednoDisplayNameCard: View {
     let onSave: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -192,6 +198,7 @@ struct ZajednoUnavailableSection: View {
     let onRetry: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.md) {
@@ -232,6 +239,29 @@ struct ZajednoUnavailableSection: View {
             .disabled(isWorking)
             .accessibilityLabel(l10n.zajednoRetryAction)
             .accessibilityIdentifier("zajedno.retry.button")
+
+            if reason == .noICloudAccount || reason == .restricted {
+                #if canImport(UIKit)
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                } label: {
+                    Text(l10n.openDeviceSettingsAction)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+                .buttonStyle(
+                    NotebookSecondaryActionRowStyle(
+                        palette: palette,
+                        minHeight: NotebookSpacing.actionRowMinHeight,
+                        foregroundColor: palette.accent
+                    )
+                )
+                .accessibilityIdentifier("zajedno.openSettings.button")
+                #endif
+            }
         }
     }
 }

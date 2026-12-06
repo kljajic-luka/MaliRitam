@@ -192,8 +192,7 @@ extension FamilyPostcardSheet {
                 selectedFormat: selectedFormat,
                 exportTheme: exportTheme,
                 showWaitingMascot: showWaitingMascot,
-                accessibilitySummary: selectedFormat == .sticker
-                    ? l10n.postcardFormatSticker : l10n.postcardFormatPostcard,
+                accessibilitySummary: visualPreviewAccessibilitySummary(payload: payload),
                 palette: palette
             )
             PostcardVisualControlsCard(
@@ -207,10 +206,25 @@ extension FamilyPostcardSheet {
                 palette: palette
             )
             if !hasVisualData {
-                Text(l10n.postcardVisualEmptyNote)
-                    .font(.footnote).foregroundStyle(palette.secondaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .nurseryCard(palette: palette)
+                VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
+                    Text(l10n.postcardVisualEmptyNote)
+                        .font(.footnote).foregroundStyle(palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text(l10n.closeAction)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    }
+                    .buttonStyle(
+                        NotebookSecondaryActionRowStyle(
+                            palette: palette, minHeight: NotebookSpacing.minHitTarget, foregroundColor: palette.accent
+                        )
+                    )
+                    .accessibilityIdentifier("postcard.empty.close")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .nurseryCard(palette: palette)
             }
             Text(l10n.postcardVisualPrivacyNote)
                 .font(.footnote).foregroundStyle(palette.secondaryText)
@@ -310,5 +324,27 @@ extension FamilyPostcardSheet {
             try? await Task.sleep(for: .seconds(2))
             if !Task.isCancelled { copiedConfirmation = false }
         }
+    }
+
+    private func visualPreviewAccessibilitySummary(payload: RitamExportPayload) -> String {
+        let formatLabel = selectedFormat == .sticker ? l10n.postcardFormatSticker : l10n.postcardFormatPostcard
+        let dayLabel = SerbianFormatter.formatDayHeading(
+            for: payload.dateKey, now: store.currentNow, timeZone: store.currentTimeZone, locale: locale
+        )
+        var parts = [formatLabel, dayLabel]
+        if let headline = payload.headlineLine { parts.append(headline) }
+        if let counts = payload.countsLine {
+            parts.append(counts)
+        } else if let day = activeVisualDay, day.hasAnyRecords {
+            if !day.sleepArcs.isEmpty {
+                parts.append("\(l10n.actionSleep): \(RhythmDayFormatters.sleepSummaryText(for: day, locale: locale))")
+            }
+            if day.feedCount > 0 {
+                parts.append(RhythmDayFormatters.feedSummaryText(for: day, locale: locale))
+            }
+        } else {
+            parts.append(l10n.rhythmClockNoRecordsShort)
+        }
+        return parts.joined(separator: ", ")
     }
 }

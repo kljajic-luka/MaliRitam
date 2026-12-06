@@ -145,6 +145,7 @@ public struct NotebookSecondaryActionRowStyle: ButtonStyle {
     private struct ButtonBody: View {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.motionClock) private var clock
+        @Environment(\.isEnabled) private var isEnabled
         let configuration: Configuration
         let palette: NurseryPalette
         let minHeight: CGFloat
@@ -169,6 +170,7 @@ public struct NotebookSecondaryActionRowStyle: ButtonStyle {
                 .overlay(
                     shape.stroke(borderColor ?? palette.border, lineWidth: 1)
                 )
+                .opacity(isEnabled ? 1 : 0.45)
                 .tactilePressEffect(isPressed: configuration.isPressed, resolved: resolved)
                 .contentShape(shape)
         }

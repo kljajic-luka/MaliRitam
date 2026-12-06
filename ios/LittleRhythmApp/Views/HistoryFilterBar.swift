@@ -44,7 +44,7 @@ struct HistoryFilterBar: View {
         let isSelected = (selectedFilter == filter)
         return Button {
             withAnimation(resolvedSelect.animation) {
-                selectedFilter = filter
+                selectedFilter = (isSelected && filter != .all) ? .all : filter
             }
         } label: {
             Text(filter.title(using: l10n))
@@ -89,6 +89,7 @@ struct HistoryEmptyStateContent: View {
     let palette: NurseryPalette
     let onOpenCareManagement: () -> Void
     let onShowAll: () -> Void
+    let onGoHome: () -> Void
 
     var body: some View {
         if filter == .care {
@@ -98,14 +99,18 @@ struct HistoryEmptyStateContent: View {
                 message: l10n.historyEmptyCareBody,
                 palette: palette,
                 actionTitle: l10n.historyManageCareAction,
-                action: onOpenCareManagement
+                secondaryActionTitle: l10n.historyShowAllFilterAction,
+                action: onOpenCareManagement,
+                secondaryAction: onShowAll
             )
         } else if totalEntryCount == 0 {
             EmptyStateView(
                 state: .resting,
                 title: l10n.historyEmptyTitle,
                 message: l10n.historyEmpty,
-                palette: palette
+                palette: palette,
+                actionTitle: l10n.goToHomeAction,
+                action: onGoHome
             )
         } else {
             EmptyStateView(

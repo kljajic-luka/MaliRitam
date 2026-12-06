@@ -452,8 +452,12 @@ public struct CareItemsManagementSheet: View {
                         "No saved items yet. Choose a template above or add your own item."
                     ),
                     palette: palette,
+                    actionTitle: l10n.careAddItemAction,
                     compact: true
-                )
+                ) {
+                    resetEditor()
+                    isEditorExpanded = true
+                }
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(store.activeCareItems.enumerated()), id: \.element.id) { index, item in

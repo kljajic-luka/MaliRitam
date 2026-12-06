@@ -70,6 +70,12 @@ extension L10n {
         pick("Uključi nadimak bebe u tekst za deljenje", "Include baby nickname in shared text")
     }
     public var handoffShareAction: String { pick("Podeli tekst za smenu", "Share handoff text") }
+    public var handoffEmptyMessage: String {
+        pick(
+            "Još nema zabeleženih unosa za smenu. Dodaj prvi zapis na Početnoj.",
+            "No entries recorded for a handoff yet. Log your first entry on Home."
+        )
+    }
 
     // MARK: - Checkup ("Za pregled")
 
@@ -88,6 +94,7 @@ extension L10n {
         )
     }
     public var checkupExportCsvAction: String { pick("Pripremi CSV za pregled", "Prepare CSV for checkup") }
+    public var checkupShowLast3DaysAction: String { pick("Prikaži poslednja 3 dana", "Show last 3 days") }
 
     // MARK: - Settings ("Podešavanja") & Privacy Shield
 
@@ -365,6 +372,12 @@ extension L10n {
     }
     var settingsFeedLiveActivityToggle: String {
         pick("Tajmer dojenja na zaključanom ekranu", "Lock Screen nursing timer")
+    }
+    var settingsLiveActivityDisabledHelper: String {
+        pick(
+            "Aktivnosti uživo su isključene u Podešavanjima iPhone-a, pa se tajmeri neće pojaviti na zaključanom ekranu.",
+            "Live Activities are off in iPhone Settings, so timers won't appear on the Lock Screen."
+        )
     }
     var settingsFeedLiveActivityCaption: String {
         pick(

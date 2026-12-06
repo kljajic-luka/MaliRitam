@@ -89,12 +89,10 @@ struct LedgerCountPadColumn: View {
                     .fontWeight(.semibold)
                     .monospacedDigit()
                     .foregroundStyle(value == LedgerWidgetStamp.empty ? style.secondaryText : style.primaryText)
-                Text(text.pick("danas", "today"))
-                    .foregroundStyle(style.secondaryText)
             }
             .font(.caption2)
             .lineLimit(1)
-            .minimumScaleFactor(0.6)
+            .minimumScaleFactor(0.7)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
                 LedgerWidgetToday.spokenCount(label: text.label(category), value: value, locale: text.locale)
