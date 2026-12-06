@@ -178,6 +178,8 @@ public struct RitamView: View {
                     Text(l10n.ritamReturnToCurrentAction(isNightCalm: isNightCalm))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(palette.accent)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                         .padding(.horizontal, NotebookSpacing.sm)
                         .frame(minHeight: NotebookSpacing.minHitTarget)
                         .background(Capsule().fill(palette.elevatedSurface))

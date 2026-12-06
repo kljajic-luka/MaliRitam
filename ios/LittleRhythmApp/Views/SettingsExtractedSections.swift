@@ -15,16 +15,8 @@ struct SettingsAppearanceSection: View {
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.openURL) private var openURL
-    @State private var areLiveActivitiesEnabled = true
 
     private var l10n: L10n { store.l10n }
-
-    private var showsLiveActivityDisabledHelper: Bool {
-        (store.preferences.sleepLiveActivityEnabled || store.preferences.feedLiveActivityEnabled)
-            && !areLiveActivitiesEnabled
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -109,16 +101,8 @@ struct SettingsLanguageSection: View {
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.openURL) private var openURL
-    @State private var areLiveActivitiesEnabled = true
 
     private var l10n: L10n { store.l10n }
-
-    private var showsLiveActivityDisabledHelper: Bool {
-        (store.preferences.sleepLiveActivityEnabled || store.preferences.feedLiveActivityEnabled)
-            && !areLiveActivitiesEnabled
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
