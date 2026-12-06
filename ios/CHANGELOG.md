@@ -15,6 +15,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - New hedgehog art for the coming living-hedgehog update is in the app but not shown yet: a blanket cuddle, a heart hold, a tiny heart, a wake-and-stretch and a snuggle-into-the-blanket moment, and five widget pictures; the hedgehog art budget is now 12 MB (`ADR-034` amendment), and 14 unused older hedgehog pictures were removed.
 
 ### Changed
+- The hedgehog's living-mascot direction is set: the painted hedgehog moves like a puppet by day and lives in a small nest at night; using the Rive animation runtime is only proposed and waits for an audit (`FD #29`, `ADR-041`).
 - Daily postcards open on the visual postcard with the text version one tap away.
 - Postcard text starts with the baby's optional nickname and highlights the longest completed sleep in the last 24 hours, or the number of feeds.
 - Za smenu shows the last feed, diaper and sleep together above its share controls.
