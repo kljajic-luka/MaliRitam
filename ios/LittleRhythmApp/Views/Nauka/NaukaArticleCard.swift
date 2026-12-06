@@ -48,7 +48,7 @@ struct NaukaArticleCard: View {
 
                 if !dynamicTypeSize.isAccessibilitySize {
                     Image(systemName: "chevron.forward")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(palette.secondaryText)
                         .frame(minWidth: 20, minHeight: NotebookSpacing.minHitTarget, alignment: .trailing)
                         .accessibilityHidden(true)

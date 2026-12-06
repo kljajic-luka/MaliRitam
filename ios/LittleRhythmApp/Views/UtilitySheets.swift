@@ -618,7 +618,7 @@ public struct SettingsSheet: View {
             }
             .alert(l10n.settingsEraseConfirmTitle, isPresented: $showEraseFirstAlert) {
                 Button(l10n.cancelAction, role: .cancel) {}
-                Button(pick("Nastavi", "Continue"), role: .destructive) {
+                Button(pick("Nastavi ka brisanju", "Continue to erase"), role: .destructive) {
                     showEraseSecondAlert = true
                 }
             } message: {
@@ -936,7 +936,7 @@ public struct SettingsSheet: View {
                 } label: {
                     Label(
                         pick("Rezervna kopija i uvoz", "Backup & import"),
-                        systemImage: "arrow.triangle.2.circlepath.doc.on.clipboard"
+                        systemImage: "externaldrive"
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }

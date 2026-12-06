@@ -311,6 +311,7 @@ struct OnboardingFeedingBody: View {
                 Spacer(minLength: NotebookSpacing.xs)
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
+                    .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(isSelected ? palette.accent : palette.border)
                     .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
                     .accessibilityHidden(true)

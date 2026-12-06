@@ -41,19 +41,26 @@ struct SettingsAppearanceSection: View {
 
                 NotebookHairlineDivider(palette: palette)
 
-                Toggle(
-                    l10n.settingsAutoNightHours,
-                    isOn: Binding(
-                        get: { store.preferences.autoNightHoursEnabled },
-                        set: { next in
-                            Task {
-                                _ = await store.updatePreferences { $0.autoNightHoursEnabled = next }
+                VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
+                    Toggle(
+                        l10n.settingsAutoNightHours,
+                        isOn: Binding(
+                            get: { store.preferences.autoNightHoursEnabled },
+                            set: { next in
+                                Task {
+                                    _ = await store.updatePreferences { $0.autoNightHoursEnabled = next }
+                                }
                             }
-                        }
+                        )
                     )
-                )
-                .tint(palette.accent)
-                .frame(minHeight: NotebookSpacing.minHitTarget)
+                    .tint(palette.accent)
+                    .frame(minHeight: NotebookSpacing.minHitTarget)
+
+                    Text(l10n.settingsAutoNightHoursCaption)
+                        .calmCaption()
+                        .foregroundStyle(palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 .padding(NotebookSpacing.md)
             }
             .notebookLedgerSurface(palette: palette)
@@ -352,7 +359,10 @@ struct SettingsDiagnosticsSection: View {
                 HStack {
                     Text(title).font(.subheadline.weight(.medium)).foregroundStyle(palette.accent)
                     Spacer()
-                    Image(systemName: "arrow.up.right").foregroundStyle(palette.accent)
+                    Image(systemName: "arrow.up.right")
+                        .font(.footnote.weight(.regular))
+                        .foregroundStyle(palette.accent)
+                        .accessibilityHidden(true)
                 }
                 .frame(minHeight: NotebookSpacing.minHitTarget)
             }

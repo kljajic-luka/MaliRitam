@@ -162,8 +162,11 @@ public struct OnboardingView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if isNameFocused {
-                floatingKeyboardDoneBar
-                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
+                OnboardingKeyboardDoneBar(title: l10n.doneAction, palette: palette) {
+                    selectionHapticCount += 1
+                    isNameFocused = false
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.94)))
             }
         }
         .animation(reduceMotion ? .easeOut(duration: 0.18) : .smooth(duration: 0.28), value: isNameFocused)
@@ -297,28 +300,6 @@ public struct OnboardingView: View {
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityIdentifier(id)
-    }
-
-    private var floatingKeyboardDoneBar: some View {
-        HStack {
-            Spacer()
-            Button {
-                selectionHapticCount += 1
-                isNameFocused = false
-            } label: {
-                Text(l10n.doneAction)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(palette.primaryText)
-                    .padding(.horizontal, NotebookSpacing.lg)
-                    .frame(minHeight: NotebookSpacing.minHitTarget)
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(PressableButtonStyle())
-            .background(Capsule().fill(palette.elevatedSurface))
-            .overlay(Capsule().stroke(palette.border, lineWidth: 1))
-        }
-        .padding(.horizontal, NotebookSpacing.screenInset)
-        .padding(.bottom, 10)
     }
 
     private var footerGradientBacking: some View {

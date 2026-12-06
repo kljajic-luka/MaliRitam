@@ -44,7 +44,8 @@ struct OnboardingLanguagePill: View {
                     .foregroundStyle(currentLocale == .srLatn ? palette.primaryText : palette.secondaryText)
                 Text("·")
                     .font(.footnote)
-                    .foregroundStyle(palette.secondaryText.opacity(0.6))
+                    .foregroundStyle(palette.secondaryText)
+                    .accessibilityHidden(true)
                 Text("EN")
                     .font(.footnote.weight(currentLocale == .en ? .bold : .regular))
                     .foregroundStyle(currentLocale == .en ? palette.primaryText : palette.secondaryText)
@@ -52,6 +53,7 @@ struct OnboardingLanguagePill: View {
             .padding(.horizontal, NotebookSpacing.md)
             .frame(minHeight: NotebookSpacing.minHitTarget)
             .contentShape(Capsule())
+            .accessibilityElement(children: .ignore)
         }
         .buttonStyle(PressableButtonStyle())
         .background(Capsule().fill(palette.elevatedSurface))
@@ -107,6 +109,31 @@ struct OnboardingTopBar: View {
         .overlay(Circle().stroke(palette.border, lineWidth: 1))
         .accessibilityLabel(l10n.onboardingBackAction)
         .accessibilityIdentifier("onboarding.back")
+    }
+}
+
+struct OnboardingKeyboardDoneBar: View {
+    let title: String
+    let palette: NurseryPalette
+    let onDone: () -> Void
+
+    var body: some View {
+        HStack {
+            Spacer()
+            Button(action: onDone) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(palette.primaryText)
+                    .padding(.horizontal, NotebookSpacing.lg)
+                    .frame(minHeight: NotebookSpacing.minHitTarget)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(PressableButtonStyle())
+            .background(Capsule().fill(palette.elevatedSurface))
+            .overlay(Capsule().stroke(palette.border, lineWidth: 1))
+        }
+        .padding(.horizontal, NotebookSpacing.screenInset)
+        .padding(.bottom, 10)
     }
 }
 

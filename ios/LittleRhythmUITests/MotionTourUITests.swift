@@ -73,12 +73,9 @@ final class MotionTourUITests: XCTestCase {
         pauseForVideo()
 
         tapAndPause(app.buttons["home.action.feed"])
-        tapAndPause(app.buttons["Tajmer dojenja"])
-        tapAndPause(elementContaining(in: app, text: "Leva strana"))
-        tapAndPause(elementContaining(in: app, text: "Desna strana"))
-        let saveNursing = app.buttons["feed.sheet.saveNursing"]
-        XCTAssertTrue(saveNursing.waitForExistence(timeout: 5))
-        saveNursing.tap()
+        tapAndPause(app.buttons["feed.timer.start.left"])
+        tapAndPause(app.buttons["home.timer.feed.side.right"])
+        tapAndPause(app.buttons["home.timer.feed.save"])
         XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
         tapUndoPill(app.buttons["Poništi"])
         pauseForVideo()

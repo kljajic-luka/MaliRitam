@@ -183,6 +183,7 @@ struct LedgerStandByView: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
                 Image(systemName: LedgerWidgetCategory.feed.symbolName)
+                    .symbolRenderingMode(.hierarchical)
                     .accessibilityHidden(true)
                 Text(LedgerWidgetHero.title(locale: text.locale))
                     .lineLimit(1)

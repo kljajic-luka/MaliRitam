@@ -412,7 +412,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oba"
+            "value": "Oboje"
           }
         }
       }
@@ -1620,13 +1620,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Custom"
+            "value": "Other time…"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drugo vreme"
+            "value": "Drugo vreme…"
           }
         }
       }
@@ -2034,7 +2034,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oba"
+            "value": "Oboje"
           }
         }
       }
@@ -3355,13 +3355,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Discard"
+            "value": "Discard timer"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odbaci"
+            "value": "Odbaci tajmer"
           }
         }
       }
@@ -4566,7 +4566,7 @@
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bočica"
+            "value": "Flašica"
           }
         }
       }

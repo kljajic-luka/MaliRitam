@@ -185,7 +185,7 @@ extension L10n {
     public var offset10m: String { pick("Pre 10 min", "10m ago") }
     public var offset15m: String { pick("Pre 15 min", "15m ago") }
     public var offset30m: String { pick("Pre 30 min", "30m ago") }
-    public var offsetCustom: String { pick("Drugo vreme", "Custom") }
+    public var offsetCustom: String { pick("Drugo vreme…", "Other time…") }
     public var optionalDetailsNote: String {
         pick("Svi detalji ispod su opcioni.", "All details below are optional.")
     }
