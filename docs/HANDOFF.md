@@ -2,22 +2,26 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness](pilot/READINESS.md) · [12-Detail UX Polish Plan](plans/2026-12-06-twelve-ux-details-polish-plan.md)
 
-- **2026-12-06 · Account A/B · PR 3 Implemented (`hub/okay-what-s-the-next-thing-we-sh-04cfdee3`, stacked on PR 2 `4eb304e`, `0` SQLite DDL):**
+- **2026-12-06 · Account A/B · PR 3 Rebased & Finalized on PR 2 (`feat/what-needs-be-finalized-today`, stacked on `ux/polish-pr2-rebased` `21764ba` from `origin/main` `1c3f611`; PR 3 cherry-pick `1a5cd90`, hygiene/budget fix `f15506a`, `0` SQLite DDL):**
+  - Rebased PR 3 (`5ea091e` → `1a5cd90`) cleanly onto rebased PR 2 (`21764ba`, based on `origin/main` `1c3f611`), and resolved two pre-CI SwiftLint/budget catches in `f15506a`: extracted `OnboardingQuietFooterButton` & `OnboardingFooterGradientBacking` into `OnboardingChromeViews.swift` (`260` lines) bringing `OnboardingView.swift` down to `393` lines (`<= 400`), and removed `7` redundant `= nil` initializers on stored optional properties across `AppStore.swift`, `CareTherapyViews.swift`, `OnboardingView.swift`, `UtilitySheets.swift`, and `ZajednoDetailView.swift`.
   - Completed all Task #3 items (`#4`–`#7`) from [`plans/2026-12-06-twelve-ux-details-polish-plan.md`](plans/2026-12-06-twelve-ux-details-polish-plan.md):
     - **#4 Success States:** Wired `OnboardingCSVImportSheet` `(Int) -> Void` completion in `OnboardingView.swift` & `UtilitySheets.swift` (`SettingsSheet`) with `InlineSuccessBanner`; added 2 s `"Sačuvano"` / `"Saved"` + VoiceOver announcement on Caregiver Name save (`SettingsExtractedSections.swift`); added inline confirmation & Undo strip in `CareItemsManagementSheet` (`CareTherapyViews.swift`), VoiceOver `editSavedConfirmation` on `updateActiveSleep`/`editEvent`/`editCareEntry` (`AppStore.swift`), and `ZajednoDetailView.swift` connect/stop-sharing `InlineSuccessBanner`.
     - **#5 Prescriptive Errors:** Mounted `InlineErrorBanner` inside `ShiftHandoffSheet`, `CheckupSheet` (`UtilitySheets.swift`), and `FamilyPostcardSheet.swift`; surfaced `renderPNG == nil` errors (`L10n.postcardRenderError`) and `ZajednoSyncCoordinator` `acceptCloudKitShare` errors via `ZajednoSyncErrorClassifier` (`Sync/`); added actionable next steps for offline/quota/expired `Zajedno` errors (`L10n+Zajedno.swift`), `unsupportedSchemaVersion`, `unrecognizedFormat`, `SQLITE_FULL` (`L10n+PortabilityErrors.swift`), and `onboardingCSVReadError` (`L10n.swift`).
     - **#6 Mascot Loaders & Off-Main-Actor Crypto:** Added `MascotWorkingRow` (`NurseryComponents.swift`, `.accessibilityHidden(true)`), replacing raw `ProgressView()` in `SettingsDiagnosticsSection.swift`, `FeedbackAttachmentsCard.swift`, `OnboardingCSVImportSheet.swift`, and `CheckupSheet` CSV export; added `MascotView` to `ZajednoDetailView.waitingSection` and dynamic working button labels in `StorageUnavailableView.swift`, `ZajednoDetailSections.swift`, and `ZajednoDetailView.swift` (max 1 mascot/screen); moved `decodeJSONRestorePreview` off `@MainActor` via `AppStore.previewJSONBackupAsync`.
     - **#7 Remembered User Data (`0` SQLite DDL):** Added 8 optional backward-compatible fields to `UserPreferences` (`Models.swift`) with `Codable` on `CheckupRange`/`RitamExportFormat`, stripping transient sheet options in `strippedForBackup()` + `CraftForgivenessStorageTests.rememberedUIPreferencesRoundTripAndStrip`; wired `FeedCaptureSheet.swift`, `TummyTimeCustomLogSheet.swift`, `CheckupSheet`, `FamilyPostcardSheet.swift`, `CareQuickCustomLogSheet.swift`, `CareCustomLogSheet`, `OnboardingView.swift`, and `AppStore` tab state (`RitamView.swift`, `NaukaView.swift`).
-  - **Verification:**
-    - `./scripts/check.sh --base main` — **PASS** (`342 tests in 60 suites`, `515/515` bilingual keys, `swift-format` clean; `swiftlint` not installed locally, `ffmpeg` skipped).
-    - `ios/scripts/audit_copy_and_release.sh` — **PASS** (`50/50` CLI contract checks, Release Simulator isolation clean).
-    - `xcodebuild build-for-testing` (`LittleRhythmApp`, `iPhone 17`) & `PR2PolishUITests` — **PASS**.
-    - Fresh-context independent review (`c37984b9-87f4-41d3-99ac-d8862e5f4cf9`) — **`APPROVE WITH MINOR NOTES`** (followed up by extracting `InlineSuccessBanner` to keep `OnboardingView.swift` `< 400` lines and cancelling badge/confirmation tasks in `.onDisappear`).
+  - **Verification on rebased PR 3 (`f15506a`):**
+    - `./scripts/gen-xcodeproj.sh` — **PASS**
+    - `./scripts/check.sh --base origin/main` — **PASS** (`lint-copy`: `515/515` keys, `check-docs-drift`, `hooks`, `test-release-tools`, `check-site`, `swift-format` on `42` compact/new files, and all 5 `LittleRhythmCore` modules: `342 tests in 60 suites` green incl. `rememberedUIPreferencesRoundTripAndStrip`; `swiftlint` not installed locally, `ffmpeg` skipped).
+    - `python3 .agents/skills/copy-compliance-check/scripts/check_copy_and_privacy.py` — **PASS**
+    - `ios/scripts/audit_copy_and_release.sh` — **PASS** (`515/515` keys, Plists/Privacy manifest, `50/50` CLI contract checks, Release Simulator build & `ZERO_LEAKS` symbol isolation).
+    - Prior fresh-context independent reviews: **`APPROVE`** on PR 2 (`792bcf0`, byte-identical Swift `ceba4ab`); **`APPROVE WITH MINOR NOTES`** on PR 3 (`c37984b9-87f4-41d3-99ac-d8862e5f4cf9` on `5ea091e`, with `OnboardingView.swift` now `393 <= 400` lines and redundant `= nil` initializers removed in `f15506a`).
+    - GitHub push / PR / Tier 3 macOS workflow — **`BLOCKED (hub worktree push blocked & gh unauthenticated)`**: publish from Hub UI (`ux/polish-pr2-rebased` at `21764ba` for PR 2, or combined `feat/what-needs-be-finalized-today` for PR 2+3), run one GitHub Tier 3 macOS check on the exact head SHA (`FD #20` while Codemagic billing is off), and squash-merge.
     - Physical iPhone tactile haptics & 3 a.m. OLED comfort — **`BLOCKED (needs TestFlight on iPhone)`**.
 
 ## Next
 
-1. **Product Owner Merge Gate:** Merge PR 2 (`ux/polish-pr2-escapes-filters-layout`) first, then rebase/push PR 3 (`hub/okay-what-s-the-next-thing-we-sh-04cfdee3` -> feature branch) and run Codemagic `ios-pr-check` before merging to `main` (`FD #20`).
+1. **Publish, Tier 3 & Merge PR 2 + PR 3:** Publish from the Hub UI (PR 2 alone from `ux/polish-pr2-rebased` `21764ba`, then PR 3; or combined `feat/what-needs-be-finalized-today`), run one manual GitHub Tier 3 macOS check on the exact head SHA (`FD #20`), and squash-merge to `main`.
+2. **Next Milestone (After PR 2 + PR 3 Merge):** Complete `Zajedno` PR C (`lane2/zajedno-widget-alerts-c`) and remaining Build #1 gate items in [`pilot/READINESS.md`](pilot/READINESS.md).
 
 ## Do Not Touch
 
