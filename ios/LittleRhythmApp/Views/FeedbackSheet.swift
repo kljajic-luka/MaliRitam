@@ -271,22 +271,51 @@ extension FeedbackSheet {
 
     @ViewBuilder
     private var feedbackBoardLinkSection: some View {
-        if let boardURL = store.feedbackBoardURL {
-            Link(destination: boardURL) {
-                HStack(spacing: NotebookSpacing.xs) {
-                    Text(l10n.feedbackBoardLinkTitle)
-                        .font(.footnote)
-                        .foregroundStyle(palette.secondaryText)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: NotebookSpacing.xs)
-                    Image(systemName: "arrow.up.right")
-                        .font(.footnote.weight(.regular))
-                        .foregroundStyle(palette.accent)
-                        .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
+            if let boardURL = store.feedbackBoardURL {
+                NightSafeLink(url: boardURL, title: l10n.feedbackBoardLinkTitle, palette: palette, l10n: l10n) {
+                    HStack(spacing: NotebookSpacing.xs) {
+                        Text(l10n.feedbackBoardLinkTitle)
+                            .calmCaption()
+                            .foregroundStyle(palette.secondaryText)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: NotebookSpacing.xs)
+                        Image(systemName: "arrow.up.right")
+                            .font(.footnote.weight(.regular))
+                            .foregroundStyle(palette.accent)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+                    .padding(.horizontal, NotebookSpacing.xs)
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
-                .padding(.horizontal, NotebookSpacing.xs)
+            }
+
+            if let privacyURL = LittleRhythmPublicLinks.privacyPolicyURL {
+                NightSafeLink(
+                    url: privacyURL,
+                    title: l10n.settingsPrivacyPolicyLink,
+                    detail: l10n.feedbackPrivacyRetentionNote,
+                    palette: palette,
+                    l10n: l10n
+                ) {
+                    HStack(spacing: NotebookSpacing.xs) {
+                        Text("\(l10n.feedbackPrivacyRetentionNote) \(l10n.settingsPrivacyPolicyLink)")
+                            .calmCaption()
+                            .foregroundStyle(palette.secondaryText)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: NotebookSpacing.xs)
+                        Image(systemName: "arrow.up.right")
+                            .font(.footnote.weight(.regular))
+                            .foregroundStyle(palette.accent)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+                    .padding(.horizontal, NotebookSpacing.xs)
+                    .contentShape(Rectangle())
+                }
             }
         }
     }

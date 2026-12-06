@@ -15,12 +15,12 @@ public struct HomeView: View {
     let onOpenCapture: (CaptureSheetKind) -> Void
     let onOpenUtility: (UtilitySheetKind) -> Void
     let onToggleTheme: () -> Void
+    let mascotNamespace: Namespace.ID?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var hasAppeared = HomeLaunchAppearanceState.hasAnimatedFirstAppear
-    @State private var insightIndex = 0
-    @State private var isBrainInsightExpanded = true
+    @State private var isOptionalCareExpanded = false
     @State private var duplicateConfirmItem: CareItem?
     @State private var customCareLogItem: CareItem?
     @State private var showCustomTummySheet = false
@@ -28,6 +28,7 @@ public struct HomeView: View {
 
     public init(
         store: AppStore, palette: NurseryPalette, isCaptureSheetOpen: Bool = false,
+        mascotNamespace: Namespace.ID? = nil,
         onOpenCapture: @escaping (CaptureSheetKind) -> Void,
         onOpenUtility: @escaping (UtilitySheetKind) -> Void = { _ in },
         onToggleTheme: @escaping () -> Void = {}
@@ -35,6 +36,7 @@ public struct HomeView: View {
         self.store = store
         self.palette = palette
         self.isCaptureSheetOpen = isCaptureSheetOpen
+        self.mascotNamespace = mascotNamespace
         self.onOpenCapture = onOpenCapture
         self.onOpenUtility = onOpenUtility
         self.onToggleTheme = onToggleTheme
@@ -94,6 +96,7 @@ public struct HomeView: View {
     private func styledModalSheet<Content: View>(_ content: Content) -> some View {
         content.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
             .ritamSheetPresentation(palette: palette).tint(palette.accent)
+            .keyboardDismissible(doneTitle: l10n.doneAction)
             .hapticsEnabled(store.preferences.hapticsEnabled).motionClock(store.clock)
     }
 
@@ -113,8 +116,11 @@ public struct HomeView: View {
                         ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
                             .transition(.opacity)
                     }
-                    HomeEmptyStateCard(l10n: l10n, palette: palette, showFeedPadHint: store.shouldShowFeedPadHint)
-                        .homeAppearStagger(index: 0, isVisible: hasAppeared)
+                    HomeEmptyStateCard(
+                        l10n: l10n, palette: palette, showFeedPadHint: store.shouldShowFeedPadHint,
+                        mascotNamespace: mascotNamespace
+                    )
+                    .homeAppearStagger(index: 0, isVisible: hasAppeared)
                 } else {
                     populatedHomeContent(
                         summary: summary,
@@ -224,22 +230,31 @@ public struct HomeView: View {
         if store.isZajednoSharingWithPartner {
             ZajednoSendHugRow(store: store, palette: palette)
         }
-        HomeOptionalCareSection(
-            store: store, palette: palette, now: now, timeZone: timeZone, locale: locale,
-            onOpenCareManagement: { onOpenUtility(.careManagement) },
-            onDuplicateCareItem: { duplicateConfirmItem = $0 },
-            onCustomCareLog: { customCareLogItem = $0 },
-            onCustomTummyTime: { showCustomTummySheet = true }
-        )
-        if store.preferences.brainInsightsEnabled, !store.contextualInsights.isEmpty {
-            HomeBrainInsightCard(
-                store: store, palette: palette, locale: locale,
-                insightIndex: $insightIndex, isExpanded: $isBrainInsightExpanded
+        DisclosureGroup(isExpanded: $isOptionalCareExpanded) {
+            HomeOptionalCareSection(
+                store: store, palette: palette, now: now, timeZone: timeZone, locale: locale,
+                onOpenCareManagement: { onOpenUtility(.careManagement) },
+                onDuplicateCareItem: { duplicateConfirmItem = $0 },
+                onCustomCareLog: { customCareLogItem = $0 },
+                onCustomTummyTime: { showCustomTummySheet = true }
             )
+            .padding(.top, NotebookSpacing.xs)
+        } label: {
+            Text(l10n.homeOptionalCareToggleTitle)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(palette.secondaryText)
+                .multilineTextAlignment(.leading)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
         }
-        if store.preferences.momNotesEnabled, let note = store.currentMomNote {
-            HomeMomSupportStrip(note: note, locale: locale, l10n: l10n, palette: palette) { store.dismissMomNote() }
-        }
+        .tint(palette.accent)
+        .padding(.horizontal, NotebookSpacing.sm)
+        .padding(.vertical, NotebookSpacing.xs)
+        .notebookLedgerSurface(palette: palette)
+        .motion(.select, value: isOptionalCareExpanded)
+        .accessibilityIdentifier("home.optionalCare.toggle")
+
         if store.shouldShowHomeFeedbackCard(at: now) {
             HomeFeedbackPromptCard(
                 l10n: l10n, palette: palette,

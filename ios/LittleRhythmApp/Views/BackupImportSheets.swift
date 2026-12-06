@@ -113,6 +113,7 @@ public struct BackupImportSheet: View {
                     jsonRestoreSection
                     legacyWebImporterSection
                     externalCSVImporterSection
+                    SettingsLegalLinksSection(l10n: l10n, palette: palette)
                 }
                 .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.vertical, NotebookSpacing.md)

@@ -23,6 +23,11 @@ struct HomeOptionalCareSection: View {
             } else {
                 emptyCareSection
             }
+
+            Text("\(l10n.carePrivacyBadge) · \(l10n.careDisclaimer)")
+                .calmCaption()
+                .foregroundStyle(palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -77,11 +82,6 @@ struct HomeOptionalCareSection: View {
                 )
             }
         }
-
-        Text("\(l10n.carePrivacyBadge) · \(l10n.careDisclaimer)")
-            .font(.footnote)
-            .foregroundStyle(palette.secondaryText)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var emptyCareSection: some View {
@@ -90,7 +90,7 @@ struct HomeOptionalCareSection: View {
                 onOpenCareManagement()
             } label: {
                 HStack(spacing: NotebookSpacing.xs) {
-                    Image(systemName: "cross.case")
+                    Image(systemName: "lock.shield")
                         .font(.subheadline.weight(.regular))
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(palette.secondaryText)
@@ -104,8 +104,8 @@ struct HomeOptionalCareSection: View {
                     .foregroundStyle(palette.secondaryText)
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: NotebookSpacing.xs)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.regular))
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(palette.secondaryText)
                         .accessibilityHidden(true)
                 }

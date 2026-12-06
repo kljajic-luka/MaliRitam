@@ -118,6 +118,13 @@ extension L10n {
         pick("Pregledaj i glasaj za ideje", "Browse & vote on feature ideas")
     }
 
+    public var feedbackPrivacyRetentionNote: String {
+        pick(
+            "Poruke poslate podršci brišu se u roku od 90 dana.",
+            "Support messages are deleted within 90 days."
+        )
+    }
+
     public var settingsFeedbackRowTitle: String {
         pick("Pošalji utisak autoru", "Share feedback with the maker")
     }

@@ -157,13 +157,17 @@ struct FeedStartSideButton: View {
     let startOffset: FeedTimerStartOffset
     let palette: NurseryPalette
     var isLastRecordedSide: Bool = false
+    var onStarted: () -> Void = {}
 
     private var lastRecordedBadgeText: String? {
         isLastRecordedSide ? store.l10n.feedLastSideBadge(side) : nil
     }
 
     private var buttonAccessibilityLabel: String {
-        let base = "\(title), \(startOffset.title(store.l10n))"
+        let base =
+            startOffset == .now
+            ? title
+            : "\(title), \(startOffset.title(store.l10n))"
         guard let badge = lastRecordedBadgeText else { return base }
         return "\(base), \(badge)"
     }
@@ -173,7 +177,10 @@ struct FeedStartSideButton: View {
         Button {
             Task {
                 let startedAt = startOffset.resolve(relativeTo: store.currentNow)
-                _ = await store.startFeedTimer(side: side, startedAtUtc: startedAt)
+                let didStart = await store.startFeedTimer(side: side, startedAtUtc: startedAt)
+                if didStart {
+                    onStarted()
+                }
             }
         } label: {
             VStack(spacing: NotebookSpacing.xxs) {
@@ -182,11 +189,13 @@ struct FeedStartSideButton: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(startOffset.title(store.l10n))
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(nil)
-                    .fixedSize(horizontal: false, vertical: true)
+                if startOffset != .now {
+                    Text(startOffset.title(store.l10n))
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let badge = lastRecordedBadgeText {
                     Text(badge)
                         .calmCaption(.caption2, weight: .semibold)

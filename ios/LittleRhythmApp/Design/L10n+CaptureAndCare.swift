@@ -164,6 +164,20 @@ extension L10n {
     // MARK: - Capture & Edit
 
     public var recordNowAction: String { pick("Zabeleži sada", "Record now") }
+    public var doneAction: String { pick("Gotovo", "Done") }
+    public var feedLogWithoutTimerAction: String { pick("Zabeleži bez tajmera", "Log without timer") }
+    public var feedMoreDetailsAction: String {
+        pick("Više detalja (količina, vreme, beleška)", "More details (volume, time, note)")
+    }
+    public var feedTimerStartsNowHelper: String {
+        pick(
+            "Pokreće tajmer uživo od sada. Za raniji unos otvori „Više detalja“ ispod.",
+            "Starts a live timer from now. To log an earlier feed, open \"More details\" below."
+        )
+    }
+    public var homeOptionalCareToggleTitle: String {
+        pick("Dnevna nega i vreme na stomaku", "Daily care & tummy time")
+    }
     public var enterEarlierTimeAction: String { pick("Unesi ranije vreme", "Enter earlier time") }
     public var timeSectionTitle: String { pick("Vreme", "Time") }
     public var offsetNow: String { pick("Sada", "Now") }
@@ -220,18 +234,33 @@ extension L10n {
     public var diaperTypeTitle: String { pick("Stanje pelene (opciono)", "Diaper state (optional)") }
     public var diaperWet: String { pick("Mokra", "Wet") }
     public var diaperDirty: String { pick("Prljava", "Dirty") }
-    public var diaperBoth: String { pick("Oba", "Both") }
+    public var diaperBoth: String { pick("Oboje", "Both") }
     public var diaperUnspecifiedSave: String {
         pick("Zabeleži sada (bez detalja)", "Record now (no details)")
     }
     public var stoolNoteTitle: String {
-        pick("Izgled stolice (opciono, za Prljava ili Oba)", "Stool appearance (optional, for Dirty or Both)")
+        pick("Izgled stolice (opciono, za Prljava ili Oboje)", "Stool appearance (optional, for Dirty or Both)")
+    }
+    public var diaperStoolNoteAutoTypeHelper: String {
+        pick(
+            "Izgled stolice čuva se uz „Prljava“ ili „Oboje“.",
+            "Stool appearance is saved with \"Dirty\" or \"Both\"."
+        )
     }
 
     public var sleepModeTimer: String { pick("Pokreni tajmer", "Start timer") }
     public var sleepModeCompleted: String { pick("Unesi vreme spavanja", "Enter sleep time") }
     public var sleepStartLabel: String { pick("Početak", "Start") }
     public var sleepEndLabel: String { pick("Kraj", "End") }
+    public func sleepComputedDurationHelper(_ formatted: String) -> String {
+        pick("Trajanje: \(formatted)", "Duration: \(formatted)")
+    }
+    public var sleepInvalidRangeHelper: String {
+        pick(
+            "Kraj spavanja treba da bude posle početka.",
+            "End time needs to be after the start time."
+        )
+    }
     public var sleepEditActiveTitle: String { pick("Uredi aktivno spavanje", "Edit active sleep") }
     public var sleepStartButton: String { pick("Pokreni tajmer", "Start timer") }
     public var sleepSaveCompletedButton: String { pick("Sačuvaj spavanje", "Save sleep") }
