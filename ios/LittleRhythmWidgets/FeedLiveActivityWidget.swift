@@ -245,16 +245,20 @@ private struct FeedAdaptiveLockScreenRow<TimerContent: View>: View {
         let locale = state.appLocale
         Group {
             if dynamicTypeSize >= .xxLarge {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .center, spacing: 8) {
                         dropIcon
-                        headerLabel(locale: locale)
-                        Spacer(minLength: 4)
-                        timer()
-                            .font(isStandBy ? .title2.weight(.bold) : .headline.weight(.semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(FeedLivePalette.nightPrimaryText)
-                            .lineLimit(1)
+                        VStack(alignment: .leading, spacing: 2) {
+                            headerLabel(locale: locale)
+                            timer()
+                                .font(isStandBy ? .title2.weight(.bold) : .headline.weight(.semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(FeedLivePalette.nightPrimaryText)
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                                .layoutPriority(1)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     actionButtons(locale: locale, fullWidth: true)
                 }
@@ -267,6 +271,9 @@ private struct FeedAdaptiveLockScreenRow<TimerContent: View>: View {
                             .font(isStandBy ? .title2.weight(.bold) : .headline.weight(.semibold))
                             .monospacedDigit()
                             .foregroundStyle(FeedLivePalette.nightPrimaryText)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .layoutPriority(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     actionButtons(locale: locale, fullWidth: false)
