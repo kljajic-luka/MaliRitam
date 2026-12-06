@@ -33,7 +33,7 @@ final class ZajednoExperienceUITests: XCTestCase {
         scrollTo(stopButton, in: app)
         stopButton.tap()
 
-        let confirmStop = app.buttons["zajedno.stopSharing.confirm"]
+        let confirmStop = app.alerts.buttons["zajedno.stopSharing.confirm"].firstMatch
         XCTAssertTrue(confirmStop.waitForExistence(timeout: 5))
         confirmStop.tap()
 
@@ -118,6 +118,39 @@ final class ZajednoExperienceUITests: XCTestCase {
             .exists
         )
         XCTAssertTrue(app.buttons["zajedno.retry.button"].exists)
+    }
+
+    func testZajednoQuietAlertsDefaultOffAndTogglePersist() throws {
+        let app = launchPopulatedApp(zajednoMode: "sharing")
+        openZajednoSettings(in: app)
+
+        let ids = [
+            "zajedno.alerts.sleepStarted",
+            "zajedno.alerts.sleepEnded",
+            "zajedno.alerts.feedEnded",
+            "zajedno.alerts.diaperLogged",
+        ]
+        for id in ids {
+            let toggle = app.switches[id].firstMatch
+            scrollTo(toggle, in: app)
+            XCTAssertEqual(toggle.value as? String, "0", "Expected \(id) to default OFF")
+        }
+
+        let sleepToggle = app.switches["zajedno.alerts.sleepStarted"].firstMatch
+        sleepToggle.tap()
+        XCTAssertEqual(sleepToggle.value as? String, "1")
+
+        let backButton = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(backButton.waitForExistence(timeout: 5))
+        backButton.tap()
+
+        let zajednoRow = app.descendants(matching: .any)["settings.zajedno.row"].firstMatch
+        scrollTo(zajednoRow, in: app)
+        zajednoRow.tap()
+
+        let reopenedSleepToggle = app.switches["zajedno.alerts.sleepStarted"].firstMatch
+        scrollTo(reopenedSleepToggle, in: app)
+        XCTAssertEqual(reopenedSleepToggle.value as? String, "1")
     }
 
     private func launchPopulatedApp(zajednoMode: String) -> XCUIApplication {

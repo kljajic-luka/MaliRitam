@@ -13,10 +13,45 @@ public enum LedgerWidgetSurface: Sendable, Equatable {
 
 /// Which hedgehog asset the widget draws, if any.
 public enum LedgerWidgetMascotArt: Sendable, Equatable {
-    /// `mascot_widget_idle` (Any + Dark appearances).
+    /// Full-colour widget art (`mascot_widget_*` Any + Dark appearances).
     case color
-    /// `mascot_widget_idle_tinted`: a template silhouette, never a white blob.
+    /// Template silhouette (`mascot_widget_*_tinted`), never a white blob.
     case silhouette
+
+    public func assetName(for pose: LedgerWidgetMascotPose = .idle) -> String {
+        switch (self, pose) {
+        case (.color, .idle):
+            return "mascot_widget_idle"
+        case (.color, .sleep):
+            return "mascot_widget_sleep"
+        case (.color, .heart):
+            return "mascot_widget_heart"
+        case (.silhouette, .sleep):
+            return "mascot_widget_sleep_tinted"
+        case (.silhouette, .idle), (.silhouette, .heart):
+            return "mascot_widget_idle_tinted"
+        }
+    }
+}
+
+/// Pure hedgehog pose selection for the widget (Zajedno D15/D19 + running sleep).
+public enum LedgerWidgetMascotPose: String, Sendable, Equatable {
+    case idle
+    case sleep
+    case heart
+
+    public static func resolve(projection: WidgetProjection, isStale: Bool) -> LedgerWidgetMascotPose {
+        if isStale {
+            return .idle
+        }
+        if projection.lastPartnerHugAtUtc != nil {
+            return .heart
+        }
+        if projection.activeSleepStartedAtUtc != nil {
+            return .sleep
+        }
+        return .idle
+    }
 }
 
 /// Pure layout decision for the `LatestLedgerWidget` (Spec §6.6).
@@ -75,7 +110,8 @@ public struct LedgerWidgetHero: Sendable, Equatable {
         lastFeedUtc: Date?,
         now: Date,
         timeZone: TimeZone,
-        locale: AppLocale
+        locale: AppLocale,
+        isStale: Bool = false
     ) -> LedgerWidgetHero {
         guard let lastFeedUtc else {
             return LedgerWidgetHero(
@@ -85,6 +121,16 @@ public struct LedgerWidgetHero: Sendable, Equatable {
         }
         let clock = SerbianFormatter.formatClock24(lastFeedUtc, in: timeZone)
         let elapsed = max(0, now.timeIntervalSince(lastFeedUtc))
+        if isStale {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = timeZone
+            let isSameDay = calendar.isDate(lastFeedUtc, inSameDayAs: now)
+            let detail =
+                isSameDay
+                ? (locale == .srLatn ? "u \(clock)" : "at \(clock)")
+                : LedgerWidgetStamp.stamp(lastFeedUtc, now: now, timeZone: timeZone, locale: locale)
+            return LedgerWidgetHero(elapsedText: nil, detailText: detail)
+        }
         guard elapsed < elapsedCapSeconds else {
             let stamp = LedgerWidgetStamp.stamp(lastFeedUtc, now: now, timeZone: timeZone, locale: locale)
             return LedgerWidgetHero(elapsedText: nil, detailText: stamp)
@@ -101,14 +147,17 @@ public struct LedgerWidgetHero: Sendable, Equatable {
     }
 
     /// Spoken form for VoiceOver ("Od hranjenja, 2 sata i 10 minuta, u 13:20").
-    public func accessibilityLabel(locale: AppLocale) -> String {
-        let title = LedgerWidgetHero.title(locale: locale)
+    public func accessibilityLabel(locale: AppLocale, isStale: Bool = false) -> String {
+        let title = LedgerWidgetHero.title(locale: locale, isStale: isStale)
         guard let spoken = spokenElapsedText ?? elapsedText else { return "\(title), \(detailText)" }
         return "\(title), \(spoken), \(detailText)"
     }
 
-    public static func title(locale: AppLocale) -> String {
-        locale == .srLatn ? "Od hranjenja" : "Since last feed"
+    public static func title(locale: AppLocale, isStale: Bool = false) -> String {
+        if isStale {
+            return locale == .srLatn ? "Poslednje hranjenje" : "Last feed"
+        }
+        return locale == .srLatn ? "Od hranjenja" : "Since last feed"
     }
 }
 
@@ -169,12 +218,25 @@ public enum LedgerWidgetSchedule {
     /// One entry per minute for this many minutes, then WidgetKit reloads.
     public static let horizonMinutes = 60
 
-    /// `now`, then every whole minute after it, up to `horizonMinutes` minutes.
-    public static func entryDates(from now: Date) -> [Date] {
+    /// `now`, then every whole minute after it, up to `horizonMinutes` minutes, plus a boundary
+    /// entry right when Zajedno freshness crosses `> 30 min` if within the horizon.
+    public static func entryDates(
+        from now: Date,
+        zajednoSyncedAtUtc: Date? = nil
+    ) -> [Date] {
         let nextMinute = (now.timeIntervalSinceReferenceDate / 60).rounded(.down) * 60 + 60
         var dates = [now]
         for step in 0..<horizonMinutes {
             dates.append(Date(timeIntervalSinceReferenceDate: nextMinute + Double(step) * 60))
+        }
+        if let zajednoSyncedAtUtc {
+            let staleBoundary = zajednoSyncedAtUtc.addingTimeInterval(
+                LedgerWidgetFreshness.staleThresholdSeconds + 1
+            )
+            if let last = dates.last, staleBoundary > now, staleBoundary <= last, !dates.contains(staleBoundary) {
+                dates.append(staleBoundary)
+                dates.sort()
+            }
         }
         return dates
     }

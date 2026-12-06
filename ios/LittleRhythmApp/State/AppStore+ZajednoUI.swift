@@ -12,6 +12,7 @@ public final class ZajednoUIModel {
     public internal(set) var isSendingHug: Bool = false
     public internal(set) var hugSentConfirmation: Bool = false
     public internal(set) var errorMessage: String?
+    public internal(set) var notificationPermissionState: ZajednoNotificationPermissionState = .unknown
     public var isShareSheetPresented: Bool = false
     public var activeCloudShareSession: ZajednoCloudShareSession?
 
@@ -19,6 +20,7 @@ public final class ZajednoUIModel {
     var hasStartedObservation: Bool = false
     var stateTask: Task<Void, Never>?
     var changesTask: Task<Void, Never>?
+    var runtimeAlertTask: Task<Void, Never>?
     var hugConfirmationTask: Task<Void, Never>?
     var pendingRemoteReload: Bool = false
 

@@ -65,12 +65,32 @@ public struct LedgerWidgetSleepRunning: Equatable, Sendable {
         self.accessibilityLabel = accessibilityLabel
     }
 
-    public static func make(startedAtUtc: Date, now: Date, timeZone: TimeZone, locale: AppLocale)
-        -> LedgerWidgetSleepRunning
-    {
+    public static func make(
+        startedAtUtc: Date,
+        now: Date,
+        timeZone: TimeZone,
+        locale: AppLocale,
+        isStale: Bool = false
+    ) -> LedgerWidgetSleepRunning {
+        let clock = SerbianFormatter.formatClock24(startedAtUtc, in: timeZone)
+        if isStale {
+            switch locale {
+            case .srLatn:
+                return LedgerWidgetSleepRunning(
+                    headline: "Spava od \(clock)",
+                    detail: "",
+                    accessibilityLabel: "Spava od \(clock)"
+                )
+            case .en:
+                return LedgerWidgetSleepRunning(
+                    headline: "Asleep since \(clock)",
+                    detail: "",
+                    accessibilityLabel: "Asleep since \(clock)"
+                )
+            }
+        }
         let elapsed = max(0, now.timeIntervalSince(startedAtUtc))
         let totalMinutes = Int(elapsed / 60)
-        let clock = SerbianFormatter.formatClock24(startedAtUtc, in: timeZone)
         let hours = totalMinutes / 60
         let minutes = totalMinutes % 60
         let short = "\(hours):" + (minutes < 10 ? "0\(minutes)" : "\(minutes)")

@@ -120,12 +120,14 @@ struct LedgerSleepRunningBlock: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .widgetAccentable()
-            Text(running.detail)
-                .font(.caption.weight(.medium))
-                .monospacedDigit()
-                .foregroundStyle(style.secondaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            if !running.detail.isEmpty {
+                Text(running.detail)
+                    .font(.caption.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundStyle(style.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(running.accessibilityLabel)
