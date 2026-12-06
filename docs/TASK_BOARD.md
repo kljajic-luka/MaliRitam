@@ -11,15 +11,19 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(this PR)* | `docs/living-mascot-stage1` | **Account C** *(Living mascot stage 1 · FD #29 / ADR-041 Proposed)* | Docs only: FD #29 direction, Proposed ADR-041 (`rive-ios` audit gates), Mac-available hardware rule | Docs-only; admin squash after Product Owner OK (FD #20) |
-| *(pending)* | `lane3/next-side-fact` → `lane3/weekly-change-card` | **Account C** *(Lane 3 · FD #27)* | PR 0 `Sledeća` → `Poslednja: Leva`; PR D weekly change card + `Ritam → Ova nedelja` | Merges **1st and 2nd**; Tier 3 + PO OK |
-| *(pending)* | `lane1/zajedno-sync-core` | **Account B** *(Lane 1 · FD #27 / ADR-040)* | PR A CloudKit `CKShare` sync core behind an off switch | Merges **3rd**; D4 data-safety review + Tier 3 + explicit PO OK |
-| *(pending)* | `lane2/zajedno-experience-b` → `lane2/zajedno-widget-alerts-c` | **Account A** *(Lane 2 · FD #27)* | PR B invite/names/author/hugs; PR C widget freshness + quiet alerts; final docs sync | Merges **4th and 5th**; Tier 3 + PO OK |
+| *(pending push/PR)* | `lane2/zajedno-widget-alerts-c` | **Account A** *(Lane 2 · FD #27 PR C + final docs sync)* | PR C widget freshness (`Ažurirano u …`, `> 30 min` stale start-time-only + neutral hedgehog, heart/sleep poses), opt-in `.passive` partner alerts + Settings toggles, final Build #1 docs sync | Local Mac `check.sh`, `audit_copy_and_release.sh`, `ZajednoExperienceUITests` (6/6), and independent review green on `d5001e1`; awaiting push/PR/merge (`FD #20`) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#159** | `f108320` | **Account A** *(Home feed keyboard)* | **MERGED** — Streamlined Home feed keyboard behavior. |
+| **#158** | `0c05df2` | **Account C** *(Living mascot stage 1 · `FD #29` / `ADR-041` Proposed)* | **MERGED** — Recorded `FD #29` direction, Proposed `ADR-041` (`rive-ios` audit gates), and Mac-available hardware rule. |
+| **#156** | `d877a7b` | **Account A** *(Living hedgehog PR M4)* | **MERGED** — Art intake (`N1`–`N3`, `K2`, `K3`, widget stills including `mascot_widget_heart` / `cuddle` / `wave` / `reader` / `awake_soft`), `12 MB` budget (`ADR-034` amendment), and legacy PNG cleanup. |
+| **#152** | `869e165` | **Account A** *(Lane 2 · Zajedno PR B · `FD #27`)* | **MERGED** — Zajedno invite flow, live `UICloudSharingController`, caregiver display names, quiet author lines, hugs, timer-conflict banner, and `Prestani deliti`. |
+| **#154** | `3b9b68a` | **Account B** *(Lane 1 · Zajedno PR A · `FD #27` / `ADR-040`)* | **MERGED** — Dormant-by-default CloudKit `CKShare` / `CKSyncEngine` sync core, allow-list sender excluding `Dnevna nega`, LWW + tombstone + D10 merge policy, and D4 data-safety review. |
+| **#153** | `29b00e7` | **Account C** *(Lane 3 · Zajedno PR D · `FD #27`)* | **MERGED** — Automatic weekly change card (`09:00–20:00`, max 1×/week) + `Ritam → Ova nedelja` with ±30% logging-change guard and denominators. |
+| **#151** | `869bfe3` | **Account C** *(Lane 3 · Zajedno PR 0 · `FD #27` D8)* | **MERGED** — Relabeled the nursing side badge to the factual `Poslednja: Leva` / `Last: Left`. |
 | **#148** | *(squash)* | **Account A** *(UX appeal PR-7 · site only)* | **MERGED (admin squash, site-only, `0` macOS min)** — Refreshed the 8 `site/assets/screens` PNGs (`750 × 1630`, same names) from Walkthrough 2 (`47346720246`) captures; `check-site.py` and `check.sh` green. `*-en.png` reuse the Serbian captures for now. |
 | **#147** | `a82eae3` | **Account A** *(UX appeal PR-5)* | **MERGED** under FD #20 with Product Owner approval. Calm first-day empty Home (Item 4) + shared single-row `RitamTabHeader` across all 4 tabs, Variant A (Item 5); Item 7 kept as-is. Tier 3 run `47344671313` green on `f307ab0` (`5m 08s`; total PR-5 `8m 58s`); Walkthrough 2 (`47346720246`, `14m 05s`) passed 5/5 journeys. |
 | **#146** | `57e061f` | **Account A** *(UX appeal PR-4)* | **MERGED** under FD #20 with Product Owner approval. Nominative postcards, visual-first postcard sheet, and simplified Za smenu. Tier 3 run `47305792271` green on `697a89f` (`6m 01s`). |
@@ -94,11 +98,8 @@
 
 | Locked File Path | Locked By | Reason / Unlock Condition |
 |---|---|---|
-| `docs/PROJECT_STATE.md`, `docs/HANDOFF.md`, `docs/TASK_BOARD.md`, `ios/GLAVNI_KOMPAS.md` | **Lane 2** (final docs sync only) | Three parallel lanes (`FD #27`); Lanes 1 and 3 never edit these. Unlock when all five lane PRs are on `main`. |
-| `RhythmDomain/ZajednoContract.swift` | Lanes 1 + 2 (byte-identical copy of spec §8.1) | Frozen; changes need Product Owner approval. |
-| `RhythmStorage/*`, `LittleRhythmApp/Sync/*`, entitlements, `ios/project.yml`, `ios/Config/*` | **Lane 1** | Until PR A merges. |
-| `Views/Zajedno/*`, `L10n+Zajedno.swift`, widget views + projection presentation | **Lane 2** | Until PR C merges. |
-| `RhythmDomain/WeeklyChange*`, `Views/Home/WeeklyChangeCard*`, `Views/Ritam/WeekCompare*`, `L10n+WeeklyChange.swift`, side-badge copy | **Lane 3** | Until PR D merges. |
+| `docs/PROJECT_STATE.md`, `docs/HANDOFF.md`, `docs/TASK_BOARD.md`, `ios/GLAVNI_KOMPAS.md` | **Lane 2** (PR C branch) | Final Build #1 docs sync included on `lane2/zajedno-widget-alerts-c`; unlocks when PR C merges to `main`. |
+| `Views/Zajedno/*`, `L10n+Zajedno.swift`, widget views + projection presentation | **Lane 2** (`lane2/zajedno-widget-alerts-c`) | Unlocks when PR C merges to `main`. |
 | `ios/LittleRhythmApp/Resources/Localizable.xcstrings` | Nobody | Lanes use `L10n` `pick()` in their own files to avoid JSON conflicts. |
 
 ## Blocked Queue & External Gates
@@ -111,7 +112,7 @@
 
 ## Single-Mission Next Queue (Pick ONE Chat at a Time)
 
-00. **Zajedno + weekly change card (`FD #27`, three parallel lanes — exception to one-session-at-a-time):** paste the three prompts from [`plans/2026-12-05-zajedno-build1-parallel-sessions.md`](plans/2026-12-05-zajedno-build1-parallel-sessions.md); merge order Lane 3 PR 0 → PR D → Lane 1 PR A → Lane 2 PR B → PR C; then TestFlight Build #1.
+00. **Zajedno + weekly change card (`FD #27`, build complete on branch):** Lane 3 PR 0 (`#151`), PR D (`#153`), Lane 1 PR A (`#154`), and Lane 2 PR B (`#152`) are merged on `main`; Lane 2 PR C + final Build #1 docs sync are ready on `lane2/zajedno-widget-alerts-c` (`d5001e1`) for push/PR/merge → then TestFlight Build #1.
 0. **UX appeal before Build #1 (Account A, FD #26) — COMPLETE:** PR-1 (`#143`), PR-2 (`#144`), PR-3 (`#145`), PR-4 (`#146`), PR-5 (`#147`, approved FD #24 Home + shared-header Variant A; Item 7 ring kept as-is), Walkthrough 2 (`47346720246`, 5/5 passed), and site-only PR-7 (`site/assets/screens` refresh) complete before Build #1.
 1. **TestFlight Build #1 (`v1.0.0-beta.1`, Founder iPad Safari + `Account C`):** Upon Apple Developer approval (contact Support ~4 Dec if pending) -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1, 7 GitHub Secrets using `App Manager` key) -> tag `v1.0.0-beta.1` (`./scripts/release.sh v1.0.0-beta.1`) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone pass ([`pilot/FOUNDER_IPHONE_SCRIPT.md`](pilot/FOUNDER_IPHONE_SCRIPT.md) + [R10 checklist](plans/2026-12-01-r10-founder-iphone-checklist.md)) -> **Wave 1** (`5` close moms via [`pilot/PILOT_KIT.md`](pilot/PILOT_KIT.md)).
 2. **After Wave 1 (`L1`–`L6` of `docs/plans/2026-11-29-five-of-five-roadmap.md`):** Off-main-actor store open (`L1`), split `AppStore.swift` + `LittleRhythmAppTests` (`L2`), remaining file budgets & `check.sh --all` (`L3`), docs consolidation & STRIDE threat model (`L4`), GitHub Issues/Milestones planning (`L5`), and Codemagic coverage summary (`L6`).
