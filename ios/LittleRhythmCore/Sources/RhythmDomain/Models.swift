@@ -100,7 +100,8 @@ public enum DevelopmentalStage: String, Codable, CaseIterable, Sendable {
         let birthDayStart = calendar.startOfDay(for: birthDate)
         let nowDayStart = calendar.startOfDay(for: now)
         guard let days = calendar.dateComponents([.day], from: birthDayStart, to: nowDayStart).day,
-              days >= 0 else {
+            days >= 0
+        else {
             return nil
         }
 
@@ -116,14 +117,15 @@ public enum DevelopmentalStage: String, Codable, CaseIterable, Sendable {
     public static func parseIsoCalendarDate(_ raw: String, in timeZone: TimeZone) -> Date? {
         let parts = raw.split(separator: "-", omittingEmptySubsequences: false)
         guard parts.count == 3,
-              parts[0].count == 4,
-              parts[1].count == 2,
-              parts[2].count == 2,
-              let year = Int(parts[0]),
-              let month = Int(parts[1]),
-              let day = Int(parts[2]),
-              (1...12).contains(month),
-              (1...31).contains(day) else {
+            parts[0].count == 4,
+            parts[1].count == 2,
+            parts[2].count == 2,
+            let year = Int(parts[0]),
+            let month = Int(parts[1]),
+            let day = Int(parts[2]),
+            (1...12).contains(month),
+            (1...31).contains(day)
+        else {
             return nil
         }
         var calendar = Calendar(identifier: .gregorian)
@@ -376,7 +378,7 @@ public struct BabyEvent: Identifiable, Equatable, Codable, Sendable {
     }
 
     public var sleepDurationSeconds: TimeInterval? {
-        guard case let .sleep(details) = payload else {
+        guard case .sleep(let details) = payload else {
             return nil
         }
         return details.endedAtUtc.timeIntervalSince(occurredAtUtc)
@@ -517,8 +519,10 @@ public struct ActiveFeedDraft: Equatable, Codable, Sendable {
         self.isPaused = try container.decode(Bool.self, forKey: .isPaused)
         let decodedResumed = try container.decodeIfPresent(Date.self, forKey: .lastResumedAtUtc)
         self.lastResumedAtUtc = self.isPaused ? nil : (decodedResumed ?? self.startedAtUtc)
-        self.leftAccumulatedSeconds = max(0, try container.decodeIfPresent(Int.self, forKey: .leftAccumulatedSeconds) ?? 0)
-        self.rightAccumulatedSeconds = max(0, try container.decodeIfPresent(Int.self, forKey: .rightAccumulatedSeconds) ?? 0)
+        self.leftAccumulatedSeconds = max(
+            0, try container.decodeIfPresent(Int.self, forKey: .leftAccumulatedSeconds) ?? 0)
+        self.rightAccumulatedSeconds = max(
+            0, try container.decodeIfPresent(Int.self, forKey: .rightAccumulatedSeconds) ?? 0)
         self.createdAtUtc = try container.decode(Date.self, forKey: .createdAtUtc)
         self.bootSessionId = try container.decodeIfPresent(String.self, forKey: .bootSessionId)
         let decodedMono = try container.decodeIfPresent(Double.self, forKey: .lastResumedMonotonicSeconds)
@@ -730,6 +734,14 @@ public struct UserPreferences: Equatable, Codable, Sendable {
     public var backupReminderDismissedAtUtc: Date?
     public var weeklyChangeCardState: WeeklyChangeCardState
     public var zajednoAlerts: ZajednoAlertPreferences
+    public var lastBottleContent: BottleContent?
+    public var lastComboFeedMethod: FeedMethod?
+    public var lastTummyTimeMinutes: Int?
+    public var lastCheckupRange: CheckupRange?
+    public var lastPostcardFormat: RitamExportFormat?
+    public var stickerIncludeCounts: Bool?
+    public var postcardIncludeCounts: Bool?
+    public var postcardIncludeNickname: Bool?
 
     /// `Founder Decision #23`: new installs (and erase resets) start with automatic Night hours (`21:00–06:29`).
     public static let newInstallAutoNightHoursEnabled = true
@@ -761,6 +773,11 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         copy.resumedSleepMeta = nil
         copy.quickThemeOverride = nil
         copy.zajednoAlerts = ZajednoAlertPreferences()
+        copy.lastCheckupRange = nil
+        copy.lastPostcardFormat = nil
+        copy.stickerIncludeCounts = nil
+        copy.postcardIncludeCounts = nil
+        copy.postcardIncludeNickname = nil
         return copy
     }
 
@@ -798,7 +815,15 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         quickThemeOverride: QuickThemeOverride? = nil,
         backupReminderDismissedAtUtc: Date? = nil,
         weeklyChangeCardState: WeeklyChangeCardState = WeeklyChangeCardState(),
-        zajednoAlerts: ZajednoAlertPreferences = ZajednoAlertPreferences()
+        zajednoAlerts: ZajednoAlertPreferences = ZajednoAlertPreferences(),
+        lastBottleContent: BottleContent? = nil,
+        lastComboFeedMethod: FeedMethod? = nil,
+        lastTummyTimeMinutes: Int? = nil,
+        lastCheckupRange: CheckupRange? = nil,
+        lastPostcardFormat: RitamExportFormat? = nil,
+        stickerIncludeCounts: Bool? = nil,
+        postcardIncludeCounts: Bool? = nil,
+        postcardIncludeNickname: Bool? = nil
     ) {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.themePreference = themePreference
@@ -834,6 +859,14 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.backupReminderDismissedAtUtc = backupReminderDismissedAtUtc
         self.weeklyChangeCardState = weeklyChangeCardState
         self.zajednoAlerts = zajednoAlerts
+        self.lastBottleContent = lastBottleContent
+        self.lastComboFeedMethod = lastComboFeedMethod
+        self.lastTummyTimeMinutes = lastTummyTimeMinutes.map { max(1, min($0, 240)) }
+        self.lastCheckupRange = lastCheckupRange
+        self.lastPostcardFormat = lastPostcardFormat
+        self.stickerIncludeCounts = stickerIncludeCounts
+        self.postcardIncludeCounts = postcardIncludeCounts
+        self.postcardIncludeNickname = postcardIncludeNickname
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -871,6 +904,14 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         case backupReminderDismissedAtUtc
         case weeklyChangeCardState
         case zajednoAlerts
+        case lastBottleContent
+        case lastComboFeedMethod
+        case lastTummyTimeMinutes
+        case lastCheckupRange
+        case lastPostcardFormat
+        case stickerIncludeCounts
+        case postcardIncludeCounts
+        case postcardIncludeNickname
     }
 
     public init(from decoder: Decoder) throws {
@@ -883,7 +924,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.momNotesEnabled = try c.decodeIfPresent(Bool.self, forKey: .momNotesEnabled) ?? true
         self.sleepLiveActivityEnabled = try c.decodeIfPresent(Bool.self, forKey: .sleepLiveActivityEnabled) ?? false
         self.optionalBabyNickname = try c.decodeIfPresent(String.self, forKey: .optionalBabyNickname)
-        self.includeNicknameInHandoffShare = try c.decodeIfPresent(Bool.self, forKey: .includeNicknameInHandoffShare) ?? false
+        self.includeNicknameInHandoffShare =
+            try c.decodeIfPresent(Bool.self, forKey: .includeNicknameInHandoffShare) ?? false
         self.preferredLocale = try c.decodeIfPresent(AppLocale.self, forKey: .preferredLocale) ?? .srLatn
         self.feedLiveActivityEnabled = try c.decodeIfPresent(Bool.self, forKey: .feedLiveActivityEnabled) ?? false
         self.homeWidgetEnabled = try c.decodeIfPresent(Bool.self, forKey: .homeWidgetEnabled) ?? false
@@ -905,7 +947,8 @@ public struct UserPreferences: Equatable, Codable, Sendable {
             ?? UXFrictionTracker()
         self.lastReviewPromptedDayEpoch = try c.decodeIfPresent(Int.self, forKey: .lastReviewPromptedDayEpoch)
         self.lastReviewPromptedVersion = try c.decodeIfPresent(String.self, forKey: .lastReviewPromptedVersion)
-        self.feedTimestampAnchor = try c.decodeIfPresent(FeedTimestampAnchor.self, forKey: .feedTimestampAnchor) ?? .start
+        self.feedTimestampAnchor =
+            try c.decodeIfPresent(FeedTimestampAnchor.self, forKey: .feedTimestampAnchor) ?? .start
         let rawStep = try c.decodeIfPresent(Int.self, forKey: .manualTimeStepMinutes) ?? 5
         self.manualTimeStepMinutes = Self.clampedManualTimeStepMinutes(rawStep)
         self.resumedFeedMeta = try c.decodeIfPresent(ResumedTimerSessionMeta.self, forKey: .resumedFeedMeta)
@@ -922,6 +965,15 @@ public struct UserPreferences: Equatable, Codable, Sendable {
         self.zajednoAlerts =
             try c.decodeIfPresent(ZajednoAlertPreferences.self, forKey: .zajednoAlerts)
             ?? ZajednoAlertPreferences()
+        self.lastBottleContent = try c.decodeIfPresent(BottleContent.self, forKey: .lastBottleContent)
+        self.lastComboFeedMethod = try c.decodeIfPresent(FeedMethod.self, forKey: .lastComboFeedMethod)
+        self.lastTummyTimeMinutes = (try c.decodeIfPresent(Int.self, forKey: .lastTummyTimeMinutes))
+            .map { max(1, min($0, 240)) }
+        self.lastCheckupRange = try c.decodeIfPresent(CheckupRange.self, forKey: .lastCheckupRange)
+        self.lastPostcardFormat = try c.decodeIfPresent(RitamExportFormat.self, forKey: .lastPostcardFormat)
+        self.stickerIncludeCounts = try c.decodeIfPresent(Bool.self, forKey: .stickerIncludeCounts)
+        self.postcardIncludeCounts = try c.decodeIfPresent(Bool.self, forKey: .postcardIncludeCounts)
+        self.postcardIncludeNickname = try c.decodeIfPresent(Bool.self, forKey: .postcardIncludeNickname)
     }
 }
 

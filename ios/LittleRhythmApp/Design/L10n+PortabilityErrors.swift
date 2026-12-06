@@ -26,8 +26,8 @@ extension L10n {
             )
         case .unsupportedSchemaVersion(let version):
             return pick(
-                "Verzija rezervne kopije (\(version)) nije podržana.",
-                "This app doesn't support backup version (\(version))."
+                "Verzija rezervne kopije (\(version)) nije podržana. Ažuriraj Mali Ritam u App Store-u.",
+                "This app doesn't support backup version (\(version)). Update Mali Ritam in the App Store."
             )
         case .invalidPayload:
             return pick(
@@ -119,8 +119,8 @@ extension L10n {
             )
         case .unrecognizedFormat:
             return pick(
-                "CSV zaglavlje ne odgovara Nara Baby ili Huckleberry izvozu.",
-                "These CSV headers don't match a Nara Baby or Huckleberry export."
+                "CSV zaglavlje ne odgovara Nara Baby ili Huckleberry izvozu. Izvezi originalni CSV direktno iz te aplikacije.",
+                "These CSV headers don't match a Nara Baby or Huckleberry export. Export the original CSV directly from that app."
             )
         }
     }
@@ -143,8 +143,31 @@ extension L10n {
             return pick("Zapis nege nije pronađen.", "Couldn't find the care entry.")
         case .duplicateCareIdempotencyKey:
             return pick("Isti unos nege je već sačuvan.", "This care entry was already saved.")
+        case .queryFailed(let detail), .openFailed(let detail):
+            if isDiskFullDetail(detail) {
+                return diskFullMessage
+            }
+            return nil
+        case .migrationFailed(_, let detail):
+            if isDiskFullDetail(detail) {
+                return diskFullMessage
+            }
+            return nil
         default:
             return nil
         }
+    }
+
+    private func isDiskFullDetail(_ detail: String) -> Bool {
+        detail.localizedCaseInsensitiveContains("full")
+            || detail.localizedCaseInsensitiveContains("SQLITE_FULL")
+            || detail.localizedCaseInsensitiveContains("code=13")
+    }
+
+    private var diskFullMessage: String {
+        pick(
+            "Memorija telefona je puna. Oslobodi malo prostora u Podešavanjima iPhone-a da bi se zapisi sačuvali.",
+            "iPhone storage is full. Free up a little space in iPhone Settings so entries can be saved."
+        )
     }
 }

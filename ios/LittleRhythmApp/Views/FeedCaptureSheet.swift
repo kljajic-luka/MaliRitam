@@ -29,10 +29,16 @@ public struct FeedCaptureSheet: View {
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
         self.palette = palette
-        let defaultMethod: FeedMethod = store.babyProfile.feedingMode == .formula ? .bottle : .breast
+        let defaultMethod: FeedMethod =
+            switch store.babyProfile.feedingMode {
+            case .formula: .bottle
+            case .combo: store.preferences.lastComboFeedMethod ?? .breast
+            case .breastfeeding: .breast
+            }
         self._customDate = State(initialValue: store.currentNow)
         self._detailMethod = State(initialValue: defaultMethod)
         self._breastSide = State(initialValue: store.suggestedNextBreastSide)
+        self._bottleContent = State(initialValue: store.preferences.lastBottleContent)
         self._volumeMl = State(initialValue: Int(store.preferences.effectiveDefaultBottleVolumeMl.rounded()))
     }
 
@@ -268,7 +274,15 @@ public struct FeedCaptureSheet: View {
         let didSave = await store.logFeed(
             offset: offsetChoice.toQuickTimeOffset(customDate: customDate), details: details
         )
-        if didSave { isFinishingSave = true }
+        if didSave {
+            isFinishingSave = true
+            if store.babyProfile.feedingMode == .combo, let method = details.method {
+                await store.recordLastComboFeedMethod(method)
+            }
+            if details.method == .bottle, let content = details.bottleContent {
+                await store.recordLastBottleContent(content)
+            }
+        }
         return didSave
     }
 

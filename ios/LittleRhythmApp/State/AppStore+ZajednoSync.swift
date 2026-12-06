@@ -118,7 +118,12 @@ extension AppStore {
         )
         let runtime = ZajednoAppRuntime(adapter: adapter)
         zajednoRuntime = runtime
-        ZajednoSyncCoordinator.shared.attach(adapter: adapter)
+        ZajednoSyncCoordinator.shared.attach(adapter: adapter) { [weak self] error in
+            guard let self else { return }
+            let message = self.l10n.zajednoErrorMessage(for: ZajednoSyncErrorClassifier.classify(error))
+            self.zajedno.errorMessage = message
+            self.lastErrorMessage = message
+        }
         #else
         _ = syncStore
         zajednoRuntime = ZajednoAppRuntime()

@@ -23,6 +23,7 @@ public struct OnboardingView: View {
     @State private var feedingMode: FeedingMode?
     @State private var isFinishing = false
     @State private var isImportPresented = false
+    @State private var importedCSVConfirmation: String? = nil
     @State private var selectionHapticCount = 0
     @State private var finishHapticCount = 0
     @State private var mascotTiltCount = 0
@@ -38,6 +39,17 @@ public struct OnboardingView: View {
         self.palette = palette
         self.sharedMascotNamespace = mascotNamespace
         self.onQuickLogFeed = onQuickLogFeed
+        let importedNickname = store.babyProfile.nickname?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        self._nicknameDraft = State(initialValue: importedNickname)
+        if let iso = store.babyProfile.birthDateIso,
+            let existingBirthDate = DevelopmentalStage.parseIsoCalendarDate(iso, in: store.currentTimeZone)
+        {
+            self._includeBirthDate = State(initialValue: true)
+            self._birthDateDraft = State(initialValue: existingBirthDate)
+        }
+        if store.babyProfile.feedingMode != .breastfeeding {
+            self._feedingMode = State(initialValue: store.babyProfile.feedingMode)
+        }
     }
 
     private var l10n: L10n { store.l10n }
@@ -111,6 +123,13 @@ public struct OnboardingView: View {
                                 onDismiss: { store.dismissError() }
                             )
                         }
+                        if let importedCSVConfirmation {
+                            InlineSuccessBanner(
+                                message: importedCSVConfirmation,
+                                actionTitle: l10n.closeAction,
+                                palette: palette
+                            ) { self.importedCSVConfirmation = nil }
+                        }
 
                         Color.clear
                             .frame(height: mascotTopSpacerHeight)
@@ -177,12 +196,20 @@ public struct OnboardingView: View {
         .haptic(.selection, trigger: selectionHapticCount)
         .haptic(.keepsakeBloom, trigger: finishHapticCount)
         .onAppear {
-            birthDateDraft = store.currentNow
+            if store.babyProfile.birthDateIso == nil && !includeBirthDate {
+                birthDateDraft = store.currentNow
+            }
             if !hasAppeared { hasAppeared = true }
         }
         .sheet(isPresented: $isImportPresented) {
-            OnboardingCSVImportSheet(store: store, palette: palette) { _ in }
-                .ritamSheetPresentation(palette: palette)
+            OnboardingCSVImportSheet(store: store, palette: palette) { importedCount in
+                if importedCount > 0 {
+                    let message = l10n.onboardingImportedCSVCount(importedCount)
+                    importedCSVConfirmation = message
+                    store.postAccessibilityAnnouncement(message, delayMilliseconds: 150)
+                }
+            }
+            .ritamSheetPresentation(palette: palette)
         }
     }
 

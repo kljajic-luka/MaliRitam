@@ -151,6 +151,63 @@ extension AppStore {
         await persistPreferencesMutation(operation: "recordLastBottleVolumeMl") { $0.lastBottleVolumeMl = clamped }
     }
 
+    public func recordLastBottleContent(_ content: BottleContent?) async {
+        guard let content, preferences.lastBottleContent != content else { return }
+        await persistPreferencesMutation(operation: "recordLastBottleContent") { $0.lastBottleContent = content }
+    }
+
+    public func recordLastComboFeedMethod(_ method: FeedMethod) async {
+        guard preferences.lastComboFeedMethod != method else { return }
+        await persistPreferencesMutation(operation: "recordLastComboFeedMethod") { $0.lastComboFeedMethod = method }
+    }
+
+    public func recordLastTummyTimeMinutes(_ minutes: Int) async {
+        let clamped = max(1, min(minutes, 240))
+        guard preferences.lastTummyTimeMinutes != clamped else { return }
+        await persistPreferencesMutation(operation: "recordLastTummyTimeMinutes") {
+            $0.lastTummyTimeMinutes = clamped
+        }
+    }
+
+    public func recordLastCheckupRange(_ range: CheckupRange) async {
+        guard preferences.lastCheckupRange != range else { return }
+        await persistPreferencesMutation(operation: "recordLastCheckupRange") { $0.lastCheckupRange = range }
+    }
+
+    public func recordPostcardPreferences(
+        format: RitamExportFormat? = nil,
+        stickerIncludeCounts: Bool? = nil,
+        postcardIncludeCounts: Bool? = nil,
+        postcardIncludeNickname: Bool? = nil
+    ) async {
+        let nextFormat = format ?? preferences.lastPostcardFormat
+        let nextStickerCounts = stickerIncludeCounts ?? preferences.stickerIncludeCounts
+        let nextPostcardCounts = postcardIncludeCounts ?? preferences.postcardIncludeCounts
+        let nextNickname = postcardIncludeNickname ?? preferences.postcardIncludeNickname
+        guard
+            preferences.lastPostcardFormat != nextFormat
+                || preferences.stickerIncludeCounts != nextStickerCounts
+                || preferences.postcardIncludeCounts != nextPostcardCounts
+                || preferences.postcardIncludeNickname != nextNickname
+        else { return }
+        await persistPreferencesMutation(operation: "recordPostcardPreferences") {
+            $0.lastPostcardFormat = nextFormat
+            $0.stickerIncludeCounts = nextStickerCounts
+            $0.postcardIncludeCounts = nextPostcardCounts
+            $0.postcardIncludeNickname = nextNickname
+        }
+    }
+
+    public func seedCaregiverNameIfUnset(_ rawName: String?) async {
+        let trimmed = rawName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !trimmed.isEmpty else { return }
+        let existing = preferences.optionalCaregiverName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard existing.isEmpty else { return }
+        await persistPreferencesMutation(operation: "seedCaregiverNameIfUnset") {
+            $0.optionalCaregiverName = String(trimmed.prefix(40))
+        }
+    }
+
     public func recordUXFriction(_ kind: UXFrictionKind, at now: Date? = nil) async {
         let timestamp = now ?? clock.now
         let timeZone = currentTimeZone

@@ -38,9 +38,12 @@ public struct FamilyPostcardSheet: View {
         self.store = store
         self.palette = palette
         self.initialDayOverride = initialDay ?? store.pendingPostcardDay
-        let resolvedFormat = initialFormat ?? store.pendingPostcardFormat
+        let resolvedFormat = initialFormat ?? store.preferences.lastPostcardFormat ?? store.pendingPostcardFormat
         _selectedFormat = State(initialValue: resolvedFormat)
         _exportTheme = State(initialValue: palette.resolvedTheme)
+        _stickerIncludeCounts = State(initialValue: store.preferences.stickerIncludeCounts ?? false)
+        _postcardIncludeCounts = State(initialValue: store.preferences.postcardIncludeCounts ?? true)
+        _includeNickname = State(initialValue: store.preferences.postcardIncludeNickname ?? false)
     }
 
     private var l10n: L10n { store.l10n }
@@ -109,6 +112,15 @@ public struct FamilyPostcardSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: NotebookSpacing.md) {
+                    if let errorMessage = store.lastErrorMessage {
+                        InlineErrorBanner(
+                            message: errorMessage,
+                            closeTitle: l10n.closeAction,
+                            palette: palette
+                        ) {
+                            store.dismissError()
+                        }
+                    }
                     formatPicker
                     if selectedFormat == .text {
                         PostcardTextContentView(
@@ -182,6 +194,18 @@ extension FamilyPostcardSheet {
             Text(l10n.postcardFormatText).tag(RitamExportFormat.text).accessibilityIdentifier("postcard.format.text")
         }
         .pickerStyle(.segmented).labelsHidden().accessibilityLabel(l10n.postcardFormatPickerLabel)
+        .onChange(of: selectedFormat) { _, newValue in
+            Task { await store.recordPostcardPreferences(format: newValue) }
+        }
+        .onChange(of: stickerIncludeCounts) { _, newValue in
+            Task { await store.recordPostcardPreferences(stickerIncludeCounts: newValue) }
+        }
+        .onChange(of: postcardIncludeCounts) { _, newValue in
+            Task { await store.recordPostcardPreferences(postcardIncludeCounts: newValue) }
+        }
+        .onChange(of: includeNickname) { _, newValue in
+            Task { await store.recordPostcardPreferences(postcardIncludeNickname: newValue) }
+        }
     }
 
     @ViewBuilder
@@ -297,7 +321,10 @@ extension FamilyPostcardSheet {
                 showWaitingMascot = false
             }
             await Task.yield()
-            guard let pngData = RitamExportRenderer.renderPNG(payload: payload) else { return }
+            guard let pngData = RitamExportRenderer.renderPNG(payload: payload) else {
+                store.lastErrorMessage = l10n.postcardRenderError
+                return
+            }
             if copyOnly {
                 RitamExportRenderer.copyTransparentPNG(pngData)
                 keepsakeBloomHapticCount += 1

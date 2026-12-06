@@ -51,13 +51,7 @@ struct FeedbackAttachmentsCard<UXHealthView: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             if includeTechnicalDiagnostics && isLoadingDiagnostics {
-                HStack(spacing: NotebookSpacing.xs) {
-                    ProgressView()
-                        .tint(palette.accent)
-                    Text(l10n.diagnosticsPreparingBundle)
-                        .calmCaption()
-                        .foregroundStyle(palette.secondaryText)
-                }
+                MascotWorkingRow(status: l10n.diagnosticsPreparingBundle, palette: palette)
             }
         }
     }

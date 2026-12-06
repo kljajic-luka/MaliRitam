@@ -50,6 +50,10 @@ struct OnboardingCSVImportSheet: View {
                         )
                         .disabled(isBusy)
 
+                        if isBusy {
+                            MascotWorkingRow(status: l10n.csvImportingStatus, palette: palette)
+                        }
+
                         if let filename {
                             Text(filename).calmCaption().foregroundStyle(palette.secondaryText)
                         }
@@ -138,6 +142,8 @@ struct OnboardingCSVImportSheet: View {
     }
 
     private func loadCSV(url: URL) async {
+        isImporting = true
+        defer { isImporting = false }
         localError = nil
         preview = nil
         filename = nil

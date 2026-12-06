@@ -36,7 +36,8 @@ public struct ShiftHandoffSheet: View {
             || store.handoff.lastCompletedSleep != nil || store.handoff.isLocalSleepTimerRunning
             || store.handoff.isLocalFeedTimerRunning
         let nicknameCandidate = store.babyProfile.nickname ?? store.preferences.optionalBabyNickname
-        let shareNickname = store.preferences.includeNicknameInHandoffShare
+        let shareNickname =
+            store.preferences.includeNicknameInHandoffShare
             ? nicknameCandidate
             : nil
         let shareText = SerbianFormatter.formatShiftHandoffText(
@@ -50,6 +51,15 @@ public struct ShiftHandoffSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: NotebookSpacing.md) {
+                    if let errorMessage = store.lastErrorMessage {
+                        InlineErrorBanner(
+                            message: errorMessage,
+                            closeTitle: l10n.closeAction,
+                            palette: palette
+                        ) {
+                            store.dismissError()
+                        }
+                    }
                     if !hasAnyHandoffData {
                         EmptyStateView(
                             state: .resting,
@@ -156,8 +166,10 @@ public struct ShiftHandoffSheet: View {
                                 .padding(.horizontal, NotebookSpacing.md)
                                 .padding(.vertical, NotebookSpacing.sm)
                                 .background(
-                                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                                        .fill(palette.accent)
+                                    RoundedRectangle(
+                                        cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous
+                                    )
+                                    .fill(palette.accent)
                                 )
                         }
 
@@ -259,10 +271,12 @@ public struct CheckupSheet: View {
     @State private var preparedExportURL: URL? = nil
     @State private var preparedExportRowCount: Int = 0
     @State private var preparedCSVPreviewText: String? = nil
+    @State private var isExportingCSV: Bool = false
 
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
         self.palette = palette
+        self._selectedRange = State(initialValue: store.preferences.lastCheckupRange ?? .last24Hours)
     }
 
     private var l10n: L10n { store.l10n }
@@ -290,6 +304,15 @@ public struct CheckupSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: NotebookSpacing.md) {
+                    if let errorMessage = store.lastErrorMessage {
+                        InlineErrorBanner(
+                            message: errorMessage,
+                            closeTitle: l10n.closeAction,
+                            palette: palette
+                        ) {
+                            store.dismissError()
+                        }
+                    }
                     if dynamicTypeSize.isAccessibilitySize {
                         VStack(spacing: NotebookSpacing.xs) {
                             rangeButton(.last24Hours, title: l10n.checkupRange24h)
@@ -358,6 +381,8 @@ public struct CheckupSheet: View {
 
                     Button {
                         Task {
+                            isExportingCSV = true
+                            defer { isExportingCSV = false }
                             if let prepared = await store.prepareCSVExportFile(range: selectedRange) {
                                 preparedExportURL = prepared.fileURL
                                 preparedExportRowCount = prepared.result.rowCount
@@ -379,7 +404,11 @@ public struct CheckupSheet: View {
                             foregroundColor: palette.accent
                         )
                     )
-                    .disabled(snapshot.isEmpty)
+                    .disabled(snapshot.isEmpty || isExportingCSV)
+
+                    if isExportingCSV {
+                        MascotWorkingRow(status: l10n.csvPreparingExportStatus, palette: palette)
+                    }
 
                     if let exportURL = preparedExportURL {
                         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
@@ -398,8 +427,10 @@ public struct CheckupSheet: View {
                                 .padding(NotebookSpacing.sm)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(
-                                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                                        .fill(palette.elevatedSurface)
+                                    RoundedRectangle(
+                                        cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous
+                                    )
+                                    .fill(palette.elevatedSurface)
                                 )
                             }
 
@@ -412,8 +443,10 @@ public struct CheckupSheet: View {
                                     .padding(.horizontal, NotebookSpacing.md)
                                     .padding(.vertical, NotebookSpacing.sm)
                                     .background(
-                                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                                            .fill(palette.accent)
+                                        RoundedRectangle(
+                                            cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous
+                                        )
+                                        .fill(palette.accent)
                                     )
                             }
                         }
@@ -446,6 +479,7 @@ public struct CheckupSheet: View {
             selectedRange = range
             preparedExportURL = nil
             preparedCSVPreviewText = nil
+            Task { await store.recordLastCheckupRange(range) }
         } label: {
             Text(title)
                 .frame(maxWidth: .infinity)
@@ -467,11 +501,12 @@ public struct CheckupSheet: View {
     ) -> some View {
         let startClock = SerbianFormatter.formatClock24(event.occurredAtUtc, in: tz)
         let currentOffset = tz.secondsFromGMT(for: event.occurredAtUtc)
-        let offsetSuffix = event.enteredUtcOffsetSeconds != currentOffset
+        let offsetSuffix =
+            event.enteredUtcOffsetSeconds != currentOffset
             ? " (\(SerbianFormatter.formatUtcOffset(event.enteredUtcOffsetSeconds)))"
             : ""
         let timeLabel: String = {
-            if case let .sleep(details) = event.payload {
+            if case .sleep(let details) = event.payload {
                 let endClock = SerbianFormatter.formatClock24(details.endedAtUtc, in: tz)
                 return "\(startClock)–\(endClock)\(offsetSuffix)"
             }
@@ -547,6 +582,7 @@ public struct SettingsSheet: View {
     @State private var showBackupImportFallback: Bool = false
     @State private var showFeedbackFallback: Bool = false
     @State private var showCSVImportSheet: Bool = false
+    @State private var importedCSVConfirmation: String? = nil
 
     public init(
         store: AppStore,
@@ -565,7 +601,8 @@ public struct SettingsSheet: View {
         self._nicknameDraft = State(initialValue: profile.nickname ?? store.preferences.optionalBabyNickname ?? "")
 
         if let iso = profile.birthDateIso,
-           let parsed = DevelopmentalStage.parseIsoCalendarDate(iso, in: store.currentTimeZone) {
+            let parsed = DevelopmentalStage.parseIsoCalendarDate(iso, in: store.currentTimeZone)
+        {
             self._hasBirthDate = State(initialValue: true)
             self._birthDateDraft = State(initialValue: parsed)
         } else {
@@ -598,6 +635,13 @@ public struct SettingsSheet: View {
                         ) {
                             store.dismissError()
                         }
+                    }
+                    if let importedCSVConfirmation {
+                        InlineSuccessBanner(
+                            message: importedCSVConfirmation,
+                            actionTitle: l10n.closeAction,
+                            palette: palette
+                        ) { self.importedCSVConfirmation = nil }
                     }
 
                     feedbackEntryRow
@@ -703,13 +747,19 @@ public struct SettingsSheet: View {
                     .motionClock(store.clock)
             }
             .sheet(isPresented: $showCSVImportSheet) {
-                OnboardingCSVImportSheet(store: store, palette: palette) { _ in }
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
-                    .presentationBackground(palette.background)
-                    .tint(palette.accent)
-                    .hapticsEnabled(store.preferences.hapticsEnabled)
-                    .motionClock(store.clock)
+                OnboardingCSVImportSheet(store: store, palette: palette) { importedCount in
+                    if importedCount > 0 {
+                        let message = l10n.onboardingImportedCSVCount(importedCount)
+                        importedCSVConfirmation = message
+                        store.postAccessibilityAnnouncement(message, delayMilliseconds: 150)
+                    }
+                }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(palette.background)
+                .tint(palette.accent)
+                .hapticsEnabled(store.preferences.hapticsEnabled)
+                .motionClock(store.clock)
             }
             .onDisappear {
                 DatabaseLocator.purgeTemporaryExportFiles()
@@ -717,7 +767,8 @@ public struct SettingsSheet: View {
             .onChange(of: store.babyProfile) { _, updated in
                 nicknameDraft = updated.nickname ?? ""
                 if let iso = updated.birthDateIso,
-                   let parsed = DevelopmentalStage.parseIsoCalendarDate(iso, in: store.currentTimeZone) {
+                    let parsed = DevelopmentalStage.parseIsoCalendarDate(iso, in: store.currentTimeZone)
+                {
                     hasBirthDate = true
                     birthDateDraft = parsed
                 } else {
@@ -782,11 +833,18 @@ public struct SettingsSheet: View {
                     .tint(palette.accent)
                     .monospacedDigit()
                 } else {
-                    Text(pick("Razvojna faza (opciono, za prikaz u Ritmu)", "Developmental stage (optional, for Rhythm tab)"))
-                        .font(.subheadline)
-                        .foregroundStyle(palette.secondaryText)
+                    Text(
+                        pick(
+                            "Razvojna faza (opciono, za prikaz u Ritmu)",
+                            "Developmental stage (optional, for Rhythm tab)")
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(palette.secondaryText)
 
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 132), spacing: NotebookSpacing.xs)], spacing: NotebookSpacing.xs) {
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 132), spacing: NotebookSpacing.xs)],
+                        spacing: NotebookSpacing.xs
+                    ) {
                         stageChip(nil, title: pick("Nije izabrano", "Not set"))
                         stageChip(.month1, title: pick("1. mesec", "Month 1"))
                         stageChip(.circadianBridge, title: pick("3–4. mesec", "Months 3–4"))
@@ -1010,7 +1068,8 @@ public struct SettingsSheet: View {
                 .padding(.horizontal, NotebookSpacing.xs)
 
                 if let pollURL = store.caregiverPollURL {
-                    let pollTitle = pick("Pomozi nam za verziju 2.0 · 20 sekundi", "Help shape version 2.0 · 20 seconds")
+                    let pollTitle = pick(
+                        "Pomozi nam za verziju 2.0 · 20 sekundi", "Help shape version 2.0 · 20 seconds")
                     NightSafeLink(url: pollURL, title: pollTitle, palette: palette, l10n: l10n) {
                         HStack(spacing: NotebookSpacing.sm) {
                             VStack(alignment: .leading, spacing: 2) {
@@ -1019,11 +1078,15 @@ public struct SettingsSheet: View {
                                     .foregroundStyle(palette.primaryText)
                                     .multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text(pick("Kratka spoljna anketa od 2 pitanja (iPhone / Android)", "Brief 2-question external poll (iPhone / Android)"))
-                                    .calmCaption()
-                                    .foregroundStyle(palette.secondaryText)
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(
+                                    pick(
+                                        "Kratka spoljna anketa od 2 pitanja (iPhone / Android)",
+                                        "Brief 2-question external poll (iPhone / Android)")
+                                )
+                                .calmCaption()
+                                .foregroundStyle(palette.secondaryText)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: NotebookSpacing.xs)
                             Image(systemName: "arrow.up.right")
@@ -1094,8 +1157,10 @@ public struct SettingsSheet: View {
                                 .padding(.horizontal, NotebookSpacing.md)
                                 .padding(.vertical, NotebookSpacing.sm)
                                 .background(
-                                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                                        .fill(palette.accent)
+                                    RoundedRectangle(
+                                        cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous
+                                    )
+                                    .fill(palette.accent)
                                 )
                         }
                     }

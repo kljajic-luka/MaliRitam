@@ -12,7 +12,6 @@ public struct NaukaView: View {
     let onOpenUtility: (UtilitySheetKind) -> Void
     let onToggleTheme: () -> Void
 
-    @State private var selectedDecoderId: String = ScienceCatalog.blumbergDecoderItems.first?.id ?? "twitch"
     @State private var selectedArticleId: ScienceArticleID?
 
     public init(
@@ -46,7 +45,7 @@ public struct NaukaView: View {
                     l10n: store.l10n,
                     locale: locale,
                     palette: palette,
-                    selectedDecoderId: $selectedDecoderId
+                    selectedDecoderId: $store.naukaSelectedDecoderId
                 )
 
                 researchArticlesSection
@@ -55,6 +54,11 @@ public struct NaukaView: View {
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.top, NotebookSpacing.xs)
             .padding(.bottom, NotebookSpacing.md)
+        }
+        .onAppear {
+            if store.naukaSelectedDecoderId.isEmpty {
+                store.naukaSelectedDecoderId = ScienceCatalog.blumbergDecoderItems.first?.id ?? "twitch"
+            }
         }
         .ritamCanvasBackground(palette: palette)
         .navigationDestination(item: $selectedArticleId) { articleId in

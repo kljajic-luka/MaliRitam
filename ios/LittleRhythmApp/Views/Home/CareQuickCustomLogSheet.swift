@@ -173,6 +173,7 @@ struct CareQuickCustomLogSheet: View {
             )
             switch result {
             case .success:
+                await store.seedCaregiverNameIfUnset(cleanCaregiver)
                 dismiss()
             case .failure(let error):
                 if case CareValidationError.recentDuplicateEntry = error {

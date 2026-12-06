@@ -14,6 +14,7 @@ struct TummyTimeCustomLogSheet: View {
     init(store: AppStore, palette: NurseryPalette) {
         self.store = store
         self.palette = palette
+        self._durationMinutes = State(initialValue: store.preferences.lastTummyTimeMinutes ?? 5)
         self._customDate = State(initialValue: store.currentNow)
     }
 
@@ -132,7 +133,10 @@ struct TummyTimeCustomLogSheet: View {
                     durationMinutes: durationMinutes,
                     note: cleanNote.isEmpty ? nil : cleanNote
                 )
-                if didSave { dismiss() }
+                if didSave {
+                    await store.recordLastTummyTimeMinutes(durationMinutes)
+                    dismiss()
+                }
             }
         } label: {
             Text(l10n.saveAction)

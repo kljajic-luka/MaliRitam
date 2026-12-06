@@ -17,8 +17,6 @@ public struct RitamView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.motionClock) private var clock
 
-    @State private var selectedSection: RitamSection = .day
-    @State private var displayMode: RhythmConceptCDisplayMode?
     @State private var segmentsSheetDay: RhythmDaySummary?
     @State private var isShareSheetPresented: Bool = false
     @State private var selectionHapticCount: Int = 0
@@ -43,7 +41,7 @@ public struct RitamView: View {
     private var timeZone: TimeZone { store.currentTimeZone }
     private var days: [RhythmDaySummary] { store.rhythmDays }
     private var activeMode: RhythmConceptCDisplayMode {
-        displayMode ?? RhythmConceptCBuilder.defaultMode(now: now, timeZone: timeZone)
+        store.ritamDisplayMode ?? RhythmConceptCBuilder.defaultMode(now: now, timeZone: timeZone)
     }
     private var primaryDayIndex: Int {
         switch activeMode {
@@ -85,8 +83,8 @@ public struct RitamView: View {
         .ritamCanvasBackground(palette: palette)
         .haptic(.selection, trigger: selectionHapticCount, enabled: store.preferences.hapticsEnabled)
         .onAppear {
-            if displayMode == nil {
-                displayMode = RhythmConceptCBuilder.defaultMode(now: now, timeZone: timeZone)
+            if store.ritamDisplayMode == nil {
+                store.ritamDisplayMode = RhythmConceptCBuilder.defaultMode(now: now, timeZone: timeZone)
             }
             consumePendingWeeklyOpen()
         }
@@ -138,9 +136,9 @@ public struct RitamView: View {
                     onToggleTheme: onToggleTheme,
                     onOpenUtility: onOpenUtility
                 )
-                RitamSectionSwitcher(selection: $selectedSection, l10n: l10n, palette: palette)
+                RitamSectionSwitcher(selection: $store.ritamSelectedSection, l10n: l10n, palette: palette)
                 Group {
-                    if selectedSection == .thisWeek {
+                    if store.ritamSelectedSection == .thisWeek {
                         WeekCompareView(
                             report: store.weeklyChangeReport(at: currentNow),
                             l10n: l10n,
@@ -152,7 +150,7 @@ public struct RitamView: View {
                         daySectionContent(rows: rows, snapshot: snapshot, currentNow: currentNow)
                     }
                 }
-                .motion(.select, value: selectedSection)
+                .motion(.select, value: store.ritamSelectedSection)
             }
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.top, NotebookSpacing.xs)
@@ -172,7 +170,7 @@ public struct RitamView: View {
                 Button {
                     let target: RhythmConceptCDisplayMode = isNightCalm ? .tonight : .calendarDay(0)
                     let resolved = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
-                    withAnimation(resolved.animation) { displayMode = target }
+                    withAnimation(resolved.animation) { store.ritamDisplayMode = target }
                     selectionHapticCount += 1
                 } label: {
                     Text(l10n.ritamReturnToCurrentAction(isNightCalm: isNightCalm))
@@ -227,7 +225,7 @@ public struct RitamView: View {
         return Button {
             guard activeMode != mode else { return }
             let resolved = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
-            withAnimation(resolved.animation) { displayMode = mode }
+            withAnimation(resolved.animation) { store.ritamDisplayMode = mode }
             selectionHapticCount += 1
         } label: {
             Text(title)
@@ -333,7 +331,7 @@ extension RitamView {
             nextMode = .calendarDay(dayIndex)
         }
         let resolved = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
-        withAnimation(resolved.animation) { displayMode = nextMode }
+        withAnimation(resolved.animation) { store.ritamDisplayMode = nextMode }
         selectionHapticCount += 1
         Task { await store.markRitamConceptCHintSeen() }
     }
@@ -385,7 +383,7 @@ extension RitamView {
 
     private func consumePendingWeeklyOpen() {
         guard store.pendingOpenWeeklyCompare else { return }
-        selectedSection = .thisWeek
+        store.ritamSelectedSection = .thisWeek
         store.pendingOpenWeeklyCompare = false
     }
 }

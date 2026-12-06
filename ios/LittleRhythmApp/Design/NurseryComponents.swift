@@ -186,3 +186,81 @@ extension View {
         )
     }
 }
+
+/// Calm mascot-led working row replacing raw `ProgressView()` (`FD #7.11`, `ADR-024`).
+public struct MascotWorkingRow: View {
+    let status: String
+    let palette: NurseryPalette
+    var mascotSize: CGFloat = 40
+
+    public init(status: String, palette: NurseryPalette, mascotSize: CGFloat = 40) {
+        self.status = status
+        self.palette = palette
+        self.mascotSize = mascotSize
+    }
+
+    public var body: some View {
+        HStack(spacing: NotebookSpacing.sm) {
+            MascotView(
+                state: palette.resolvedTheme == .night ? .sleeping : .resting,
+                palette: palette,
+                size: mascotSize
+            )
+            .accessibilityHidden(true)
+            Text(status)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(NotebookSpacing.sm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                .fill(palette.elevatedSurface)
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Calm inline confirmation banner rendered inside modal sheets or detail views.
+public struct InlineSuccessBanner: View {
+    let message: String
+    let actionTitle: String?
+    let palette: NurseryPalette
+    let onAction: (() -> Void)?
+
+    public init(
+        message: String,
+        actionTitle: String? = nil,
+        palette: NurseryPalette,
+        onAction: (() -> Void)? = nil
+    ) {
+        self.message = message
+        self.actionTitle = actionTitle
+        self.palette = palette
+        self.onAction = onAction
+    }
+
+    public var body: some View {
+        HStack(spacing: NotebookSpacing.xs) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(palette.accent)
+                .accessibilityHidden(true)
+            Text(message)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(palette.primaryText)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if let actionTitle, let onAction {
+                Button(actionTitle, action: onAction)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(palette.accent)
+            }
+        }
+        .padding(NotebookSpacing.sm)
+        .background(
+            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                .fill(palette.elevatedSurface)
+        )
+    }
+}

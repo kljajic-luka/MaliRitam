@@ -212,7 +212,8 @@ public struct BackupImportSheet: View {
                 SecureField(
                     "",
                     text: $exportPassphrase,
-                    prompt: Text(pick("Opciona lozinka (min 6 znakova)", "Optional passphrase (min 6 chars)")).foregroundStyle(palette.secondaryText)
+                    prompt: Text(pick("Opciona lozinka (min 6 znakova)", "Optional passphrase (min 6 chars)"))
+                        .foregroundStyle(palette.secondaryText)
                 )
                 .textFieldStyle(.plain)
                 .foregroundStyle(palette.primaryText)
@@ -232,7 +233,8 @@ public struct BackupImportSheet: View {
                     SecureField(
                         "",
                         text: $exportPassphraseConfirm,
-                        prompt: Text(pick("Potvrdi lozinku", "Confirm passphrase")).foregroundStyle(palette.secondaryText)
+                        prompt: Text(pick("Potvrdi lozinku", "Confirm passphrase")).foregroundStyle(
+                            palette.secondaryText)
                     )
                     .textFieldStyle(.plain)
                     .foregroundStyle(palette.primaryText)
@@ -322,7 +324,8 @@ public struct BackupImportSheet: View {
 
         if let url = await store.prepareJSONBackupFile(passphrase: passphraseArg) {
             preparedBackupURL = url
-            statusBanner = passphraseArg == nil
+            statusBanner =
+                passphraseArg == nil
                 ? pick("Nešifrovana JSON kopija je spremna za deljenje.", "Plain JSON backup is ready to share.")
                 : pick("Šifrovana rezervna kopija je spremna za deljenje.", "Encrypted backup is ready to share.")
         }
@@ -381,7 +384,8 @@ public struct BackupImportSheet: View {
                     SecureField(
                         "",
                         text: $jsonRestorePassphrase,
-                        prompt: Text(pick("Unesi lozinku kopije", "Enter backup passphrase")).foregroundStyle(palette.secondaryText)
+                        prompt: Text(pick("Unesi lozinku kopije", "Enter backup passphrase")).foregroundStyle(
+                            palette.secondaryText)
                     )
                     .textFieldStyle(.plain)
                     .foregroundStyle(palette.primaryText)
@@ -393,7 +397,7 @@ public struct BackupImportSheet: View {
                     )
 
                     Button(pick("Otključaj i prikaži pregled", "Unlock & preview")) {
-                        decodeJSONRestorePreview()
+                        Task { await decodeJSONRestorePreview() }
                     }
                     .buttonStyle(
                         NurseryChipButtonStyle(
@@ -402,6 +406,11 @@ public struct BackupImportSheet: View {
                             accent: palette.accent
                         )
                     )
+                    .disabled(isBusy)
+
+                    if activeOperation == .restoreJSON {
+                        cryptoWorkingRow(status: l10n.backupImportingStatus)
+                    }
                 }
 
                 if let preview = jsonRestorePreview {
@@ -466,7 +475,7 @@ public struct BackupImportSheet: View {
         Button {
             jsonRestoreMode = mode
             if jsonRestoreData != nil {
-                decodeJSONRestorePreview()
+                Task { await decodeJSONRestorePreview() }
             }
         } label: {
             Text(title)
@@ -481,12 +490,14 @@ public struct BackupImportSheet: View {
         )
     }
 
-    private func decodeJSONRestorePreview() {
+    private func decodeJSONRestorePreview() async {
         guard let data = jsonRestoreData else { return }
         localError = nil
+        activeOperation = .restoreJSON
+        defer { activeOperation = nil }
         let trimmedPass = jsonRestorePassphrase.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
-            let preview = try store.previewJSONBackup(
+            let preview = try await store.previewJSONBackupAsync(
                 data: data,
                 passphrase: trimmedPass.isEmpty ? nil : trimmedPass,
                 mode: jsonRestoreMode
@@ -503,8 +514,8 @@ public struct BackupImportSheet: View {
                     "This backup is encrypted. Enter the passphrase to continue."
                 )
             case BackupCryptoError.authenticationFailed,
-                 BackupCryptoError.passphraseTooShort,
-                 BackupCryptoError.emptyPassphrase:
+                BackupCryptoError.passphraseTooShort,
+                BackupCryptoError.emptyPassphrase:
                 jsonNeedsPassphrase = true
                 localError = importErrorMessage(for: error)
             default:
@@ -671,9 +682,12 @@ public struct BackupImportSheet: View {
 
     private var externalCSVImporterSection: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            Text(pick("Besplatan uvoz iz Nara Baby / Huckleberry (CSV)", "Free import from Nara Baby / Huckleberry (CSV)"))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(palette.secondaryText)
+            Text(
+                pick(
+                    "Besplatan uvoz iz Nara Baby / Huckleberry (CSV)", "Free import from Nara Baby / Huckleberry (CSV)")
+            )
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(palette.secondaryText)
 
             VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
                 Text(
@@ -772,20 +786,7 @@ public struct BackupImportSheet: View {
     }
 
     private func cryptoWorkingRow(status: String) -> some View {
-        HStack(spacing: NotebookSpacing.sm) {
-            MascotView(state: .resting, palette: palette, size: 48)
-            Text(status)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(NotebookSpacing.sm)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                .fill(palette.elevatedSurface)
-        )
-        .accessibilityElement(children: .combine)
+        MascotWorkingRow(status: status, palette: palette, mascotSize: 48)
     }
 
     // MARK: - File Import Handler
@@ -797,7 +798,8 @@ public struct BackupImportSheet: View {
             || error is ExternalCSVImportError
             || error is ValidationError
             || error is CareValidationError
-            || error is StorageError {
+            || error is StorageError
+        {
             return l10n.errorMessage(for: error)
         }
         return pick(
@@ -846,7 +848,8 @@ public struct BackupImportSheet: View {
         do {
             let maxBytes = JSONBackupCodec.maxImportBytes
             if let fileSize = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
-               fileSize > maxBytes {
+                fileSize > maxBytes
+            {
                 throw JSONBackupError.payloadTooLarge(maxBytes: maxBytes)
             }
             let handle = try FileHandle(forReadingFrom: url)
@@ -861,7 +864,7 @@ public struct BackupImportSheet: View {
             case .jsonRestore:
                 jsonRestoreData = data
                 jsonRestoreFilename = filename
-                decodeJSONRestorePreview()
+                await decodeJSONRestorePreview()
 
             case .legacyWebJSON:
                 legacyWebFilename = filename

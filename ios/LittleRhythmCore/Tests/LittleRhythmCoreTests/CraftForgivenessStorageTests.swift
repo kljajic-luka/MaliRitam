@@ -277,4 +277,43 @@ struct CraftForgivenessStorageTests {
         let restored = try await service.discardFeedTimer()
         #expect(restored?.id == saved.id && restored?.deletedAtUtc == nil)
     }
+
+    @Test("Remembered UI preferences round-trip and strippedForBackup strips transient sheet choices")
+    func rememberedUIPreferencesRoundTripAndStrip() throws {
+        var prefs = UserPreferences(
+            lastBottleContent: .formula,
+            lastComboFeedMethod: .bottle,
+            lastTummyTimeMinutes: 12,
+            lastCheckupRange: .lastThreeLocalDates,
+            lastPostcardFormat: .sticker,
+            stickerIncludeCounts: true,
+            postcardIncludeCounts: false,
+            postcardIncludeNickname: true
+        )
+        let data = try JSONEncoder().encode(prefs)
+        let decoded = try JSONDecoder().decode(UserPreferences.self, from: data)
+        #expect(decoded.lastBottleContent == .formula)
+        #expect(decoded.lastComboFeedMethod == .bottle)
+        #expect(decoded.lastTummyTimeMinutes == 12)
+        #expect(decoded.lastCheckupRange == .lastThreeLocalDates)
+        #expect(decoded.lastPostcardFormat == .sticker)
+        #expect(decoded.stickerIncludeCounts == true)
+        #expect(decoded.postcardIncludeCounts == false)
+        #expect(decoded.postcardIncludeNickname == true)
+
+        prefs = decoded.strippedForBackup()
+        #expect(prefs.lastBottleContent == .formula)
+        #expect(prefs.lastComboFeedMethod == .bottle)
+        #expect(prefs.lastTummyTimeMinutes == 12)
+        #expect(prefs.lastCheckupRange == nil)
+        #expect(prefs.lastPostcardFormat == nil)
+        #expect(prefs.stickerIncludeCounts == nil)
+        #expect(prefs.postcardIncludeCounts == nil)
+        #expect(prefs.postcardIncludeNickname == nil)
+
+        let legacy = try JSONDecoder().decode(UserPreferences.self, from: Data("{}".utf8))
+        #expect(legacy.lastBottleContent == nil)
+        #expect(legacy.lastCheckupRange == nil)
+        #expect(legacy.lastPostcardFormat == nil)
+    }
 }

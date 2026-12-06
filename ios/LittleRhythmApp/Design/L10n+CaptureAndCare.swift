@@ -121,6 +121,8 @@ extension L10n {
 
     public var undoCreatedBannerText: String { pick("Sačuvano", "Saved") }
     public var undoFeedCreatedBannerText: String { pick("Hranjenje je sačuvano", "Feed saved") }
+    public var editSavedConfirmation: String { pick("Izmena je sačuvana", "Changes saved") }
+    public var careItemSavedConfirmation: String { pick("Stavka je sačuvana", "Item saved") }
     public var undoCreatedAction: String { pick("Poništi", "Undo") }
     public var undoDeletedBannerText: String { pick("Zapis je obrisan", "Entry deleted") }
     public var careDeletedBannerText: String { pick("Unos nege je obrisan", "Care entry deleted") }
