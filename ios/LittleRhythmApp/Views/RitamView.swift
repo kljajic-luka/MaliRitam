@@ -14,6 +14,7 @@ public struct RitamView: View {
     let onToggleTheme: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.motionClock) private var clock
 
     @State private var selectedSection: RitamSection = .day
@@ -94,7 +95,16 @@ public struct RitamView: View {
         }
         .sheet(item: $segmentsSheetDay) { day in
             RhythmDaySegmentsSheet(
-                day: day, l10n: l10n, palette: palette, locale: locale, now: now, timeZone: timeZone
+                day: day,
+                l10n: l10n,
+                palette: palette,
+                locale: locale,
+                now: now,
+                timeZone: timeZone,
+                onGoHome: {
+                    segmentsSheetDay = nil
+                    store.selectedTab = .home
+                }
             )
             .presentationDetents([.medium, .large])
             .ritamSheetPresentation(palette: palette)
@@ -151,12 +161,31 @@ public struct RitamView: View {
     }
 
     private var headerRow: some View {
-        HStack(alignment: .center, spacing: NotebookSpacing.sm) {
+        let isNightCalm = MotionResolver.isNightCalm(date: now, timeZone: timeZone)
+        return HStack(alignment: .center, spacing: NotebookSpacing.sm) {
             Text(l10n.rhythmClockTitle)
                 .titleRounded(.headline, weight: .semibold)
                 .foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: NotebookSpacing.xs)
+            if primaryDayIndex > 0 {
+                Button {
+                    let target: RhythmConceptCDisplayMode = isNightCalm ? .tonight : .calendarDay(0)
+                    let resolved = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
+                    withAnimation(resolved.animation) { displayMode = target }
+                    selectionHapticCount += 1
+                } label: {
+                    Text(l10n.ritamReturnToCurrentAction(isNightCalm: isNightCalm))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(palette.accent)
+                        .padding(.horizontal, NotebookSpacing.sm)
+                        .frame(minHeight: NotebookSpacing.minHitTarget)
+                        .background(Capsule().fill(palette.elevatedSurface))
+                        .overlay(Capsule().strokeBorder(palette.border, lineWidth: 1))
+                }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityIdentifier("ritam.resetToday")
+            }
             Button {
                 store.pendingPostcardDay = selectedDay
                 store.pendingPostcardFormat = .postcard
@@ -172,6 +201,47 @@ public struct RitamView: View {
             .accessibilityLabel(l10n.rhythmShareAction)
             .accessibilityIdentifier("ritam.share")
         }
+    }
+
+    @ViewBuilder
+    private func nightWindowSwitcher(currentNow: Date) -> some View {
+        if MotionResolver.isNightCalm(date: currentNow, timeZone: timeZone), primaryDayIndex == 0 {
+            let layout =
+                dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: NotebookSpacing.xs))
+                : AnyLayout(HStackLayout(spacing: NotebookSpacing.xs))
+            layout {
+                nightWindowPill(mode: .tonight, title: l10n.ritamWindowTonight, identifier: "ritam.window.tonight")
+                nightWindowPill(
+                    mode: .calendarDay(0), title: l10n.ritamWindowToday, identifier: "ritam.window.today")
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(l10n.ritamWindowSwitchAccessibilityLabel)
+        }
+    }
+
+    private func nightWindowPill(mode: RhythmConceptCDisplayMode, title: String, identifier: String) -> some View {
+        let isSelected = activeMode == mode
+        return Button {
+            guard activeMode != mode else { return }
+            let resolved = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
+            withAnimation(resolved.animation) { displayMode = mode }
+            selectionHapticCount += 1
+        } label: {
+            Text(title)
+                .font(.footnote.weight(isSelected ? .semibold : .medium))
+                .foregroundStyle(isSelected ? palette.onAccentText : palette.primaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, NotebookSpacing.sm)
+                .padding(.vertical, NotebookSpacing.xs)
+                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget)
+                .background(Capsule().fill(isSelected ? palette.accent : palette.elevatedSurface))
+                .overlay(Capsule().strokeBorder(isSelected ? Color.clear : palette.border, lineWidth: 1))
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier(identifier)
     }
 
     private func heroRingSection(snapshot: RhythmConceptCSnapshot) -> some View {
@@ -271,6 +341,7 @@ extension RitamView {
         rows: [RhythmStripDayRow], snapshot: RhythmConceptCSnapshot, currentNow: Date
     ) -> some View {
         headerRow
+        nightWindowSwitcher(currentNow: currentNow)
         heroRingSection(snapshot: snapshot)
         if !rows.contains(where: \.hasAnyRecords) {
             EmptyStateView(
@@ -278,8 +349,11 @@ extension RitamView {
                 title: l10n.rhythmEmptyTitle,
                 message: l10n.rhythmEmptyBody,
                 palette: palette,
+                actionTitle: l10n.goToHomeAction,
                 compact: true
-            )
+            ) {
+                store.selectedTab = .home
+            }
         }
         NotebookHairlineDivider(palette: palette)
         RhythmConceptCDayStrip(

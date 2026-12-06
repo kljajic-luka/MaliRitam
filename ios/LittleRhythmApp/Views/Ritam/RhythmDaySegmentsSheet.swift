@@ -10,6 +10,7 @@ struct RhythmDaySegmentsSheet: View {
     let locale: AppLocale
     let now: Date
     let timeZone: TimeZone
+    var onGoHome: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -40,11 +41,30 @@ struct RhythmDaySegmentsSheet: View {
                     .notebookLedgerSurface(palette: palette)
 
                     if day.sleepArcs.isEmpty && day.feedPoints.isEmpty {
-                        Text(l10n.rhythmSegmentsEmpty)
-                            .font(.body).foregroundStyle(palette.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(NotebookSpacing.md).frame(maxWidth: .infinity, alignment: .leading)
-                            .notebookLedgerSurface(palette: palette)
+                        VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
+                            Text(l10n.rhythmSegmentsEmpty)
+                                .font(.body).foregroundStyle(palette.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if let onGoHome {
+                                Button {
+                                    dismiss()
+                                    onGoHome()
+                                } label: {
+                                    Text(l10n.goToHomeAction)
+                                        .frame(maxWidth: .infinity, alignment: .center)
+                                }
+                                .buttonStyle(
+                                    NotebookSecondaryActionRowStyle(
+                                        palette: palette,
+                                        minHeight: NotebookSpacing.minHitTarget,
+                                        foregroundColor: palette.accent
+                                    )
+                                )
+                                .accessibilityIdentifier("ritam.segments.goHome")
+                            }
+                        }
+                        .padding(NotebookSpacing.md).frame(maxWidth: .infinity, alignment: .leading)
+                        .notebookLedgerSurface(palette: palette)
                     } else {
                         if !day.sleepArcs.isEmpty {
                             segmentSection(title: l10n.actionSleep) {

@@ -25,9 +25,11 @@ public struct EmptyStateView: View {
     public let message: String
     public let palette: NurseryPalette
     public let actionTitle: String?
+    public let secondaryActionTitle: String?
     public let compact: Bool
     public let embedInCard: Bool
     public let action: (() -> Void)?
+    public let secondaryAction: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -37,18 +39,22 @@ public struct EmptyStateView: View {
         message: String,
         palette: NurseryPalette,
         actionTitle: String? = nil,
+        secondaryActionTitle: String? = nil,
         compact: Bool = false,
         embedInCard: Bool = true,
-        action: (() -> Void)? = nil
+        action: (() -> Void)? = nil,
+        secondaryAction: (() -> Void)? = nil
     ) {
         self.state = state
         self.title = title
         self.message = message
         self.palette = palette
         self.actionTitle = actionTitle
+        self.secondaryActionTitle = secondaryActionTitle
         self.compact = compact
         self.embedInCard = embedInCard
         self.action = action
+        self.secondaryAction = secondaryAction
     }
 
     public var body: some View {
@@ -70,7 +76,7 @@ public struct EmptyStateView: View {
                 }
                 textStack(titleStyle: .subheadline, bodyFont: .footnote)
             }
-            .accessibilityElement(children: action == nil ? .combine : .contain)
+            .accessibilityElement(children: (action == nil && secondaryAction == nil) ? .combine : .contain)
         } else {
             VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
                 if let mascotState = state.mascotState {
@@ -83,7 +89,7 @@ public struct EmptyStateView: View {
                 textStack(titleStyle: .headline, bodyFont: .subheadline)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: action == nil ? .combine : .contain)
+            .accessibilityElement(children: (action == nil && secondaryAction == nil) ? .combine : .contain)
         }
     }
 
@@ -97,26 +103,44 @@ public struct EmptyStateView: View {
                 .font(bodyFont)
                 .foregroundStyle(palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            if let actionTitle, let action {
-                Button(action: action) {
-                    Text(actionTitle)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(palette.accent)
-                        .padding(.horizontal, NotebookSpacing.md)
-                        .frame(minHeight: NotebookSpacing.minHitTarget)
-                        .background(
-                            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                                .fill(palette.elevatedSurface)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                                .stroke(palette.border, lineWidth: 1)
-                        )
+            if actionTitle != nil || secondaryActionTitle != nil {
+                let actionsLayout =
+                    dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: NotebookSpacing.xs))
+                    : AnyLayout(HStackLayout(spacing: NotebookSpacing.xs))
+                actionsLayout {
+                    if let actionTitle, let action {
+                        emptyActionButton(title: actionTitle, isPrimary: true, action: action)
+                    }
+                    if let secondaryActionTitle, let secondaryAction {
+                        emptyActionButton(title: secondaryActionTitle, isPrimary: false, action: secondaryAction)
+                    }
                 }
-                .buttonStyle(PressableButtonStyle())
                 .padding(.top, NotebookSpacing.xs)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func emptyActionButton(title: String, isPrimary: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(isPrimary ? palette.accent : palette.secondaryText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, NotebookSpacing.md)
+                .padding(.vertical, NotebookSpacing.xs)
+                .frame(minHeight: NotebookSpacing.minHitTarget)
+                .background(
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                        .fill(isPrimary ? palette.elevatedSurface : palette.surface)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                        .stroke(palette.border, lineWidth: 1)
+                )
+        }
+        .buttonStyle(PressableButtonStyle())
     }
 }

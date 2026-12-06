@@ -199,9 +199,9 @@ private struct HomeRecentLedgerRow: View {
             Label(l10n.feedResumeAction, systemImage: "play.fill")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(palette.tintInk(for: event.kind))
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .multilineTextAlignment(.center)
                 .padding(.horizontal, NotebookSpacing.sm)
+                .padding(.vertical, NotebookSpacing.xs)
                 .frame(minHeight: NotebookSpacing.minHitTarget)
                 .background(Capsule().fill(palette.tint(for: event.kind)))
         }

@@ -7,6 +7,11 @@ extension L10n {
     public var ritamWindowTonight: String { pick("Noćas · od 18:00", "Tonight · since 18:00") }
     public var ritamWindowToday: String { pick("Danas · od ponoći", "Today · since midnight") }
     public var ritamWindowSinceMidnightSuffix: String { pick("od ponoći", "since midnight") }
+    public var ritamWindowSwitchAccessibilityLabel: String { pick("Opseg prikaza za danas", "Today's display window") }
+
+    public func ritamReturnToCurrentAction(isNightCalm: Bool) -> String {
+        isNightCalm ? pick("Noćas", "Tonight") : pick("Danas", "Today")
+    }
 
     public var ritamLegendSleep: String { pick("San", "Sleep") }
     public var ritamLegendFeed: String { pick("Hranjenje", "Feed") }

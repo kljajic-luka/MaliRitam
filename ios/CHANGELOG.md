@@ -36,6 +36,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The nursing side badge now states the last recorded side ("Poslednja: Leva" / "Last: Left") on that side instead of labeling the opposite side as "Next".
 - Welcome, Zajedno, feedback, backup, and Settings links now open the dark confirmation card first at night, and feed, diaper, sleep, and daily-care screens add calm helper notes where choices could feel uncertain.
 - Settings and Backup restore options now show calm helper captions, icons across sheets and widgets follow one consistent symbol style, and destructive prompts, nursing discard, bottle labels, and custom time choices use clearer wording.
+- Empty views across Zapisi, Ritam, Daily Care, Za smenu, Za pregled, Daily Postcard, and Zajedno now offer direct escape actions instead of dead ends, and tapping an active Zapisi filter or using Ritam's return and night-window pills jumps straight back to All or Today/Tonight.
 
 ### Fixed
 - Zapisi brings the selected filter into view when the tab appears. The simulator tour can return to Sve after visiting the filters on the right.
@@ -43,6 +44,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The export share sheet now stays dark at night instead of briefly showing a light system sheet.
 - Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".
 - Automated UI test journeys now tap the Back button by identifier/label instead of toolbar index, wait for tab fades and Ritam clock draw-in before accessibility audits and screenshots, and defer AX5 captures to the real-AX5 accessibility suite.
+- Lock Screen nursing Live Activities, Home live-timer sheets, Home 3-column tiles and pads, Resume pills, and medium widget counts now reflow or widen cleanly at large text sizes without clipping, and Settings alerts you when iOS Live Activities are switched off.
 - Zapisi day headers now place each day's summary on its own left-aligned line beneath the date instead of wrapping raggedly on the right.
 - The running sleep timer on Početna now says "Završi san" / "End sleep" to match the sleep pad below, and all three Danas tiles now use consistent sentence-case labels ("Spavanje", "Hranjenje"/"Hranjenja", "Mokra pelena"/"Mokre pelene"/"Mokrih pelena").
 - Saving or undoing a log on Početna now updates the hero readout, Danas tiles, and "Poslednji zapisi" list together without value lag, blank frames, or rows sliding over the section header.

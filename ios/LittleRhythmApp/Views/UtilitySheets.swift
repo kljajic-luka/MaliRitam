@@ -31,6 +31,10 @@ public struct ShiftHandoffSheet: View {
         let tz = store.currentTimeZone
         let now = store.currentNow
         let unit = store.babyProfile.volumeUnit
+        let hasAnyHandoffData =
+            store.handoff.lastFeed != nil || store.handoff.lastDiaper != nil
+            || store.handoff.lastCompletedSleep != nil || store.handoff.isLocalSleepTimerRunning
+            || store.handoff.isLocalFeedTimerRunning
         let nicknameCandidate = store.babyProfile.nickname ?? store.preferences.optionalBabyNickname
         let shareNickname = store.preferences.includeNicknameInHandoffShare
             ? nicknameCandidate
@@ -46,130 +50,143 @@ public struct ShiftHandoffSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: NotebookSpacing.md) {
-                    VStack(spacing: 0) {
-                        handoffRow(
-                            title: l10n.actionFeed,
-                            event: store.handoff.lastFeed,
-                            now: now,
-                            tz: tz,
-                            unit: unit
-                        )
-                        NotebookHairlineDivider(palette: palette)
-                        handoffRow(
-                            title: l10n.actionDiaper,
-                            event: store.handoff.lastDiaper,
-                            now: now,
-                            tz: tz,
-                            unit: unit
-                        )
-                        NotebookHairlineDivider(palette: palette)
-                        handoffRow(
-                            title: l10n.actionSleep,
-                            event: store.handoff.lastCompletedSleep,
-                            now: now,
-                            tz: tz,
-                            unit: unit
-                        )
-
-                        if store.handoff.isLocalSleepTimerRunning {
+                    if !hasAnyHandoffData {
+                        EmptyStateView(
+                            state: .resting,
+                            title: l10n.screenHandoffTitle,
+                            message: l10n.handoffEmptyMessage,
+                            palette: palette,
+                            actionTitle: l10n.closeAction,
+                            compact: true
+                        ) {
+                            dismiss()
+                        }
+                    } else {
+                        VStack(spacing: 0) {
+                            handoffRow(
+                                title: l10n.actionFeed,
+                                event: store.handoff.lastFeed,
+                                now: now,
+                                tz: tz,
+                                unit: unit
+                            )
                             NotebookHairlineDivider(palette: palette)
-                            Label(l10n.sleepInProgressTitle, systemImage: "moon.stars")
+                            handoffRow(
+                                title: l10n.actionDiaper,
+                                event: store.handoff.lastDiaper,
+                                now: now,
+                                tz: tz,
+                                unit: unit
+                            )
+                            NotebookHairlineDivider(palette: palette)
+                            handoffRow(
+                                title: l10n.actionSleep,
+                                event: store.handoff.lastCompletedSleep,
+                                now: now,
+                                tz: tz,
+                                unit: unit
+                            )
+
+                            if store.handoff.isLocalSleepTimerRunning {
+                                NotebookHairlineDivider(palette: palette)
+                                Label(l10n.sleepInProgressTitle, systemImage: "moon.stars")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(palette.accent)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(NotebookSpacing.md)
+                            }
+
+                            if store.handoff.isLocalFeedTimerRunning {
+                                NotebookHairlineDivider(palette: palette)
+                                Label(
+                                    pick(
+                                        "Dojenje u toku (tajmer aktivan na ovom telefonu)",
+                                        "Feed in progress (local timer running on this phone)"
+                                    ),
+                                    systemImage: "timer"
+                                )
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(palette.accent)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(NotebookSpacing.md)
+                            }
                         }
+                        .notebookLedgerSurface(palette: palette)
 
-                        if store.handoff.isLocalFeedTimerRunning {
-                            NotebookHairlineDivider(palette: palette)
-                            Label(
-                                pick(
-                                    "Dojenje u toku (tajmer aktivan na ovom telefonu)",
-                                    "Feed in progress (local timer running on this phone)"
-                                ),
-                                systemImage: "timer"
-                            )
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(palette.accent)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(NotebookSpacing.md)
-                        }
-                    }
-                    .notebookLedgerSurface(palette: palette)
-
-                    if let nick = nicknameCandidate, !nick.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Toggle(
-                            l10n.handoffIncludeNicknameLabel,
-                            isOn: Binding(
-                                get: { store.preferences.includeNicknameInHandoffShare },
-                                set: { next in
-                                    Task {
-                                        _ = await store.updatePreferences {
-                                            $0.includeNicknameInHandoffShare = next
+                        if let nick = nicknameCandidate, !nick.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Toggle(
+                                l10n.handoffIncludeNicknameLabel,
+                                isOn: Binding(
+                                    get: { store.preferences.includeNicknameInHandoffShare },
+                                    set: { next in
+                                        Task {
+                                            _ = await store.updatePreferences {
+                                                $0.includeNicknameInHandoffShare = next
+                                            }
                                         }
                                     }
-                                }
+                                )
                             )
-                        )
-                        .tint(palette.accent)
-                        .frame(minHeight: NotebookSpacing.minHitTarget)
-                        .nurseryCard(palette: palette)
-                    }
-
-                    Text(
-                        pick(
-                            "\(l10n.handoffDisclaimer) Privatna evidencija nege i beleške se ne dele.",
-                            "\(l10n.handoffDisclaimer) Private care records and notes are never included."
-                        )
-                    )
-                    .font(.footnote)
-                    .foregroundStyle(palette.secondaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(NotebookSpacing.md)
-                    .background(
-                        RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
-                            .fill(palette.elevatedSurface)
-                    )
-
-                    ShareLink(item: shareText) {
-                        Label(l10n.handoffShareAction, systemImage: "square.and.arrow.up")
-                            .titleRounded(.headline)
-                            .foregroundStyle(palette.onAccentText)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
-                            .padding(.horizontal, NotebookSpacing.md)
-                            .padding(.vertical, NotebookSpacing.sm)
-                            .background(
-                                RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                                    .fill(palette.accent)
-                            )
-                    }
-
-                    Button {
-                        #if canImport(UIKit)
-                        UIPasteboard.general.string = shareText
-                        #endif
-                        copiedConfirmation = true
-                        Task { @MainActor in
-                            try? await Task.sleep(for: .seconds(2))
-                            copiedConfirmation = false
+                            .tint(palette.accent)
+                            .frame(minHeight: NotebookSpacing.minHitTarget)
+                            .nurseryCard(palette: palette)
                         }
-                    } label: {
-                        Label(
-                            copiedConfirmation
-                                ? pick("Kopirano", "Copied")
-                                : pick("Kopiraj tekst za smenu", "Copy handoff text"),
-                            systemImage: copiedConfirmation ? "checkmark" : "doc.on.doc"
+
+                        Text(
+                            pick(
+                                "\(l10n.handoffDisclaimer) Privatna evidencija nege i beleške se ne dele.",
+                                "\(l10n.handoffDisclaimer) Private care records and notes are never included."
+                            )
                         )
-                        .frame(maxWidth: .infinity, alignment: .center)
+                        .font(.footnote)
+                        .foregroundStyle(palette.secondaryText)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(NotebookSpacing.md)
+                        .background(
+                            RoundedRectangle(cornerRadius: NotebookSpacing.surfaceCornerRadius, style: .continuous)
+                                .fill(palette.elevatedSurface)
+                        )
+
+                        ShareLink(item: shareText) {
+                            Label(l10n.handoffShareAction, systemImage: "square.and.arrow.up")
+                                .titleRounded(.headline)
+                                .foregroundStyle(palette.onAccentText)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.actionRowMinHeight)
+                                .padding(.horizontal, NotebookSpacing.md)
+                                .padding(.vertical, NotebookSpacing.sm)
+                                .background(
+                                    RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
+                                        .fill(palette.accent)
+                                )
+                        }
+
+                        Button {
+                            #if canImport(UIKit)
+                            UIPasteboard.general.string = shareText
+                            #endif
+                            copiedConfirmation = true
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .seconds(2))
+                                copiedConfirmation = false
+                            }
+                        } label: {
+                            Label(
+                                copiedConfirmation
+                                    ? pick("Kopirano", "Copied")
+                                    : pick("Kopiraj tekst za smenu", "Copy handoff text"),
+                                systemImage: copiedConfirmation ? "checkmark" : "doc.on.doc"
+                            )
+                            .frame(maxWidth: .infinity, alignment: .center)
+                        }
+                        .buttonStyle(
+                            NotebookSecondaryActionRowStyle(
+                                palette: palette,
+                                minHeight: NotebookSpacing.actionRowMinHeight,
+                                foregroundColor: palette.accent
+                            )
+                        )
                     }
-                    .buttonStyle(
-                        NotebookSecondaryActionRowStyle(
-                            palette: palette,
-                            minHeight: NotebookSpacing.actionRowMinHeight,
-                            foregroundColor: palette.accent
-                        )
-                    )
                 }
                 .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.vertical, NotebookSpacing.md)
@@ -301,13 +318,21 @@ public struct CheckupSheet: View {
                     )
 
                     if snapshot.isEmpty {
+                        let canExpandTo3Days = selectedRange == .last24Hours && !store.checkup3d.isEmpty
                         EmptyStateView(
                             state: .resting,
                             title: l10n.screenCheckupTitle,
                             message: l10n.checkupEmpty,
                             palette: palette,
+                            actionTitle: canExpandTo3Days ? l10n.checkupShowLast3DaysAction : l10n.closeAction,
                             compact: true
-                        )
+                        ) {
+                            if canExpandTo3Days {
+                                selectedRange = .lastThreeLocalDates
+                            } else {
+                                dismiss()
+                            }
+                        }
                     } else {
                         ForEach(snapshot.groups, id: \.localDateKey) { group in
                             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
@@ -354,6 +379,7 @@ public struct CheckupSheet: View {
                             foregroundColor: palette.accent
                         )
                     )
+                    .disabled(snapshot.isEmpty)
 
                     if let exportURL = preparedExportURL {
                         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {

@@ -24,7 +24,7 @@ struct HomeQuickCaptureActions: View {
     @Environment(\.motionClock) private var clock
 
     var body: some View {
-        let stacked = dynamicTypeSize.isAccessibilitySize
+        let stacked = dynamicTypeSize >= .xxxLarge
         let selectMotion = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
         VStack(spacing: 0) {
             NotebookHairlineDivider(palette: palette)

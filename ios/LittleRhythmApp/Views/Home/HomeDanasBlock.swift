@@ -75,7 +75,7 @@ struct HomeDanasBlock: View {
     }
 
     var body: some View {
-        let stacked = dynamicTypeSize.isAccessibilitySize
+        let stacked = dynamicTypeSize >= .xxxLarge
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
             Text(l10n.homeDanasTitle)
                 .titleRounded(.title3, weight: .semibold).foregroundStyle(palette.primaryText)

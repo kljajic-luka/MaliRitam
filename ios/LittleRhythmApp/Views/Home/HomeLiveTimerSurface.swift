@@ -16,6 +16,8 @@ struct HomeLiveTimerSurface: View {
     let locale: AppLocale
     let onOpenEditActiveSleep: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @State private var activeMenu: HomeLiveTimerMenuKind?
     @State private var pendingEditActiveSleep = false
 
@@ -54,7 +56,11 @@ struct HomeLiveTimerSurface: View {
                     kind: menu, store: store, palette: palette, timeZone: timeZone,
                     onOpenEditActiveSleep: { pendingEditActiveSleep = true }
                 )
-                .presentationDetents([.height(menu == .sleep ? 340 : 210), .medium])
+                .presentationDetents(
+                    dynamicTypeSize >= .xxLarge
+                        ? [.medium, .large]
+                        : [.height(menu == .sleep ? 350 : 230), .medium, .large]
+                )
                 .presentationDragIndicator(.visible)
                 .ritamSheetPresentation(palette: palette)
                 .tint(palette.accent)

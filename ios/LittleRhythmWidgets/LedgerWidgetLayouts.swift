@@ -124,19 +124,25 @@ struct LedgerMediumView: View {
                 }
             }
             Spacer(minLength: 0)
-            HStack(alignment: .bottom, spacing: 6) {
-                LedgerCountPadColumn(
-                    category: .feed, value: today?.feedText() ?? LedgerWidgetStamp.empty,
-                    pad: .feed, text: text, style: style
-                )
-                LedgerCountPadColumn(
-                    category: .diaper, value: today?.diaperText() ?? LedgerWidgetStamp.empty,
-                    pad: .diaper, text: text, style: style
-                )
-                LedgerCountPadColumn(
-                    category: .sleep, value: today?.sleepText() ?? LedgerWidgetStamp.empty,
-                    pad: .sleep(isRunning: running != nil), text: text, style: style
-                )
+            VStack(alignment: .leading, spacing: 3) {
+                Text(text.pick("Danas", "Today"))
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(style.secondaryText)
+                    .accessibilityHidden(true)
+                HStack(alignment: .bottom, spacing: 6) {
+                    LedgerCountPadColumn(
+                        category: .feed, value: today?.feedText() ?? LedgerWidgetStamp.empty,
+                        pad: .feed, text: text, style: style
+                    )
+                    LedgerCountPadColumn(
+                        category: .diaper, value: today?.diaperText() ?? LedgerWidgetStamp.empty,
+                        pad: .diaper, text: text, style: style
+                    )
+                    LedgerCountPadColumn(
+                        category: .sleep, value: today?.sleepText() ?? LedgerWidgetStamp.empty,
+                        pad: .sleep(isRunning: running != nil), text: text, style: style
+                    )
+                }
             }
         }
     }

@@ -260,6 +260,8 @@ public struct L10n: Sendable {
     public var momNoteHeader: String { pick("Mala poruka za tebe", "A quiet note for you") }
     public var dismissAction: String { pick("Sakrij", "Dismiss") }
     public var closeAction: String { pick("Zatvori", "Close") }
+    public var goToHomeAction: String { pick("Otvori Početnu", "Go to Home") }
+    public var openDeviceSettingsAction: String { pick("Otvori Podešavanja iPhone-a", "Open iPhone Settings") }
     public var saveAction: String { pick("Sačuvaj", "Save") }
     public var cancelAction: String { pick("Otkaži", "Cancel") }
     public var editAction: String { pick("Izmeni", "Edit") }
