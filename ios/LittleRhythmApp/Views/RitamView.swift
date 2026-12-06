@@ -229,7 +229,7 @@ extension RitamView {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: NotebookSpacing.xs)
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(palette.secondaryText)
                     .accessibilityHidden(true)

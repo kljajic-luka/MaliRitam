@@ -178,6 +178,7 @@ private struct LedgerCategoryIcon: View {
 
     var body: some View {
         Image(systemName: category.symbolName)
+            .symbolRenderingMode(.hierarchical)
             .foregroundStyle(style.ink(category))
             .widgetAccentable()
             .accessibilityHidden(true)

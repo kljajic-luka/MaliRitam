@@ -148,7 +148,7 @@ public struct L10n: Sendable {
 
     public var homeDanasTitle: String { pick("Danas", "Today") }
     public var homeDanasLastFeedPrefix: String { pick("Poslednje hranjenje", "Last feed") }
-    public var homeDanasBottleLabel: String { pick("Bočica", "Bottle") }
+    public var homeDanasBottleLabel: String { pick("Flašica", "Bottle") }
     public var homeDanasSleepActive: String { pick("U toku", "In progress") }
     public var homeDanasTodaySuffix: String { pick("danas", "today") }
     public var homeDanasEmptyHint: String { pick("Još nema unosa za danas.", "No entries logged yet today.") }
@@ -241,7 +241,7 @@ public struct L10n: Sendable {
     public var feedResumeAction: String { pick("Nastavi", "Resume") }
     public var feedPausedBadge: String { pick("Pauzirano", "Paused") }
     public var feedSaveNursingAction: String { pick("Sačuvaj podoj", "Save nursing") }
-    public var feedDiscardTimerAction: String { pick("Odbaci", "Discard") }
+    public var feedDiscardTimerAction: String { pick("Odbaci tajmer", "Discard timer") }
     public var feedTotalLabel: String { pick("Ukupno", "Total") }
     public var feedSwitchToSidePrefix: String { pick("Prebaci na:", "Switch to:") }
     public var feedLongRunningNotice: String {

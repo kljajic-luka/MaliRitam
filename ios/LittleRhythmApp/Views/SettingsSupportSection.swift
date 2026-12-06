@@ -28,7 +28,7 @@ public struct SettingsSupportSection: View {
                 rowContent(
                     title: l10n.settingsFeedbackRowTitle,
                     subtitle: l10n.settingsFeedbackRowSubtitle,
-                    trailingSymbol: "chevron.right"
+                    trailingSymbol: "chevron.forward"
                 )
             }
             .buttonStyle(PressableButtonStyle())
@@ -72,9 +72,10 @@ public struct SettingsSupportSection: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: NotebookSpacing.xs)
+            let isChevron = trailingSymbol == "chevron.forward"
             Image(systemName: trailingSymbol)
-                .font(.footnote.weight(.regular))
-                .foregroundStyle(palette.accent)
+                .font(.footnote.weight(isChevron ? .semibold : .regular))
+                .foregroundStyle(isChevron ? palette.secondaryText : palette.accent)
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, NotebookSpacing.md)

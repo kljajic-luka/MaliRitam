@@ -34,6 +34,8 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - All four tabs now share the same single-row scrolling header with the theme toggle and utility menu ("⋯") at the top.
 - Refreshed the `maliritam.com` site screenshots with real Build #1 Simulator captures showing the pastel theme, night home view, updated feed sheet, and shared single-row tab header.
 - The nursing side badge now states the last recorded side ("Poslednja: Leva" / "Last: Left") on that side instead of labeling the opposite side as "Next".
+- Welcome, Zajedno, feedback, backup, and Settings links now open the dark confirmation card first at night, and feed, diaper, sleep, and daily-care screens add calm helper notes where choices could feel uncertain.
+- Settings and Backup restore options now show calm helper captions, icons across sheets and widgets follow one consistent symbol style, and destructive prompts, nursing discard, bottle labels, and custom time choices use clearer wording.
 
 ### Fixed
 - Zapisi brings the selected filter into view when the tab appears. The simulator tour can return to Sve after visiting the filters on the right.

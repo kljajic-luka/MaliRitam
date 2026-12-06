@@ -156,6 +156,33 @@ private extension ZajednoDetailView {
             .disabled(store.zajedno.isWorking)
             .accessibilityLabel(l10n.zajednoInviteAction)
             .accessibilityIdentifier("zajedno.invite.button")
+
+            if let privacyURL = LittleRhythmPublicLinks.privacyPolicyURL {
+                NightSafeLink(
+                    url: privacyURL,
+                    title: l10n.settingsPrivacyPolicyLink,
+                    detail: l10n.zajednoCloudKitPrivacyFootnote,
+                    palette: palette,
+                    l10n: l10n
+                ) {
+                    HStack(spacing: NotebookSpacing.xs) {
+                        Text("\(l10n.zajednoCloudKitPrivacyFootnote) \(l10n.settingsPrivacyPolicyLink)")
+                            .calmCaption()
+                            .foregroundStyle(palette.secondaryText)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: NotebookSpacing.xs)
+                        Image(systemName: "arrow.up.right")
+                            .font(.footnote.weight(.regular))
+                            .foregroundStyle(palette.accent)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+                    .padding(.horizontal, NotebookSpacing.xs)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("zajedno.privacyLink")
+            }
         }
     }
 

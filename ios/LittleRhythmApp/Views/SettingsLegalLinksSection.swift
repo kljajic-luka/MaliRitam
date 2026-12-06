@@ -31,7 +31,7 @@ public struct SettingsLegalLinksSection: View {
     }
 
     private func legalLinkRow(title: String, destination: URL) -> some View {
-        Link(destination: destination) {
+        NightSafeLink(url: destination, title: title, palette: palette, l10n: l10n) {
             HStack(spacing: NotebookSpacing.sm) {
                 Text(title)
                     .font(.subheadline)

@@ -7,6 +7,7 @@ struct HomeEmptyStateCard: View {
     let l10n: L10n
     let palette: NurseryPalette
     var showFeedPadHint: Bool = false
+    var mascotNamespace: Namespace.ID?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -17,8 +18,14 @@ struct HomeEmptyStateCard: View {
     var body: some View {
         VStack(alignment: .center, spacing: NotebookSpacing.md) {
             if dynamicTypeSize < .accessibility3 {
-                HeroHedgehogSlot(state: mascotState, palette: palette, size: 104)
-                    .accessibilityHidden(true)
+                if let mascotNamespace {
+                    HeroHedgehogSlot(state: mascotState, palette: palette, size: 104)
+                        .matchedGeometryEffect(id: "sharedLaunchMascot", in: mascotNamespace)
+                        .accessibilityHidden(true)
+                } else {
+                    HeroHedgehogSlot(state: mascotState, palette: palette, size: 104)
+                        .accessibilityHidden(true)
+                }
             }
             VStack(alignment: .center, spacing: NotebookSpacing.xs) {
                 Text(l10n.homeEmptyStateMessage)

@@ -65,10 +65,10 @@ public struct ZajednoSettingsSection: View {
 
                 Spacer(minLength: NotebookSpacing.xs)
 
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.regular))
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .foregroundStyle(palette.accent)
+                    .foregroundStyle(palette.secondaryText)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, NotebookSpacing.md)

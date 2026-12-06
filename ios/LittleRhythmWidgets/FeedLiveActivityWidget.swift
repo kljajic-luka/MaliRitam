@@ -77,7 +77,9 @@ public struct FeedLiveActivityWidget: Widget {
                 HStack(spacing: 10) {
                     Image(systemName: "drop.fill")
                         .font(.title3)
+                        .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(Self.nightAccent)
+                        .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
@@ -163,6 +165,7 @@ public struct FeedLiveActivityWidget: Widget {
                         systemImage: "drop.fill"
                     )
                     .font(.subheadline.weight(.semibold))
+                    .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Self.nightAccent)
                     .lineLimit(1)
                 }
@@ -240,7 +243,9 @@ public struct FeedLiveActivityWidget: Widget {
                     HStack(spacing: 3) {
                         Image(systemName: "drop.fill")
                             .font(.caption2)
+                            .symbolRenderingMode(.hierarchical)
                             .foregroundStyle(Self.nightAccent)
+                            .accessibilityHidden(true)
                         Text(FeedLockScreenText.compactSideInitial(side: side, locale: locale))
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(Self.nightPrimaryText)
@@ -261,7 +266,9 @@ public struct FeedLiveActivityWidget: Widget {
                 }
             } minimal: {
                 Image(systemName: "drop.fill")
+                    .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(Self.nightAccent)
+                    .accessibilityLabel(FeedLockScreenText.title(locale: locale))
             }
             .keylineTint(Self.nightAccent)
         }

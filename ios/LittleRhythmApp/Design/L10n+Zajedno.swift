@@ -15,6 +15,12 @@ extension L10n {
     public var zajednoPrivacyReminder: String {
         pick("Dnevna nega ostaje samo na ovom telefonu.", "Daily care notes stay on this phone only.")
     }
+    public var zajednoCloudKitPrivacyFootnote: String {
+        pick(
+            "Deli rutinu i beleške preko tvog privatnog iCloud-a; Dnevna nega se nikada ne šalje.",
+            "Shares routine logs and notes via your private iCloud; Daily care is never uploaded."
+        )
+    }
     public var zajednoDisplayNamePrompt: String { pick("Kako da te zovemo?", "What should we call you?") }
     public var zajednoDisplayNamePlaceholder: String { pick("Tvoje ime", "Your name") }
     public var zajednoDisplayNameFootnote: String {

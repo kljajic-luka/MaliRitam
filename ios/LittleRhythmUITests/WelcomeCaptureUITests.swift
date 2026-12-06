@@ -21,10 +21,17 @@ final class WelcomeCaptureUITests: XCTestCase {
         importer.buttons["Zatvori"].tap()
         XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 5))
 
+        start.tap()
+        let continueButton = app.buttons["onboarding.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        continueButton.tap()
+
         let bottle = app.buttons["onboarding.feeding.formula"]
+        let finish = app.buttons["onboarding.finish"]
         XCTAssertTrue(bottle.waitForExistence(timeout: 5))
+        XCTAssertTrue(finish.waitForExistence(timeout: 5))
         XCTAssertFalse(bottle.isSelected)
-        if !bottle.isHittable || bottle.frame.maxY > start.frame.minY { app.swipeUp() }
+        if !bottle.isHittable || bottle.frame.maxY > finish.frame.minY { app.swipeUp() }
         bottle.tap()
         XCTAssertTrue(bottle.isSelected)
         app.buttons["onboarding.skip"].tap()
@@ -35,7 +42,8 @@ final class WelcomeCaptureUITests: XCTestCase {
         feedPad.tap()
         let quickBottle = app.buttons["feed.sheet.quickBottle"]
         XCTAssertTrue(quickBottle.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["feed.sheet.quickNursing"].exists)
+        XCTAssertFalse(app.buttons["feed.timer.start.left"].exists)
+        XCTAssertFalse(app.buttons["feed.sheet.recordNow"].exists)
         quickBottle.tap()
         XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
         let dismissed = XCTNSPredicateExpectation(

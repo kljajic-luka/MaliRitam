@@ -99,6 +99,31 @@ public struct InlineErrorBanner: View {
 }
 
 @MainActor
+public func dismissActiveKeyboard() {
+    #if canImport(UIKit)
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    #endif
+}
+
+private struct KeyboardDismissToolbarModifier: ViewModifier {
+    let doneTitle: String
+
+    func body(content: Content) -> some View {
+        content
+            .scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(doneTitle) {
+                        dismissActiveKeyboard()
+                    }
+                    .font(.body.weight(.semibold))
+                }
+            }
+    }
+}
+
+@MainActor
 @ViewBuilder
 public func notebookTextField(
     _ placeholder: String,
@@ -113,7 +138,13 @@ public func notebookTextField(
         prompt: Text(placeholder).foregroundStyle(palette.secondaryText),
         axis: axis
     )
-    .lineLimit(1...3)
+    .lineLimit(axis == .horizontal ? 1...1 : 1...3)
+    .submitLabel(axis == .horizontal ? .done : .return)
+    .onSubmit {
+        if axis == .horizontal {
+            dismissActiveKeyboard()
+        }
+    }
     .textFieldStyle(.plain)
     .foregroundStyle(palette.primaryText)
     .padding(NotebookSpacing.sm)
@@ -123,6 +154,10 @@ public func notebookTextField(
 }
 
 extension View {
+    public func keyboardDismissible(doneTitle: String) -> some View {
+        modifier(KeyboardDismissToolbarModifier(doneTitle: doneTitle))
+    }
+
     public func nurseryCard(
         palette: NurseryPalette,
         cornerRadius: CGFloat = NotebookSpacing.surfaceCornerRadius,

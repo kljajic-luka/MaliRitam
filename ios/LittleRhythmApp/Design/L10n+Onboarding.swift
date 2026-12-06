@@ -67,7 +67,78 @@ extension L10n {
         case .formula:
             locale.localizedCopy("profile.feeding.bottle", fallback: pick("Flašica", "Bottle"))
         case .combo:
-            locale.localizedCopy("profile.feeding.combined", fallback: pick("Kombinovano", "Combined"))
+            locale.localizedCopy("profile.feeding.combined", fallback: pick("Kombinovano", "Combo"))
+        }
+    }
+
+    // MARK: - 3-Screen Progressive Onboarding
+
+    var onboardingCoverHeadline: String {
+        pick("Miran prostor za ritam tvoje bebe.", "A quiet space for your baby's rhythm.")
+    }
+
+    var onboardingCoverPrivacy: String {
+        pick(
+            "Podaci ostaju samo na ovom iPhone-u i u tvojoj rezervnoj kopiji. Bez naloga i praćenja.",
+            "Records stay only on this iPhone and in your own device backup. No account, no tracking."
+        )
+    }
+
+    var onboardingSkipShortAction: String {
+        pick("Preskoči", "Skip")
+    }
+
+    var onboardingStartGentlyAction: String {
+        pick("Započni polako", "Start gently")
+    }
+
+    var onboardingQuickFeedAction: String {
+        pick("Ubeleži hranjenje odmah", "Log a feed now")
+    }
+
+    var onboardingImportCSVShort: String {
+        pick("Prelaziš iz druge aplikacije? Uvezi CSV", "Switching from another app? Import CSV")
+    }
+
+    var onboardingStep2Title: String {
+        pick("Koga upoznajemo?", "Who are we getting to know?")
+    }
+
+    var onboardingNamePrompt: String {
+        pick("Ime ili nadimak bebe (opciono)", "Baby's name or nickname (optional)")
+    }
+
+    func onboardingGreetingEcho(_ name: String) -> String {
+        pick("Zdravo, \(name)", "Hello, \(name)")
+    }
+
+    func onboardingStepProgress(current: Int, total: Int) -> String {
+        pick("Korak \(current) od \(total)", "Step \(current) of \(total)")
+    }
+
+    var onboardingStep3Title: String {
+        pick("Kako se beba trenutno hrani?", "How do you feed right now?")
+    }
+
+    var onboardingStep3Subtitle: String {
+        pick(
+            "Prilagođava brzi unos hranjenja. Lako se menja.",
+            "Tailors your one-tap feed sheet. Change anytime."
+        )
+    }
+
+    var onboardingOpenNotebookAction: String {
+        pick("Otvori svesku", "Open notebook")
+    }
+
+    func feedingFocusSubtitle(_ mode: FeedingMode) -> String {
+        switch mode {
+        case .breastfeeding:
+            pick("Brzi tajmer za levu i desnu stranu", "Quick left and right side timer")
+        case .formula:
+            pick("Unos količine u jednom koraku", "One-step volume logging")
+        case .combo:
+            pick("Dojenje i flašica na dohvat palca", "Nursing and bottle side by side")
         }
     }
 }

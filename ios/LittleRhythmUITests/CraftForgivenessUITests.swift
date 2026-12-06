@@ -3,7 +3,7 @@ import Foundation
 #if canImport(XCTest)
 import XCTest
 
-/// Focused XCUITest coverage for 2-step onboarding, Settings CSV import doorway, and 3 a.m. bedside selectors.
+/// Focused XCUITest coverage for 3-step onboarding, Settings CSV import doorway, and 3 a.m. bedside selectors.
 @MainActor
 final class CraftForgivenessUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -54,13 +54,13 @@ final class CraftForgivenessUITests: XCTestCase {
 
         feedPad.tap()
         XCTAssertTrue(app.buttons["feed.sheet.recordNow"].waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Unesi ranije vreme").exists)
+        XCTAssertTrue(app.buttons["feed.timer.start.left"].exists)
+        XCTAssertTrue(app.buttons["feed.timer.start.right"].exists)
 
-        let timerSegment = app.buttons["Tajmer dojenja"]
-        XCTAssertTrue(timerSegment.waitForExistence(timeout: 5))
-        timerSegment.tap()
-        XCTAssertTrue(elementContaining(in: app, text: "Leva strana").waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Desna strana").waitForExistence(timeout: 5))
+        let moreDetails = elementStartingWith(in: app, prefix: "Više detalja")
+        XCTAssertTrue(moreDetails.waitForExistence(timeout: 5))
+        moreDetails.tap()
+        XCTAssertTrue(elementContaining(in: app, text: "Unesi ranije vreme").waitForExistence(timeout: 5))
     }
 
     func testEarlierFeedConfirmsWithoutChangingLatestFeedAndUndoPreservesLatest() throws {
@@ -78,6 +78,9 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(elementContaining(in: app, text: "14:13").exists)
 
         app.buttons["home.action.feed"].tap()
+        let moreDetails = elementStartingWith(in: app, prefix: "Više detalja")
+        XCTAssertTrue(moreDetails.waitForExistence(timeout: 5))
+        moreDetails.tap()
         let earlierToggle = elementContaining(in: app, text: "Unesi ranije vreme")
         XCTAssertTrue(earlierToggle.waitForExistence(timeout: 5))
         earlierToggle.tap()
@@ -86,20 +89,22 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(thirtyMinAgoChip.waitForExistence(timeout: 5))
         thirtyMinAgoChip.tap()
 
-        let saveButton = app.buttons["feed.sheet.recordNow"]
+        let saveButton = app.buttons["feed.sheet.saveDetails"]
+        for _ in 0..<4 where !saveButton.isHittable {
+            app.swipeUp()
+        }
         XCTAssertTrue(saveButton.waitForExistence(timeout: 5))
         saveButton.tap()
-        waitUntilAbsent(saveButton)
 
         let feedSavedBanner = app.staticTexts["Hranjenje je sačuvano"]
         XCTAssertTrue(feedSavedBanner.waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "14:08").waitForExistence(timeout: 5))
+        let undoButton = app.buttons["Poništi"]
+        XCTAssertTrue(undoButton.exists)
+        XCTAssertTrue(elementContaining(in: app, text: "14:08").waitForExistence(timeout: 3))
         XCTAssertTrue(elementContaining(in: app, text: "Od hranjenja · 25 min").exists)
         XCTAssertTrue(elementContaining(in: app, text: "2 hranjenja danas").exists)
 
-        let undoButton = app.buttons["Poništi"]
-        XCTAssertTrue(undoButton.waitForExistence(timeout: 5))
-        undoButton.tap()
+        undoButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         waitUntilAbsent(feedSavedBanner)
 
         XCTAssertFalse(elementContaining(in: app, text: "14:08").exists)
@@ -127,7 +132,6 @@ final class CraftForgivenessUITests: XCTestCase {
         app.buttons["home.action.feed"].tap()
         XCTAssertTrue(recordNow.waitForExistence(timeout: 5))
         recordNow.tap()
-        waitUntilAbsent(recordNow)
         XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["×2"].exists)
 
@@ -136,19 +140,23 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(wetButton.waitForExistence(timeout: 5))
         if !wetButton.isHittable { app.swipeUp() }
         wetButton.tap()
-        waitUntilAbsent(wetButton)
         XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["×2"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.staticTexts["Hranjenje je sačuvano"].exists)
 
         app.buttons["home.action.feed"].tap()
+        let moreDetails = elementStartingWith(in: app, prefix: "Više detalja")
+        XCTAssertTrue(moreDetails.waitForExistence(timeout: 5))
+        moreDetails.tap()
         let breastChip = app.buttons["Dojenje"]
         XCTAssertTrue(breastChip.waitForExistence(timeout: 5))
         breastChip.tap()
         let saveButton = app.buttons["feed.sheet.saveDetails"]
+        for _ in 0..<4 where !saveButton.isHittable {
+            app.swipeUp()
+        }
         XCTAssertTrue(saveButton.waitForExistence(timeout: 5))
         saveButton.tap()
-        waitUntilAbsent(saveButton)
 
         let feedSavedBanner = app.staticTexts["Hranjenje je sačuvano"]
         XCTAssertTrue(feedSavedBanner.waitForExistence(timeout: 5))
@@ -156,7 +164,9 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["×2"].exists)
         XCTAssertFalse(app.staticTexts["×3"].exists)
 
-        app.buttons["Poništi"].tap()
+        let undoButton = app.buttons["Poništi"]
+        XCTAssertTrue(undoButton.exists)
+        undoButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         waitUntilAbsent(feedSavedBanner)
         XCTAssertTrue(elementContaining(in: app, text: "Mokra pelena").waitForExistence(timeout: 5))
     }
@@ -175,6 +185,10 @@ final class CraftForgivenessUITests: XCTestCase {
 
     private func elementContaining(in app: XCUIApplication, text: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    private func elementStartingWith(in app: XCUIApplication, prefix: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
 }
 #endif

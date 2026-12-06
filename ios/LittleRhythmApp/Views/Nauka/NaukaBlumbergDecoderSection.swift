@@ -74,7 +74,7 @@ struct NaukaBlumbergDecoderSection: View {
 
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                 HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
-                    Image(systemName: "exclamationmark.circle")
+                    Image(systemName: "exclamationmark.triangle.fill")
                         .font(.subheadline.weight(.regular))
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(palette.warningAccent)

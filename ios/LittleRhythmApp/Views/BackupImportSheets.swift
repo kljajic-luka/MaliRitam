@@ -113,6 +113,7 @@ public struct BackupImportSheet: View {
                     jsonRestoreSection
                     legacyWebImporterSection
                     externalCSVImporterSection
+                    SettingsLegalLinksSection(l10n: l10n, palette: palette)
                 }
                 .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.vertical, NotebookSpacing.md)
@@ -143,7 +144,7 @@ public struct BackupImportSheet: View {
                 isPresented: $showReplaceAllFirstAlert
             ) {
                 Button(l10n.cancelAction, role: .cancel) {}
-                Button(pick("Nastavi", "Continue"), role: .destructive) {
+                Button(pick("Nastavi ka zameni", "Continue to replace"), role: .destructive) {
                     showReplaceAllSecondAlert = true
                 }
             } message: {
@@ -347,6 +348,11 @@ public struct BackupImportSheet: View {
                         restoreModeChip(.replaceAll, title: pick("Zameni sve", "Replace all"))
                     }
                 }
+
+                Text(jsonRestoreMode == .merge ? l10n.backupRestoreMergeHelper : l10n.backupRestoreReplaceHelper)
+                    .calmCaption()
+                    .foregroundStyle(palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Button {
                     localError = nil

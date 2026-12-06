@@ -70,12 +70,24 @@ public struct DiaperCaptureSheet: View {
         VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
             CaptureSectionLabel(text: l10n.diaperTypeTitle, palette: palette)
 
+            if selectedStoolNote != nil {
+                Text(l10n.diaperStoolNoteAutoTypeHelper)
+                    .calmCaption()
+                    .foregroundStyle(palette.secondaryText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             let layout =
                 dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(spacing: NotebookSpacing.xs))
                 : AnyLayout(HStackLayout(spacing: NotebookSpacing.xs))
             layout {
-                instantDiaperButton(title: l10n.diaperWet, diaperType: .wet)
+                instantDiaperButton(
+                    title: l10n.diaperWet,
+                    diaperType: .wet,
+                    extraDisabled: selectedStoolNote != nil
+                )
                 instantDiaperButton(title: l10n.diaperDirty, diaperType: .dirty)
                 instantDiaperButton(title: l10n.diaperBoth, diaperType: .both)
             }
@@ -128,14 +140,15 @@ public struct DiaperCaptureSheet: View {
 
     private func instantDiaperButton(
         title: String,
-        diaperType: DiaperType?
+        diaperType: DiaperType?,
+        extraDisabled: Bool = false
     ) -> some View {
         SaveMomentButton(
             title: title,
             palette: palette,
             variant: diaperType == nil ? .quiet : .primary,
             idleSymbol: nil,
-            isDisabled: store.isSubmitting || isFinishingSave,
+            isDisabled: store.isSubmitting || isFinishingSave || extraDisabled,
             onCommit: { await commitDiaper(type: diaperType) },
             onCommittedDismiss: { dismiss() }
         )
@@ -144,9 +157,10 @@ public struct DiaperCaptureSheet: View {
 
     @MainActor
     private func commitDiaper(type diaperType: DiaperType?) async -> Bool {
-        let allowsStool = diaperType == .dirty || diaperType == .both
+        let resolvedType: DiaperType? = (diaperType == nil && selectedStoolNote != nil) ? .dirty : diaperType
+        let allowsStool = resolvedType == .dirty || resolvedType == .both
         let details = DiaperDetails(
-            diaperType: diaperType,
+            diaperType: resolvedType,
             stoolNote: allowsStool ? selectedStoolNote : nil,
             note: sanitizeCaptureNote(noteText)
         )
