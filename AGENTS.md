@@ -42,6 +42,7 @@ The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER rea
 - `ios/DECISIONS.md` — Immutable ADR log (`ADR-001`..`ADR-032+`; see `ADR-024` & `ADR-031` for design contracts).
 - `ios/ARCHITECTURE.md` & `ios/docs/README.md` — Architecture & product spec index (UI sessions must also read `.agents/skills/premium-ui/SKILL.md` and `design/mascot/README.md`).
 - `ios/CHANGELOG.md` — Curated Keep a Changelog history (`[Unreleased]` for pending changes).
+- `docs/LESSONS.md` — Dated one-line agent lessons (`- YYYY-MM-DD: <mistake> → <rule>`), newest at the bottom.
 - **No volatile numbers in docs:** never copy test, key, file, or line counts into living docs (they drift); point to `./scripts/check.sh` or `scan_swift_metrics.py` instead. `ios/CHANGELOG.md` entries are one user-readable line each; detail belongs in the PR/ADR.
 - External research and playbooks are reference only — ADR numbers win; on conflict, ask, never implement the external number.
 
@@ -57,3 +58,4 @@ The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER rea
 2. **Plan First (`/plan`):** For any multi-file, UI, or logic change, propose a tight plan and wait for Product Owner approval before editing files.
 3. **Scoped Execution & Verification:** Edit only approved files. Run all available automated checks in the current environment and fix every failure. Any check requiring macOS/Xcode/physical iPhone that cannot run in the current session MUST be labeled `BLOCKED (needs Mac/device)` — never silently marked passed. Data-layer PRs (storage, migrations, backup/restore, intent spool) require independent review using the **Data-safety checklist** in [`.agents/skills/independent-review/SKILL.md`](.agents/skills/independent-review/SKILL.md) plus explicit Product Owner approval in chat.
 4. **Sync & Handoff:** Update `ios/CHANGELOG.md` (`[Unreleased]` for user-visible/release-readiness changes), record any architectural decision in `ios/DECISIONS.md`, overwrite `docs/HANDOFF.md` (and update `docs/PROJECT_STATE.md` / `ios/GLAVNI_KOMPAS.md` if milestone status shifted), summarize outcomes in the Product Owner's language (English or Serbian `sr-Latn`, Ekavica), and always conclude with interactive next-step questions including a `(Recommended)` option.
+   - **Lessons:** Add a lesson to `docs/LESSONS.md` when you were corrected or repeated a mistake.
