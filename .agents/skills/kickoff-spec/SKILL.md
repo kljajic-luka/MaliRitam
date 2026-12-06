@@ -35,7 +35,7 @@ One crisp paragraph naming the user/caregiver or engineering outcome and why it 
 - REQ-2 ...
 
 ## 4. Invariants Under Threat
-- List the Mali Ritam invariants touched by this PR (Zero-SDK, Class A SQLite, `Dnevna nega` isolation, bilingual `sr-Latn`/`en` non-clinical copy, `iPad + iPhone Only`, existing test counts).
+- List the Mali Ritam invariants touched by this PR (Zero-SDK, Class A SQLite, `Dnevna nega` isolation, bilingual `sr-Latn`/`en` non-clinical copy, local-Mac vs. Linux/cloud verification split, existing test counts).
 
 ## 5. Mandatory Founder Decision Gate
 - Instruct the agent to read `docs/HANDOFF.md`, `docs/TASK_BOARD.md`, and `ALLOWED_PATHS`, propose a tight 10–15 line plan, surface real trade-offs with 2–3 options (first option `(Recommended)`), and STOP for approval before editing.

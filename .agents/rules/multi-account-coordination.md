@@ -37,5 +37,5 @@ description: "Mandatory 3-account (A/B/C) coordination, pre-edit path/PR claim c
    - Default to **1 active chat at a time** so `docs/HANDOFF.md`, `docs/PROJECT_STATE.md`, and `docs/TASK_BOARD.md` never collide across parallel tabs.
    - Each chat executes **one** atomic PR. Once verified and merged, print a **`✅ MISSION COMPLETE — CLOSE THIS CHAT`** box + **1 short copy-paste Kickoff Prompt** naming the target Account (`A`, `B`, or `C`) and single mission for a fresh chat, and make Option 1 of `ask_question` **`(Recommended) Done — closing this chat now`** so chats never bloat on context.
 
-8. **No-MacBook (`iPad + iPhone Only`) & Zero-Repeat-Questions Rule:**
-   - The Product Owner currently has **only an iPad and an iPhone (MacBook is broken)**. Never ask the Product Owner to run macOS commands or cable installs, and never re-ask already-decided rows in `docs/FOUNDER_DECISIONS.md`.
+8. **Mac-Aware Hardware & Zero-Repeat-Questions Rule:**
+   - The Product Owner works on a **Mac again (since `2026-12-06`)**, plus an iPad and an iPhone. Local Mac sessions run Xcode, Simulator and Instruments checks themselves; cloud and Linux sessions label them `BLOCKED (needs Mac/device)`. Never ask the Product Owner to type terminal commands, and never re-ask already-decided rows in `docs/FOUNDER_DECISIONS.md`.

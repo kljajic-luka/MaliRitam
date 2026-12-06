@@ -3,14 +3,15 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-12-05`
+- **Last Updated (UTC):** `2026-12-06`
 - **Verified `main` Head:** Includes `#77`, `#72`, `#78`, `#79`, `#80`, `#81`, `#84`–`#87` (`Pastel skin` `ADR-031`), `#82` (`Roadmap S1`), `#88`–`#90` (`Roadmap S2`), `#93` (`Roadmap S3`), `#94`–`#95` (`Redesign R0–R1`), `#97` (`Redesign R4 batch 1`), `#98` (`Redesign R2`), `#99`–`#100` (CI automation), `#101`–`#102` (`Redesign R3`), `#103` (`Roadmap S4`), **`#105`** (`Redesign R5` `feaab36`), **`#107`** (`Redesign R4b`), `#108`–`#109` (CI, `ADR-035`), **`#110`** (`Redesign R6` `8fe153b`), **`#112`** (`Redesign R8` `5e433f3`), **`#113`** (`Redesign R7` `78d8c9d`), **`#117`** (`Redesign R8b` `bac173b`), **`#115`** (`Redesign R9` `85e8c01`), **`#121`** (`Roadmap S5` `b493715`), **`#124`** (`Roadmap S6` `7dce47a`), **`#126`** (`Roadmap S7` `df726a5`), **`#128`** (`Redesign R10` `c976d8b`), **`#129`** (`Roadmap S8` `d8139aa`), **`#130`** (`P1 CI honesty` `ec74591`), **`#132`** (`Premium Audit v2` `de482cf`), and **`#133`** (`Audit v2 #1 Night stays Night` `f73be76`) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
-- **Active Hardware Mode:** **`iPad + iPhone Only` (MacBook broken — zero local Mac requests; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; automatic PR compile/tests & manual simulator previews wired in `codemagic.yaml`)**
+- **Active Hardware Mode:** **Working Mac again since `2026-12-06` (local Mac sessions run Xcode/Simulator/Instruments checks themselves; never ask the Product Owner to type commands; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; automatic PR compile/tests & manual simulator previews wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
+| *(this PR)* | `docs/living-mascot-stage1` | **Account C** *(Living mascot stage 1 · FD #29 / ADR-041 Proposed)* | Docs only: FD #29 direction, Proposed ADR-041 (`rive-ios` audit gates), Mac-available hardware rule | Docs-only; admin squash after Product Owner OK (FD #20) |
 | *(pending)* | `lane3/next-side-fact` → `lane3/weekly-change-card` | **Account C** *(Lane 3 · FD #27)* | PR 0 `Sledeća` → `Poslednja: Leva`; PR D weekly change card + `Ritam → Ova nedelja` | Merges **1st and 2nd**; Tier 3 + PO OK |
 | *(pending)* | `lane1/zajedno-sync-core` | **Account B** *(Lane 1 · FD #27 / ADR-040)* | PR A CloudKit `CKShare` sync core behind an off switch | Merges **3rd**; D4 data-safety review + Tier 3 + explicit PO OK |
 | *(pending)* | `lane2/zajedno-experience-b` → `lane2/zajedno-widget-alerts-c` | **Account A** *(Lane 2 · FD #27)* | PR B invite/names/author/hugs; PR C widget freshness + quiet alerts; final docs sync | Merges **4th and 5th**; Tier 3 + PO OK |
@@ -105,7 +106,7 @@
 - **`BLOCKED (waiting on Apple Developer approval — submitted < 7 days ago):` Apple Developer Program (`$99/yr`, Individual)** — Paid, waiting on Apple approval; **contact Apple Developer Support if still pending around `4 Dec 2026`**. Once approved, App Name reservation (`Mali Ritam` / `Little Rhythm`), explicit Bundle IDs & App Group, **`App Manager`** API key (`ADR-022` D5), and 7 GitHub Secrets unblock from iPad Safari (`ios/QA_DEVICE_RUNBOOK.md` §1).
 - **`BLOCKED (needs TestFlight on iPhone):` Founder Physical-iPhone Verification (Build #1 `v1.0.0-beta.1`)** — Run [`docs/pilot/FOUNDER_IPHONE_SCRIPT.md`](pilot/FOUNDER_IPHONE_SCRIPT.md) (≤ 15 min data-safety & `.mrbak` erase/restore/diagnostics round-trip), [`docs/plans/2026-12-01-r10-founder-iphone-checklist.md`](plans/2026-12-01-r10-founder-iphone-checklist.md) (≤ 20 min feel/haptics/Lock Screen/Tinted/StandBy/AX5), and `3–5` real nights (`ios/QA_DEVICE_RUNBOOK.md` §6) before inviting the 5 Wave 1 moms.
 - **`BLOCKED (requires founder Cloudflare / EU-mailbox check):` Custom Domain `maliritam.com` & Live `support@maliritam.com` Inbox** — Code (`PublicSiteLinks.swift`), legal pack (`ios/PRIVACY_AND_APP_STORE_PACK.md`), and `site/` all agree on `support@maliritam.com` + 90-day EU purge (`maliritam.pages.dev` preview deploys active); confirm custom domain DNS + live EU-hosted inbox routing before Wave 1 / Stage B.
-- **`BLOCKED (no Mac — iPad/iPhone only):` Local Xcode / cable installs & Instruments RAM pass** — Never ask the Product Owner to use a Mac.
+- **Unblocked `2026-12-06`, local Xcode & Instruments checks:** a working Mac is available; local Mac sessions run them (never ask the Product Owner to type commands).
 - **`BLOCKED (Pre-Wave-2 & Pre-App-Store Stage B):` Human sign-offs & legal review** — Human `sr-Latn` proofreader sign-off (`R9`/`S5`/`S6` strings) and pediatrician skim of `Nauka` before **Wave 2** (`10–15` moms in January); full 3 human sign-offs + ZZPL/GDPR lawyer check + EU PLD QA register deferred until after the pilot before public App Store launch.
 
 ## Single-Mission Next Queue (Pick ONE Chat at a Time)
