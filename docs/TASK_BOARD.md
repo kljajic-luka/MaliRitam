@@ -3,20 +3,24 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-12-06`
-- **Verified `main` Head:** Includes `#77`, `#72`, `#78`, `#79`, `#80`, `#81`, `#84`–`#87` (`Pastel skin` `ADR-031`), `#82` (`Roadmap S1`), `#88`–`#90` (`Roadmap S2`), `#93` (`Roadmap S3`), `#94`–`#95` (`Redesign R0–R1`), `#97` (`Redesign R4 batch 1`), `#98` (`Redesign R2`), `#99`–`#100` (CI automation), `#101`–`#102` (`Redesign R3`), `#103` (`Roadmap S4`), **`#105`** (`Redesign R5` `feaab36`), **`#107`** (`Redesign R4b`), `#108`–`#109` (CI, `ADR-035`), **`#110`** (`Redesign R6` `8fe153b`), **`#112`** (`Redesign R8` `5e433f3`), **`#113`** (`Redesign R7` `78d8c9d`), **`#117`** (`Redesign R8b` `bac173b`), **`#115`** (`Redesign R9` `85e8c01`), **`#121`** (`Roadmap S5` `b493715`), **`#124`** (`Roadmap S6` `7dce47a`), **`#126`** (`Roadmap S7` `df726a5`), **`#128`** (`Redesign R10` `c976d8b`), **`#129`** (`Roadmap S8` `d8139aa`), **`#130`** (`P1 CI honesty` `ec74591`), **`#132`** (`Premium Audit v2` `de482cf`), and **`#133`** (`Audit v2 #1 Night stays Night` `f73be76`) — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
+- **Last Updated (UTC):** `2026-12-07`
+- **Verified `main` Head:** Includes through `#161` (`8b3b4cf`, `FD #27` `Zajedno` + Weekly Change Card, Audit v2/v3, Night Polish `FD #25`, `Xcode 27.2` `ADR-038`, `ADR-039`, UX Appeal `#143`–`#148` & `#159`, Living Hedgehog M4 `#156`, `FD #29` stage 1 `#158`) plus this Build #1 `check.sh` / `CHANGELOG` readiness PR — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **Working Mac again since `2026-12-06` (local Mac sessions run Xcode/Simulator/Instruments checks themselves; never ask the Product Owner to type commands; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; automatic PR compile/tests & manual simulator previews wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(pending push/PR)* | `lane2/zajedno-widget-alerts-c` | **Account A** *(Lane 2 · FD #27 PR C + final docs sync)* | PR C widget freshness (`Ažurirano u …`, `> 30 min` stale start-time-only + neutral hedgehog, heart/sleep poses), opt-in `.passive` partner alerts + Settings toggles, final Build #1 docs sync | Local Mac `check.sh`, `audit_copy_and_release.sh`, `ZajednoExperienceUITests` (6/6), and independent review green on `d5001e1`; awaiting push/PR/merge (`FD #20`) |
+| **#162** | `feat/hedgehog-m1-core` | **Account B/A** *(Living hedgehog M1 Core · `FD #28`)* | Pure `RhythmDomain` breath/life/reaction engine + tests | Open on GitHub; review/Tier 3 before merge |
+| **#157** | `chore/gstack-governance-mechanics` | **Account C** *(Governance hooks/skills)* | Lane freeze hook, CSO security pass, CEO skill adjustments | Open on GitHub |
+| *(ready/merging)* | `ci/fix-check-sh-beta1-changelog` | **Account C** *(CI & Build #1 Release Alignment)* | Fix macOS Bash 3.2 `CHANGED_SWIFT[@]: unbound variable` in `scripts/check.sh` + regression test, align `ios/CHANGELOG.md` `## [1.0.0-beta.1] - 2026-12-07`, sync `READINESS.md`/`PROJECT_STATE.md`/`TASK_BOARD.md`/`HANDOFF.md` | Mac `./scripts/check.sh`, `./scripts/check.sh --quiet`, `audit_copy_and_release.sh` green; `0` Swift / `0` DDL; PO-approved squash-merge (`FD #20`) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#161** | `8b3b4cf` | **Account A** *(Lane 2 · Zajedno PR C + Build #1 docs sync · `FD #27`)* | **MERGED** — Sanitized Zajedno widget freshness (`Ažurirano u …`, `> 30 min` stale start-time-only + neutral hedgehog, heart/sleep poses), opt-in `.passive` partner alerts + Settings toggles, and Build #1 docs sync. |
+| **#160** | `1c3f611` | **Account C** *(Governance)* | **MERGED** — Added `docs/LESSONS.md` and lesson-capture rule in `AGENTS.md`. |
 | **#159** | `f108320` | **Account A** *(Home feed keyboard)* | **MERGED** — Streamlined Home feed keyboard behavior. |
 | **#158** | `0c05df2` | **Account C** *(Living mascot stage 1 · `FD #29` / `ADR-041` Proposed)* | **MERGED** — Recorded `FD #29` direction, Proposed `ADR-041` (`rive-ios` audit gates), and Mac-available hardware rule. |
 | **#156** | `d877a7b` | **Account A** *(Living hedgehog PR M4)* | **MERGED** — Art intake (`N1`–`N3`, `K2`, `K3`, widget stills including `mascot_widget_heart` / `cuddle` / `wave` / `reader` / `awake_soft`), `12 MB` budget (`ADR-034` amendment), and legacy PNG cleanup. |
@@ -98,8 +102,6 @@
 
 | Locked File Path | Locked By | Reason / Unlock Condition |
 |---|---|---|
-| `docs/PROJECT_STATE.md`, `docs/HANDOFF.md`, `docs/TASK_BOARD.md`, `ios/GLAVNI_KOMPAS.md` | **Lane 2** (PR C branch) | Final Build #1 docs sync included on `lane2/zajedno-widget-alerts-c`; unlocks when PR C merges to `main`. |
-| `Views/Zajedno/*`, `L10n+Zajedno.swift`, widget views + projection presentation | **Lane 2** (`lane2/zajedno-widget-alerts-c`) | Unlocks when PR C merges to `main`. |
 | `ios/LittleRhythmApp/Resources/Localizable.xcstrings` | Nobody | Lanes use `L10n` `pick()` in their own files to avoid JSON conflicts. |
 
 ## Blocked Queue & External Gates
@@ -112,9 +114,9 @@
 
 ## Single-Mission Next Queue (Pick ONE Chat at a Time)
 
-00. **Zajedno + weekly change card (`FD #27`, build complete on branch):** Lane 3 PR 0 (`#151`), PR D (`#153`), Lane 1 PR A (`#154`), and Lane 2 PR B (`#152`) are merged on `main`; Lane 2 PR C + final Build #1 docs sync are ready on `lane2/zajedno-widget-alerts-c` (`d5001e1`) for push/PR/merge → then TestFlight Build #1.
+00. **Zajedno + weekly change card (`FD #27`) — COMPLETE:** All five lane PRs (`#151` PR 0, `#153` PR D, `#154` PR A, `#152` PR B, `#161` PR C `8b3b4cf`) are merged on `main`.
 0. **UX appeal before Build #1 (Account A, FD #26) — COMPLETE:** PR-1 (`#143`), PR-2 (`#144`), PR-3 (`#145`), PR-4 (`#146`), PR-5 (`#147`, approved FD #24 Home + shared-header Variant A; Item 7 ring kept as-is), Walkthrough 2 (`47346720246`, 5/5 passed), and site-only PR-7 (`site/assets/screens` refresh) complete before Build #1.
-1. **TestFlight Build #1 (`v1.0.0-beta.1`, Founder iPad Safari + `Account C`):** Upon Apple Developer approval (contact Support ~4 Dec if pending) -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1, 7 GitHub Secrets using `App Manager` key) -> tag `v1.0.0-beta.1` (`./scripts/release.sh v1.0.0-beta.1`) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone pass ([`pilot/FOUNDER_IPHONE_SCRIPT.md`](pilot/FOUNDER_IPHONE_SCRIPT.md) + [R10 checklist](plans/2026-12-01-r10-founder-iphone-checklist.md)) -> **Wave 1** (`5` close moms via [`pilot/PILOT_KIT.md`](pilot/PILOT_KIT.md)).
+1. **TestFlight Build #1 (`v1.0.0-beta.1`, Founder iPad Safari + `Account C`):** Upon Apple Developer approval -> iPad Safari setup (`ios/QA_DEVICE_RUNBOOK.md` §1, 7 GitHub Secrets using `App Manager` key) -> tag `v1.0.0-beta.1` on clean `main` (`./scripts/release.sh v1.0.0-beta.1 && git push origin v1.0.0-beta.1`) -> `.github/workflows/testflight-upload.yml` **Build #1** -> Founder iPhone pass ([`pilot/FOUNDER_IPHONE_SCRIPT.md`](pilot/FOUNDER_IPHONE_SCRIPT.md) + [R10 checklist](plans/2026-12-01-r10-founder-iphone-checklist.md)) -> **Wave 1** (`5` close moms via [`pilot/PILOT_KIT.md`](pilot/PILOT_KIT.md)).
 2. **After Wave 1 (`L1`–`L6` of `docs/plans/2026-11-29-five-of-five-roadmap.md`):** Off-main-actor store open (`L1`), split `AppStore.swift` + `LittleRhythmAppTests` (`L2`), remaining file budgets & `check.sh --all` (`L3`), docs consolidation & STRIDE threat model (`L4`), GitHub Issues/Milestones planning (`L5`), and Codemagic coverage summary (`L6`).
 3. **Post-Pilot Product Roadmap (`Founder Decision #16`, `#17`, `#19`, `#21`):** `"Zašto?"` age-range sheets (after pediatrician sign-off), `Uspomene`/photos, guardrailed sleep-record celebration, weekly card, CloudKit spike + ADR, `Mali Ritam Pro`, `ADR-028`/`ADR-029` AI Companion, 6.9" App Store screenshots, and Stage B legal/EU items.
 
