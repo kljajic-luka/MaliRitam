@@ -180,4 +180,37 @@ extension L10n {
     public func zajednoAlertDiaper(clock: String) -> String {
         pick("Pelena zabeležena u \(clock).", "Nappy logged at \(clock).")
     }
+
+    // MARK: - Opt-in Partner Alert Settings (PR C, FD #27 D5)
+
+    public var zajednoAlertsHeader: String {
+        pick("Tiha obaveštenja", "Quiet alerts")
+    }
+    public var zajednoAlertsSleepStartToggle: String {
+        pick("San je počeo", "Sleep started")
+    }
+    public var zajednoAlertsSleepEndToggle: String {
+        pick("San je završen", "Sleep ended")
+    }
+    public var zajednoAlertsFeedEndToggle: String {
+        pick("Hranjenje je završeno", "Feed ended")
+    }
+    public var zajednoAlertsDiaperToggle: String {
+        pick("Pelena je zabeležena", "Nappy logged")
+    }
+    public var zajednoAlertsFootnote: String {
+        pick(
+            "Opcionalno i tiho, bez zvuka i vibracije. Najbolji napor sistema — nije alat za nadzor.",
+            "Optional and quiet, with no sound or vibration. Best-effort by iOS — not a safety monitor."
+        )
+    }
+    public var zajednoAlertsDeniedNote: String {
+        pick(
+            "Obaveštenja su isključena u Podešavanjima iPhone-a.",
+            "Notifications are turned off in iPhone Settings."
+        )
+    }
+    public var zajednoOpenSystemSettingsAction: String {
+        pick("Otvori Podešavanja iPhone-a", "Open iPhone Settings")
+    }
 }

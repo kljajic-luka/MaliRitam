@@ -36,15 +36,37 @@ extension EventService {
         let danas = HomeDanasSummary.build(events: events, clock: clock, babyId: prefs.activeBabyId)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = clock.timeZone
+        let zajednoMetadata = await resolveZajednoWidgetMetadata(now: clock.now)
         let projection = WidgetProjectionStore.buildProjection(
             from: home,
             babyId: prefs.activeBabyId,
             locale: prefs.preferredLocale,
             now: clock.now,
             feedTimestampAnchor: prefs.feedTimestampAnchor,
-            today: WidgetProjectionToday(startUtc: calendar.startOfDay(for: clock.now), counts: danas.today)
+            today: WidgetProjectionToday(startUtc: calendar.startOfDay(for: clock.now), counts: danas.today),
+            zajednoSyncedAtUtc: zajednoMetadata.syncedAtUtc,
+            lastPartnerHugAtUtc: zajednoMetadata.lastPartnerHugAtUtc
         )
         try await widgetProjectionStore.write(projection)
+    }
+
+    private func resolveZajednoWidgetMetadata(
+        now: Date
+    ) async -> (syncedAtUtc: Date?, lastPartnerHugAtUtc: Date?) {
+        guard let sqliteStore = repository as? SQLiteEventStore else {
+            return (nil, nil)
+        }
+        let syncStore = ZajednoSyncStore(store: sqliteStore)
+        guard
+            let state = try? await syncStore.currentStateSnapshot(),
+            case .sharing(let summary) = state
+        else {
+            return (nil, nil)
+        }
+        let syncedAt = summary.lastSyncedAtUtc ?? now
+        let unseenHugs = (try? await syncStore.unseenHugs()) ?? []
+        let incomingHug = ZajednoPresentation.latestUnseenIncomingHug(hugs: unseenHugs, state: state)
+        return (syncedAt, incomingHug?.hug.sentAtUtc)
     }
 
     /// One widget pad tap: skips a likely repeat (no Undo on a widget), otherwise logs "now"

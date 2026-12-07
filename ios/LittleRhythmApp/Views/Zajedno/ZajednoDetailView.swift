@@ -7,6 +7,7 @@ public struct ZajednoDetailView: View {
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
     @FocusState private var isNameFieldFocused: Bool
     @State private var displayNameDraft: String = ""
     @State private var hasEditedName: Bool = false
@@ -63,7 +64,15 @@ public struct ZajednoDetailView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .onAppear { syncDraftFromStore(force: true) }
+        .onAppear {
+            syncDraftFromStore(force: true)
+            Task { await store.refreshZajednoNotificationPermission() }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                Task { await store.refreshZajednoNotificationPermission() }
+            }
+        }
         .onChange(of: zajedno.state) { _, _ in syncDraftFromStore(force: false) }
         .onChange(of: displayNameDraft) { _, _ in
             if isNameFieldFocused {
@@ -204,6 +213,7 @@ private extension ZajednoDetailView {
             .nurseryCard(palette: palette)
 
             displayNameCard(showsSaveButton: true)
+            ZajednoAlertsSection(store: store, palette: palette)
 
             Button {
                 Task { await store.openZajednoInviteSheet() }
@@ -243,6 +253,7 @@ private extension ZajednoDetailView {
                 palette: palette
             )
             displayNameCard(showsSaveButton: true)
+            ZajednoAlertsSection(store: store, palette: palette)
 
             Text(l10n.zajednoPrivacyReminder)
                 .calmCaption()

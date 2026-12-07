@@ -81,7 +81,9 @@ public actor WidgetProjectionStore {
         locale: AppLocale,
         now: Date,
         feedTimestampAnchor: FeedTimestampAnchor = .start,
-        today: WidgetProjectionToday? = nil
+        today: WidgetProjectionToday? = nil,
+        zajednoSyncedAtUtc: Date? = nil,
+        lastPartnerHugAtUtc: Date? = nil
     ) -> WidgetProjection {
         let sleepStart = home.lastCompletedSleep?.occurredAtUtc
         let sleepEnd: Date?
@@ -107,7 +109,9 @@ public actor WidgetProjectionStore {
             todayStartUtc: today?.startUtc,
             todayFeedCount: today?.counts.feedCount,
             todayDiaperCount: today?.counts.diaperCount,
-            todayCompletedSleepSeconds: today?.counts.totalSleepSeconds.map { Int($0.rounded()) }
+            todayCompletedSleepSeconds: today?.counts.totalSleepSeconds.map { Int($0.rounded()) },
+            zajednoSyncedAtUtc: zajednoSyncedAtUtc,
+            lastPartnerHugAtUtc: lastPartnerHugAtUtc
         )
     }
 }

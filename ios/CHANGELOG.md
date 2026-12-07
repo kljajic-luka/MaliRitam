@@ -13,6 +13,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Added the dormant private iCloud partner-sync foundation (Zajedno) with two-phone conflict merge rules and strict exclusion of Dnevna nega notes.
 - Added the Zajedno partner-sharing experience in Settings and Home: invite flow, caregiver display names, quiet author lines on shared entries, quiet one-tap hugs, timer-conflict notices, and stop-sharing that keeps all local records on both phones (PR B, FD #27).
 - New hedgehog art for the coming living-hedgehog update is in the app but not shown yet: a blanket cuddle, a heart hold, a tiny heart, a wake-and-stretch and a snuggle-into-the-blanket moment, and five widget pictures; the hedgehog art budget is now 12 MB (`ADR-034` amendment), and 14 unused older hedgehog pictures were removed.
+- Added Zajedno partner widget freshness ("Updated at HH:mm", start-time-only and neutral hedgehog after 30 minutes, heart and sleep hedgehog states) and opt-in quiet local alerts for partner sleep, feed, and nappy entries (all off by default) (PR C, FD #27).
 
 ### Changed
 - The hedgehog's living-mascot direction is set: the painted hedgehog moves like a puppet by day and lives in a small nest at night; using the Rive animation runtime is only proposed and waits for an audit (`FD #29`, `ADR-041`).
