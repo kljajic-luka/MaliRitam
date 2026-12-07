@@ -168,6 +168,74 @@ def test_release_sh_flow() -> None:
         assert obj_type == "tag", f"Expected annotated tag object, got {obj_type}"
 
 
+def test_check_sh_empty_swift_bash32() -> None:
+    """macOS Bash 3.2 set -u must not fail with CHANGED_SWIFT[@]: unbound variable on clean main."""
+    env = _clean_git_env()
+    check_sh_src = REPO_ROOT / "scripts/check.sh"
+    with tempfile.TemporaryDirectory() as tmpdir:
+        repo = Path(tmpdir) / "repo"
+        bin_dir = Path(tmpdir) / "bin"
+        bin_dir.mkdir(parents=True)
+        swift_stub = bin_dir / "swift"
+        swift_stub.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
+        os.chmod(swift_stub, 0o755)
+
+        (repo / "ios/LittleRhythmCore").mkdir(parents=True)
+        (repo / "scripts/hooks").mkdir(parents=True)
+        (repo / "scripts/ci").mkdir(parents=True)
+        shutil.copy2(check_sh_src, repo / "scripts/check.sh")
+        os.chmod(repo / "scripts/check.sh", 0o755)
+        shutil.copy2(RELEASE_SH, repo / "scripts/release.sh")
+        os.chmod(repo / "scripts/release.sh", 0o755)
+        (repo / ".gitignore").write_text("/.build/\n", encoding="utf-8")
+        (repo / ".swift-format").write_text("{}\n", encoding="utf-8")
+        (repo / "ios/project.yml").write_text(
+            'name: LittleRhythm\nsettings:\n  base:\n    MARKETING_VERSION: "1.0.0"\n',
+            encoding="utf-8",
+        )
+        (repo / "ios/CHANGELOG.md").write_text(
+            "# Changelog\n\n## [Unreleased]\n\n## [1.0.0-beta.1] - 2026-12-07\n### Added\n- Ready.\n",
+            encoding="utf-8",
+        )
+        for stub_rel in (
+            "scripts/lint-copy.py",
+            "scripts/check-docs-drift.py",
+            "scripts/hooks/test-hooks.py",
+            "scripts/ci/test-release-tools.py",
+            "scripts/check-site.py",
+        ):
+            stub = repo / stub_rel
+            stub.write_text("#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n", encoding="utf-8")
+            os.chmod(stub, 0o755)
+
+        subprocess.run(["git", "init", "-q"], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "config", "user.name", "Test User"], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "add", "."], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=repo, env=env, check=True)
+
+        bash_bin = "/bin/bash" if Path("/bin/bash").exists() else "bash"
+        run_env = {**env, "PATH": f"{bin_dir}:{env.get('PATH', '')}"}
+        for args in ([], ["--quiet"], ["--base", "HEAD"]):
+            res = subprocess.run(
+                [bash_bin, str(repo / "scripts/check.sh"), *args],
+                cwd=repo,
+                env=run_env,
+                text=True,
+                capture_output=True,
+            )
+            assert res.returncode == 0, f"check.sh {args} failed with empty CHANGED_SWIFT:\n{res.stdout}\n{res.stderr}"
+
+        rel_res = subprocess.run(
+            [bash_bin, str(repo / "scripts/release.sh"), "v1.0.0-beta.1"],
+            cwd=repo,
+            env=run_env,
+            text=True,
+            capture_output=True,
+        )
+        assert rel_res.returncode == 0, f"release.sh failed with empty CHANGED_SWIFT:\n{rel_res.stdout}\n{rel_res.stderr}"
+
+
 def _setup_curl_stub(bin_dir: Path, calls_log: Path, open_prs_json: str) -> None:
     curl_path = bin_dir / "curl"
     curl_path.write_text(
@@ -547,6 +615,7 @@ def main() -> int:
     test_xcode_pin_parity()
     test_docs_contract()
     test_release_sh_flow()
+    test_check_sh_empty_swift_bash32()
     test_codemagic_marker_contract()
     test_screenshots_recording_contract()
     test_mascot_memory_checker()
