@@ -13,12 +13,12 @@
 |---:|---|---|---|---|
 | **#162** | `feat/hedgehog-m1-core` | **Account B/A** *(Living hedgehog M1 Core · `FD #28`)* | Pure `RhythmDomain` breath/life/reaction engine + tests | Open on GitHub; review/Tier 3 before merge |
 | **#157** | `chore/gstack-governance-mechanics` | **Account C** *(Governance hooks/skills)* | Lane freeze hook, CSO security pass, CEO skill adjustments | Open on GitHub |
-| *(ready/merging)* | `ci/fix-check-sh-beta1-changelog` | **Account C** *(CI & Build #1 Release Alignment)* | Fix macOS Bash 3.2 `CHANGED_SWIFT[@]: unbound variable` in `scripts/check.sh` + regression test, align `ios/CHANGELOG.md` `## [1.0.0-beta.1] - 2026-12-07`, sync `READINESS.md`/`PROJECT_STATE.md`/`TASK_BOARD.md`/`HANDOFF.md` | Mac `./scripts/check.sh`, `./scripts/check.sh --quiet`, `audit_copy_and_release.sh` green; `0` Swift / `0` DDL; PO-approved squash-merge (`FD #20`) |
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#163** | *(squash)* | **Account C** *(CI & Build #1 Release Alignment)* | **MERGED (admin squash, `0` Swift / `0` DDL, PO-approved per `FD #20`)** — Fixed macOS Bash 3.2 `CHANGED_SWIFT[@]: unbound variable` in `scripts/check.sh`, added `test_check_sh_empty_swift_bash32()` covering `check.sh` & `release.sh`, aligned `ios/CHANGELOG.md` `## [1.0.0-beta.1] - 2026-12-07`, and synced `READINESS.md`/`PROJECT_STATE.md`/`TASK_BOARD.md`/`HANDOFF.md`. |
 | **#161** | `8b3b4cf` | **Account A** *(Lane 2 · Zajedno PR C + Build #1 docs sync · `FD #27`)* | **MERGED** — Sanitized Zajedno widget freshness (`Ažurirano u …`, `> 30 min` stale start-time-only + neutral hedgehog, heart/sleep poses), opt-in `.passive` partner alerts + Settings toggles, and Build #1 docs sync. |
 | **#160** | `1c3f611` | **Account C** *(Governance)* | **MERGED** — Added `docs/LESSONS.md` and lesson-capture rule in `AGENTS.md`. |
 | **#159** | `f108320` | **Account A** *(Home feed keyboard)* | **MERGED** — Streamlined Home feed keyboard behavior. |

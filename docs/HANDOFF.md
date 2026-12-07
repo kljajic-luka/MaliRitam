@@ -2,7 +2,7 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness](pilot/READINESS.md) · [Build #1 Release Runbook](../ios/QA_DEVICE_RUNBOOK.md)
 
-- **2026-12-07 · Account C (Antigravity, local Mac) · Fix macOS Bash 3.2 `scripts/check.sh` Empty-Array Bug & Align Build #1 (`1.0.0-beta.1`) Release Gate (`ci/fix-check-sh-beta1-changelog`, `0` Swift, `0` DDL):**
+- **2026-12-07 · Account C (Antigravity, local Mac) · Fix macOS Bash 3.2 `scripts/check.sh` Empty-Array Bug & Align Build #1 (`1.0.0-beta.1`) Release Gate (PR `#163`, `ci/fix-check-sh-beta1-changelog`, `0` Swift, `0` DDL):**
   - Branched cleanly from updated `origin/main` (`8b3b4cf`, where `#161` Zajedno PR C is merged) and reproduced the macOS `/bin/bash` (`3.2.57`) `set -u` failure on clean `main`: `./scripts/check.sh: line 54: CHANGED_SWIFT[@]: unbound variable`.
   - **`scripts/check.sh`:** Guarded the `[6/7]` changed-Swift loop with `[[ "$MODE" == "changed" && ${#CHANGED_SWIFT[@]} -gt 0 ]]` and `${CHANGED_SWIFT[@]+"${CHANGED_SWIFT[@]}"}` so empty `CHANGED_SWIFT` no longer aborts `./scripts/check.sh` or `./scripts/release.sh` under macOS Bash 3.2.
   - **`scripts/ci/test-release-tools.py`:** Added `test_check_sh_empty_swift_bash32()` executing real `scripts/check.sh` (default, `--quiet`, `--base HEAD`) and `scripts/release.sh v1.0.0-beta.1` under `/bin/bash` in a clean temp repo with 0 changed Swift files.
