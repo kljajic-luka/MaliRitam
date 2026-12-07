@@ -11,7 +11,7 @@
 
 | PR | Branch | Account / Lane | Scope | CI & Merge Status |
 |---:|---|---|---|---|
-| *(local)* | `test/verify-build1-core-and-app-tests` | **Account B** *(Build #1 Verification PR 1a · `VERIFY-BUILD1-001`)* | `LittleRhythmAppTests` target, `#if DEBUG` host-boot guard, DI seams across `AppStore`/`Intents`/`Diagnostics`/`Zajedno`/`LiveActivity`, and isolation smoke tests | Local checks + Simulator tests + Release audit passed; D4 review in progress (`hub-push-blocked` from worktree) |
+| *(local)* | `test/verify-build1-core-and-app-tests` | **Account B** *(Build #1 Verification PR 1a · `VERIFY-BUILD1-001`)* | `LittleRhythmAppTests` target, `#if DEBUG` host-boot guard, DI seams across `AppStore`/`Intents`/`Diagnostics`/`Zajedno`/`LiveActivity`, and isolation smoke tests | D4 **APPROVE WITH MINOR NOTES** (data-safety checklist PASS); local `./scripts/check.sh`, `LittleRhythmAppTests`, `BetaSynthetic`/`Release` audits & smoke UITest PASS (`hub-push-blocked` from worktree) |
 | **#162** | `feat/hedgehog-m1-core` | **Account B/A** *(Living hedgehog M1 Core · `FD #28`)* | Pure `RhythmDomain` breath/life/reaction engine + tests | Open on GitHub; review/Tier 3 before merge |
 | **#157** | `chore/gstack-governance-mechanics` | **Account C** *(Governance hooks/skills)* | Lane freeze hook, CSO security pass, CEO skill adjustments | Open on GitHub |
 
