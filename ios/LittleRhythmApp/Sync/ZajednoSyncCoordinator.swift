@@ -8,36 +8,56 @@ import CloudKit
 import UIKit
 #endif
 
+protocol ZajednoShareSyncing: Sendable {
+    #if canImport(CloudKit)
+    func acceptCloudKitShare(_ metadataBox: ZajednoUncheckedBox<CKShare.Metadata>) async throws
+    #endif
+    func handleRemotePushFetch() async -> Bool
+}
+
 /// Main-actor coordinator routing incoming CloudKit share acceptances and remote pushes
-/// to the active `ZajednoSyncEngineAdapter`, buffering cold-launch invites until storage connects.
+/// to the active `ZajednoShareSyncing` adapter, buffering cold-launch invites until storage connects.
 @MainActor
 public final class ZajednoSyncCoordinator {
     public static let shared = ZajednoSyncCoordinator()
 
-    #if canImport(CloudKit)
-    private var adapter: ZajednoSyncEngineAdapter?
-    private var pendingShareMetadata: CKShare.Metadata?
-    #endif
+    private var adapter: (any ZajednoShareSyncing)?
+    private var pendingShareAcceptance: (@Sendable (any ZajednoShareSyncing) async throws -> Void)?
+    private(set) var lastAcceptanceTask: Task<Void, Never>?
 
-    private init() {}
+    init() {}
 
-    #if canImport(CloudKit)
-    public func attach(adapter: ZajednoSyncEngineAdapter) {
+    func attach(adapter: any ZajednoShareSyncing) {
         self.adapter = adapter
-        guard let pending = pendingShareMetadata else { return }
-        pendingShareMetadata = nil
-        acceptShareMetadata(pending)
+        guard let pending = pendingShareAcceptance else { return }
+        pendingShareAcceptance = nil
+        dispatchShareAcceptance(pending, to: adapter)
     }
 
+    #if canImport(CloudKit)
     public func acceptShareMetadata(_ metadata: CKShare.Metadata) {
+        let box = ZajednoUncheckedBox(value: metadata)
+        acceptShare { syncAdapter in
+            try await syncAdapter.acceptCloudKitShare(box)
+        }
+    }
+    #endif
+
+    func acceptShare(_ operation: @escaping @Sendable (any ZajednoShareSyncing) async throws -> Void) {
         guard let adapter else {
-            pendingShareMetadata = metadata
+            pendingShareAcceptance = operation
             return
         }
-        let box = ZajednoUncheckedBox(value: metadata)
-        Task {
+        dispatchShareAcceptance(operation, to: adapter)
+    }
+
+    private func dispatchShareAcceptance(
+        _ operation: @escaping @Sendable (any ZajednoShareSyncing) async throws -> Void,
+        to adapter: any ZajednoShareSyncing
+    ) {
+        lastAcceptanceTask = Task {
             do {
-                try await adapter.acceptCloudKitShare(box)
+                try await operation(adapter)
                 ZajednoSyncLog.info("share_accepted")
             } catch {
                 ZajednoSyncLog.error("acceptShare", error: error)
@@ -53,6 +73,5 @@ public final class ZajednoSyncCoordinator {
         let didChange = await adapter.handleRemotePushFetch()
         return didChange ? .newData : .noData
     }
-    #endif
     #endif
 }

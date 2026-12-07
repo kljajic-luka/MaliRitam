@@ -35,8 +35,26 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
     private let stateLock = NSLock()
     private let archiveLock = NSLock()
     private var hasStarted = false
+    private let diagnosticsDirectoryURLProvider: @Sendable () throws -> URL
+    private let applyFileProtection: Bool
+    private let maxFileCount: Int
+    private let maxTotalBytes: Int
+    let customOSLogExcerptProvider: (@Sendable (Date) -> (lines: [String], errorNote: String?))?
 
-    private override init() {
+    init(
+        diagnosticsDirectoryURL: @escaping @Sendable () throws -> URL = {
+            try DatabaseLocator.defaultDiagnosticsDirectoryURL()
+        },
+        applyFileProtection: Bool = true,
+        maxFileCount: Int = DiagnosticsArchiveLimits.maxFileCount,
+        maxTotalBytes: Int = DiagnosticsArchiveLimits.maxTotalBytes,
+        osLogExcerptProvider: (@Sendable (Date) -> (lines: [String], errorNote: String?))? = nil
+    ) {
+        self.diagnosticsDirectoryURLProvider = diagnosticsDirectoryURL
+        self.applyFileProtection = applyFileProtection
+        self.maxFileCount = maxFileCount
+        self.maxTotalBytes = maxTotalBytes
+        self.customOSLogExcerptProvider = osLogExcerptProvider
         super.init()
     }
 
@@ -88,13 +106,15 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
         recordedAt: Date = Date()
     ) {
         do {
-            let dirURL = try DatabaseLocator.defaultDiagnosticsDirectoryURL()
+            let dirURL = try diagnosticsDirectoryURLProvider()
             _ = try archiveLock.withLock {
                 try DiagnosticsArchiveStore.persistPayload(
                     jsonData,
                     in: dirURL,
                     now: recordedAt,
-                    applyFileProtection: true
+                    applyFileProtection: applyFileProtection,
+                    maxFileCount: maxFileCount,
+                    maxTotalBytes: maxTotalBytes
                 )
             }
         } catch {
@@ -103,7 +123,7 @@ public final class DiagnosticsManager: NSObject, @unchecked Sendable {
     }
 
     public nonisolated func loadPersistedMetricKitSummaries() -> [MetricKitDiagnosticSummary] {
-        guard let dirURL = try? DatabaseLocator.defaultDiagnosticsDirectoryURL() else {
+        guard let dirURL = try? diagnosticsDirectoryURLProvider() else {
             return []
         }
         let payloads = archiveLock.withLock {

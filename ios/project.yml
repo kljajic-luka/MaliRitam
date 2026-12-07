@@ -124,6 +124,21 @@ targets:
       - package: LittleRhythmCore
         product: RhythmSharedBridge
 
+  LittleRhythmAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: LittleRhythmAppTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(LR_APPTESTS_BUNDLE_ID)"
+        PRODUCT_NAME: "$(TARGET_NAME)"
+        GENERATE_INFOPLIST_FILE: true
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/LittleRhythmApp.app/LittleRhythmApp"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: LittleRhythmApp
+
   LittleRhythmUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -143,12 +158,15 @@ schemes:
     build:
       targets:
         LittleRhythmApp: all
+        LittleRhythmAppTests: [test]
         LittleRhythmUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
+        - name: LittleRhythmAppTests
+          parallelizable: false
         - name: LittleRhythmUITests
           parallelizable: false
     profile:

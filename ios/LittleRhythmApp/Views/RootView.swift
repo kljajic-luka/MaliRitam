@@ -77,6 +77,9 @@ public struct RootView: View {
         .onAppear { syncUnforcedSystemScheme(systemColorScheme) }
         .onChange(of: systemColorScheme) { _, next in syncUnforcedSystemScheme(next) }
         .task {
+            #if DEBUG
+            if AppStore.isRunningInXCTestHost { return }
+            #endif
             NurseryHaptics.shared.configure(clock: store.clock)
             await store.bootstrap()
             await store.startZajednoObservation()
@@ -88,6 +91,9 @@ public struct RootView: View {
             isRhythmSegmentsSheetPresented = false
         }
         .onChange(of: scenePhase) { _, newPhase in
+            #if DEBUG
+            if AppStore.isRunningInXCTestHost { return }
+            #endif
             store.isPrivacyShieldActive = (newPhase != .active)
             if newPhase == .active {
                 syncUnforcedSystemScheme(systemColorScheme)
@@ -110,6 +116,9 @@ public struct RootView: View {
         .onChange(of: store.selectedTab) { _, nextTab in store.recordTabVisit(nextTab) }
         .onChange(of: activeUtilitySheet) { _, nextSheet in store.recordUtilitySheetVisit(nextSheet) }
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
+            #if DEBUG
+            if AppStore.isRunningInXCTestHost { return }
+            #endif
             Task { await store.reloadAll() }
         }
         .sheet(item: $activeCaptureSheet) { sheet in

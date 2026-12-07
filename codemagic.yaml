@@ -39,7 +39,7 @@ workflows:
             CHANGED="$(git diff --name-only "$BASE_SHA" HEAD || true)"
             echo "Changed files since ${BASE_SHA:0:7}:"
             echo "$CHANGED"
-            if [[ -n "$CHANGED" ]] && ! echo "$CHANGED" | grep -qE '(^ios/(LittleRhythmCore|LittleRhythmApp|LittleRhythmWidgets|LittleRhythmUITests|Config|scripts|project\.yml|PrivacyInfo\.xcprivacy|\.swiftlint.*\.yml)|\.swift$|^codemagic\.yaml$|^scripts/gen-xcodeproj\.sh$|^scripts/lint-copy\.py$|^\.swift-format$)'; then
+            if [[ -n "$CHANGED" ]] && ! echo "$CHANGED" | grep -qE '(^ios/(LittleRhythmCore|LittleRhythmApp|LittleRhythmAppTests|LittleRhythmWidgets|LittleRhythmUITests|Config|scripts|project\.yml|PrivacyInfo\.xcprivacy|\.swiftlint.*\.yml)|\.swift$|^codemagic\.yaml$|^scripts/gen-xcodeproj\.sh$|^scripts/lint-copy\.py$|^\.swift-format$)'; then
               SKIP_IOS_CHECK=1
               echo "Docs/site-only PR detected — reporting success without running Xcode/Swift checks."
             fi
@@ -130,6 +130,42 @@ workflows:
           if [[ ${#STRICT_SWIFT[@]} -eq 0 && ${#LEGACY_SWIFT[@]} -eq 0 ]]; then
             echo "No changed Swift files to lint."
           fi
+      - name: Run LittleRhythmAppTests on iPhone Simulator
+        script: |
+          set -euo pipefail
+          source scripts/ci/cm_step_log.sh "Run LittleRhythmAppTests on iPhone Simulator"
+          source /tmp/lr_pr_scope.env
+          if [[ "${SKIP_IOS_CHECK:-0}" == "1" ]]; then
+            echo "Skipped (docs/site-only PR)."
+            exit 0
+          fi
+          SIMULATOR="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime in reversed(devices) if ".iOS-" in runtime
+                     for d in devices[runtime] if d["name"].startswith("iPhone")))
+          ')"
+          xcrun simctl bootstatus "$SIMULATOR" -b
+          RESULT="/tmp/LittleRhythm-AppTests.xcresult"
+          rm -rf "$RESULT"
+          if ! xcodebuild test \
+            -project ios/LittleRhythm.xcodeproj \
+            -scheme LittleRhythmApp \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR" \
+            -only-testing:LittleRhythmAppTests \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RESULT" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO; then
+            if [[ -d "$RESULT" ]]; then
+              xcrun xcresulttool get test-results summary --path "$RESULT" | python3 -c '
+          import json, sys
+          for issue in json.load(sys.stdin).get("testFailures", []):
+              print("error: {}: {}".format(issue.get("testIdentifierString", "AppTests"), issue.get("failureText", "")))
+          ' || true
+            fi
+            exit 1
+          fi
       - name: Audit Build #1 screens on iPhone Simulator
         script: |
           set -euo pipefail
@@ -208,6 +244,7 @@ workflows:
           fi
           printf '%s\n' "${CM_COMMIT:-passed}" > "${LR_CI_LOG_DIR}/PASSED"
     artifacts:
+      - /tmp/LittleRhythm-AppTests.xcresult
       - /tmp/LittleRhythm-R9-*.xcresult
     publishing:
       scripts:

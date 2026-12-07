@@ -14,7 +14,13 @@ public struct LittleRhythmApp: App {
     @State private var store = AppStore.makePersistentStore()
 
     public init() {
+        #if DEBUG
+        if !AppStore.isRunningInXCTestHost {
+            DiagnosticsManager.shared.start()
+        }
+        #else
         DiagnosticsManager.shared.start()
+        #endif
         Self.configureNavigationBarAppearance()
         Self.configureSegmentedControlAppearance()
     }

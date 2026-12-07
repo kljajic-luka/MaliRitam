@@ -11,8 +11,28 @@ import ActivityKit
 public final class SleepLiveActivityController {
     private var calmFinalTransitionTask: Task<Void, Never>?
     private var syncGeneration: UInt64 = 0
+    #if canImport(ActivityKit) && os(iOS)
+    private let client: any LiveActivityClient<SleepActivityAttributes>
+    #endif
+    private let sleep: @Sendable (Duration) async throws -> Void
 
-    public init() {}
+    #if canImport(ActivityKit) && os(iOS)
+    init(
+        client: (any LiveActivityClient<SleepActivityAttributes>)? = nil,
+        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    ) {
+        self.client = client ?? SystemLiveActivityClient<SleepActivityAttributes>()
+        self.sleep = sleep
+    }
+
+    public convenience init() {
+        self.init(client: nil)
+    }
+    #else
+    public init() {
+        self.sleep = { try await Task.sleep(for: $0) }
+    }
+    #endif
 
     public func sync(
         activeSleep: ActiveSleepDraft?, preferences: UserPreferences, timeZone: TimeZone,
@@ -25,7 +45,7 @@ public final class SleepLiveActivityController {
 
         #if canImport(ActivityKit) && os(iOS)
         guard preferences.sleepLiveActivityEnabled, let draft = activeSleep,
-            ActivityAuthorizationInfo().areActivitiesEnabled
+            client.areActivitiesEnabled
         else {
             await endAll()
             return
@@ -43,7 +63,7 @@ public final class SleepLiveActivityController {
         )
         guard syncGeneration == generation else { return }
         if !matched {
-            _ = try? Activity.request(
+            _ = try? client.request(
                 attributes: SleepActivityAttributes(draftId: draft.id), content: content, pushType: nil
             )
         }
@@ -60,7 +80,7 @@ public final class SleepLiveActivityController {
         calmFinalTransitionTask?.cancel()
         calmFinalTransitionTask = nil
         #if canImport(ActivityKit) && os(iOS)
-        for activity in Activity<SleepActivityAttributes>.activities {
+        for activity in client.activities {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
         #endif
@@ -72,17 +92,15 @@ public final class SleepLiveActivityController {
         content: ActivityContent<SleepActivityAttributes.ContentState>
     ) async -> Bool {
         var matched = false
-        for activity in Activity<SleepActivityAttributes>.activities {
+        for activity in client.activities {
             guard syncGeneration == generation else { return true }
-            if activity.activityState == .dismissed { continue }
+            if activity.lifecycleState == .dismissed { continue }
             guard activity.attributes.draftId == draftId, !matched else {
                 await activity.end(nil, dismissalPolicy: .immediate)
                 continue
             }
-            switch activity.activityState {
-            // `.pending` (iOS 27 SDK, ADR-038): requested but not yet shown; keep it and send the latest state,
-            // exactly as the `@unknown default` branch did before Xcode 27.2.
-            case .active, .stale, .pending:
+            switch activity.lifecycleState {
+            case .active, .stale, .pending, .unknown:
                 matched = true
                 await activity.update(content)
             case .ended where phase == .calmFinal:
@@ -91,9 +109,6 @@ public final class SleepLiveActivityController {
                 await activity.end(nil, dismissalPolicy: .immediate)
             case .dismissed:
                 continue
-            @unknown default:
-                matched = true
-                await activity.update(content)
             }
         }
         return matched
@@ -104,15 +119,16 @@ public final class SleepLiveActivityController {
         baseState: SleepActivityAttributes.ContentState, delaySeconds: TimeInterval
     ) {
         calmFinalTransitionTask?.cancel()
+        let sleepFn = sleep
         calmFinalTransitionTask = Task { @MainActor [weak self] in
-            if delaySeconds > 0 { try? await Task.sleep(for: .seconds(delaySeconds)) }
+            if delaySeconds > 0 { try? await sleepFn(.seconds(delaySeconds)) }
             guard !Task.isCancelled, let self, self.syncGeneration == generation else { return }
             var finalState = baseState
             finalState.phase = .calmFinal
             let finalContent = ActivityContent(state: finalState, staleDate: nil)
-            for activity in Activity<SleepActivityAttributes>.activities
+            for activity in self.client.activities
             where activity.attributes.draftId == draftId
-                && (activity.activityState == .active || activity.activityState == .stale)
+                && (activity.lifecycleState == .active || activity.lifecycleState == .stale)
             {
                 guard self.syncGeneration == generation else { return }
                 await activity.update(finalContent)

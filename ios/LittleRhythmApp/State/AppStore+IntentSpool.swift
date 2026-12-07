@@ -6,7 +6,32 @@ import UIKit
 #endif
 
 extension AppStore {
+    #if DEBUG
+    static var isRunningInXCTestHost: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            && NSClassFromString("XCTestCase") != nil
+    }
+    #endif
+
+    static func defaultProtectedDataAvailable() -> Bool {
+        #if canImport(UIKit) && os(iOS)
+        return UIApplication.shared.isProtectedDataAvailable
+        #else
+        return true
+        #endif
+    }
+
     static func buildPersistentOrDeferredStore() -> AppStore {
+        #if DEBUG
+        if isRunningInXCTestHost {
+            return makeDisconnectedStore(
+                clock: SystemClock(),
+                pendingDatabaseURL: nil,
+                connectionState: .unavailable,
+                observeUnlockNotifications: false
+            )
+        }
+        #endif
         let clock = resolveLaunchClock()
         guard let dbURL = try? DatabaseLocator.defaultDatabaseURL() else {
             return makeDisconnectedStore(clock: clock, pendingDatabaseURL: nil, connectionState: .unavailable)
@@ -49,7 +74,7 @@ extension AppStore {
     }
 
     func isProtectedDatabaseAvailableOnCurrentPlatform() -> Bool {
-        Self.isProtectedDataCurrentlyAccessible()
+        protectedDataAvailableProvider()
     }
 
     @discardableResult
@@ -66,20 +91,15 @@ extension AppStore {
 
     @discardableResult
     func reconnectPersistentStoreIfNeeded(allowWhenUnavailable: Bool = false) async -> Bool {
-        guard storageConnectionState != .persistent else {
-            return false
-        }
-        if storageConnectionState.isUnavailable && !allowWhenUnavailable {
-            return false
-        }
-        guard Self.isProtectedDataCurrentlyAccessible() else {
-            return false
-        }
+        guard storageConnectionState != .persistent,
+            !storageConnectionState.isUnavailable || allowWhenUnavailable,
+            protectedDataAvailableProvider()
+        else { return false }
 
         let targetURL: URL
         if let pending = pendingPersistentDatabaseURL {
             targetURL = pending
-        } else if let resolved = try? DatabaseLocator.defaultDatabaseURL() {
+        } else if let resolved = try? persistentDatabaseURLProvider() {
             pendingPersistentDatabaseURL = resolved
             targetURL = resolved
         } else {
@@ -88,7 +108,11 @@ extension AppStore {
         }
 
         do {
-            let components = try Self.makeOnDiskComponents(databaseURL: targetURL, clock: clock)
+            let components = try Self.makeOnDiskComponents(
+                databaseURL: targetURL, clock: clock,
+                widgetProjectionStore: widgetProjectionStore,
+                isIsolatedTestStore: isIsolatedTestStore
+            )
             service = components.service
             careService = components.careService
             repository = components.repository
@@ -102,7 +126,7 @@ extension AppStore {
         } catch {
             let nextState = StorageConnectionState.resolveLaunchState(
                 hasDatabaseURL: true,
-                isProtectedDataAvailable: Self.isProtectedDataCurrentlyAccessible(),
+                isProtectedDataAvailable: protectedDataAvailableProvider(),
                 openError: error
             )
             if nextState.isUnavailable || allowWhenUnavailable {
@@ -119,7 +143,7 @@ extension AppStore {
     func replayPendingIntentSpoolIfAvailable() async {
         guard canPersistUserWrites,
             pendingPersistentDatabaseURL == nil,
-            Self.isProtectedDataCurrentlyAccessible()
+            protectedDataAvailableProvider()
         else {
             return
         }
@@ -191,11 +215,7 @@ extension AppStore {
     }
 
     private static func isProtectedDataCurrentlyAccessible() -> Bool {
-        #if canImport(UIKit) && os(iOS)
-        return UIApplication.shared.isProtectedDataAvailable
-        #else
-        return true
-        #endif
+        defaultProtectedDataAvailable()
     }
 
     private struct OnDiskComponents {
@@ -206,16 +226,22 @@ extension AppStore {
 
     private static func makeOnDiskComponents(
         databaseURL: URL,
-        clock: any Clock
+        clock: any Clock,
+        widgetProjectionStore: WidgetProjectionStore = WidgetProjectionStore(),
+        isIsolatedTestStore: Bool = false
     ) throws -> OnDiskComponents {
-        let repository = try SQLiteEventStore(databaseURL: databaseURL)
+        let exclude = isIsolatedTestStore || DeviceBackupFileRole.primaryDatabase.isExcludedFromBackup
+        let repository = try SQLiteEventStore(
+            databaseURL: databaseURL,
+            applyFileProtection: !isIsolatedTestStore,
+            excludeFromBackup: exclude
+        )
         let spoolURL = DatabaseLocator.pendingIntentSpoolURL(forDatabaseURL: databaseURL)
         let spool = PendingIntentSpool.shared(for: spoolURL)
-        let widgetStore = WidgetProjectionStore()
         let service = EventService(
             repository: repository,
             clock: clock,
-            widgetProjectionStore: widgetStore,
+            widgetProjectionStore: widgetProjectionStore,
             intentSpool: spool
         )
         let careService = CareTherapyService(
@@ -229,7 +255,8 @@ extension AppStore {
     private static func makeDisconnectedStore(
         clock: any Clock,
         pendingDatabaseURL: URL?,
-        connectionState: StorageConnectionState
+        connectionState: StorageConnectionState,
+        observeUnlockNotifications: Bool = true
     ) -> AppStore {
         let placeholderRepo: any EventRepository & CareRepository = InMemoryFallbackRepository()
         let service = EventService(repository: placeholderRepo, clock: clock)
@@ -243,10 +270,12 @@ extension AppStore {
             careService: careService,
             repository: nil,
             clock: clock,
-            storageConnectionState: connectionState
+            storageConnectionState: connectionState,
+            pendingPersistentDatabaseURL: pendingDatabaseURL
         )
-        store.pendingPersistentDatabaseURL = pendingDatabaseURL
-        store.startProtectedDataUnlockMonitor()
+        if observeUnlockNotifications {
+            store.startProtectedDataUnlockMonitor()
+        }
         return store
     }
 }

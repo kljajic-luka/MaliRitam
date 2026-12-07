@@ -87,7 +87,7 @@ jobs:
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
           fi
 
-          if echo "$CHANGED" | grep -qE '^(ios/(LittleRhythmCore|LittleRhythmApp|LittleRhythmWidgets|LittleRhythmUITests|LittleRhythm\.xcodeproj|Config|scripts|project\.yml|PrivacyInfo\.xcprivacy|\.swiftlint\.yml|\.outskirts\.yml)|\.swift-format|scripts/|\.github/workflows/ios-ci\.yml)'; then
+          if echo "$CHANGED" | grep -qE '^(ios/(LittleRhythmCore|LittleRhythmApp|LittleRhythmAppTests|LittleRhythmWidgets|LittleRhythmUITests|LittleRhythm\.xcodeproj|Config|scripts|project\.yml|PrivacyInfo\.xcprivacy|\.swiftlint\.yml|\.outskirts\.yml)|\.swift-format|scripts/|\.github/workflows/ios-ci\.yml)'; then
             echo "ios_changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "ios_changed=false" >> "$GITHUB_OUTPUT"

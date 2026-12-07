@@ -22,6 +22,9 @@ extension DiagnosticsManager {
     public nonisolated func readRecentOSLogExcerpt(
         now: Date = Date()
     ) -> (lines: [String], errorNote: String?) {
+        if let customOSLogExcerptProvider {
+            return customOSLogExcerptProvider(now)
+        }
         #if canImport(OSLog)
         do {
             let store = try OSLogStore(scope: .currentProcessIdentifier)
@@ -65,7 +68,8 @@ extension DiagnosticsManager {
         schemaVersion: Int?,
         activeEventsCount: Int,
         activeCareItemsCount: Int,
-        activeCareEntriesCount: Int
+        activeCareEntriesCount: Int,
+        now: Date = Date()
     ) -> String {
         let snapshot = makeSnapshot(
             preferences: preferences,
@@ -74,7 +78,7 @@ extension DiagnosticsManager {
             activeCareItemsCount: activeCareItemsCount,
             activeCareEntriesCount: activeCareEntriesCount
         )
-        return assembleDiagnosticBundle(snapshot: snapshot, includeOSLog: true)
+        return assembleDiagnosticBundle(snapshot: snapshot, includeOSLog: true, now: now)
     }
 
     @MainActor
@@ -83,7 +87,8 @@ extension DiagnosticsManager {
         repository: (any EventRepository)?,
         activeEventsCount: Int,
         activeCareItemsCount: Int,
-        activeCareEntriesCount: Int
+        activeCareEntriesCount: Int,
+        now: Date = Date()
     ) async -> String {
         let queriedVersion = try? await repository?.schemaVersion()
         return await prepareZeroPIIDiagnosticBundle(
@@ -91,7 +96,8 @@ extension DiagnosticsManager {
             schemaVersion: queriedVersion,
             activeEventsCount: activeEventsCount,
             activeCareItemsCount: activeCareItemsCount,
-            activeCareEntriesCount: activeCareEntriesCount
+            activeCareEntriesCount: activeCareEntriesCount,
+            now: now
         )
     }
 
@@ -101,7 +107,8 @@ extension DiagnosticsManager {
         schemaVersion: Int?,
         activeEventsCount: Int,
         activeCareItemsCount: Int,
-        activeCareEntriesCount: Int
+        activeCareEntriesCount: Int,
+        now: Date = Date()
     ) async -> String {
         let snapshot = makeSnapshot(
             preferences: preferences,
@@ -111,7 +118,7 @@ extension DiagnosticsManager {
             activeCareEntriesCount: activeCareEntriesCount
         )
         return await Task.detached(priority: .utility) {
-            self.assembleDiagnosticBundle(snapshot: snapshot, includeOSLog: true)
+            self.assembleDiagnosticBundle(snapshot: snapshot, includeOSLog: true, now: now)
         }.value
     }
 
@@ -148,7 +155,8 @@ extension DiagnosticsManager {
 
     private nonisolated func assembleDiagnosticBundle(
         snapshot: DiagnosticSystemSnapshot,
-        includeOSLog: Bool
+        includeOSLog: Bool,
+        now: Date = Date()
     ) -> String {
         let prefs = snapshot.preferences
         let privacyNote =
@@ -182,7 +190,7 @@ extension DiagnosticsManager {
         lines.append(contentsOf: MetricKitDiagnosticParser.formatSummariesSection(metricKitSummaries))
 
         if includeOSLog {
-            let excerpt = readRecentOSLogExcerpt()
+            let excerpt = readRecentOSLogExcerpt(now: now)
             let cap = DiagnosticsArchiveLimits.maxLogLines
             if let errorNote = excerpt.errorNote {
                 lines.append("logs_24h: \(errorNote) (subsystem=\(Self.subsystem), max=\(cap))")

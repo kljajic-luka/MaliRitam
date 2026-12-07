@@ -3,6 +3,7 @@
 LR_APP_BUNDLE_ID = com.kljaja.littlerhythm.beta
 LR_WIDGETS_BUNDLE_ID = com.kljaja.littlerhythm.beta.widgets
 LR_UITESTS_BUNDLE_ID = com.kljaja.littlerhythm.beta.uitests
+LR_APPTESTS_BUNDLE_ID = com.kljaja.littlerhythm.beta.tests
 LR_APP_GROUP_ID = group.com.kljaja.littlerhythm.beta
 LR_ICLOUD_CONTAINER_ID = iCloud.com.kljaja.littlerhythm.beta
 LR_APS_ENVIRONMENT = production

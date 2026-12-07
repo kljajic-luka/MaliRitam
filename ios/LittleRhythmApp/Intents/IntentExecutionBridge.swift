@@ -21,7 +21,31 @@ enum IntentExecutionBridge {
         let repository: SQLiteEventStore
         let service: EventService
         let spool: PendingIntentSpool
-        let clock: SystemClock
+        let clock: any Clock
+    }
+
+    struct Environment: Sendable {
+        let isProtectedDataAvailable: @Sendable () async -> Bool
+        let makeSpool: @Sendable () throws -> PendingIntentSpool
+        let makeContext: @Sendable () throws -> StorageContext
+        let makeClock: @Sendable () -> any Clock
+        let widgetProjectionStore: @Sendable () -> WidgetProjectionStore
+        let notifyMutationAndSyncLiveActivity: @MainActor @Sendable (EventService) async -> Void
+        let reloadWidgetsAndNotifyStore: @Sendable () async -> Void
+
+        static let live = Environment(
+            isProtectedDataAvailable: { await IntentExecutionBridge.isProtectedDataAvailable() },
+            makeSpool: { try IntentExecutionBridge.makeSpool() },
+            makeContext: { try IntentExecutionBridge.makeContext() },
+            makeClock: { SystemClock() },
+            widgetProjectionStore: { WidgetProjectionStore() },
+            notifyMutationAndSyncLiveActivity: { service in
+                await IntentExecutionBridge.notifyMutationAndSyncLiveActivity(using: service)
+            },
+            reloadWidgetsAndNotifyStore: {
+                await IntentExecutionBridge.reloadWidgetsAndNotifyStore()
+            }
+        )
     }
 
     static func isProtectedDataAvailable() async -> Bool {
@@ -63,9 +87,10 @@ enum IntentExecutionBridge {
         breastSide: BreastSide? = nil,
         feedMethod: FeedMethod? = nil,
         diaperType: DiaperType? = nil,
+        environment: Environment = .live,
         commit: @Sendable (StorageContext) async throws -> Value
     ) async throws -> PendingIntentOutcome<Value> {
-        let clock = SystemClock()
+        let clock = environment.makeClock()
         let operation = PendingIntentOp(
             kind: kind,
             queuedAtUtc: clock.now,
@@ -75,15 +100,15 @@ enum IntentExecutionBridge {
             feedMethod: feedMethod,
             diaperType: diaperType
         )
-        let spool = try makeSpool()
+        let spool = try environment.makeSpool()
 
         do {
             let outcome = try await PendingIntentDispatcher.executeOrSpool(
                 operation: operation,
-                isProtectedDataAvailable: { await isProtectedDataAvailable() },
+                isProtectedDataAvailable: environment.isProtectedDataAvailable,
                 spool: spool,
                 commit: {
-                    let context = try makeContext()
+                    let context = try environment.makeContext()
                     _ = try await context.service.replayPendingIntentSpool()
                     return try await commit(context)
                 }
@@ -102,8 +127,8 @@ enum IntentExecutionBridge {
         }
     }
 
-    static func fallbackLocale() async -> AppLocale {
-        if let projection = try? await WidgetProjectionStore().read() {
+    static func fallbackLocale(environment: Environment = .live) async -> AppLocale {
+        if let projection = try? await environment.widgetProjectionStore().read() {
             return projection.locale
         }
         return .srLatn

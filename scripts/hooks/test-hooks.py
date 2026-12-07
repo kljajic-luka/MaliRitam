@@ -272,11 +272,18 @@ def test_static_sensors() -> int:
     lint_copy = load_module("lint_copy", "scripts/lint-copy.py")
     docs_drift = load_module("check_docs_drift", "scripts/check-docs-drift.py")
 
-    # 1. Apple 5.1.3(ii) CloudKit (allowed in ios/LittleRhythmApp/Sync/ only) / NSUbiquitousKeyValueStore sensor
+    # 1. Apple 5.1.3(ii) CloudKit (allowed in Sync/ and LittleRhythmAppTests/ only) / NSUbiquitousKeyValueStore sensor
     assert lint_copy.check_cloudkit_v1_source("import CloudKit\n", "ios/Foo.swift")
+    assert lint_copy.check_cloudkit_v1_source("import CloudKit\n", "ios/LittleRhythmApp/Views/HomeView.swift")
     assert lint_copy.check_cloudkit_v1_source("import CloudKit\n", "ios/LittleRhythmWidgets/Widget.swift")
+    assert lint_copy.check_cloudkit_v1_source(
+        "import CloudKit\n", "ios/LittleRhythmCore/Sources/RhythmDomain/Foo.swift"
+    )
     assert not lint_copy.check_cloudkit_v1_source(
         "import CloudKit\n", "ios/LittleRhythmApp/Sync/ZajednoAdapter.swift"
+    )
+    assert not lint_copy.check_cloudkit_v1_source(
+        "import CloudKit\n", "ios/LittleRhythmAppTests/ZajednoCodecTests.swift"
     )
     assert lint_copy.check_cloudkit_v1_source("let s = NSUbiquitousKeyValueStore.default\n", "ios/Foo.swift")
     assert lint_copy.check_cloudkit_v1_source(

@@ -126,6 +126,11 @@ public final class AppStore {
 
     @ObservationIgnored var zajednoRuntime: ZajednoAppRuntime? = nil
     @ObservationIgnored var isReloadingFromZajednoRemote = false
+    @ObservationIgnored let widgetProjectionStore: WidgetProjectionStore
+    @ObservationIgnored let protectedDataAvailableProvider: @MainActor @Sendable () -> Bool
+    @ObservationIgnored let persistentDatabaseURLProvider: @Sendable () throws -> URL
+    @ObservationIgnored let reloadWidgetTimelinesAction: @MainActor @Sendable () -> Void
+    @ObservationIgnored let isIsolatedTestStore: Bool
 
     private var momNoteIndex: Int = 0
     private var undoDismissTask: Task<Void, Never>?
@@ -139,7 +144,13 @@ public final class AppStore {
         haptics: NurseryHaptics? = nil,
         liveActivity: SleepLiveActivityController? = nil,
         feedLiveActivity: FeedLiveActivityController? = nil,
-        storageConnectionState: StorageConnectionState = .persistent
+        storageConnectionState: StorageConnectionState = .persistent,
+        pendingPersistentDatabaseURL: URL? = nil,
+        widgetProjectionStore: WidgetProjectionStore = WidgetProjectionStore(),
+        protectedDataAvailable: (@MainActor @Sendable () -> Bool)? = nil,
+        databaseURLProvider: (@Sendable () throws -> URL)? = nil,
+        widgetTimelineReloader: (@MainActor @Sendable () -> Void)? = nil,
+        isIsolatedTestStore: Bool = false
     ) {
         self.service = service
         self.careService = careService
@@ -149,6 +160,12 @@ public final class AppStore {
         self.liveActivity = liveActivity ?? SleepLiveActivityController()
         self.feedLiveActivity = feedLiveActivity ?? FeedLiveActivityController()
         self.storageConnectionState = storageConnectionState
+        self.pendingPersistentDatabaseURL = pendingPersistentDatabaseURL
+        self.widgetProjectionStore = widgetProjectionStore
+        self.protectedDataAvailableProvider = protectedDataAvailable ?? { Self.defaultProtectedDataAvailable() }
+        self.persistentDatabaseURLProvider = databaseURLProvider ?? { try DatabaseLocator.defaultDatabaseURL() }
+        self.reloadWidgetTimelinesAction = widgetTimelineReloader ?? { Self.defaultReloadWidgetTimelines() }
+        self.isIsolatedTestStore = isIsolatedTestStore
 
         let now = clock.now
         self.preferences = UserPreferences()
@@ -193,6 +210,13 @@ public final class AppStore {
         )
         self.checkup24h = CheckupSnapshot(range: .last24Hours, groups: [], totalRecordedCount: 0)
         self.checkup3d = CheckupSnapshot(range: .lastThreeLocalDates, groups: [], totalRecordedCount: 0)
+    }
+
+    @MainActor
+    private static func defaultReloadWidgetTimelines() {
+        #if canImport(WidgetKit) && os(iOS)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
 
     public static func makePersistentStore() -> AppStore {
@@ -444,9 +468,7 @@ public final class AppStore {
                 monotonic: monotonicSample
             )
 
-            #if canImport(WidgetKit) && os(iOS)
-            WidgetCenter.shared.reloadAllTimelines()
-            #endif
+            reloadWidgetTimelinesAction()
             notifyZajednoLocalMutationIfActive()
 
             if !isBootstrapped {
@@ -1324,7 +1346,7 @@ public final class AppStore {
                 preview,
                 mode: mode,
                 to: repository,
-                widgetProjectionStore: WidgetProjectionStore()
+                widgetProjectionStore: widgetProjectionStore
             )
             DiagnosticsManager.shared.backup.info(
                 "JSON backup restored events=\(result.restoredEvents, privacy: .private) careItems=\(result.restoredCareItems, privacy: .private) careEntries=\(result.restoredCareEntries, privacy: .private)"

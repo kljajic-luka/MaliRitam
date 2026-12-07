@@ -99,9 +99,14 @@ enum LedgerWidgetIntentRunner {
     /// Feed / diaper pad: the 60 s repeat check and the write run as one step behind a
     /// process-wide gate, so a fast double tap can never log twice. A spooled (locked-device)
     /// tap is replayed without the check; Home Screen taps are unlocked, so this is rare.
-    static func quickLog(_ kind: WidgetQuickLogKind, spoolKind: PendingIntentOperationKind) async throws {
-        try await run(kind: spoolKind) { context in
-            let outcome = try await WidgetQuickLogGate.shared.run {
+    static func quickLog(
+        _ kind: WidgetQuickLogKind,
+        spoolKind: PendingIntentOperationKind,
+        environment: IntentExecutionBridge.Environment = .live,
+        gate: WidgetQuickLogGate = .shared
+    ) async throws {
+        try await run(kind: spoolKind, environment: environment) { context in
+            let outcome = try await gate.run {
                 try await context.service.widgetQuickLog(kind)
             }
             if outcome == .skippedRepeat {
@@ -115,14 +120,15 @@ enum LedgerWidgetIntentRunner {
     /// Commits (or durably spools) one widget write, then refreshes Live Activities, widgets and Home.
     static func run(
         kind: PendingIntentOperationKind,
+        environment: IntentExecutionBridge.Environment = .live,
         commit: @escaping @Sendable (IntentExecutionBridge.StorageContext) async throws -> Void
     ) async throws {
-        let outcome = try await IntentExecutionBridge.executeOrSpool(kind: kind) { context in
+        let outcome = try await IntentExecutionBridge.executeOrSpool(kind: kind, environment: environment) { context in
             try await commit(context)
-            await IntentExecutionBridge.notifyMutationAndSyncLiveActivity(using: context.service)
+            await environment.notifyMutationAndSyncLiveActivity(context.service)
         }
         if case .spooled = outcome {
-            await IntentExecutionBridge.reloadWidgetsAndNotifyStore()
+            await environment.reloadWidgetsAndNotifyStore()
         }
     }
 }

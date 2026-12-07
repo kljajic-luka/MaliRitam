@@ -49,7 +49,7 @@ public enum ZajednoSyncAdapterError: Error, Sendable {
 
 /// Strictly dormant CloudKit adapter managing `CKSyncEngine`, custom zone, and zone-wide `CKShare`.
 /// Never instantiates `CKContainer` or `CKSyncEngine` until enabled or previously enabled on disk.
-public actor ZajednoSyncEngineAdapter: ZajednoSyncing {
+public actor ZajednoSyncEngineAdapter: ZajednoSyncing, ZajednoShareSyncing {
     let syncStore: ZajednoSyncStore
     let containerIdentifier: String
     let onRemoteDataApplied: @Sendable () async -> Void
