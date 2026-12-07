@@ -3,6 +3,8 @@
 All notable user-visible and release-readiness changes. One line per change, written for a reader who has not seen the PR; technical detail lives in the linked PR, ADR, or design doc. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+### Changed
+- Home's one-tap direction for beta.2 is set: logging stays on Home (one tap when there is nothing to choose, otherwise the choices open just above larger pads), the Undo pill gains Izmeni, holding a pad opens the full sheet, and at night Home shows only the hedgehog card and the pads (`FD #30`, `ADR-042`); the app itself changes in the beta.2 PRs.
 
 ## [1.0.0-beta.1] - 2026-12-07
 ### Added
