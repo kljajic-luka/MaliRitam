@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Antigravity PreToolUse guard protecting secrets, quarantined legacy-web/, git safety,
-and sensitive project/compliance/hook configuration files.
+"""Antigravity & Claude Code PreToolUse guard protecting secrets, quarantined legacy-web/,
+opt-in lane write freezes, git safety, and sensitive project/compliance/hook configuration files.
 
 Decisions:
 - deny: secret/signing files, quarantined legacy-web/ access across ALL tools (case-insensitive for APFS),
+        write/edit targets outside an active lane freeze (MALI_RITAM_FREEZE_PATHS or .git/mali-ritam-lane-freeze),
         and destructive shell/git operations (force-push, --no-verify, git reset --hard, recursive-force rm).
 - ask:  plain `git push`, `gh pr merge --admin`, and edits to project.yml, Package.swift,
         PrivacyInfo.xcprivacy, Info.plist, .agents/hooks.json, or scripts/hooks/*.
@@ -37,11 +38,20 @@ SENSITIVE_CONFIG_EDIT_PATTERN = re.compile(
 
 WRITE_TOOLS = {
     "write_to_file",
+    "write_file",
     "replace_file_content",
     "multi_replace_file_content",
     "edit_file",
     "create_file",
+    "write",
+    "edit",
+    "multiedit",
+    "notebookedit",
 }
+
+FREEZE_ENV_VAR = "MALI_RITAM_FREEZE_PATHS"
+FREEZE_ROOT_ENV_VAR = "MALI_RITAM_FREEZE_ROOT"
+FREEZE_GIT_FILENAME = "mali-ritam-lane-freeze"
 
 SHELL_TOOLS = {"run_command", "bash", "shell"}
 
@@ -61,6 +71,8 @@ PATH_OR_SEARCH_KEYS = {
     "cwd",
     "imagepaths",
 }
+
+WRITE_TARGET_KEYS = PATH_OR_SEARCH_KEYS - {"cwd"}
 
 IGNORED_PROSE_KEYS = {
     "codecontent",
@@ -268,6 +280,139 @@ def matches_sensitive_config(raw_text: str, base_dir: str | None = None) -> str 
     return None
 
 
+def default_repo_root() -> str:
+    override = os.environ.get(FREEZE_ROOT_ENV_VAR, "").strip()
+    if override:
+        return os.path.realpath(override)
+    return os.path.realpath(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+
+def resolve_git_dir(repo_root: str) -> str | None:
+    dot_git = os.path.join(repo_root, ".git")
+    if os.path.isdir(dot_git):
+        return os.path.realpath(dot_git)
+    if os.path.isfile(dot_git):
+        try:
+            with open(dot_git, encoding="utf-8") as fh:
+                first_line = fh.readline().strip()
+        except OSError:
+            return None
+        if first_line.lower().startswith("gitdir:"):
+            target = first_line.split(":", 1)[1].strip()
+            if target:
+                if not os.path.isabs(target):
+                    target = os.path.join(repo_root, target)
+                return os.path.realpath(target)
+    return None
+
+
+def load_freeze_prefixes(repo_root: str) -> tuple[list[str], str | None]:
+    """Load opt-in allowed write prefixes from env var and per-worktree .git/mali-ritam-lane-freeze.
+
+    Returns (prefixes, error_reason). A non-None error_reason triggers fail-closed deny.
+    """
+    raw_entries: list[str] = []
+
+    env_val = os.environ.get(FREEZE_ENV_VAR, "")
+    if env_val.strip():
+        for chunk in re.split(r"[,\n]", env_val):
+            cleaned = chunk.strip()
+            if cleaned:
+                raw_entries.append(cleaned)
+
+    git_dir = resolve_git_dir(repo_root)
+    if git_dir:
+        freeze_file = os.path.join(git_dir, FREEZE_GIT_FILENAME)
+        if os.path.exists(freeze_file):
+            try:
+                with open(freeze_file, encoding="utf-8") as fh:
+                    for line in fh:
+                        stripped = line.strip()
+                        if not stripped or stripped.startswith("#"):
+                            continue
+                        raw_entries.append(stripped)
+            except OSError as exc:
+                return (
+                    [],
+                    f"Blocked by Mali Ritam lane freeze: unable to read {FREEZE_GIT_FILENAME} ({exc}).",
+                )
+
+    prefixes: list[str] = []
+    for entry in raw_entries:
+        normalized = entry.replace("\\", "/").strip()
+        while normalized.startswith("./"):
+            normalized = normalized[2:]
+        if not normalized:
+            continue
+        parts = [p for p in normalized.split("/") if p]
+        if ".." in parts:
+            return (
+                [],
+                f"Blocked by Mali Ritam lane freeze: invalid '..' path entry '{entry}' (fail-closed).",
+            )
+        if not os.path.isabs(normalized):
+            normalized = normalized.strip("/")
+            if not normalized or normalized == ".":
+                return (
+                    [],
+                    f"Blocked by Mali Ritam lane freeze: overly broad prefix '{entry}' is not allowed.",
+                )
+        prefixes.append(normalized)
+
+    return (prefixes, None)
+
+
+def check_lane_freeze(
+    inspected_paths: list[str],
+    base_dir: str | None = None,
+    repo_root: str | None = None,
+) -> str | None:
+    """Return a deny reason if a lane freeze is active and any write target falls outside allowed prefixes."""
+    root = os.path.realpath(repo_root) if repo_root else default_repo_root()
+    prefixes, load_error = load_freeze_prefixes(root)
+    if load_error:
+        return load_error
+    if not prefixes:
+        return None
+    if not inspected_paths:
+        return (
+            "Blocked by Mali Ritam lane freeze: write tool call had no inspectable target path "
+            f"(active prefixes: {', '.join(prefixes)})."
+        )
+
+    allowed_roots: list[str] = []
+    for prefix in prefixes:
+        if os.path.isabs(prefix):
+            allowed_roots.append(os.path.realpath(prefix))
+        else:
+            allowed_roots.append(os.path.realpath(os.path.join(root, prefix)))
+
+    for raw_target in inspected_paths:
+        stripped = raw_target.strip().strip("\"'")
+        if not stripped:
+            continue
+        candidate = stripped
+        if not os.path.isabs(candidate):
+            candidate = os.path.join(base_dir or root, candidate)
+        real_target = os.path.realpath(candidate)
+
+        allowed = False
+        for allowed_root in allowed_roots:
+            try:
+                if os.path.commonpath([allowed_root, real_target]) == allowed_root:
+                    allowed = True
+                    break
+            except ValueError:
+                continue
+
+        if not allowed:
+            return (
+                f"Blocked by Mali Ritam lane freeze: '{stripped}' is outside active write prefixes "
+                f"({', '.join(prefixes)}). Unset {FREEZE_ENV_VAR} or remove .git/{FREEZE_GIT_FILENAME} to unfreeze."
+            )
+    return None
+
+
 def inspect_gh_segment(tokens: list[str]) -> tuple[str, str] | None:
     if not tokens or os.path.basename(tokens[0]).lower() != "gh":
         return None
@@ -280,6 +425,17 @@ def inspect_gh_segment(tokens: list[str]) -> tuple[str, str] | None:
                     "Confirm gh pr merge --admin (requires explicit Product Owner authorization in chat).",
                 )
     return None
+
+
+def collect_write_target_paths(args: dict[str, Any]) -> list[str]:
+    values: list[str] = []
+    for key, val in args.items():
+        if key.lower() in WRITE_TARGET_KEYS:
+            if isinstance(val, str) and val.strip():
+                values.append(val)
+            elif isinstance(val, list):
+                values.extend(str(item) for item in val if str(item).strip())
+    return values
 
 
 def collect_non_shell_paths(args: dict[str, Any]) -> list[str]:
@@ -403,7 +559,11 @@ def _evaluate_payload(raw: str) -> tuple[str, str | None]:
             )
 
     if tool_name in WRITE_TOOLS:
-        for text in inspected:
+        write_targets = collect_write_target_paths(args)
+        freeze_deny = check_lane_freeze(write_targets, base_dir)
+        if freeze_deny:
+            return ("deny", freeze_deny)
+        for text in write_targets or inspected:
             matched = matches_sensitive_config(text, base_dir)
             if matched:
                 return (

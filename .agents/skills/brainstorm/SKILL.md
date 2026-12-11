@@ -78,12 +78,20 @@ Keep every message clear, practical, and jargon-light — framed around 3 a.m. o
   - Calm Premium v3 / Tactile Craft v4 fit (`ADR-024`, `ADR-025`, Raroque reference anchoring)
   - accessibility (`>= 52 pt` / `>= 44 pt`, `AX5`, `Reduce Motion`, VoiceOver) & privacy (`Zero-SDK`, Class A SQLite, `Dnevna nega` exclusion)
 
+### Scope Gate (CEO Pressure-Test Before Picking an Approach)
+
+Before laying out approaches, check scope discipline honestly in 3 short lines — never silently widen a release milestone:
+
+1. **Now vs. after real-parent feedback:** Does this genuinely belong *before* the next real-parent milestone (e.g., TestFlight Build #1 / Wave 1–2 pilot), or does it belong in `v1.1`/`v1.2` after 3 a.m. pilot evidence?
+2. **Explicit scope posture:** Tag each proposed approach as **`Scope Reduction`** (smallest shippable wedge), **`Hold Scope`** (cleanest version of what was asked), or **`Expansion`** (only when the Product Owner explicitly asks to widen scope and accepts the slip).
+3. **Honest cost:** State plainly what slips or gets deferred if we build this now (TestFlight date, CI budget, or pilot focus).
+
 ### Lay Out the Approaches (2–3 Options + 1 Recommendation)
 
 Once you understand what they want — and **before** writing the design doc — put the ways of building it in **a dedicated message of its own**:
 
 1. Filter out any alternative that breaks Mali Ritam invariants (`AGENTS.md`, `ADR-001`..`ADR-025`, [`FOUNDER_DECISIONS.md`](../../../docs/FOUNDER_DECISIONS.md)).
-2. Sketch **2–3 concrete, viable approaches** grounded in the real Swift targets and files (`LittleRhythmCore` vs. `LittleRhythmApp`, net LOC budget, 3 a.m. UX feel, maintenance cost), explaining cleanly what each trades off.
+2. Sketch **2–3 concrete, viable approaches** grounded in the real Swift targets and files (`LittleRhythmCore` vs. `LittleRhythmApp`, net LOC budget, 3 a.m. UX feel, maintenance cost), tagging each with its scope posture (`Scope Reduction`, `Hold Scope`, or `Expansion`) and explaining cleanly what each trades off.
 3. Name **1 clear `(Recommended)` approach** first and explain why it wins.
 4. Ask which approach they want to lock in (if there is genuinely only 1 invariant-safe way, say so plainly and explain why the alternatives fail).
 
@@ -157,6 +165,7 @@ Once the design doc is approved:
 | *"I'll fill in sensible defaults silently"* | Make defaults explicit in your ~200-word playback so the Product Owner can spot and reject any miss. |
 | *"I understand the goal, so I'll jump straight to writing `docs/design/...`"* | Lay out **2–3 concrete approaches + 1 `(Recommended)` pick** in their own message first and get their pick. |
 | *"I'll spin up a `localhost` preview server for mockups"* | Remote VM `localhost` cannot reach iPad Safari. Use Antigravity's native `generative_ui` skill inline in chat. |
+| *"This extra polish would be awesome — let's fold it into Build #1 too!"* | Run the **Scope Gate** first: compare `Scope Reduction` vs. `Hold Scope` vs. `Expansion` and state plainly what slips before adding scope ahead of real-parent feedback. |
 | *"Spec is approved — let's implement the Swift PR in this same chat!"* | Violates `1 Goal = Hard Stop`. Land the spec, emit 1 [`kickoff-spec`](../kickoff-spec/SKILL.md) prompt, and close the chat cleanly. |
 
 ## Visual Companion (`generative_ui` Inline iPhone Mockups)
