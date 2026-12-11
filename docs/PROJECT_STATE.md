@@ -4,7 +4,7 @@
 >
 > **Human compass (Serbian):** [`ios/GLAVNI_KOMPAS.md`](../ios/GLAVNI_KOMPAS.md) · **Baton:** [`HANDOFF.md`](HANDOFF.md) · **PR & lock board:** [`TASK_BOARD.md`](TASK_BOARD.md) · **Founder calls:** [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) · **ADRs:** [`ios/DECISIONS.md`](../ios/DECISIONS.md) · **Debt:** [`TECH_DEBT.md`](TECH_DEBT.md)
 
-- **Last updated (UTC):** `2026-12-07`
+- **Last updated (UTC):** `2026-12-11`
 - **Release target:** `v1.0.0` → TestFlight **Build #1** (target: Apple approval + ~5 days) → founder iPhone 3–5 nights → **Wave 1** (5 close moms) → pediatrician skim of `Nauka` → **Wave 2** (10–15 moms, January) → App Store in Serbia/Balkans first. US/UK/EU/CH debut waits for `v1.1`.
 - **Freeze:** Also lifted for the `FD #27` / `ADR-040` Zajedno + weekly-card scope only (sync may add an expand-only `v3 → v4` migration only with Product Owner approval). Light freeze (`Founder Decision #13`) is **lifted for design only** by `Founder Decision #22` / `ADR-034`: the **Build #1 Premium Redesign** (sessions R0–R10 in [`plans/2026-11-29-build1-premium-redesign-sessions.md`](plans/2026-11-29-build1-premium-redesign-sessions.md), spec [`design/2026-11-29-build1-premium-redesign-spec.md`](design/2026-11-29-build1-premium-redesign-spec.md)) ships inside Build #1 (≤ ~2-week slip). DB/backup/privacy code stays frozen (SQLite v3, zero DDL).
 - **Build #1 contains:** `ADR-024`–`ADR-027` + `ADR-031` Pastel skin (softened Day pastel tokens with `#216052` retired, Night v3 `#101413` + `#E4E6E1` + dusty accents, night `"Hranjenje"`/`"Završi san"` contrast fix, calm copy + one age format), SQLite schema `v3`, zero DDL changes since `v3`.
@@ -28,7 +28,7 @@
 
 - **Apple Developer Program** (`$99/yr`, Individual): paid, waiting on Apple approval. Contact Apple Developer Support if still pending around `4 Dec 2026`.
 - **GitHub Actions minutes:** `$0` spending limit (3,000 included min/month reset on `1 Dec 2026`, verified green on `#126`; follow `ADR-035` split so macOS stays manual-only on GitHub and automatic PR compile/tests run on Codemagic).
-- **Codemagic billing off (`BILLING_NOT_ENABLED`, observed `2026-12-03`):** the required `Mali Ritam — iOS PR Check` cannot report; Swift PRs need one manual GitHub Tier 3 run on the exact head + a Product Owner merge call (`FD #20` note). Flaky Darwin test tracked in [`TECH_DEBT.md`](TECH_DEBT.md).
+- **Codemagic billing off (`BILLING_NOT_ENABLED`, observed `2026-12-03`):** the required `Mali Ritam — iOS PR Check` cannot report; Swift PRs need one manual GitHub Tier 3 run on the exact head + a Product Owner merge call (`FD #20` note).
 
 ## Toolchain & governance
 
