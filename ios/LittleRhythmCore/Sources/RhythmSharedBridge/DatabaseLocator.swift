@@ -54,9 +54,10 @@ public enum DatabaseLocator {
         return pendingIntentSpoolURL(forDatabaseURL: databaseURL)
     }
 
-    public static func exportTempDirectoryURL() -> URL {
-        FileManager.default.temporaryDirectory
-            .appendingPathComponent(exportDirectoryName, isDirectory: true)
+    /// The app always uses the default `temporaryRoot`. A test passes its own folder, so that a purge
+    /// by another test cannot delete the files it is checking.
+    public static func exportTempDirectoryURL(in temporaryRoot: URL = FileManager.default.temporaryDirectory) -> URL {
+        temporaryRoot.appendingPathComponent(exportDirectoryName, isDirectory: true)
     }
 
     public static func visualExportTempDirectoryURL() -> URL {
@@ -64,9 +65,10 @@ public enum DatabaseLocator {
             .appendingPathComponent(visualExportDirectoryName, isDirectory: true)
     }
 
-    public static func importStagingDirectoryURL() -> URL {
-        FileManager.default.temporaryDirectory
-            .appendingPathComponent(importStagingDirectoryName, isDirectory: true)
+    public static func importStagingDirectoryURL(
+        in temporaryRoot: URL = FileManager.default.temporaryDirectory
+    ) -> URL {
+        temporaryRoot.appendingPathComponent(importStagingDirectoryName, isDirectory: true)
     }
 
     public static func resolvedAppGroupIdentifier(bundle: Bundle = .main) -> String {
@@ -94,9 +96,9 @@ public enum DatabaseLocator {
 
     /// Removes temporary CSV export and import staging files immediately on launch,
     /// after share/import completion, and during full local erase.
-    public static func purgeTemporaryExportFiles() {
+    public static func purgeTemporaryExportFiles(in temporaryRoot: URL = FileManager.default.temporaryDirectory) {
         let fileManager = FileManager.default
-        for dir in [exportTempDirectoryURL(), importStagingDirectoryURL()]
+        for dir in [exportTempDirectoryURL(in: temporaryRoot), importStagingDirectoryURL(in: temporaryRoot)]
         where fileManager.fileExists(atPath: dir.path) {
             try? fileManager.removeItem(at: dir)
         }
