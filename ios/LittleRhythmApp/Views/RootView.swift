@@ -18,6 +18,7 @@ public struct RootView: View {
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var launchMascotNamespace
 
     @State private var activeCaptureSheet: CaptureSheetKind?
     @State private var captureSheetDetent: PresentationDetent = .large
@@ -58,12 +59,20 @@ public struct RootView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityElement(children: .combine)
             } else if !store.preferences.hasCompletedOnboarding {
-                OnboardingView(store: store, palette: palette)
+                OnboardingView(store: store, palette: palette, mascotNamespace: launchMascotNamespace) {
+                    activeCaptureSheet = .feed
+                }
+                .transition(.opacity)
             } else {
                 mainShell
+                    .transition(.opacity)
             }
             if store.isPrivacyShieldActive { privacyShieldOverlay }
         }
+        .animation(
+            reduceMotion ? .easeOut(duration: 0.24) : .spring(duration: 0.58, bounce: 0.08),
+            value: store.preferences.hasCompletedOnboarding
+        )
         .preferredColorScheme(forcedColorScheme).tint(palette.accent)
         .onAppear { syncUnforcedSystemScheme(systemColorScheme) }
         .onChange(of: systemColorScheme) { _, next in syncUnforcedSystemScheme(next) }
@@ -149,6 +158,7 @@ public struct RootView: View {
                 case .home:
                     HomeView(
                         store: store, palette: palette, isCaptureSheetOpen: activeCaptureSheet != nil,
+                        mascotNamespace: launchMascotNamespace,
                         onOpenCapture: openCapture, onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
                     )
                 case .rhythm:

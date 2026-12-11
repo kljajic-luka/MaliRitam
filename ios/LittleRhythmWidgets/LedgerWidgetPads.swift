@@ -47,6 +47,7 @@ struct LedgerPadButton: View {
         let title = text.padLabel(pad)
         return HStack(spacing: 4) {
             Image(systemName: pad.symbolName)
+                .symbolRenderingMode(.hierarchical)
                 .widgetAccentable()
                 .accessibilityHidden(true)
             Text(title)
@@ -80,8 +81,10 @@ struct LedgerCountPadColumn: View {
         VStack(spacing: 4) {
             HStack(spacing: 3) {
                 Image(systemName: category.symbolName)
+                    .symbolRenderingMode(.hierarchical)
                     .foregroundStyle(style.ink(category))
                     .widgetAccentable()
+                    .accessibilityHidden(true)
                 Text(value)
                     .fontWeight(.semibold)
                     .monospacedDigit()
@@ -117,12 +120,14 @@ struct LedgerSleepRunningBlock: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .widgetAccentable()
-            Text(running.detail)
-                .font(.caption.weight(.medium))
-                .monospacedDigit()
-                .foregroundStyle(style.secondaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            if !running.detail.isEmpty {
+                Text(running.detail)
+                    .font(.caption.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundStyle(style.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(running.accessibilityLabel)

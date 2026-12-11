@@ -38,7 +38,10 @@ public struct LatestLedgerProvider: TimelineProvider {
     ) {
         Task {
             let projection = try? await WidgetProjectionStore().read()
-            let entries = LedgerWidgetSchedule.entryDates(from: Date()).map {
+            let entries = LedgerWidgetSchedule.entryDates(
+                from: Date(),
+                zajednoSyncedAtUtc: projection?.zajednoSyncedAtUtc
+            ).map {
                 LatestLedgerEntry(date: $0, projection: projection)
             }
             completion(Timeline(entries: entries, policy: .atEnd))

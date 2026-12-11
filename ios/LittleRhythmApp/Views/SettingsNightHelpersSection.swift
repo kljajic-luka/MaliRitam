@@ -84,6 +84,11 @@ public struct SettingsNightHelpersSection: View {
                 .pickerStyle(.segmented)
                 .haptic(.selection, trigger: store.preferences.feedTimestampAnchor)
                 .accessibilityIdentifier("settings.feedTimestampAnchor")
+
+                Text(l10n.settingsFeedAnchorCaption)
+                    .calmCaption()
+                    .foregroundStyle(palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             NotebookHairlineDivider(palette: palette)
@@ -100,6 +105,11 @@ public struct SettingsNightHelpersSection: View {
                 .pickerStyle(.segmented)
                 .haptic(.selection, trigger: store.preferences.manualTimeStepMinutes)
                 .accessibilityIdentifier("settings.manualTimeStep")
+
+                Text(l10n.settingsManualTimeStepCaption)
+                    .calmCaption()
+                    .foregroundStyle(palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(NotebookSpacing.md)

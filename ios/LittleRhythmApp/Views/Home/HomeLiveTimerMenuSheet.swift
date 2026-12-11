@@ -70,7 +70,7 @@ struct HomeLiveTimerMenuSheet: View {
                     Text(l10n.sleepAdjustStartTimeFullAction).font(.body.weight(.medium))
                         .foregroundStyle(palette.primaryText)
                     Spacer(minLength: NotebookSpacing.xs)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                    Image(systemName: "chevron.forward").font(.footnote.weight(.semibold))
                         .foregroundStyle(palette.secondaryText).accessibilityHidden(true)
                 }
                 .padding(.horizontal, NotebookSpacing.md)

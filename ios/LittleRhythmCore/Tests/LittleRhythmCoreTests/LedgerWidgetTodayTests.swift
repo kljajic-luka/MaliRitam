@@ -88,7 +88,7 @@ struct LedgerWidgetTodayTests {
             LedgerWidgetToday.counts(projection: proj, now: at(29, 23, 30, month: 3), timeZone: zone)?.feedCount == 3)
     }
 
-    @Test("Sleep-running line: 'Spava 0:42 · od 13:20' with a spelled-out VoiceOver label")
+    @Test("Sleep-running line: 'Spava 0:42 · od 13:20' when fresh, 'Spava od 13:20' only when stale")
     func sleepRunningCopy() {
         let start = at(1, 13, 20)
         let serbian = LedgerWidgetSleepRunning.make(
@@ -100,6 +100,15 @@ struct LedgerWidgetTodayTests {
             startedAtUtc: start, now: start.addingTimeInterval(9 * 3_600 + 5 * 60), timeZone: zone, locale: .en)
         #expect(english.headline == "Asleep 9:05")
         #expect(english.detail == "since 13:20")
+
+        let staleSr = LedgerWidgetSleepRunning.make(
+            startedAtUtc: start, now: start.addingTimeInterval(42 * 60), timeZone: zone, locale: .srLatn, isStale: true)
+        #expect(staleSr.headline == "Spava od 13:20")
+        #expect(staleSr.detail.isEmpty)
+        let staleEn = LedgerWidgetSleepRunning.make(
+            startedAtUtc: start, now: start.addingTimeInterval(42 * 60), timeZone: zone, locale: .en, isStale: true)
+        #expect(staleEn.headline == "Asleep since 13:20")
+        #expect(staleEn.detail.isEmpty)
     }
 
     @Test("Quick-log guard skips a repeat within 60 s only, never a past or future-skewed entry")

@@ -66,12 +66,25 @@ struct LedgerWidgetText {
         }
     }
 
+    func freshness(_ projection: WidgetProjection) -> LedgerWidgetFreshness? {
+        LedgerWidgetFreshness.resolve(projection: projection, now: now)
+    }
+
+    func isStale(_ projection: WidgetProjection) -> Bool {
+        freshness(projection)?.isStale == true
+    }
+
+    func heroTitle(_ projection: WidgetProjection) -> String {
+        LedgerWidgetHero.title(locale: locale, isStale: isStale(projection))
+    }
+
     func hero(_ projection: WidgetProjection) -> LedgerWidgetHero {
         LedgerWidgetHero.sinceLastFeed(
             lastFeedUtc: projection.lastFeedUtc,
             now: now,
             timeZone: timeZone,
-            locale: locale
+            locale: locale,
+            isStale: isStale(projection)
         )
     }
 
@@ -90,9 +103,25 @@ struct LedgerWidgetText {
     }
 
     func sleepRunning(_ projection: WidgetProjection) -> LedgerWidgetSleepRunning? {
-        projection.activeSleepStartedAtUtc.map {
-            LedgerWidgetSleepRunning.make(startedAtUtc: $0, now: now, timeZone: timeZone, locale: locale)
+        let stale = isStale(projection)
+        return projection.activeSleepStartedAtUtc.map {
+            LedgerWidgetSleepRunning.make(
+                startedAtUtc: $0,
+                now: now,
+                timeZone: timeZone,
+                locale: locale,
+                isStale: stale
+            )
         }
+    }
+
+    func mascotPose(_ projection: WidgetProjection) -> LedgerWidgetMascotPose {
+        LedgerWidgetMascotPose.resolve(projection: projection, isStale: isStale(projection))
+    }
+
+    func hugIndicator(_ projection: WidgetProjection) -> String? {
+        guard !isStale(projection), projection.lastPartnerHugAtUtc != nil else { return nil }
+        return LedgerWidgetFreshness.hugIndicatorText(locale: locale)
     }
 
     func padLabel(_ pad: LedgerWidgetPad) -> String {
@@ -117,28 +146,42 @@ struct LedgerWidgetText {
 /// (accented, never a white blob). Decorative, so hidden from VoiceOver.
 struct LedgerMascotImage: View {
     let art: LedgerWidgetMascotArt
+    var pose: LedgerWidgetMascotPose = .idle
+    var isStale: Bool = false
 
     var body: some View {
-        artwork.accessibilityIgnoresInvertColors()
+        ZStack(alignment: .bottomTrailing) {
+            artwork
+                .accessibilityIgnoresInvertColors()
+            if art == .silhouette && pose == .heart {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .widgetAccentable()
+                    .accessibilityHidden(true)
+            }
+        }
+        .animation(isStale ? nil : .smooth(duration: 0.35), value: pose)
     }
 
     @ViewBuilder
     private var artwork: some View {
+        let name = art.assetName(for: pose)
         switch art {
         case .color:
-            Image("mascot_widget_idle")
+            Image(name)
                 .resizable()
                 .accessibilityHidden(true)
                 .scaledToFit()
         case .silhouette:
             if #available(iOS 18.0, *) {
-                Image("mascot_widget_idle_tinted")
+                Image(name)
                     .resizable()
                     .widgetAccentedRenderingMode(.accented)
                     .accessibilityHidden(true)
                     .scaledToFit()
             } else {
-                Image("mascot_widget_idle_tinted")
+                Image(name)
                     .resizable()
                     .renderingMode(.template)
                     .accessibilityHidden(true)
@@ -178,6 +221,7 @@ private struct LedgerCategoryIcon: View {
 
     var body: some View {
         Image(systemName: category.symbolName)
+            .symbolRenderingMode(.hierarchical)
             .foregroundStyle(style.ink(category))
             .widgetAccentable()
             .accessibilityHidden(true)

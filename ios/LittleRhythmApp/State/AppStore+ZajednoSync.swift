@@ -119,6 +119,7 @@ extension AppStore {
         let runtime = ZajednoAppRuntime(adapter: adapter)
         zajednoRuntime = runtime
         ZajednoSyncCoordinator.shared.attach(adapter: adapter)
+        startZajednoBackgroundAlertObserver(for: adapter)
         #else
         _ = syncStore
         zajednoRuntime = ZajednoAppRuntime()
@@ -126,6 +127,18 @@ extension AppStore {
         if zajedno.hasStartedObservation {
             Task { @MainActor [weak self] in
                 await self?.restartZajednoObservationIfStarted()
+            }
+        }
+    }
+
+    private func startZajednoBackgroundAlertObserver(for sync: any ZajednoSyncing) {
+        zajedno.runtimeAlertTask?.cancel()
+        let stream = sync.remoteChanges()
+        zajedno.runtimeAlertTask = Task { @MainActor [weak self] in
+            for await change in stream {
+                guard let self, !Task.isCancelled else { break }
+                guard self.zajedno.overrideSync == nil else { continue }
+                await self.postZajednoAlertIfEligible(for: change, sync: sync)
             }
         }
     }

@@ -540,3 +540,74 @@
   6. **Privacy label:** `Data Not Collected` holds because the developer has no access to users' CloudKit data; privacy policy and App Review notes gain a Zajedno paragraph; the age-rating "user-generated content" answer is re-checked because entry notes are visible to an invited family member.
 - **Consequences:** TestFlight Build #1 slips by the sync work and needs iCloud + Push capabilities and a CloudKit container (Product Owner on iPad Safari after Apple approval) plus a CloudKit schema deployed to Production. The pilot gains a real two-phone test, at the cost of real families' data running on new sync: mitigated by the D4 review, the kill switch, tombstone-only merges and founder two-phone nights before Wave 1. Remote delivery is best-effort and never framed as a safety alert.
 
+## ADR-041: Rive Runtime for the Living Hedgehog (Proposed)
+
+- **Date:** `2026-12-06`
+- **Status:** **Proposed** (`FD #29`). Not in force: "Zero Rive" stays the rule everywhere listed under "Amendments on acceptance" until the Product Owner accepts this ADR after the stage 3 audit. Until then nothing in the repo may depend on Rive.
+- **Context:** `FD #29` picks "Painted Puppet in the Burrow": Gouache Hedgehog 02 animated as a puppet (the painting itself deforms), living in a small nest after dark. The `FD #28` SwiftUI path (layered stills, Metal belly warp, 12 fps clips) can approximate most of it, the nest nights included. What it cannot do well is deform the painting on a weighted mesh and blend interruptible touch reactions through a state machine built in an editor. A sandbox mock outside the repo (Rive CLI `1.12.0`, script-only Luau, no account, no cloud) showed the acting with procedural code; it is not a rig. The production candidate is Rive's iOS runtime (`rive-ios`) playing a hand-rigged `.riv` file.
+- **Proposed decision (applies only once accepted):**
+  1. **One exception to invariant 1:** the `rive-ios` runtime at one pinned version with a recorded checksum, linked into the main app target only, never into `LittleRhythmWidgets`, `RhythmSharedBridge` or `LittleRhythmCore`.
+  2. **In-app hedgehog only:** Rive draws the hedgehog on in-app surfaces (Home, Ritam, empty and waiting states). Widgets, Lock Screen, Live Activities, Dynamic Island, StandBy and exports keep pre-rendered stills; the widget privacy boundary (invariant 3) is unchanged.
+  3. **Bundle-only and offline:** `.riv` files ship in the app bundle and load from it only. No remote assets, CDN, telemetry or Rive cloud at runtime. Production files use no scripted artboards unless the audit shows they run fully offline and the Product Owner accepts them.
+  4. **Behaviour contract:** Reduce Motion is fully still (reactions become a 0.16 s crossfade to the reaction face and back); Night is a state-machine input using the `FD #28` numbers (movement ×0.6, rhythms 1.3× slower, gaps 1.6× longer); rendering pauses off-screen, in the background and in Low Power Mode; the view is `.accessibilityHidden(true)`; touch is answered within 100 ms; the hedgehog never intercepts or delays 2-tap logging.
+  5. **Data safety:** Rive never touches SQLite, backups, the App Group, file protection or logging; `ADR-004`, `ADR-017` and `ADR-032` are unchanged.
+- **Audit gates** (stage 3, in a throwaway Xcode app outside the repo; every gate must pass):
+  - **Privacy manifest:** the runtime ships a `PrivacyInfo.xcprivacy` (or uses no required-reason APIs), and `"Data Not Collected"` still holds.
+  - **Zero network:** no connection attempts, both offline and under a proxy check; `.riv` loads from the bundle only.
+  - **Binary size:** the Release arm64 size delta is measured and fits a budget the Product Owner sets at the gate.
+  - **Scripting:** it is known whether the iOS runtime runs scripted artboards; the production file needs none.
+  - **Performance:** idle CPU, GPU and energy are measured on the oldest available iOS 17 device; smooth at 120 Hz with no subpixel shimmer; pauses off-screen and in Low Power Mode; memory stays within the `09-mascot-memory` 12 MB delta or a budget the Product Owner approves.
+  - **Accessibility:** Reduce Motion is fully still; VoiceOver skips the hedgehog.
+  - **Licence and pinning:** the licence is recorded and compatible; the version is pinned with a checksum; no binary of unknown origin.
+  - **Toolchain:** builds with Swift 6 and `SWIFT_STRICT_CONCURRENCY = complete`, iOS 17.0 and Xcode `27.2` (`ADR-038`), and passes Codemagic plus GitHub Tier 3.
+- **Amendments on acceptance** (each line stays unchanged until then):
+  - `AGENTS.md` invariant 1 (Zero Third-Party SDKs): adds the pinned `rive-ios` exception for the in-app hedgehog.
+  - `ADR-003` (no third-party Swift packages in Release 1): the same single exception.
+  - `ADR-024` decision (h) Mascot Rules: "Apple-native SwiftUI rendering only (zero Lottie/Rive/GIF decoders or third-party SDKs)".
+  - `ADR-026` decision 3: "Reaffirm zero Rive/Lottie SDKs".
+  - `ADR-027` WOW spec ([`2026-11-27-wow-effect-and-versioning-spec.md`](../docs/design/2026-11-27-wow-effect-and-versioning-spec.md)): "no Lottie/Rive".
+  - `ADR-034` decision 3: "still zero Lottie/Rive/third-party decoders".
+  - [`design/mascot/README.md`](../design/mascot/README.md) §6: "Strictly Forbidden: … zero Rive".
+  - `FD #28` motion spec §10 Out of scope ([`2026-12-05-living-hedgehog-motion-spec.md`](../docs/design/2026-12-05-living-hedgehog-motion-spec.md)).
+  - Review rules that ban Rive: the `premium-ui` skill (anti-patterns and rubric row 6), the `brainstorm` overrides and `design/README.md`.
+  - Lottie and every other third-party animation runtime stay banned.
+- **Consequences:** Accepting adds one supply-chain dependency (mitigated by the pin, the checksum and the audit) and some app size. Production then needs a layered Hedgehog 02 with painted underlaps, gouache nest props and a hand rig in the Rive editor (stage 4 briefs), because the CLI cannot author bones, weights or state machines. No script guards third-party packages today, so the integration PR adds a dependency allow-list check. If any gate fails, Build #1 ships the `FD #28` SwiftUI motion and this ADR is revisited for `v1.1`.
+- **Alternatives considered:** SwiftUI only (`FD #28`) stays the fallback and the Build #1 default. Lottie is rejected again: it is built around playing pre-made After Effects animation, not a weighted mesh on one painting with blended interactive states. A custom Metal mesh renderer has no rigging editor and is a large build for one character.
+
+## ADR-042 — One-Tap Bedside Home: Logging Stays on Home, a Tray Above 76 pt Pads, a Bare Night Home (Amends `ADR-034`, `ADR-026`)
+
+- **Date:** `2026-12-07`
+- **Status:** Accepted (Product Owner, `FD #30`). Amends `ADR-034` spec §6.1 (pads 64 → 76 pt; the Night Home layout) and `ADR-026` decision 1 (`CRAFT-007`: the Home pads' hold-to-start-timer `.contextMenu` becomes "hold opens the full sheet"). Extends `ADR-007` (1–2 tap capture). Zero DDL; no new stored data. Spec: [`docs/design/2026-12-07-one-tap-bedside-home-spec.md`](../docs/design/2026-12-07-one-tap-bedside-home-spec.md).
+- **Context:** Every Home log took two taps, and one of them slid a sheet over the screen. The hold-to-start-timer shortcut was invisible, and Home stacked up to ten sections above the pinned pads. The Product Owner set a clean Home, seamless one-tap logging and a premium logging moment as the current goal, and settled the design in two rounds against a browser mockup.
+- **Decision:**
+  1. **Pad actions:** a pure Core rule maps each pad, the running timers and `FeedingMode` to one action:
+     - one tap: start or end a sleep, end a nursing feed (`Završi podoj`), or save the usual bottle when the mode is `formula`;
+     - two taps: open a tray whose choice saves or starts the timer. The trays are Pelena: Mokra/Prljava/Oboje; `breastfeeding`: Leva/Desna; `combo`: Leva/Desna/Flašica.
+
+     A tap never opens a sheet.
+  2. **Tray:** a matte surface (`elevated`) anchored above the tapped pad, with the pads still visible. The feed tray shows only the factual `Poslednja: Leva` (`FD #27` D8). It closes on the same pad, another pad, the scrim, a scroll, leaving Home, a sheet opening or the app going to the background, and it never saves on its own.
+  3. **Double-tap guard:** a pure Core guard ignores a pad for 1.0 s after it saves or changes its word, and for 0.35 s after it opens its tray.
+  4. **Details:**
+     - The Undo pill names the saved entry, with Izmeni (`EventEditSheet`, `EditActiveSleepSheet` or the running feed's sheet) and Poništi.
+     - Timer starts gain a pill. Its Poništi silently discards the fresh draft.
+     - Holding a pad opens its full sheet with one `selectTick`, replacing `holdForTimerAction`.
+     - Each pad gains a VoiceOver action, `Sve opcije`.
+  5. **Layout:**
+     - Pads are 76 pt.
+     - By day, the first screen needs no scrolling (header, hero, Danas, the calm space), and the extras follow below in today's order.
+     - Night Home applies when the Night look shows during `MotionResolver.isNightCalm` hours (21:00–07:00). It shows the header, the hero, the Zajedno banner and a `Prikaži sve` / `Sakrij` link (screen state only) above the pads.
+  6. **Motion:** the spec §4 tokens are unchanged. The logging moment adds a 1 s pad check at +120 ms and the `FD #28` D2 breath at +150 ms, within the 60 s reaction cap. Still one haptic per action (`ADR-037`).
+- **Consequences:** Logging never leaves Home, and an accidental one-tap start is one tap from undone.
+  - **Costs:**
+    - The tap guard must replace the protection the sheet gave for free.
+    - UI tests that expect a sheet on tap must change.
+    - New strings are flagged for the proofreader (human sign-off before Wave 2, as for all new copy).
+    - The hold menu's start-timer shortcut goes away, along with its last use of `suggestedNextBreastSide`.
+  - **Unchanged:** widgets, Live Activities, storage, backup and privacy.
+  - **Device checks:** feel checks (thumb reach at 76 pt, the tray at 3 a.m., the guard length) stay `BLOCKED (needs TestFlight on iPhone)` until the beta.2 build.
+  - **Build #1 is untouched:** no code PR under this ADR merges before `v1.0.0-beta.1` is on the founder's iPhone.
+- **Alternatives considered:**
+  - Choices in place of the pads (D8): the pads vanish under the thumb, and a double tap can hit a choice.
+  - Keeping the sheet on tap: the friction this ADR removes.
+  - 64 pt or 88 pt pads (D9).
+  - A fully bare night with no link (D11): a 3 a.m. Dnevna nega entry would have no place on Home.

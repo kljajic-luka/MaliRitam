@@ -511,8 +511,6 @@ public struct SettingsSheet: View {
     @State private var preparedExportFilename: String? = nil
     @State private var preparedExportRowCount: Int = 0
     @State private var diagnosticBundleText: String? = nil
-    @State private var isPreparingDiagnostics: Bool = false
-    @State private var copiedDiagnostics: Bool = false
 
     // Double-Confirmation Erase
     @State private var showEraseFirstAlert: Bool = false
@@ -579,21 +577,26 @@ public struct SettingsSheet: View {
                     feedbackEntryRow
                     babyProfileSection
                     ZajednoSettingsSection(store: store, palette: palette)
-                    appearanceSection
-                    languageSection
-                    comfortPrivacySection
+                    SettingsAppearanceSection(store: store, palette: palette)
+                    SettingsLanguageSection(store: store, palette: palette)
+                    SettingsComfortSection(
+                        store: store, palette: palette, caregiverNameDraft: $caregiverNameDraft
+                    )
                     SettingsNightHelpersSection(
                         locale: locale, title: l10n.settingsNightHelpersTitle, palette: palette, store: store
                     )
                     sharingBackupSection
                     exportSafetySection
-                    diagnosticsAndHelpSection
+                    SettingsDiagnosticsSection(
+                        store: store, palette: palette, diagnosticBundleText: $diagnosticBundleText
+                    )
                     SettingsLegalLinksSection(l10n: l10n, palette: palette)
                     eraseSection
                 }
                 .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.vertical, NotebookSpacing.md)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(palette.background)
             .navigationTitle(l10n.screenSettingsTitle)
             #if os(iOS)
@@ -601,13 +604,21 @@ public struct SettingsSheet: View {
             #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(l10n.closeAction) { dismiss() }
-                        .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
+                    Button(l10n.closeAction) {
+                        dismissActiveKeyboard()
+                        dismiss()
+                    }
+                    .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(l10n.doneAction) { dismissActiveKeyboard() }
+                        .font(.body.weight(.semibold))
                 }
             }
             .alert(l10n.settingsEraseConfirmTitle, isPresented: $showEraseFirstAlert) {
                 Button(l10n.cancelAction, role: .cancel) {}
-                Button(pick("Nastavi", "Continue"), role: .destructive) {
+                Button(pick("Nastavi ka brisanju", "Continue to erase"), role: .destructive) {
                     showEraseSecondAlert = true
                 }
             } message: {
@@ -889,312 +900,6 @@ public struct SettingsSheet: View {
         }
     }
 
-    // MARK: - Appearance & Language
-
-    private var appearanceSection: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            Text(l10n.settingsAppearanceSection)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.secondaryText)
-
-            VStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-                    Text(l10n.settingsThemeLabel)
-                        .font(.subheadline)
-                        .foregroundStyle(palette.secondaryText)
-
-                    if dynamicTypeSize.isAccessibilitySize {
-                        VStack(spacing: NotebookSpacing.xs) {
-                            themeChip(.system, title: l10n.settingsThemeSystem)
-                            themeChip(.day, title: l10n.themeDayName)
-                            themeChip(.night, title: l10n.themeNightName)
-                        }
-                    } else {
-                        HStack(spacing: NotebookSpacing.xs) {
-                            themeChip(.system, title: l10n.settingsThemeSystem)
-                            themeChip(.day, title: l10n.themeDayName)
-                            themeChip(.night, title: l10n.themeNightName)
-                        }
-                    }
-                }
-                .padding(NotebookSpacing.md)
-
-                NotebookHairlineDivider(palette: palette)
-
-                Toggle(
-                    l10n.settingsAutoNightHours,
-                    isOn: Binding(
-                        get: { store.preferences.autoNightHoursEnabled },
-                        set: { next in
-                            Task {
-                                _ = await store.updatePreferences { $0.autoNightHoursEnabled = next }
-                            }
-                        }
-                    )
-                )
-                .tint(palette.accent)
-                .frame(minHeight: NotebookSpacing.minHitTarget)
-                .padding(NotebookSpacing.md)
-            }
-            .notebookLedgerSurface(palette: palette)
-        }
-    }
-
-    private func themeChip(_ preference: ThemePreference, title: String) -> some View {
-        Button {
-            Task {
-                _ = await store.updatePreferences {
-                    $0.themePreference = preference
-                    $0.quickThemeOverride = nil
-                }
-            }
-        } label: {
-            Text(title)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(
-            NurseryChipButtonStyle(
-                palette: palette,
-                isSelected: store.preferences.themePreference == preference,
-                accent: palette.accent
-            )
-        )
-    }
-
-    private var languageSection: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            Text(l10n.settingsLanguageSection)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.secondaryText)
-
-            Group {
-                if dynamicTypeSize.isAccessibilitySize {
-                    VStack(spacing: NotebookSpacing.xs) {
-                        localeChip(.srLatn, title: "Srpski (latinica)")
-                        localeChip(.en, title: "English")
-                    }
-                } else {
-                    HStack(spacing: NotebookSpacing.xs) {
-                        localeChip(.srLatn, title: "Srpski (latinica)")
-                        localeChip(.en, title: "English")
-                    }
-                }
-            }
-            .nurseryCard(palette: palette)
-        }
-    }
-
-    private func localeChip(_ localeValue: AppLocale, title: String) -> some View {
-        Button {
-            Task {
-                _ = await store.updatePreferences { $0.preferredLocale = localeValue }
-            }
-        } label: {
-            Text(title)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(
-            NurseryChipButtonStyle(
-                palette: palette,
-                isSelected: store.preferences.preferredLocale == localeValue,
-                accent: palette.accent
-            )
-        )
-    }
-
-    // MARK: - Comfort & Companion Toggles
-
-    private var comfortPrivacySection: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            Text(l10n.settingsComfortSection)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.secondaryText)
-
-            VStack(spacing: 0) {
-                Toggle(
-                    l10n.settingsHapticsToggle,
-                    isOn: Binding(
-                        get: { store.preferences.hapticsEnabled },
-                        set: { next in
-                            Task { _ = await store.updatePreferences { $0.hapticsEnabled = next } }
-                        }
-                    )
-                )
-                .tint(palette.accent)
-                .frame(minHeight: NotebookSpacing.minHitTarget)
-                .padding(NotebookSpacing.md)
-
-                NotebookHairlineDivider(palette: palette)
-
-                Toggle(
-                    pick("Mikro-uvidi o razvoju mozga na Početnoj", "Brain micro-insights on Home"),
-                    isOn: Binding(
-                        get: { store.preferences.brainInsightsEnabled },
-                        set: { next in
-                            Task { _ = await store.updatePreferences { $0.brainInsightsEnabled = next } }
-                        }
-                    )
-                )
-                .tint(palette.accent)
-                .frame(minHeight: NotebookSpacing.minHitTarget)
-                .padding(NotebookSpacing.md)
-
-                NotebookHairlineDivider(palette: palette)
-
-                Toggle(
-                    l10n.settingsMomNotesToggle,
-                    isOn: Binding(
-                        get: { store.preferences.momNotesEnabled },
-                        set: { next in
-                            Task { _ = await store.updatePreferences { $0.momNotesEnabled = next } }
-                        }
-                    )
-                )
-                .tint(palette.accent)
-                .frame(minHeight: NotebookSpacing.minHitTarget)
-                .padding(NotebookSpacing.md)
-
-                NotebookHairlineDivider(palette: palette)
-
-                Toggle(
-                    pick("Prikaži Vreme na stomaku na Početnoj", "Show Tummy time on Home"),
-                    isOn: Binding(
-                        get: { store.preferences.showTummyTimeOnHome },
-                        set: { next in
-                            Task { _ = await store.updatePreferences { $0.showTummyTimeOnHome = next } }
-                        }
-                    )
-                )
-                .tint(palette.accent)
-                .frame(minHeight: NotebookSpacing.minHitTarget)
-                .padding(NotebookSpacing.md)
-
-                NotebookHairlineDivider(palette: palette)
-
-                VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                    Toggle(
-                        l10n.settingsLiveActivityToggle,
-                        isOn: Binding(
-                            get: { store.preferences.sleepLiveActivityEnabled },
-                            set: { next in
-                                Task { _ = await store.updatePreferences { $0.sleepLiveActivityEnabled = next } }
-                            }
-                        )
-                    )
-                    .tint(palette.accent)
-                    .frame(minHeight: NotebookSpacing.minHitTarget)
-
-                    Text(l10n.settingsLiveActivityCaption)
-                        .calmCaption()
-                        .foregroundStyle(palette.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(NotebookSpacing.md)
-
-                NotebookHairlineDivider(palette: palette)
-
-                VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                    Toggle(
-                        pick("Tajmer dojenja na zaključanom ekranu", "Lock Screen nursing timer"),
-                        isOn: Binding(
-                            get: { store.preferences.feedLiveActivityEnabled },
-                            set: { next in
-                                Task { _ = await store.updatePreferences { $0.feedLiveActivityEnabled = next } }
-                            }
-                        )
-                    )
-                    .tint(palette.accent)
-                    .frame(minHeight: NotebookSpacing.minHitTarget)
-
-                    Text(
-                        pick(
-                            "Prikazuje samo neutralnu stranu i vreme („Dojenje · Leva“), bez imena bebe i beleški.",
-                            "Displays only neutral side and elapsed time (\"Nursing · Left\"), without baby nickname or notes."
-                        )
-                    )
-                    .calmCaption()
-                    .foregroundStyle(palette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(NotebookSpacing.md)
-
-                NotebookHairlineDivider(palette: palette)
-
-                VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                    Toggle(
-                        pick("Vidžet poslednjih zapisa na početnom ekranu", "Home Screen latest-records widget"),
-                        isOn: Binding(
-                            get: { store.preferences.homeWidgetEnabled },
-                            set: { next in
-                                Task { _ = await store.updatePreferences { $0.homeWidgetEnabled = next } }
-                            }
-                        )
-                    )
-                    .tint(palette.accent)
-                    .frame(minHeight: NotebookSpacing.minHitTarget)
-
-                    Text(
-                        pick(
-                            "Deli isključivo poslednja vremena, početak spavanja koje traje i današnji broj zapisa (hranjenje, pelena, spavanje) — bez imena bebe, beleški i privatne evidencije nege.",
-                            "Shares only the latest times, the running sleep's start and today's counts (feed, diaper, sleep) — zero baby name, zero notes, and zero private care items."
-                        )
-                    )
-                    .calmCaption()
-                    .foregroundStyle(palette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(NotebookSpacing.md)
-
-                NotebookHairlineDivider(palette: palette)
-
-                VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                    Text(pick("Opciono ime osobe koja beleži (do 32 znaka)", "Optional local caregiver label (up to 32 chars)"))
-                        .font(.subheadline)
-                        .foregroundStyle(palette.secondaryText)
-
-                    if dynamicTypeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                            caregiverField
-                            saveCaregiverButton
-                        }
-                    } else {
-                        HStack(spacing: NotebookSpacing.xs) {
-                            caregiverField
-                            saveCaregiverButton
-                        }
-                    }
-                }
-                .padding(NotebookSpacing.md)
-            }
-            .notebookLedgerSurface(palette: palette)
-        }
-    }
-
-    private var caregiverField: some View {
-        notebookTextField(pick("Npr. Mama, Tata", "e.g. Mom, Dad"), text: $caregiverNameDraft, palette: palette)
-    }
-
-    private var saveCaregiverButton: some View {
-        Button(l10n.saveAction) {
-            Task {
-                let trimmed = String(caregiverNameDraft.trimmingCharacters(in: .whitespacesAndNewlines).prefix(32))
-                let ok = await store.updatePreferences { prefs in
-                    prefs.optionalCaregiverName = trimmed.isEmpty ? nil : trimmed
-                }
-                if ok {
-                    caregiverNameDraft = store.preferences.optionalCaregiverName ?? ""
-                }
-            }
-        }
-        .buttonStyle(
-            NurseryChipButtonStyle(
-                palette: palette,
-                isSelected: false,
-                accent: palette.accent
-            )
-        )
-    }
-
     // MARK: - Sharing, Backup & External Poll
 
     private var sharingBackupSection: some View {
@@ -1231,7 +936,7 @@ public struct SettingsSheet: View {
                 } label: {
                     Label(
                         pick("Rezervna kopija i uvoz", "Backup & import"),
-                        systemImage: "arrow.triangle.2.circlepath.doc.on.clipboard"
+                        systemImage: "externaldrive"
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -1279,19 +984,26 @@ public struct SettingsSheet: View {
                 .padding(.horizontal, NotebookSpacing.xs)
 
                 if let pollURL = store.caregiverPollURL {
-                    Link(destination: pollURL) {
+                    let pollTitle = pick("Pomozi nam za verziju 2.0 · 20 sekundi", "Help shape version 2.0 · 20 seconds")
+                    NightSafeLink(url: pollURL, title: pollTitle, palette: palette, l10n: l10n) {
                         HStack(spacing: NotebookSpacing.sm) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(pick("Pomozi nam za verziju 2.0 · 20 sekundi", "Help shape version 2.0 · 20 seconds"))
+                                Text(pollTitle)
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(palette.primaryText)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(pick("Kratka spoljna anketa od 2 pitanja (iPhone / Android)", "Brief 2-question external poll (iPhone / Android)"))
                                     .calmCaption()
                                     .foregroundStyle(palette.secondaryText)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: NotebookSpacing.xs)
                             Image(systemName: "arrow.up.right")
+                                .font(.footnote.weight(.regular))
                                 .foregroundStyle(palette.accent)
+                                .accessibilityHidden(true)
                         }
                         .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
                         .padding(.horizontal, NotebookSpacing.md)
@@ -1304,6 +1016,7 @@ public struct SettingsSheet: View {
                             RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
                                 .stroke(palette.border, lineWidth: 1)
                         )
+                        .contentShape(Rectangle())
                     }
                 }
             }
@@ -1369,149 +1082,6 @@ public struct SettingsSheet: View {
             }
             .nurseryCard(palette: palette)
         }
-    }
-
-    // MARK: - Zero-PII Diagnostics, Privacy & Medical Help
-
-    private var diagnosticsAndHelpSection: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-            Text(pick("Dijagnostika i medicinska pomoć", "Diagnostics & medical help"))
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.secondaryText)
-
-            VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-                Button {
-                    guard !isPreparingDiagnostics else { return }
-                    isPreparingDiagnostics = true
-                    Task {
-                        let prepared = await store.prepareZeroPIIDiagnosticBundle()
-                        diagnosticBundleText = prepared
-                        isPreparingDiagnostics = false
-                    }
-                } label: {
-                    HStack(spacing: NotebookSpacing.xs) {
-                        if isPreparingDiagnostics {
-                            ProgressView()
-                                .tint(palette.accent)
-                        }
-                        Text(pick("Pripremi dijagnostički paket (bez ličnih podataka)", "Prepare zero-PII diagnostic bundle"))
-                    }
-                    .frame(maxWidth: .infinity, alignment: .center)
-                }
-                .disabled(isPreparingDiagnostics)
-                .buttonStyle(
-                    NotebookSecondaryActionRowStyle(
-                        palette: palette,
-                        minHeight: NotebookSpacing.actionRowMinHeight,
-                        foregroundColor: palette.accent
-                    )
-                )
-
-                if let bundle = diagnosticBundleText {
-                    ScrollView {
-                        Text(bundle)
-                            .calmCaption(design: .monospaced)
-                            .foregroundStyle(palette.secondaryText)
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .frame(maxHeight: 260)
-                    .padding(NotebookSpacing.sm)
-                    .background(
-                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                            .fill(palette.elevatedSurface)
-                    )
-
-                    if dynamicTypeSize.isAccessibilitySize {
-                        VStack(spacing: NotebookSpacing.xs) {
-                            copyDiagnosticsButton(bundle)
-                            ShareLink(item: bundle) {
-                                Text(pick("Podeli dijagnostiku", "Share diagnostics"))
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(
-                                NurseryChipButtonStyle(palette: palette, isSelected: true, accent: palette.accent)
-                            )
-                        }
-                    } else {
-                        HStack(spacing: NotebookSpacing.xs) {
-                            copyDiagnosticsButton(bundle)
-                            ShareLink(item: bundle) {
-                                Text(pick("Podeli dijagnostiku", "Share diagnostics"))
-                                    .frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(
-                                NurseryChipButtonStyle(palette: palette, isSelected: true, accent: palette.accent)
-                            )
-                        }
-                    }
-                }
-
-                Text(l10n.healthDisclaimer)
-                    .calmCaption()
-                    .foregroundStyle(palette.secondaryText)
-                    .padding(NotebookSpacing.sm)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: NotebookSpacing.controlCornerRadius, style: .continuous)
-                            .fill(palette.elevatedSurface)
-                    )
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if let haloURL = URL(string: "https://www.halobeba.rs/") {
-                    NightSafeLink(
-                        url: haloURL, title: pick("Halo Beba (UNICEF Srbija)", "Halo Beba (UNICEF Serbia)"),
-                        palette: palette, l10n: l10n
-                    ) {
-                        HStack {
-                            Text(pick("Halo Beba (UNICEF Srbija)", "Halo Beba (UNICEF Serbia)"))
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(palette.accent)
-                            Spacer()
-                            Image(systemName: "arrow.up.right")
-                                .foregroundStyle(palette.accent)
-                        }
-                        .frame(minHeight: NotebookSpacing.minHitTarget)
-                    }
-                }
-
-                if let aapURL = URL(string: "https://www.aap.org/") {
-                    NightSafeLink(
-                        url: aapURL, title: "American Academy of Pediatrics (AAP)", palette: palette, l10n: l10n
-                    ) {
-                        HStack {
-                            Text("American Academy of Pediatrics (AAP)")
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(palette.accent)
-                            Spacer()
-                            Image(systemName: "arrow.up.right")
-                                .foregroundStyle(palette.accent)
-                        }
-                        .frame(minHeight: NotebookSpacing.minHitTarget)
-                    }
-                }
-            }
-            .nurseryCard(palette: palette)
-        }
-    }
-
-    private func copyDiagnosticsButton(_ bundle: String) -> some View {
-        Button {
-            #if canImport(UIKit)
-            UIPasteboard.general.string = bundle
-            #endif
-            copiedDiagnostics = true
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(2))
-                copiedDiagnostics = false
-            }
-        } label: {
-            Text(copiedDiagnostics ? pick("Kopirano", "Copied") : pick("Kopiraj", "Copy"))
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(
-            NurseryChipButtonStyle(palette: palette, isSelected: false, accent: palette.accent)
-        )
     }
 
     // MARK: - Danger Zone

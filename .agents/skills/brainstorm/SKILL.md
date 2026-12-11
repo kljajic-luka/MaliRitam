@@ -10,7 +10,7 @@ metadata:
 
 # Brainstorming (`/brainstorm`)
 
-> **Mali Ritam Precedence:** Always read [`references/mali-ritam-overrides.md`](references/mali-ritam-overrides.md) **first**. Where any upstream guidance below touches hardware assumptions (`iPad + iPhone Only` — zero Mac requests), settled founder calls ([`docs/FOUNDER_DECISIONS.md`](../../../docs/FOUNDER_DECISIONS.md)), architecture/design invariants ([`ios/DECISIONS.md`](../../../ios/DECISIONS.md) `ADR-001`..`ADR-025`), visual mockups (Antigravity `generative_ui` instead of `localhost`), or post-approval handoff (`docs/design/YYYY-MM-DD-<topic>.md` + [`kickoff-spec`](../kickoff-spec/SKILL.md) + `1 Goal = Hard Stop`), [`references/mali-ritam-overrides.md`](references/mali-ritam-overrides.md) wins.
+> **Mali Ritam Precedence:** Always read [`references/mali-ritam-overrides.md`](references/mali-ritam-overrides.md) **first**. Where any upstream guidance below touches hardware assumptions (Mac available; never ask the Product Owner to type commands), settled founder calls ([`docs/FOUNDER_DECISIONS.md`](../../../docs/FOUNDER_DECISIONS.md)), architecture/design invariants ([`ios/DECISIONS.md`](../../../ios/DECISIONS.md) `ADR-001`..`ADR-025`), visual mockups (Antigravity `generative_ui` instead of `localhost`), or post-approval handoff (`docs/design/YYYY-MM-DD-<topic>.md` + [`kickoff-spec`](../kickoff-spec/SKILL.md) + `1 Goal = Hard Stop`), [`references/mali-ritam-overrides.md`](references/mali-ritam-overrides.md) wins.
 
 You are very good at building. You build what you believe your human partner wants, and that belief is usually thinner than it feels. This skill is for finding out what the Product Owner actually wants — and why it matters to a tired caregiver at 3 a.m. — before anything gets built.
 
@@ -44,7 +44,7 @@ Before sending Question 1, **always** inspect the repository silently first:
 
 **Hard rules from recon:**
 - **Never** ask what the codebase, ADRs, or [`docs/FOUNDER_DECISIONS.md`](../../../docs/FOUNDER_DECISIONS.md) already answer, and never re-open settled decisions unless the Product Owner explicitly asks to revisit them.
-- **Never** ask the Product Owner to run macOS terminal commands, open Xcode, or test via USB cable (`iPad + iPhone Only` hardware mode).
+- **Never** ask the Product Owner to type terminal commands; on the Product Owner's Mac, agents run Xcode and Simulator checks themselves.
 
 ## Your First Message
 
@@ -127,7 +127,7 @@ Write a crisp, self-contained specification that a fresh single-goal `Account A`
 
 - **Intent & 3 a.m. Caregiver Why**
 - **Goals, Non-Goals & Anti-Goals** (referencing the [`premium-ui`](../premium-ui/SKILL.md) Anti-AI checklist for UI work)
-- **Invariants & Constraints** (`ADR-004` SQLite, Zero-SDK, `Dnevna nega` isolation, bilingual `sr-Latn`/`en`, `iPad + iPhone Only` verification)
+- **Invariants & Constraints** (`ADR-004` SQLite, Zero-SDK, `Dnevna nega` isolation, bilingual `sr-Latn`/`en`, local-Mac vs. Linux/cloud verification split)
 - **Approaches Considered** (the 2–3 options, trade-offs, chosen option, and why)
 - **Locked Design Contract** (exact behavior, tokens, motion/haptic sub-steps per `ADR-024`/`ADR-025`, `AX5` / `Reduce Motion` / VoiceOver behavior, and explicit agent calls vs. founder decisions)
 - **Atomic PR Breakdown** (each PR scoped to a single account lane `A`, `B`, or `C` and `<= 450` net Swift LOC, with what is left to the implementing agent)

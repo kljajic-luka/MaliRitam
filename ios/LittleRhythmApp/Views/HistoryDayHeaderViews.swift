@@ -139,7 +139,7 @@ struct HistoryRowOverflowMenu: View {
             Button(role: .destructive, action: onRequestDelete) { Label(l10n.deleteAction, systemImage: "trash") }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.body.weight(.regular))
+                .font(.body.weight(.semibold))
                 .foregroundStyle(palette.secondaryText)
                 .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
                 .contentShape(Rectangle())

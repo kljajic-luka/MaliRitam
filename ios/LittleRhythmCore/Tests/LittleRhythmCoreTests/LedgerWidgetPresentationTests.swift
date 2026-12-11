@@ -146,4 +146,82 @@ struct LedgerWidgetPresentationTests {
         #expect(dates.last == Date(timeIntervalSinceReferenceDate: 660 * 60))
         #expect(zip(dates, dates.dropFirst()).allSatisfy { $0 < $1 })
     }
+
+    @Test("Schedule includes Zajedno > 30 min stale boundary inside horizon")
+    func scheduleIncludesStaleBoundary() {
+        let synced = Date(timeIntervalSinceReferenceDate: 600 * 60)
+        let now = synced.addingTimeInterval(20 * 60 + 15)
+        let dates = LedgerWidgetSchedule.entryDates(from: now, zajednoSyncedAtUtc: synced)
+        let expectedBoundary = synced.addingTimeInterval(LedgerWidgetFreshness.staleThresholdSeconds + 1)
+        #expect(dates.contains(expectedBoundary))
+        #expect(zip(dates, dates.dropFirst()).allSatisfy { $0 < $1 })
+    }
+
+    @Test("Zajedno freshness, stale hero, and widget mascot pose priority (D15, D19)")
+    func zajednoFreshnessAndMascotPose() throws {
+        let synced = try local(2026, 12, 6, 2, 41)
+        let feedAt = try local(2026, 12, 6, 2, 20)
+        let freshNow = synced.addingTimeInterval(29 * 60)
+        let staleNow = synced.addingTimeInterval(31 * 60)
+
+        let projWithHugAndSleep = WidgetProjection(
+            locale: .srLatn,
+            babyId: BabyProfile.defaultBabyId,
+            lastFeedUtc: feedAt,
+            lastDiaperUtc: nil,
+            lastCompletedSleepStartUtc: nil,
+            lastCompletedSleepEndUtc: nil,
+            updatedAtUtc: synced,
+            activeSleepStartedAtUtc: try local(2026, 12, 6, 2, 10),
+            zajednoSyncedAtUtc: synced,
+            lastPartnerHugAtUtc: synced
+        )
+
+        let fresh = try #require(LedgerWidgetFreshness.resolve(projection: projWithHugAndSleep, now: freshNow))
+        #expect(!fresh.isStale)
+        #expect(fresh.label(now: freshNow, timeZone: zone, locale: .srLatn) == "Ažurirano u 02:41")
+        #expect(fresh.label(now: freshNow, timeZone: zone, locale: .en) == "Updated at 02:41")
+        #expect(LedgerWidgetMascotPose.resolve(projection: projWithHugAndSleep, isStale: false) == .heart)
+
+        let stale = try #require(LedgerWidgetFreshness.resolve(projection: projWithHugAndSleep, now: staleNow))
+        #expect(stale.isStale)
+        #expect(LedgerWidgetMascotPose.resolve(projection: projWithHugAndSleep, isStale: true) == .idle)
+        #expect(LedgerWidgetMascotArt.color.assetName(for: .idle) == "mascot_widget_idle")
+        #expect(LedgerWidgetMascotArt.color.assetName(for: .heart) == "mascot_widget_heart")
+        #expect(LedgerWidgetMascotArt.color.assetName(for: .sleep) == "mascot_widget_sleep")
+        #expect(LedgerWidgetMascotArt.silhouette.assetName(for: .sleep) == "mascot_widget_sleep_tinted")
+        #expect(LedgerWidgetMascotArt.silhouette.assetName(for: .heart) == "mascot_widget_idle_tinted")
+
+        let staleHero = LedgerWidgetHero.sinceLastFeed(
+            lastFeedUtc: feedAt, now: staleNow, timeZone: zone, locale: .srLatn, isStale: true
+        )
+        #expect(staleHero.elapsedText == nil)
+        #expect(staleHero.detailText == "u 02:20")
+        #expect(LedgerWidgetHero.title(locale: .srLatn, isStale: true) == "Poslednje hranjenje")
+
+        let noHugWithSleep = WidgetProjection(
+            locale: .srLatn,
+            babyId: BabyProfile.defaultBabyId,
+            lastFeedUtc: feedAt,
+            lastDiaperUtc: nil,
+            lastCompletedSleepStartUtc: nil,
+            lastCompletedSleepEndUtc: nil,
+            updatedAtUtc: synced,
+            activeSleepStartedAtUtc: try local(2026, 12, 6, 2, 10),
+            zajednoSyncedAtUtc: synced,
+            lastPartnerHugAtUtc: nil
+        )
+        #expect(LedgerWidgetMascotPose.resolve(projection: noHugWithSleep, isStale: false) == .sleep)
+        let atExactBoundary = synced.addingTimeInterval(30 * 60)
+        let justPastBoundary = synced.addingTimeInterval(30 * 60 + 1)
+        let skewedPast = synced.addingTimeInterval(-60)
+        #expect(LedgerWidgetFreshness.resolve(projection: projWithHugAndSleep, now: atExactBoundary)?.isStale == false)
+        #expect(LedgerWidgetFreshness.resolve(projection: projWithHugAndSleep, now: justPastBoundary)?.isStale == true)
+        #expect(LedgerWidgetFreshness.resolve(projection: projWithHugAndSleep, now: skewedPast)?.isStale == false)
+        let nextDay = try local(2026, 12, 7, 8, 0)
+        #expect(stale.label(now: nextDay, timeZone: zone, locale: .srLatn) == "Ažurirano · Juče · 02:41")
+        #expect(stale.label(now: nextDay, timeZone: zone, locale: .en) == "Updated · Yesterday · 02:41")
+        #expect(LedgerWidgetFreshness.hugIndicatorText(locale: .srLatn) == "Stigao je zagrljaj")
+        #expect(LedgerWidgetFreshness.hugIndicatorText(locale: .en) == "Hug received")
+    }
 }

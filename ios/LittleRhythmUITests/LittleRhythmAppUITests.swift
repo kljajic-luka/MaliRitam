@@ -50,6 +50,12 @@ final class LittleRhythmAppUITests: XCTestCase {
         waitForAnimationsToSettle(seconds: 0.7)
         try auditAccessibility(app, screen: "onboarding.welcome")
         startButton.tap()
+        let continueButton = app.buttons["onboarding.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
+        continueButton.tap()
+        let finishButton = app.buttons["onboarding.finish"]
+        XCTAssertTrue(finishButton.waitForExistence(timeout: 5))
+        finishButton.tap()
         XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Ovde je mirno dok ne stigne prvi zapis.").exists)
         XCTAssertTrue(app.buttons["home.action.feed"].exists)
@@ -70,7 +76,11 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         let recordNowButton = app.buttons["feed.sheet.recordNow"]
         XCTAssertTrue(recordNowButton.waitForExistence(timeout: 3))
-        XCTAssertTrue(elementContaining(in: app, text: "Unesi ranije vreme").exists)
+        XCTAssertTrue(
+            app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH %@", "Više detalja"))
+                .firstMatch.exists
+        )
         try auditAccessibility(app, screen: "feedSheet")
         recordNowButton.tap()
         waitUntilAbsent(recordNowButton)
@@ -99,27 +109,20 @@ final class LittleRhythmAppUITests: XCTestCase {
 
     private func verifyLiveBreastfeedingAndSleepTimers(in app: XCUIApplication) {
         tapScrollingIfNeeded(app.buttons["home.action.feed"], in: app)
-        let timerSegment = app.buttons["Tajmer dojenja"]
-        XCTAssertTrue(timerSegment.waitForExistence(timeout: 5))
-        timerSegment.tap()
-
-        let startLeftButton = elementContaining(in: app, text: "Leva strana")
+        let startLeftButton = app.buttons["feed.timer.start.left"]
         XCTAssertTrue(startLeftButton.waitForExistence(timeout: 5))
         startLeftButton.tap()
+        waitUntilAbsent(startLeftButton)
 
-        let saveNursingSheetButton = app.buttons["feed.sheet.saveNursing"]
-        XCTAssertTrue(saveNursingSheetButton.waitForExistence(timeout: 5))
-
-        let switchRightButton = elementContaining(in: app, text: "Desna strana")
+        let switchRightButton = app.buttons["home.timer.feed.side.right"]
         XCTAssertTrue(switchRightButton.waitForExistence(timeout: 5))
         waitUntilEnabled(switchRightButton)
-        switchRightButton.tap()
-        waitUntilEnabled(switchRightButton)
-        switchRightButton.tap()
+        tapScrollingIfNeeded(switchRightButton, in: app)
 
-        waitUntilEnabled(saveNursingSheetButton)
-        saveNursingSheetButton.tap()
-        waitUntilAbsent(saveNursingSheetButton)
+        let saveNursingHomeButton = app.buttons["home.timer.feed.save"]
+        XCTAssertTrue(saveNursingHomeButton.waitForExistence(timeout: 5))
+        waitUntilEnabled(saveNursingHomeButton)
+        tapScrollingIfNeeded(saveNursingHomeButton, in: app)
 
         XCTAssertTrue(elementContaining(in: app, text: "Hranjenje je sačuvano").waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Dojenje").waitForExistence(timeout: 5))

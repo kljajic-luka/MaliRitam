@@ -18,7 +18,7 @@ Copy this block into every Account A PR that touches SwiftUI transitions, spring
 - Max simultaneously running continuous animations on screen: `<= 1` (`<which one>`)
 - `1.0 s` `TimelineView` isolated in leaf `LiveElapsedText` (never wrapping `ScrollView`): `Yes`
 - Explicit `.animation(_:value:)` only (zero bare `.animation(_:)`): `Yes`
-- Visual / motion simulator check status: `BLOCKED (no Mac — iPad/iPhone only)` (or link to Codemagic / Tier 4 video artifact once unblocked)
+- Visual / motion simulator check status: `BLOCKED (needs Mac/device)` outside a local Mac session (or link to Codemagic / Tier 4 video artifact once unblocked)
 ```
 
 ## 2. Eight-Dimension Review Rubric (`1–5` Scale)

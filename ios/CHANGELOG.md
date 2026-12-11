@@ -3,55 +3,10 @@
 All notable user-visible and release-readiness changes. One line per change, written for a reader who has not seen the PR; technical detail lives in the linked PR, ADR, or design doc. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
-### Added
-- Welcome lets you choose how you feed and open the CSV history importer before starting.
-- On iOS 27, the sleep and nursing Live Activities fit the smaller Dynamic Island in landscape and with two activities (a moon, drop, side letter or pause sign instead of a ticking timer), and in StandBy they fill the screen in night ink with larger numbers and no hedgehog.
-- At night, Nauka source links and the Settings safe-sleep links open a dark in-app card first, so Safari, which may be bright, opens only when chosen.
-- The manual Simulator QA run now records every test journey on video and turns each recording into time-stamped frame strips, so motion can be reviewed on an iPad (premium audit v2).
-- The manual Simulator QA run now measures the animated hedgehog's memory overhead against Reduce Motion (`XCTMemoryMetric`) and fails if it exceeds the 12 MB budget, replacing the Mac-only Instruments check (premium audit v2).
-- Added a calm, automatic weekly change card on Početna (09:00–20:00, at most once per calendar week) and an "Ova nedelja" comparison view in Ritam showing longest recorded sleep and evening feed clusters with counts and a ±30% logging-change guard.
-- Added the dormant private iCloud partner-sync foundation (Zajedno) with two-phone conflict merge rules and strict exclusion of Dnevna nega notes.
-- Added the Zajedno partner-sharing experience in Settings and Home: invite flow, caregiver display names, quiet author lines on shared entries, quiet one-tap hugs, timer-conflict notices, and stop-sharing that keeps all local records on both phones (PR B, FD #27).
-- New hedgehog art for the coming living-hedgehog update is in the app but not shown yet: a blanket cuddle, a heart hold, a tiny heart, a wake-and-stretch and a snuggle-into-the-blanket moment, and five widget pictures; the hedgehog art budget is now 12 MB (`ADR-034` amendment), and 14 unused older hedgehog pictures were removed.
-
 ### Changed
-- Daily postcards open on the visual postcard with the text version one tap away.
-- Postcard text starts with the baby's optional nickname and highlights the longest completed sleep in the last 24 hours, or the number of feeds.
-- Za smenu shows the last feed, diaper and sleep together above its share controls.
-- Quick feed logging offers the next nursing side or a bottle amount from the last feed, with choices based on your feeding preference when there is no usable history.
-- Diaper logging puts stool appearance before three equal choices for wet, dirty, or both, with a quiet option to save without a type.
-- The English feeding preference in Settings says Bottle.
-- Inactive tab labels are a little bolder in Day and Night.
-- English mom notes, error messages, and science card titles use more conversational language.
-- The Pro roadmap puts iCloud partner sync first, adds keepsakes in v1.2, and includes practical tools alongside the free core.
-- The UX-appeal updates are scheduled before the first TestFlight build, with the first sleep-record milestone scheduled after the pilot.
-- TestFlight builds and the macOS checks now use Xcode 27.2 (iOS 27 SDK) on GitHub's Xcode 27 machines, and CI fails if the three Xcode pins ever differ (`ADR-038`); the macOS check now still runs the app builds when a core test fails.
-- At night, Početna shows the time of the last feed ("Poslednje hranjenje · 02:14") instead of a ticking counter.
-- Pressing a log pad no longer adds its own small tick on top of the "saved" vibration, and "undone" now feels like one soft tap, clearly different from "saved".
-- The hedgehog blinks at more natural, irregular intervals, blinks less at night, and nods only once when several logs are saved in quick succession.
-- First-day empty Početna hides extra companion cards until your first entry arrives and keeps the first-feed hint inside the calm welcome card.
-- All four tabs now share the same single-row scrolling header with the theme toggle and utility menu ("⋯") at the top.
-- Refreshed the `maliritam.com` site screenshots with real Build #1 Simulator captures showing the pastel theme, night home view, updated feed sheet, and shared single-row tab header.
-- The nursing side badge now states the last recorded side ("Poslednja: Leva" / "Last: Left") on that side instead of labeling the opposite side as "Next".
+- Home's one-tap direction for beta.2 is set: logging stays on Home (one tap when there is nothing to choose, otherwise the choices open just above larger pads), the Undo pill gains Izmeni, holding a pad opens the full sheet, and at night Home shows only the hedgehog card and the pads (`FD #30`, `ADR-042`); the app itself changes in the beta.2 PRs.
 
-### Fixed
-- Zapisi brings the selected filter into view when the tab appears. The simulator tour can return to Sve after visiting the filters on the right.
-- Your baby's log history is now checked on every save to make sure it stays included in your iPhone and iCloud backup, even on phones that first installed an earlier test version (`ADR-039`).
-- The export share sheet now stays dark at night instead of briefly showing a light system sheet.
-- Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".
-- Automated UI test journeys now tap the Back button by identifier/label instead of toolbar index, wait for tab fades and Ritam clock draw-in before accessibility audits and screenshots, and defer AX5 captures to the real-AX5 accessibility suite.
-- Zapisi day headers now place each day's summary on its own left-aligned line beneath the date instead of wrapping raggedly on the right.
-- The running sleep timer on Početna now says "Završi san" / "End sleep" to match the sleep pad below, and all three Danas tiles now use consistent sentence-case labels ("Spavanje", "Hranjenje"/"Hranjenja", "Mokra pelena"/"Mokre pelene"/"Mokrih pelena").
-- Saving or undoing a log on Početna now updates the hero readout, Danas tiles, and "Poslednji zapisi" list together without value lag, blank frames, or rows sliding over the section header.
-- When both nursing and sleep timers run at the same time on Početna, the live timer card now uses a compact dual-timer layout so the Danas summary tiles stay visible above the quick-log pads.
-- Switching between tabs now fades the outgoing screen out before the next screen fades in, avoiding brief double-exposed layouts while preserving the 160 ms Reduce Motion crossfade.
-
-### Changed
-- New installs now enable automatic Night hours (21:00–06:29) by default so Home keeps the dark night look after a night-time welcome; the header moon/sun toggle still overrides it, and existing installs keep their saved choice (`Founder Decision #23`, amends `ADR-027`).
-- Folded Početna's top toolbar actions (Za smenu, Za pregled, Dnevna razglednica, Podešavanja) into one menu button beside the moon/sun toggle so Home has a single calm header row.
-- First-run empty Početna now shows a single calm hedgehog card instead of empty dashes across the hero, Danas tiles, and recent-entries list until the first entry is logged.
-
-## [1.0.0-beta.1] - 2026-12-01
+## [1.0.0-beta.1] - 2026-12-07
 ### Added
 - New sleeping-hedgehog app icon with light, dark and tinted versions, plus the processed Build #1 hedgehog art (layered rig stills, one night grade, widget and Live Activity sizes) ready for the living hedgehog (`ADR-034`).
 - More Build #1 hedgehog art: two short clips (curling up to sleep, with a night version, and waking up), happy eyes for the tap reaction, and reading, leaf-shelter and waving poses, ready for the living hedgehog (`ADR-034`).
@@ -80,6 +35,16 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Calm daytime-only encrypted backup reminder below the fold on Početna (never during night hours or active timers, snoozeable for 30 days), updated welcome backup line, and aligned Settings/export backup copy (`ADR-032`, Roadmap S5).
 - Zero-PII pilot diagnostics: encrypted, backup-excluded MetricKit archive (10 files / 2 MB cap), last-24h private OSLog excerpt, and opt-in preview before native system sharing in Feedback and Settings (Roadmap S6).
 - Pilot-readiness gate (`docs/pilot/READINESS.md`), one-thumb night Founder iPhone data-safety script (`docs/pilot/FOUNDER_IPHONE_SCRIPT.md`), and Wave 1/Wave 2 Pilot Kit (`docs/pilot/PILOT_KIT.md`) ahead of Build #1 (`v1.0.0-beta.1`, Roadmap S8).
+- Welcome lets you choose how you feed and open the CSV history importer before starting.
+- On iOS 27, the sleep and nursing Live Activities fit the smaller Dynamic Island in landscape and with two activities (a moon, drop, side letter or pause sign instead of a ticking timer), and in StandBy they fill the screen in night ink with larger numbers and no hedgehog.
+- At night, Nauka source links and the Settings safe-sleep links open a dark in-app card first, so Safari, which may be bright, opens only when chosen.
+- The manual Simulator QA run now records every test journey on video and turns each recording into time-stamped frame strips, so motion can be reviewed on an iPad (premium audit v2).
+- The manual Simulator QA run now measures the animated hedgehog's memory overhead against Reduce Motion (`XCTMemoryMetric`) and fails if it exceeds the 12 MB budget, replacing the Mac-only Instruments check (premium audit v2).
+- Added a calm, automatic weekly change card on Početna (09:00–20:00, at most once per calendar week) and an "Ova nedelja" comparison view in Ritam showing longest recorded sleep and evening feed clusters with counts and a ±30% logging-change guard.
+- Added the dormant private iCloud partner-sync foundation (Zajedno) with two-phone conflict merge rules and strict exclusion of Dnevna nega notes.
+- Added the Zajedno partner-sharing experience in Settings and Home: invite flow, caregiver display names, quiet author lines on shared entries, quiet one-tap hugs, timer-conflict notices, and stop-sharing that keeps all local records on both phones (PR B, FD #27).
+- New hedgehog art for the coming living-hedgehog update is in the app but not shown yet: a blanket cuddle, a heart hold, a tiny heart, a wake-and-stretch and a snuggle-into-the-blanket moment, and five widget pictures; the hedgehog art budget is now 12 MB (`ADR-034` amendment), and 14 unused older hedgehog pictures were removed.
+- Added Zajedno partner widget freshness ("Updated at HH:mm", start-time-only and neutral hedgehog after 30 minutes, heart and sleep hedgehog states) and opt-in quiet local alerts for partner sleep, feed, and nappy entries (all off by default) (PR C, FD #27).
 
 ### Changed
 - Streamlined welcome with optional profile details and a one-time Home hint, plus large-text reading and navigation and bilingual copy updates (Build #1 R9).
@@ -103,6 +68,30 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Početna now pairs a header Day/Night toggle and a unified Hero card with the hedgehog, an optional morning summary bubble (07:00–11:00 in Day mode when overnight data exists), three soft "Danas" tiles (sleep, feeds, wet diapers), pinned bottom quick-log pads ("Završi san" while sleep runs), and a floating capsule tab bar with a sliding active pill (`ADR-034`, Session R5).
 - Ritam now uses the Concept C 24-hour ring (sleep arcs bridging midnight in "Noćas · od 18:00", outer feed dots, inner diaper ticks, drag scrubbing with a floating readout and tactile event crossings, static night ring, VoiceOver Audio Graph), a non-scrolling 7-day picker strip, a direct "Svi zapisi" history link, and the gentle keepsake bloom haptic when saving or sharing Ritam stickers and postcards (`ADR-034`, Session R7).
 - Release traceability and least-privilege TestFlight uploads: `testflight-upload.yml` now supports building from `v*` release tags, automatically pushes an annotated `build/<N>` tag on the exact built commit with full version/build/SHA details in the workflow summary, uses an App Manager App Store Connect API key (`ADR-022` D5), and `scripts/release.sh` + `ios/GITHUB_STANDARD.md` document `v1.0.0-beta.N` changelog cuts (Roadmap S7).
+- New installs now enable automatic Night hours (21:00–06:29) by default so Home keeps the dark night look after a night-time welcome; the header moon/sun toggle still overrides it, and existing installs keep their saved choice (`Founder Decision #23`, amends `ADR-027`).
+- Folded Početna's top toolbar actions (Za smenu, Za pregled, Dnevna razglednica, Podešavanja) into one menu button beside the moon/sun toggle so Home has a single calm header row.
+- First-run empty Početna now shows a single calm hedgehog card instead of empty dashes across the hero, Danas tiles, and recent-entries list until the first entry is logged.
+- The hedgehog's living-mascot direction is set: the painted hedgehog moves like a puppet by day and lives in a small nest at night; using the Rive animation runtime is only proposed and waits for an audit (`FD #29`, `ADR-041`).
+- Daily postcards open on the visual postcard with the text version one tap away.
+- Postcard text starts with the baby's optional nickname and highlights the longest completed sleep in the last 24 hours, or the number of feeds.
+- Za smenu shows the last feed, diaper and sleep together above its share controls.
+- Quick feed logging offers the next nursing side or a bottle amount from the last feed, with choices based on your feeding preference when there is no usable history.
+- Diaper logging puts stool appearance before three equal choices for wet, dirty, or both, with a quiet option to save without a type.
+- The English feeding preference in Settings says Bottle.
+- Inactive tab labels are a little bolder in Day and Night.
+- English mom notes, error messages, and science card titles use more conversational language.
+- The Pro roadmap puts iCloud partner sync first, adds keepsakes in v1.2, and includes practical tools alongside the free core.
+- The UX-appeal updates are scheduled before the first TestFlight build, with the first sleep-record milestone scheduled after the pilot.
+- TestFlight builds and the macOS checks now use Xcode 27.2 (iOS 27 SDK) on GitHub's Xcode 27 machines, and CI fails if the three Xcode pins ever differ (`ADR-038`); the macOS check now still runs the app builds when a core test fails.
+- At night, Početna shows the time of the last feed ("Poslednje hranjenje · 02:14") instead of a ticking counter.
+- Pressing a log pad no longer adds its own small tick on top of the "saved" vibration, and "undone" now feels like one soft tap, clearly different from "saved".
+- The hedgehog blinks at more natural, irregular intervals, blinks less at night, and nods only once when several logs are saved in quick succession.
+- First-day empty Početna hides extra companion cards until your first entry arrives and keeps the first-feed hint inside the calm welcome card.
+- All four tabs now share the same single-row scrolling header with the theme toggle and utility menu ("⋯") at the top.
+- Refreshed the `maliritam.com` site screenshots with real Build #1 Simulator captures showing the pastel theme, night home view, updated feed sheet, and shared single-row tab header.
+- The nursing side badge now states the last recorded side ("Poslednja: Leva" / "Last: Left") on that side instead of labeling the opposite side as "Next".
+- Welcome, Zajedno, feedback, backup, and Settings links now open the dark confirmation card first at night, and feed, diaper, sleep, and daily-care screens add calm helper notes where choices could feel uncertain.
+- Settings and Backup restore options now show calm helper captions, icons across sheets and widgets follow one consistent symbol style, and destructive prompts, nursing discard, bottle labels, and custom time choices use clearer wording.
 
 ### Fixed
 - Small text (Undo count, Ritam ring hours, Zapisi badges, Settings notes) never drops below 13 pt at night, as the Build #1 spec requires; a lint check keeps it that way (R10, `ADR-034`).
@@ -115,6 +104,17 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Removed every production force unwrap and `try!`.
 - Xcode 26 / Swift 6 build and UI-test fixes so `main` builds and simulator tests pass.
 - Local storage errors now show a calm recovery screen ("Try again" and zero-PII "Share diagnostics") instead of silently falling back to memory; diagnostics now report `"unknown"` when schema version cannot be read and keep numeric error codes private (`privacy: .private`).
+- Zapisi brings the selected filter into view when the tab appears. The simulator tour can return to Sve after visiting the filters on the right.
+- Your baby's log history is now checked on every save to make sure it stays included in your iPhone and iCloud backup, even on phones that first installed an earlier test version (`ADR-039`).
+- The export share sheet now stays dark at night instead of briefly showing a light system sheet.
+- Automated Codemagic PR status comments no longer report "passed" when a build stops before running steps (such as a source fetch or merge failure); they now require a final-step pass marker and otherwise report "did not finish".
+- Automated UI test journeys now tap the Back button by identifier/label instead of toolbar index, wait for tab fades and Ritam clock draw-in before accessibility audits and screenshots, and defer AX5 captures to the real-AX5 accessibility suite.
+- Zapisi day headers now place each day's summary on its own left-aligned line beneath the date instead of wrapping raggedly on the right.
+- The running sleep timer on Početna now says "Završi san" / "End sleep" to match the sleep pad below, and all three Danas tiles now use consistent sentence-case labels ("Spavanje", "Hranjenje"/"Hranjenja", "Mokra pelena"/"Mokre pelene"/"Mokrih pelena").
+- Saving or undoing a log on Početna now updates the hero readout, Danas tiles, and "Poslednji zapisi" list together without value lag, blank frames, or rows sliding over the section header.
+- When both nursing and sleep timers run at the same time on Početna, the live timer card now uses a compact dual-timer layout so the Danas summary tiles stay visible above the quick-log pads.
+- Switching between tabs now fades the outgoing screen out before the next screen fades in, avoiding brief double-exposed layouts while preserving the 160 ms Reduce Motion crossfade.
+- Fixed `./scripts/check.sh` and `./scripts/release.sh` crashing on macOS Bash 3.2 (`CHANGED_SWIFT[@]: unbound variable`) when no Swift files changed, and aligned Build #1 (`1.0.0-beta.1`) release notes and readiness docs.
 
 ## [2.0.0 / Release 1.0] - 2026-11-22 (Wave 1–3 Complete: M0, M1, M2, M3, M4, M5)
 ### Added

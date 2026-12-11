@@ -145,4 +145,79 @@ struct WidgetProjectionStoreTests {
         try await service.eraseAllData()
         #expect(!FileManager.default.fileExists(atPath: widgetURL.path))
     }
+
+    @Test("Zajedno sharing projects sanitized sync & hug timestamps without names, notes, or Care")
+    func zajednoSharingProjectsSanitizedSyncAndHugOnly() async throws {
+        let (dir, widgetURL) = SyntheticFixtures.makeTempDatabaseURL(fileName: "WidgetProjection.json")
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let now = SyntheticFixtures.date(
+            in: SyntheticFixtures.belgradeTZ, year: 2026, month: 12, day: 6, hour: 2, minute: 41)
+        let hugAt = now.addingTimeInterval(60)
+        let clock = TestClock(now: now)
+        let store = try SQLiteEventStore(inMemory: true)
+        let syncStore = ZajednoSyncStore(store: store)
+        let widgetStore = WidgetProjectionStore(fileURL: widgetURL)
+        let service = EventService(repository: store, clock: clock, widgetProjectionStore: widgetStore)
+
+        try await service.savePreferences(
+            UserPreferences(
+                optionalBabyNickname: "SecretBaby",
+                preferredLocale: .srLatn,
+                homeWidgetEnabled: true,
+                optionalCaregiverName: "SecretAna"
+            )
+        )
+
+        let sharedBabyId = UUID()
+        _ = try await syncStore.acceptShare(
+            zoneName: "ZajednoZone",
+            ownerName: "Marko",
+            sharedBabyId: sharedBabyId,
+            now: now
+        )
+        let hugPayload = ZajednoHugPayload(id: UUID(), fromParticipantId: "partner-dev", sentAtUtc: hugAt)
+        let partnerName = ZajednoParticipantNamePayload(
+            participantId: "partner-dev",
+            displayName: "MarkoSecretName",
+            updatedAtUtc: now
+        )
+        _ = try await syncStore.applyRemoteRecords(
+            [
+                ZajednoWireRecord(
+                    recordName: "participant-partner",
+                    content: .participantName(partnerName)
+                ),
+                ZajednoWireRecord(
+                    recordName: "hug-1",
+                    content: .hug(hugPayload)
+                ),
+            ],
+            now: hugAt
+        )
+
+        try await service.syncWidgetProjection()
+
+        let rawData = try Data(contentsOf: widgetURL)
+        let rawText = String(bytes: rawData, encoding: .utf8) ?? ""
+        for forbidden in ["SecretBaby", "SecretAna", "Marko", "MarkoSecretName", "partner-dev"] {
+            #expect(!rawText.contains(forbidden))
+        }
+
+        let projected = try await widgetStore.read()
+        #expect(projected?.zajednoSyncedAtUtc == hugAt)
+        #expect(projected?.lastPartnerHugAtUtc == hugAt)
+
+        try await syncStore.markHugsSeen(through: hugAt, at: hugAt)
+        try await service.syncWidgetProjection()
+        let afterAck = try await widgetStore.read()
+        #expect(afterAck?.zajednoSyncedAtUtc == hugAt)
+        #expect(afterAck?.lastPartnerHugAtUtc == nil)
+
+        try await syncStore.stopSharing(now: hugAt)
+        try await service.syncWidgetProjection()
+        let afterStop = try await widgetStore.read()
+        #expect(afterStop?.zajednoSyncedAtUtc == nil)
+        #expect(afterStop?.lastPartnerHugAtUtc == nil)
+    }
 }

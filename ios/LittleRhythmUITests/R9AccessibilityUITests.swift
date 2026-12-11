@@ -15,12 +15,18 @@ final class R9AccessibilityUITests: XCTestCase {
         XCTAssertTrue(start.isHittable)
         XCTAssertTrue(skip.isHittable)
         XCTAssertGreaterThanOrEqual(start.frame.height, 58)
+        var auditFailures: [String] = []
+        try audit(app, screen: "r9.welcome.sr.day", recordedFailures: &auditFailures)
+        capture(app, named: "R9 welcome · sr-Latn · Day")
+        start.tap()
 
+        let continueButton = app.buttons["onboarding.continue"]
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
         let name = app.textFields["onboarding.nickname"]
-        scrollTo(name, in: app, maxY: start.frame.minY - 8)
+        scrollTo(name, in: app, maxY: continueButton.frame.minY - 8)
         XCTAssertTrue(app.switches["onboarding.birthDateToggle"].exists)
         let dateToggle = app.switches["onboarding.birthDateToggle"]
-        scrollTo(dateToggle, in: app, maxY: start.frame.minY - 8)
+        scrollTo(dateToggle, in: app, maxY: continueButton.frame.minY - 8)
         let toggleControl = dateToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
         toggleControl.tap()
         let date = app.descendants(matching: .any)["onboarding.birthDate"].firstMatch
@@ -29,21 +35,26 @@ final class R9AccessibilityUITests: XCTestCase {
         }
         XCTAssertTrue(
             date.waitForExistence(timeout: 5),
-            "The optional date should open after enabling it. toggle=\(dateToggle.frame) start=\(start.frame)"
+            "The optional date should open after enabling it. toggle=\(dateToggle.frame) continue=\(continueButton.frame)"
         )
         if (dateToggle.value as? String) == "1" {
             toggleControl.tap()
         } else {
             dateToggle.tap()
         }
-        var auditFailures: [String] = []
-        try audit(app, screen: "r9.welcome.sr.day", recordedFailures: &auditFailures)
-        capture(app, named: "R9 welcome · sr-Latn · Day")
 
-        scrollTo(name, in: app, maxY: start.frame.minY - 8)
+        scrollTo(name, in: app, maxY: continueButton.frame.minY - 8)
         name.tap()
         name.typeText("Sunce")
-        start.tap()
+        let doneButton = app.buttons["Gotovo"]
+        if doneButton.exists && doneButton.isHittable {
+            doneButton.tap()
+        }
+        continueButton.tap()
+
+        let finishButton = app.buttons["onboarding.finish"]
+        XCTAssertTrue(finishButton.waitForExistence(timeout: 5))
+        finishButton.tap()
         XCTAssertTrue(app.staticTexts["Sunce"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 2))
         XCTAssertTrue(auditFailures.isEmpty, auditFailures.joined(separator: "\n"))
@@ -64,8 +75,7 @@ final class R9AccessibilityUITests: XCTestCase {
         let app = launch(scenario)
         if english {
             app.buttons["onboarding.language"].tap()
-            app.buttons["English"].tap()
-            XCTAssertTrue(app.staticTexts["A quiet home for your baby's rhythm."].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.staticTexts["A quiet space for your baby's rhythm."].waitForExistence(timeout: 5))
         }
         XCTAssertGreaterThan(app.staticTexts["onboarding.headline"].frame.height, 100)
         let backupPrivacy = app.staticTexts["onboarding.backupPrivacy"]
@@ -76,7 +86,7 @@ final class R9AccessibilityUITests: XCTestCase {
             app, screen: "r9.welcome.ax5.\(language)", recordedFailures: &auditFailures
         )
         let skip = app.buttons["onboarding.skip"]
-        scrollTo(skip, in: app)
+        if !skip.isHittable { scrollTo(skip, in: app) }
         skip.tap()
 
         let feedPad = app.buttons["home.action.feed"]
@@ -117,7 +127,7 @@ final class R9AccessibilityUITests: XCTestCase {
         let feed = app.buttons["home.action.feed"]
         XCTAssertTrue(feed.waitForExistence(timeout: 5))
         feed.tap()
-        let nursing = app.buttons["feed.sheet.quickNursing"]
+        let nursing = app.buttons["feed.sheet.recordNow"]
         XCTAssertTrue(nursing.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["feed.sheet.quickBottle"].exists)
         scrollTo(nursing, in: app)

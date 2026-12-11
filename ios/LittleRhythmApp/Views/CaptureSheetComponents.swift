@@ -98,6 +98,7 @@ struct CaptureSheetScaffold<Content: View>: View {
                 .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.vertical, NotebookSpacing.md)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(palette.sheetBackground)
             .navigationTitle(title)
             #if os(iOS)
@@ -107,8 +108,16 @@ struct CaptureSheetScaffold<Content: View>: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(store.l10n.cancelAction) {
+                        dismissActiveKeyboard()
                         dismiss()
                     }
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(store.l10n.doneAction) {
+                        dismissActiveKeyboard()
+                    }
+                    .font(.body.weight(.semibold))
                 }
             }
         }

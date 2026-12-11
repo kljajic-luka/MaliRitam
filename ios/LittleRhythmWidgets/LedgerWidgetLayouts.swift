@@ -7,6 +7,7 @@ struct LedgerHeroBlock: View {
     let hero: LedgerWidgetHero
     let text: LedgerWidgetText
     let style: LedgerWidgetStyle
+    var isStale: Bool = false
     var numberFont: Font = .system(.title, design: .rounded, weight: .bold)
     var detailFont: Font = .caption
 
@@ -36,7 +37,7 @@ struct LedgerHeroBlock: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(hero.accessibilityLabel(locale: text.locale))
+        .accessibilityLabel(hero.accessibilityLabel(locale: text.locale, isStale: isStale))
     }
 }
 
@@ -45,6 +46,9 @@ struct LedgerHeroHeader: View {
     let title: String
     let style: LedgerWidgetStyle
     let mascotSize: CGFloat
+    var pose: LedgerWidgetMascotPose = .idle
+    var isStale: Bool = false
+    var hugAccessibilityLabel: String?
     /// The hero block already speaks "Od hranjenja"; the disabled card's title is spoken.
     var hidesTitleFromVoiceOver = true
 
@@ -58,12 +62,14 @@ struct LedgerHeroHeader: View {
                 .accessibilityHidden(hidesTitleFromVoiceOver)
             Spacer(minLength: 0)
             if let art = style.presentation.mascot {
-                LedgerMascotImage(art: art)
+                LedgerMascotImage(art: art, pose: pose, isStale: isStale)
                     .frame(width: mascotSize, height: mascotSize)
                     .padding(.top, -6)
                     .padding(.trailing, -6)
             }
         }
+        .accessibilityElement(children: hugAccessibilityLabel == nil ? .contain : .combine)
+        .accessibilityLabel(hugAccessibilityLabel ?? "")
     }
 }
 
@@ -75,12 +81,19 @@ struct LedgerSmallView: View {
     let style: LedgerWidgetStyle
 
     var body: some View {
+        let stale = text.isStale(projection)
+        let freshness = text.freshness(projection)
         let running = text.sleepRunning(projection)
+        let pose = text.mascotPose(projection)
+        let hugText = text.hugIndicator(projection)
         VStack(alignment: .leading, spacing: 0) {
             LedgerHeroHeader(
-                title: running == nil ? LedgerWidgetHero.title(locale: text.locale) : text.label(.sleep),
+                title: running == nil ? text.heroTitle(projection) : text.label(.sleep),
                 style: style,
-                mascotSize: running == nil ? 32 : 24
+                mascotSize: running == nil ? 32 : 24,
+                pose: pose,
+                isStale: stale,
+                hugAccessibilityLabel: hugText
             )
             Spacer(minLength: 2)
             if let running {
@@ -90,8 +103,18 @@ struct LedgerSmallView: View {
                     hero: text.hero(projection),
                     text: text,
                     style: style,
+                    isStale: stale,
                     numberFont: .system(.title2, design: .rounded, weight: .bold)
                 )
+            }
+            if let freshness {
+                Text(freshness.label(now: text.now, timeZone: text.timeZone, locale: text.locale))
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(style.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.top, 2)
             }
             Spacer(minLength: 4)
             LedgerPadButton(pad: running == nil ? .feed : .endSleep, text: text, style: style)
@@ -106,18 +129,44 @@ struct LedgerMediumView: View {
     let style: LedgerWidgetStyle
 
     var body: some View {
+        let stale = text.isStale(projection)
+        let freshness = text.freshness(projection)
         let running = text.sleepRunning(projection)
         let today = text.today(projection)
+        let pose = text.mascotPose(projection)
+        let hugText = text.hugIndicator(projection)
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 8) {
-                if let running {
-                    LedgerSleepRunningBlock(running: running, style: style)
-                } else {
-                    LedgerMediumHero(hero: text.hero(projection), text: text, style: style)
+                VStack(alignment: .leading, spacing: 2) {
+                    if let running {
+                        LedgerSleepRunningBlock(running: running, style: style)
+                    } else {
+                        LedgerMediumHero(
+                            hero: text.hero(projection),
+                            text: text,
+                            style: style,
+                            isStale: stale
+                        )
+                    }
+                    if let freshness {
+                        Text(freshness.label(now: text.now, timeZone: text.timeZone, locale: text.locale))
+                            .font(.caption2)
+                            .monospacedDigit()
+                            .foregroundStyle(style.secondaryText)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    if let hugText {
+                        Label(hugText, systemImage: "heart.fill")
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(style.ink(.feed))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
                 }
                 Spacer(minLength: 0)
                 if let art = style.presentation.mascot {
-                    LedgerMascotImage(art: art)
+                    LedgerMascotImage(art: art, pose: pose, isStale: stale)
                         .frame(width: 34, height: 34)
                         .padding(.top, -4)
                         .padding(.trailing, -4)
@@ -147,10 +196,11 @@ private struct LedgerMediumHero: View {
     let hero: LedgerWidgetHero
     let text: LedgerWidgetText
     let style: LedgerWidgetStyle
+    var isStale: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(LedgerWidgetHero.title(locale: text.locale))
+            Text(LedgerWidgetHero.title(locale: text.locale, isStale: isStale))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(style.secondaryText)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -169,7 +219,7 @@ private struct LedgerMediumHero: View {
             .minimumScaleFactor(0.6)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(hero.accessibilityLabel(locale: text.locale))
+        .accessibilityLabel(hero.accessibilityLabel(locale: text.locale, isStale: isStale))
     }
 }
 
@@ -180,11 +230,14 @@ struct LedgerStandByView: View {
     let style: LedgerWidgetStyle
 
     var body: some View {
+        let stale = text.isStale(projection)
+        let freshness = text.freshness(projection)
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 4) {
                 Image(systemName: LedgerWidgetCategory.feed.symbolName)
+                    .symbolRenderingMode(.hierarchical)
                     .accessibilityHidden(true)
-                Text(LedgerWidgetHero.title(locale: text.locale))
+                Text(text.heroTitle(projection))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityHidden(true)
@@ -196,9 +249,17 @@ struct LedgerStandByView: View {
                 hero: text.hero(projection),
                 text: text,
                 style: style,
+                isStale: stale,
                 numberFont: .system(size: 46, weight: .bold, design: .rounded),
                 detailFont: .headline
             )
+            if let freshness {
+                Text(freshness.label(now: text.now, timeZone: text.timeZone, locale: text.locale))
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(style.secondaryText)
+                    .lineLimit(1)
+            }
             Spacer(minLength: 4)
             LedgerFactRow(
                 category: .diaper,

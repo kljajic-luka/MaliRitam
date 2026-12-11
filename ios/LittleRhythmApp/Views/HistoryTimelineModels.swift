@@ -194,6 +194,7 @@ struct HistoryCareManagementRow: View {
                     HStack(spacing: NotebookSpacing.sm) {
                         Label(title, systemImage: "lock.shield")
                             .font(.subheadline.weight(.medium))
+                            .symbolRenderingMode(.hierarchical)
                             .foregroundStyle(palette.primaryText)
                         Spacer(minLength: NotebookSpacing.xs)
                         Text(actionLabel)

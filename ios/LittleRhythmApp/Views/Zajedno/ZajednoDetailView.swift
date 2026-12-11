@@ -7,6 +7,7 @@ public struct ZajednoDetailView: View {
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
     @FocusState private var isNameFieldFocused: Bool
     @State private var displayNameDraft: String = ""
     @State private var hasEditedName: Bool = false
@@ -63,7 +64,15 @@ public struct ZajednoDetailView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .onAppear { syncDraftFromStore(force: true) }
+        .onAppear {
+            syncDraftFromStore(force: true)
+            Task { await store.refreshZajednoNotificationPermission() }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                Task { await store.refreshZajednoNotificationPermission() }
+            }
+        }
         .onChange(of: zajedno.state) { _, _ in syncDraftFromStore(force: false) }
         .onChange(of: displayNameDraft) { _, _ in
             if isNameFieldFocused {
@@ -156,6 +165,33 @@ private extension ZajednoDetailView {
             .disabled(store.zajedno.isWorking)
             .accessibilityLabel(l10n.zajednoInviteAction)
             .accessibilityIdentifier("zajedno.invite.button")
+
+            if let privacyURL = LittleRhythmPublicLinks.privacyPolicyURL {
+                NightSafeLink(
+                    url: privacyURL,
+                    title: l10n.settingsPrivacyPolicyLink,
+                    detail: l10n.zajednoCloudKitPrivacyFootnote,
+                    palette: palette,
+                    l10n: l10n
+                ) {
+                    HStack(spacing: NotebookSpacing.xs) {
+                        Text("\(l10n.zajednoCloudKitPrivacyFootnote) \(l10n.settingsPrivacyPolicyLink)")
+                            .calmCaption()
+                            .foregroundStyle(palette.secondaryText)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: NotebookSpacing.xs)
+                        Image(systemName: "arrow.up.right")
+                            .font(.footnote.weight(.regular))
+                            .foregroundStyle(palette.accent)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
+                    .padding(.horizontal, NotebookSpacing.xs)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("zajedno.privacyLink")
+            }
         }
     }
 
@@ -177,6 +213,7 @@ private extension ZajednoDetailView {
             .nurseryCard(palette: palette)
 
             displayNameCard(showsSaveButton: true)
+            ZajednoAlertsSection(store: store, palette: palette)
 
             Button {
                 Task { await store.openZajednoInviteSheet() }
@@ -216,6 +253,7 @@ private extension ZajednoDetailView {
                 palette: palette
             )
             displayNameCard(showsSaveButton: true)
+            ZajednoAlertsSection(store: store, palette: palette)
 
             Text(l10n.zajednoPrivacyReminder)
                 .calmCaption()

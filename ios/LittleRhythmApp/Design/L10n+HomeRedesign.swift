@@ -22,7 +22,7 @@ extension L10n {
     public var homeSleepPadStopAction: String { pick("Završi san", "End sleep") }
 
     public var homePadFeedInputLabels: [String] {
-        locale == .srLatn ? ["Hranjenje", "Podoj", "Bočica"] : ["Feed", "Feeding", "Bottle"]
+        locale == .srLatn ? ["Hranjenje", "Podoj", "Flašica"] : ["Feed", "Feeding", "Bottle"]
     }
     public var homePadDiaperInputLabels: [String] {
         locale == .srLatn ? ["Pelena", "Pelene"] : ["Diaper", "Nappy"]

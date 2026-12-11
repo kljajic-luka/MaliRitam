@@ -1,15 +1,21 @@
 # Session Handoff
 
-> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness](pilot/READINESS.md)
+> [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness](pilot/READINESS.md) · [Build #1 Release Runbook](../ios/QA_DEVICE_RUNBOOK.md)
 
-- **2026-12-05 · Claude Code · Logging-payoffs brainstorm → `FD #27` / `ADR-040` (docs only):** An interactive brainstorm with the Product Owner compared three logging payoffs (shared continuity, pattern discovery, keepsake) and decided D1–D25:
-  - **Zajedno** (two-phone CloudKit `CKShare` sharing) ships **inside TestFlight Build #1**, free for two phones; Pro (`v1.1`) keeps extras. Both parents log; quiet "who logged" line; earliest timer start wins; hugs instead of app-generated praise; partner alerts opt-in and `.passive`; `Dnevna nega` never leaves the phone; stop sharing keeps a full copy on both phones.
-  - **Weekly change card** ships in Build #1: automatic, Home, max 1×/week, 09:00–20:00, both phones, neutral, longest recorded sleep + evening feed cluster only, ±30 % logging guard + counts.
-  - **`Sledeća` side badge** becomes the fact `Poslednja: Leva` before Build #1.
-  - Spec: [`design/2026-12-05-zajedno-handoff-and-weekly-change-spec.md`](design/2026-12-05-zajedno-handoff-and-weekly-change-spec.md) (lanes §8, frozen Swift contract §8.1). Prompts: [`plans/2026-12-05-zajedno-build1-parallel-sessions.md`](plans/2026-12-05-zajedno-build1-parallel-sessions.md).
-- **Grounding facts for Lane 1:** SQLite `v3` already has `outbox_ops` (events, drafts **and care entries** enqueue ops → allow-list required), `sync_metadata`, `revision`, `origin_device_id` (= `installDeviceId`), `updated_at_utc`, `deleted_at_utc`.
-- **Zero Swift changed in this session.** Local Xcode, Simulator and physical iPhone checks: **BLOCKED (no Mac — iPad/iPhone only)**; two-iPhone sync proof: **BLOCKED (needs Apple Developer approval + TestFlight)**.
+- **2026-12-11 · Claude Code (local Mac) · Flaky backup-flag test fixed at its source (branch `fix/flaky-backup-flag-test`, tests and docs only, `0` app code, `0` DDL):**
+  - **Cause:** the test, not storage. Setting `isExcludedFromBackup = true` through Foundation also queues a second, later write, which could re-mark a file the app had just cleared.
+  - **Fix:** `LegacyBackupFlagFixture` writes the mark directly; both tests that plant a mark use it. Breaking the folder or file clearing in storage on purpose still turns them red.
+  - **Open:** the merge is the Product Owner's call (`FD #20`: the PR touches Swift). The CLI harness has the same pattern and was left alone (`TECH_DEBT`, P3). A separate, rarer temp-CSV flake is open (`TECH_DEBT`, P2).
+  - **Verification:** see the PR body.
 
 ## Next
 
-Open three sessions in parallel with the three prompts (Lane 1 Account B, Lane 2 Account A, Lane 3 Account C). Merge order: Lane 3 PR 0 → Lane 3 PR D → Lane 1 PR A → Lane 2 PR B → Lane 2 PR C; Lane 2 does the final docs sync. Meanwhile, once Apple approves the developer account, create the iCloud container and enable iCloud + Push on the app ID in iPad Safari (steps land in `ios/QA_DEVICE_RUNBOOK.md` §1 with PR A). Then TestFlight Build #1.
+1. **TestFlight Build #1 (`v1.0.0-beta.1`), unchanged:** once Apple approval and the 7 GitHub Secrets are in place ([`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1), tag `v1.0.0-beta.1` on clean `main` and run `testflight-upload.yml`, then the founder iPhone nights. This docs PR does not change Build #1.
+2. **One-tap bedside Home PR 1 (Account B, Core rules):** use the first prompt in [`plans/2026-12-07-one-tap-bedside-home-sessions.md`](plans/2026-12-07-one-tap-bedside-home-sessions.md), and start it only after Build #1 is installed on the founder's iPhone. Record any Home-logging notes from the founder's first nights here first; they are the tuning input.
+3. **Optional, never alongside a one-tap session:** open PRs `#162` (living hedgehog M1 Core) and `#157` (governance), and twelve-UX polish PR 2/3 ([plan](plans/2026-12-06-twelve-ux-details-polish-plan.md)).
+
+## Do Not Touch
+
+- Never read, index, or edit `legacy-web/`, signing keys, or `main` directly.
+- Keep `SQLite v3` zero-DDL intact, preserve `0 ms` modal save dismissal + single haptic per action (`ADR-025`, `ADR-037`), keep `WidgetProjection.json` strictly name-free / note-free / `Dnevna nega`-free, and keep `Zajedno` partner alerts `.passive` and off by default.
+- No `FD #30` code PR merges to `main` before Build #1 is on the founder's iPhone (D7). This docs PR is the only exception, and it does not change the app.

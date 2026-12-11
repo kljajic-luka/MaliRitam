@@ -15,10 +15,10 @@ Before sending your **very first message** or asking Question 1, silently read:
 3. [`docs/PROJECT_STATE.md`](../../../../docs/PROJECT_STATE.md), [`docs/HANDOFF.md`](../../../../docs/HANDOFF.md), and [`docs/TASK_BOARD.md`](../../../../docs/TASK_BOARD.md) (+ `git fetch` and `gh pr list --state open`).
 4. The **relevant existing Swift / documentation files** under `ios/` or `site/` that the idea touches — **never** read, search, or index quarantined `legacy-web/`.
 
-## 2. `iPad + iPhone Only` Hardware & Communication Reality
+## 2. Hardware & Communication Reality (Mac available since `2026-12-06`)
 
-- **No MacBook Available:** The Product Owner operates exclusively from an **iPad and an iPhone** (MacBook is broken). **Never** propose approaches, spikes, or verification steps that ask the Product Owner to run macOS terminal commands, open Xcode locally, or install builds over USB.
-- **Verification Split:** All automated checks run at `$0` in the Linux devbox (`./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main`), simulator visual/video captures run on cloud CI (`codemagic.yaml` / `macos-26`), and physical-device validation deploys 100% Mac-free via `.github/workflows/testflight-upload.yml` -> TestFlight.
+- **Mac Available:** The Product Owner works on a **Mac** again, plus an iPad and an iPhone. Spikes and verification may use Xcode, the Simulator and Instruments, run by the agent in a local Mac session. **Never** ask the Product Owner to type terminal commands; agents run them.
+- **Verification Split:** Local Mac sessions run `./scripts/check.sh`, Xcode builds and Simulator captures themselves. Linux devboxes run `./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main` and label Mac-only checks `BLOCKED (needs Mac/device)`. Cloud CI (`codemagic.yaml`, GitHub `xcode-27`) stays the merge gate, and physical-device builds still ship via `.github/workflows/testflight-upload.yml` -> TestFlight.
 - **Language & Framing:** Match the Product Owner's session language (English or Serbian `sr-Latn` Ekavica). Keep questions, ~200-word Playbacks, and trade-offs practical and jargon-light — anchored around what a sleep-deprived parent experiences one-handed at **3 a.m.** vs. crisp engineering blast radius.
 - **Session PII Hygiene ([`pii-session-hygiene.md`](../../../rules/pii-session-hygiene.md)):** Never ask for or paste real parent emails, screenshots containing real baby names or `Dnevna nega` notes, or decrypted `.mrbak` backups.
 

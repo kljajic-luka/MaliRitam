@@ -1,6 +1,10 @@
 import Foundation
 import LittleRhythmCore
 
+#if canImport(WidgetKit) && os(iOS)
+import WidgetKit
+#endif
+
 extension AppStore {
     @discardableResult
     public func saveZajednoDisplayName(_ rawName: String) async -> Bool {
@@ -64,6 +68,10 @@ extension AppStore {
         do {
             try await sync.markHugsSeen(through: latest.hug.sentAtUtc)
             model.unseenHugs = await sync.unseenHugs()
+            try? await service.syncWidgetProjection()
+            #if canImport(WidgetKit) && os(iOS)
+            WidgetCenter.shared.reloadAllTimelines()
+            #endif
             haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
             postAccessibilityAnnouncement(l10n.zajednoHugAcknowledgedAnnouncement, delayMilliseconds: 150)
         } catch {
@@ -88,12 +96,57 @@ extension AppStore {
         do {
             try await activeZajednoSync.stopSharing()
             clearTransientZajednoUIState(model)
+            try? await service.syncWidgetProjection()
+            #if canImport(WidgetKit) && os(iOS)
+            WidgetCenter.shared.reloadAllTimelines()
+            #endif
             await refreshZajedno()
             haptics.playSoftTick(enabled: preferences.hapticsEnabled, clock: clock)
             postAccessibilityAnnouncement(l10n.zajednoStopSharingAnnouncement, delayMilliseconds: 150)
         } catch {
             model.errorMessage = l10n.zajednoActionError
         }
+    }
+
+    public func refreshZajednoNotificationPermission() async {
+        zajedno.notificationPermissionState = await ZajednoPartnerAlertNotifier.shared.authorizationState()
+    }
+
+    public func setZajednoAlertEnabled(_ kind: ZajednoAlertKind, isEnabled: Bool) async {
+        _ = await updatePreferences { prefs in
+            switch kind {
+            case .sleepStarted:
+                prefs.zajednoAlerts.sleepStarted = isEnabled
+            case .sleepEnded:
+                prefs.zajednoAlerts.sleepEnded = isEnabled
+            case .feedEnded:
+                prefs.zajednoAlerts.feedEnded = isEnabled
+            case .diaperLogged:
+                prefs.zajednoAlerts.diaperLogged = isEnabled
+            }
+        }
+        if isEnabled && !zajedno.isUsingFakeSync {
+            zajedno.notificationPermissionState =
+                await ZajednoPartnerAlertNotifier.shared.requestQuietAuthorizationIfNeeded()
+        } else {
+            await refreshZajednoNotificationPermission()
+        }
+    }
+
+    func postZajednoAlertIfEligible(
+        for change: ZajednoRemoteChange,
+        sync: (any ZajednoSyncing)? = nil
+    ) async {
+        let activeSync = sync ?? activeZajednoSync
+        let currentState = await activeSync.currentState()
+        let latestPreferences = (try? await service.loadPreferences()) ?? preferences
+        await ZajednoPartnerAlertNotifier.shared.postIfEligible(
+            change: change,
+            preferences: latestPreferences,
+            state: currentState,
+            currentDeviceId: latestPreferences.installDeviceId,
+            timeZone: clock.timeZone
+        )
     }
 
     public func resetZajednoUIAfterErase() async {
@@ -162,7 +215,16 @@ extension AppStore {
             await reloadAllFromZajednoRemote()
         case .hugReceived:
             zajedno.unseenHugs = await activeZajednoSync.unseenHugs()
-        case .sleepStarted, .sleepEnded, .feedEnded, .diaperLogged, .historyChanged:
+            try? await service.syncWidgetProjection()
+            #if canImport(WidgetKit) && os(iOS)
+            WidgetCenter.shared.reloadAllTimelines()
+            #endif
+        case .sleepStarted, .sleepEnded, .feedEnded, .diaperLogged:
+            await reloadAllFromZajednoRemote()
+            if zajedno.overrideSync != nil {
+                await postZajednoAlertIfEligible(for: change)
+            }
+        case .historyChanged:
             await reloadAllFromZajednoRemote()
         }
     }

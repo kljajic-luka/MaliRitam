@@ -91,6 +91,19 @@ public struct SleepCaptureSheet: View {
         }
     }
 
+    private var isCompletedRangeValid: Bool {
+        completedEnd > completedStart
+    }
+
+    private var completedDurationHelperText: String {
+        guard isCompletedRangeValid else { return l10n.sleepInvalidRangeHelper }
+        let formatted = SerbianFormatter.formatDuration(
+            seconds: completedEnd.timeIntervalSince(completedStart),
+            locale: store.preferences.preferredLocale
+        )
+        return l10n.sleepComputedDurationHelper(formatted)
+    }
+
     private var completedBackfillDisclosure: some View {
         DisclosureGroup(isExpanded: $showCompletedBackfill) {
             VStack(alignment: .leading, spacing: NotebookSpacing.md) {
@@ -100,6 +113,12 @@ public struct SleepCaptureSheet: View {
                     datePickerRow(title: l10n.sleepEndLabel, selection: $completedEnd)
                 }
                 .notebookLedgerSurface(palette: palette)
+
+                Text(completedDurationHelperText)
+                    .calmCaption(weight: isCompletedRangeValid ? .medium : .semibold)
+                    .monospacedDigit()
+                    .foregroundStyle(isCompletedRangeValid ? palette.secondaryText : palette.warningAccent)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 SleepTagSelector(
                     selectedTags: $completedTags,
@@ -117,7 +136,7 @@ public struct SleepCaptureSheet: View {
                 SaveMomentButton(
                     title: l10n.sleepSaveCompletedButton,
                     palette: palette,
-                    isDisabled: store.isSubmitting || isFinishingSave,
+                    isDisabled: store.isSubmitting || isFinishingSave || !isCompletedRangeValid,
                     onCommit: { await commitCompletedSleep() },
                     onCommittedDismiss: { dismiss() }
                 )

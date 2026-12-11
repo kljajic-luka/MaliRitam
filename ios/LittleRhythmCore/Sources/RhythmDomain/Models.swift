@@ -944,6 +944,10 @@ public struct WidgetProjection: Equatable, Codable, Sendable {
     public let todayDiaperCount: Int?
     /// Completed sleep overlapping today; the widget adds the running part itself.
     public let todayCompletedSleepSeconds: Int?
+    /// PR C (Zajedno D15/D19): timestamp of the last partner sync (nil when single-phone/off),
+    /// and timestamp of the latest unseen partner hug (nil when none). Strictly zero names/notes.
+    public let zajednoSyncedAtUtc: Date?
+    public let lastPartnerHugAtUtc: Date?
 
     public init(
         locale: AppLocale,
@@ -957,7 +961,9 @@ public struct WidgetProjection: Equatable, Codable, Sendable {
         todayStartUtc: Date? = nil,
         todayFeedCount: Int? = nil,
         todayDiaperCount: Int? = nil,
-        todayCompletedSleepSeconds: Int? = nil
+        todayCompletedSleepSeconds: Int? = nil,
+        zajednoSyncedAtUtc: Date? = nil,
+        lastPartnerHugAtUtc: Date? = nil
     ) {
         self.locale = locale
         self.babyId = babyId
@@ -971,6 +977,8 @@ public struct WidgetProjection: Equatable, Codable, Sendable {
         self.todayFeedCount = todayFeedCount
         self.todayDiaperCount = todayDiaperCount
         self.todayCompletedSleepSeconds = todayCompletedSleepSeconds
+        self.zajednoSyncedAtUtc = zajednoSyncedAtUtc
+        self.lastPartnerHugAtUtc = lastPartnerHugAtUtc
     }
 }
 

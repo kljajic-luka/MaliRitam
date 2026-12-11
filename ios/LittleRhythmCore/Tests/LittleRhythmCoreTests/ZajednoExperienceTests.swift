@@ -270,4 +270,49 @@ struct ZajednoExperienceTests {
         let stripped = modified.strippedForBackup()
         #expect(stripped.zajednoAlerts == ZajednoAlertPreferences())
     }
+
+    @Test("Quiet partner alert notification content matches Spec §2.3 in sr-Latn and en")
+    func quietAlertNotificationContent() {
+        let sleepStart = SyntheticFixtures.date(in: zone, year: 2026, month: 12, day: 6, hour: 21, minute: 15)
+        let sleepEnd = SyntheticFixtures.date(in: zone, year: 2026, month: 12, day: 6, hour: 23, minute: 40)
+        let feedEnd = SyntheticFixtures.date(in: zone, year: 2026, month: 12, day: 6, hour: 2, minute: 55)
+        let diaper = SyntheticFixtures.date(in: zone, year: 2026, month: 12, day: 6, hour: 3, minute: 10)
+
+        let srStart = ZajednoAlertNotificationContent.build(
+            for: ZajednoAlertDecision(kind: .sleepStarted, occurredAtUtc: sleepStart),
+            locale: .srLatn,
+            timeZone: zone
+        )
+        #expect(srStart.title == "Zajedno")
+        #expect(srStart.body == "San je počeo u 21:15. 🦔")
+
+        let enEnd = ZajednoAlertNotificationContent.build(
+            for: ZajednoAlertDecision(kind: .sleepEnded, occurredAtUtc: sleepEnd, durationSeconds: 2 * 3600 + 25 * 60),
+            locale: .en,
+            timeZone: zone
+        )
+        #expect(enEnd.title == "Together")
+        #expect(enEnd.body == "Sleep ended at 23:40 · 2 h 25 min.")
+
+        let srEnd = ZajednoAlertNotificationContent.build(
+            for: ZajednoAlertDecision(kind: .sleepEnded, occurredAtUtc: sleepEnd, durationSeconds: 2 * 3600 + 25 * 60),
+            locale: .srLatn,
+            timeZone: zone
+        )
+        #expect(srEnd.body == "San je završen u 23:40 · 2 h 25 min.")
+
+        let enFeed = ZajednoAlertNotificationContent.build(
+            for: ZajednoAlertDecision(kind: .feedEnded, occurredAtUtc: feedEnd),
+            locale: .en,
+            timeZone: zone
+        )
+        #expect(enFeed.body == "Feed ended at 02:55.")
+
+        let srDiaper = ZajednoAlertNotificationContent.build(
+            for: ZajednoAlertDecision(kind: .diaperLogged, occurredAtUtc: diaper),
+            locale: .srLatn,
+            timeZone: zone
+        )
+        #expect(srDiaper.body == "Pelena zabeležena u 03:10.")
+    }
 }

@@ -88,11 +88,12 @@ Account C reviewers score every UI PR across all **8** dimensions (`>= 4/5` requ
 
 ## 7. `BLOCKED` Visual-Verification Protocol
 
-The Product Owner has **iPad + iPhone only (no MacBook)** and CI runs on a **`$0` budget** (macOS tiers are manual-only while monthly Actions quota resets):
+The Product Owner works on a **Mac again (since `2026-12-06`)** plus an iPad and an iPhone, and CI runs on a **`$0` budget** (macOS tiers are manual-only while monthly Actions quota resets):
 
+- **In local Mac sessions:** Build the app, run the Simulator journeys and capture Day and Night screenshots yourself; never ask the Product Owner to type commands.
 - **In Linux devbox sessions:** Run `./scripts/setup-linux-swift.sh && ./scripts/check.sh --base origin/main`, `python3 scripts/lint-copy.py`, and `python3 scripts/check-docs-drift.py`. Never claim visual layout, motion feel, or haptics passed on Linux.
 - **Label unavailable checks honestly:**
-  - `BLOCKED (no Mac — iPad/iPhone only)` — Xcode build, iOS Simulator `XCUITest`, `performAccessibilityAudit()`, Tier 4 screenshot matrix, and Tier 4 simulator motion video recording.
+  - `BLOCKED (needs Mac/device)` (outside a local Mac session) — Xcode build, iOS Simulator `XCUITest`, `performAccessibilityAudit()`, Tier 4 screenshot matrix, and Tier 4 simulator motion video recording.
   - `BLOCKED (needs TestFlight on iPhone)` — real CoreHaptics tactile feel, 3 a.m. dark-room OLED glare comfort, and one-thumb reach on physical iPhone.
 - **Codemagic visual gate (every UI PR):** Codemagic simulator captures for every UI PR MUST:
   - be taken `>= 1.2 s` after animations settle, in **BOTH** Day and Night

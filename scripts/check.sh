@@ -108,8 +108,8 @@ PY
   echo "==> [6/7] Swift format & SwiftLint strict check ($MODE mode)"
   STRICT_SWIFT=()
   LEGACY_SWIFT=()
-  if [[ "$MODE" == "changed" ]]; then
-    for f in "${CHANGED_SWIFT[@]}"; do
+  if [[ "$MODE" == "changed" && ${#CHANGED_SWIFT[@]} -gt 0 ]]; then
+    for f in "${CHANGED_SWIFT[@]+"${CHANGED_SWIFT[@]}"}"; do
       if [[ "$(wc -l < "$f")" -le 400 ]]; then
         STRICT_SWIFT+=("$f")
       else
