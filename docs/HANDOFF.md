@@ -4,8 +4,8 @@
 
 - **2026-12-11 · Claude Code (local Mac) · Flaky backup-flag test fixed at its source (branch `fix/flaky-backup-flag-test`, tests and docs only, `0` app code, `0` DDL):**
   - **Cause:** the test, not storage. Setting `isExcludedFromBackup = true` through Foundation also queues a second, later write, which could re-mark a file the app had just cleared.
-  - **Fix:** `LegacyBackupFlagFixture` writes the mark directly; both tests that expect it cleared use it. Breaking the folder or file clearing in storage on purpose still turns them red.
-  - **Open:** the merge is the Product Owner's call (`FD #20`: the PR touches Swift). The CLI harness has the same pattern and was left alone (`TECH_DEBT`, P3).
+  - **Fix:** `LegacyBackupFlagFixture` writes the mark directly; both tests that plant a mark use it. Breaking the folder or file clearing in storage on purpose still turns them red.
+  - **Open:** the merge is the Product Owner's call (`FD #20`: the PR touches Swift). The CLI harness has the same pattern and was left alone (`TECH_DEBT`, P3). A separate, rarer temp-CSV flake is open (`TECH_DEBT`, P2).
   - **Verification:** see the PR body.
 
 ## Next
