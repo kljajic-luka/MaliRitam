@@ -85,7 +85,7 @@ struct BackupFlagClearingTests {
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = try SQLiteEventStore(databaseURL: dbURL)
         #if canImport(Darwin)
-        try setExcluded(true, at: dir)
+        try LegacyBackupFlagFixture.markExcluded(dir)
         #expect(try isExcluded(at: dir) == true)
         let now = SyntheticFixtures.date(
             in: SyntheticFixtures.belgradeTZ, year: 2026, month: 11, day: 30, hour: 2, minute: 30
@@ -103,13 +103,6 @@ struct BackupFlagClearingTests {
 
 #if canImport(Darwin)
 extension BackupFlagClearingTests {
-    private func setExcluded(_ excluded: Bool, at url: URL) throws {
-        var target = URL(fileURLWithPath: url.path)
-        var values = URLResourceValues()
-        values.isExcludedFromBackup = excluded
-        try target.setResourceValues(values)
-    }
-
     private func isExcluded(at url: URL) throws -> Bool? {
         var fresh = URL(fileURLWithPath: url.path)
         fresh.removeCachedResourceValue(forKey: .isExcludedFromBackupKey)

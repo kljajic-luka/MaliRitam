@@ -2,20 +2,11 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness](pilot/READINESS.md) · [Build #1 Release Runbook](../ios/QA_DEVICE_RUNBOOK.md)
 
-- **2026-12-07 · Claude Code (local Mac) · One-Tap Bedside Home decided: `FD #30` + `ADR-042` + spec + beta.2 plan (docs only, branch `feat/brainstorm-i-have-liked-loved`, `0` Swift, `0` DDL):**
-  - **Goal set by the Product Owner:** a clean Home, seamless one-tap logging for a parent at 3 a.m., and premium motion in the moment of logging. Everything else is secondary.
-  - **How it was decided:** two interactive rounds (D1–D13) against a browser mockup of Day 14:20 and Night 03:12. The Product Owner picked the recommended option every time.
-  - **The decision:**
-    - One tap when there is nothing to choose: sleep start/end, the formula bottle, `Završi podoj`.
-    - Otherwise the choices open in a matte tray above 76 pt pads, and no sheet opens on tap.
-    - The pill reads what was saved, with `Izmeni · Poništi`, and holding a pad opens the full sheet.
-    - By day, Home is bedside first; at night, only the hero and pads, plus `Prikaži sve`.
-    - Today's motion timings are kept.
-  - **Files:**
-    - [spec](design/2026-12-07-one-tap-bedside-home-spec.md), with the mockup and two screenshots in `design/assets/2026-12-07/`;
-    - [beta.2 plan with four kickoff prompts](plans/2026-12-07-one-tap-bedside-home-sessions.md);
-    - `FD #30` row, `ADR-042` (Accepted; amends `ADR-034` §6.1 for the 64 → 76 pt pads and `ADR-026` / `CRAFT-007` for the hold), plus PROJECT_STATE, TASK_BOARD, GLAVNI_KOMPAS and a CHANGELOG `[Unreleased]` line.
-  - **Verification:** `./scripts/check.sh` on this branch (see the PR body for the exact result). No app code changed, so there are no Xcode or device checks.
+- **2026-12-11 · Claude Code (local Mac) · Flaky backup-flag test fixed at its source (branch `fix/flaky-backup-flag-test`, tests and docs only, `0` app code, `0` DDL):**
+  - **Cause:** the test, not storage. Setting `isExcludedFromBackup = true` through Foundation also queues a second, later write, which could re-mark a file the app had just cleared.
+  - **Fix:** `LegacyBackupFlagFixture` writes the mark directly; both tests that plant a mark use it. Breaking the folder or file clearing in storage on purpose still turns them red.
+  - **Open:** the merge is the Product Owner's call (`FD #20`: the PR touches Swift). The CLI harness has the same pattern and was left alone (`TECH_DEBT`, P3). A separate, rarer temp-CSV flake is open (`TECH_DEBT`, P2).
+  - **Verification:** see the PR body.
 
 ## Next
 
