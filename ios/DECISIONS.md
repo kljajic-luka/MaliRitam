@@ -575,3 +575,41 @@
   - Lottie and every other third-party animation runtime stay banned.
 - **Consequences:** Accepting adds one supply-chain dependency (mitigated by the pin, the checksum and the audit) and some app size. Production then needs a layered Hedgehog 02 with painted underlaps, gouache nest props and a hand rig in the Rive editor (stage 4 briefs), because the CLI cannot author bones, weights or state machines. No script guards third-party packages today, so the integration PR adds a dependency allow-list check. If any gate fails, Build #1 ships the `FD #28` SwiftUI motion and this ADR is revisited for `v1.1`.
 - **Alternatives considered:** SwiftUI only (`FD #28`) stays the fallback and the Build #1 default. Lottie is rejected again: it is built around playing pre-made After Effects animation, not a weighted mesh on one painting with blended interactive states. A custom Metal mesh renderer has no rigging editor and is a large build for one character.
+
+## ADR-042 — One-Tap Bedside Home: Logging Stays on Home, a Tray Above 76 pt Pads, a Bare Night Home (Amends `ADR-034`, `ADR-026`)
+
+- **Date:** `2026-12-07`
+- **Status:** Accepted (Product Owner, `FD #30`). Amends `ADR-034` spec §6.1 (pads 64 → 76 pt; the Night Home layout) and `ADR-026` decision 1 (`CRAFT-007`: the Home pads' hold-to-start-timer `.contextMenu` becomes "hold opens the full sheet"). Extends `ADR-007` (1–2 tap capture). Zero DDL; no new stored data. Spec: [`docs/design/2026-12-07-one-tap-bedside-home-spec.md`](../docs/design/2026-12-07-one-tap-bedside-home-spec.md).
+- **Context:** Every Home log took two taps, and one of them slid a sheet over the screen. The hold-to-start-timer shortcut was invisible, and Home stacked up to ten sections above the pinned pads. The Product Owner set a clean Home, seamless one-tap logging and a premium logging moment as the current goal, and settled the design in two rounds against a browser mockup.
+- **Decision:**
+  1. **Pad actions:** a pure Core rule maps each pad, the running timers and `FeedingMode` to one action:
+     - one tap: start or end a sleep, end a nursing feed (`Završi podoj`), or save the usual bottle when the mode is `formula`;
+     - two taps: open a tray whose choice saves or starts the timer. The trays are Pelena: Mokra/Prljava/Oboje; `breastfeeding`: Leva/Desna; `combo`: Leva/Desna/Flašica.
+
+     A tap never opens a sheet.
+  2. **Tray:** a matte surface (`elevated`) anchored above the tapped pad, with the pads still visible. The feed tray shows only the factual `Poslednja: Leva` (`FD #27` D8). It closes on the same pad, another pad, the scrim, a scroll, leaving Home, a sheet opening or the app going to the background, and it never saves on its own.
+  3. **Double-tap guard:** a pure Core guard ignores a pad for 1.0 s after it saves or changes its word, and for 0.35 s after it opens its tray.
+  4. **Details:**
+     - The Undo pill names the saved entry, with Izmeni (`EventEditSheet`, `EditActiveSleepSheet` or the running feed's sheet) and Poništi.
+     - Timer starts gain a pill. Its Poništi silently discards the fresh draft.
+     - Holding a pad opens its full sheet with one `selectTick`, replacing `holdForTimerAction`.
+     - Each pad gains a VoiceOver action, `Sve opcije`.
+  5. **Layout:**
+     - Pads are 76 pt.
+     - By day, the first screen needs no scrolling (header, hero, Danas, the calm space), and the extras follow below in today's order.
+     - Night Home applies when the Night look shows during `MotionResolver.isNightCalm` hours (21:00–07:00). It shows the header, the hero, the Zajedno banner and a `Prikaži sve` / `Sakrij` link (screen state only) above the pads.
+  6. **Motion:** the spec §4 tokens are unchanged. The logging moment adds a 1 s pad check at +120 ms and the `FD #28` D2 breath at +150 ms, within the 60 s reaction cap. Still one haptic per action (`ADR-037`).
+- **Consequences:** Logging never leaves Home, and an accidental one-tap start is one tap from undone.
+  - **Costs:**
+    - The tap guard must replace the protection the sheet gave for free.
+    - UI tests that expect a sheet on tap must change.
+    - New strings are flagged for the proofreader (human sign-off before Wave 2, as for all new copy).
+    - The hold menu's start-timer shortcut goes away, along with its last use of `suggestedNextBreastSide`.
+  - **Unchanged:** widgets, Live Activities, storage, backup and privacy.
+  - **Device checks:** feel checks (thumb reach at 76 pt, the tray at 3 a.m., the guard length) stay `BLOCKED (needs TestFlight on iPhone)` until the beta.2 build.
+  - **Build #1 is untouched:** no code PR under this ADR merges before `v1.0.0-beta.1` is on the founder's iPhone.
+- **Alternatives considered:**
+  - Choices in place of the pads (D8): the pads vanish under the thumb, and a double tap can hit a choice.
+  - Keeping the sheet on tap: the friction this ADR removes.
+  - 64 pt or 88 pt pads (D9).
+  - A fully bare night with no link (D11): a 3 a.m. Dnevna nega entry would have no place on Home.
