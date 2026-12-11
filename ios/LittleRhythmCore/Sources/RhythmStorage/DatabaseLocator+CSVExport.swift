@@ -5,11 +5,14 @@ import RhythmSharedBridge
 
 extension DatabaseLocator {
     /// Writes a temporary protected CSV file excluded from device backups.
-    public static func writeTemporaryCSVFile(_ exportResult: CSVExportResult) throws -> URL {
-        purgeTemporaryExportFiles()
+    public static func writeTemporaryCSVFile(
+        _ exportResult: CSVExportResult,
+        in temporaryRoot: URL = FileManager.default.temporaryDirectory
+    ) throws -> URL {
+        purgeTemporaryExportFiles(in: temporaryRoot)
 
         let fileManager = FileManager.default
-        let dirURL = exportTempDirectoryURL()
+        let dirURL = exportTempDirectoryURL(in: temporaryRoot)
         var dirAttrs: [FileAttributeKey: Any] = [.posixPermissions: 0o700]
         #if os(iOS)
         dirAttrs[.protectionKey] = FileProtectionType.complete

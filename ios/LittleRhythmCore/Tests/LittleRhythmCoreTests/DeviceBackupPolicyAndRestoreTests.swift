@@ -25,7 +25,6 @@ struct DeviceBackupPolicyAndRestoreTests {
     func primaryDBIncludedWithDurabilityAndAllAuxiliaryFilesExcluded() async throws {
         let (dir, dbURL) = SyntheticFixtures.makeTempDatabaseURL()
         defer { try? FileManager.default.removeItem(at: dir) }
-        defer { DatabaseLocator.purgeTemporaryExportFiles() }
 
         _ = try FrozenV1MigrationFixture.seedStandardV1Database(at: dbURL)
         let store = try SQLiteEventStore(databaseURL: dbURL)
@@ -44,12 +43,12 @@ struct DeviceBackupPolicyAndRestoreTests {
         #expect(FileManager.default.fileExists(atPath: dbURL.path + "-wal"))
 
         let auxURLs = try await writeAuxiliaryFiles(for: dbURL, in: dir, at: now)
+        // Foundation reads a missing file as "not excluded", so first make sure every file is there.
+        for auxURL in auxURLs { #expect(FileManager.default.fileExists(atPath: auxURL.path)) }
         #if canImport(Darwin)
         #expect(try backupExcludedFlag(at: dbURL) == false)
         try assertSidecarsBackupFlag(for: dbURL, expectedExcluded: false, requireWALExists: true)
         for excludedURL in auxURLs { #expect(try backupExcludedFlag(at: excludedURL) == true) }
-        #else
-        for excludedURL in auxURLs { #expect(FileManager.default.fileExists(atPath: excludedURL.path)) }
         #endif
     }
 
@@ -177,7 +176,7 @@ extension DeviceBackupPolicyAndRestoreTests {
         let csv = CSVExportResult(
             filename: "mali-ritam-zapisi-2026-11-30.csv", content: "\(CSVExporter.header)\n", rowCount: 0
         )
-        return [snapshotURL, spoolURL, lockURL, widgetURL, try DatabaseLocator.writeTemporaryCSVFile(csv)]
+        return [snapshotURL, spoolURL, lockURL, widgetURL, try DatabaseLocator.writeTemporaryCSVFile(csv, in: dir)]
     }
 
     private func assertClockBehindRestoreSafety(startedAt startTime: Date) async throws {
