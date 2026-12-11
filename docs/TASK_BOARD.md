@@ -3,21 +3,21 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-12-07`
+- **Last Updated (UTC):** `2026-12-11`
 - **Verified `main` Head:** Includes through `#161` (`8b3b4cf`, `FD #27` `Zajedno` + Weekly Change Card, Audit v2/v3, Night Polish `FD #25`, `Xcode 27.2` `ADR-038`, `ADR-039`, UX Appeal `#143`–`#148` & `#159`, Living Hedgehog M4 `#156`, `FD #29` stage 1 `#158`) plus this Build #1 `check.sh` / `CHANGELOG` readiness PR — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **Working Mac again since `2026-12-06` (local Mac sessions run Xcode/Simulator/Instruments checks themselves; never ask the Product Owner to type commands; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; automatic PR compile/tests & manual simulator previews wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
-| PR | Branch | Account / Lane | Scope | CI & Merge Status |
-|---:|---|---|---|---|
-| **#162** | `feat/hedgehog-m1-core` | **Account B/A** *(Living hedgehog M1 Core · `FD #28`)* | Pure `RhythmDomain` breath/life/reaction engine + tests | Open on GitHub; review/Tier 3 before merge |
-| **#157** | `chore/gstack-governance-mechanics` | **Account C** *(Governance hooks/skills)* | Lane freeze hook, CSO security pass, CEO skill adjustments | Open on GitHub |
+None. Check GitHub for open PRs before starting.
 
 ## Recently Merged PRs
 
 | PR | Commit | Account / Lane | Outcome |
 |---:|---|---|---|
+| **#162** | *(squash)* | **Account B/A** *(Living hedgehog M1 Core · `FD #28`)* | **MERGED (Product Owner call, Codemagic off)** — Pure `RhythmDomain` breath, behaviour-bag and reaction engine, plus tests and the `ADR-024` §7.9 night-idle amendment. Independent review `APPROVE WITH MINOR NOTES` (follow-ups in `TECH_DEBT` P3); GitHub Tier 3 green on head `aa6f124`, run `48784944049`. |
+| **#166** | *(squash)* | **Claude Code** *(Test isolation)* | **MERGED (Product Owner call, Codemagic off)** — The backup-policy test gets its own temporary export folder; closes the P2 temp-CSV flake. GitHub Tier 3 green on head `dbb25ef`, run `48784891566`. |
+| **#157** | *(squash)* | **Account C** *(Governance hooks/skills)* | **MERGED** — Opt-in lane write freeze in `guard-paths.py`, CSO security checklist in `independent-review`, CEO scope gate in `brainstorm` (`0` Swift). |
 | **#163** | *(squash)* | **Account C** *(CI & Build #1 Release Alignment)* | **MERGED (admin squash, `0` Swift / `0` DDL, PO-approved per `FD #20`)** — Fixed macOS Bash 3.2 `CHANGED_SWIFT[@]: unbound variable` in `scripts/check.sh`, added `test_check_sh_empty_swift_bash32()` covering `check.sh` & `release.sh`, aligned `ios/CHANGELOG.md` `## [1.0.0-beta.1] - 2026-12-07`, and synced `READINESS.md`/`PROJECT_STATE.md`/`TASK_BOARD.md`/`HANDOFF.md`. |
 | **#161** | `8b3b4cf` | **Account A** *(Lane 2 · Zajedno PR C + Build #1 docs sync · `FD #27`)* | **MERGED** — Sanitized Zajedno widget freshness (`Ažurirano u …`, `> 30 min` stale start-time-only + neutral hedgehog, heart/sleep poses), opt-in `.passive` partner alerts + Settings toggles, and Build #1 docs sync. |
 | **#160** | `1c3f611` | **Account C** *(Governance)* | **MERGED** — Added `docs/LESSONS.md` and lesson-capture rule in `AGENTS.md`. |
