@@ -274,10 +274,7 @@ extension DeviceBackupPolicyAndRestoreTests {
     private func markLegacyExcludedTree(dir: URL, dbURL: URL) throws {
         let targets = [dir, dbURL] + ["-wal", "-shm"].map { URL(fileURLWithPath: dbURL.path + $0) }
         for target in targets where FileManager.default.fileExists(atPath: target.path) {
-            var mutableURL = target
-            var values = URLResourceValues()
-            values.isExcludedFromBackup = true
-            try mutableURL.setResourceValues(values)
+            try LegacyBackupFlagFixture.markExcluded(target)
             #expect(try backupExcludedFlag(at: target) == true)
         }
         try assertSidecarsBackupFlag(for: dbURL, expectedExcluded: true, requireWALExists: true)
