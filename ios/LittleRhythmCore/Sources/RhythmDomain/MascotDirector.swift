@@ -52,17 +52,6 @@ public struct MascotRigPolicy: Equatable, Sendable {
 /// Eye layer drawn over the rig base (open = no patch).
 public enum MascotEyes: String, Sendable { case open, half, closed, happy }
 
-/// One rendered rig instant.
-public struct MascotRigFrame: Equatable, Sendable {
-    public var bellySwell = 0.0
-    public var eyes = MascotEyes.open
-    public var earLeftDegrees = 0.0
-    public var earRightDegrees = 0.0
-    public var headTiltDegrees = 0.0
-    public var blushOpacity = 0.0
-    public init() {}
-}
-
 /// Pure mood state machine and timing tables for the hedgehog engine (Spec §7).
 public enum MascotDirector {
     public static let blinkFrames: [MascotEyes] = [.half, .closed, .half]
@@ -243,6 +232,14 @@ public struct MascotRigSchedule: Sendable {
         return frame
     }
 
+    mutating func sampleIdle(at time: Double) -> MascotRigFrame {
+        skipBacklog(at: time)
+        var frame = MascotRigFrame()
+        frame.eyes = eyes(at: time)
+        if policy.earsTwitch { applyEars(at: time, to: &frame, paired: true) }
+        return frame
+    }
+
     /// After a long pause (background, offscreen, Low Power) start fresh instead of draining one blink per frame.
     private mutating func skipBacklog(at time: Double) {
         if time - nextBlinkAt > max(policy.blinkIntervalSeconds.upperBound, policy.longBlinkPauseSeconds.upperBound) {
@@ -291,16 +288,23 @@ public struct MascotRigSchedule: Sendable {
             + Double.random(in: MascotDirector.earStillnessSeconds, using: &rng)
     }
 
-    private mutating func applyEars(at time: Double, to frame: inout MascotRigFrame) {
+    private mutating func applyEars(at time: Double, to frame: inout MascotRigFrame, paired: Bool = false) {
         if policy.earsTwitch, time >= nextTwitchAt {
             twitchLeft = Bool.random(using: &rng)
-            startTwitch(at: nextTwitchAt, both: false)
+            startTwitch(at: nextTwitchAt, both: paired && Bool.random(using: &rng))
+            if paired, twitchBoth { nextTwitchAt += MascotDirector.earLagSeconds }
         }
-        let unit = (time - twitchStart) / MascotDirector.earTwitchSeconds
-        guard twitchStart >= 0, unit >= 0, unit < 1 else { return }
-        let angle = MascotDirector.earTwitchDegrees * sin(2 * .pi * unit) * (1 - unit)
-        if twitchBoth || twitchLeft { frame.earLeftDegrees = -angle }
-        if twitchBoth || !twitchLeft { frame.earRightDegrees = angle }
+        let elapsed = time - twitchStart
+        guard twitchStart >= 0 else { return }
+        let lag = paired ? MascotDirector.earLagSeconds : 0
+        if twitchBoth || twitchLeft { frame.earLeftDegrees = -twitchAngle(at: elapsed - (twitchLeft ? 0 : lag)) }
+        if twitchBoth || !twitchLeft { frame.earRightDegrees = twitchAngle(at: elapsed - (twitchLeft ? lag : 0)) }
+    }
+
+    private func twitchAngle(at elapsed: Double) -> Double {
+        let unit = elapsed / MascotDirector.earTwitchSeconds
+        guard (0..<1).contains(unit) else { return 0 }
+        return MascotDirector.earTwitchDegrees * sin(2 * .pi * unit) * (1 - unit)
     }
 
     private func applyWitness(at time: Double, to frame: inout MascotRigFrame) {

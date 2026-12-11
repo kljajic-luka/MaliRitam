@@ -269,6 +269,8 @@
   - **(j) Unchanged Non-Negotiable Invariants:** 2-tap feed/diaper save, `>= 52 pt` primary action rows & `>= 44 × 44 pt` minimum hit targets, `AX5` Dynamic Type reflow, WCAG `>= 4.5:1` / `>= 3.0:1` contrast, `@Environment(\.accessibilityReduceMotion)` honoring, edit/delete never hidden solely behind swipe or long-press, zero third-party SDKs / zero outbound network calls, strict bilingual `sr-Latn` (Ekavica) + `en` parity, 3-layer pediatric trust separation (zero clinical verdicts/streaks/guilt), Class A primary SQLite (`ADR-004`/`ADR-017`/`ADR-021`), private `Dnevna nega` isolation, and `ITSAppUsesNonExemptEncryption = NO`.
 - **Consequences:** Accounts A, B, and C have one unambiguous numeric contract for Sessions 2–14 before Build #1 ships to TestFlight; deterministic contrast enforcement (`scripts/lint-copy.py`) scales automatically to the new category tints and Night v3 palette in Session 5; and zero existing privacy, accessibility, or clinical invariants are weakened.
 
+- **§7.9 night-idle amendment (2026-12-07, Founder Decision #28, PR M1).** The awake living rig uses the A3 behaviour bag by day and the calmer A2 bag in Night Calm (slow blink, head tilt, sigh and an occasional one-ear flick). At night, the A2 gap is 12.8–32 s, motion amplitudes scale by 0.6 and base breath and sway periods scale by 1.3. The regular idle ear twitch is day only. In Night Calm, ear motion comes from the A2 flick and breath and tilt follow-through. See the [motion spec §4.1](../docs/design/2026-12-05-living-hedgehog-motion-spec.md#41-a3-by-day-a2-at-night-p5).
+
 ---
 
 ## ADR-025 — Tactile, Haptic & Canvas Craft v4 (Pre-Build-#1 ADA Polish)
