@@ -38,22 +38,10 @@ struct OnboardingLanguagePill: View {
 
     var body: some View {
         Button(action: onToggle) {
-            HStack(spacing: 6) {
-                Text("SR")
-                    .font(.footnote.weight(currentLocale == .srLatn ? .bold : .regular))
-                    .foregroundStyle(currentLocale == .srLatn ? palette.primaryText : palette.secondaryText)
-                Text("·")
-                    .font(.footnote)
-                    .foregroundStyle(palette.secondaryText)
-                    .accessibilityHidden(true)
-                Text("EN")
-                    .font(.footnote.weight(currentLocale == .en ? .bold : .regular))
-                    .foregroundStyle(currentLocale == .en ? palette.primaryText : palette.secondaryText)
-            }
-            .padding(.horizontal, NotebookSpacing.md)
-            .frame(minHeight: NotebookSpacing.minHitTarget)
-            .contentShape(Capsule())
-            .accessibilityElement(children: .ignore)
+            languageLabelText
+                .padding(.horizontal, NotebookSpacing.md)
+                .frame(minHeight: NotebookSpacing.minHitTarget)
+                .contentShape(Capsule())
         }
         .buttonStyle(PressableButtonStyle())
         .background(Capsule().fill(palette.elevatedSurface))
@@ -61,6 +49,19 @@ struct OnboardingLanguagePill: View {
         .accessibilityLabel(l10n.settingsLanguageLabel)
         .accessibilityValue(currentLocale == .srLatn ? "Srpski (latinica)" : "English")
         .accessibilityIdentifier("onboarding.language")
+    }
+
+    private var languageLabelText: Text {
+        let sr = Text("SR")
+            .font(.footnote.weight(currentLocale == .srLatn ? .bold : .regular))
+            .foregroundStyle(currentLocale == .srLatn ? palette.primaryText : palette.secondaryText)
+        let dot = Text(" · ")
+            .font(.footnote)
+            .foregroundStyle(palette.secondaryText)
+        let en = Text("EN")
+            .font(.footnote.weight(currentLocale == .en ? .bold : .regular))
+            .foregroundStyle(currentLocale == .en ? palette.primaryText : palette.secondaryText)
+        return sr + dot + en
     }
 }
 

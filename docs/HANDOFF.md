@@ -2,6 +2,9 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness](pilot/READINESS.md) · [Build #1 Release Runbook](../ios/QA_DEVICE_RUNBOOK.md)
 
+- **2026-12-12 · Account A (macOS local) · Welcome Day accessibility contrast fix (branch `fix/welcome-profile-home-day-a11yaudit-2-mxks92qd`):**
+  - Fixed `R9AccessibilityUITests/testWelcomeProfileAndHomeDay` contrast audit failures on `r9.welcome.sr.day` (`Politika privatnosti`, `Uslovi korišćenja`, `Prelaziš iz druge aplikacije? Uvezi CSV`, and the decorative `·` in `SR · EN`) by backing the legal links (`Capsule`) and welded footer actions with solid `palette.background` below a top fade strip, and combining `SR · EN` into a single `Text` run inside `OnboardingLanguagePill`.
+  - Verified on iOS Simulator (`iPhone 18 Pro`, iOS `27.2`): `R9AccessibilityUITests` (`testWelcomeProfileAndHomeDay`, `testAX5SerbianDay`, `testAX5EnglishNight`), `WelcomeCaptureUITests`, `LittleRhythmAppUITests/testOnboardingSkipLandsOnHome`, `CraftForgivenessUITests/testWelcomeFeedHintAndSettingsImportCSV`, and `./scripts/check.sh` (`swiftlint` skipped/not installed locally) passed; physical iPhone look remains `BLOCKED (needs TestFlight on iPhone)`.
 - **2026-12-11 · Claude Code (cloud) · Open PR queue cleared (docs only):**
   - Merged `#157` (governance hooks/skills, `0` Swift), `#166` (temp-CSV test flake) and `#162` (living hedgehog M1 Core) on the Product Owner's call. Codemagic is still off, so `#166` and `#162` each had a GitHub Tier 3 run green on their exact head (see [task board](TASK_BOARD.md)).
   - `#162` had an independent review (`APPROVE WITH MINOR NOTES`); follow-ups are in `TECH_DEBT` P3.

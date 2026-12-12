@@ -152,11 +152,12 @@ public struct OnboardingView: View {
 
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
+                footerGradientBacking
                 weldedFooter
                     .padding(.horizontal, NotebookSpacing.screenInset)
-                    .padding(.top, NotebookSpacing.sm)
+                    .padding(.top, NotebookSpacing.xs)
                     .padding(.bottom, NotebookSpacing.md)
-                    .background(footerGradientBacking)
+                    .background(palette.background.ignoresSafeArea(edges: .bottom))
             }
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
@@ -304,11 +305,12 @@ public struct OnboardingView: View {
 
     private var footerGradientBacking: some View {
         LinearGradient(
-            colors: [palette.background.opacity(0), palette.background.opacity(0.95), palette.background],
+            colors: [palette.background.opacity(0), palette.background],
             startPoint: .top,
             endPoint: .bottom
         )
-        .ignoresSafeArea(edges: .bottom)
+        .frame(height: NotebookSpacing.md)
+        .allowsHitTesting(false)
     }
 
     private var directionalStepTransition: AnyTransition {

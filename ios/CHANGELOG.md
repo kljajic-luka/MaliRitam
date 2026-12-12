@@ -9,6 +9,9 @@ All notable user-visible and release-readiness changes. One line per change, wri
 ### Changed
 - Home's one-tap direction for beta.2 is set: logging stays on Home (one tap when there is nothing to choose, otherwise the choices open just above larger pads), the Undo pill gains Izmeni, holding a pad opens the full sheet, and at night Home shows only the hedgehog card and the pads (`FD #30`, `ADR-042`); the app itself changes in the beta.2 PRs.
 
+### Fixed
+- Fixed Welcome screen contrast audit failures by combining the `SR · EN` toggle text cleanly and giving the legal links and bottom action footer solid canvas backing.
+
 ## [1.0.0-beta.1] - 2026-12-07
 ### Added
 - New sleeping-hedgehog app icon with light, dark and tinted versions, plus the processed Build #1 hedgehog art (layered rig stills, one night grade, widget and Live Activity sizes) ready for the living hedgehog (`ADR-034`).
