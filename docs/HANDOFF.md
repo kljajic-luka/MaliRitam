@@ -2,14 +2,14 @@
 
 > [Project state](PROJECT_STATE.md) · [Task board](TASK_BOARD.md) · [Founder decisions](FOUNDER_DECISIONS.md) · [Pilot readiness](pilot/READINESS.md) · [Build #1 Release Runbook](../ios/QA_DEVICE_RUNBOOK.md)
 
-- **2026-12-11 · Claude Code (cloud) · Open PR queue cleared (docs only):**
-  - Merged `#157` (governance hooks/skills, `0` Swift), `#166` (temp-CSV test flake) and `#162` (living hedgehog M1 Core) on the Product Owner's call. Codemagic is still off, so `#166` and `#162` each had a GitHub Tier 3 run green on their exact head (see [task board](TASK_BOARD.md)).
-  - `#162` had an independent review (`APPROVE WITH MINOR NOTES`); follow-ups are in `TECH_DEBT` P3.
-  - Remote branches of the three PRs could not be deleted from the cloud session; delete them from GitHub when convenient.
+- **2026-12-12 · Account A · Fix `LittleRhythmVisualQATests` onboarding headline expectation:**
+  - Updated `LittleRhythmVisualQATests.testGenerateVisualQAScreenshotMatrix()` (`onboarding-light` and `onboarding-dark` scenarios) from the pre-`#159` headline `"Mirno mesto za bebin ritam."` to the 3-step welcome headline `"Miran prostor za ritam tvoje bebe."` (`OnboardingCoverBody`).
+  - Verified on macOS Simulator (`iPhone 18 Pro`, iOS 27.2): `LittleRhythmVisualQATests` passed; `./scripts/check.sh` passed (`swiftlint` not installed in PATH here; full QA suite runs in the hub).
+  - Prior checkpoint (`2026-12-11`, Claude Code cloud): `#157`, `#166`, and `#162` merged on `main` (`9527538`).
 
 ## Next
 
-1. **TestFlight Build #1 (`v1.0.0-beta.1`), unchanged:** once Apple approval and the 7 GitHub Secrets are in place ([`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1), tag `v1.0.0-beta.1` on clean `main` and run `testflight-upload.yml`, then the founder iPhone nights. This docs PR does not change Build #1.
+1. **TestFlight Build #1 (`v1.0.0-beta.1`), unchanged:** once Apple approval and the 7 GitHub Secrets are in place ([`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1), tag `v1.0.0-beta.1` on clean `main` and run `testflight-upload.yml`, then the founder iPhone nights.
 2. **One-tap bedside Home PR 1 (Account B, Core rules):** use the first prompt in [`plans/2026-12-07-one-tap-bedside-home-sessions.md`](plans/2026-12-07-one-tap-bedside-home-sessions.md), and start it only after Build #1 is installed on the founder's iPhone. Record any Home-logging notes from the founder's first nights here first; they are the tuning input.
 3. **Optional, never alongside a one-tap session:** the next living hedgehog step after M1 ([motion spec §8](design/2026-12-05-living-hedgehog-motion-spec.md#8-implementation-plan-after-the-zajedno-lanes-merge)), and twelve-UX polish PR 2/3 ([plan](plans/2026-12-06-twelve-ux-details-polish-plan.md)).
 
@@ -17,4 +17,4 @@
 
 - Never read, index, or edit `legacy-web/`, signing keys, or `main` directly.
 - Keep `SQLite v3` zero-DDL intact, preserve `0 ms` modal save dismissal + single haptic per action (`ADR-025`, `ADR-037`), keep `WidgetProjection.json` strictly name-free / note-free / `Dnevna nega`-free, and keep `Zajedno` partner alerts `.passive` and off by default.
-- No `FD #30` code PR merges to `main` before Build #1 is on the founder's iPhone (D7). This docs PR is the only exception, and it does not change the app.
+- No `FD #30` code PR merges to `main` before Build #1 is on the founder's iPhone (D7).

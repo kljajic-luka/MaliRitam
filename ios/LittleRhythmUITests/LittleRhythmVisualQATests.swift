@@ -22,14 +22,14 @@ final class LittleRhythmVisualQATests: XCTestCase {
         try launchScenario(
             "onboarding-light",
             extraArgs: ["-UITestClockISO", "2026-11-27T11:00:00Z", "-UITestTimeZone", "Europe/Belgrade"],
-            waitForText: "Mirno mesto za bebin ritam."
+            waitForText: "Miran prostor za ritam tvoje bebe."
         ) { app in
             attachScreenshot(of: app, named: "01-onboarding-light.png")
         }
         try launchScenario(
             "onboarding-dark",
             extraArgs: ["-UITestClockISO", "2026-11-27T02:17:00Z", "-UITestTimeZone", "Europe/Belgrade"],
-            waitForText: "Mirno mesto za bebin ritam."
+            waitForText: "Miran prostor za ritam tvoje bebe."
         ) { app in
             attachScreenshot(of: app, named: "01-onboarding-dark.png")
         }
