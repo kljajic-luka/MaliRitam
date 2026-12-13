@@ -111,6 +111,7 @@ struct OnboardingCoverBody: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, NotebookSpacing.xs)
                 .frame(minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget)
+                .background(Capsule().fill(palette.background))
                 .contentShape(Rectangle())
         }
         .accessibilityIdentifier(id)
