@@ -52,16 +52,16 @@ struct OnboardingLanguagePill: View {
     }
 
     private var languageLabelText: Text {
-        let sr = Text("SR")
+        let serbian = Text("SR")
             .font(.footnote.weight(currentLocale == .srLatn ? .bold : .regular))
             .foregroundStyle(currentLocale == .srLatn ? palette.primaryText : palette.secondaryText)
         let dot = Text(" · ")
             .font(.footnote)
             .foregroundStyle(palette.secondaryText)
-        let en = Text("EN")
+        let english = Text("EN")
             .font(.footnote.weight(currentLocale == .en ? .bold : .regular))
             .foregroundStyle(currentLocale == .en ? palette.primaryText : palette.secondaryText)
-        return sr + dot + en
+        return serbian + dot + english
     }
 }
 
