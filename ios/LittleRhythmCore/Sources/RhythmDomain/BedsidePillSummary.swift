@@ -12,8 +12,7 @@ public enum BedsideUndoScope: Equatable, Hashable, Sendable {
 
 /// Copy-free model of what the pill names after a bedside action (`ADR-042` decision 4, spec §5).
 ///
-/// It is built from what the store actually saved or started, never from what the tap intended,
-/// so the pill can only confirm a write that happened. Copy and plurals live in app L10n.
+/// Built from what the store saved or started, never from tap intent; copy and plurals live in app L10n.
 public enum BedsidePillSummary: Equatable, Hashable, Sendable {
     case diaper(DiaperType)
     case bottle(volumeMl: Int)

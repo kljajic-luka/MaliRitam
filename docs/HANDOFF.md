@@ -15,8 +15,8 @@
 
 ## Next
 
-1. **TestFlight Build #1 (`v1.0.0-beta.1`, `FD #31`):** after this release-cut PR merges, tag `v1.0.0-beta.1` on its merge commit once the `FD #31` `ios/` proof passes. Once Apple approval and the 7 GitHub Secrets are in place ([`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1), run `testflight-upload.yml` with `release_tag: v1.0.0-beta.1`, then the founder iPhone nights.
-2. **One-tap bedside Home PR 1 (Account B, Core rules):** use the first prompt in [`plans/2026-12-07-one-tap-bedside-home-sessions.md`](plans/2026-12-07-one-tap-bedside-home-sessions.md), and start it only after Build #1 is installed on the founder's iPhone. Record any Home-logging notes from the founder's first nights here first; they are the tuning input.
+1. **TestFlight Build #1 (`v1.0.0-beta.1`, `FD #31`):** the tag is on `0283cb9`. Once Apple approval and the 7 GitHub Secrets are in place ([`ios/QA_DEVICE_RUNBOOK.md`](../ios/QA_DEVICE_RUNBOOK.md) §1), run `testflight-upload.yml` with `release_tag: v1.0.0-beta.1`, then the founder iPhone nights.
+2. **One-tap bedside Home PR 2 (Account A, `feat/bedside-home-layout`):** after PR 1 merges, use the PR 2 prompt in [`plans/2026-12-07-one-tap-bedside-home-sessions.md`](plans/2026-12-07-one-tap-bedside-home-sessions.md); it may merge before Build #1 is installed (`FD #30` item 6, amended `2026-12-20`). Record the founder's first-night Home notes here; they feed a tuning pass before beta.2 ships. Contracts for later PRs: PR 3 calls `BedsidePadTapGuard.recordCommit` in the same main-actor turn the save returns, and also when a partner's change flips a pad's word; PR 4 copy needs a "< 1 min" form for a very short feed. With automatic hours only, the Night look (and so the bare Home) ends at 06:30, not 07:00.
 3. **Optional, never alongside a one-tap session:** the next living hedgehog step after M1 ([motion spec §8](design/2026-12-05-living-hedgehog-motion-spec.md#8-implementation-plan-after-the-zajedno-lanes-merge)), and twelve-UX polish PR 2/3 ([plan](plans/2026-12-06-twelve-ux-details-polish-plan.md)).
 
 ## Do Not Touch

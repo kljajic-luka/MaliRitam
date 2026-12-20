@@ -170,13 +170,14 @@ struct BedsidePillSummaryTests {
     @Test("Each saved row names exactly what was written, with delete-entry Undo")
     func savedRows() {
         let rows: [(EventPayload, BedsidePillSummary)] = [
-            (.diaper(DiaperDetails(diaperType: .wet)), .diaper(.wet)),
+            (.diaper(DiaperDetails(diaperType: .dirty)), .diaper(.dirty)),
             (.diaper(DiaperDetails(diaperType: .both)), .diaper(.both)),
             (.feed(FeedDetails(method: .bottle, volumeMl: 120)), .bottle(volumeMl: 120)),
             (
                 .feed(
-                    FeedDetails(method: .breast, breastSide: .left, leftDurationSeconds: 420, rightDurationSeconds: 300)
-                ),
+                    FeedDetails(
+                        method: .breast, breastSide: .left, leftDurationSeconds: 420, rightDurationSeconds: 300,
+                        endedAtUtc: Self.start.addingTimeInterval(1_200))),
                 .feedEnded(durationSeconds: 720)
             ),
             (
