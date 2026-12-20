@@ -3,13 +3,15 @@
 > **Purpose:** Single coordination board for Google AI Pro Accounts **A** (UI/a11y), **B** (Storage/Backup/Core), and **C** (Governance/CI/Docs/Review).
 > Read this file and [`docs/HANDOFF.md`](HANDOFF.md), run `git fetch`, and check `gh pr list --state open` **before editing any file**.
 
-- **Last Updated (UTC):** `2026-12-11`
+- **Last Updated (UTC):** `2026-12-20`
 - **Verified `main` Head:** Includes through `#161` (`8b3b4cf`, `FD #27` `Zajedno` + Weekly Change Card, Audit v2/v3, Night Polish `FD #25`, `Xcode 27.2` `ADR-038`, `ADR-039`, UX Appeal `#143`–`#148` & `#159`, Living Hedgehog M4 `#156`, `FD #29` stage 1 `#158`) plus this Build #1 `check.sh` / `CHANGELOG` readiness PR — run `./scripts/check.sh` for live counts; `SQLite v3` zero-DDL intact.
 - **Active Hardware Mode:** **Working Mac again since `2026-12-06` (local Mac sessions run Xcode/Simulator/Instruments checks themselves; never ask the Product Owner to type commands; TestFlight via `.github/workflows/testflight-upload.yml` cloud Mac + persistent `-legacy` `.p12`; automatic PR compile/tests & manual simulator previews wired in `codemagic.yaml`)**
 
 ## Open PRs In Flight
 
-None. Check GitHub for open PRs before starting.
+| Branch | Account / Lane | Scope |
+|---|---|---|
+| `docs/beta1-release-cut` | **Account B** *(Build #1 release cut · `FD #31`)* | Docs only: `ios/CHANGELOG.md` beta.1 fold, `FD #31`, handoff and state sync. No Swift. |
 
 ## Recently Merged PRs
 
