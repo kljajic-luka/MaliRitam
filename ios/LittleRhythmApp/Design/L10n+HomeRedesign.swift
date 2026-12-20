@@ -20,6 +20,10 @@ extension L10n {
     public var homeDanasWetDiapersTileEmptyLabel: String { pick("Mokre pelene", "Wet diapers") }
     public var homeAllEntriesAction: String { pick("Svi zapisi", "All entries") }
     public var homeSleepPadStopAction: String { pick("Završi san", "End sleep") }
+    /// The Hranjenje pad while nursing runs (`ADR-042`, bedside spec §2 and §7; proofreader flag `home.nursingPad.stop`).
+    public var homeNursingPadStopAction: String { pick("Završi podoj", "End feed") }
+    /// VoiceOver and Voice Control action that opens a pad's full sheet (proofreader flag `home.pad.allOptions`).
+    public var homePadAllOptionsAction: String { pick("Sve opcije", "All options") }
     /// Bare Night Home link under the hero (`ADR-042`, bedside spec §3 and §7; proofreader flag `home.night.showAll`).
     public var homeNightShowAllAction: String { pick("Prikaži sve", "Show everything") }
     /// The same link once the content shows (proofreader flag `home.night.hide`).
@@ -33,6 +37,9 @@ extension L10n {
     }
     public var homePadSleepInputLabels: [String] {
         locale == .srLatn ? ["Spavanje", "San"] : ["Sleep", "Nap"]
+    }
+    public var homePadStopNursingInputLabels: [String] {
+        [homeNursingPadStopAction] + (locale == .srLatn ? ["Hranjenje", "Podoj"] : ["Feed", "Feeding"])
     }
     public var homePadStopSleepInputLabels: [String] {
         locale == .srLatn ? ["Završi san", "Zaustavi san", "Spavanje"] : ["End sleep", "Stop sleep", "Sleep"]

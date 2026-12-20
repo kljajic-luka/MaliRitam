@@ -49,12 +49,13 @@ Everything else is secondary.
 | **Završi san** | a sleep is running | ends and saves the sleep | 1 |
 | **Pelena** | always | opens the tray: Mokra · Prljava · Oboje. A choice saves. | 2 |
 | **Hranjenje** (`breastfeeding`) | no nursing running | opens the tray: Leva · Desna, with the fact `Poslednja: Leva`. A side starts the nursing timer. | 2 |
-| **Hranjenje** (`formula`) | no nursing running | saves a bottle with the usual amount (`effectiveDefaultBottleVolumeMl`) | 1 |
+| **Hranjenje** (`formula`) | no nursing running | saves a bottle with the usual amount (`effectiveDefaultBottleVolumeMl`), which the pad shows under its label (amended `2026-12-20`) | 1 |
 | **Hranjenje** (`combo`) | no nursing running | opens the tray: Leva · Desna · Flašica (the usual amount under Flašica). A side starts the timer; Flašica saves. | 2 |
 | **Završi podoj** | a nursing timer is running (any mode) | ends and saves the feed, like the live strip's Sačuvaj podoj | 1 |
 
 Rules:
 
+- **Formula pad amount (Product Owner, `2026-12-20`, PR 3):** in `formula` mode the Hranjenje pad shows the usual amount under its label (for example `90 ml`), so a parent can see what one tap saves. The three pads keep equal widths; the First Light wide bottle pad stays open for a later decision.
 - **The tray** opens above the pads (D8) and is anchored to the tapped pad.
   - It is a matte surface (`elevated` token, pad radius), never Liquid Glass (FD #22.6).
   - Its choices are 76 pt tall, tinted like their pad, with Increase Contrast variants.

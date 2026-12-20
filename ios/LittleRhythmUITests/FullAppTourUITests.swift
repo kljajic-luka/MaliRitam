@@ -28,7 +28,7 @@ final class FullAppTourUITests: XCTestCase {
         scrollThrough(app, name: "home-scroll", swipes: 3)
 
         let pads = [("home.action.feed", "feed"), ("home.action.sleep", "sleep"), ("home.action.diaper", "diaper")]
-        for (pad, name) in pads where tapIfPresent(app.buttons[pad]) {
+        for (pad, name) in pads where holdIfPresent(app.buttons[pad]) {
             snap(app, "capture-\(name)-sheet")
             scrollThrough(app, name: "capture-\(name)-more", swipes: 1)
             dismissSheet(app)
@@ -149,6 +149,14 @@ final class FullAppTourUITests: XCTestCase {
     }
 
     @discardableResult
+    /// Holding a pad opens its full sheet (`ADR-042`).
+    private func holdIfPresent(_ element: XCUIElement, timeout: TimeInterval = 4) -> Bool {
+        guard element.waitForExistence(timeout: timeout), element.isHittable else { return false }
+        element.press(forDuration: 0.8)
+        pause(1.0)
+        return true
+    }
+
     private func tapIfPresent(_ element: XCUIElement, timeout: TimeInterval = 4) -> Bool {
         guard element.waitForExistence(timeout: timeout), element.isHittable else { return false }
         element.tap()

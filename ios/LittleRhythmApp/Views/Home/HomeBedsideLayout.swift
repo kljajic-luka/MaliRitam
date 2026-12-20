@@ -47,7 +47,7 @@ enum HomeBedsideCalmSpace {
 /// row, `Dnevna nega i vreme na stomaku`, and the feedback or backup card. On the bare Night Home they show only
 /// after `Prikaži sve`.
 struct HomeCompanionSections: View {
-    @Bindable var store: AppStore
+    let store: AppStore
     let palette: NurseryPalette
     let now: Date
     let timeZone: TimeZone

@@ -29,10 +29,12 @@ public struct HomeView: View {
     @State private var customCareLogItem: CareItem?
     @State private var showCustomTummySheet = false
     @State private var isPlayingFirstLogSettle = false
-    /// Screen state only: resets when Home is left (the tab rebuilds it), on background, and when night ends.
+    /// Screen state only: resets when the tab leaves Home, on background, and when night ends.
     @State private var isNightContentRevealed = false
     @State private var visibleHeight: CGFloat = 0
     @State private var danasMaxY: CGFloat = 0
+    @State private var headerMaxY: CGFloat = 0
+    @State private var padController = HomeBedsidePadController()
 
     public init(
         store: AppStore, palette: NurseryPalette, isCaptureSheetOpen: Bool = false,
@@ -68,11 +70,18 @@ public struct HomeView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { isNightContentRevealed = false }
             }
+            .onChange(of: store.selectedTab) { _, tab in
+                if tab != .home { isNightContentRevealed = false }
+            }
             .onAppear {
                 guard !hasAppeared else { return }
                 HomeLaunchAppearanceState.hasAnimatedFirstAppear = true
                 hasAppeared = true
             }
+            .modifier(
+                HomeBedsideTrayLifecycle(
+                    controller: padController, store: store, isCaptureSheetOpen: isCaptureSheetOpen)
+            )
             .modifier(
                 HomeFirstLogSettleModifier(
                     store: store, isCaptureSheetOpen: isCaptureSheetOpen, isPlaying: $isPlayingFirstLogSettle
@@ -120,10 +129,7 @@ public struct HomeView: View {
             resolvedTheme: palette.resolvedTheme, date: now, timeZone: timeZone)
         return ScrollView {
             VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
-                RitamTabHeader(
-                    title: headerTitle, subtitleChip: ageChipLabel(now: now, timeZone: timeZone, locale: locale),
-                    l10n: l10n, palette: palette, onToggleTheme: onToggleTheme, onOpenUtility: onOpenUtility
-                )
+                header(chip: ageChipLabel(now: now, timeZone: timeZone, locale: locale))
                 if isFirstRunEmptyHome {
                     if store.hasZajednoHomeBanner {
                         ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
@@ -155,6 +161,11 @@ public struct HomeView: View {
             if !bare { isNightContentRevealed = false }
         }
         .ritamCanvasBackground(palette: palette)
+        .overlay {
+            HomeBedsideTrayScrim(controller: padController, palette: palette) {
+                padController.close(.resolve(reduceMotion: reduceMotion, clock: store.clock))
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) { pinnedLogPads }
     }
 
@@ -252,25 +263,26 @@ public struct HomeView: View {
     }
 
     private var pinnedLogPads: some View {
-        HomeQuickCaptureActions(
-            hasActiveSleep: store.home.activeSleep != nil, hasActiveFeed: store.home.activeFeed != nil,
-            suggestedNextBreastSide: store.suggestedNextBreastSide,
+        HomeBedsidePadDock(
+            // A stacked tray keeps the header row free: its menu is drawn above any overlay.
+            store: store, controller: padController, palette: palette, availableHeight: visibleHeight - headerMaxY,
             showFeedPadHint: !isFirstRunEmptyHome && dynamicTypeSize < .accessibility3 && store.shouldShowFeedPadHint,
-            isSubmitting: store.isSubmitting, l10n: l10n, palette: palette,
-            onOpenCapture: { kind in
-                if kind == .feed { Task { await store.markFeedPadHintSeen() } }
-                onOpenCapture(kind)
-            },
-            onStopSleepTimer: { Task { _ = await store.stopSleep() } },
-            onStartFeedTimer: {
-                let side = store.suggestedNextBreastSide ?? .left
-                Task {
-                    await store.markFeedPadHintSeen()
-                    _ = await store.startFeedTimer(side: side)
-                }
-            },
-            onStartSleepTimer: { Task { _ = await store.startSleep() } },
-            onDismissFeedPadHint: { Task { await store.markFeedPadHintSeen() } }
+            onOpenCapture: onOpenCapture
         )
+    }
+}
+
+extension HomeView {
+    /// Measures where the header ends so a stacked tray stops below it.
+    private func header(chip: String?) -> some View {
+        RitamTabHeader(
+            title: headerTitle, subtitleChip: chip, l10n: l10n, palette: palette,
+            onToggleTheme: onToggleTheme, onOpenUtility: onOpenUtility
+        )
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.frame(in: .named(HomeBedsideCalmSpace.contentSpace)).maxY
+        } action: {
+            headerMaxY = $0
+        }
     }
 }

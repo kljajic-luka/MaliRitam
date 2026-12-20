@@ -123,16 +123,4 @@ extension View {
     func bedsidePadSurface(tokens: NurseryPadTokens, palette: NurseryPalette) -> some View {
         modifier(BedsidePadSurfaceModifier(tokens: tokens, palette: palette))
     }
-
-    @ViewBuilder
-    func holdForTimerAction(isEnabled: Bool, title: String, symbol: String, action: (() -> Void)?)
-        -> some View
-    {
-        if isEnabled, let action {
-            self.contextMenu { Button(action: action) { Label(title, systemImage: symbol) } }
-                .accessibilityAction(named: Text(title)) { action() }
-        } else {
-            self
-        }
-    }
 }

@@ -1,27 +1,30 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Build #1 pinned thumb-zone 3-pad log deck (`ADR-034`, Spec §6.1):
-/// 76 pt pads (`FD #30` D9), icon above label, 8 pt gaps, 3 pt Day key edge / Night tinted rim,
-/// `"Završi san"` while sleep runs, Voice Control `.accessibilityInputLabels`, AX3+ vertical stack.
+/// Build #1 pinned thumb-zone 3-pad log deck (`ADR-034`, Spec §6.1), one-tap since `ADR-042` (bedside spec §2, §6):
+/// 76 pt pads (`FD #30` D9) sharing one height, icon above label, 8 pt gaps, 3 pt Day key edge / Night tinted rim,
+/// `"Završi san"` / `"Završi podoj"` while a timer runs, the usual bottle amount under Hranjenje when one tap
+/// saves it, hold 0.5 s or `Sve opcije` for the full sheet, Voice Control `.accessibilityInputLabels`, AX stack.
 struct HomeQuickCaptureActions: View {
     let hasActiveSleep: Bool
     var hasActiveFeed: Bool = false
-    var suggestedNextBreastSide: BreastSide?
+    /// Shown under Hranjenje only when one tap saves the usual bottle (formula mode).
+    var formulaBottleCaption: String?
+    /// The pad whose tray is open keeps its pressed look.
+    var openPad: BedsidePad?
     var showFeedPadHint: Bool = false
-    var isSubmitting: Bool = false
     let l10n: L10n
     let palette: NurseryPalette
-    let onOpenCapture: (CaptureSheetKind) -> Void
-    var onStopSleepTimer: (() -> Void)?
-    var onStartFeedTimer: (() -> Void)?
-    var onStartSleepTimer: (() -> Void)?
+    let onTapPad: (BedsidePad) -> Void
+    let onHoldPad: (BedsidePad) -> Void
+    let onAllOptions: (BedsidePad) -> Void
     var onDismissFeedPadHint: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.motionClock) private var clock
+    @AccessibilityFocusState private var focusedPad: BedsidePad?
 
     var body: some View {
         let stacked = dynamicTypeSize.isAccessibilitySize
@@ -37,9 +40,13 @@ struct HomeQuickCaptureActions: View {
                     VStack(spacing: NotebookSpacing.xs) { pads(stacked: true) }
                 } else {
                     HStack(spacing: NotebookSpacing.xs) { pads(stacked: false) }
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .animation(selectMotion.animation, value: showFeedPadHint)
+            .animation(selectMotion.animation, value: openPad)
+            .animation(selectMotion.animation, value: hasActiveFeed)
+            .animation(selectMotion.animation, value: hasActiveSleep)
             .padding(.horizontal, NotebookSpacing.screenInset).padding(.vertical, NotebookSpacing.xs)
         }
         .background(palette.background)
@@ -48,94 +55,122 @@ struct HomeQuickCaptureActions: View {
                 Color.clear.preference(key: HomePinnedDockHeightKey.self, value: proxy.size.height)
             }
         }
+        .onChange(of: openPad) { previous, next in
+            if next == nil, let previous { focusedPad = previous }
+        }
     }
 
     @ViewBuilder
     private func pads(stacked: Bool) -> some View {
-        let hiContrast = contrast == .increased
-        let feedTokens = palette.padTokens(for: .feed, increasedContrast: hiContrast)
-        let diaperTokens = palette.padTokens(for: .diaper, increasedContrast: hiContrast)
-        let sleepTokens = palette.padTokens(for: .sleep, increasedContrast: hiContrast)
-        let sleepTitle = hasActiveSleep ? l10n.homeSleepPadStopAction : l10n.actionSleep
-        let sleepInputs = hasActiveSleep ? l10n.homePadStopSleepInputLabels : l10n.homePadSleepInputLabels
-
-        Button {
-            onOpenCapture(.feed)
-        } label: {
-            HomeLogPadLabel(
-                icon: "drop.fill", title: l10n.actionFeed, tokens: feedTokens, palette: palette, stacked: stacked)
-        }
-        .buttonStyle(BedsidePadButtonStyle())
-        .holdForTimerAction(
-            isEnabled: !hasActiveFeed,
-            title: l10n.homeStartNursingTimerMenuAction(side: suggestedNextBreastSide ?? .left),
-            symbol: "timer", action: onStartFeedTimer
+        pad(
+            .feed,
+            face: PadFace(
+                kind: .feed, icon: hasActiveFeed ? "drop.halffull" : "drop.fill",
+                title: hasActiveFeed ? l10n.homeNursingPadStopAction : l10n.actionFeed,
+                caption: hasActiveFeed ? nil : formulaBottleCaption,
+                inputs: hasActiveFeed ? l10n.homePadStopNursingInputLabels : l10n.homePadFeedInputLabels),
+            stacked: stacked
         )
-        .accessibilityLabel(l10n.actionFeed).accessibilityInputLabels(l10n.homePadFeedInputLabels)
-        .accessibilityIdentifier("home.action.feed")
+        pad(
+            .diaper,
+            face: PadFace(
+                kind: .diaper, icon: "leaf.fill", title: l10n.actionDiaper, caption: nil,
+                inputs: l10n.homePadDiaperInputLabels),
+            stacked: stacked
+        )
+        pad(
+            .sleep,
+            face: PadFace(
+                kind: .sleep, icon: hasActiveSleep ? "moon.stars.fill" : "moon.zzz.fill",
+                title: hasActiveSleep ? l10n.homeSleepPadStopAction : l10n.actionSleep, caption: nil,
+                inputs: hasActiveSleep ? l10n.homePadStopSleepInputLabels : l10n.homePadSleepInputLabels),
+            stacked: stacked
+        )
+    }
 
-        Button {
-            onOpenCapture(.diaper)
+    private func pad(_ pad: BedsidePad, face: PadFace, stacked: Bool) -> some View {
+        let tokens = palette.padTokens(for: face.kind, increasedContrast: contrast == .increased)
+        let press = MotionResolver.resolve(.press, reduceMotion: reduceMotion, clock: clock)
+        let isOpen = openPad == pad
+        return Button {
+            onTapPad(pad)
         } label: {
             HomeLogPadLabel(
-                icon: "leaf.fill", title: l10n.actionDiaper, tokens: diaperTokens, palette: palette, stacked: stacked)
-        }
-        .buttonStyle(BedsidePadButtonStyle())
-        .accessibilityLabel(l10n.actionDiaper).accessibilityInputLabels(l10n.homePadDiaperInputLabels)
-        .accessibilityIdentifier("home.action.diaper")
-
-        Button {
-            if hasActiveSleep, let onStopSleepTimer {
-                onStopSleepTimer()
-            } else {
-                onOpenCapture(hasActiveSleep ? .editActiveSleep : .sleep)
-            }
-        } label: {
-            HomeLogPadLabel(
-                icon: hasActiveSleep ? "moon.stars.fill" : "moon.zzz.fill",
-                title: sleepTitle, tokens: sleepTokens, palette: palette, stacked: stacked
+                icon: face.icon, title: face.title, caption: face.caption, tokens: tokens, palette: palette,
+                stacked: stacked, isOpen: isOpen
             )
+            .scaleEffect(isOpen ? press.scaleOnPress : 1).opacity(isOpen ? press.opacityOnPress : 1)
         }
         .buttonStyle(BedsidePadButtonStyle())
-        .disabled(hasActiveSleep && isSubmitting)
-        .holdForTimerAction(
-            isEnabled: !hasActiveSleep, title: l10n.homeStartSleepTimerMenuAction,
-            symbol: "moon.stars.fill", action: onStartSleepTimer
-        )
-        .accessibilityLabel(sleepTitle).accessibilityInputLabels(sleepInputs)
-        .accessibilityIdentifier("home.action.sleep")
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in onHoldPad(pad) })
+        .accessibilityLabel(face.title)
+        .accessibilityValue(face.caption ?? "")
+        .accessibilityInputLabels(face.inputs)
+        .accessibilityAction(named: Text(l10n.homePadAllOptionsAction)) { onAllOptions(pad) }
+        .accessibilityFocused($focusedPad, equals: pad)
+        .accessibilityIdentifier("home.action.\(pad.rawValue)")
+    }
+
+    /// What one pad shows and says; `kind` picks its tint.
+    private struct PadFace {
+        let kind: EventKind
+        let icon: String
+        let title: String
+        let caption: String?
+        let inputs: [String]
     }
 }
 
 private struct HomeLogPadLabel: View {
     let icon: String
     let title: String
+    let caption: String?
     let tokens: NurseryPadTokens
     let palette: NurseryPalette
     let stacked: Bool
+    let isOpen: Bool
 
     var body: some View {
         Group {
             if stacked {
                 HStack(spacing: NotebookSpacing.sm) {
                     iconView
-                    Text(title).titleRounded(.headline, weight: .bold).foregroundStyle(tokens.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).titleRounded(.headline, weight: .bold).foregroundStyle(tokens.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        captionView
+                    }
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, NotebookSpacing.md).padding(.vertical, NotebookSpacing.sm)
                 .frame(maxWidth: .infinity, minHeight: BedsideDeckMetrics.padMinHeight, alignment: .leading)
             } else {
-                VStack(spacing: NotebookSpacing.xxs) {
+                VStack(spacing: caption == nil ? NotebookSpacing.xxs : 2) {
                     iconView
                     Text(title).titleRounded(.subheadline, weight: .bold).foregroundStyle(tokens.ink)
                         .lineLimit(1).minimumScaleFactor(0.75)
+                    captionView
                 }
-                .padding(.horizontal, NotebookSpacing.xs).padding(.vertical, NotebookSpacing.xs)
-                .frame(maxWidth: .infinity, minHeight: BedsideDeckMetrics.padMinHeight)
+                .padding(.horizontal, NotebookSpacing.xs)
+                .padding(.vertical, caption == nil ? NotebookSpacing.xs : NotebookSpacing.xxs)
+                .frame(maxWidth: .infinity, minHeight: BedsideDeckMetrics.padMinHeight, maxHeight: .infinity)
             }
         }
         .bedsidePadSurface(tokens: tokens, palette: palette)
+        .overlay {
+            if isOpen {
+                RoundedRectangle(cornerRadius: BedsideDeckMetrics.padCornerRadius, style: .continuous)
+                    .strokeBorder(tokens.ink.opacity(0.55), lineWidth: 1.5)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var captionView: some View {
+        if let caption {
+            Text(caption).calmCaption(.caption, weight: .semibold).monospacedDigit().foregroundStyle(tokens.ink)
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }
     }
 
     private var iconView: some View {

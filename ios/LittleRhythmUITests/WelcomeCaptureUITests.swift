@@ -39,16 +39,11 @@ final class WelcomeCaptureUITests: XCTestCase {
         let feedPad = app.buttons["home.action.feed"]
         XCTAssertTrue(feedPad.waitForExistence(timeout: 5))
         XCTAssertTrue(feedPad.isHittable)
+        // Formula: one tap saves the usual bottle the pad shows, with no sheet and no tray (`ADR-042`).
         feedPad.tap()
-        let quickBottle = app.buttons["feed.sheet.quickBottle"]
-        XCTAssertTrue(quickBottle.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["feed.timer.start.left"].exists)
-        XCTAssertFalse(app.buttons["feed.sheet.recordNow"].exists)
-        quickBottle.tap()
         XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
-        let dismissed = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == false"), object: quickBottle)
-        XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 5), .completed)
+        XCTAssertFalse(app.buttons["feed.sheet.quickBottle"].exists)
+        XCTAssertFalse(app.buttons["home.tray.feed.left"].exists)
         XCTAssertTrue(feedPad.isHittable)
     }
 }
