@@ -608,6 +608,7 @@
   - **Unchanged:** widgets, Live Activities, storage, backup and privacy.
   - **Device checks:** feel checks (thumb reach at 76 pt, the tray at 3 a.m., the guard length) stay `BLOCKED (needs TestFlight on iPhone)` until the beta.2 build.
   - **Build #1 is untouched:** no code PR under this ADR merges before `v1.0.0-beta.1` is on the founder's iPhone.
+    - **Amended `2026-12-20` (`FD #30` item 6):** the PRs may merge one at a time after independent review, `FD #20` CI and the Product Owner's merge call, before Build #1 is installed; Build #1 builds from the `v1.0.0-beta.1` tag and stays unchanged.
 - **Alternatives considered:**
   - Choices in place of the pads (D8): the pads vanish under the thumb, and a double tap can hit a choice.
   - Keeping the sheet on tap: the friction this ADR removes.
