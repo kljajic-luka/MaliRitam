@@ -20,6 +20,10 @@ extension L10n {
     public var homeDanasWetDiapersTileEmptyLabel: String { pick("Mokre pelene", "Wet diapers") }
     public var homeAllEntriesAction: String { pick("Svi zapisi", "All entries") }
     public var homeSleepPadStopAction: String { pick("Završi san", "End sleep") }
+    /// Bare Night Home link under the hero (`ADR-042`, bedside spec §3 and §7; proofreader flag `home.night.showAll`).
+    public var homeNightShowAllAction: String { pick("Prikaži sve", "Show everything") }
+    /// The same link once the content shows (proofreader flag `home.night.hide`).
+    public var homeNightHideAction: String { pick("Sakrij", "Hide") }
 
     public var homePadFeedInputLabels: [String] {
         locale == .srLatn ? ["Hranjenje", "Podoj", "Flašica"] : ["Feed", "Feeding", "Bottle"]

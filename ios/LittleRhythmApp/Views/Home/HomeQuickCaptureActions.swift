@@ -2,7 +2,7 @@ import LittleRhythmCore
 import SwiftUI
 
 /// Build #1 pinned thumb-zone 3-pad log deck (`ADR-034`, Spec §6.1):
-/// 64 pt pads, icon above label, 8 pt gaps, 3 pt Day key edge / Night tinted rim,
+/// 76 pt pads (`FD #30` D9), icon above label, 8 pt gaps, 3 pt Day key edge / Night tinted rim,
 /// `"Završi san"` while sleep runs, Voice Control `.accessibilityInputLabels`, AX3+ vertical stack.
 struct HomeQuickCaptureActions: View {
     let hasActiveSleep: Bool

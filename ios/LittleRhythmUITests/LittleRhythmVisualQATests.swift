@@ -46,8 +46,21 @@ final class LittleRhythmVisualQATests: XCTestCase {
         try launchScenario("home-populated-light", waitForText: "Poslednji zapisi") { app in
             attachScreenshot(of: app, named: "03-home-populated-light.png")
         }
-        try launchScenario("home-populated-dark", waitForText: "Poslednji zapisi") { app in
+        // Pinned to 14:20 Belgrade: a dark Home inside Night Calm is the bare Night Home (`ADR-042`), so wall time
+        // must not decide which layout this capture shows.
+        try launchScenario(
+            "home-populated-dark",
+            extraArgs: ["-UITestClockISO", "2026-11-27T13:20:00Z", "-UITestTimeZone", "Europe/Belgrade"],
+            waitForText: "Poslednji zapisi"
+        ) { app in
             attachScreenshot(of: app, named: "03-home-populated-dark.png")
+        }
+        try launchScenario(
+            "home-populated-dark",
+            extraArgs: ["-UITestClockISO", "2026-11-27T02:17:00Z", "-UITestTimeZone", "Europe/Belgrade"],
+            waitForText: "Prikaži sve"
+        ) { app in
+            attachScreenshot(of: app, named: "03-home-night-bare.png")
         }
 
         // 04. Home Active Sleep & Feed Timers (Dark)

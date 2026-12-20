@@ -7,7 +7,9 @@ private enum HomeLaunchAppearanceState {
 }
 
 /// Build #1 Home screen (`ADR-034`, Spec §6.1): header with moon/sun override, unified Hero card + Morning Bubble,
-/// Danas 3 soft tiles, Last entries + `"Svi zapisi"`, companions, and pinned 64 pt thumb-zone pads.
+/// Danas 3 soft tiles, Last entries + `"Svi zapisi"`, companions, and pinned 76 pt thumb-zone pads.
+/// Bedside layout (`ADR-042`, spec §3): by day a calm space leaves `Poslednji zapisi` peeking above the pads;
+/// the bare Night Home shows header, hero, Zajedno banner, `Prikaži sve` and the pads.
 public struct HomeView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -18,6 +20,8 @@ public struct HomeView: View {
     let mascotNamespace: Namespace.ID?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var hasAppeared = HomeLaunchAppearanceState.hasAnimatedFirstAppear
     @State private var isOptionalCareExpanded = false
@@ -25,6 +29,10 @@ public struct HomeView: View {
     @State private var customCareLogItem: CareItem?
     @State private var showCustomTummySheet = false
     @State private var isPlayingFirstLogSettle = false
+    /// Screen state only: resets when Home is left (the tab rebuilds it), on background, and when night ends.
+    @State private var isNightContentRevealed = false
+    @State private var visibleHeight: CGFloat = 0
+    @State private var danasMaxY: CGFloat = 0
 
     public init(
         store: AppStore, palette: NurseryPalette, isCaptureSheetOpen: Bool = false,
@@ -56,6 +64,9 @@ public struct HomeView: View {
             .accessibilityAction(named: Text(undoRotorActionTitle)) {
                 guard store.undoBanner != nil else { return }
                 Task { await store.performUndo() }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background { isNightContentRevealed = false }
             }
             .onAppear {
                 guard !hasAppeared else { return }
@@ -105,6 +116,8 @@ public struct HomeView: View {
         let locale = store.preferences.preferredLocale
         let summary = store.homeDanasSummary
         let morningSummary = store.morningSummary(resolvedTheme: palette.resolvedTheme)
+        let isBareNight = BedsideNightLayoutRule.showsBareNightHome(
+            resolvedTheme: palette.resolvedTheme, date: now, timeZone: timeZone)
         return ScrollView {
             VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
                 RitamTabHeader(
@@ -123,17 +136,23 @@ public struct HomeView: View {
                     .homeAppearStagger(index: 0, isVisible: hasAppeared)
                 } else {
                     populatedHomeContent(
-                        summary: summary,
-                        morningSummary: morningSummary,
-                        now: now,
-                        timeZone: timeZone,
-                        locale: locale
+                        summary: summary, morningSummary: morningSummary, isBareNight: isBareNight,
+                        now: now, timeZone: timeZone
                     )
                 }
             }
             .motion(.select, value: store.hasZajednoHomeBanner)
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.lg)
+            .coordinateSpace(name: HomeBedsideCalmSpace.contentSpace)
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.height  // already excludes the pinned pads' safe-area inset
+        } action: {
+            visibleHeight = $0
+        }
+        .onChange(of: isBareNight) { _, bare in
+            if !bare { isNightContentRevealed = false }
         }
         .ritamCanvasBackground(palette: palette)
         .safeAreaInset(edge: .bottom, spacing: 0) { pinnedLogPads }
@@ -141,12 +160,10 @@ public struct HomeView: View {
 
     @ViewBuilder
     private func populatedHomeContent(
-        summary: HomeDanasSummary,
-        morningSummary: MorningSummary?,
-        now: Date,
-        timeZone: TimeZone,
-        locale: AppLocale
+        summary: HomeDanasSummary, morningSummary: MorningSummary?, isBareNight: Bool,
+        now: Date, timeZone: TimeZone
     ) -> some View {
+        let locale = store.preferences.preferredLocale
         heroSection(
             summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
         )
@@ -161,17 +178,54 @@ public struct HomeView: View {
                 Task { await store.markFeedPadHintSeen() }
             }
         }
-        HomeDanasBlock(summary: summary, l10n: l10n, palette: palette)
-            .homeAppearStagger(index: 1, isVisible: hasAppeared)
-        HomeRecentEntriesSection(
-            store: store, palette: palette, now: now, timeZone: timeZone, locale: locale
-        )
-        .homeAppearStagger(index: 2, isVisible: hasAppeared)
-        WeeklyChangeHomeSlot(store: store, palette: palette, now: now, timeZone: timeZone)
-        NotebookHairlineDivider(palette: palette).padding(.vertical, NotebookSpacing.xs)
-            .homeAppearStagger(index: 3, isVisible: hasAppeared)
-        companionSections(now: now, timeZone: timeZone, locale: locale)
+        if isBareNight {
+            HomeNightShowAllLink(
+                isRevealed: isNightContentRevealed, l10n: l10n, palette: palette, onToggle: toggleNightContent)
+        }
+        if !isBareNight || isNightContentRevealed {
+            HomeDanasBlock(summary: summary, l10n: l10n, palette: palette)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.frame(in: .named(HomeBedsideCalmSpace.contentSpace)).maxY
+                } action: {
+                    danasMaxY = $0
+                }
+                .homeAppearStagger(index: 1, isVisible: hasAppeared)
+                .transition(.opacity)
+            HomeRecentEntriesSection(
+                store: store, palette: palette, now: now, timeZone: timeZone, locale: locale
+            )
+            .padding(.top, usesCalmSpace(isBareNight: isBareNight) ? calmSpaceHeight : 0)
+            .homeAppearStagger(index: 2, isVisible: hasAppeared)
+            .transition(.opacity)
+            WeeklyChangeHomeSlot(store: store, palette: palette, now: now, timeZone: timeZone)
+            NotebookHairlineDivider(palette: palette).padding(.vertical, NotebookSpacing.xs)
+                .homeAppearStagger(index: 3, isVisible: hasAppeared)
+                .transition(.opacity)
+            HomeCompanionSections(
+                store: store, palette: palette, now: now, timeZone: timeZone, locale: locale,
+                isOptionalCareExpanded: $isOptionalCareExpanded, onOpenUtility: onOpenUtility,
+                onDuplicateCareItem: { duplicateConfirmItem = $0 }, onCustomCareLog: { customCareLogItem = $0 },
+                onCustomTummyTime: { showCustomTummySheet = true }
+            )
             .homeAppearStagger(index: 4, isVisible: hasAppeared)
+            .transition(.opacity)
+        }
+    }
+
+    /// The Day first screen keeps its calm space below AX3 only (spec §3); the bare night never uses it.
+    private func usesCalmSpace(isBareNight: Bool) -> Bool {
+        !isBareNight && dynamicTypeSize < .accessibility3
+    }
+
+    private var calmSpaceHeight: CGFloat {
+        HomeBedsideCalmSpace.height(
+            visibleHeight: visibleHeight, danasMaxY: danasMaxY, stackSpacing: NotebookSpacing.lg)
+    }
+
+    /// `appear` token, no stagger at night; Reduce Motion resolves to the 0.16 s crossfade.
+    private func toggleNightContent() {
+        let motion = MotionResolver.resolve(.appear, reduceMotion: reduceMotion, clock: store.clock)
+        withAnimation(motion.animation) { isNightContentRevealed.toggle() }
     }
 
     @ViewBuilder
@@ -197,11 +251,6 @@ public struct HomeView: View {
         }
     }
 
-    private var recentlyCreatedEvent: BabyEvent? {
-        if case .created(let event) = store.undoBanner { return event }
-        return nil
-    }
-
     private var pinnedLogPads: some View {
         HomeQuickCaptureActions(
             hasActiveSleep: store.home.activeSleep != nil, hasActiveFeed: store.home.activeFeed != nil,
@@ -223,88 +272,5 @@ public struct HomeView: View {
             onStartSleepTimer: { Task { _ = await store.startSleep() } },
             onDismissFeedPadHint: { Task { await store.markFeedPadHintSeen() } }
         )
-    }
-
-    @ViewBuilder
-    private func companionSections(now: Date, timeZone: TimeZone, locale: AppLocale) -> some View {
-        if store.isZajednoSharingWithPartner {
-            ZajednoSendHugRow(store: store, palette: palette)
-        }
-        DisclosureGroup(isExpanded: $isOptionalCareExpanded) {
-            HomeOptionalCareSection(
-                store: store, palette: palette, now: now, timeZone: timeZone, locale: locale,
-                onOpenCareManagement: { onOpenUtility(.careManagement) },
-                onDuplicateCareItem: { duplicateConfirmItem = $0 },
-                onCustomCareLog: { customCareLogItem = $0 },
-                onCustomTummyTime: { showCustomTummySheet = true }
-            )
-            .padding(.top, NotebookSpacing.xs)
-        } label: {
-            Text(l10n.homeOptionalCareToggleTitle)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.secondaryText)
-                .multilineTextAlignment(.leading)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: NotebookSpacing.minHitTarget, alignment: .leading)
-        }
-        .tint(palette.accent)
-        .padding(.horizontal, NotebookSpacing.sm)
-        .padding(.vertical, NotebookSpacing.xs)
-        .notebookLedgerSurface(palette: palette)
-        .motion(.select, value: isOptionalCareExpanded)
-        .accessibilityIdentifier("home.optionalCare.toggle")
-
-        if store.shouldShowHomeFeedbackCard(at: now) {
-            HomeFeedbackPromptCard(
-                l10n: l10n, palette: palette,
-                onShareThought: {
-                    Task { await store.dismissHomeFeedbackPrompt() }
-                    onOpenUtility(.feedback)
-                },
-                onDismiss: { Task { await store.dismissHomeFeedbackPrompt() } }
-            )
-        } else if store.shouldShowHomeBackupReminderCard(at: now) {
-            HomeBackupReminderCard(
-                l10n: l10n, palette: palette,
-                lastBackupExportedAtUtc: store.preferences.lastBackupExportedAtUtc,
-                timeZone: timeZone,
-                onPrepareBackup: { onOpenUtility(.backupImport) },
-                onDismiss: { Task { await store.dismissHomeBackupReminder() } }
-            )
-        }
-    }
-
-    private var headerTitle: String {
-        let nick = (store.babyProfile.nickname ?? store.preferences.optionalBabyNickname)?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return (nick?.isEmpty == false ? nick : nil) ?? l10n.appName
-    }
-
-    private func ageChipLabel(now: Date, timeZone: TimeZone, locale: AppLocale) -> String? {
-        store.babyProfile.birthDateIso.flatMap {
-            SerbianFormatter.formatWorldDayLabel(birthDateIso: $0, now: now, timeZone: timeZone, locale: locale)
-        }
-    }
-}
-
-private struct HomeAppearStaggerModifier: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.motionClock) private var clock
-    let index: Int
-    let isVisible: Bool
-
-    func body(content: Content) -> some View {
-        let resolved = MotionResolver.resolve(.appear, reduceMotion: reduceMotion, clock: clock)
-        let delay = resolved.staggerDelay(forIndex: index)
-        let animation = resolved.animation.map { delay > 0 ? $0.delay(delay) : $0 }
-        content.opacity(isVisible ? 1 : 0).offset(y: isVisible || reduceMotion ? 0 : 10)
-            .animation(animation, value: isVisible)
-    }
-}
-
-extension View {
-    fileprivate func homeAppearStagger(index: Int, isVisible: Bool) -> some View {
-        modifier(HomeAppearStaggerModifier(index: index, isVisible: isVisible))
     }
 }
