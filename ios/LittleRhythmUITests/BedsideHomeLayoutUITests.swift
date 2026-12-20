@@ -11,9 +11,6 @@ final class BedsideHomeLayoutUITests: XCTestCase {
     private static let dayClock = ["-UITestClockISO", "2026-11-27T13:20:00Z", "-UITestTimeZone", "Europe/Belgrade"]
     /// 03:17 in Belgrade (inside Night Calm).
     private static let nightClock = ["-UITestClockISO", "2026-11-27T02:17:00Z", "-UITestTimeZone", "Europe/Belgrade"]
-    private static let ax5 = [
-        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge",
-    ]
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -25,6 +22,7 @@ final class BedsideHomeLayoutUITests: XCTestCase {
         let app = launch(scenario: "home-populated-light", Self.dayClock)
         let danas = element(app, "home.danas")
         XCTAssertTrue(danas.waitForExistence(timeout: 12))
+        try skipIfPadsStacked(app)
         XCTAssertTrue(element(app, "home.hero").exists)
         XCTAssertFalse(app.buttons["home.night.showAll"].exists, "Day never shows the night link")
 
@@ -53,6 +51,7 @@ final class BedsideHomeLayoutUITests: XCTestCase {
         let app = launch(scenario: "home-populated-dark", Self.nightClock)
         let link = app.buttons["home.night.showAll"]
         XCTAssertTrue(link.waitForExistence(timeout: 12))
+        try skipIfPadsStacked(app)
         XCTAssertTrue(element(app, "home.hero").exists)
         XCTAssertFalse(element(app, "home.danas").exists, "bare Night Home hides Danas")
         XCTAssertFalse(app.buttons["home.recent.allEntries"].exists, "bare Night Home hides the entries")
@@ -92,32 +91,37 @@ final class BedsideHomeLayoutUITests: XCTestCase {
     func testDarkLookByDayKeepsFullHome() throws {
         let app = launch(scenario: "home-populated-dark", Self.dayClock)
         XCTAssertTrue(element(app, "home.danas").waitForExistence(timeout: 12))
+        try skipIfPadsStacked(app)
         XCTAssertFalse(app.buttons["home.night.showAll"].exists)
         XCTAssertTrue(app.staticTexts["Poslednji zapisi"].firstMatch.exists)
         attach(app, "Dark look 14:20 · full Home")
     }
 
     /// FL_H2_3: Serbian at AX5 scrolls naturally with no clipped action and no target under 44 pt.
+    /// Needs genuine AX5 (`xcrun simctl ui <device> content_size accessibility-extra-extra-extra-large`),
+    /// as in the Codemagic R9 AX5 pass; at other sizes it skips rather than pass vacuously.
     func testSerbianAX5DayScrollsWithoutClippedActions() throws {
-        let app = launch(scenario: "home-populated-light", Self.dayClock + Self.ax5)
+        let app = launch(scenario: "home-populated-light", Self.dayClock)
         XCTAssertTrue(app.buttons["home.action.feed"].waitForExistence(timeout: 12))
+        try skipUnlessGenuineAX5(app)
         assertPadsReachable(app)
         attach(app, "FL_H2_3 AX5 Day · sr")
 
         let allEntries = app.buttons["home.recent.allEntries"]
-        for _ in 0..<8 where !(allEntries.exists && allEntries.isHittable) { app.swipeUp() }
-        XCTAssertTrue(allEntries.isHittable, "Svi zapisi reachable by scrolling: \(allEntries.frame)")
+        for _ in 0..<14 where !isVisibleAbovePads(allEntries, in: app) { scrollContentUp(app) }
+        XCTAssertTrue(isVisibleAbovePads(allEntries, in: app), "Svi zapisi reachable by scrolling: \(allEntries.frame)")
         XCTAssertGreaterThanOrEqual(allEntries.frame.height, 44)
         assertPadsReachable(app)
     }
 
     /// FL_H2_3 at night: the link keeps a 44 pt target and still reveals at AX5.
     func testSerbianAX5NightLinkKeepsTargetAndReveals() throws {
-        let app = launch(scenario: "home-populated-dark", Self.nightClock + Self.ax5)
+        let app = launch(scenario: "home-populated-dark", Self.nightClock)
         let link = app.buttons["home.night.showAll"]
         XCTAssertTrue(link.waitForExistence(timeout: 12))
-        if !link.isHittable { app.swipeUp() }
-        XCTAssertTrue(link.isHittable, "\(link.frame)")
+        try skipUnlessGenuineAX5(app)
+        for _ in 0..<6 where !isVisibleAbovePads(link, in: app) { scrollContentUp(app) }
+        XCTAssertTrue(isVisibleAbovePads(link, in: app), "night link reachable by scrolling: \(link.frame)")
         XCTAssertGreaterThanOrEqual(link.frame.height, 44)
         XCTAssertGreaterThanOrEqual(link.frame.width, 44)
         assertPadsReachable(app)
@@ -149,6 +153,37 @@ final class BedsideHomeLayoutUITests: XCTestCase {
             XCTAssertGreaterThanOrEqual(pad.frame.height, 76, "\(pad.identifier) \(pad.frame)")
             XCTAssertGreaterThanOrEqual(pad.frame.width, 44, "\(pad.identifier) \(pad.frame)")
         }
+    }
+
+    /// At AX3+ the pads stack vertically; side by side means the simulator is not at AX5.
+    private func skipUnlessGenuineAX5(_ app: XCUIApplication) throws {
+        try XCTSkipUnless(
+            padsAreStacked(app),
+            "Needs genuine AX5: xcrun simctl ui <device> content_size accessibility-extra-extra-extra-large")
+    }
+
+    /// The default-size layout checks do not apply at AX3+ (spec §3), where the pads stack.
+    private func skipIfPadsStacked(_ app: XCUIApplication) throws {
+        try XCTSkipIf(padsAreStacked(app), "Default text size only; AX sizes are covered by the AX5 tests")
+    }
+
+    private func padsAreStacked(_ app: XCUIApplication) -> Bool {
+        app.buttons["home.action.feed"].frame.maxY <= app.buttons["home.action.diaper"].frame.minY
+    }
+
+    /// XCUITest can call an element hittable while the pinned pads cover it, so check it clears the pads.
+    private func isVisibleAbovePads(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let padTop = app.buttons["home.action.feed"].frame.minY
+        return element.exists && element.isHittable && element.frame.maxY <= padTop && element.frame.minY >= 0
+    }
+
+    /// Drags inside the visible content above the pinned pads; at AX5 a centred swipe lands on the pads instead.
+    private func scrollContentUp(_ app: XCUIApplication) {
+        let window = app.windows.firstMatch.frame
+        let padTop = app.buttons["home.action.feed"].frame.minY
+        let startY = max(0.12, min(0.8, (padTop - 24) / window.height))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY))
+        start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)))
     }
 
     private func reveal(_ app: XCUIApplication) {
