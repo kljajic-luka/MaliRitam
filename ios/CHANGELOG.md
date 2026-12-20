@@ -3,16 +3,8 @@
 All notable user-visible and release-readiness changes. One line per change, written for a reader who has not seen the PR; technical detail lives in the linked PR, ADR, or design doc. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
-### Added
-- Added the motion engine for the hedgehog's quieter night idle, sleeping sighs and curls, and responses to saves, hugs, and taps (M1 Core, FD #28).
 
-### Changed
-- Home's one-tap direction for beta.2 is set: logging stays on Home (one tap when there is nothing to choose, otherwise the choices open just above larger pads), the Undo pill gains Izmeni, holding a pad opens the full sheet, and at night Home shows only the hedgehog card and the pads (`FD #30`, `ADR-042`); the app itself changes in the beta.2 PRs.
-
-### Fixed
-- Fixed Welcome screen contrast audit failures by combining the `SR · EN` toggle text cleanly and giving the legal links and bottom action footer solid canvas backing.
-
-## [1.0.0-beta.1] - 2026-12-07
+## [1.0.0-beta.1] - 2026-12-20
 ### Added
 - New sleeping-hedgehog app icon with light, dark and tinted versions, plus the processed Build #1 hedgehog art (layered rig stills, one night grade, widget and Live Activity sizes) ready for the living hedgehog (`ADR-034`).
 - More Build #1 hedgehog art: two short clips (curling up to sleep, with a night version, and waking up), happy eyes for the tap reaction, and reading, leaf-shelter and waving poses, ready for the living hedgehog (`ADR-034`).
@@ -51,6 +43,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - Added the Zajedno partner-sharing experience in Settings and Home: invite flow, caregiver display names, quiet author lines on shared entries, quiet one-tap hugs, timer-conflict notices, and stop-sharing that keeps all local records on both phones (PR B, FD #27).
 - New hedgehog art for the coming living-hedgehog update is in the app but not shown yet: a blanket cuddle, a heart hold, a tiny heart, a wake-and-stretch and a snuggle-into-the-blanket moment, and five widget pictures; the hedgehog art budget is now 12 MB (`ADR-034` amendment), and 14 unused older hedgehog pictures were removed.
 - Added Zajedno partner widget freshness ("Updated at HH:mm", start-time-only and neutral hedgehog after 30 minutes, heart and sleep hedgehog states) and opt-in quiet local alerts for partner sleep, feed, and nappy entries (all off by default) (PR C, FD #27).
+- Added the motion engine for the hedgehog's quieter night idle, sleeping sighs and curls, and responses to saves, hugs, and taps (M1 Core, FD #28).
 
 ### Changed
 - Streamlined welcome with optional profile details and a one-time Home hint, plus large-text reading and navigation and bilingual copy updates (Build #1 R9).
@@ -98,6 +91,7 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - The nursing side badge now states the last recorded side ("Poslednja: Leva" / "Last: Left") on that side instead of labeling the opposite side as "Next".
 - Welcome, Zajedno, feedback, backup, and Settings links now open the dark confirmation card first at night, and feed, diaper, sleep, and daily-care screens add calm helper notes where choices could feel uncertain.
 - Settings and Backup restore options now show calm helper captions, icons across sheets and widgets follow one consistent symbol style, and destructive prompts, nursing discard, bottle labels, and custom time choices use clearer wording.
+- Home's one-tap direction for beta.2 is set: logging stays on Home (one tap when there is nothing to choose, otherwise the choices open just above larger pads), the Undo pill gains Izmeni, holding a pad opens the full sheet, and at night Home shows only the hedgehog card and the pads (`FD #30`, `ADR-042`); the app itself changes in the beta.2 PRs.
 
 ### Fixed
 - Small text (Undo count, Ritam ring hours, Zapisi badges, Settings notes) never drops below 13 pt at night, as the Build #1 spec requires; a lint check keeps it that way (R10, `ADR-034`).
@@ -121,6 +115,8 @@ All notable user-visible and release-readiness changes. One line per change, wri
 - When both nursing and sleep timers run at the same time on Početna, the live timer card now uses a compact dual-timer layout so the Danas summary tiles stay visible above the quick-log pads.
 - Switching between tabs now fades the outgoing screen out before the next screen fades in, avoiding brief double-exposed layouts while preserving the 160 ms Reduce Motion crossfade.
 - Fixed `./scripts/check.sh` and `./scripts/release.sh` crashing on macOS Bash 3.2 (`CHANGED_SWIFT[@]: unbound variable`) when no Swift files changed, and aligned Build #1 (`1.0.0-beta.1`) release notes and readiness docs.
+- Fixed Welcome screen contrast audit failures by combining the `SR · EN` toggle text cleanly and giving the legal links and bottom action footer solid canvas backing.
+
 
 ## [2.0.0 / Release 1.0] - 2026-11-22 (Wave 1–3 Complete: M0, M1, M2, M3, M4, M5)
 ### Added
