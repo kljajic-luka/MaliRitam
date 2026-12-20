@@ -4,6 +4,10 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ## [Unreleased]
 
+### Changed
+
+- Home keeps the bedside first: taller 76 pt log pads, a calm first screen by day, and at night just the hero, the pads and a quiet "Prikaži sve" / "Show everything" link.
+
 ## [1.0.0-beta.1] - 2026-12-20
 ### Added
 - New sleeping-hedgehog app icon with light, dark and tinted versions, plus the processed Build #1 hedgehog art (layered rig stills, one night grade, widget and Live Activity sizes) ready for the living hedgehog (`ADR-034`).

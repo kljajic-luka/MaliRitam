@@ -45,7 +45,8 @@ struct HomeFeedPadHintStrip: View {
 
 enum BedsideDeckMetrics {
     static let padCornerRadius: CGFloat = NotebookSpacing.padCornerRadius
-    static let padMinHeight: CGFloat = 64
+    /// Bedside pad height (`FD #30` D9, `ADR-042`); was 64 pt in Build #1.
+    static let padMinHeight: CGFloat = 76
     static let dayKeyEdgeHeight: CGFloat = 3
     static let nightSpecularOpacity: Double = 0.08
     static let nightSpecularLineWidth: CGFloat = 0.5
