@@ -79,8 +79,10 @@ final class BedsidePadsTrayUITests: XCTestCase {
         let app = launch(scenario: "home-populated-light", clock: [])
         let feed = app.buttons["home.action.feed"]
         XCTAssertTrue(feed.waitForExistence(timeout: 12))
-        let wetBefore = danasCount(app, prefix: "mokr")
-        let feedsBefore = danasCount(app, prefix: "hranjenj")
+        XCTAssertTrue(element(app, "home.danas").waitForExistence(timeout: 5), "Danas shows in the Day look")
+        // On the real clock, after midnight the seeded entries are yesterday's and the tiles read "—".
+        let wetBefore = danasCount(app, prefix: "mokr") ?? 0
+        let feedsBefore = danasCount(app, prefix: "hranjenj") ?? 0
         feed.tap()
         let bottle = app.buttons["home.tray.feed.bottle"]
         XCTAssertTrue(bottle.waitForExistence(timeout: 3))
@@ -90,14 +92,19 @@ final class BedsidePadsTrayUITests: XCTestCase {
         bottle.tap()
         XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
         XCTAssertTrue(waitForAbsence(bottle))
-        XCTAssertEqual(danasCount(app, prefix: "hranjenj"), feedsBefore.map { $0 + 1 })
-        XCTAssertEqual(danasCount(app, prefix: "mokr"), wetBefore, "a feed never touches the nappy count")
+        XCTAssertEqual(danasCount(app, prefix: "hranjenj") ?? 0, feedsBefore + 1)
+        XCTAssertEqual(danasCount(app, prefix: "mokr") ?? 0, wetBefore, "a feed never touches the nappy count")
 
         let sleep = app.buttons["home.action.sleep"]
-        sleep.doubleTap()
+        let firstTap = Date()
+        sleep.tap()
+        Thread.sleep(forTimeInterval: 0.15)
+        let secondTapAt = Date().timeIntervalSince(firstTap)
+        sleep.tap()  // lands after the start has saved, inside the 1.0 s pad guard
+        XCTAssertLessThan(secondTapAt, 0.7, "the second tap must land inside the guard window")
         XCTAssertTrue(waitForLabel(sleep, "Završi san"))
         Thread.sleep(forTimeInterval: 1.2)
-        XCTAssertEqual(sleep.label, "Završi san", "a sloppy double tap starts the sleep once and never ends it")
+        XCTAssertEqual(sleep.label, "Završi san", "a sloppy second tap starts the sleep once and never ends it")
         sleep.tap()
         XCTAssertTrue(waitForLabel(sleep, "Spavanje"))
         XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5), "one tap ended and saved the sleep")
@@ -163,7 +170,7 @@ final class BedsidePadsTrayUITests: XCTestCase {
         app.buttons["home.tray.diaper.wet"].doubleTap()
         XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["home.action.feed"].isSelected)
-        XCTAssertFalse(app.sheets.firstMatch.exists, "the second tap opened nothing behind the tray")
+        XCTAssertFalse(app.buttons["Otkaži"].exists, "the second tap opened no sheet behind the tray")
         XCTAssertEqual(danasCount(app, prefix: "mokr"), wetBefore.map { $0 + 1 }, "one wet nappy saved")
     }
 
@@ -176,9 +183,8 @@ final class BedsidePadsTrayUITests: XCTestCase {
         let wet = app.buttons["home.tray.diaper.wet"]
         XCTAssertTrue(wet.waitForExistence(timeout: 3))
         Thread.sleep(forTimeInterval: 0.5)
-        if undo.exists {
-            XCTAssertLessThanOrEqual(undo.frame.maxY, wet.frame.minY, "the pill sits above the tray")
-        }
+        XCTAssertTrue(undo.exists, "the pill stays visible while the tray is open")
+        XCTAssertLessThanOrEqual(undo.frame.maxY, wet.frame.minY, "the pill sits above the tray")
         attach(app, "FL_H3_2 pill above tray · sr")
     }
 
