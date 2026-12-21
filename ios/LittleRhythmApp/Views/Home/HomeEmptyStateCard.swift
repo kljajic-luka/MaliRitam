@@ -47,6 +47,7 @@ struct HomeEmptyState: View {
             Text(l10n.firstEntryTitle)
                 .titleRounded(.title, weight: .semibold)
                 .foregroundStyle(palette.primaryText)
+                .lineLimit(1).minimumScaleFactor(0.7)  // The whole title shows above the pads, also at AX5.
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("home.empty.title")
             Text(l10n.firstEntryPrivacy)
@@ -55,7 +56,7 @@ struct HomeEmptyState: View {
                 .accessibilityIdentifier("home.empty.privacy")
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, NotebookSpacing.md)
+        .padding(.top, dynamicTypeSize.isAccessibilitySize ? 0 : NotebookSpacing.md)
     }
 
     private var links: some View {

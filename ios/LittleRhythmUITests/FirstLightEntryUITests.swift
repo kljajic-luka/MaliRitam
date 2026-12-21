@@ -44,6 +44,33 @@ final class FirstLightEntryUITests: XCTestCase {
         XCTAssertFalse(app.buttons["home.header.language"].exists, "Settings keeps the language switch")
     }
 
+    /// FL_F1_1: at the largest text the whole title shows above the pads, and every link scrolls into reach.
+    func testLargestTextShowsTheTitleAndReachesEveryLink() {
+        let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        let app = launch(["-UITestResetLocalData"] + Self.dayClock + largest)
+        let title = app.staticTexts["home.empty.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 12))
+        for language in ["sr", "en"] {
+            if language == "en" {
+                app.terminate()
+                app.launchArguments = Self.dayClock + largest
+                app.launch()
+                XCTAssertTrue(title.waitForExistence(timeout: 12))
+                app.buttons["home.header.language"].tap()
+                XCTAssertTrue(waitForLabel(title, "Your first entry"))
+            }
+            let padsTop = app.buttons["home.action.feed"].frame.minY
+            XCTAssertLessThanOrEqual(title.frame.maxY, padsTop, language)
+            attach(app, "FL_F1_1 AX5 top · \(language)")
+            for id in ["home.empty.import", "home.empty.privacyPolicy", "home.empty.terms"] {
+                let link = control(app, id)
+                reveal(link, in: app, above: padsTop)
+                XCTAssertTrue(link.isHittable && link.frame.maxY <= padsTop, "\(language) \(id) \(link.frame)")
+                attach(app, "FL_F1_1 AX5 \(id) · \(language)")
+            }
+        }
+    }
+
     /// FL_F1_1: one tap switches every word and the choice survives a relaunch.
     func testLanguageSwitchSavesAtOnce() {
         let app = launch(["-UITestResetLocalData"] + Self.dayClock)
@@ -191,8 +218,12 @@ final class FirstLightEntryUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
         let title = app.staticTexts["home.empty.title"]
-        if !title.waitForExistence(timeout: 5) { app.buttons["Zatvori"].firstMatch.tap() }
         XCTAssertTrue(title.waitForExistence(timeout: 5))
+        let close = app.buttons["Zatvori"].firstMatch
+        if close.exists { close.tap() }  // Settings stays open after an erase.
+        XCTAssertTrue(waitForAbsence(close))
+        XCTAssertTrue(title.isHittable, "the parent sees the empty Home")
+        attach(app, "FL_F1_3 after erase")
         XCTAssertFalse(element(app, "home.danas").exists)
     }
 
@@ -229,8 +260,10 @@ final class FirstLightEntryUITests: XCTestCase {
     /// Small screens and large text scroll the links above the pads.
     private func reveal(_ element: XCUIElement, in app: XCUIApplication, above limit: CGFloat) {
         for _ in 0..<12 where element.frame.maxY > limit || !element.isHittable {
-            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
-            from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
+            let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
+            let from = min(app.frame.height * 0.45, limit - 16)  // Starts above the pads, which do not scroll.
+            top.withOffset(CGVector(dx: 0, dy: from))
+                .press(forDuration: 0.05, thenDragTo: top.withOffset(CGVector(dx: 0, dy: from - 120)))
         }
     }
 

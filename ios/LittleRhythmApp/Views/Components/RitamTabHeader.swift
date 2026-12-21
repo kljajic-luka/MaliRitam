@@ -15,6 +15,9 @@ struct RitamTabHeader: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    /// Symbols stop growing here, where they fill their 44 pt circles.
+    private static let largestSymbolSize = DynamicTypeSize.accessibility1
+
     /// Three buttons beside the title would break its words at the largest text sizes, so there they go below it.
     private var stacksButtons: Bool { onSwitchLanguage != nil && dynamicTypeSize.isAccessibilitySize }
 
@@ -38,6 +41,8 @@ struct RitamTabHeader: View {
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 Text(title).titleRounded(.title2, weight: .bold).foregroundStyle(palette.primaryText)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    // On the empty Home the name gives way, so the first-entry title shows without scrolling.
+                    .dynamicTypeSize(...(stacksButtons ? .accessibility2 : .accessibility5))
                 if let subtitleChip {
                     Text(subtitleChip).font(.footnote.weight(.semibold)).foregroundStyle(palette.tintDelightInk)
                         .fixedSize(horizontal: false, vertical: true)
@@ -77,6 +82,7 @@ struct RitamTabHeader: View {
                 Button(action: onToggleTheme) {
                     Image(systemName: isNight ? "sun.max.fill" : "moon.fill")
                         .font(.body.weight(.semibold)).symbolRenderingMode(.hierarchical)
+                        .dynamicTypeSize(...Self.largestSymbolSize)
                         .foregroundStyle(isNight ? palette.tintDelightInk : palette.accent)
                         .frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)
                         .background(Circle().fill(palette.surface))
@@ -102,6 +108,7 @@ struct RitamTabHeader: View {
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.body.weight(.semibold))
+                        .dynamicTypeSize(...Self.largestSymbolSize)
                         .foregroundStyle(palette.primaryText)
                         .frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)
                         .background(Circle().fill(palette.surface))

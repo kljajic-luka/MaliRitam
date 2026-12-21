@@ -41,7 +41,7 @@ struct RootLoadingView: View {
                         isRetrying = false
                     }
                 } label: {
-                    Text(l10n.storageUnavailableRetryAction).frame(maxWidth: .infinity)
+                    Text(l10n.storageUnavailableRetryAction).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(NotebookSecondaryActionRowStyle(palette: palette, foregroundColor: palette.accent))
                 .disabled(isRetrying)
