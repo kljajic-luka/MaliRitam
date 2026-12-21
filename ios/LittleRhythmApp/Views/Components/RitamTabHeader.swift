@@ -6,11 +6,17 @@ import SwiftUI
 struct RitamTabHeader: View {
     let title: String
     var subtitleChip: String?
+    /// Only the empty Home passes this: one tap switches to the language named on the button.
+    var onSwitchLanguage: ((AppLocale) -> Void)?
     let l10n: L10n
     let palette: NurseryPalette
     let onToggleTheme: () -> Void
     let onOpenUtility: (UtilitySheetKind) -> Void
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Three buttons beside the title would break its words at the largest text sizes, so there they go below it.
+    private var stacksButtons: Bool { onSwitchLanguage != nil && dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         let isNight = palette.resolvedTheme == .night
@@ -24,7 +30,11 @@ struct RitamTabHeader: View {
             )
             : palette.hairline
         let borderWidth: CGFloat = contrast == .increased ? 1.0 : 0.5
-        HStack(alignment: .center, spacing: NotebookSpacing.sm) {
+        let layout =
+            stacksButtons
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: NotebookSpacing.xs))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: NotebookSpacing.sm))
+        layout {
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 Text(title).titleRounded(.title2, weight: .bold).foregroundStyle(palette.primaryText)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
@@ -42,7 +52,28 @@ struct RitamTabHeader: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: NotebookSpacing.xs) {
+            HStack(spacing: stacksButtons ? NotebookSpacing.lg : NotebookSpacing.xs) {
+                if let onSwitchLanguage {
+                    let other: AppLocale = l10n.locale == .srLatn ? .en : .srLatn
+                    let code = other == .en ? "EN" : "SR"
+                    Button {
+                        onSwitchLanguage(other)
+                    } label: {
+                        Text(verbatim: code)
+                            .font(.footnote.weight(.bold)).lineLimit(1).minimumScaleFactor(0.4)
+                            .foregroundStyle(palette.primaryText)
+                            .padding(.horizontal, NotebookSpacing.xs)
+                            .frame(width: NotebookSpacing.minHitTarget, height: NotebookSpacing.minHitTarget)
+                            .background(Circle().fill(palette.surface))
+                            .overlay(Circle().strokeBorder(buttonBorderColor, lineWidth: borderWidth))
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                    .accessibilityShowsLargeContentViewer { Text(verbatim: code) }
+                    .accessibilityLabel(l10n.settingsLanguageLabel)
+                    .accessibilityInputLabels([Text(verbatim: code), Text(l10n.settingsLanguageLabel)])
+                    .accessibilityValue(l10n.locale == .srLatn ? "Srpski (latinica)" : "English")
+                    .accessibilityIdentifier("home.header.language")
+                }
                 Button(action: onToggleTheme) {
                     Image(systemName: isNight ? "sun.max.fill" : "moon.fill")
                         .font(.body.weight(.semibold)).symbolRenderingMode(.hierarchical)

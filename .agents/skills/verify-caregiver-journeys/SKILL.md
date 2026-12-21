@@ -13,9 +13,9 @@ Use this recipe with [independent review](../independent-review/SKILL.md) and th
 
 ## First log in Day and Night at large text
 
-- **Expected** — A caregiver can skip the optional profile, find the feed action, save a feed, and see exactly one entry in `Zapisi`.
-- **Linux / Codemagic** — Linux checks bilingual copy. On Simulator, `R9AccessibilityUITests/testAX5SerbianDay` and `testAX5EnglishNight` check Welcome and Home layout and hit targets at AX5. The `ios-screenshots` run of `LittleRhythmAppUITests/testQuietBedsideNotebookFlowsAndAccessibilityAudits` exercises feed save and undo at its standard setting. Record which steps ran.
-- **Physical iPhone** — Start from Welcome on a fresh test install in each theme at AX5. Skip the profile, tap `Hranjenje` → `Zabeleži sada`, and check `Zapisi`. Time Welcome to save against the R10 target of under 20 seconds. Check one-thumb reach, clipping, and live VoiceOver order.
+- **Expected** — A caregiver opens straight into the empty `Početna`, finds the feed action, saves a feed, and sees exactly one entry in `Zapisi`.
+- **Linux / Codemagic** — Linux checks bilingual copy. On Simulator, `R9AccessibilityUITests/testAX5SerbianDay` and `testAX5EnglishNight` check the first screen and Home layout and hit targets at AX5. The `ios-screenshots` run of `LittleRhythmAppUITests/testQuietBedsideNotebookFlowsAndAccessibilityAudits` exercises feed save and undo at its standard setting. Record which steps ran.
+- **Physical iPhone** — Start from the empty `Početna` on a fresh test install in each theme at AX5. Tap `Hranjenje` → `Zabeleži sada`, and check `Zapisi`. Time first launch to save against the R10 target of under 20 seconds. Check one-thumb reach, clipping, and live VoiceOver order.
 
 ## Widget quick-log and sleep discard
 

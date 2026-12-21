@@ -104,7 +104,7 @@ extension AppStore {
             Task { await recordFeedbackFeatureUsed(.handoff) }
         case .checkup:
             Task { await recordFeedbackFeatureUsed(.checkup) }
-        case .postcard, .settings, .careManagement, .backupImport, .feedback, nil:
+        case .postcard, .settings, .careManagement, .backupImport, .historyImport, .feedback, nil:
             break
         }
     }

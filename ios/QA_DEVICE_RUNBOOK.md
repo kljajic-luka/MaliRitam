@@ -191,11 +191,11 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
   - Test importing a Legacy Mali Ritam Web `.json` file and a Nara Baby / Huckleberry `.csv` file via the preview sheet.
 - [ ] **Drill 4 — Double-Confirmed Full Local Erase (`Obriši sve podatke`):**
   - In `Podešavanja`, trigger **`Obriši sve podatke`** and complete both confirmation alerts.
-  - **Pass Criteria:** SQLite tables (`babies`, `events`, `care_items`, `care_entries`, drafts, preferences), `PendingIntentOps.jsonl`, `WidgetProjection.json`, active Live Activities, pre-migration snapshots, and temp export files are permanently wiped (`WAL checkpoint + VACUUM`), returning the app to Onboarding.
+  - **Pass Criteria:** SQLite tables (`babies`, `events`, `care_items`, `care_entries`, drafts, preferences), `PendingIntentOps.jsonl`, `WidgetProjection.json`, active Live Activities, pre-migration snapshots, and temp export files are permanently wiped (`WAL checkpoint + VACUUM`), returning the app to the empty `Početna`.
 - [ ] **Drill 5 — Spare-iPhone Quick Start / iCloud Device-Transfer Verification (`isExcludedFromBackup = true`):**
   - On a spare iPhone with synthetic records logged, first export an encrypted `.mrbak` backup to Files/AirDrop.
   - Perform an iCloud restore or Quick Start device transfer to a second test device (or erase & restore from device backup) and launch Mali Ritam.
-  - **Pass Criteria:** Document the exact OS transfer outcome (expected: primary DB is excluded from iCloud/desktop backups, so the restored phone opens cleanly to Onboarding with zero leaked records). Then restore the `.mrbak` file via `Podešavanja -> Rezervna kopija i uvoz` and verify 100% of synthetic records, care items, and preferences return intact.
+  - **Pass Criteria:** Document the exact OS transfer outcome (expected: primary DB is excluded from iCloud/desktop backups, so the restored phone opens cleanly to the empty `Početna` with zero leaked records). Then restore the `.mrbak` file via `Podešavanja -> Rezervna kopija i uvoz` and verify 100% of synthetic records, care items, and preferences return intact.
 
 ### TestFlight Beta Privacy Reminder (Before Inviting External Families)
 - TestFlight's built-in screenshot feedback tool sends tester screenshots directly to App Store Connect. Before inviting Wave 1/Wave 2 beta families, explicitly remind testers **never to attach screenshots containing real baby names or private `Dnevna nega` notes** in TestFlight feedback or support emails.
@@ -217,7 +217,7 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
 - [ ] **Night Calm damping (`21:00–07:00`):** After `21:00`, switch tabs, select filter/decoder chips, and trigger a quick-save `celebrate` checkmark -> confirm springs feel gently damped (`0.5×` bounce), `appear` stagger is off, and the sleeping/resting hedgehog stops breathing (only gentle `4–7 s` blink on `idle`).
 - [ ] **OLED glare & sheet transitions:** In a pitch-dark room at ~25% brightness, open and dismiss `Hranjenje`, `Pelena`, `Spavanje`, `Ritam` center segments sheet, `Podešavanja`, and `FeedbackSheet` -> confirm `#101413` Night v3 has **zero** white flash, **zero** harsh borders, and note if the Lock Screen Live Activities (`#121817` Night v2) look visibly cooler/brighter than the app.
 - [ ] **2-tap speed vs. `celebrate` hold (`420 ms`):** Log 3 entries back-to-back in 15 seconds -> confirm the `plus -> checkmark` `celebrate` morph feels rewarding rather than sluggish (if `420 ms` feels even slightly slow at 3 a.m., note the target hold e.g. `250–300 ms` for Session 14).
-- [ ] **Reduce Motion (`Settings -> Accessibility -> Motion -> Reduce Motion = ON`):** Re-walk onboarding, tabs, quick-save, `Ritam` day switching, and empty states -> confirm zero bounce, zero horizontal slides, static mascot, instant `Ritam` arcs, and crisp `0.2 s` crossfade on save.
+- [ ] **Reduce Motion (`Settings -> Accessibility -> Motion -> Reduce Motion = ON`):** Re-walk first launch, tabs, quick-save, `Ritam` day switching, and empty states -> confirm zero bounce, zero horizontal slides, static mascot, instant `Ritam` arcs, and crisp `0.2 s` crossfade on save.
 
 ### 6.3 One-Thumb Reach (Left & Right Hand, Tired Eyes)
 - [ ] **Left-thumb & right-thumb 2-tap test:** Lying on your side, tap **`Hranjenje`** -> **`Zabeleži sada`** and **`Pelena`** -> **`Mokra`** without shifting your grip or using a second hand.
@@ -226,7 +226,7 @@ Perform this checklist in a **dark room** after 2 minutes of dark adaptation, ho
 - [ ] **Sheet dismiss & `Ritam` center tap:** Drag capture sheets down with one thumb and tap the center circle of the 24h `Ritam` clock -> confirm the center target feels roomy and never accidentally selects an adjacent day ring.
 
 ### 6.4 Gouache Hedgehog 02 Mascot: Charm vs. Visual Noise
-- [ ] **Day vs. Night blend:** Inspect the gouache hedgehog on Onboarding (Steps 1–3), empty `Početna` (before first entry), empty `Ritam`, and empty `Zapisi` (`Sve` / filtered / `Dnevna nega`) in both **`Jutarnji lan`** and **`Noćni mir`** -> confirm clean transparent edges (zero white halo/box artifacts on `#101413` dark background).
+- [ ] **Day vs. Night blend:** Inspect the gouache hedgehog on empty `Početna` (before first entry), empty `Ritam`, and empty `Zapisi` (`Sve` / filtered / `Dnevna nega`) in both **`Jutarnji lan`** and **`Noćni mir`** -> confirm clean transparent edges (zero white halo/box artifacts on `#101413` dark background).
 - [ ] **Home stays clean:** Log 1 entry on `Početna` -> confirm the hedgehog disappears completely from the active Home logging surface so 2-tap capture stays clutter-free.
 - [ ] **Charm vs. clutter verdict:** Does the sleeping hedgehog feel warm and comforting at 3 a.m., or does any placement feel cramped, oversized, or repetitive (e.g., empty `Početna` showing both the `"Danas"` empty hint and `"Još nema zapisa"` below it)?
 

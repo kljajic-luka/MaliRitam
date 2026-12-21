@@ -7,56 +7,14 @@ final class R9AccessibilityUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// The first screen after install. CI picks this test by its older name (`codemagic.yaml`).
     func testWelcomeProfileAndHomeDay() throws {
         let app = launch("onboarding-light")
-        XCTAssertTrue(app.staticTexts["onboarding.backupPrivacy"].label.contains("rezervnoj kopiji"))
-        let start = app.buttons["onboarding.start"]
-        let skip = app.buttons["onboarding.skip"]
-        XCTAssertTrue(start.isHittable)
-        XCTAssertTrue(skip.isHittable)
-        XCTAssertGreaterThanOrEqual(start.frame.height, 58)
+        XCTAssertTrue(app.staticTexts["home.empty.privacy"].label.contains("rezervnoj kopiji"))
+        for pad in ["feed", "diaper", "sleep"] { XCTAssertTrue(app.buttons["home.action.\(pad)"].isHittable) }
         var auditFailures: [String] = []
-        try audit(app, screen: "r9.welcome.sr.day", recordedFailures: &auditFailures)
-        capture(app, named: "R9 welcome · sr-Latn · Day")
-        start.tap()
-
-        let continueButton = app.buttons["onboarding.continue"]
-        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
-        let name = app.textFields["onboarding.nickname"]
-        scrollTo(name, in: app, maxY: continueButton.frame.minY - 8)
-        XCTAssertTrue(app.switches["onboarding.birthDateToggle"].exists)
-        let dateToggle = app.switches["onboarding.birthDateToggle"]
-        scrollTo(dateToggle, in: app, maxY: continueButton.frame.minY - 8)
-        let toggleControl = dateToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
-        toggleControl.tap()
-        let date = app.descendants(matching: .any)["onboarding.birthDate"].firstMatch
-        if !date.waitForExistence(timeout: 2) {
-            dateToggle.tap()
-        }
-        XCTAssertTrue(
-            date.waitForExistence(timeout: 5),
-            "The optional date should open after enabling it. toggle=\(dateToggle.frame) continue=\(continueButton.frame)"
-        )
-        if (dateToggle.value as? String) == "1" {
-            toggleControl.tap()
-        } else {
-            dateToggle.tap()
-        }
-
-        scrollTo(name, in: app, maxY: continueButton.frame.minY - 8)
-        name.tap()
-        name.typeText("Sunce")
-        let doneButton = app.buttons["Gotovo"]
-        if doneButton.exists && doneButton.isHittable {
-            doneButton.tap()
-        }
-        continueButton.tap()
-
-        let finishButton = app.buttons["onboarding.finish"]
-        XCTAssertTrue(finishButton.waitForExistence(timeout: 5))
-        finishButton.tap()
-        XCTAssertTrue(app.staticTexts["Sunce"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 2))
+        try audit(app, screen: "r9.firstScreen.sr.day", recordedFailures: &auditFailures)
+        capture(app, named: "R9 first screen · sr-Latn · Day")
         XCTAssertTrue(auditFailures.isEmpty, auditFailures.joined(separator: "\n"))
     }
 
@@ -74,20 +32,14 @@ final class R9AccessibilityUITests: XCTestCase {
         let language = english ? "en.night" : "sr.day"
         let app = launch(scenario)
         if english {
-            app.buttons["onboarding.language"].tap()
-            XCTAssertTrue(app.staticTexts["A quiet space for your baby's rhythm."].waitForExistence(timeout: 5))
+            app.buttons["home.header.language"].tap()
+            XCTAssertTrue(app.staticTexts["Your first entry"].waitForExistence(timeout: 5))
         }
-        XCTAssertGreaterThan(app.staticTexts["onboarding.headline"].frame.height, 100)
-        let backupPrivacy = app.staticTexts["onboarding.backupPrivacy"]
-        XCTAssertTrue(backupPrivacy.exists)
-        XCTAssertTrue(backupPrivacy.label.contains(english ? "device backup" : "rezervnoj kopiji"))
-        capture(app, named: "R9 welcome · AX5 · \(language)")
-        try audit(
-            app, screen: "r9.welcome.ax5.\(language)", recordedFailures: &auditFailures
-        )
-        let skip = app.buttons["onboarding.skip"]
-        if !skip.isHittable { scrollTo(skip, in: app) }
-        skip.tap()
+        let privacy = app.staticTexts["home.empty.privacy"]
+        XCTAssertGreaterThan(privacy.frame.height, 100)
+        XCTAssertTrue(privacy.label.contains(english ? "device backup" : "rezervnoj kopiji"))
+        capture(app, named: "R9 first screen · AX5 · \(language)")
+        try audit(app, screen: "r9.firstScreen.ax5.\(language)", recordedFailures: &auditFailures)
 
         let feedPad = app.buttons["home.action.feed"]
         XCTAssertTrue(feedPad.waitForExistence(timeout: 8))
@@ -195,7 +147,7 @@ extension R9AccessibilityUITests {
             "-UITestClockISO", "2026-11-30T10:00:00Z", "-UITestTimeZone", "Europe/Belgrade",
         ]
         app.launch()
-        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["home.empty.title"].waitForExistence(timeout: 12))
         return app
     }
 

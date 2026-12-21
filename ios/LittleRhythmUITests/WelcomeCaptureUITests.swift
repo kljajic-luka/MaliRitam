@@ -3,42 +3,25 @@ import Foundation
 #if canImport(XCTest)
 import XCTest
 
+/// The import doorway and the first one-tap bottle, straight from the empty Home (`FD #32` FL-D2).
 @MainActor
 final class WelcomeCaptureUITests: XCTestCase {
-    func testWelcomeImportLinkAndBottleChoiceOnSkip() {
+    func testImportLinkAndFirstBottleFromTheEmptyHome() {
         let app = XCUIApplication()
-        app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", "onboarding-light"]
+        app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", "home-empty-formula"]
         app.launch()
-        let privacy = app.staticTexts["onboarding.backupPrivacy"]
-        let start = app.buttons["onboarding.start"]
-        XCTAssertTrue(privacy.waitForExistence(timeout: 12))
-        XCTAssertTrue(start.isHittable)
-        XCTAssertLessThan(privacy.frame.maxY, start.frame.minY)
+        let importLink = app.buttons["home.empty.import"]
+        XCTAssertTrue(importLink.waitForExistence(timeout: 12))
+        let feedPad = app.buttons["home.action.feed"]
+        XCTAssertTrue(feedPad.isHittable)
 
-        app.buttons["onboarding.importHistory"].tap()
+        if !importLink.isHittable || importLink.frame.maxY > feedPad.frame.minY { app.swipeUp() }
+        importLink.tap()
         let importer = app.navigationBars["Uvoz iz CSV datoteke"]
         XCTAssertTrue(importer.waitForExistence(timeout: 5))
         importer.buttons["Zatvori"].tap()
-        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["home.empty.title"].waitForExistence(timeout: 5))
 
-        start.tap()
-        let continueButton = app.buttons["onboarding.continue"]
-        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
-        continueButton.tap()
-
-        let bottle = app.buttons["onboarding.feeding.formula"]
-        let finish = app.buttons["onboarding.finish"]
-        XCTAssertTrue(bottle.waitForExistence(timeout: 5))
-        XCTAssertTrue(finish.waitForExistence(timeout: 5))
-        XCTAssertFalse(bottle.isSelected)
-        if !bottle.isHittable || bottle.frame.maxY > finish.frame.minY { app.swipeUp() }
-        bottle.tap()
-        XCTAssertTrue(bottle.isSelected)
-        app.buttons["onboarding.skip"].tap()
-
-        let feedPad = app.buttons["home.action.feed"]
-        XCTAssertTrue(feedPad.waitForExistence(timeout: 5))
-        XCTAssertTrue(feedPad.isHittable)
         // Formula: one tap saves the usual bottle the pad shows, with no sheet and no tray (`ADR-042`).
         feedPad.tap()
         XCTAssertTrue(app.staticTexts["Flašica, 90 ml"].waitForExistence(timeout: 5))

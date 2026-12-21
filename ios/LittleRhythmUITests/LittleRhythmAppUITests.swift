@@ -18,7 +18,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         app.launchArguments = ["-UITestResetLocalData"]
         app.launch()
 
-        try verifyOnboardingAndEmptyHome(in: app)
+        try verifyEmptyHome(in: app)
         try verifyFeedUndoAndDiaperCapture(in: app)
         verifyLiveBreastfeedingAndSleepTimers(in: app)
         try verifyScienceAndRhythmTabs(in: app)
@@ -29,38 +29,10 @@ final class LittleRhythmAppUITests: XCTestCase {
         XCTAssertTrue(recordedAuditFailures.isEmpty, failureMessage)
     }
 
-    func testOnboardingSkipLandsOnHome() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-UITestResetLocalData"]
-        app.launch()
-        XCTAssertTrue(app.staticTexts["onboarding.backupPrivacy"].waitForExistence(timeout: 12))
-        let skipButton = app.buttons["onboarding.skip"]
-        XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
-        skipButton.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
-    }
-
-    private func verifyOnboardingAndEmptyHome(in app: XCUIApplication) throws {
-        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
-        XCTAssertTrue(app.staticTexts["onboarding.backupPrivacy"].exists)
-        let startButton = app.buttons["onboarding.start"]
-        XCTAssertTrue(startButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["onboarding.skip"].exists)
-        waitForAnimationsToSettle(seconds: 0.7)
-        try auditAccessibility(app, screen: "onboarding.welcome")
-        startButton.tap()
-        let continueButton = app.buttons["onboarding.continue"]
-        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
-        continueButton.tap()
-        let finishButton = app.buttons["onboarding.finish"]
-        XCTAssertTrue(finishButton.waitForExistence(timeout: 5))
-        finishButton.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Ovde je mirno dok ne stigne prvi zapis.").exists)
+    private func verifyEmptyHome(in app: XCUIApplication) throws {
+        XCTAssertTrue(app.staticTexts["home.empty.title"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["home.empty.privacy"].exists)
         XCTAssertTrue(app.buttons["home.action.feed"].exists)
-        XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["home.feedPadHint.dismiss"].exists)
         XCTAssertFalse(elementContaining(in: app, text: "Dnevna nega").exists)
         XCTAssertFalse(elementContaining(in: app, text: "Vreme na stomaku").exists)
         XCTAssertTrue(app.buttons["home.action.diaper"].exists)

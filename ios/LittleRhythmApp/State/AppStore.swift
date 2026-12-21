@@ -135,6 +135,10 @@ public final class AppStore {
     @ObservationIgnored var zajednoRuntime: ZajednoAppRuntime? = nil
     @ObservationIgnored var isReloadingFromZajednoRemote = false
 
+    #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
+    @ObservationIgnored var firstLoadSimulation = FirstLoadSimulation.requested
+    #endif
+
     private var momNoteIndex: Int = 0
     private var undoDismissTask: Task<Void, Never>?
     private var announcementTask: Task<Void, Never>?
@@ -320,15 +324,9 @@ public final class AppStore {
             }
         }
         #endif
-        if isStorageUnavailable {
-            isBootstrapped = true
-        } else if canPersistUserWrites && pendingPersistentDatabaseURL == nil {
-            isBootstrapped = true
-            let schemaLabel = DiagnosticsFormatting.schemaVersionString(currentSchemaVersion)
-            DiagnosticsManager.shared.lifecycle.info(
-                "AppStore bootstrap complete schema=\(schemaLabel, privacy: .private)"
-            )
-        }
+        // Only `reloadAll()` marks a readable store as ready, after its records have loaded. A locked or failed first
+        // load keeps the loading screen, so a returning parent never sees a false empty Home (`FD #32` FL-D2).
+        if isStorageUnavailable { isBootstrapped = true }
     }
 
     public func reloadAll() async {
@@ -339,9 +337,15 @@ public final class AppStore {
         guard canPersistUserWrites else {
             return
         }
+        #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
+        if firstLoadSimulation == .locked { return }
+        #endif
         await replayPendingIntentSpoolIfAvailable()
 
         do {
+            #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
+            if firstLoadSimulation == .failed { throw StorageError.queryFailed("simulated first load") }
+            #endif
             async let prefsTask = service.loadPreferences()
             async let profileTask = service.fetchBabyProfile()
             async let homeTask = service.homeSnapshot()
@@ -461,7 +465,7 @@ public final class AppStore {
                 isBootstrapped = true
                 let schemaLabel = DiagnosticsFormatting.schemaVersionString(currentSchemaVersion)
                 DiagnosticsManager.shared.lifecycle.info(
-                    "AppStore deferred unlock bootstrap complete schema=\(schemaLabel, privacy: .private)"
+                    "AppStore bootstrap complete schema=\(schemaLabel, privacy: .private)"
                 )
             }
         } catch {
@@ -483,15 +487,7 @@ public final class AppStore {
         focusedScienceArticleId = nil
     }
 
-    // MARK: - Theme & Onboarding
-
-    public func completeOnboarding() async {
-        guard canPersistUserWrites else { return }
-        _ = await updatePreferences { prefs in
-            prefs.hasCompletedOnboarding = true
-        }
-        haptics.playSoftTick(enabled: preferences.hapticsEnabled)
-    }
+    // MARK: - Theme & First Home
 
     public func cycleQuickTheme(systemIsDark: Bool) async {
         guard canPersistUserWrites else { return }

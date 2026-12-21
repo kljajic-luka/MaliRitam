@@ -22,20 +22,20 @@ final class LittleRhythmVisualQATests: XCTestCase {
         try launchScenario(
             "onboarding-light",
             extraArgs: ["-UITestClockISO", "2026-11-27T11:00:00Z", "-UITestTimeZone", "Europe/Belgrade"],
-            waitForText: "Miran prostor za ritam tvoje bebe."
+            waitForText: "Prvi zapis"
         ) { app in
             attachScreenshot(of: app, named: "01-onboarding-light.png")
         }
         try launchScenario(
             "onboarding-dark",
             extraArgs: ["-UITestClockISO", "2026-11-27T02:17:00Z", "-UITestTimeZone", "Europe/Belgrade"],
-            waitForText: "Miran prostor za ritam tvoje bebe."
+            waitForText: "Prvi zapis"
         ) { app in
             attachScreenshot(of: app, named: "01-onboarding-dark.png")
         }
 
         // 02. Home Empty & 3-Day Gap (Light)
-        try launchScenario("home-empty-light", waitForText: "Ovde je mirno dok ne stigne prvi zapis.") { app in
+        try launchScenario("home-empty-light", waitForText: "Prvi zapis") { app in
             attachScreenshot(of: app, named: "02-home-empty-light.png")
         }
         try launchScenario("home-3day-gap-light", waitForText: "Poslednji zapisi") { app in
