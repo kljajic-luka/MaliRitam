@@ -12,6 +12,7 @@
 | Branch | Account / Lane | Scope |
 |---|---|---|
 | `feat/bedside-moment-pill` | **Account A** *(One-tap bedside Home PR 4 · `FD #30` / `ADR-042`; Account C reviews)* | The pill names the exact result with `Izmeni · Poništi`, timer starts can be undone, `Izmena je sačuvana` has no buttons, and the logging moment follows spec §4 (pad check, delayed hedgehog). Claims `UndoBannerView.swift`, `RitamSurfaces.swift`, `RootView.swift`, `AppStore.swift`, `AppStore+BedsidePill.swift`, `EditActiveSleepSheet.swift`, `Views/Home/HomeBedside*.swift`, `HomeQuickCaptureActions.swift`, `HomeHeroCard.swift`, `HomeDanasBlock.swift`, `MascotView.swift`, `MascotRigView.swift`, `L10n+CaptureAndCare.swift`, `L10n+BedsidePill.swift`, `scripts/lint-copy.py`. Zero DDL. |
+| `docs/first-light-decisions` | **Account A** *(First Light P1 · `FD #32` / `ADR-043`; stacked on `feat/bedside-moment-pill`)* | Docs only: First Light decisions, gap and owner map, visual gate. Claims `docs/design/2026-12-21-first-light-native-decisions.md` and one new entry each in `FOUNDER_DECISIONS.md`, `ios/DECISIONS.md`, `HANDOFF.md`, `PROJECT_STATE.md` and `GLAVNI_KOMPAS.md`. Merges after PR 4. Zero Swift, zero DDL. |
 
 ## Recently Merged PRs
 
