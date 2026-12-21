@@ -154,11 +154,13 @@ private struct HomeLogPadLabel: View {
             } else {
                 VStack(spacing: caption == nil ? NotebookSpacing.xxs : 2) {
                     iconView
-                    // From xLarge a narrow pad cannot hold `Završi san` on one line even at the 0.75 floor,
-                    // so the label may take a second line there instead of being cut (the pads grow together).
+                    // From xLarge a narrow pad cannot hold `Završi san` on one line even at the 0.75 floor, so a
+                    // two-word label may take a second line there instead of being cut (the pads grow together).
+                    // A single word keeps one line and scales, so it is never hyphenated.
                     Text(title).titleRounded(.subheadline, weight: .bold).foregroundStyle(tokens.ink)
                         .multilineTextAlignment(.center)
-                        .lineLimit(dynamicTypeSize >= .xLarge ? 2 : 1).minimumScaleFactor(0.75)
+                        .lineLimit(dynamicTypeSize >= .xLarge && title.contains(" ") ? 2 : 1)
+                        .minimumScaleFactor(0.75)
                     captionView
                 }
                 .padding(.horizontal, NotebookSpacing.xs)
