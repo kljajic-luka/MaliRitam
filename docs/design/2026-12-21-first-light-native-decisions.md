@@ -28,6 +28,19 @@
 - The curled pose is scenery. Only a running timer says that a sleep is logged.
 - By day `FD #28` stands. Its tested Core rules stay in the code; Home simply does not use the night set. Other screens and widgets are unchanged.
 
+**Answered at the FL-H5 start gate (Product Owner, `2026-12-21`, question cards; never re-ask)**
+
+| ID | Question | Answer | Changes |
+|---|---|---|---|
+| **Q15** | Release and start | First Light ships **after `1.0.0-beta.2`**, in the next beta. Its code may be built and reviewed now, but **no First Light PR merges until `v1.0.0-beta.2` is tagged** on the app code of `main` `5338a132` (the same app code as the audited `7f6e1f0`). The tag itself is a separate release mission that needs its own authorization. **Amended later on `2026-12-21` (Product Owner, chat):** FL-H5 was merged before the tag and without the visual gate, on the Product Owner's direct call (`#203`, `#204`). So `v1.0.0-beta.2` must be tagged on `4dfea1d2` or earlier app code, and a visual check of FL-H5 on `main` is still owed. | The earlier "no First Light code starts" wording |
+| **Q1** | Large daytime number | **Time since the last feed stays large**, with the clock time below it. Night keeps the clock time (`ADR-037`). Approved exception to the Home study. | Nothing in the app |
+| **Q2** | Danas | **One quiet line** of today's totals instead of three colored tiles. | `ADR-034` spec §6.1 item 3 (soft tiles) |
+| **Q3** | Bubble, banner, peek, calm space, pill | **All three stay, in today's order.** The calm space is part of the open scene. The pill gets its own room **above** the `Poslednji zapisi` heading, so it covers no text. | Where the pill rests on Home (bedside spec §5) |
+| **Q4** | Two timers | Each timer keeps its `•••` menu, nursing keeps Leva and Desna in view, the **two extra stop buttons go** (the pads stop each timer), and the **hedgehog stays as scenery**. One running timer was not part of the question and keeps its stop button. | The compact two-timer card (`CALM-UX-003`, Premium Audit v2 item 3) |
+| **Q5** | Pad icons | **Today's drop, leaf and moon stay above the label** on all three pads, also on the wide pad. No new art. Approved exception to the studies. | Nothing in the app |
+
+Q4 in FL-H5 covers the controls and the hedgehog. The studies' side-by-side layout and the night stillness stay with FL-N1.
+
 ## 2. Settled earlier (not reopened)
 
 | Topic | Rule that wins | Source |
@@ -70,24 +83,24 @@ Every row compares the chosen study with the baseline. **Decided** means the tar
 |---|---|---|---|---|---|
 | BL1 | Feeding pad about 1.58 times wider | Three equal pads | **FL-H5** | Decided (D1) | Ratio measured; the longest Serbian words fit at 375 and 390 pt |
 | BL1 | Time directly on the scene, hedgehog below it | White hero card, hedgehog beside the time | **FL-H5** | Decided (D1) | No card surface; the time keeps its place through save, edit and undo |
-| BL1 | Large clock time by day ("Last feed at 09:12") | Large elapsed time ("1 h 12 min") with the clock below | **FL-H5** | Pending Q1 | Product Owner answer recorded |
-| BL1 | Quiet one-line totals | Three colored Danas tiles | **FL-H5** | Pending Q2 | Product Owner answer recorded |
-| BL1 | No morning bubble, banner or list peek | Bubble 07:00 to 11:00, Zajedno banner, `Poslednji zapisi` peek | **FL-H5** | Pending Q3 | Each one has a place that never covers the time or the pads |
-| BL1 | Calm water between the time and the pads | An empty calm space below Danas (`FD #30` D13) | **FL-H5** | Pending Q3 | Product Owner answer recorded |
+| BL1 | Large clock time by day ("Last feed at 09:12") | Large elapsed time ("1 h 12 min") with the clock below | **FL-H5** | Decided (Q1): elapsed time stays large, approved exception | Shown as an approved exception in the pairs |
+| BL1 | Quiet one-line totals | Three colored Danas tiles | **FL-H5** | Decided (Q2): the quiet line | One line, same numbers as today |
+| BL1 | No morning bubble, banner or list peek | Bubble 07:00 to 11:00, Zajedno banner, `Poslednji zapisi` peek | **FL-H5** | Decided (Q3): all three stay | Each one has a place that never covers the time or the pads |
+| BL1 | Calm water between the time and the pads | An empty calm space below Danas (`FD #30` D13) | **FL-H5** | Decided (Q3): part of the open scene | The space shows the scene, with no surface |
 | BL1 | Tray: joined Left and Right, bottle apart, `Last side · Left` above | Same grouping. The last-side line exists in the app but is not in this capture: the test records had no nursing entry. | **FL-H5** | Structure matches; line not captured | Recaptured with a known last side and the wide pad |
-| BL1 | The confirmation covers nothing | The pill covers the `Poslednji zapisi` heading | **FL-H5** | Pending Q3 | The pill never covers readable text |
-| BL1 | Icon beside the label on the wide pad | Icon above the label | **FL-H5** | Pending Q5 | Product Owner answer recorded |
+| BL1 | The confirmation covers nothing | The pill covers the `Poslednji zapisi` heading | **FL-H5** | Decided (Q3): room above the heading | The pill never covers readable text |
+| BL1 | Icon beside the label on the wide pad | Icon above the label | **FL-H5** | Decided (Q5): icon stays above the label, approved exception | Shown as an approved exception in the pairs |
 | BL1 | One ripple on the water after a save, by day | No water, no ripple | **FL-M1B** | Pending Q9 | Never at night or with Reduce Motion; never delays a tap |
 | BL1 BL3 | Painted shore behind Home | Plain paper background | **FL-M1A** | Decided (D1), blocked by Q7 | Art matches the center column; the text stays readable |
 | BL2 | Empty Home is the first screen | Three Welcome steps, then an empty card | **FL-F1** | Decided (D2) | §3 passes for clean, returning, locked, importing and reset installs |
 | BL2 | Title `Prvi zapis` / `Your first entry`, line `Nalog nije potreban.`, link `Uvezi zapise` / `Import history` | `Ovde je mirno dok ne stigne prvi zapis.` with the hint `Dodirni „Hranjenje“ za prvi unos.`; the import link is only on Welcome | **FL-F1** | Pending Q16 | Product Owner answer recorded; both languages fit |
 | BL2 | Large hedgehog on the shore | Small hedgehog inside a card | **FL-H5** size, **FL-M1A** art | Decided (D1, D2) | No card; size and place compared with the study |
 | BL2 | `Start sleep` / `Pokreni san`, small chevrons on pads that open choices | `Sleep` / `Spavanje`, no chevrons | **FL-F2** | Pending Q6 | Product Owner answer recorded |
-| BL2 | Bottle and nappy line icons | Drop and leaf symbols | **FL-F2** | Pending Q5 | Product Owner answer recorded |
+| BL2 | Bottle and nappy line icons | Drop and leaf symbols | **FL-F2** | Decided (Q5): today's symbols stay, approved exception | Shown as an approved exception in the pairs |
 | BL3 | First daylight stretch about 2.9 s, later one blink | A waving still on Welcome, one morning wave on Home | **FL-M1B** | Decided in the study; `FD #28` overlap pending Q9 | Any tap interrupts it; no haptic; never replays after Undo or import |
 | BL4 | Still blossom night, warm clock | Dark card, breathing hedgehog, gray clock | **FL-M1A** art, **FL-N1** stillness | Decided (D3); clock color pending Q8 | Two frames 10 s apart differ only in timer digits |
-| BL4 | Two timers side by side, stop only on the pads | One card with side switch, two stop buttons and two menus | **FL-N1** | Pending Q4 | Each stop ends only its own timer; side, pause and edit stay reachable |
-| BL4 | The sleeping hedgehog stays on the shore while two timers run | Hidden while two timers run | **FL-N1** | Pending Q4 | Product Owner answer recorded; the art never suggests a logged sleep |
+| BL4 | Two timers side by side, stop only on the pads | One card with side switch, two stop buttons and two menus | **FL-N1** layout, **FL-H5** controls | Decided (Q4): stop only on the pads, side switch and `•••` stay | Each stop ends only its own timer; side, pause and edit stay reachable |
+| BL4 | The sleeping hedgehog stays on the shore while two timers run | Hidden while two timers run | **FL-N1** stillness, **FL-H5** presence | Decided (Q4): the hedgehog stays | The art never suggests a logged sleep |
 | BL4 | Pads without a press bounce, no extra hedgehog cue | Night Calm press motion; a tap on the hedgehog gives one soft purr haptic and a slower breath for a few seconds | **FL-N1** | Pending Q18 | Product Owner answer recorded |
 | BL4 (extra still, §8) | Dark from the first frame | At night with the phone in Light mode, the launch screen is cream until Home draws | **FL-N1** | Pending Q19 | Reduced, or recorded as an iOS limit |
 | BL5 | Painted header, day arrows, map above the list | Continuous day sections, care row, no map | **FL-Z1** | Pending Q12 | Marks match the visible rows; private care never appears on the map |
@@ -102,15 +115,15 @@ The studies cover neither AX sizes nor a regular-size phone. Each owner adds tho
 
 ## 5. Pending decisions
 
-Nothing here is approved. The owner asks the Product Owner before building, with at most three choices.
+Rows marked **Answered** are decided: see §1. Nothing else here is approved. The owner asks the Product Owner before building, with at most three choices.
 
 | ID | Open question | Proposal | Affects | App until then |
 |---|---|---|---|---|
-| Q1 | Clock time or elapsed time as the large daytime number? | Keep elapsed time large with the clock below it. `ADR-037` chose clock time for night only. | FL-H5, FL-F2 | Elapsed by day, clock at night |
-| Q2 | Danas as the study's quiet line or today's tiles? | The quiet line: less color competing with the pads | FL-H5 | Tiles |
-| Q3 | Where do the morning bubble, the Zajedno banner and the list peek go on the open scene, does the calm space (`FD #30` D13) become part of it, and where does the pill go so it does not cover the peek? | Keep all three, in today's order, let the calm space show the scene, and leave room for the pill above the peek | FL-H5 | Unchanged |
-| Q4 | With two timers, where do the side switch, pause and edit live, and does the hedgehog stay? | Keep the side switch visible, drop the second set of stop buttons, and keep the hedgehog as scenery | FL-H5, FL-N1 | The timer card stays |
-| Q5 | New bottle and nappy icons, and the icon beside the label on the wide pad? | Keep today's symbols above the label, no new assets | FL-H5, FL-F2, FL-Z1 | Drop and leaf, above the label |
+| Q1 | Clock time or elapsed time as the large daytime number? | **Answered `2026-12-21`, see §1.** Was proposed: Keep elapsed time large with the clock below it. `ADR-037` chose clock time for night only. | FL-H5, FL-F2 | Elapsed by day, clock at night |
+| Q2 | Danas as the study's quiet line or today's tiles? | **Answered `2026-12-21`, see §1.** Was proposed: The quiet line: less color competing with the pads | FL-H5 | Tiles |
+| Q3 | Where do the morning bubble, the Zajedno banner and the list peek go on the open scene, does the calm space (`FD #30` D13) become part of it, and where does the pill go so it does not cover the peek? | **Answered `2026-12-21`, see §1.** Was proposed: Keep all three, in today's order, let the calm space show the scene, and leave room for the pill above the peek | FL-H5 | Unchanged |
+| Q4 | With two timers, where do the side switch, pause and edit live, and does the hedgehog stay? | **Answered `2026-12-21`, see §1.** Was proposed: Keep the side switch visible, drop the second set of stop buttons, and keep the hedgehog as scenery | FL-H5, FL-N1 | The timer card stays |
+| Q5 | New bottle and nappy icons, and the icon beside the label on the wide pad? | **Answered `2026-12-21`, see §1.** Was proposed: Keep today's symbols above the label, no new assets | FL-H5, FL-F2, FL-Z1 | Drop and leaf, above the label |
 | Q6 | `Pokreni san` and chevrons? | Keep `Spavanje`: `Pokreni san` needs about 84 pt and a narrow pad has about 77. Try the chevrons. | FL-F2 | Unchanged |
 | Q7 | Scene art: source, rights, size | The atlas has only 512 × 512 px per scene, and a full-width scene needs about 1,320 px. Make larger day and night art, record the tool and rights, then set a separate scene budget: the 12 MB mascot cap (app and widget art together) has only 766,213 bytes left, about 0.77 MB. PR M6 would free about 1.25 MB more. | FL-M1A, FL-M1B, FL-N1, FL-Z1, FL-R1 | No scene art ships |
 | Q8 | Warm cream night clock? | Try it as a token, checked for contrast and glare on a real iPhone | FL-N1 | `#D2CEC4` |
@@ -120,7 +133,7 @@ Nothing here is approved. The owner asks the Product Owner before building, with
 | Q12 | Zapisi: single day with arrows or continuous days? Care row? Row layout? Order at the same minute? | Keep older days reachable by scrolling, keep the care row and today's rows, and use the History brief's rule for equal times: the touched category first, then a fixed order by entry | FL-Z1, FL-Z2 | Unchanged |
 | Q13 | Ritam: the study turns the night dial so 18 is on top | Keep midnight on top, so the clock always reads the same way | FL-R1 | 00 on top |
 | Q14 | Weekly facts as numbers or a sentence? | Numbers, with the counts always shown | FL-R2 | Sentence and rings |
-| Q15 | Which release carries First Light, and when does it open? | PR 4 is merged. Proposed: after its read-only audit is done and `1.0.0-beta.2` is protected by a tag | Every code session | No First Light code starts |
+| Q15 | Which release carries First Light, and when does it open? | **Answered `2026-12-21`, see §1.** Was proposed: PR 4 is merged. Proposed: after its read-only audit is done and `1.0.0-beta.2` is protected by a tag | Every code session | No First Light code starts |
 | Q16 | Words on the first screen: title, hint and import link | The study's `Prvi zapis` / `Your first entry`, with the privacy line under it, which already says that no account is needed. Drop the hint. Keep `CSV` in the import link so parents know which file works. | FL-F1 | Today's empty card and Welcome |
 | Q17 | Ritam: arrows, share button, clock title, night, day and longest line | Add both pairs of arrows. Keep sharing and the night, day and longest line. Drop the title. | FL-R1 | Unchanged |
 | Q18 | Night Home: how do a pressed pad, the tray, the pill and a tap on the hedgehog respond? | From the Low Light brief: no press bounce and no extra mascot cue, so a pressed pad only changes color and a tap on the hedgehog does nothing. Our addition: the tray and pill fade in without sliding. **Clash:** the Product Owner confirmed today's timings in `FD #30` D12 ("Feels right; keep these timings"), so this would change them at night only. | FL-N1 | Night Calm motion (bedside spec §4); a tap on the hedgehog gives one soft purr haptic and a slower breath |
@@ -151,7 +164,7 @@ Copy this table into the PR and the handoff:
 **FL-H5 · Wide pad and open Home** is new. It goes first so the first-launch work builds on the final pads.
 
 - **Goal:** the wide feeding pad, and the time and hedgehog without a card, on today's paper background. No scene art: that is FL-M1A.
-- **Start condition:** Q15 is answered and met, and Q1 to Q5 are answered as far as they touch Home.
+- **Start condition:** Q15 is answered and met, and Q1 to Q5 are answered as far as they touch Home. All six were answered on `2026-12-21` (§1). FL-H5 is merged (`#203` wide pad, `#204` open Home), ahead of the tag and without a visual PASS, on the Product Owner's call.
 - **Likely files:** `Views/Home/HomeQuickCaptureActions.swift`, `HomeHeroCard.swift`, `HomeEmptyStateCard.swift`, `HomeDanasBlock.swift`, `HomeLiveTimerSurface.swift`, `HomeBedsideLayout.swift`, `Views/HomeView.swift`, and their UI tests.
 - **Keep:** every rule of `ADR-042`, one haptic per action, zero DDL.
 - **Split** into pad width, then open hero, if the plan exceeds 450 net Swift lines.

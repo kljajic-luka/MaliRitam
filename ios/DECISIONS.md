@@ -626,6 +626,7 @@
   3. **Night Home:** the painted blossom shore and the hedgehog are completely still, and only running timer digits change. The `FD #28` night rules stay in Core, unused by Home. How a pressed pad, the tray, the pill and a tap on the hedgehog respond at night is still pending (Q18).
   4. **Visual gate:** visual PRs need a side-by-side comparison and an independent PASS on the exact head before the merge call.
   5. **No new runtime:** the scene and the greeting use SwiftUI and bundled art. `ADR-041` stays Proposed.
+  6. **Amended `2026-12-21` (FL-H5 start gate, Q15 and Q1 to Q5):** First Light ships after `1.0.0-beta.2`, and no First Light PR merges before the `v1.0.0-beta.2` tag. On Home the large daytime number stays the time since the last feed, Danas becomes one quiet line (amends `ADR-034` spec §6.1 soft tiles), the pill rests above the `Poslednji zapisi` peek (amends where `ADR-042` rests it), and with two running timers the pads alone stop them while the side switch, the `•••` menus and the hedgehog stay. Today's pad symbols stay above the label. Details: §1 of the decisions document.
 - **Consequences:**
   - One more visual session (`FL-H5`) comes before the painted shore.
   - `Završi san` barely fits a narrow pad on a 390 pt phone, so every pad change must check the longest Serbian words.

@@ -44,6 +44,71 @@ enum HomeBedsideCalmSpace {
     }
 }
 
+/// Where the confirmation pill rests on Home (`FD #32` Q3): it never covers readable text.
+enum HomePillRest: Equatable {
+    /// Home has nothing under the pill to protect (other tabs, the bare Night Home, the empty Home).
+    case unmanaged
+    /// The calm space has room: the pill rests this far above the pads, just over the `Poslednji zapisi` heading.
+    case lifted(CGFloat)
+    /// No free room (scrolled, small screen, morning bubble, large text): the pill sits on a paper strip.
+    case backed
+}
+
+struct HomePillRestKey: PreferenceKey {
+    static let defaultValue: HomePillRest = .unmanaged
+    static func reduce(value: inout HomePillRest, nextValue: () -> HomePillRest) {
+        let next = nextValue()
+        if next != .unmanaged { value = next }
+    }
+}
+
+enum HomePillRoom {
+    /// The pill's own height plus breathing room above and below it.
+    static let needed: CGFloat = 52 + 2 * NotebookSpacing.sm
+
+    /// `gap` is the free space between Danas and the entries; `entriesTop` is where the entries start,
+    /// measured from the top of the visible area, whose height is `visibleHeight`.
+    static func rest(gap: CGFloat, entriesTop: CGFloat, visibleHeight: CGFloat) -> HomePillRest {
+        guard visibleHeight > 0 else { return .unmanaged }
+        let headingPeeks = entriesTop > 0 && entriesTop < visibleHeight
+        guard gap >= needed, headingPeeks else { return .backed }
+        return .lifted((visibleHeight - entriesTop).rounded(.up))
+    }
+}
+
+/// The paper strip behind the pill when Home has no free room for it: it joins the pads' own background.
+struct HomePillPaperBacking: ViewModifier {
+    let isOn: Bool
+    let isVisible: Bool
+    let palette: NurseryPalette
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.vertical, isOn ? NotebookSpacing.sm : 0)
+            .frame(maxWidth: .infinity)
+            .background {
+                if isOn {
+                    palette.background.overlay(alignment: .top) { NotebookHairlineDivider(palette: palette) }
+                        .opacity(isVisible ? 1 : 0).accessibilityHidden(true)
+                }
+            }
+    }
+}
+
+extension View {
+    /// Reports where the entries start: `x` in the scrolling content, `y` in the visible area; `nil` when gone.
+    func homeEntriesTop(_ action: @escaping (CGPoint?) -> Void) -> some View {
+        onGeometryChange(for: CGPoint.self) { proxy in
+            CGPoint(
+                x: proxy.frame(in: .named(HomeBedsideCalmSpace.contentSpace)).minY,
+                y: proxy.frame(in: .scrollView).minY)
+        } action: {
+            action($0)
+        }
+        .onDisappear { action(nil) }
+    }
+}
+
 /// Home companions below the entries (moved out of `HomeView` to keep it within its line budget): the Zajedno hug
 /// row, `Dnevna nega i vreme na stomaku`, and the feedback or backup card. On the bare Night Home they show only
 /// after `Prikaži sve`.

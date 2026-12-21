@@ -39,9 +39,36 @@ struct HeroHedgehogSlot: View {
     }
 }
 
-/// Build #1 Home idle Hero Card (`ADR-034`, Spec §6.1): radius 26 surface, `92 pt` hedgehog left (hidden at AX3+),
-/// and `"Od hranjenja"` tabular hero readout right.
-struct HomeHeroCard: View {
+/// Sizes of the open Home hero (`FD #32`, `ADR-043`): the readout sits directly on the scene, hedgehog below it.
+enum HomeOpenHeroMetrics {
+    static let hedgehogSize: CGFloat = 116
+    static let emptyHedgehogSize: CGFloat = 176
+    /// From AX3 the hedgehog is hidden and the readout reads from the leading edge, as before.
+    static func showsHedgehog(_ size: DynamicTypeSize) -> Bool { size < .accessibility3 }
+}
+
+/// The open Home hero frame shared by the idle readout and the empty state: no card surface, the text above
+/// the hedgehog, both centred, so the readout keeps its place when records arrive (`FD #32` FL-D1).
+struct HomeOpenHeroFrame<Readout: View, Hedgehog: View>: View {
+    @ViewBuilder var readout: Readout
+    @ViewBuilder var hedgehog: Hedgehog
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let centred = HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize)
+        VStack(alignment: centred ? .center : .leading, spacing: NotebookSpacing.md) {
+            readout.multilineTextAlignment(centred ? .center : .leading)
+            if centred { hedgehog }
+        }
+        .frame(maxWidth: .infinity, alignment: centred ? .center : .leading)
+        .padding(.top, NotebookSpacing.xs)
+    }
+}
+
+/// Home idle hero (`ADR-034` Spec §6.1, opened by `FD #32` / `ADR-043`): the `"Od hranjenja"` tabular readout
+/// directly on the scene with the hedgehog below it (hidden at AX3+). No card surface.
+struct HomeOpenHero: View {
     let summary: HomeDanasSummary
     let volumeUnit: VolumeUnit
     let timeZone: TimeZone
@@ -78,33 +105,23 @@ struct HomeHeroCard: View {
         let spokenValue =
             isNightClock ? l10n.homeHeroNightLastFeedSentence(clock: heroValue) : "\(heroLabel) · \(heroValue)"
 
-        HStack(alignment: .center, spacing: NotebookSpacing.md) {
-            if dynamicTypeSize < .accessibility3 {
-                let moment = heroMoment
-                HeroHedgehogSlot(
-                    state: mascotState, palette: palette, size: 92, suppressContinuousMotion: isSettlingFirstLog,
-                    moment: moment?.moment, momentKey: moment?.key,
-                    onMomentPlayed: { played in
-                        if played == .wave, let key = moment?.key { lastMorningWaveDay = key }
-                    }
-                )
-            }
-            VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+        let centred = HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize)
+        HomeOpenHeroFrame {
+            // The value owns its line, so a qualifier or a detail line never moves it.
+            VStack(alignment: centred ? .center : .leading, spacing: NotebookSpacing.xxs) {
                 Text(heroLabel)
                     .font(.subheadline.weight(.medium)).foregroundStyle(palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs) {
-                    Text(heroValue)
-                        .heroNumber(isStale ? .title2 : .largeTitle, weight: isStale ? .semibold : .bold)
-                        .foregroundStyle(palette.primaryText).fixedSize(horizontal: false, vertical: true)
+                Text(heroValue)
+                    .heroNumber(isStale ? .title2 : .largeTitle, weight: isStale ? .semibold : .bold)
+                    .foregroundStyle(palette.primaryText).fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
+                if let anchorText {
+                    Text(anchorText)
+                        .font(.footnote).foregroundStyle(palette.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
                         .contentTransition(.opacity)
-                    if let anchorText {
-                        Text(anchorText)
-                            .font(.footnote).foregroundStyle(palette.secondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .contentTransition(.opacity)
-                            .transition(.opacity)
-                    }
+                        .transition(.opacity)
                 }
                 if let subLine {
                     Text(subLine)
@@ -115,14 +132,20 @@ struct HomeHeroCard: View {
                 }
             }
             .motion(.number, value: readoutState)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(subLine.map { "\(spokenValue), \($0)" } ?? spokenValue)
             .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("home.hero")
+        } hedgehog: {
+            let moment = heroMoment
+            HeroHedgehogSlot(
+                state: mascotState, palette: palette, size: HomeOpenHeroMetrics.hedgehogSize,
+                suppressContinuousMotion: isSettlingFirstLog, moment: moment?.moment, momentKey: moment?.key,
+                onMomentPlayed: { played in
+                    if played == .wave, let key = moment?.key { lastMorningWaveDay = key }
+                }
+            )
         }
-        .padding(NotebookSpacing.md).frame(maxWidth: .infinity, alignment: .leading)
-        .ritamCardSurface(palette: palette, cornerRadius: NotebookSpacing.heroCornerRadius)
-        .accessibilityIdentifier("home.hero")
     }
 
     /// Spec §7: wake after a sleep stop, witness after a feed/diaper log, else the once-per-morning wave.
@@ -215,8 +238,9 @@ struct HomeMorningBubble: View {
         let strokeWidth: CGFloat = contrast == .increased ? 1.0 : 0.5
         VStack(alignment: .leading, spacing: 0) {
             if dynamicTypeSize < .accessibility3 {
+                // Points at the hedgehog, which stands centred above it on the open Home.
                 BubblePointerTriangle().fill(palette.tintDelight)
-                    .frame(width: 16, height: 8).padding(.leading, 46).accessibilityHidden(true)
+                    .frame(width: 16, height: 8).frame(maxWidth: .infinity).accessibilityHidden(true)
             }
             Text(SerbianFormatter.formatMorningBubble(summary, locale: locale))
                 .font(.subheadline).monospacedDigit().foregroundStyle(palette.tintDelightInk)

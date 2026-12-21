@@ -7,7 +7,8 @@ enum HomeLiveTimerMenuKind: String, Identifiable {
     var id: String { rawValue }
 }
 
-/// Single calm `elevatedSurface` container hosting running Home timers (`CALM-UX-003`).
+/// Running Home timers directly on the scene (`CALM-UX-003`, opened by `FD #32` / `ADR-043`): no card surface,
+/// the hedgehog below the timers as scenery, also while two run (Q4). With two timers the pads alone stop them.
 struct HomeLiveTimerSurface: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -16,6 +17,7 @@ struct HomeLiveTimerSurface: View {
     let locale: AppLocale
     let onOpenEditActiveSleep: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var activeMenu: HomeLiveTimerMenuKind?
     @State private var pendingEditActiveSleep = false
 
@@ -29,8 +31,6 @@ struct HomeLiveTimerSurface: View {
             date: now, timeZone: timeZone, resolvedTheme: palette.resolvedTheme
         )
 
-        let primaryCategory: EventKind? = slots.first.map { $0.kind == .sleep ? .sleep : .feed }
-
         if !slots.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
@@ -40,14 +40,13 @@ struct HomeLiveTimerSurface: View {
                     }
                     timerRow(for: slot, isCompactDual: isCompactDual, useNightTonal: useNightTonal)
                 }
+                if HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize) {
+                    sceneryHedgehog(slots: slots).frame(maxWidth: .infinity).padding(.top, NotebookSpacing.md)
+                }
             }
-            .padding(isCompactDual ? NotebookSpacing.sm : NotebookSpacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .ritamCardSurface(
-                palette: palette,
-                category: primaryCategory,
-                cornerRadius: NotebookSpacing.heroCornerRadius
-            )
+            .padding(.top, NotebookSpacing.xs)
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("home.liveTimerSurface")
             .sheet(item: $activeMenu, onDismiss: handleMenuDismiss) { menu in
                 HomeLiveTimerMenuSheet(
@@ -62,6 +61,17 @@ struct HomeLiveTimerSurface: View {
                 .motionClock(store.clock)
             }
         }
+    }
+
+    /// Scenery only: the pose never says that a sleep is logged, the running timer does (`FD #32` FL-D3).
+    private func sceneryHedgehog(slots: [HomeLiveTimerSlot]) -> some View {
+        let sleepDraft = slots.first?.kind == .sleep ? store.home.activeSleep : nil
+        let curls = sleepDraft.map { MascotDirector.shouldCurl(sleepStartedAt: $0.startedAtUtc, now: now) } ?? false
+        return HeroHedgehogSlot(
+            state: sleepDraft != nil || palette.resolvedTheme == .night ? .sleeping : .idle,
+            palette: palette, size: HomeOpenHeroMetrics.hedgehogSize, suppressContinuousMotion: true,
+            moment: curls ? .curl : nil, momentKey: sleepDraft?.id.uuidString
+        )
     }
 
     private func handleMenuDismiss() {

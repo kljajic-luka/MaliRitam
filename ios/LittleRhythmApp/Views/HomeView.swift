@@ -33,6 +33,8 @@ public struct HomeView: View {
     @State private var isNightContentRevealed = false
     @State private var visibleHeight: CGFloat = 0
     @State private var danasMaxY: CGFloat = 0
+    /// Top of the entries: `x` in the scrolling content, `y` in the visible area.
+    @State private var entriesTop: CGPoint?
     @State private var headerMaxY: CGFloat = 0
     @State private var padController = HomeBedsidePadController()
 
@@ -135,7 +137,7 @@ public struct HomeView: View {
                         ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
                             .transition(.opacity)
                     }
-                    HomeEmptyStateCard(
+                    HomeEmptyState(
                         l10n: l10n, palette: palette, showFeedPadHint: store.shouldShowFeedPadHint,
                         mascotNamespace: mascotNamespace
                     )
@@ -161,6 +163,7 @@ public struct HomeView: View {
             if !bare { isNightContentRevealed = false }
         }
         .ritamCanvasBackground(palette: palette)
+        .preference(key: HomePillRestKey.self, value: pillRest)
         .overlay {
             HomeBedsideTrayScrim(controller: padController, palette: palette) {
                 padController.close(.resolve(reduceMotion: reduceMotion, clock: store.clock))
@@ -205,6 +208,7 @@ public struct HomeView: View {
             HomeRecentEntriesSection(
                 store: store, palette: palette, now: now, timeZone: timeZone, locale: locale
             )
+            .homeEntriesTop { entriesTop = $0 }
             .padding(.top, usesCalmSpace(isBareNight: isBareNight) ? calmSpaceHeight : 0)
             .homeAppearStagger(index: 2, isVisible: hasAppeared)
             .transition(.opacity)
@@ -250,7 +254,7 @@ public struct HomeView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                HomeHeroCard(
+                HomeOpenHero(
                     summary: summary, volumeUnit: store.babyProfile.volumeUnit, timeZone: timeZone,
                     l10n: l10n, palette: palette, isSettlingFirstLog: isPlayingFirstLogSettle,
                     recentCommit: recentlyCreatedEvent
@@ -273,6 +277,13 @@ public struct HomeView: View {
 }
 
 extension HomeView {
+    /// The pill rests in the calm space above the entries when there is room, else on a paper strip (`FD #32` Q3).
+    private var pillRest: HomePillRest {
+        guard let entriesTop, danasMaxY > 0 else { return .unmanaged }
+        return HomePillRoom.rest(
+            gap: entriesTop.x - danasMaxY, entriesTop: entriesTop.y, visibleHeight: visibleHeight)
+    }
+
     /// Measures where the header ends so a stacked tray stops below it.
     private func header(chip: String?) -> some View {
         RitamTabHeader(
