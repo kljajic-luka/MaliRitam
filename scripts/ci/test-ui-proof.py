@@ -154,6 +154,8 @@ def test_workflow_contract() -> None:
     )
     assert "head.repo.full_name == github.repository" in mac, "A fork must never reach the Mac"
     assert "if: always()\n        run: xcrun simctl shutdown" in mac, "A cancelled run must not leave a Simulator on"
+    job_env = mac.split("    env:\n", 1)[1].split("    steps:\n", 1)[0]
+    assert "runner." not in job_env, "GitHub refuses the whole file when a job's `env` uses `runner`"
     assert "ref: ${{ github.event.repository.default_branch }}" in comment, "The comment script must be the trusted one"
     for run in re.findall(r"run: (?:>-|\|)?\n?(.*?)(?=\n      - name|\n\n|\Z)", text, re.S):
         assert "needs.ui-proof.outputs" not in run, "Text from the Mac job reaches a shell only through env"

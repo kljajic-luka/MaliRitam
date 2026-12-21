@@ -52,7 +52,6 @@ jobs:
       # The release Xcode, equal to XCODE_PIN in ios-ci.yml (test-release-tools.py fails on drift).
       XCODE_PIN: "27.3"
       UI_PROOF_NAME: ci
-      UI_PROOF_OUT: ${{ runner.temp }}/ui-proof
       UI_PROOF_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       - name: Checkout repository
@@ -61,8 +60,11 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
+      # GitHub empties this folder after every job. It has no `runner` value in a job's `env`, so it is set here.
       - name: Run the mapped UI tests and collect the screenshots
-        run: ./scripts/ci/ui_proof.sh run --base "HEAD^1"
+        run: |
+          echo "UI_PROOF_OUT=$RUNNER_TEMP/ui-proof" >> "$GITHUB_ENV"
+          UI_PROOF_OUT="$RUNNER_TEMP/ui-proof" ./scripts/ci/ui_proof.sh run --base "HEAD^1"
 
       - name: Read the result
         id: summary
