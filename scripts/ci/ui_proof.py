@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """UI proof: which UI tests prove a view change, the page of screenshots, and the PR comment that links it.
 
-  ui_proof.py plan    [--base REF | --all | PATH ...]         JSON: is proof needed, and which tests
+  ui_proof.py plan    [--base REF | --pr N | --all | PATH ...]   JSON: is proof needed, and which tests
   ui_proof.py collect --results DIR --out DIR --sha SHA       .xcresult bundles to ui-proof.html, PNGs, summary.json
-  ui_proof.py comment --pr N --sha SHA --job-result R         CI: write the one proof comment, rerun 'Risk tier'
+  ui_proof.py comment --pr N --sha SHA --job-result R         CI: write the one comment, rerun 'Risk tier'
 
 scripts/ci/ui_proof.sh drives the Simulator and calls `plan` and `collect`. Which files need proof is decided by
 `ui_proof` in .github/risk-tiers.yml, which tests cover them by .agents/skills/verify-app/feature-map.json.
@@ -30,6 +30,7 @@ REPO_ROOT = risk_tier.REPO_ROOT
 MAP_PATH = REPO_ROOT / ".agents/skills/verify-app/feature-map.json"
 APP = "ios/LittleRhythmApp/"
 PROOF_PREFIX = "Proof "
+COMMENT_AUTHOR = "github-actions[bot]"
 JOURNEYS = {"standard": "Standard text, 375 pt", "ax5": "Largest text (AX5), 375 pt"}
 
 
@@ -84,8 +85,11 @@ def make_plan(paths: list[str], feature_map: dict, policy: dict, everything: boo
 
 
 def cmd_plan(args: argparse.Namespace) -> int:
-    paths = args.paths or ([] if args.all else risk_tier.touched_paths(risk_tier.local_files(args.base)))
-    print(json.dumps(make_plan(paths, load_map(), risk_tier.load_policy(), args.all), indent=2))
+    if args.pr:  # the same list the Risk tier check reads, so the two can never disagree about what changed
+        paths = risk_tier.touched_paths(risk_tier.gh_pages(f"repos/{risk_tier.repo_slug()}/pulls/{args.pr}/files"))
+    else:
+        paths = args.paths or ([] if args.all else risk_tier.touched_paths(risk_tier.local_files(args.base)))
+    print(json.dumps(make_plan(paths, load_map(), risk_tier.load_policy(), args.all)))
     return 0
 
 
@@ -102,15 +106,15 @@ def test_cases(node: dict, suite: str = "") -> list[dict]:
     return [case for child in node.get("testNodes", []) + node.get("children", []) for case in test_cases(child, suite)]
 
 
-def judge(journey: str, wanted: list[str], cases: list[dict], stills: int) -> list[str]:
-    """Why a journey is no proof. An empty list means it is."""
-    problems = [f"{case['name']} {case['result'].lower()}" for case in cases if case["result"] not in ("Passed", "Skipped")]
+def judge(journey: str, wanted: list[str], cases: list[dict], stills: int, exit_code: str = "0") -> list[str]:
+    """Why a journey is no proof. An empty list means it is. A skipped test counts as a problem: it looked at nothing."""
+    problems = [f"{case['name']} {case['result'].lower()}" for case in cases if case["result"] != "Passed"]
+    if exit_code != "0" and not problems:  # a crash can leave a readable result that only misses the tests after it
+        problems.append(f"the {journey} run stopped early (xcodebuild exit {exit_code})")
     for test in wanted:
         mine = [case for case in cases if covers(test, case["name"])]
         if not any(case["result"] == "Passed" for case in mine):
             problems.append(f"{test} did not pass in the {journey} run")
-    if journey == "ax5":  # AX5 tests skip themselves when the Simulator is not really at AX5
-        problems += [f"{case['name']} was skipped at AX5" for case in cases if case["result"] == "Skipped"]
     if not stills:
         problems.append(f"no proof screenshots in the {journey} run")
     return list(dict.fromkeys(problems))
@@ -194,7 +198,9 @@ def cmd_collect(args: argparse.Namespace) -> int:
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             summary["problems"].append(f"the {journey} run left no readable result ({type(error).__name__})")
         proof = [png for png in stills if png.name.startswith(PROOF_PREFIX)]
-        problems = judge(journey, plan[journey], cases, len(proof))
+        exit_file = results / f"{journey}.exit"
+        exit_code = exit_file.read_text(encoding="utf-8").strip() if exit_file.is_file() else "unknown"
+        problems = judge(journey, plan[journey], cases, len(proof), exit_code)
         summary["problems"] += problems
         summary["stills"] += len(stills)
         summary["passed"] += sum(case["result"] == "Passed" for case in cases)
@@ -239,6 +245,10 @@ def comment_body(sha: str, job_result: str, summary: dict, page_url: str, run_ur
 
 def cmd_comment(args: argparse.Namespace) -> int:
     repo = risk_tier.repo_slug()
+    live = risk_tier.gh_json("api", f"repos/{repo}/pulls/{args.pr}")["head"]["sha"]
+    if live != args.sha:
+        print(f"This proof is for {args.sha}, but the PR head is now {live}. Nothing written: the newer run decides.")
+        return 0
     try:
         summary = json.loads(os.environ.get("UI_PROOF_SUMMARY") or "{}")
     except ValueError:
@@ -248,7 +258,7 @@ def cmd_comment(args: argparse.Namespace) -> int:
     old = [
         comment["id"]
         for comment in risk_tier.gh_pages(path)
-        if comment["user"]["login"] == risk_tier.UI_PROOF_AUTHOR and comment["body"].startswith("UI proof: ")
+        if comment["user"]["login"] == COMMENT_AUTHOR and comment["body"].startswith("UI proof: ")
     ]
     target = ["PATCH", f"repos/{repo}/issues/comments/{old[-1]}"] if old else ["POST", path]
     comment = risk_tier.gh_json("api", "-X", *target, "-f", f"body={body}")
@@ -262,6 +272,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     one = commands.add_parser("plan")
     one.add_argument("--base")
+    one.add_argument("--pr", type=int)
     one.add_argument("--all", action="store_true")
     one.add_argument("paths", nargs="*")
     one.set_defaults(run=cmd_plan)

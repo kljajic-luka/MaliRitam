@@ -5,7 +5,7 @@ description: Prove a view change on the iOS Simulator. Opens Mali Ritam on a 375
 
 # Verify the app
 
-One script does the work: `scripts/ci/ui_proof.sh`. The `UI proof` job on the Mac runner runs the same script on every PR that changes a file listed under `ui_proof` in [`.github/risk-tiers.yml`](../../../.github/risk-tiers.yml), and writes one comment with a link to the screenshots. The required `Risk tier` check stays red until that comment says `UI proof: PASS` for the exact head. Nobody writes that comment by hand: only the workflow's own account counts.
+One script does the work: `scripts/ci/ui_proof.sh`. The `UI proof` job on the Mac runner runs the same script on every PR that changes a file listed under `ui_proof` in [`.github/risk-tiers.yml`](../../../.github/risk-tiers.yml), and writes one comment with a link to the screenshots. The required `Risk tier` check stays red until GitHub has a green `UI proof` job for the exact head. The comment is for people: editing it changes nothing.
 
 **Before you start, give yourself a name.** `UI_PROOF_NAME` names your Simulator and your folder. It defaults to the worktree's folder name, so one agent per worktree needs nothing. A reviewer or subagent in a shared checkout sets its own: `export UI_PROOF_NAME=review-201`. Never use another session's Simulator or folder.
 
@@ -44,11 +44,11 @@ scripts/ci/ui_proof.sh run --no-build      # again on the same build, for exampl
 scripts/ci/ui_proof.sh run --all           # every surface, about 20 minutes
 ```
 
-It runs the tests at the standard text size and again at the largest one (AX5), and always takes `UIProofCaptureUITests`: Home, Ritam, Nauka, Zapisi and the diaper choices, by day and at night. Open the `ui-proof.html` it names and **look at the pictures**: a green test does not see an ugly screen. A test that fails, never ran, or skipped itself at AX5 makes the proof `FAIL`. There is no silent retry.
+It runs the tests at the standard text size and again at the largest one (AX5), and always takes `UIProofCaptureUITests`: Home, Ritam, Nauka, Zapisi and the diaper choices, by day and at night. Open the `ui-proof.html` it names and **look at the pictures**: a green test does not see an ugly screen. A test that fails, is skipped or never ran makes the proof `FAIL`. There is no silent retry.
 
 If your change is on a screen the stills do not reach, add a still with `XCTAttachment` to the test that covers it. If it changes motion or haptics, say so in the PR: a still cannot prove them.
 
-On the PR, wait for the comment and open its link. After a failure, fix the cause and push. If the Mac was simply overloaded, run the failed job again: `gh run rerun <run id> --failed`.
+On the PR, wait for the comment and open its link. After a failure, fix the cause and push. If the Mac was simply overloaded, run the failed job again: `gh run rerun <run id> --failed`. If no run exists for the head, for example after the PR's base branch changed, close and reopen the PR.
 
 ## 5. Cleanup
 

@@ -3,7 +3,7 @@
 # screenshots. The "UI proof" job runs exactly this script, and an agent on a Mac runs it before pushing.
 #
 # Usage:
-#   scripts/ci/ui_proof.sh run [--base REF | --all] [--no-build]   # tests + ui-proof.html; exit 1 when it is no proof
+#   scripts/ci/ui_proof.sh run [--base REF | --all | --plan FILE] [--no-build]   # tests + ui-proof.html; exit 1 when it is no proof
 #   scripts/ci/ui_proof.sh launch [SCENARIO] [CLOCK]               # open the app with synthetic data, keep it open
 #   scripts/ci/ui_proof.sh doctor                                  # why will it not start
 #   scripts/ci/ui_proof.sh cleanup                                 # delete this name's Simulator and folder
@@ -31,11 +31,14 @@ AX5_SIZE="accessibility-extra-extra-extra-large"
 find_simulator() {
   xcrun simctl list devices -j | python3 -c '
 import json, sys
-found = [d["udid"] for items in json.load(sys.stdin)["devices"].values() for d in items if d["name"] == sys.argv[1]]
-print(found[0] if found else "")' "$SIM_NAME"
+found = [d for items in json.load(sys.stdin)["devices"].values() for d in items if d["name"] == sys.argv[1]]
+print(next((d["udid"] for d in found if str(d.get("isAvailable", False)) == sys.argv[2]), ""))' "$SIM_NAME" "${1:-True}"
 }
 
 boot_simulator() { # sets UDID; the Simulator is made once and kept, because a first boot is slow and heavy
+  local dead
+  dead="$(find_simulator False)" # its iOS runtime is gone, for example after an Xcode update
+  [[ -z "$dead" ]] || xcrun simctl delete "$dead"
   UDID="$(find_simulator)"
   if [[ -z "$UDID" ]]; then
     UDID="$(xcrun simctl create "$SIM_NAME" "$DEVICE_TYPE")"
@@ -44,8 +47,15 @@ boot_simulator() { # sets UDID; the Simulator is made once and kept, because a f
   xcrun simctl bootstatus "$UDID" -b >/dev/null
 }
 
+make_out() { # the marker says this script made the folder, so `cleanup` may delete it
+  if [[ ! -d "$OUT" ]]; then
+    mkdir -p "$OUT"
+    touch "$OUT/.ui-proof"
+  fi
+}
+
 build_app() {
-  mkdir -p "$OUT"
+  make_out
   local actual
   actual="$(xcodebuild -version | awk 'NR == 1 { print $2 }')"
   if [[ -n "${XCODE_PIN:-}" && "$actual" != "$XCODE_PIN" ]]; then
@@ -80,27 +90,35 @@ PY
   xcodebuild test-without-building -xctestrun "$xctestrun" -destination "platform=iOS Simulator,id=$UDID" \
     -parallel-testing-enabled NO "${select[@]}" -resultBundlePath "$OUT/results/$journey.xcresult" \
     >"$OUT/results/$journey.log" 2>&1 || code=$?
+  echo "$code" >"$OUT/results/$journey.exit"
   echo "Run '$journey': exit $code in $((SECONDS - started)) s"
 }
 
 cmd_run() {
-  local plan_args=() build=1
+  local plan_args=() plan_file="" build=1
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --base) plan_args+=(--base "$2"); shift 2 ;;
       --all) plan_args+=(--all); shift ;;
+      --plan) plan_file="$2"; shift 2 ;;
       --no-build) build=0; shift ;;
       *) echo "Unknown option: $1" >&2; exit 2 ;;
     esac
   done
+  make_out
   rm -rf "$OUT/results" "$OUT/proof"
   mkdir -p "$OUT/results" "$OUT/proof"
-  python3 scripts/ci/ui_proof.py plan ${plan_args[@]+"${plan_args[@]}"} >"$OUT/results/plan.json"
+  if [[ -n "$plan_file" ]]; then
+    cp "$plan_file" "$OUT/results/plan.json"
+  else
+    python3 scripts/ci/ui_proof.py plan ${plan_args[@]+"${plan_args[@]}"} >"$OUT/results/plan.json"
+  fi
   if ! grep -q '"needed": true' "$OUT/results/plan.json"; then
     echo "PASS [ui-proof]: no view or design file changed, nothing to prove. Use --all to run everything."
     return 0
   fi
   [[ "$build" -eq 0 ]] || build_app
+  caffeinate -i -w $$ & # the Mac stays awake until this script ends
   # Booted only while it works, so it holds no memory between runs.
   trap '[[ -z "${UDID:-}" ]] || xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true' EXIT
   trap 'exit 130' INT TERM
@@ -145,10 +163,11 @@ cmd_cleanup() {
     xcrun simctl delete "$UDID"
     echo "Deleted Simulator '$SIM_NAME'."
   fi
-  # Only a folder this script made: it always holds one of these.
-  if [[ -d "$OUT/DerivedData" || -d "$OUT/results" ]]; then
+  if [[ -f "$OUT/.ui-proof" ]]; then
     rm -rf "$OUT"
     echo "Deleted $OUT."
+  elif [[ -d "$OUT" ]]; then
+    echo "Kept $OUT: this script did not make that folder."
   fi
 }
 

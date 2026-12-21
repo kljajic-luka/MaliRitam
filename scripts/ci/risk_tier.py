@@ -6,11 +6,8 @@
   risk_tier.py check    --pr N [--head-sha SHA]    CI: set the tier label, exit 1 when the permit is missing
   risk_tier.py verdict  --pr N --verdict V --body-file F   post a reviewer verdict for the current head
 
-A PR that changes a file listed under `ui_proof` in the policy also needs a green "UI proof" comment for its head
-(scripts/ci/ui_proof.py), whatever its tier.
-
-Policy: .github/risk-tiers.yml. Everything unknown fails closed: an unmatched path, an empty or cut-off
-file list and an unreadable policy are all T3. Standard library only; GitHub is reached through `gh`.
+A PR that changes a file listed under `ui_proof` in the policy also needs a green "UI proof" job for its head
+(.github/workflows/ui-proof.yml), whatever its tier.
 """
 
 from __future__ import annotations
@@ -36,10 +33,10 @@ VERDICTS = ("APPROVE", "APPROVE WITH MINOR NOTES", "REQUEST CHANGES")
 # Matched against the first line of a comment only: a verdict line quoted further down is an example, not a verdict.
 VERDICT_RE = re.compile(r"Reviewer verdict: (APPROVE WITH MINOR NOTES|APPROVE|REQUEST CHANGES) ([0-9a-f]{40})\s*")
 TRUSTED_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
-# First line of the comment that .github/workflows/ui-proof.yml writes. Only a workflow of this repository can
-# comment as this account; a person, an agent or a fork cannot.
-UI_PROOF_RE = re.compile(r"UI proof: (PASS|FAIL) ([0-9a-f]{40})\s*")
-UI_PROOF_AUTHOR = "github-actions[bot]"
+# The job whose result is the proof. The comment that links its screenshots is for people: anyone who can write to the
+# repository can edit a comment, but nobody can edit the result of a job.
+UI_PROOF_WORKFLOW = "ui-proof.yml"
+UI_PROOF_JOB = "UI proof"
 
 
 class PolicyError(Exception):
@@ -155,25 +152,23 @@ def latest_verdict(comments: list[dict], head_sha: str) -> tuple[str | None, str
     return current, stale
 
 
-def ui_proof_problem(comments: list[dict], head_sha: str) -> str | None:
-    """Why the UI proof is not good enough for this head, or None when it is."""
-    result = stale = None
-    for comment in sorted(comments, key=lambda c: (c["created_at"], c["id"])):
-        if (comment.get("user") or {}).get("login") != UI_PROOF_AUTHOR:
+def ui_proof_problem(repo: str, head_sha: str) -> str | None:
+    """Why GitHub has no green 'UI proof' job for this head, or None when it has one. The newest result decides."""
+    path = f"repos/{repo}/actions/workflows/{UI_PROOF_WORKFLOW}/runs?head_sha={head_sha}&event=pull_request&per_page=50"
+    for run in sorted(gh_json("api", path)["workflow_runs"], key=lambda run: run["run_number"], reverse=True):
+        # A fork's run uses the fork's own copy of the workflow, so it proves nothing.
+        if run["head_sha"] != head_sha or (run.get("head_repository") or {}).get("full_name") != repo:
             continue
-        match = UI_PROOF_RE.fullmatch((comment.get("body") or "").split("\n", 1)[0])
-        if match and match.group(2) == head_sha:
-            result = match.group(1)
-        elif match:
-            stale = match.group(2)
-    if result == "PASS":
-        return None
-    if result == "FAIL":
-        return f"The UI proof failed on this head ({head_sha}). Open the link in its comment, fix the cause and push."
-    seen = f" The last one is for {stale}, which is not this head." if stale else ""
+        jobs = gh_json("api", f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
+        result = next((job["conclusion"] for job in jobs if job["name"] == UI_PROOF_JOB), None)
+        if result == "success":
+            return None
+        if result in ("failure", "timed_out"):
+            return f"The UI proof failed on this head ({head_sha}): {run['html_url']}. Fix the cause and push."
+        # Skipped, cancelled or still running: an older run of the same head may hold the answer.
     return (
-        f"This PR changes views, so it needs a green UI proof for head {head_sha}.{seen} The 'UI proof' workflow posts "
-        "it and starts this check again (see .agents/skills/verify-app/SKILL.md)."
+        f"This PR changes views, so it needs a green '{UI_PROOF_JOB}' job for head {head_sha}. That workflow starts this "
+        "check again when it is done. If none is running, close and reopen the PR (see .agents/skills/verify-app/SKILL.md)."
     )
 
 
@@ -340,10 +335,10 @@ def cmd_check(args: argparse.Namespace) -> int:
     net = net_swift_lines(files)
     set_tier_label(repo, args.pr, labels, tier)
     views = view_paths(touched_paths(files), policy)
-    comments = gh_pages(f"repos/{repo}/issues/{args.pr}/comments") if views or tier in ("T2", "T3") else []
+    comments = gh_pages(f"repos/{repo}/issues/{args.pr}/comments") if tier in ("T2", "T3") else []
     problems += missing_permits(tier, labels, comments, head_sha, policy, net)
     if views:
-        proof = ui_proof_problem(comments, head_sha)
+        proof = ui_proof_problem(repo, head_sha)
         problems += [proof] if proof else []
 
     top = [row for row in rows if row[1] == tier]

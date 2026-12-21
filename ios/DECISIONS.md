@@ -669,8 +669,8 @@
 - **Decision:**
   1. **Trigger:** a PR that changes a file listed under `ui_proof` in `.github/risk-tiers.yml` needs proof, in every tier.
   2. **Proof:** the `UI proof` workflow runs the UI tests that `.agents/skills/verify-app/feature-map.json` maps to the change, on a 375 pt Simulator, at the standard and the AX5 text size, and always takes the Day and Night stills. No retry: a flaky test must show.
-  3. **Permit:** the required `Risk tier` check accepts only a comment by GitHub's workflow account that says `UI proof: PASS` for the full head SHA. `UI proof` itself is not a required check.
-  4. **Trust:** the Mac job runs the PR's code and holds no token that can write. A separate Linux job writes the comment, with the script from `main`. A fork never reaches the Mac.
+  3. **Permit:** the required `Risk tier` check asks GitHub for a green `UI proof` job on the full head SHA, from a branch of this repository. The comment that links the pictures is for people and decides nothing, because anyone who can write to the repository can edit a comment. `UI proof` itself is not a required check.
+  4. **Trust:** the Mac job runs the PR's code and gets no token that can write. A separate Linux job writes the comment, with the script from `main`. A fork's PR skips the Mac here, but a fork can edit its own copy of a workflow: the real barrier is the repository setting that makes every outside contributor's run wait for the Product Owner's approval.
   5. **One Simulator at a time:** the runner Mac has 16 GB, and three Simulators at once filled its memory.
 - **Consequences:**
   - A view PR holds the Mac longer, and waits while the Mac is off or overloaded.
@@ -678,6 +678,6 @@
   - Widgets, Live Activities, haptics and spoken VoiceOver stay unproven here.
   - The pictures are public, like the repository. They show synthetic data only.
 - **Alternatives considered:**
-  - Making `UI proof` a required check: it would have to run, or pretend to, on every docs PR.
+  - Making `UI proof` a required check: it would have to run, or pretend to, on every docs PR. `Risk tier` already runs on all of them.
   - Pictures inside the comment: GitHub has no way to attach them from a workflow, and a branch full of screenshots needs write access to the code.
   - Comparing against stored reference images: every intended change would be red first.

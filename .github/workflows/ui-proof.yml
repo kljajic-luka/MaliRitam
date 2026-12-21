@@ -1,7 +1,8 @@
 name: UI proof
 # Simulator proof for PRs that change what a caregiver sees (Fast lane plan session 04). The Mac runs the UI tests
 # that cover the change and takes screenshots by day and at night on a 375 pt iPhone, at the standard and the largest
-# text size. A second job writes one PR comment that links them. The required "Risk tier" check reads that comment.
+# text size. The required "Risk tier" check asks GitHub for the result of the "UI proof" job on the PR's exact head; a
+# second job writes one PR comment that links the pictures, for people, and starts that check again.
 # This workflow is not a required check itself: it starts nothing heavy when no view or design file changed.
 
 on:
@@ -22,20 +23,26 @@ jobs:
     name: "UI proof scope"
     runs-on: ubuntu-slim
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       needed: ${{ steps.plan.outputs.needed }}
+      plan: ${{ steps.plan.outputs.plan }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          fetch-depth: 2
           persist-credentials: false
 
-      # HEAD is the merge of this PR into main, so its first parent is exactly the main it would land on.
-      - name: Do view or design files change?
+      - name: Do view or design files change, and which tests cover them?
         id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python3 scripts/ci/ui_proof.py plan --base "HEAD^1" | tee plan.json
+          python3 scripts/ci/ui_proof.py plan --pr "${{ github.event.pull_request.number }}" > plan.json
+          cat plan.json
+          echo "plan=$(cat plan.json)" >> "$GITHUB_OUTPUT"
           python3 -c 'import json; print("needed=" + str(json.load(open("plan.json"))["needed"]).lower())' >> "$GITHUB_OUTPUT"
 
   # Runs the PR's own code, so it gets no token that can write. A fork never reaches the Mac.
@@ -44,7 +51,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.needed == 'true' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, macOS, maliritam]
-    timeout-minutes: 25
+    timeout-minutes: 45
     outputs:
       summary: ${{ steps.summary.outputs.summary }}
       page_url: ${{ steps.page.outputs.artifact-url }}
@@ -57,14 +64,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          fetch-depth: 2
           persist-credentials: false
 
       # GitHub empties this folder after every job. It has no `runner` value in a job's `env`, so it is set here.
       - name: Run the mapped UI tests and collect the screenshots
+        # Shorter than the job's limit: a step that runs out of time fails, so the comment is still written. A job
+        # that runs out of time counts as cancelled.
+        timeout-minutes: 38
+        env:
+          PLAN: ${{ needs.scope.outputs.plan }}
         run: |
           echo "UI_PROOF_OUT=$RUNNER_TEMP/ui-proof" >> "$GITHUB_ENV"
-          UI_PROOF_OUT="$RUNNER_TEMP/ui-proof" ./scripts/ci/ui_proof.sh run --base "HEAD^1"
+          printf '%s' "$PLAN" > "$RUNNER_TEMP/ui-proof-plan.json"
+          UI_PROOF_OUT="$RUNNER_TEMP/ui-proof" ./scripts/ci/ui_proof.sh run --plan "$RUNNER_TEMP/ui-proof-plan.json"
 
       - name: Read the result
         id: summary

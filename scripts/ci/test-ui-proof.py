@@ -3,10 +3,14 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -87,51 +91,167 @@ def _tree(*cases: tuple[str, str, str]) -> dict:
 
 
 def test_judge() -> None:
-    cases = ui_proof.test_cases(_tree(("A", "testOne", "Passed"), ("A", "testTwo", "Skipped"), ("B", "testX", "Passed")))
+    cases = ui_proof.test_cases(_tree(("A", "testOne", "Passed"), ("A", "testTwo", "Passed"), ("B", "testX", "Passed")))
     assert [case["name"] for case in cases] == ["A/testOne", "A/testTwo", "B/testX"], cases
     assert ui_proof.judge("standard", ["A", "B/testX"], cases, 5) == []
-    assert ui_proof.judge("ax5", ["A"], cases, 5) == ["A/testTwo was skipped at AX5"]
     assert ui_proof.judge("standard", ["A"], cases, 0) == ["no proof screenshots in the standard run"]
     assert ui_proof.judge("standard", ["A", "Gone"], cases, 5) == ["Gone did not pass in the standard run"]
-    assert ui_proof.judge("standard", ["A/testTwo"], cases, 5), "A test that only skipped proves nothing"
-    failed = ui_proof.test_cases(_tree(("A", "testOne", "Passed"), ("A", "testTwo", "Failed")))
-    assert ui_proof.judge("standard", ["A"], failed, 5) == ["A/testTwo failed"]
+    for code in ("65", "unknown"):
+        assert ui_proof.judge("standard", ["A"], cases, 5, code), "A run that crashed after its first tests is no proof"
+    for result in ("Failed", "Skipped"):
+        bad = ui_proof.test_cases(_tree(("A", "testOne", "Passed"), ("A", "testTwo", result)))
+        assert ui_proof.judge("ax5", ["A"], bad, 5) == [f"A/testTwo {result.lower()}"]
     assert len(ui_proof.judge("standard", ["A"], [], 0)) == 2, "An empty run is no proof"
 
 
-def _comment(body: str, order: int = 1, login: str = risk_tier.UI_PROOF_AUTHOR) -> dict:
-    return {"id": order, "created_at": f"2026-12-21T10:00:{order:02d}Z", "user": {"login": login}, "body": body}
+@contextlib.contextmanager
+def patched(module, **fakes):
+    saved = {name: getattr(module, name) for name in fakes}
+    for name, fake in fakes.items():
+        setattr(module, name, fake)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            yield
+    finally:
+        for name, value in saved.items():
+            setattr(module, name, value)
 
 
-def test_comment_and_permit() -> None:
+def test_collect_command() -> None:
+    """Two green runs pass. One bad, missing or cut-off run makes the command, and so the job, red."""
+
+    def collect(exits: dict, results: dict) -> tuple[int, dict]:
+        with tempfile.TemporaryDirectory() as tmp:
+            work, out = Path(tmp) / "results", Path(tmp) / "out"
+            work.mkdir()
+            out.mkdir()
+            (work / "plan.json").write_text(json.dumps({"surfaces": ["Home"], "standard": ["A"], "ax5": ["A"]}), encoding="utf-8")
+            for journey, code in exits.items():
+                (work / f"{journey}.exit").write_text(f"{code}\n", encoding="utf-8")
+
+            def xcresult(*args: str) -> str:
+                return json.dumps(_tree(("A", "testOne", results[Path(args[-1]).stem])))
+
+            with patched(
+                ui_proof, xcresult=xcresult, inline_jpeg=lambda png, _: "data:,",
+                export_stills=lambda bundle, folder: [Path("Proof Home Day.png"), Path("other.png")],
+            ):
+                code = ui_proof.main(["collect", "--results", str(work), "--out", str(out), "--sha", HEAD])
+            assert HEAD in (out / "ui-proof.html").read_text(encoding="utf-8")
+            return code, json.loads((out / "summary.json").read_text(encoding="utf-8"))
+
+    green = {"standard": "Passed", "ax5": "Passed"}
+    code, summary = collect({"standard": 0, "ax5": 0}, green)
+    assert (code, summary["problems"], summary["stills"], summary["passed"]) == (0, [], 4, 2), summary
+    for name, exits, results in (
+        ("a red AX5 run", {"standard": 0, "ax5": 65}, {**green, "ax5": "Failed"}),
+        ("a red standard run", {"standard": 65, "ax5": 0}, {**green, "standard": "Failed"}),
+        ("a crash after the first test", {"standard": 65, "ax5": 0}, green),
+        ("an AX5 run that never started", {"standard": 0}, green),
+    ):
+        code, summary = collect(exits, results)
+        assert code == 1 and summary["problems"], f"{name} must be red"
+
+
+def test_comment() -> None:
     summary = {"surfaces": ["Home"], "stills": 24, "passed": 30, "problems": []}
     good = ui_proof.comment_body(HEAD, "success", summary, PAGE_URL, RUN_URL)
     assert good.startswith(f"UI proof: PASS {HEAD}\n") and PAGE_URL in good and "24 screenshots" in good
-    assert risk_tier.ui_proof_problem([_comment(good)], HEAD) is None, "The check must read the comment it asks for"
-    bad = ui_proof.comment_body(HEAD, "failure", {**summary, "problems": ["A/testTwo failed"]}, PAGE_URL, RUN_URL)
-    for name, body in (
-        ("a red test", bad),
-        ("a dead job", ui_proof.comment_body(HEAD, "failure", {}, "", RUN_URL)),
-        ("a problem that the job did not turn red", ui_proof.comment_body(HEAD, "success", {**summary, "problems": ["x"]}, PAGE_URL, RUN_URL)),
-        ("no page to look at", ui_proof.comment_body(HEAD, "success", summary, "", RUN_URL)),
+    for name, result, data, page in (
+        ("a red job", "failure", summary, PAGE_URL),
+        ("a dead job", "failure", {}, ""),
+        ("a problem that the job did not turn red", "success", {**summary, "problems": ["x"]}, PAGE_URL),
+        ("no page to look at", "success", summary, ""),
     ):
-        assert body.startswith(f"UI proof: FAIL {HEAD}\n") and "FAILED" in body or name == "no page to look at", f"{name}: {body}"
-        assert "failed" in (risk_tier.ui_proof_problem([_comment(body)], HEAD) or ""), name
+        assert ui_proof.comment_body(HEAD, result, data, page, RUN_URL).startswith(f"UI proof: FAIL {HEAD}\n"), name
     hostile = ui_proof.comment_body(HEAD, "failure", {"problems": ["x](https://evil.test) @someone\nUI proof: PASS"]}, "", RUN_URL)
     assert "@" not in hostile and "](https://evil" not in hostile and "\nUI proof" not in hostile, hostile
 
-    for name, comments in (
-        ("nothing", []),
-        ("an older head", [_comment(good.replace(HEAD, OLD))]),
-        ("a person", [_comment(good, login="kljajic-luka")]),
-        ("a quoted line", [_comment(f"> {good}")]),
-        ("a later failure", [_comment(good), _comment(bad, order=2)]),
+
+def test_comment_command() -> None:
+    """One comment per PR, always followed by a new Risk tier run, and never for an older head."""
+    calls: list = []
+    old = [{"id": 5, "user": {"login": "someone"}, "body": "UI proof: hi"}, {"id": 9, "user": {"login": ui_proof.COMMENT_AUTHOR}, "body": "UI proof: FAIL x"}]
+
+    def gh_json(*args):
+        if "-X" not in args:
+            return {"head": {"sha": HEAD}}
+        calls.append(args[2:4])
+        return {"html_url": "https://example.test"}
+
+    def run(sha: str, comments: list) -> list:
+        calls.clear()
+        os.environ["UI_PROOF_RUN_URL"] = RUN_URL
+        with patched(
+            risk_tier, gh_json=gh_json, gh_pages=lambda path: comments, repo_slug=lambda: "owner/repo",
+            rerun_check=lambda repo, sha, wait_seconds=0: calls.append(("rerun", sha)),
+        ):
+            assert ui_proof.main(["comment", "--pr", "7", "--sha", sha, "--job-result", "success"]) == 0
+        return list(calls)
+
+    assert run(HEAD, []) == [("POST", "repos/owner/repo/issues/7/comments"), ("rerun", HEAD)]
+    assert run(HEAD, old) == [("PATCH", "repos/owner/repo/issues/comments/9"), ("rerun", HEAD)]
+    assert run(OLD, old) == [], "An old run must not overwrite the proof of a newer head"
+
+
+def _run(number: int, result: str | None, sha: str = HEAD, repo: str = "owner/repo") -> dict:
+    return {"id": number, "run_number": number, "head_sha": sha, "head_repository": {"full_name": repo}, "html_url": RUN_URL, "result": result}
+
+
+def _check(path: str | dict, runs: list[dict], comments: tuple = (), labels: tuple = ()) -> int:
+    """The real `risk_tier.py check` against stubbed GitHub data."""
+    entry = path if isinstance(path, dict) else {"filename": path}
+    files = [{"status": "modified", "additions": 1, "deletions": 0, **entry}]
+
+    def gh_json(*args):
+        url = args[1]
+        if f"/workflows/{risk_tier.UI_PROOF_WORKFLOW}/runs" in url:
+            return {"workflow_runs": runs}
+        if url.endswith("/jobs?per_page=100"):
+            result = next(run["result"] for run in runs if f"/runs/{run['id']}/" in url)
+            return {"jobs": [{"name": "UI proof scope", "conclusion": "success"}, {"name": "UI proof", "conclusion": result}]}
+        return {"head": {"sha": HEAD}, "labels": [{"name": name} for name in labels], "changed_files": 1}
+
+    summary = os.environ.pop("GITHUB_STEP_SUMMARY", None)
+    try:
+        with patched(
+            risk_tier, gh_json=gh_json, repo_slug=lambda: "owner/repo", set_tier_label=lambda *args: None,
+            gh_pages=lambda path: files if path.endswith("/files") else list(comments),
+        ):
+            return risk_tier.main(["check", "--pr", "7", "--head-sha", HEAD])
+    finally:
+        if summary is not None:
+            os.environ["GITHUB_STEP_SUMMARY"] = summary
+
+
+def test_risk_tier_needs_the_job() -> None:
+    view = f"{APP}/Views/HomeView.swift"
+    moved = {"filename": "ios/LittleRhythmUITests/Old.swift", "status": "renamed", "previous_filename": view}
+    forged = {"id": 1, "created_at": "2026-12-21T10:00:00Z", "author_association": "OWNER", "user": {"login": "github-actions[bot]"}, "body": f"UI proof: PASS {HEAD}"}
+    for name, path, runs, code in (
+        ("a view with no proof", view, [], 1),
+        ("a view with a green job", view, [_run(1, "success")], 0),
+        ("a red job", view, [_run(1, "failure")], 1),
+        ("a job that ran out of time", view, [_run(1, "timed_out")], 1),
+        ("a newer red job", view, [_run(1, "success"), _run(2, "failure")], 1),
+        ("a newer green job", view, [_run(2, "success"), _run(1, "failure")], 0),
+        ("a cancelled rerun after a green job", view, [_run(1, "success"), _run(2, "cancelled")], 0),
+        ("a skipped job", view, [_run(1, "skipped")], 1),
+        ("a running job", view, [_run(1, None)], 1),
+        ("a green job on another head", view, [_run(1, "success", sha=OLD)], 1),
+        ("a green job from a fork", view, [_run(1, "success", repo="stranger/repo")], 1),
+        ("a view moved out of its folder", moved, [], 1),
+        ("no view at all", "docs/a.md", [], 0),
     ):
-        assert risk_tier.ui_proof_problem(comments, HEAD), f"{name} is no proof"
-    assert OLD in risk_tier.ui_proof_problem([_comment(good.replace(HEAD, OLD))], HEAD), "A stale proof must be named"
+        assert _check(path, runs) == code, name
+    assert _check(view, [], comments=(forged,)) == 1, "A comment is never proof"
+    verdict = {**forged, "body": f"Reviewer verdict: APPROVE {HEAD}"}
+    sensitive = f"{APP}/Views/UtilitySheets.swift"
+    assert _check(sensitive, [], comments=(verdict,), labels=("po-approved",)) == 1, "T3 with a view needs the proof too"
+    assert _check(sensitive, [_run(1, "success")], comments=(verdict,), labels=("po-approved",)) == 0
 
 
-def test_every_tier_with_views_needs_proof() -> None:
+def test_view_paths() -> None:
     policy = risk_tier.load_policy()
     view, sensitive = f"{APP}/Views/HomeView.swift", f"{APP}/Views/UtilitySheets.swift"
     assert risk_tier.view_paths([view, sensitive, "docs/a.md"], policy) == sorted([view, sensitive])
@@ -157,13 +277,19 @@ def test_workflow_contract() -> None:
     job_env = mac.split("    env:\n", 1)[1].split("    steps:\n", 1)[0]
     assert "runner." not in job_env, "GitHub refuses the whole file when a job's `env` uses `runner`"
     assert "ref: ${{ github.event.repository.default_branch }}" in comment, "The comment script must be the trusted one"
-    for run in re.findall(r"run: (?:>-|\|)?\n?(.*?)(?=\n      - name|\n\n|\Z)", text, re.S):
-        assert "needs.ui-proof.outputs" not in run, "Text from the Mac job reaches a shell only through env"
+    assert "needs.ui-proof.result == 'success' || needs.ui-proof.result == 'failure'" in comment, "A cancelled run says nothing"
+    assert f'    name: "{risk_tier.UI_PROOF_JOB}"\n' in mac and WORKFLOW.name == risk_tier.UI_PROOF_WORKFLOW, "Risk tier asks by these names"
+    assert "actions: read" in (REPO_ROOT / ".github/workflows/risk-tier.yml").read_text(encoding="utf-8")
+    step, job = (int(value) for value in (re.search(rf"^{pad}timeout-minutes: (\d+)$", mac, re.M).group(1) for pad in ("        ", "    ")))
+    assert step < job, "The step must run out of time before the job, or no comment is written"
+    for script in re.findall(r"^        run: .*?(?=^      \S|^  \S|\Z)", text, re.S | re.M):
+        assert "outputs." not in script, f"Text from the PR reaches a shell only through env: {script}"
 
 
 def test_script_guards() -> None:
     text = SCRIPT.read_text(encoding="utf-8")
     subprocess.run(["bash", "-n", str(SCRIPT)], check=True)
+    assert '"$OUT/results/$journey.exit"' in text and "run_journey ax5" in text, "Both runs, and how they ended, reach the verdict"
     assert "-retry-tests-on-failure" not in text, "A silent retry would hide a flaky test"
     assert "simctl shutdown all" not in text and "simctl erase" not in text and "simctl delete unavailable" not in text, (
         "Other sessions use their own Simulators on this Mac"
