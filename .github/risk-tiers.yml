@@ -12,6 +12,13 @@
 # The one switch from plan section 2. true: T3 also needs the Product Owner's yes (label `po-approved`).
 t3_needs_po_approval: true
 
+# Files a caregiver can see. A PR that changes one also needs a green "UI proof" comment for its head, in every tier.
+# Widgets and Live Activities are not here: no UI test can open them (see .agents/skills/verify-app/SKILL.md).
+ui_proof:
+  - "ios/LittleRhythmApp/Views/**"
+  - "ios/LittleRhythmApp/Design/**"
+  - "ios/LittleRhythmApp/Resources/**"
+
 # Required checks green.
 T0:
   - "docs/**"
@@ -29,6 +36,7 @@ T1:
   - "ios/LittleRhythmWidgets/Assets.xcassets/**"
   - "ios/**/L10n*.swift"
   - "ios/**/*.xcstrings"
+  - ".agents/skills/verify-app/feature-map.json"
 
 # T1 plus a fresh reviewer verdict that names the full head SHA.
 T2:

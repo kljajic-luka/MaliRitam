@@ -63,6 +63,7 @@ def test_workflow_contract() -> None:
 IOS_CI_YML = REPO_ROOT / ".github/workflows/ios-ci.yml"
 SIM_RECORDING_YML = REPO_ROOT / ".github/workflows/simulator-recording.yml"
 MAIN_WATCH_YML = REPO_ROOT / ".github/workflows/main-watch.yml"
+UI_PROOF_YML = REPO_ROOT / ".github/workflows/ui-proof.yml"
 MAC_GATE_SH = REPO_ROOT / "scripts/ci/mac_gate.sh"
 
 
@@ -79,7 +80,7 @@ def test_xcode_pin_parity() -> None:
         assert "runs-on: xcode-27" in text, f"{path.name}: the release Xcode lives on GitHub's xcode-27 image"
         pins[path.name] = found
     # The self-hosted Mac has no fixed Xcode path: the workflows pin the version and mac_gate.sh enforces it.
-    for path in (IOS_CI_YML, MAIN_WATCH_YML):
+    for path in (IOS_CI_YML, MAIN_WATCH_YML, UI_PROOF_YML):
         mac_pins = set(re.findall(r'^\s+XCODE_PIN:\s*"([0-9.]+)"\s*$', path.read_text(encoding="utf-8"), re.M))
         assert mac_pins, f"{path.name} must pin XCODE_PIN to a quoted Xcode version"
         pins[f"{path.name} (Mac runner)"] = mac_pins
@@ -273,6 +274,7 @@ def test_check_sh_empty_swift_bash32() -> None:
             "scripts/ci/test-release-tools.py",
             "scripts/ci/test-fast-lane.py",
             "scripts/ci/test-lanes.py",
+            "scripts/ci/test-ui-proof.py",
             "scripts/ci/risk_tier.py",
             "scripts/check-site.py",
         ):

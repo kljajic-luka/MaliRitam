@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# UI proof: open the app on a 375 pt Simulator of its own, run the UI tests that cover a view change, and collect the
+# screenshots. The "UI proof" job runs exactly this script, and an agent on a Mac runs it before pushing.
+#
+# Usage:
+#   scripts/ci/ui_proof.sh run [--base REF | --all] [--no-build]   # tests + ui-proof.html; exit 1 when it is no proof
+#   scripts/ci/ui_proof.sh launch [SCENARIO] [CLOCK]               # open the app with synthetic data, keep it open
+#   scripts/ci/ui_proof.sh doctor                                  # why will it not start
+#   scripts/ci/ui_proof.sh cleanup                                 # delete this name's Simulator and folder
+# Env:
+#   UI_PROOF_NAME   names the Simulator and the folder. Default: this checkout's folder name. Two agents in one
+#                   checkout (a reviewer, a subagent) must each set their own.
+#   UI_PROOF_OUT    the folder (default: $TMPDIR/ui-proof-<name>). It holds the build, the results and the page.
+#   XCODE_PIN       required Xcode version (the workflow sets it; unset = no check)
+#
+# One Simulator at a time, on purpose: on the 16 GB runner Mac three of them filled the memory and nothing finished.
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$REPO_ROOT"
+export PATH="/opt/homebrew/bin:$PATH"
+[[ "$(uname -s)" == "Darwin" ]] || { echo "BLOCKED (needs Mac/device): the UI proof runs on macOS only." >&2; exit 2; }
+
+NAME="$(tr -c 'A-Za-z0-9._\n-' '-' <<<"${UI_PROOF_NAME:-$(basename "$REPO_ROOT")}")"
+OUT="${UI_PROOF_OUT:-${TMPDIR:-/tmp}/ui-proof-$NAME}"
+SIM_NAME="UI proof $NAME"
+DEVICE_TYPE="com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini" # the 375 pt iPhone that iOS 27 still runs on
+STANDARD_SIZE="large"
+AX5_SIZE="accessibility-extra-extra-extra-large"
+
+find_simulator() {
+  xcrun simctl list devices -j | python3 -c '
+import json, sys
+found = [d["udid"] for items in json.load(sys.stdin)["devices"].values() for d in items if d["name"] == sys.argv[1]]
+print(found[0] if found else "")' "$SIM_NAME"
+}
+
+boot_simulator() { # sets UDID; the Simulator is made once and kept, because a first boot is slow and heavy
+  UDID="$(find_simulator)"
+  if [[ -z "$UDID" ]]; then
+    UDID="$(xcrun simctl create "$SIM_NAME" "$DEVICE_TYPE")"
+    echo "Made Simulator '$SIM_NAME' ($UDID)."
+  fi
+  xcrun simctl bootstatus "$UDID" -b >/dev/null
+}
+
+build_app() {
+  mkdir -p "$OUT"
+  local actual
+  actual="$(xcodebuild -version | awk 'NR == 1 { print $2 }')"
+  if [[ -n "${XCODE_PIN:-}" && "$actual" != "$XCODE_PIN" ]]; then
+    echo "ERROR: this Mac runs Xcode $actual but CI pins $XCODE_PIN (ADR-038)." >&2
+    exit 1
+  fi
+  ./scripts/gen-xcodeproj.sh >/dev/null
+  echo "Building the app and its UI tests..."
+  if ! xcodebuild build-for-testing -project ios/LittleRhythm.xcodeproj -scheme LittleRhythmApp \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath "$OUT/DerivedData" ONLY_ACTIVE_ARCH=YES \
+    CODE_SIGNING_ALLOWED=NO -quiet >"$OUT/build.log" 2>&1; then
+    grep -E "error:" "$OUT/build.log" | head -20 >&2 || tail -40 "$OUT/build.log" >&2
+    echo "ERROR: the build failed. Full log: $OUT/build.log" >&2
+    exit 1
+  fi
+}
+
+run_journey() { # run_journey <standard|ax5> <content size>
+  local journey="$1" size="$2" only=() test started=$SECONDS code=0 xctestrun
+  while IFS= read -r test; do
+    only+=("-only-testing:LittleRhythmUITests/$test")
+  done < <(python3 -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))[sys.argv[2]]))' "$OUT/results/plan.json" "$journey")
+  xctestrun="$(ls "$OUT"/DerivedData/Build/Products/*.xctestrun | head -1)"
+  xcrun simctl ui "$UDID" content_size "$size"
+  xcodebuild test-without-building -xctestrun "$xctestrun" -destination "platform=iOS Simulator,id=$UDID" \
+    -parallel-testing-enabled NO "${only[@]}" -resultBundlePath "$OUT/results/$journey.xcresult" \
+    >"$OUT/results/$journey.log" 2>&1 || code=$?
+  echo "Run '$journey': exit $code in $((SECONDS - started)) s"
+}
+
+cmd_run() {
+  local plan_args=() build=1
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --base) plan_args+=(--base "$2"); shift 2 ;;
+      --all) plan_args+=(--all); shift ;;
+      --no-build) build=0; shift ;;
+      *) echo "Unknown option: $1" >&2; exit 2 ;;
+    esac
+  done
+  rm -rf "$OUT/results" "$OUT/proof"
+  mkdir -p "$OUT/results" "$OUT/proof"
+  python3 scripts/ci/ui_proof.py plan ${plan_args[@]+"${plan_args[@]}"} >"$OUT/results/plan.json"
+  if ! grep -q '"needed": true' "$OUT/results/plan.json"; then
+    echo "PASS [ui-proof]: no view or design file changed, nothing to prove. Use --all to run everything."
+    return 0
+  fi
+  [[ "$build" -eq 0 ]] || build_app
+  # Booted only while it works, so it holds no memory between runs.
+  trap '[[ -z "${UDID:-}" ]] || xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true' EXIT
+  trap 'exit 130' INT TERM
+  boot_simulator
+  run_journey standard "$STANDARD_SIZE"
+  run_journey ax5 "$AX5_SIZE"
+  xcrun simctl ui "$UDID" content_size "$STANDARD_SIZE"
+  python3 scripts/ci/ui_proof.py collect --results "$OUT/results" --out "$OUT/proof" --sha "${UI_PROOF_SHA:-$(git rev-parse HEAD)}"
+}
+
+cmd_launch() {
+  local scenario="${1:-home-populated-light}" clock="${2:-2026-11-27T13:20:00Z}" app
+  build_app
+  boot_simulator
+  app="$OUT/DerivedData/Build/Products/Debug-iphonesimulator/LittleRhythmApp.app"
+  xcrun simctl install "$UDID" "$app"
+  xcrun simctl launch --terminate-running-process "$UDID" "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" \
+    -UITestResetLocalData -UITestSeedScenario "$scenario" -UITestClockISO "$clock" -UITestTimeZone Europe/Belgrade
+  echo "Open on Simulator $UDID with '$scenario' at $clock."
+  echo "Still:     xcrun simctl io $UDID screenshot $OUT/still.png"
+  echo "Text size: xcrun simctl ui $UDID content_size $AX5_SIZE   (back: $STANDARD_SIZE)"
+}
+
+cmd_doctor() {
+  xcodebuild -version | head -1
+  echo "Metal Toolchain: $(xcodebuild -showComponent MetalToolchain 2>/dev/null | awk -F': ' '/Status/ { print $2 }')"
+  echo "XcodeGen: $(command -v xcodegen || echo 'MISSING: brew install xcodegen')"
+  echo "iOS runtimes: $(xcrun simctl list runtimes | grep -c '^iOS' || true)"
+  UDID="$(find_simulator)"
+  echo "Simulator '$SIM_NAME': ${UDID:-not made yet}"
+  echo "Booted Simulators (each takes about 2 GB of memory):"
+  xcrun simctl list devices booted | grep Booted || echo "  none"
+  sysctl vm.swapusage
+  echo "Free disk: $(df -h "$HOME" | awk 'NR == 2 { print $4 }')"
+  [[ ! -f "$OUT/build.log" ]] || { echo "Last build errors ($OUT/build.log):"; grep -E 'error:' "$OUT/build.log" | head -5 || echo "  none"; }
+}
+
+cmd_cleanup() {
+  UDID="$(find_simulator)"
+  if [[ -n "$UDID" ]]; then
+    xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true
+    xcrun simctl delete "$UDID"
+    echo "Deleted Simulator '$SIM_NAME'."
+  fi
+  # Only a folder this script made: it always holds one of these.
+  if [[ -d "$OUT/DerivedData" || -d "$OUT/results" ]]; then
+    rm -rf "$OUT"
+    echo "Deleted $OUT."
+  fi
+}
+
+COMMAND="${1:-}"
+[[ $# -eq 0 ]] || shift
+case "$COMMAND" in
+  run | launch | doctor | cleanup) "cmd_$COMMAND" "$@" ;;
+  *) sed -n '2,19p' "${BASH_SOURCE[0]}" >&2; exit 2 ;;
+esac

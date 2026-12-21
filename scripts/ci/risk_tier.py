@@ -6,6 +6,9 @@
   risk_tier.py check    --pr N [--head-sha SHA]    CI: set the tier label, exit 1 when the permit is missing
   risk_tier.py verdict  --pr N --verdict V --body-file F   post a reviewer verdict for the current head
 
+A PR that changes a file listed under `ui_proof` in the policy also needs a green "UI proof" comment for its head
+(scripts/ci/ui_proof.py), whatever its tier.
+
 Policy: .github/risk-tiers.yml. Everything unknown fails closed: an unmatched path, an empty or cut-off
 file list and an unreadable policy are all T3. Standard library only; GitHub is reached through `gh`.
 """
@@ -18,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +36,10 @@ VERDICTS = ("APPROVE", "APPROVE WITH MINOR NOTES", "REQUEST CHANGES")
 # Matched against the first line of a comment only: a verdict line quoted further down is an example, not a verdict.
 VERDICT_RE = re.compile(r"Reviewer verdict: (APPROVE WITH MINOR NOTES|APPROVE|REQUEST CHANGES) ([0-9a-f]{40})\s*")
 TRUSTED_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
+# First line of the comment that .github/workflows/ui-proof.yml writes. Only a workflow of this repository can
+# comment as this account; a person, an agent or a fork cannot.
+UI_PROOF_RE = re.compile(r"UI proof: (PASS|FAIL) ([0-9a-f]{40})\s*")
+UI_PROOF_AUTHOR = "github-actions[bot]"
 
 
 class PolicyError(Exception):
@@ -43,8 +51,8 @@ class PolicyError(Exception):
 
 def parse_policy(text: str) -> dict:
     """Parse the small YAML subset the policy uses. Anything else is an error, never a guess."""
-    policy: dict = {"t3_needs_po_approval": None, "tiers": {}}
-    current = None
+    policy: dict = {"t3_needs_po_approval": None, "ui_proof": [], "tiers": {}}
+    current: list[str] | None = None
     for number, raw in enumerate(text.splitlines(), 1):
         line = raw.rstrip()
         if not line.strip() or line.lstrip().startswith("#"):
@@ -56,10 +64,11 @@ def parse_policy(text: str) -> dict:
             policy["t3_needs_po_approval"] = switch.group(1) == "true"
             current = None
         elif header and header.group(1) not in policy["tiers"]:
-            current = header.group(1)
-            policy["tiers"][current] = []
-        elif item and current:
-            policy["tiers"][current].append(item.group(1))
+            current = policy["tiers"][header.group(1)] = []
+        elif line == "ui_proof:" and not policy["ui_proof"]:
+            current = policy["ui_proof"]
+        elif item and current is not None:
+            current.append(item.group(1))
         else:
             raise PolicyError(f"risk-tiers.yml line {number} is not understood: {raw!r}")
     if policy["t3_needs_po_approval"] is None:
@@ -67,6 +76,8 @@ def parse_policy(text: str) -> dict:
     missing = [tier for tier in TIERS if not policy["tiers"].get(tier)]
     if missing:
         raise PolicyError(f"risk-tiers.yml has no patterns for {', '.join(missing)}")
+    if not policy["ui_proof"]:
+        raise PolicyError("risk-tiers.yml has no patterns for ui_proof")
     return policy
 
 
@@ -108,6 +119,12 @@ def classify(paths: list[str], policy: dict) -> tuple[str, list[tuple[str, str, 
     return max(row[1] for row in rows), rows
 
 
+def view_paths(paths: list[str], policy: dict) -> list[str]:
+    """The changed files a caregiver can see, so the PR needs Simulator proof."""
+    patterns = [pattern_regex(pattern, ignore_case=False) for pattern in policy["ui_proof"]]
+    return sorted({path for path in paths if any(regex.fullmatch(path) for regex in patterns)})
+
+
 # --- Swift size budget --------------------------------------------------------
 
 
@@ -136,6 +153,28 @@ def latest_verdict(comments: list[dict], head_sha: str) -> tuple[str | None, str
         elif match:
             stale = match.group(2)
     return current, stale
+
+
+def ui_proof_problem(comments: list[dict], head_sha: str) -> str | None:
+    """Why the UI proof is not good enough for this head, or None when it is."""
+    result = stale = None
+    for comment in sorted(comments, key=lambda c: (c["created_at"], c["id"])):
+        if (comment.get("user") or {}).get("login") != UI_PROOF_AUTHOR:
+            continue
+        match = UI_PROOF_RE.fullmatch((comment.get("body") or "").split("\n", 1)[0])
+        if match and match.group(2) == head_sha:
+            result = match.group(1)
+        elif match:
+            stale = match.group(2)
+    if result == "PASS":
+        return None
+    if result == "FAIL":
+        return f"The UI proof failed on this head ({head_sha}). Open the link in its comment, fix the cause and push."
+    seen = f" The last one is for {stale}, which is not this head." if stale else ""
+    return (
+        f"This PR changes views, so it needs a green UI proof for head {head_sha}.{seen} The 'UI proof' workflow posts "
+        "it and starts this check again (see .agents/skills/verify-app/SKILL.md)."
+    )
 
 
 def missing_permits(tier: str, labels: set[str], comments: list[dict], head_sha: str, policy: dict, net: int) -> list[str]:
@@ -291,7 +330,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         policy = load_policy()
         tier, rows = classify(touched_paths(files), policy)
     except PolicyError as error:
-        policy = {"t3_needs_po_approval": True}
+        policy = {"t3_needs_po_approval": True, "ui_proof": []}
         tier, rows = "T3", [("(policy)", "T3", str(error))]
         problems.append(str(error))
     # GitHub lists at most 3,000 files per PR. A longer PR cannot be judged, so it is T3.
@@ -300,8 +339,12 @@ def cmd_check(args: argparse.Namespace) -> int:
         rows.append(("(file list)", "T3", f"GitHub listed {len(files)} of {pull['changed_files']} files"))
     net = net_swift_lines(files)
     set_tier_label(repo, args.pr, labels, tier)
-    comments = gh_pages(f"repos/{repo}/issues/{args.pr}/comments") if tier in ("T2", "T3") else []
+    views = view_paths(touched_paths(files), policy)
+    comments = gh_pages(f"repos/{repo}/issues/{args.pr}/comments") if views or tier in ("T2", "T3") else []
     problems += missing_permits(tier, labels, comments, head_sha, policy, net)
+    if views:
+        proof = ui_proof_problem(comments, head_sha)
+        problems += [proof] if proof else []
 
     top = [row for row in rows if row[1] == tier]
     lines = [f"### {CHECK_NAME}: {tier}, {'permit missing' if problems else 'permit complete'}", ""]
@@ -309,11 +352,32 @@ def cmd_check(args: argparse.Namespace) -> int:
     lines += [f"- `{path}` is {tier}: `{reason}`" for path, _, reason in top[:15]]
     if len(top) > 15:
         lines.append(f"- and {len(top) - 15} more {tier} files")
+    if views:
+        lines.append(f"- UI proof needed: {len(views)} view or design file(s), such as `{views[0]}`")
     lines += [f"- MISSING: {problem}" for problem in problems]
     report(lines)
     for problem in problems:
         print(f"::error::{problem}")
     return 1 if problems else 0
+
+
+def rerun_check(repo: str, head_sha: str, wait_seconds: int = 0) -> None:
+    """Start the newest 'Risk tier' run for this head again, because a comment does not start it by itself."""
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        runs = gh_json("api", f"repos/{repo}/actions/workflows/{WORKFLOW_FILE}/runs?head_sha={head_sha}&per_page=20")["workflow_runs"]
+        newest = max(runs, key=lambda run: run["run_number"], default=None)
+        if newest and newest["status"] == "completed":
+            subprocess.run(["gh", "run", "rerun", str(newest["id"]), "--repo", repo], check=True)
+            print(f"'{CHECK_NAME}' is running again for {head_sha}.")
+            return
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(5)
+    if newest:
+        print(f"'{CHECK_NAME}' is still running. If it finishes red, run: gh run rerun {newest['id']} --repo {repo}")
+    else:
+        print(f"WARN: no '{CHECK_NAME}' run exists for this head yet; it reads the comments when it starts.")
 
 
 def cmd_verdict(args: argparse.Namespace) -> int:
@@ -329,16 +393,7 @@ def cmd_verdict(args: argparse.Namespace) -> int:
     body = f"Reviewer verdict: {args.verdict} {head_sha}\n\n{review}\n"
     comment = gh_json("api", "-X", "POST", f"repos/{repo}/issues/{args.pr}/comments", "-f", f"body={body}")
     print(f"Posted {comment['html_url']}")
-    runs = gh_json("api", f"repos/{repo}/actions/workflows/{WORKFLOW_FILE}/runs?head_sha={head_sha}&per_page=20")["workflow_runs"]
-    if not runs:
-        print(f"WARN: no '{CHECK_NAME}' run exists for this head yet; it reads the verdict when it starts.")
-        return 0
-    newest = max(runs, key=lambda run: run["run_number"])
-    if newest["status"] == "completed":
-        subprocess.run(["gh", "run", "rerun", str(newest["id"]), "--repo", repo], check=True)
-        print(f"'{CHECK_NAME}' is running again for {head_sha}.")
-    else:
-        print(f"'{CHECK_NAME}' is still running. If it finishes red, run: gh run rerun {newest['id']} --repo {repo}")
+    rerun_check(repo, head_sha)
     return 0
 
 

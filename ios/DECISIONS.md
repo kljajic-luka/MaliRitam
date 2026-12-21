@@ -660,3 +660,24 @@
   - Keeping "branch up to date": with one Mac, every merge would send all other PRs through the Mac gate again.
   - Hosted macOS runners: billed per minute.
   - Full autonomy for T3 now: a lost baby log on a parent's phone cannot be rolled back.
+
+## ADR-045 — UI Proof: A View Change Merges Only With Simulator Screenshots of Its Exact Head (Extends `ADR-044`)
+
+- **Date:** `2026-12-21`
+- **Status:** Accepted (Product Owner, Fast lane plan session 04 under `FD #33`). No app code, no stored data.
+- **Context:** `ADR-044` lets view PRs merge with no human touch, but nothing showed what the screen looked like. The UI tests ran only by hand, so some stayed red for weeks.
+- **Decision:**
+  1. **Trigger:** a PR that changes a file listed under `ui_proof` in `.github/risk-tiers.yml` needs proof, in every tier.
+  2. **Proof:** the `UI proof` workflow runs the UI tests that `.agents/skills/verify-app/feature-map.json` maps to the change, on a 375 pt Simulator, at the standard and the AX5 text size, and always takes the Day and Night stills. No retry: a flaky test must show.
+  3. **Permit:** the required `Risk tier` check accepts only a comment by GitHub's workflow account that says `UI proof: PASS` for the full head SHA. `UI proof` itself is not a required check.
+  4. **Trust:** the Mac job runs the PR's code and holds no token that can write. A separate Linux job writes the comment, with the script from `main`. A fork never reaches the Mac.
+  5. **One Simulator at a time:** the runner Mac has 16 GB, and three Simulators at once filled its memory.
+- **Consequences:**
+  - A view PR holds the Mac longer, and waits while the Mac is off or overloaded.
+  - Editing a view test or the feature map is T1, so an author can weaken the proof of their own PR. The diff shows it, and `test-ui-proof.py` refuses names that do not exist.
+  - Widgets, Live Activities, haptics and spoken VoiceOver stay unproven here.
+  - The pictures are public, like the repository. They show synthetic data only.
+- **Alternatives considered:**
+  - Making `UI proof` a required check: it would have to run, or pretend to, on every docs PR.
+  - Pictures inside the comment: GitHub has no way to attach them from a workflow, and a branch full of screenshots needs write access to the code.
+  - Comparing against stored reference images: every intended change would be red first.

@@ -33,6 +33,7 @@
 - **Careful with:** <!-- traps, files not to touch, or "nothing" -->
 
 ## Visual & 3 a.m. Ergonomics (If SwiftUI Views Changed)
+- [ ] `UI proof` comment is `PASS` for this head, and someone looked at its screenshots ([`verify-app`](../.agents/skills/verify-app/SKILL.md)).
 - [ ] Verified in Day (`Jutarnji lan`) and Night (`Noćni mir`) themes.
 - [ ] Verified at narrow screen (`375 pt`) and `200%+` Dynamic Type (`AX5`) with zero clipped text.
 - [ ] Verified `>= 44 × 44 pt` hit targets (`>= 52 pt` primary logging rows) and VoiceOver labels.

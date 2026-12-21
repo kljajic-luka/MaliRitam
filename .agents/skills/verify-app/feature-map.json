@@ -1,0 +1,102 @@
+{
+  "always": [
+    "UIProofCaptureUITests"
+  ],
+  "surfaces": {
+    "Home": {
+      "files": [
+        "Views/Home*",
+        "Views/Home/**"
+      ],
+      "tests": [
+        "BedsideHomeLayoutUITests",
+        "BedsidePadsTrayUITests",
+        "BedsideMomentPillUITests"
+      ],
+      "ax5": [
+        "BedsideHomeLayoutUITests/testSerbianAX5DayScrollsWithoutClippedActions",
+        "BedsideHomeLayoutUITests/testSerbianAX5NightLinkKeepsTargetAndReveals",
+        "BedsidePadsTrayUITests/testAX5StackedTrayFitsAboveThePadsOrOpensTheSheet",
+        "BedsideMomentPillUITests/testAX5PillStacksAboveThePads"
+      ]
+    },
+    "Capture sheets": {
+      "files": [
+        "Views/FeedCapture*",
+        "Views/FeedNursing*",
+        "Views/DiaperCaptureSheet.swift",
+        "Views/SleepCaptureSheet.swift",
+        "Views/EditActiveSleepSheet.swift",
+        "Views/EventEdit*",
+        "Views/CaptureSheetComponents.swift"
+      ],
+      "tests": [
+        "CraftForgivenessUITests",
+        "FullAppTourUITests/testTourHomeAndCaptureSheets",
+        "BedsidePadsTrayUITests/testHoldOpensEachFullSheetOnceAndNeverATray"
+      ],
+      "ax5": []
+    },
+    "Ritam": {
+      "files": [
+        "Views/Ritam*",
+        "Views/Ritam/**",
+        "Views/Rhythm*"
+      ],
+      "tests": [
+        "FullAppTourUITests/testTourRitamNaukaZapisi",
+        "FullAppTourUITests/testTourDayTwoRitam"
+      ],
+      "ax5": []
+    },
+    "Nauka": {
+      "files": [
+        "Views/Nauka*",
+        "Views/Nauka/**"
+      ],
+      "tests": [
+        "FullAppTourUITests/testTourRitamNaukaZapisi"
+      ],
+      "ax5": []
+    },
+    "Zapisi": {
+      "files": [
+        "Views/History*",
+        "Views/Care*"
+      ],
+      "tests": [
+        "FullAppTourUITests/testTourRitamNaukaZapisi",
+        "FullAppTourUITests/testTourPrivateCareLog"
+      ],
+      "ax5": []
+    },
+    "Welcome": {
+      "files": [
+        "Views/Onboarding*",
+        "Views/Onboarding/**"
+      ],
+      "tests": [
+        "LittleRhythmAppUITests/testOnboardingSkipLandsOnHome",
+        "WelcomeCaptureUITests",
+        "R9AccessibilityUITests/testWelcomeProfileAndHomeDay",
+        "FullAppTourUITests/testTourOnboardingAndEmptyStates"
+      ],
+      "ax5": []
+    },
+    "Menu, Settings and Zajedno": {
+      "files": [
+        "Views/Settings*",
+        "Views/UtilitySheets.swift",
+        "Views/FamilyPostcardSheet.swift",
+        "Views/FeedbackSheet.swift",
+        "Views/BackupImportSheets.swift",
+        "Views/Zajedno/**"
+      ],
+      "tests": [
+        "FullAppTourUITests/testTourMenusAndSettings",
+        "ZajednoExperienceUITests"
+      ],
+      "ax5": []
+    }
+  }
+}

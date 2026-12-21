@@ -14,7 +14,7 @@ Use this skill in a **fresh conversation** or **read-only subagent** before merg
 
 ## Rerunnable Proof
 
-1. State the key invariant the change must preserve. Name the observable outcome and the smallest command or synthetic scenario an independent reviewer can rerun. For covered caregiver flows, use [`verify-caregiver-journeys`](../verify-caregiver-journeys/SKILL.md).
+1. State the key invariant the change must preserve. Name the observable outcome and the smallest command or synthetic scenario an independent reviewer can rerun. For covered caregiver flows, use [`verify-caregiver-journeys`](../verify-caregiver-journeys/SKILL.md). For a view change, open the page linked in the `UI proof` comment and judge the pictures yourself; to run the app, use [`verify-app`](../verify-app/SKILL.md) with your own `UI_PROOF_NAME`, so you never share a Simulator or folder with the author or another reviewer.
 2. Run the decisive check or inspect the artifact from the job that ran it. Record the **full tested commit SHA**, exact command or named test and artifact link, and **PASS**, **FAIL**, or **BLOCKED (reason)** with the observed outcome. Identify the baseline revision separately when recording a red-to-green comparison. If no check ran, give the target SHA and blocker without calling it tested.
 3. After any behavior-changing push, rerun the affected proof on the new head SHA. Check the current head again before reporting the verdict. An earlier approval or green check does not cover the changed behavior.
 
