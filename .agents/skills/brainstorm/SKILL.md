@@ -39,7 +39,7 @@ Two things aren't product implementation: an interactive `generative_ui` visual 
 Before sending Question 1, **always** inspect the repository silently first:
 
 1. Read [`references/mali-ritam-overrides.md`](references/mali-ritam-overrides.md), [`docs/FOUNDER_DECISIONS.md`](../../../docs/FOUNDER_DECISIONS.md), and [`ios/DECISIONS.md`](../../../ios/DECISIONS.md) (`ADR-024` Calm Premium v3 + `ADR-025` Tactile, Haptic & Canvas Craft v4).
-2. Read [`docs/PROJECT_STATE.md`](../../../docs/PROJECT_STATE.md), [`docs/HANDOFF.md`](../../../docs/HANDOFF.md), and [`docs/TASK_BOARD.md`](../../../docs/TASK_BOARD.md), and check `git status` + `gh pr list --state open`.
+2. Read [`docs/PROJECT_STATE.md`](../../../docs/PROJECT_STATE.md), and [`docs/HANDOFF.md`](../../../docs/HANDOFF.md), and check `git status` + `gh pr list --state open`.
 3. Read the **relevant Swift files** under `ios/` (or static pages under `site/`) connected to the topic until you can explain how they work today and what a change would touch. **Never** read, search, or index `legacy-web/`.
 
 **Hard rules from recon:**
@@ -116,14 +116,14 @@ Once the Product Owner picks an approach, state the blast radius plainly (they c
 
 | Size | Scope Shape | Written Design & Split |
 |---|---|---|
-| **A small change** (`1` atomic PR, `<= 450` net Swift LOC) | Single lane (`Account A`, `B`, or `C`), self-contained | Concise `docs/design/YYYY-MM-DD-<topic>.md` covering all sections in 1–3 lines each -> straight to Product Owner approval (no subagent builder check needed) |
-| **A multi-PR wave / project** (`2+` atomic PRs across `Account B -> A -> C`) | Crosses Core + UI + QA, or `> 450` net Swift LOC | Full `docs/design/YYYY-MM-DD-<topic>.md` (+ ADR in [`ios/DECISIONS.md`](../../../ios/DECISIONS.md) if architectural) + PR-by-PR wave breakdown (`<= 450` Swift LOC per PR) + `research` subagent builder check |
+| **A small change** (`1` atomic PR, `<= 450` net Swift LOC) | Single lane (`ui`, `core` or `ops`), self-contained | Concise `docs/design/YYYY-MM-DD-<topic>.md` covering all sections in 1–3 lines each -> straight to Product Owner approval (no subagent builder check needed) |
+| **A multi-PR wave / project** (`2+` atomic PRs across lanes `core -> ui -> ops`) | Crosses Core + UI + QA, or `> 450` net Swift LOC | Full `docs/design/YYYY-MM-DD-<topic>.md` (+ ADR in [`ios/DECISIONS.md`](../../../ios/DECISIONS.md) if architectural) + PR-by-PR wave breakdown (`<= 450` Swift LOC per PR) + `research` subagent builder check |
 
 If scope grows mid-brainstorm or spans independent features, stop, say so plainly, agree on priority order, and brainstorm **one** coherent wave at a time.
 
 ## The Written Design (`docs/design/YYYY-MM-DD-<topic>.md`)
 
-Write a crisp, self-contained specification that a fresh single-goal `Account A`, `B`, or `C` session can execute without guessing or re-asking the Product Owner. Cover:
+Write a crisp, self-contained specification that a fresh single-goal `ui`, `core` or `ops` session can execute without guessing or re-asking the Product Owner. Cover:
 
 - **Intent & 3 a.m. Caregiver Why**
 - **Goals, Non-Goals & Anti-Goals** (referencing the [`premium-ui`](../premium-ui/SKILL.md) Anti-AI checklist for UI work)
@@ -151,9 +151,9 @@ Two exceptions:
 2. An explicitly approved throwaway prototype/spike stays quarantined from `main`; turning spike learnings into production code comes back through this gate.
 
 Once the design doc is approved:
-1. Verify `./scripts/check.sh --base origin/main` and `python3 scripts/check-docs-drift.py --base origin/main` pass (`exit 0`), sync [`docs/HANDOFF.md`](../../../docs/HANDOFF.md) / [`docs/TASK_BOARD.md`](../../../docs/TASK_BOARD.md) / [`docs/PROJECT_STATE.md`](../../../docs/PROJECT_STATE.md), and commit/PR/merge the `docs/design/YYYY-MM-DD-<topic>.md` spec PR (with Product Owner merge approval).
-2. Invoke Mali Ritam's [`kickoff-spec`](../kickoff-spec/SKILL.md) skill (NEVER `superpowers:writing-plans`) to output **one** copy-paste Next-Session Kickoff Prompt targeting the first atomic implementation PR (`Account A`, `B`, or `C`).
-3. Enforce **`1 Goal = Hard Stop`** ([`multi-account-coordination.md`](../../rules/multi-account-coordination.md)): print `✅ MISSION COMPLETE — CLOSE THIS CHAT` and conclude with `ask_question` setting Option 1 to `(Recommended) Done — closing this chat now` so implementation starts in a fresh zero-bloat chat.
+1. Verify `./scripts/check.sh --base origin/main` and `python3 scripts/check-docs-drift.py --base origin/main` pass (`exit 0`), fill the PR body's `## Handoff` section (and [`docs/PROJECT_STATE.md`](../../../docs/PROJECT_STATE.md) if a milestone moved), and commit/PR/merge the `docs/design/YYYY-MM-DD-<topic>.md` spec PR (with Product Owner merge approval).
+2. Invoke Mali Ritam's [`kickoff-spec`](../kickoff-spec/SKILL.md) skill (NEVER `superpowers:writing-plans`) to output **one** copy-paste Next-Session Kickoff Prompt targeting the first atomic implementation PR (lane `ui`, `core` or `ops`).
+3. Enforce **`1 Goal = Hard Stop`** ([`parallel-lanes.md`](../../rules/parallel-lanes.md)): print `✅ MISSION COMPLETE — CLOSE THIS CHAT` and conclude with `ask_question` setting Option 1 to `(Recommended) Done — closing this chat now` so implementation starts in a fresh zero-bloat chat.
 </HARD-GATE>
 
 ## Red Flags

@@ -147,7 +147,8 @@ def _init_temp_release_repo(root: Path) -> None:
     (root / "scripts").mkdir(parents=True)
     shutil.copy2(RELEASE_SH, root / "scripts/release.sh")
     os.chmod(root / "scripts/release.sh", 0o755)
-    shutil.copy2(REPO_ROOT / "scripts/check-docs-drift.py", root / "scripts/check-docs-drift.py")
+    for name in ("check-docs-drift.py", "changelog.py"):
+        shutil.copy2(REPO_ROOT / "scripts" / name, root / "scripts" / name)
 
     (root / "scripts/check.sh").write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
     os.chmod(root / "scripts/check.sh", 0o755)
@@ -157,6 +158,11 @@ def _init_temp_release_repo(root: Path) -> None:
         "# Changelog\n\n## [Unreleased]\n\n### Added\n- Calm bedside note.\n\n## [2.0.0] - 2026-11-22\n- Initial release.\n",
         encoding="utf-8",
     )
+
+    (root / "ios/changelog.d").mkdir()
+    (root / "ios/changelog.d/README.md").write_text("How to add an entry.\n", encoding="utf-8")
+    (root / "ios/changelog.d/night-peek.md").write_text("### Fixed\n- Night peek stays dim.\n\n### Added\n- Second note.\n", encoding="utf-8")
+    (root / "ios/changelog.d/a-first.md").write_text("### Changed\n- Pads are taller.\n", encoding="utf-8")
 
     env = _clean_git_env()
     subprocess.run(["git", "init", "-q"], cwd=root, env=env, check=True)
@@ -180,6 +186,19 @@ def test_release_sh_flow() -> None:
             f"Expected actionable changelog error, got: {uncut.stderr}"
         )
 
+        # 1b. A broken fragment stops the cut and nothing is written or deleted
+        broken = repo / "ios/changelog.d/night-peek.md"
+        good_text, before = broken.read_text(encoding="utf-8"), (repo / "ios/CHANGELOG.md").read_text(encoding="utf-8")
+        broken.write_text("Night peek stays dim.\n", encoding="utf-8")
+        subprocess.run(["git", "commit", "-qam", "broken"], cwd=repo, env=env, check=True)
+        refused = subprocess.run([rel, "--cut-changelog", "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
+        assert refused.returncode != 0 and "night-peek.md line 1" in refused.stderr, f"A broken fragment must stop the cut: {refused}"
+        assert (repo / "ios/CHANGELOG.md").read_text(encoding="utf-8") == before and (repo / "ios/changelog.d/a-first.md").exists()
+        broken.write_text(good_text, encoding="utf-8")
+        dirty = subprocess.run([rel, "--cut-changelog", "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
+        assert dirty.returncode != 0 and "uncommitted" in dirty.stderr, "An uncommitted fragment must stop the cut"
+        subprocess.run(["git", "commit", "-qam", "fixed"], cwd=repo, env=env, check=True)
+
         # 2. --cut-changelog cuts [Unreleased] into dated beta section while keeping ## [Unreleased]
         cut = subprocess.run([rel, "--cut-changelog", "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
         assert cut.returncode == 0, f"--cut-changelog failed: {cut.stdout}\n{cut.stderr}"
@@ -190,14 +209,20 @@ def test_release_sh_flow() -> None:
         assert changelog.index("## [Unreleased]") < changelog.index(f"## [1.0.0-beta.1] - {today}"), (
             "## [Unreleased] must remain above the cut release section"
         )
-        assert "- Calm bedside note." in changelog.split(f"## [1.0.0-beta.1] - {today}", 1)[1]
+        released = changelog.split(f"## [1.0.0-beta.1] - {today}", 1)[1].split("## [2.0.0]", 1)
+        assert released[0] == (
+            "\n\n### Added\n\n- Calm bedside note.\n- Second note.\n\n### Changed\n\n- Pads are taller.\n\n"
+            "### Fixed\n\n- Night peek stays dim.\n\n"
+        ), f"Every fragment must land in its section, once: {released[0]!r}"
+        assert released[1] == " - 2026-11-22\n- Initial release.\n", "Released sections must stay untouched"
+        assert sorted(p.name for p in (repo / "ios/changelog.d").iterdir()) == ["README.md"], "Folded fragments must be deleted"
 
         # 3. Second --cut-changelog on empty [Unreleased] / existing version must fail
         cut2 = subprocess.run([rel, "--cut-changelog", "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
         assert cut2.returncode != 0, "Duplicate --cut-changelog should fail"
 
         # 4. Commit cut changelog, then release.sh creates annotated tag
-        subprocess.run(["git", "add", "ios/CHANGELOG.md"], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "add", "-A", "ios"], cwd=repo, env=env, check=True)
         subprocess.run(["git", "commit", "-q", "-m", "chore: cut 1.0.0-beta.1 changelog"], cwd=repo, env=env, check=True)
         tagged = subprocess.run([rel, "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
         assert tagged.returncode == 0, f"release.sh tagging failed: {tagged.stdout}\n{tagged.stderr}"
@@ -240,6 +265,7 @@ def test_check_sh_empty_swift_bash32() -> None:
             "scripts/hooks/test-hooks.py",
             "scripts/ci/test-release-tools.py",
             "scripts/ci/test-fast-lane.py",
+            "scripts/ci/test-lanes.py",
             "scripts/ci/risk_tier.py",
             "scripts/check-site.py",
         ):

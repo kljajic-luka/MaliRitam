@@ -132,7 +132,7 @@ Umesto razbacanih fajlova, za vođenje projekta pratiš samo ove aktivne dokumen
 
 ### Aktivni dokumenti (ono što stvarno otvaraš)
 1. **`GLAVNI_KOMPAS.md`** *(ovaj fajl)* — Tvoje jedino glavno mesto: gde smo danas, šta radimo ove nedelje i plan od 8 nedelja.
-2. **[Tabla aktivnih zadataka (`TASK_BOARD.md`)](../docs/TASK_BOARD.md)** — Pregled aktivnih i nedavno spojenih PR-ova (`#1–#48+` spojeni), zaključanih fajlova i sledećeg pojedinačnog zadatka (`CRAFT-001`–`CRAFT-005`).
+2. **[Otvoreni PR-ovi na GitHub-u](https://github.com/kljajic-luka/MaliRitam/pulls)** — Šta se trenutno radi. Oznaka `lane:ui`, `lane:core` ili `lane:ops` kaže u kom delu, a odeljak `Handoff` u svakom PR-u šta je urađeno i šta sledi. Najviše tri posla idu istovremeno.
 3. **[Odluke osnivača (`FOUNDER_DECISIONS.md`)](../docs/FOUNDER_DECISIONS.md)** — Sažetak ljudskih odluka pre Apple prodavnice (plaćeni Apple Developer nalog, kategorija, uzrast `9+`, Francuska ANSSI, odbacivanje eksternih SDK-ova za analitiku/mejl/table, `ADR-025` taktilne finese v4 pre Build #1, polirane 6.9" slike pre `v1.0`, Balkan-first `v1.0` -> SAD/UK/EU/CH `v1.1`, pravni i poreski okvir).
 4. **[GITHUB_STANDARD.md](GITHUB_STANDARD.md)** — Kratak vodič za čisto čuvanje verzija, prijave grešaka, utiske mama i besplatne GitHub provere.
 5. **[QA_DEVICE_RUNBOOK.md](QA_DEVICE_RUNBOOK.md)** — Korak-po-korak vodič za lični test na tvom iPhone-u u mračnoj sobi (Faza 1).

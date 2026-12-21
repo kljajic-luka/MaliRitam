@@ -495,6 +495,7 @@ def test_workflow_contracts() -> None:
     assert 'branches: ["main"]' in watch and "runs-on: [self-hosted, macOS, maliritam]" in watch
     assert "pull_request" not in watch, "Main watch holds a write token: it must never run for a PR"
     assert "run: /bin/bash ./scripts/ci/main_watch.sh" in watch, "Apple's bash keeps the write token out of `ps`"
+    assert "shell: /bin/bash -e {0}" in watch, "The step's own shell holds the token too"
     assert "concurrency:" not in watch, "Every merge is checked on its own, so none may be cancelled"
 
 

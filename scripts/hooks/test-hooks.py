@@ -265,16 +265,43 @@ def test_stop_hook() -> int:
         res = run_hook(STOP, json.dumps({"conversationId": "conv-clean"}), {**base_env, "MALI_RITAM_TEST_CHANGED_FILES": ""})
         assert res["decision"] == "allow", f"Expected allow on clean tree, got {res}"
 
-        # 2. iOS Swift changed without HANDOFF -> continue twice, then cap to allow on 3rd (snake_case id too)
-        stale_env = {**base_env, "MALI_RITAM_TEST_CHANGED_FILES": "ios/LittleRhythmApp/Views/HomeView.swift\n"}
+        # 2. iOS Swift changed without a hand-off in the PR body -> continue twice, then cap to allow on 3rd (snake_case id too)
+        stale_env = {**base_env, "MALI_RITAM_TEST_CHANGED_FILES": "ios/LittleRhythmApp/Views/HomeView.swift\n", "MALI_RITAM_TEST_PR_BODY": ""}
         r1 = run_hook(STOP, json.dumps({"conversation_id": "conv-stale"}), stale_env)
         r2 = run_hook(STOP, json.dumps({"conversation_id": "conv-stale"}), stale_env)
         r3 = run_hook(STOP, json.dumps({"conversation_id": "conv-stale"}), stale_env)
         assert (r1["decision"], r2["decision"], r3["decision"]) == ("continue", "continue", "allow")
 
-        # 3. iOS Swift changed WITH HANDOFF updated -> allow
-        synced_env = {**base_env, "MALI_RITAM_TEST_CHANGED_FILES": "ios/LittleRhythmApp/Views/HomeView.swift\ndocs/HANDOFF.md\n"}
-        assert run_hook(STOP, json.dumps({"conversationId": "conv-synced"}), synced_env)["decision"] == "allow"
+        # 3. A filled '## Handoff' section -> allow; the untouched template, an empty one or words elsewhere do not count
+        template = (REPO_ROOT / ".github/PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
+        filled = "## Summary\r\nx\r\n## Handoff\r\n- **State:** abc1234 verified\r\n## Visual\r\n"
+        for number, (body, expected) in enumerate([
+            (filled, "allow"),
+            ("## Handoff\nNothing open.", "allow"),
+            (template, "continue"),
+            ("## Handoff\n\n## Visual\nVerified in Day.", "continue"),
+            ("## Summary\nThe Handoff is in chat.", "continue"),
+        ]):
+            res = run_hook(STOP, json.dumps({"conversationId": f"conv-body-{number}"}), {**stale_env, "MALI_RITAM_TEST_PR_BODY": body})
+            assert res["decision"] == expected, f"PR body {number}: expected {expected}, got {res}"
+
+        # 3b. A changed docs/HANDOFF.md no longer counts as a hand-off
+        doc_env = {**stale_env, "MALI_RITAM_TEST_CHANGED_FILES": "ios/LittleRhythmApp/Views/HomeView.swift\ndocs/HANDOFF.md\n"}
+        assert run_hook(STOP, json.dumps({"conversationId": "conv-doc"}), doc_env)["decision"] == "continue"
+
+        # 3c. Asking GitHub: a branch without a PR nudges, a gh that fails for another reason never blocks the stop
+        stub = Path(tmpdir) / "gh"
+        live_env = {key: value for key, value in stale_env.items() if key != "MALI_RITAM_TEST_PR_BODY"}
+        live_env["PATH"] = f"{tmpdir}:{os.environ['PATH']}"
+        for name, script, expected in [
+            ("no-pr", "echo 'no pull requests found for branch \"x\"' >&2; exit 1", "continue"),
+            ("offline", "echo 'error connecting to api.github.com' >&2; exit 1", "allow"),
+            ("written", "printf '## Handoff\\n- **State:** done\\n'", "allow"),
+        ]:
+            stub.write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
+            stub.chmod(0o755)
+            res = run_hook(STOP, json.dumps({"conversationId": f"conv-gh-{name}"}), live_env)
+            assert res["decision"] == expected, f"gh {name}: expected {expected}, got {res}"
 
         # 4. Error stop -> allow immediately without nudging
         assert run_hook(STOP, json.dumps({"conversationId": "conv-err", "stopReason": "error"}), stale_env)["decision"] == "allow"
@@ -285,22 +312,22 @@ def test_stop_hook() -> int:
         persisted = json.loads(Path(state_file).read_text(encoding="utf-8"))
         assert "000-newest" in persisted and len(persisted) == 100
 
-        # 6. Committed branch diff with clean working tree catches missing HANDOFF update
+        # 6. Committed branch diff with clean working tree catches a missing hand-off
         assert run_hook(
             STOP,
             json.dumps({"conversationId": "conv-committed-stale"}),
-            {**base_env, "MALI_RITAM_TEST_CHANGED_FILES": "", "MALI_RITAM_TEST_COMMITTED_FILES": "ios/LittleRhythmApp/Views/FeedbackSheet.swift\n"},
+            {**stale_env, "MALI_RITAM_TEST_CHANGED_FILES": "", "MALI_RITAM_TEST_COMMITTED_FILES": "ios/LittleRhythmApp/Views/FeedbackSheet.swift\n"},
         )["decision"] == "continue"
         assert run_hook(
             STOP,
             json.dumps({"conversationId": "conv-committed-synced"}),
-            {**base_env, "MALI_RITAM_TEST_CHANGED_FILES": "", "MALI_RITAM_TEST_COMMITTED_FILES": "ios/LittleRhythmApp/Views/FeedbackSheet.swift\ndocs/HANDOFF.md\n"},
+            {**stale_env, "MALI_RITAM_TEST_PR_BODY": filled, "MALI_RITAM_TEST_CHANGED_FILES": "", "MALI_RITAM_TEST_COMMITTED_FILES": "ios/LittleRhythmApp/Views/FeedbackSheet.swift\n"},
         )["decision"] == "allow"
 
         # 7. Claude Code session_id payload triggers Stop nudge on stale iOS changes
         assert run_hook(STOP, json.dumps({"session_id": "claude-session-1"}), stale_env)["decision"] == "continue"
 
-    return 8
+    return 16
 
 
 def test_quiet_check_failure_propagation() -> int:

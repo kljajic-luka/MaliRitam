@@ -1,6 +1,6 @@
 # Next-Generation 3 a.m. Forgiveness, Maternal Mental-Load Relief, Ambient iOS Craft & Heirloom Lifecycle Blueprint (`ADR-026`)
 
-> **Normative Contract:** [`ios/DECISIONS.md`](../../ios/DECISIONS.md) (`ADR-026`) · **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md) (Row 10) · **Post-`v1.0` Specs:** [`ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`](../../ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md) · **Live Board:** [`docs/TASK_BOARD.md`](../TASK_BOARD.md)
+> **Normative Contract:** [`ios/DECISIONS.md`](../../ios/DECISIONS.md) (`ADR-026`) · **Founder Calls:** [`docs/FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md) (Row 10) · **Post-`v1.0` Specs:** [`ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md`](../../ios/docs/08-POST-V1-PRODUCT-ROADMAP-AND-SPECS.md)
 
 - **Date Locked:** `2026-11-26`
 - **Status:** Chapter 1 (`CRAFT-006`..`009`) **MERGED (`#58`)** · Chapters 2–4 Active (`ADR-026`, `Founder Decision #10` — Builder-Checked `7/7` edge cases resolved; **harmonized with `ADR-027`** [`2026-11-27-wow-effect-and-versioning-spec.md`](2026-11-27-wow-effect-and-versioning-spec.md), which ships `FEAT-110-BABINE` early inside Build #1 `WOW-003` and replaces `v1.3.0` `FEAT-130-SOFT-RIBBON` with `v1.1.0` `FEAT-110-GROWTH-RINGS`)

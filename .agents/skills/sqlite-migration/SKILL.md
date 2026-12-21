@@ -19,5 +19,5 @@ Follow this checklist whenever changing SQLite tables, columns, indexes, or `PRA
    - Assert lossless data preservation, updated `PRAGMA user_version`, and `PRAGMA integrity_check == "ok"`.
    - Update `JSONBackupCodec` schema version guards so older app versions refuse newer backups gracefully rather than corrupting data.
 4. **Documentation & Verification:**
-   - Append a numbered ADR in `ios/DECISIONS.md` and update `ios/CHANGELOG.md` (`[Unreleased]`) and `docs/HANDOFF.md`.
+   - Append a numbered ADR in `ios/DECISIONS.md` and add a file in `ios/changelog.d/` if parents or release readiness are affected. Put the hand-off in the PR body (`## Handoff`).
    - Run `swift test --package-path ios/LittleRhythmCore` and `swift run --package-path ios/LittleRhythmCore LittleRhythmCoreCLIHarness` on macOS (or label `BLOCKED (needs Mac/device)` on Linux).

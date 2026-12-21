@@ -9,7 +9,7 @@ Use this skill on every SwiftUI design, animation, haptic, typography, color, ic
 ## 1. When to Use
 
 - Building or refactoring any SwiftUI screen, sheet, chart, tab transition, empty/loading state, or mascot component under `ios/LittleRhythmApp/`.
-- Reviewing an Account A UI PR as Account C (pair with `/independent-review` and `/swiftui-pro`).
+- Reviewing a `ui` lane PR (pair with `/independent-review` and `/swiftui-pro`).
 - Writing a UI Kickoff Spec or Motion Spec table for a PR body.
 
 ## 2. Source of Truth
@@ -75,7 +75,7 @@ Include this exact table in every PR that adds or changes animation or haptics (
 
 ## 6. Review Rubric (Score `1–5` Per Dimension)
 
-Account C reviewers score every UI PR across all **8** dimensions (`>= 4/5` required to approve; any `<= 2/5` or broken invariant blocks merge — detailed anchors in [`references/motion-spec-and-review-rubric.md`](references/motion-spec-and-review-rubric.md)):
+Independent reviewers score every UI PR across all **8** dimensions (`>= 4/5` required to approve; any `<= 2/5` or broken invariant blocks merge — detailed anchors in [`references/motion-spec-and-review-rubric.md`](references/motion-spec-and-review-rubric.md)):
 
 1. **Motion** (exact `ADR-024` tokens, numbered sub-steps, `bounce <= 0.35`, Night Calm, explicit `.animation(_:value:)`, zero 2-tap delay)
 2. **Haptics** (`NurseryHaptics` / `.sensoryFeedback` routed through the single `"Taktilni odziv"` toggle wrapper; post-commit only; zero scroll/tick/idle haptics)

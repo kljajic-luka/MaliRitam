@@ -8,7 +8,7 @@ Native, local-first, privacy-first iOS baby care and daily rhythm tracker built 
 ## Repository Layout
 
 - `ios/` — Native iOS application (`LittleRhythmApp`), core package (`LittleRhythmCore`), Home/Lock Screen widgets (`LittleRhythmWidgets`), UI/accessibility tests (`LittleRhythmUITests`), and compliance/architecture docs.
-- `docs/` — Living project state, cross-account coordination, founder decisions, design specs, plans, research, and tech debt (`PROJECT_STATE.md`, `HANDOFF.md`, `TASK_BOARD.md`, `FOUNDER_DECISIONS.md`, `AUDIT_BASELINE.md`, `TECH_DEBT.md`, `design/`, `plans/`, `research/`).
+- `docs/` — Living project state, founder decisions, design specs, plans, research, and tech debt (`PROJECT_STATE.md`, `HANDOFF.md`, `FOUNDER_DECISIONS.md`, `AUDIT_BASELINE.md`, `TECH_DEBT.md`, `design/`, `plans/`, `research/`).
 - `.agents/` — Scoped Antigravity rules (`.agents/rules/`), Agent Skills (`.agents/skills/`), and deterministic hooks (`.agents/hooks.json`).
 - `scripts/` — Deterministic local guard hooks and verification scripts.
 - `legacy-web/` — **Quarantined, frozen archive** of the earlier Next.js prototype (read-only reference; excluded from iOS development, AI indexing, and CI).

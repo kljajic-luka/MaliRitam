@@ -1,6 +1,6 @@
 # Little Rhythm / Mali Ritam — iOS Architecture (v2 Baseline)
 
-> **Canonical Specification:** This overview summarizes the approved **v2 full-companion architecture**. For full DDL, lossless `v1 -> v2` migration steps, backup/restore cryptography, and Legacy Web importer rules, see [docs/README.md](docs/README.md) and [docs/02-ARCHITECTURE-AND-DATA-CONTRACT.md](docs/02-ARCHITECTURE-AND-DATA-CONTRACT.md). For current agent workflow and ownership, see [`AGENTS.md`](../AGENTS.md) and the [account coordination rules](../.agents/rules/multi-account-coordination.md).
+> **Canonical Specification:** This overview summarizes the approved **v2 full-companion architecture**. For full DDL, lossless `v1 -> v2` migration steps, backup/restore cryptography, and Legacy Web importer rules, see [docs/README.md](docs/README.md) and [docs/02-ARCHITECTURE-AND-DATA-CONTRACT.md](docs/02-ARCHITECTURE-AND-DATA-CONTRACT.md). For current agent workflow and ownership, see [`AGENTS.md`](../AGENTS.md) and the [account coordination rules](../.agents/rules/parallel-lanes.md).
 
 ## 1. Module Layout & Naming Strategy
 

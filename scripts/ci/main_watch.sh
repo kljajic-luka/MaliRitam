@@ -92,7 +92,7 @@ for commit in $(git rev-list --first-parent "$BEFORE..$AFTER"); do
   fi
 done
 # No PR exists for this branch (checked above), so a leftover from a run that died before `gh pr create` is replaced.
-git -C "$WORK/revert" commit --quiet --amend -m "$REVERT_TITLE $SHORT" -m "Reverts: $SUBJECT" -m "Account: C"
+git -C "$WORK/revert" commit --quiet --amend -m "$REVERT_TITLE $SHORT" -m "Reverts: $SUBJECT" -m "Lane: ops"
 if ! git -C "$WORK/revert" -c credential.helper= -c credential.helper='!gh auth git-credential' \
   push --quiet --force "https://github.com/$SLUG.git" "HEAD:refs/heads/$BRANCH"; then
   say "Main watch: RED at \`$SHORT\` ($(paste -sd ',' "$WORK/second.failed")). The revert could not be pushed (the job token may not change .github/workflows). Revert this merge by hand."

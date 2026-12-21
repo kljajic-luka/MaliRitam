@@ -1,6 +1,6 @@
 # 06 — Multi-Agent Execution Playbook & Coordinator Kickoff Prompt
 
-> **Superseded.** Follow [`AGENTS.md`](../../AGENTS.md), the [account coordination rules](../../.agents/rules/multi-account-coordination.md), and the [Build #1 session plan](../../docs/plans/2026-11-29-build1-premium-redesign-sessions.md). The workstream assignments, local Mac commands, and coordinator prompt below are historical.
+> **Superseded.** Follow [`AGENTS.md`](../../AGENTS.md), the [lane rules](../../.agents/rules/parallel-lanes.md), and the [Build #1 session plan](../../docs/plans/2026-11-29-build1-premium-redesign-sessions.md). The workstream assignments, local Mac commands, and coordinator prompt below are historical.
 
 <details>
 <summary>Historical v2 implementation plan</summary>
