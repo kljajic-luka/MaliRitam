@@ -2,7 +2,7 @@
 
 > **Status:** Decided by the Product Owner on `2026-12-21` (`FD #32`, [`ADR-043`](../../ios/DECISIONS.md)). Items marked **Pending** are not approved: the app keeps today's behavior until the Product Owner decides.
 > **What this is:** the bridge between the six chosen First Light browser studies and the real app. It records what was decided, what still differs, and which session owns each difference. It changes no app code and is **not a visual PASS** for the app.
-> **Baseline:** app views from commit `95e3e9a6ffc399f28384c441f7e7f42f0af5621d` (one-tap bedside Home PR 4, not yet on `main`), iPhone 17e Simulator, iOS 27.2, `2026-12-21`.
+> **Baseline:** app views from commit `95e3e9a6ffc399f28384c441f7e7f42f0af5621d` (one-tap bedside Home PR 4 before its last fix; checked against the merged version `7f6e1f0`, see §8), iPhone 17e Simulator, iOS 27.2, `2026-12-21`.
 > **Session names:** First Light sessions carry the prefix `FL-` here, because `FD #28` already uses `M1` to `M6` for the hedgehog PRs.
 
 ## 1. What the Product Owner decided (never re-ask)
@@ -120,7 +120,7 @@ Nothing here is approved. The owner asks the Product Owner before building, with
 | Q12 | Zapisi: single day with arrows or continuous days? Care row? Row layout? Order at the same minute? | Keep older days reachable by scrolling, keep the care row and today's rows, and use the History brief's rule for equal times: the touched category first, then a fixed order by entry | FL-Z1, FL-Z2 | Unchanged |
 | Q13 | Ritam: the study turns the night dial so 18 is on top | Keep midnight on top, so the clock always reads the same way | FL-R1 | 00 on top |
 | Q14 | Weekly facts as numbers or a sentence? | Numbers, with the counts always shown | FL-R2 | Sentence and rings |
-| Q15 | Which release carries First Light, and when does it open? | After PR 4 merges, its audit is done and `1.0.0-beta.2` is protected by a tag | Every code session | No First Light code starts |
+| Q15 | Which release carries First Light, and when does it open? | PR 4 is merged. Proposed: after its read-only audit is done and `1.0.0-beta.2` is protected by a tag | Every code session | No First Light code starts |
 | Q16 | Words on the first screen: title, hint and import link | The study's `Prvi zapis` / `Your first entry`, with the privacy line under it, which already says that no account is needed. Drop the hint. Keep `CSV` in the import link so parents know which file works. | FL-F1 | Today's empty card and Welcome |
 | Q17 | Ritam: arrows, share button, clock title, night, day and longest line | Add both pairs of arrows. Keep sharing and the night, day and longest line. Drop the title. | FL-R1 | Unchanged |
 | Q18 | Night Home: how do a pressed pad, the tray, the pill and a tap on the hedgehog respond? | From the Low Light brief: no press bounce and no extra mascot cue, so a pressed pad only changes color and a tap on the hedgehog does nothing. Our addition: the tray and pill fade in without sliding. **Clash:** the Product Owner confirmed today's timings in `FD #30` D12 ("Feels right; keep these timings"), so this would change them at night only. | FL-N1 | Night Calm motion (bedside spec §4); a tap on the hedgehog gives one soft purr haptic and a slower breath |
@@ -181,4 +181,4 @@ Limits:
 - The confirmation pills in BL1 ("After one tap on the bottle") and BL3 came from test records, not from a real tap. The pad's one-second check shows in the BL3 still and not in the BL1 still.
 - Two pairs do not have fully equal records: the BL1 tray has no known last side, and the BL3 return study has one entry while the app has a full day.
 - The BL4 two-timer stills were taken at an app clock of 03:02 instead of 03:08, because live timers need the real clock. Their status bar shows the Mac's time.
-- If PR 4 changes what these screens show before it merges, the affected sheet is retaken.
+- PR 4 merged as `7f6e1f0` after these captures. Between `95e3e9a` and that commit the app code changed only how long a timer-start pill lives (`AppStore+BedsidePill.swift`, `AppStore.swift`, `RootView.swift`, `BedsideMoment.swift`). No sheet shows a timer-start pill and no layout, copy, color or art changed, so nothing was retaken and the checksums stand.
