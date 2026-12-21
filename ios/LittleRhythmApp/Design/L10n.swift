@@ -146,7 +146,7 @@ public struct L10n: Sendable {
 
     // MARK: - Home & Active Timers
 
-    public var homeDanasTitle: String { pick("Danas", "Today") }
+    public var homeDanasTitle: String { pick("Danas ukratko", "Today so far") }
     public var homeDanasLastFeedPrefix: String { pick("Poslednje hranjenje", "Last feed") }
     public var homeDanasBottleLabel: String { pick("Flašica", "Bottle") }
     public var homeDanasSleepActive: String { pick("U toku", "In progress") }
