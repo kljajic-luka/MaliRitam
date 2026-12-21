@@ -172,6 +172,10 @@ public protocol EventRepository: Sendable {
 
     func discardActiveFeedDraft(at now: Date) async throws -> BabyEvent?
     func discardActiveSleepDraft(at now: Date) async throws -> BabyEvent?
+
+    /// Discards the running timer only if it is still `draftId`; returns whether it did.
+    func discardActiveSleepDraft(ifId draftId: UUID, at now: Date) async throws -> Bool
+    func discardActiveFeedDraft(ifId draftId: UUID, at now: Date) async throws -> Bool
 }
 
 extension EventRepository {

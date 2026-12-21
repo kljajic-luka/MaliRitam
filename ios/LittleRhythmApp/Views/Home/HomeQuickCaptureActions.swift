@@ -12,6 +12,8 @@ struct HomeQuickCaptureActions: View {
     var formulaBottleCaption: String?
     /// The pad whose tray is open keeps its pressed look.
     var openPad: BedsidePad?
+    /// The pad whose entry was just saved shows a soft check for a second (spec §4).
+    var checkedPad: BedsidePad?
     var showFeedPadHint: Bool = false
     let l10n: L10n
     let palette: NurseryPalette
@@ -45,6 +47,7 @@ struct HomeQuickCaptureActions: View {
             }
             .animation(selectMotion.animation, value: showFeedPadHint)
             .animation(selectMotion.animation, value: openPad)
+            .animation(selectMotion.animation, value: checkedPad)
             .animation(selectMotion.animation, value: hasActiveFeed)
             .animation(selectMotion.animation, value: hasActiveSleep)
             .padding(.horizontal, NotebookSpacing.screenInset).padding(.vertical, NotebookSpacing.xs)
@@ -97,7 +100,7 @@ struct HomeQuickCaptureActions: View {
         } label: {
             HomeLogPadLabel(
                 icon: face.icon, title: face.title, caption: face.caption, tokens: tokens, palette: palette,
-                stacked: stacked, isOpen: isOpen
+                stacked: stacked, isOpen: isOpen, isChecked: checkedPad == pad
             )
             .scaleEffect(isOpen ? press.scaleOnPress : 1).opacity(isOpen ? press.opacityOnPress : 1)
         }
@@ -129,6 +132,9 @@ private struct HomeLogPadLabel: View {
     let palette: NurseryPalette
     let stacked: Bool
     let isOpen: Bool
+    let isChecked: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
@@ -173,8 +179,17 @@ private struct HomeLogPadLabel: View {
         }
     }
 
+    /// The check lies over the icon, so the label never moves.
     private var iconView: some View {
-        Image(systemName: icon).font(.title3.weight(.semibold)).symbolRenderingMode(.hierarchical)
+        glyph(icon).opacity(isChecked ? 0 : 1).overlay {
+            if isChecked {
+                glyph("checkmark").transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.84)))
+            }
+        }
+    }
+
+    private func glyph(_ name: String) -> some View {
+        Image(systemName: name).font(.title3.weight(.semibold)).symbolRenderingMode(.hierarchical)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge).foregroundStyle(tokens.ink).accessibilityHidden(true)
     }
 }

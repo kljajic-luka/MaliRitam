@@ -199,7 +199,7 @@ public struct MascotView: View {
         case .witness:
             guard !conditions.isPaused else { return false }
             driver?.witness(conditions: conditions)
-            startReaction(seconds: MascotDirector.witnessSeconds)
+            startReaction(seconds: BedsideMoment.witnessDelaySeconds + MascotDirector.witnessSeconds)
         case .wave:
             guard !conditions.isNightCalm, !conditions.isPaused else { return false }
             isWaving = true

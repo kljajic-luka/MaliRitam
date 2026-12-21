@@ -25,6 +25,7 @@ struct HomeNightShowAllLink: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(l10n.homeNightLinkValue(isRevealed: isRevealed))
         .accessibilityIdentifier("home.night.showAll")
     }
 }

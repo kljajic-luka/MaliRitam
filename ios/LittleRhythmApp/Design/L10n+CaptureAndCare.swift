@@ -137,30 +137,6 @@ extension L10n {
     public var undoBannerText: String { undoDeletedBannerText }
     public var undoAction: String { undoDeletedAction }
 
-    public func undoBannerTitle(for state: UndoBannerState) -> String {
-        switch state {
-        case .created(let event):
-            return event.kind == .feed ? undoFeedCreatedBannerText : undoCreatedBannerText
-        case .careCreated:
-            return undoCreatedBannerText
-        case .deleted:
-            return undoDeletedBannerText
-        case .careDeleted:
-            return careDeletedBannerText
-        case .sleepTimerDiscarded, .feedTimerDiscarded:
-            return undoTimerDiscardedBannerText
-        }
-    }
-
-    public func undoBannerActionTitle(for state: UndoBannerState) -> String {
-        switch state {
-        case .created, .careCreated:
-            return undoCreatedAction
-        case .deleted, .careDeleted, .sleepTimerDiscarded, .feedTimerDiscarded:
-            return undoDeletedAction
-        }
-    }
-
     // MARK: - Capture & Edit
 
     public var recordNowAction: String { pick("Zabeleži sada", "Record now") }
@@ -333,18 +309,6 @@ extension L10n {
         case .right: return pick("Poslednja: Desna", "Last: Right")
         case .both: return nil
         }
-    }
-
-    public func homeStartNursingTimerMenuAction(side: BreastSide) -> String {
-        switch side {
-        case .left: return pick("Pokreni tajmer dojenja · Leva", "Start nursing timer · Left")
-        case .right: return pick("Pokreni tajmer dojenja · Desna", "Start nursing timer · Right")
-        case .both: return pick("Pokreni tajmer dojenja", "Start nursing timer")
-        }
-    }
-
-    public var homeStartSleepTimerMenuAction: String {
-        pick("Pokreni tajmer spavanja", "Start sleep timer")
     }
 
     public func feedAnchorQualifier(_ anchor: FeedTimestampAnchor) -> String {

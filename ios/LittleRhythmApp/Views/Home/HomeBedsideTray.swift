@@ -17,6 +17,7 @@ struct HomeBedsidePadDock: View {
     @ScaledMetric(relativeTo: .headline) private var choiceLineHeight: CGFloat = 22
     @ScaledMetric(relativeTo: .caption) private var captionLineHeight: CGFloat = 16
     @State private var trayHeight: CGFloat = 0
+    @State private var commitCheck = HomeBedsideCommitCheck()
 
     private var motion: HomeBedsideTrayMotion { .resolve(reduceMotion: reduceMotion, clock: store.clock) }
 
@@ -24,15 +25,18 @@ struct HomeBedsidePadDock: View {
         let open = controller.openTray
         HomeQuickCaptureActions(
             hasActiveSleep: store.home.activeSleep != nil, hasActiveFeed: store.home.activeFeed != nil,
-            formulaBottleCaption: formulaBottleCaption, openPad: open?.pad, showFeedPadHint: showFeedPadHint,
-            l10n: store.l10n, palette: palette,
+            formulaBottleCaption: formulaBottleCaption, openPad: open?.pad, checkedPad: commitCheck.pad,
+            showFeedPadHint: showFeedPadHint, l10n: store.l10n, palette: palette,
             onTapPad: {
+                commitCheck.cancelPending()
                 controller.tap($0, store: store, motion: motion, trayFits: trayFits, openSheet: onOpenCapture)
             },
             onHoldPad: { controller.hold($0, store: store, motion: motion, openSheet: onOpenCapture) },
             onAllOptions: { controller.openAllOptions($0, store: store, motion: motion, openSheet: onOpenCapture) },
             onDismissFeedPadHint: { Task { await store.markFeedPadHintSeen() } }
         )
+        .onChange(of: store.undoBanner) { _, banner in commitCheck.follow(banner) }
+        .onDisappear { commitCheck.follow(nil) }
         .overlay(alignment: .top) {
             // A zero-height anchor on the pads' top edge: the tray hangs above it, never over the pads.
             Color.clear.frame(height: 0).overlay(alignment: .bottom) {

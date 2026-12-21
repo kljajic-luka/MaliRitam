@@ -101,7 +101,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         waitUntilAbsent(dirtyButton)
 
         XCTAssertTrue(elementContaining(in: app, text: "Prljava pelena").waitForExistence(timeout: 5))
-        XCTAssertTrue(elementContaining(in: app, text: "Sačuvano").waitForExistence(timeout: 5))
+        XCTAssertTrue(elementContaining(in: app, text: "Pelena, prljava").waitForExistence(timeout: 5))
     }
 
     private func verifyLiveBreastfeedingAndSleepTimers(in app: XCUIApplication) {
@@ -121,7 +121,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         waitUntilEnabled(saveNursingHomeButton)
         tapScrollingIfNeeded(saveNursingHomeButton, in: app)
 
-        XCTAssertTrue(elementContaining(in: app, text: "Hranjenje je sačuvano").waitForExistence(timeout: 5))
+        XCTAssertTrue(elementContaining(in: app, text: "Hranjenje, manje od minuta").waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "Dojenje").waitForExistence(timeout: 5))
 
         let sleepAction = app.buttons["home.action.sleep"]
@@ -311,7 +311,7 @@ extension LittleRhythmAppUITests {
         let stopSleepButton = app.buttons["home.timer.sleep.stop"]
         XCTAssertTrue(stopSleepButton.waitForExistence(timeout: 5))
         tapScrollingIfNeeded(stopSleepButton, in: app)
-        let savedText = app.staticTexts["Sačuvano"]
+        let savedText = app.staticTexts["San, manje od minuta"]
         XCTAssertTrue(savedText.waitForExistence(timeout: 5))
         waitUntilAbsent(savedText, timeout: 6)
     }

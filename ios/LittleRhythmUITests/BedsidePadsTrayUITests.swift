@@ -26,7 +26,7 @@ final class BedsidePadsTrayUITests: XCTestCase {
 
         feed.tap()
         feed.tap()
-        XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Flašica, 90 ml"].waitForExistence(timeout: 5))
         XCTAssertFalse(element(app, "home.tray.feed").exists, "formula never opens a tray")
         XCTAssertEqual(danasCount(app, prefix: "hranjenj"), 1, "double tap saves one bottle")
         attach(app, "FL_H3_1 formula saved · sr")
@@ -56,13 +56,14 @@ final class BedsidePadsTrayUITests: XCTestCase {
 
         left.tap()
         XCTAssertTrue(waitForLabel(feed, "Završi podoj"))
-        XCTAssertFalse(app.staticTexts["Hranjenje je sačuvano"].exists, "starting a timer saves no entry")
+        XCTAssertTrue(app.staticTexts["Dojenje, leva"].waitForExistence(timeout: 5), "the start names its side")
+        XCTAssertNil(danasCount(app, prefix: "hranjenj"), "starting a timer saves no entry")
         XCTAssertEqual(app.buttons["home.action.sleep"].label, "Spavanje", "nursing leaves the sleep pad alone")
         attach(app, "FL_H3_1 Završi podoj · sr")
 
         Thread.sleep(forTimeInterval: 1.1)
         feed.tap()
-        XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hranjenje, manje od minuta"].waitForExistence(timeout: 5))
         XCTAssertTrue(waitForLabel(feed, "Hranjenje"))
 
         Thread.sleep(forTimeInterval: 1.1)
@@ -89,8 +90,9 @@ final class BedsidePadsTrayUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.tray.feed.left"].exists && app.buttons["home.tray.feed.right"].exists)
         XCTAssertTrue(bottle.label.hasPrefix("Flašica · "), bottle.label)
         attach(app, "FL_H3_1 combo tray Day · sr")
+        let savedLabel = bottle.label.replacingOccurrences(of: " · ", with: ", ")
         bottle.tap()
-        XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[savedLabel].waitForExistence(timeout: 5), "the pill names the tray's amount")
         XCTAssertTrue(waitForAbsence(bottle))
         XCTAssertEqual(danasCount(app, prefix: "hranjenj") ?? 0, feedsBefore + 1)
         XCTAssertEqual(danasCount(app, prefix: "mokr") ?? 0, wetBefore, "a feed never touches the nappy count")
@@ -107,7 +109,8 @@ final class BedsidePadsTrayUITests: XCTestCase {
         XCTAssertEqual(sleep.label, "Završi san", "a sloppy second tap starts the sleep once and never ends it")
         sleep.tap()
         XCTAssertTrue(waitForLabel(sleep, "Spavanje"))
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5), "one tap ended and saved the sleep")
+        XCTAssertTrue(
+            app.staticTexts["San, manje od minuta"].waitForExistence(timeout: 5), "one tap ended and saved the sleep")
     }
 
     // MARK: - FL_H3_2 Dismissal saves nothing
@@ -168,7 +171,7 @@ final class BedsidePadsTrayUITests: XCTestCase {
 
         openTray(app, "diaper")
         app.buttons["home.tray.diaper.wet"].doubleTap()
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Pelena, mokra"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["home.action.feed"].isSelected)
         XCTAssertFalse(app.buttons["Otkaži"].exists, "the second tap opened no sheet behind the tray")
         XCTAssertEqual(danasCount(app, prefix: "mokr"), wetBefore.map { $0 + 1 }, "one wet nappy saved")

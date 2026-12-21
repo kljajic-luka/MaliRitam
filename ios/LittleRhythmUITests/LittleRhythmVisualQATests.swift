@@ -91,8 +91,8 @@ final class LittleRhythmVisualQATests: XCTestCase {
             attachScreenshot(of: app, named: "06-feed-sheet-quick-and-timer-dark.png")
         }
 
-        // 07. Home Saved Undo Banner ("Hranjenje je sačuvano · Poništi")
-        try launchScenario("home-saved-undo", waitForText: "Hranjenje je sačuvano") { app in
+        // 07. Home pill after a save ("Hranjenje · 10 min · Izmeni · Poništi")
+        try launchScenario("home-saved-undo", waitForText: "Hranjenje, 10 min") { app in
             XCTAssertTrue(app.buttons["Poništi"].exists)
             attachScreenshot(of: app, named: "07-home-saved-undo-and-error-states.png")
         }

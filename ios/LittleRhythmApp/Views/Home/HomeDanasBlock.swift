@@ -165,7 +165,7 @@ private struct DanasSoftTile: View {
                         valueText
                         labelText
                     }
-                    .motion(.select, value: readoutState)
+                    .motion(.number, value: readoutState)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, NotebookSpacing.md).padding(.vertical, NotebookSpacing.sm)
@@ -176,7 +176,7 @@ private struct DanasSoftTile: View {
                     valueText
                     labelText
                 }
-                .motion(.select, value: readoutState)
+                .motion(.number, value: readoutState)
                 .padding(NotebookSpacing.sm).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
         }
