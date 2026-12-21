@@ -24,12 +24,13 @@ spec = importlib.util.spec_from_file_location("check_docs_drift", REPO_ROOT / "s
 drift = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(drift)
 
+HEAD = "a" * 40
 HOME, FEED = "ios/LittleRhythmApp/Views/HomeView.swift", "ios/LittleRhythmApp/Views/FeedSheet.swift"
 
 
-def _pull(number: int, *swift: str, base: str = "main", title: str = "feat: x", sha: str = "", cut_off: bool = False) -> dict:
+def _pull(number: int, *swift: str, base: str = "main", title: str = "feat: x", sha: str = "", cut_off: bool = False, branch: str = "", fork: bool = False) -> dict:
     return {
-        "number": number, "title": title, "branch": f"b{number}", "base": base, "sha": sha or f"{number:040x}",
+        "number": number, "title": title, "branch": branch or f"b{number}", "fork": fork, "base": base, "sha": sha or f"{number:040x}",
         "lanes": ["lane:ui"], "swift": set(swift), "cut_off": cut_off,
     }
 
@@ -43,7 +44,10 @@ def test_who_goes_first() -> None:
         ("docs only never overlap", [_pull(1), _pull(2)], {1: "success", 2: "success"}),
         ("a chain: a waiting PR still holds its files", [_pull(1, HOME), _pull(2, HOME, FEED), _pull(3, FEED)], {1: "success", 2: "failure", 3: "failure"}),
         ("a stacked PR has another base", [_pull(1, HOME), _pull(2, HOME, base="b1")], {1: "success", 2: "success"}),
-        ("a revert of a broken main goes first", [_pull(1, HOME), _pull(2, HOME, title=revert)], {1: "failure", 2: "success"}),
+        ("a revert of a broken main goes first", [_pull(1, HOME), _pull(2, HOME, title=revert, branch="revert/1234abcd")], {1: "failure", 2: "success"}),
+        ("a borrowed revert title jumps no queue", [_pull(1, HOME), _pull(2, HOME, title=revert)], {1: "success", 2: "failure"}),
+        ("nor does a fork's", [_pull(1, HOME), _pull(2, HOME, title=revert, branch="revert/x", fork=True)], {1: "success", 2: "failure"}),
+        ("an older fork PR holds nothing against us", [_pull(1, HOME, fork=True), _pull(2, HOME)], {1: "failure", 2: "success"}),
         ("an unlisted file could overlap", [_pull(1, cut_off=True)], {1: "failure"}),
     ]
     for name, pulls, expected in cases:
@@ -53,7 +57,24 @@ def test_who_goes_first() -> None:
     assert "#3 goes first" in text and "FeedSheet.swift and 1 more" in text and "#5" in text, text
     long = f"ios/{'x' * 200}.swift"
     assert len(lane_overlap.judge(_pull(2, long), [_pull(1, long)])[1]) <= lane_overlap.DESCRIPTION_LIMIT, "GitHub refuses a longer text"
-    assert f'REVERT_TITLE="{lane_overlap.REVERT_TITLE}"' in (REPO_ROOT / "scripts/ci/main_watch.sh").read_text(encoding="utf-8")
+    watch = (REPO_ROOT / "scripts/ci/main_watch.sh").read_text(encoding="utf-8")
+    assert f'REVERT_TITLE="{lane_overlap.REVERT_TITLE}"' in watch and f'BRANCH="{lane_overlap.REVERT_BRANCH}$SHORT"' in watch
+    assert "close this PR first" in watch, "A fix forward shares the revert's files, so the revert PR has to say this"
+
+
+def test_load_pulls() -> None:
+    def pull(number: int, repo: dict | None) -> dict:
+        return {"number": number, "title": "t", "head": {"ref": "b", "sha": HEAD, "repo": repo}, "base": {"ref": "main"}, "labels": []}
+
+    pulls = [pull(1, {"full_name": "owner/repo"}), pull(2, {"full_name": "stranger/repo"}), pull(3, None)]
+    many = [{"filename": f"docs/{i}.md"} for i in range(lane_overlap.LIST_LIMIT)]
+    saved = risk_tier.gh_pages
+    risk_tier.gh_pages = lambda path: pulls if path.endswith("/pulls") else many if "/1/" in path else [{"filename": HOME}]
+    try:
+        got = {p["number"]: (p["fork"], p["cut_off"]) for p in lane_overlap.load_pulls("owner/repo")}
+    finally:
+        risk_tier.gh_pages = saved
+    assert got == {1: (False, True), 2: (True, False), 3: (True, False)}, got
 
 
 def test_swift_files() -> None:
@@ -76,7 +97,7 @@ def _github(files: dict[int, list[str]], refuse: str = "") -> tuple[dict, list[t
         if found.group(1):
             return [{"filename": name} for name in files[int(found.group(1))]]
         return [
-            {"number": n, "title": f"feat: {n}", "head": {"ref": f"b{n}", "sha": f"{n:040x}"}, "base": {"ref": "main"}, "labels": [{"name": "lane:ui"}, {"name": "tier:T1"}]}
+            {"number": n, "title": f"feat: {n}", "head": {"ref": f"b{n}", "sha": f"{n:040x}", "repo": {"full_name": "owner/repo"}}, "base": {"ref": "main"}, "labels": [{"name": "lane:ui"}, {"name": "tier:T1"}]}
             for n in files
         ]
 
@@ -139,13 +160,18 @@ def test_claims_command() -> None:
 
 
 def test_workflow_contract() -> None:
-    text = LANE_YML.read_text(encoding="utf-8")
+    text = "\n".join(line for line in LANE_YML.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("#")) + "\n"
     assert "    name: Lane overlap" not in text and 'name: "Lane overlap"' not in text, "The job must not share the status's name"
     assert lane_overlap.CONTEXT == "Lane overlap", "The required check context must stay exactly 'Lane overlap'"
     for event in ("opened", "synchronize", "reopened", "edited", "closed"):
         assert event in text, f"The scan must run on '{event}'"
     assert "cancel-in-progress: false" in text and "  group: lane-overlap\n" in text, "One scan at a time, across all PRs"
-    assert "ref: ${{ github.event.repository.default_branch }}" in text, "The script must come from the default branch"
+    assert "\n  pull_request_target:\n" in text and "\n  pull_request:" not in text, "A conflicted or fork PR starts no pull_request run"
+    assert len(re.findall(r"^\s+(?:- )?uses:", text, re.M)) == 1 and "\n          ref: ${{ github.event.repository.default_branch }}\n" in text, (
+        "This trigger holds a write token: only the default branch may be checked out"
+    )
+    assert "github.event.pull_request" not in text and "github.head_ref" not in text, "No PR text may reach this workflow"
+    assert re.findall(r"^\s+run: (.+)$", text, re.M) == ["python3 scripts/ci/lane_overlap.py scan"]
     assert "statuses: write" in text and "contents: write" not in text
 
 
@@ -226,21 +252,55 @@ def test_changelog_only_changes_in_a_release_cut() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp)
         git(repo, "init", "-q", "-b", "main")
-        start = commit(repo, log, plain)
+        start = commit(repo, log, plain + "\n### Added\n- Old.\n\n## [0.9.0] - 2026-11-22\n- Frist.\n")
         by_hand = lambda base: [e for e in drift.check_diff_invariants(repo, base) if "edited by hand" in e]  # noqa: E731
-        commit(repo, log, plain + "\n### Added\n- One.\n")
-        assert by_hand(start), "An entry typed into CHANGELOG.md must fail"
+        commit(repo, log, plain + "\n### Added\n- Old.\n- One.\n\n## [0.9.0] - 2026-11-22\n- Frist.\n")
+        assert by_hand(start), "An entry typed into [Unreleased] must fail"
+        commit(repo, log, plain + "\n### Added\n- Old.\n- One.\n\n## [0.9.1] - 2026-11-23\n- First.\n")
+        assert by_hand(start), "A new version heading does not excuse it"
+        git(repo, "reset", "-q", "--hard", start)
+        commit(repo, log, plain + "\n### Added\n- Old.\n\n## [0.9.0] - 2026-11-22\n- First.\n")
+        assert not by_hand(start), "A released section may be corrected"
         git(repo, "reset", "-q", "--hard", start)
         commit(repo, "ios/changelog.d/one.md", "### Added\n- One.\n")
         assert not by_hand(start), "A fragment is the way to do it"
         cut = commit(repo, log, released)
         assert not by_hand(start), "A release cut may edit it"
-        commit(repo, log, plain)
+        commit(repo, log, plain + "\n### Added\n- One.\n")
         assert not by_hand(cut), "Main watch must be able to revert a release cut"
-        # A branch that is behind: main got the release cut, the branch did not touch the changelog.
+        # A branch that is behind: main got more entries, the branch did not touch the changelog.
         git(repo, "checkout", "-q", "-b", "behind", start)
         commit(repo, "docs/a.md", "x\n")
         assert not by_hand(cut), "What the base gained since is not this branch's edit"
+
+
+def test_drift_script_end_to_end() -> None:
+    """The rules above only count when the script calls them: run it on a copy of this repo with each rule broken."""
+    listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=REPO_ROOT, check=True, capture_output=True, text=True).stdout
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for name in listed.split("\0"):
+            # The script reads text only; links to anything else just have to resolve.
+            if name and not name.startswith("legacy-web/") and (REPO_ROOT / name).is_file():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                if name.endswith((".md", ".py", ".json")):
+                    (root / name).write_bytes((REPO_ROOT / name).read_bytes())
+                else:
+                    (root / name).touch()
+        run = lambda: subprocess.run(  # noqa: E731
+            [sys.executable, "-B", "scripts/check-docs-drift.py"], cwd=root, capture_output=True, text=True
+        )
+        clean = run()
+        assert clean.returncode == 0, f"The copy must pass: {clean.stderr}"
+        for path, text, expected in [
+            ("docs/TASK_BOARD.md", "# Board\n", "TASK_BOARD.md is back"),
+            ("ios/changelog.d/bad.md", "no section\n", "bad.md line 1"),
+            (".agents/rules/bad.md", "---\ntrigger: sometimes\n---\n", "invalid trigger"),
+        ]:
+            (root / path).write_text(text, encoding="utf-8")
+            broken = run()
+            assert broken.returncode == 1 and expected in broken.stderr, f"{path} must turn the script red: {broken}"
+            (root / path).unlink()
 
 
 def main() -> int:

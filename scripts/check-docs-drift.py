@@ -12,7 +12,7 @@ Validates:
    docs/TASK_BOARD.md stays gone, the PR template asks for a hand-off, and no live rule or skill names the old board or
    the old account lanes.
 7. When `--base <sha>` is provided (e.g., in CI):
-   - Fails if a PR edits ios/CHANGELOG.md by hand (only a release cut may; a PR adds a file in ios/changelog.d/).
+   - Fails if a PR types an entry into [Unreleased] of ios/CHANGELOG.md (it belongs in a new file in ios/changelog.d/).
    - Fails if any files inside quarantined `legacy-web/` were modified (unless pure rename from pre-quarantine commit).
    - Warns/fails if SQLite schema DDL changed without updating ios/DECISIONS.md or ios/ARCHITECTURE.md.
 """
@@ -106,15 +106,17 @@ def check_diff_invariants(repo_root: Path, base_sha: str) -> list[str]:
                 "SQLite schema/migration changed in RhythmStorage/SQLiteEventStore*.swift without updating ios/DECISIONS.md or ios/ARCHITECTURE.md"
             )
 
-    if changelog.CHANGELOG in changed_paths:
-        diff_text = subprocess.check_output(
-            ["git", "diff", f"{base_sha}...HEAD", "--", changelog.CHANGELOG], cwd=repo_root, text=True
-        )
-        # A release cut adds a version heading, and the revert of one removes it.
-        if not re.search(r"^[+-]## \[\d", diff_text, re.M):
+    if changelog.CHANGELOG in changed_paths and (repo_root / changelog.CHANGELOG).exists():
+        fork_point = subprocess.check_output(["git", "merge-base", base_sha, "HEAD"], cwd=repo_root, text=True).strip()
+        before = subprocess.run(
+            ["git", "show", f"{fork_point}:{changelog.CHANGELOG}"], cwd=repo_root, capture_output=True, text=True, check=False
+        ).stdout
+        typed = changelog.new_unreleased_lines(before, (repo_root / changelog.CHANGELOG).read_text(encoding="utf-8"))
+        if typed:
             errors.append(
-                f"{changelog.CHANGELOG} was edited by hand. Put the entry in a new file in {changelog.FRAGMENTS}/ "
-                "(see its README.md); `scripts/release.sh --cut-changelog` folds it in."
+                f"{changelog.CHANGELOG} [Unreleased] was edited by hand ({typed[0][:60]!r}). Put the entry in a new file in "
+                f"{changelog.FRAGMENTS}/ (see its README.md); `scripts/release.sh --cut-changelog` folds it in. "
+                "Correcting a released section is fine."
             )
 
     return errors

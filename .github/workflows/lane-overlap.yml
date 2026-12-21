@@ -2,13 +2,20 @@ name: Lane overlap
 # Fails a PR while an older open PR changes the same Swift file (Fast lane plan session 03), so three lanes can work
 # at once. The rules are in scripts/ci/lane_overlap.py. Every run judges ALL open PRs, because a push, a merge or a
 # close in one PR changes the answer for the others, and writes the result as the commit status "Lane overlap" on each
-# head. That status is the required check; the job below is only the scan. The script comes from the default branch.
+# head. That status is the required check; the job below is only the scan.
+#
+# `pull_request_target`, not `pull_request`: GitHub starts no `pull_request` run for a PR with a merge conflict, and a
+# fork's run gets a read-only token, so closing such a PR would never free its files. This trigger holds a write token
+# on a public repository. NEVER check out or run code from the PR here: the job reads PR data through the API only.
 
 on:
-  pull_request:
+  pull_request_target:
     # `edited` covers a changed base branch, `closed` frees the files of a merged or closed PR.
     types: [opened, synchronize, reopened, edited, closed]
-  # By hand, for a PR whose own run has a read-only token (Dependabot): gh workflow run lane-overlap.yml
+  # A merge that changed what is open, and a second chance after a scan that failed.
+  push:
+    branches: ["main"]
+  # By hand: gh workflow run lane-overlap.yml
   workflow_dispatch:
 
 permissions:
@@ -35,13 +42,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
-          persist-credentials: false
-
-      # Only while the default branch has no script yet, which is true for the PR that adds it.
-      - name: Checkout the PR when the default branch has no script
-        if: hashFiles('scripts/ci/lane_overlap.py') == ''
-        uses: actions/checkout@v7
-        with:
           persist-credentials: false
 
       - name: Judge every open PR

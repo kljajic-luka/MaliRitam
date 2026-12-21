@@ -303,6 +303,12 @@ def test_stop_hook() -> int:
             res = run_hook(STOP, json.dumps({"conversationId": f"conv-gh-{name}"}), live_env)
             assert res["decision"] == expected, f"gh {name}: expected {expected}, got {res}"
 
+        # 3d. The question to GitHub must end before the hook itself is killed
+        source = Path(STOP).read_text(encoding="utf-8")
+        gh_seconds = int(source.split("GH_TIMEOUT_SECONDS = ", 1)[1].split()[0])
+        hook_seconds = json.loads((REPO_ROOT / ".claude/settings.json").read_text(encoding="utf-8"))["hooks"]["Stop"][0]["hooks"][0]["timeout"]
+        assert gh_seconds <= hook_seconds - 3, f"gh may take {gh_seconds} s, the hook only has {hook_seconds} s"
+
         # 4. Error stop -> allow immediately without nudging
         assert run_hook(STOP, json.dumps({"conversationId": "conv-err", "stopReason": "error"}), stale_env)["decision"] == "allow"
 
@@ -327,7 +333,7 @@ def test_stop_hook() -> int:
         # 7. Claude Code session_id payload triggers Stop nudge on stale iOS changes
         assert run_hook(STOP, json.dumps({"session_id": "claude-session-1"}), stale_env)["decision"] == "continue"
 
-    return 16
+    return 17
 
 
 def test_quiet_check_failure_propagation() -> int:

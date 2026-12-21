@@ -224,6 +224,13 @@ def test_release_sh_flow() -> None:
         # 4. Commit cut changelog, then release.sh creates annotated tag
         subprocess.run(["git", "add", "-A", "ios"], cwd=repo, env=env, check=True)
         subprocess.run(["git", "commit", "-q", "-m", "chore: cut 1.0.0-beta.1 changelog"], cwd=repo, env=env, check=True)
+        late = repo / "ios/changelog.d/late.md"
+        late.write_text("### Added\n- Late.\n", encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=repo, env=env, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "late entry"], cwd=repo, env=env, check=True)
+        early = subprocess.run([rel, "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
+        assert early.returncode != 0 and "late.md" in early.stderr, f"A tag must not ship entries the cut did not see: {early}"
+        subprocess.run(["git", "checkout", "-q", "HEAD~1"], cwd=repo, env=env, check=True)
         tagged = subprocess.run([rel, "v1.0.0-beta.1"], cwd=repo, env=env, text=True, capture_output=True)
         assert tagged.returncode == 0, f"release.sh tagging failed: {tagged.stdout}\n{tagged.stderr}"
         obj_type = subprocess.check_output(["git", "cat-file", "-t", "v1.0.0-beta.1"], cwd=repo, env=env, text=True).strip()

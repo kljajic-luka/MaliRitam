@@ -151,7 +151,7 @@ Two exceptions:
 2. An explicitly approved throwaway prototype/spike stays quarantined from `main`; turning spike learnings into production code comes back through this gate.
 
 Once the design doc is approved:
-1. Verify `./scripts/check.sh --base origin/main` and `python3 scripts/check-docs-drift.py --base origin/main` pass (`exit 0`), fill the PR body's `## Handoff` section (and [`docs/PROJECT_STATE.md`](../../../docs/PROJECT_STATE.md) if a milestone moved), and commit/PR/merge the `docs/design/YYYY-MM-DD-<topic>.md` spec PR (with Product Owner merge approval).
+1. Verify `./scripts/check.sh --base origin/main` and `python3 scripts/check-docs-drift.py --base origin/main` pass (`exit 0`), fill the PR body's `## Handoff` section (and [`docs/PROJECT_STATE.md`](../../../docs/PROJECT_STATE.md) if a milestone moved), and commit/PR/merge the `docs/design/YYYY-MM-DD-<topic>.md` spec PR (docs only is tier T0, so it merges on green checks; the design itself still needs the Product Owner's yes).
 2. Invoke Mali Ritam's [`kickoff-spec`](../kickoff-spec/SKILL.md) skill (NEVER `superpowers:writing-plans`) to output **one** copy-paste Next-Session Kickoff Prompt targeting the first atomic implementation PR (lane `ui`, `core` or `ops`).
 3. Enforce **`1 Goal = Hard Stop`** ([`parallel-lanes.md`](../../rules/parallel-lanes.md)): print `✅ MISSION COMPLETE — CLOSE THIS CHAT` and conclude with `ask_question` setting Option 1 to `(Recommended) Done — closing this chat now` so implementation starts in a fresh zero-bloat chat.
 </HARD-GATE>

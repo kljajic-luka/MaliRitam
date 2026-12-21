@@ -87,6 +87,14 @@ if ! grep -qF "## [${EXPECTED_VER}]" ios/CHANGELOG.md; then
   exit 1
 fi
 
+LEFTOVER="$(find ios/changelog.d -type f -name '*.md' ! -name README.md 2>/dev/null | sort || true)"
+if [[ -n "$LEFTOVER" ]]; then
+  echo "ERROR: these entries were merged after the changelog was cut, so ${TAG} would ship them unannounced:" >&2
+  echo "$LEFTOVER" >&2
+  echo "Tag the commit that merged the cut instead: 'git checkout <that commit>', then run '$0 $TAG' again." >&2
+  exit 1
+fi
+
 if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null 2>&1; then
   echo "ERROR: Tag '$TAG' already exists locally." >&2
   exit 1

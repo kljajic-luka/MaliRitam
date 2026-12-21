@@ -24,7 +24,7 @@ MARKER = "## [Unreleased]"
 
 def fragment_paths(root: Path) -> list[Path]:
     folder = root / FRAGMENTS
-    return sorted(path for path in folder.iterdir() if path.name != "README.md" and not path.name.startswith(".")) if folder.is_dir() else []
+    return sorted(path for path in folder.iterdir() if path.name not in ("README.md", ".DS_Store")) if folder.is_dir() else []
 
 
 def parse_sections(text: str, where: str) -> tuple[dict[str, list[str]], list[str]]:
@@ -86,6 +86,12 @@ def folded_unreleased(root: Path) -> str:
         for name, bullets in parse_sections(path.read_text(encoding="utf-8"), path.name)[0].items():
             merged.setdefault(name, []).extend(bullets)
     return "\n\n".join(f"### {name}\n\n" + "\n".join(merged[name]) for name in SECTIONS if name in merged)
+
+
+def new_unreleased_lines(before: str, now: str) -> list[str]:
+    """Entries typed into [Unreleased]. A cut empties it, and reverting a cut only brings back lines the file had."""
+    known = set(before.splitlines())
+    return [line for line in split_changelog(now)[1].splitlines() if line.startswith("- ") and line not in known]
 
 
 def cut(root: Path, version: str, date: str) -> int:

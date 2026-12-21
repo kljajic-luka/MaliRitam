@@ -118,7 +118,7 @@ fi
   echo
   echo "**To start its checks, close and reopen this PR once** (\`gh pr close <N> && gh pr reopen <N>\`): GitHub starts none on a PR that a workflow opened."
   echo
-  echo "Merge this to bring \`$WATCH_BRANCH\` back, or close it when a fix forward is merged first. Opened by \`scripts/ci/main_watch.sh\`."
+  echo "Merge this to bring \`$WATCH_BRANCH\` back. To fix forward instead, **close this PR first**: while it is open it holds its Swift files (\`Lane overlap\`), so the fix could not merge. Opened by \`scripts/ci/main_watch.sh\`."
 } > "$WORK/body.md"
 URL="$(gh pr create --repo "$SLUG" --base "$WATCH_BRANCH" --head "$BRANCH" --title "$REVERT_TITLE $SHORT" --body-file "$WORK/body.md")"
 say "Main watch: RED at \`$SHORT\` ($(paste -sd ',' "$WORK/second.failed")). Revert PR: $URL"

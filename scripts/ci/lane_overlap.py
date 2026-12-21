@@ -5,7 +5,8 @@
   lane_overlap.py claims [PATH ...]    before editing: which open PR already holds these files (default: the local diff)
 
 The older PR keeps the file and the newer one is red until the older one is merged or closed. If both were red,
-neither could ever merge. A revert PR from Main watch always goes first, because `main` is broken until it lands.
+neither could ever merge. A revert of a broken `main` always goes first. It needs the title and the `revert/` branch
+Main watch uses, in this repository. The repository is public, so a fork PR never holds a file against a branch of ours.
 Only PRs with the same base branch are compared, so a PR stacked on another one is not an overlap.
 
 One scan judges all open PRs, because a push, a merge or a close in one PR changes the answer for the others. That is
@@ -25,7 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import risk_tier  # noqa: E402
 
 CONTEXT = "Lane overlap"
-REVERT_TITLE = "revert: main is red after"  # the title scripts/ci/main_watch.sh gives its PRs
+REVERT_TITLE = "revert: main is red after"  # the title and the branch scripts/ci/main_watch.sh gives its PRs
+REVERT_BRANCH = "revert/"
 LIST_LIMIT = 3000  # GitHub lists at most this many files per PR
 DESCRIPTION_LIMIT = 140
 
@@ -44,6 +46,8 @@ def load_pulls(repo: str) -> list[dict]:
                 "number": pull["number"],
                 "title": pull["title"],
                 "branch": pull["head"]["ref"],
+                # A deleted fork has no head repository.
+                "fork": (pull["head"]["repo"] or {}).get("full_name") != repo,
                 "base": pull["base"]["ref"],
                 "sha": pull["head"]["sha"],
                 "lanes": sorted(label["name"] for label in pull["labels"] if label["name"].startswith("lane:")),
@@ -54,9 +58,10 @@ def load_pulls(repo: str) -> list[dict]:
     return pulls
 
 
-def order(pull: dict) -> tuple[bool, int]:
-    """Who goes first: a revert of a broken main, then the older PR."""
-    return not pull["title"].startswith(REVERT_TITLE), pull["number"]
+def order(pull: dict) -> tuple[bool, bool, int]:
+    """Who goes first: a revert of a broken main, then our own branches before forks, then the older PR."""
+    revert = pull["title"].startswith(REVERT_TITLE) and pull["branch"].startswith(REVERT_BRANCH) and not pull["fork"]
+    return not revert, pull["fork"], pull["number"]
 
 
 def blockers(pull: dict, pulls: list[dict]) -> list[tuple[int, list[str]]]:
@@ -112,7 +117,7 @@ def cmd_claims(args: argparse.Namespace) -> int:
     held = [
         (pull, path)
         for pull in sorted(load_pulls(risk_tier.repo_slug()), key=order)
-        if pull["branch"] != branch
+        if not pull["fork"] and pull["branch"] != branch
         for path in sorted(pull["swift"] & wanted)
     ]
     for pull, path in held:

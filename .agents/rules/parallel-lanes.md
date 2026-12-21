@@ -13,7 +13,7 @@ description: "Up to three parallel lanes (ui, core, ops): one worktree and one P
 
 2. **The board is GitHub, not a file.** Before the first edit run `git fetch`, `gh pr list --state open` and `python3 scripts/ci/lane_overlap.py claims <the Swift files you plan to change>`. If an open PR holds one of them, take other work or wait. Do not edit around it.
 
-3. **One Swift file, one open PR.** The `Lane overlap` status is red on the newer PR until the older one is merged or closed. A revert PR from `Main watch` goes first. An abandoned PR keeps its files, so close it.
+3. **One Swift file, one open PR.** The `Lane overlap` status is red on the newer PR until the older one is merged or closed. A revert PR from `Main watch` goes first; to fix forward instead, close it first. An abandoned PR keeps its files, so close it. The check compares Swift files only: put new copy into your own `L10n` file with `pick()` and never edit `Localizable.xcstrings` in a lane, because two PRs always conflict there.
 
 4. **No PR edits a shared status doc:**
    - **Hand-off:** the `## Handoff` section of the PR body. `docs/HANDOFF.md` is only a pointer.
