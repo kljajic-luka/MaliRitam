@@ -15,8 +15,6 @@ struct HomeActiveSleepStrip: View {
     let onOpenMore: () -> Void
     let onOpenEditActiveSleep: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     private var l10n: L10n { store.l10n }
 
     var body: some View {
@@ -34,7 +32,8 @@ struct HomeActiveSleepStrip: View {
 
             noticeSection(monotonic: monotonic)
 
-            actionRow
+            // With two timers the pads alone stop them and `•••` sits beside the readout (`FD #32` Q4).
+            if !isCompactDual { actionRow }
         }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: Text(l10n.sleepAdjustStartTimeFullAction)) {
@@ -74,14 +73,14 @@ struct HomeActiveSleepStrip: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
-        if isPrimary && density.showsHeroMascot && dynamicTypeSize < .accessibility3 {
-            HStack(alignment: .center, spacing: NotebookSpacing.md) {
-                HeroHedgehogSlot(
-                    state: .sleeping, palette: palette, size: 92, suppressContinuousMotion: true,
-                    moment: MascotDirector.shouldCurl(sleepStartedAt: draft.startedAtUtc, now: now) ? .curl : nil,
-                    momentKey: draft.id.uuidString
-                )
+        if isCompactDual {
+            HStack(alignment: .top, spacing: NotebookSpacing.xs) {
                 readout
+                HomeLiveMoreButton(
+                    label: l10n.liveTimerMoreOptionsLabel, palette: palette,
+                    minSize: NotebookSpacing.minHitTarget, action: onOpenMore
+                )
+                .accessibilityIdentifier("home.timer.sleep.more")
             }
         } else {
             readout
@@ -107,11 +106,7 @@ struct HomeActiveSleepStrip: View {
             }
             .buttonStyle(
                 NurseryPrimaryButtonStyle.liveTimerAction(
-                    palette: palette,
-                    kind: .sleep,
-                    isTonal: useNightTonal,
-                    minHeight: buttonHeight
-                )
+                    palette: palette, kind: .sleep, isTonal: useNightTonal, minHeight: buttonHeight)
             )
             .disabled(store.isSubmitting)
             .accessibilityIdentifier("home.timer.sleep.stop")
