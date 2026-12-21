@@ -9,11 +9,9 @@ public enum BedsideMoment {
     /// The hedgehog notices a saved feed or diaper this long after the save.
     public static let witnessDelaySeconds = 0.15
 
-    /// A timer-start pill comes back from its sheet only in its first minute (Product Owner, 2026-12-21), so a late
-    /// Poništi never wipes a long feed or sleep. A clock that moved backwards counts as late.
-    public static func startPillMayReturn(shownAt: Date, now: Date) -> Bool {
-        (0..<60).contains(now.timeIntervalSince(shownAt))
-    }
+    /// A timer-start pill never outlives this, even while it waits behind its sheet (Product Owner, 2026-12-21), so a
+    /// late Poništi never wipes a long feed or sleep.
+    public static let startPillLifeSeconds = 60.0
 
     /// The pad that shows the check for a saved entry. Timer starts save no entry, so they never check a pad.
     public static func checkedPad(for savedKind: EventKind) -> BedsidePad? {

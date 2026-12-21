@@ -113,15 +113,14 @@ extension AppStore {
         if undoBanner?.isTimerStart == true { dismissUndoBanner() }
     }
 
-    /// After the pill's sheet closes, the pill returns for its remaining time. A timer start returns only in its
-    /// first minute, for the same reason as in the background.
-    func resumePillAfterSheet() {
-        if undoBanner?.isTimerStart == true, let shownAt = undoToastState?.presentedAtUtc,
-            !BedsideMoment.startPillMayReturn(shownAt: shownAt, now: clock.now)
-        {
-            dismissUndoBanner()
+    /// A start pill can wait behind its sheet, but it is gone a minute after the start wherever it is, so not even
+    /// a tap while the sheet slides away can wipe a long feed or sleep.
+    func closeStartPillAfterItsMinute(_ banner: UndoBannerState) {
+        guard banner.isTimerStart else { return }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(BedsideMoment.startPillLifeSeconds))
+            if self?.undoBanner == banner { self?.dismissUndoBanner() }
         }
-        resumeUndoTimer()
     }
 
     private func pillText(_ banner: UndoBannerState) -> String {

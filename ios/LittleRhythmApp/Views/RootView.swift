@@ -120,12 +120,12 @@ public struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
             Task { await store.reloadAll() }
         }
-        .sheet(item: $activeCaptureSheet, onDismiss: store.resumePillAfterSheet) { sheet in
+        .sheet(item: $activeCaptureSheet, onDismiss: store.resumeUndoTimer) { sheet in
             styledSheet(captureSheetContent(for: sheet))
                 .presentationDetents([.medium, .large], selection: $captureSheetDetent)
                 .presentationDragIndicator(.visible)
         }
-        .sheet(item: $editedPillEntry, onDismiss: store.resumePillAfterSheet) { entry in
+        .sheet(item: $editedPillEntry, onDismiss: store.resumeUndoTimer) { entry in
             styledSheet(EventEditSheet(store: store, palette: palette, event: entry))
         }
         .sheet(item: $activeUtilitySheet, onDismiss: handleUtilitySheetDismiss) { sheet in

@@ -138,6 +138,51 @@ struct TimerStartUndoTests {
         }
     }
 
+    @Test("An undone start tells the partner that exactly that timer is gone")
+    func undoneStartReachesThePartner() async throws {
+        let (service, store) = try makeService()
+        let sleep = try await service.startSleepTimer()
+        let feed = try await service.startFeedTimer(side: .left)
+        for (draftId, entity) in [(sleep.id, "active_sleep_draft"), (feed.id, "active_feed_draft")] {
+            let isUndone =
+                draftId == sleep.id
+                ? try await service.undoSleepStart(draftId: draftId)
+                : try await service.undoFeedStart(draftId: draftId)
+            #expect(isUndone)
+            let last = try #require(try await store.fetchPendingOutboxOps().last)
+            #expect(last.entityId == draftId && last.entityType == entity && last.opKind == .softDelete)
+        }
+    }
+
+    @Test("Undoing a sleep start clears the widget's running sleep")
+    func undoneSleepLeavesTheWidget() async throws {
+        let (dir, widgetURL) = SyntheticFixtures.makeTempDatabaseURL(fileName: "WidgetProjection.json")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let widget = WidgetProjectionStore(fileURL: widgetURL)
+        let service = EventService(
+            repository: try SQLiteEventStore(inMemory: true), clock: SystemClock(), widgetProjectionStore: widget)
+        try await service.savePreferences(UserPreferences(homeWidgetEnabled: true))
+        let draft = try await service.startSleepTimer()
+        #expect(try await widget.read()?.activeSleepStartedAtUtc != nil)
+        #expect(try await service.undoSleepStart(draftId: draft.id))
+        #expect(try await widget.read()?.activeSleepStartedAtUtc == nil)
+    }
+
+    @Test("The in-memory fallback also discards only the named timer")
+    func inMemoryTwin() async throws {
+        let store = InMemoryFallbackRepository()
+        let service = EventService(repository: store, clock: SystemClock())
+        let (sleep, feed) = (try await service.startSleepTimer(), try await service.startFeedTimer(side: .left))
+        #expect(try await service.undoSleepStart(draftId: UUID()) == false)
+        #expect(try await service.undoFeedStart(draftId: UUID()) == false)
+        #expect(try await store.fetchActiveSleepDraft()?.id == sleep.id)
+        #expect(try await store.fetchActiveFeedDraft()?.id == feed.id)
+        #expect(try await service.undoSleepStart(draftId: sleep.id))
+        #expect(try await service.undoFeedStart(draftId: feed.id))
+        #expect(try await store.fetchActiveSleepDraft() == nil)
+        #expect(try await store.fetchActiveFeedDraft() == nil)
+    }
+
     @Test("An undo that finds another timer sends nothing to the partner")
     func refusedUndoQueuesNothing() async throws {
         let (service, store) = try makeService()
@@ -166,17 +211,9 @@ struct BedsideMomentTests {
         #expect(BedsideMoment.checkDelaySeconds == 0.12)
         #expect(BedsideMoment.checkHoldSeconds == 1.0)
         #expect(BedsideMoment.witnessDelaySeconds == 0.15)
+        #expect(BedsideMoment.startPillLifeSeconds == 60)
         #expect(MotionResolver.resolveToast(reduceMotion: false, hour: 14).entryDelaySeconds == 0.11)
         #expect(MotionResolver.resolve(.number, reduceMotion: false, hour: 14).entryDelaySeconds == 0.06)
-    }
-
-    @Test("A start pill returns from its sheet only in the first minute")
-    func startPillReturn() {
-        let shownAt = Date(timeIntervalSince1970: 1_800_000_000)
-        for (elapsed, mayReturn) in [(0.0, true), (59.9, true), (60, false), (3600, false), (-1, false)] {
-            let now = shownAt.addingTimeInterval(elapsed)
-            #expect(BedsideMoment.startPillMayReturn(shownAt: shownAt, now: now) == mayReturn, "\(elapsed) s")
-        }
     }
 
     @Test("Only a saved feed, diaper or sleep checks its own pad")

@@ -1571,6 +1571,7 @@ public final class AppStore {
         )
         undoToastState = nextToast
         scheduleUndoAutoDismiss(targetId: state.id, seconds: nextToast.remainingSeconds)
+        closeStartPillAfterItsMinute(state)
     }
 
     private func scheduleUndoAutoDismiss(targetId: UUID, seconds: Double) {
