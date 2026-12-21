@@ -671,7 +671,7 @@
   2. **Proof:** the `UI proof` workflow runs the UI tests that `.agents/skills/verify-app/feature-map.json` maps to the change, on a 375 pt Simulator, at the standard and the AX5 text size, and always takes the Day and Night stills. No retry: a flaky test must show.
   3. **Permit:** the required `Risk tier` check asks GitHub for a green `UI proof` job on the full head SHA, from a branch of this repository. The comment that links the pictures is for people and decides nothing, because anyone who can write to the repository can edit a comment. Someone with that access can still fake a job on purpose, just as they can post a verdict (`ADR-044`): this stops mistakes and shortcuts, not sabotage. `UI proof` itself is not a required check.
   4. **Trust:** the Mac job runs the PR's code and gets no token that can write. A separate Linux job writes the comment, with the script from `main`. A fork's PR skips the Mac here, but a fork can edit its own copy of a workflow: the real barrier is the repository setting that makes every outside contributor's run wait for the Product Owner's approval.
-  5. **One Simulator at a time:** the runner Mac has 16 GB, and three Simulators at once filled its memory.
+  5. **One proof at a time per Mac:** a lock makes a second run wait. The runner Mac has 16 GB, and with two Simulators at work a hold was taken for a tap in one of three runs.
 - **Consequences:**
   - A view PR holds the Mac longer, and waits while the Mac is off or overloaded.
   - Editing a view test or the feature map is T1, so an author can weaken the proof of their own PR. The diff shows it, and `test-ui-proof.py` refuses names that do not exist.

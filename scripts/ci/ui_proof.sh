@@ -13,7 +13,8 @@
 #   UI_PROOF_OUT    the folder (default: $TMPDIR/ui-proof-<name>). It holds the build, the results and the page.
 #   XCODE_PIN       required Xcode version (the workflow sets it; unset = no check)
 #
-# One Simulator at a time, on purpose: on the 16 GB runner Mac three of them filled the memory and nothing finished.
+# One proof at a time on a Mac, on purpose: this one has 16 GB, and with two or three Simulators at work the app opened
+# five times slower, so a hold was taken for a tap and tests failed for no reason in the code. A second run waits.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -26,6 +27,8 @@ OUT="${UI_PROOF_OUT:-${TMPDIR:-/tmp}/ui-proof-$NAME}"
 SIM_NAME="UI proof $NAME"
 DEVICE_TYPE="com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini" # the 375 pt iPhone that iOS 27 still runs on
 STANDARD_SIZE="large"
+LOCK="$HOME/Library/Caches/mali-ritam-ui-proof.lock"
+LOCK_WAIT_SECONDS=1500
 AX5_SIZE="accessibility-extra-extra-extra-large"
 
 find_simulator() {
@@ -45,6 +48,17 @@ boot_simulator() { # sets UDID; the Simulator is made once and kept, because a f
     echo "Made Simulator '$SIM_NAME' ($UDID)."
   fi
   xcrun simctl bootstatus "$UDID" -b >/dev/null
+}
+
+take_turn() { # held on file descriptor 9 until this script ends, however it ends
+  exec 9>"$LOCK"
+  lockf -s -t 0 9 && return 0
+  echo "Another UI proof runs on this Mac. Waiting for it, up to $((LOCK_WAIT_SECONDS / 60)) minutes..."
+  lockf -s -t "$LOCK_WAIT_SECONDS" 9 || { echo "ERROR: the other UI proof is still running. Try again later." >&2; exit 1; }
+}
+
+machine_state() {
+  echo "load $(sysctl -n vm.loadavg | awk '{ print $2 }'), swap $(sysctl -n vm.swapusage | awk '{ print $6 }')"
 }
 
 make_out() { # the marker says this script made the folder, so it may delete what is inside
@@ -91,9 +105,9 @@ PY
   xcrun simctl ui "$UDID" content_size "$size"
   xcodebuild test-without-building -xctestrun "$xctestrun" -destination "platform=iOS Simulator,id=$UDID" \
     -parallel-testing-enabled NO "${select[@]}" -resultBundlePath "$OUT/results/$journey.xcresult" \
-    >"$OUT/results/$journey.log" 2>&1 || code=$?
+    >"$OUT/results/$journey.log" 2>&1 9>&- || code=$?
   echo "$code" >"$OUT/results/$journey.exit"
-  echo "Run '$journey': exit $code in $((SECONDS - started)) s"
+  echo "Run '$journey': exit $code in $((SECONDS - started)) s ($(machine_state))"
 }
 
 cmd_run() {
@@ -119,8 +133,9 @@ cmd_run() {
     echo "PASS [ui-proof]: no view or design file changed, nothing to prove. Use --all to run everything."
     return 0
   fi
+  take_turn
   [[ "$build" -eq 0 ]] || build_app
-  caffeinate -i -w $$ & # the Mac stays awake until this script ends
+  caffeinate -i -w $$ 9>&- & # the Mac stays awake until this script ends
   # Booted only while it works, so it holds no memory between runs.
   trap '[[ -z "${UDID:-}" ]] || xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true' EXIT
   trap 'exit 130' INT TERM

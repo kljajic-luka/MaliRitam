@@ -51,7 +51,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.needed == 'true' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, macOS, maliritam]
-    timeout-minutes: 45
+    timeout-minutes: 65
     outputs:
       summary: ${{ steps.summary.outputs.summary }}
       page_url: ${{ steps.page.outputs.artifact-url }}
@@ -69,8 +69,8 @@ jobs:
       # GitHub empties this folder after every job. It has no `runner` value in a job's `env`, so it is set here.
       - name: Run the mapped UI tests and collect the screenshots
         # Shorter than the job's limit: a step that runs out of time fails, so the comment is still written. A job
-        # that runs out of time counts as cancelled.
-        timeout-minutes: 38
+        # that runs out of time counts as cancelled. Up to 25 minutes of it may be waiting for another proof on this Mac.
+        timeout-minutes: 58
         env:
           PLAN: ${{ needs.scope.outputs.plan }}
         run: |

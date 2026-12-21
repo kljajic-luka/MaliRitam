@@ -22,7 +22,7 @@ It builds, makes and boots `UI proof <name>` (iPhone 13 mini, 375 pt), and opens
 
 `scripts/ci/ui_proof.sh doctor` prints what usually breaks:
 
-- **Out of memory:** a booted Simulator takes about 2 GB. When swap is nearly full, taps time out and tests never start. Turn off your own Simulators, run one at a time, and wait for other sessions to finish. Never shut down a Simulator you did not make.
+- **Out of memory:** a booted Simulator takes about 2 GB. When swap is nearly full, taps time out and tests never start. Turn off your own Simulators. `run` waits by itself while another proof runs on this Mac, and prints the load and swap after each part. A failure at high load with nothing in the diff to explain it is a reason to run again, not to change the test. Never shut down a Simulator you did not make.
 - **`Metal Toolchain` not installed:** `xcodebuild -downloadComponent MetalToolchain`.
 - **XcodeGen missing, or a file "not found" in the build:** the project is generated. `./scripts/gen-xcodeproj.sh` makes it again.
 - **Wrong Xcode:** CI pins one version (`ADR-038`). Do not build the proof on another one.

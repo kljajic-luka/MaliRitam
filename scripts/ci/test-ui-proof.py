@@ -323,6 +323,7 @@ def test_script_guards() -> None:
     text = SCRIPT.read_text(encoding="utf-8")
     subprocess.run(["bash", "-n", str(SCRIPT)], check=True)
     assert '"$OUT/results/$journey.exit"' in text and "run_journey ax5" in text, "Both runs, and how they ended, reach the verdict"
+    assert text.index("  take_turn\n") < text.index('[[ "$build" -eq 0 ]] || build_app'), "One proof at a time, build included"
     assert "-retry-tests-on-failure" not in text, "A silent retry would hide a flaky test"
     assert "simctl shutdown all" not in text and "simctl erase" not in text and "simctl delete unavailable" not in text, (
         "Other sessions use their own Simulators on this Mac"

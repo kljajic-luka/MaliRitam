@@ -160,7 +160,7 @@ final class BedsidePadsTrayUITests: XCTestCase {
         XCTAssertFalse(tray.exists, "the background closes it")
 
         openTray(app, "diaper")
-        app.buttons["home.action.sleep"].press(forDuration: 0.8)
+        app.buttons["home.action.sleep"].press(forDuration: 1.5)
         XCTAssertTrue(app.buttons["sleep.sheet.startTimer"].waitForExistence(timeout: 5), "a sheet opened")
         app.buttons["Otkaži"].firstMatch.tap()
         XCTAssertTrue(waitForAbsence(app.buttons["sleep.sheet.startTimer"]))
@@ -222,7 +222,7 @@ final class BedsidePadsTrayUITests: XCTestCase {
             ("feed", "feed.sheet.recordNow"), ("diaper", "diaper.sheet.wet"), ("sleep", "sleep.sheet.startTimer"),
         ]
         for (pad, sheetButton) in sheets {
-            app.buttons["home.action.\(pad)"].press(forDuration: 0.8)
+            app.buttons["home.action.\(pad)"].press(forDuration: 1.5)
             let button = app.buttons[sheetButton]
             XCTAssertTrue(button.waitForExistence(timeout: 5), "hold \(pad) opens its sheet")
             if pad == "diaper" { attach(app, "FL_H3_3 hold diaper sheet · sr") }
@@ -241,7 +241,7 @@ final class BedsidePadsTrayUITests: XCTestCase {
         sleep.tap()
         XCTAssertTrue(waitForLabel(sleep, "Završi san"))
         Thread.sleep(forTimeInterval: 1.1)
-        sleep.press(forDuration: 0.8)
+        sleep.press(forDuration: 1.5)
         XCTAssertTrue(
             app.staticTexts["Uredi aktivno spavanje"].firstMatch.waitForExistence(timeout: 5),
             "a running sleep opens its own sheet")
