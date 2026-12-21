@@ -465,6 +465,14 @@ def test_main_watch() -> None:
         code, out, calls = watch(green2, red)
         assert code == 0 and "pr create" not in calls, f"An already fixed main needs no revert PR: {out}"
 
+        hook = origin / "hooks/pre-receive"
+        hook.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        hook.chmod(0o755)
+        _sh(origin, "git", "update-ref", "refs/heads/main", red)
+        code, out, calls = watch(green2, red)
+        assert code == 1 and "could not be pushed" in out and "pr create" not in calls, f"A refused push must be reported: {out}"
+        hook.unlink()
+
         existing.write_text("999\n", encoding="utf-8")
         code, out, calls = watch(green2, red)
         assert code == 1 and "pr create" not in calls, f"One revert PR per red merge: {out}"
@@ -486,6 +494,7 @@ def test_workflow_contracts() -> None:
     watch = WATCH_YML.read_text(encoding="utf-8")
     assert 'branches: ["main"]' in watch and "runs-on: [self-hosted, macOS, maliritam]" in watch
     assert "pull_request" not in watch, "Main watch holds a write token: it must never run for a PR"
+    assert "run: /bin/bash ./scripts/ci/main_watch.sh" in watch, "Apple's bash keeps the write token out of `ps`"
     assert "concurrency:" not in watch, "Every merge is checked on its own, so none may be cancelled"
 
 

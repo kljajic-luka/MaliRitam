@@ -111,7 +111,7 @@ fi
   echo "<details><summary>Last lines of the failing run</summary>"
   echo
   echo '```text'
-  grep -E 'error:|FAIL|failed|✘|AssertionError' "$WORK/second.log" | tail -n 25 | cut -c1-300 || true
+  grep -E 'error:|FAIL|failed|✘|AssertionError' "$WORK/second.log" | grep -vE '^(✔|◇)' | tail -n 25 | cut -c1-300 || true
   echo '```'
   echo
   echo "</details>"

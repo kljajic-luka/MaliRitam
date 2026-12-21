@@ -36,4 +36,5 @@ jobs:
           MAC_GATE_DERIVED_DATA: ${{ runner.temp }}/MainWatchDerivedData
           WATCH_BRANCH: ${{ github.ref_name }}
           WATCH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: ./scripts/ci/main_watch.sh "${{ github.event.before }}" "${{ github.sha }}"
+        # /bin/bash on purpose: macOS hides the environment, and so the token, of Apple's own binaries from `ps`.
+        run: /bin/bash ./scripts/ci/main_watch.sh "${{ github.event.before }}" "${{ github.sha }}"
