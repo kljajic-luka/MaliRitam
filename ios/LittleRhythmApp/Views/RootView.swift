@@ -22,6 +22,7 @@ public struct RootView: View {
 
     @State private var activeCaptureSheet: CaptureSheetKind?
     @State private var captureSheetDetent: PresentationDetent = .large
+    @State private var editedPillEntry: BabyEvent?
     @State private var activeUtilitySheet: UtilitySheetKind?
     @State private var pendingUtilitySheet: UtilitySheetKind?
     @State private var isRhythmSegmentsSheetPresented: Bool = false
@@ -43,7 +44,8 @@ public struct RootView: View {
         (store.selectedTab == .home ? homePinnedDockHeight : 0) + NotebookSpacing.sm
     }
     private var hasOpenSheet: Bool {
-        activeCaptureSheet != nil || activeUtilitySheet != nil || isRhythmSegmentsSheetPresented
+        activeCaptureSheet != nil || editedPillEntry != nil || activeUtilitySheet != nil
+            || isRhythmSegmentsSheetPresented
     }
 
     public var body: some View {
@@ -85,6 +87,7 @@ public struct RootView: View {
         .onChange(of: store.isStorageUnavailable) { _, unavailable in
             guard unavailable else { return }
             (activeCaptureSheet, activeUtilitySheet, pendingUtilitySheet) = (nil, nil, nil)
+            editedPillEntry = nil
             isRhythmSegmentsSheetPresented = false
         }
         .onChange(of: scenePhase) { _, newPhase in
@@ -104,18 +107,27 @@ public struct RootView: View {
                 }
             } else {
                 store.pauseUndoTimer()
-                if newPhase == .background { DatabaseLocator.purgeTemporaryExportFiles() }
+                if newPhase == .background {
+                    store.closeTimerStartPill()
+                    DatabaseLocator.purgeTemporaryExportFiles()
+                }
             }
+        }
+        .onChange(of: [store.home.activeSleep?.id, store.home.activeFeed?.id]) { _, _ in
+            store.closeTimerStartPillIfEnded()
         }
         .onChange(of: store.selectedTab) { _, nextTab in store.recordTabVisit(nextTab) }
         .onChange(of: activeUtilitySheet) { _, nextSheet in store.recordUtilitySheetVisit(nextSheet) }
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
             Task { await store.reloadAll() }
         }
-        .sheet(item: $activeCaptureSheet) { sheet in
+        .sheet(item: $activeCaptureSheet, onDismiss: store.resumeUndoTimer) { sheet in
             styledSheet(captureSheetContent(for: sheet))
                 .presentationDetents([.medium, .large], selection: $captureSheetDetent)
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $editedPillEntry, onDismiss: store.resumeUndoTimer) { entry in
+            styledSheet(EventEditSheet(store: store, palette: palette, event: entry))
         }
         .sheet(item: $activeUtilitySheet, onDismiss: handleUtilitySheetDismiss) { sheet in
             styledSheet(utilitySheetContent(for: sheet))
@@ -142,7 +154,10 @@ public struct RootView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .onPreferenceChange(HomePinnedDockHeightKey.self) { homePinnedDockHeight = $0 }
                     .overlay(alignment: .bottom) {
-                        UndoToastHost(store: store, palette: palette, bottomClearanceOverride: undoBottomClearance)
+                        UndoToastHost(
+                            store: store, palette: palette, bottomClearanceOverride: undoBottomClearance,
+                            onEdit: editFromPill
+                        )
                     }
 
                 RitamFloatingTabBar(selectedTab: $store.selectedTab, l10n: l10n, palette: palette)
@@ -157,7 +172,8 @@ public struct RootView: View {
                 switch store.selectedTab {
                 case .home:
                     HomeView(
-                        store: store, palette: palette, isCaptureSheetOpen: activeCaptureSheet != nil,
+                        store: store, palette: palette,
+                        isCaptureSheetOpen: activeCaptureSheet != nil || editedPillEntry != nil,
                         mascotNamespace: launchMascotNamespace,
                         onOpenCapture: openCapture, onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
                     )
@@ -253,6 +269,24 @@ extension RootView {
     private func openCapture(_ kind: CaptureSheetKind) {
         store.dismissError()
         (captureSheetDetent, activeCaptureSheet) = (.large, kind)
+    }
+
+    /// Izmeni on the pill (bedside spec §5): that entry, or the timer that was just started if it still runs.
+    /// The pill waits behind the sheet, so Otkaži brings Poništi back for its remaining time.
+    private func editFromPill(_ banner: UndoBannerState) {
+        guard !hasOpenSheet else { return }
+        switch banner {
+        case .created(let event):
+            store.dismissError()
+            editedPillEntry = store.history.first { $0.id == event.id } ?? event
+        case .sleepTimerStarted(let draft) where store.home.activeSleep?.id == draft.id:
+            openCapture(.editActiveSleep)
+        case .feedTimerStarted(let draft) where store.home.activeFeed?.id == draft.id:
+            openCapture(.feed)
+        default:
+            return
+        }
+        store.pauseUndoTimer()
     }
 
     private func prepareUtility(_ utility: UtilitySheetKind) {

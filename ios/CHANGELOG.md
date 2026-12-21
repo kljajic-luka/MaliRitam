@@ -8,6 +8,8 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 - Home keeps the bedside first: taller 76 pt log pads, a calm first screen by day, and at night just the hero, the pads and a quiet "Prikaži sve" / "Show everything" link.
 - Logging stays on Home: one tap starts or ends a sleep, ends a nursing feed ("Završi podoj" / "End feed") or saves the usual bottle shown on the pad; diapers and feed sides open a small tray above the pads, and holding a pad (or "Sve opcije" / "All options") opens every option.
+- After every log the pill names exactly what was saved or started ("Pelena · mokra", "San · 1 h 2 min") with "Izmeni" / "Edit" and "Poništi" / "Undo" for that entry only; an accidental sleep or nursing start can be undone in one tap, and a saved correction reads "Izmena je sačuvana" / "Change saved".
+- The logging moment is calmer and clearer: the numbers roll first, then the pill rises, the pad shows a soft check for a second and the hedgehog notices; with Reduce Motion these are short fades.
 
 ## [1.0.0-beta.1] - 2026-12-20
 ### Added

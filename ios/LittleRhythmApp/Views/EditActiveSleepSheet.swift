@@ -173,7 +173,10 @@ public struct EditActiveSleepSheet: View {
             isDisabled: store.isSubmitting || isFinishingSave,
             onCommit: {
                 let didUpdate = await store.updateActiveSleep(startedAtUtc: activeStartEdit, tags: activeTags)
-                if didUpdate { isFinishingSave = true }
+                if didUpdate {
+                    isFinishingSave = true
+                    if let draft = store.home.activeSleep { store.confirmEditSaved(id: draft.id) }
+                }
                 return didUpdate
             },
             onCommittedDismiss: { dismiss() }

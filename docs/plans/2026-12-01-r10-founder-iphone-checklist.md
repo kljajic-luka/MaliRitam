@@ -1,4 +1,4 @@
-# R10 Founder iPhone Checklist (Build #1, ≤ 20 min, one thumb, at night)
+# R10 Founder iPhone Checklist (Build #1, ≤ 20 min, one thumb, at night; section E is for beta.2)
 
 > **When:** the first night Build #1 is on your iPhone from TestFlight. **Hands:** one thumb, phone in your usual night grip. **Light:** dark room, brightness as you normally keep it at night.
 > **Why:** these are the checks a Simulator cannot do (feel, haptics, Lock Screen, widgets, real VoiceOver). Everything else was checked in R10 (see [`../audits/2026-12-01-r10-premium-audit.md`](../audits/2026-12-01-r10-premium-audit.md)).
@@ -36,6 +36,19 @@
 18. **Voice Control (row 12):** turn on Voice Control and say "Tap Hranjenje" (and "Tap Završi san" while sleep runs). Turn it off.
 19. **Reduce Motion & Smart Invert (rows 6, 8, 12):** with Reduce Motion on, the hedgehog is still and screens crossfade. With Smart Invert on, the hedgehog art is not inverted.
 20. **Diagnostics share (S6):** `Podešavanja` → `Pošalji utisak` → turn on `Dodaj tehničku dijagnostiku (zapisi rada i padovi)` → the preview scrolls and the share button opens the share sheet. The preview has no name or notes.
+
+## E. beta.2 only: one-tap Home at 3 a.m. (≈ 4 min, one thumb)
+
+> Do this block only on a `1.0.0-beta.2` TestFlight build ([one-tap Home spec](../design/2026-12-07-one-tap-bedside-home-spec.md) §10). In a dark room, eyes half closed, one thumb, without shifting your grip. For steps 21 to 25 it replaces the sheet part of step 7.
+
+21. **One tap (rows 1, 4, 7):** tap `Spavanje`. The sleep starts at once, you feel **one** soft pulse, and the pill says `Spavanje · od HH:MM`. Tap `Poništi`: one falling tap, the sleep is gone, and no second pill appears.
+22. **Sloppy double tap (row 4):** tap `Spavanje` twice, fast, as you would half asleep. The sleep keeps running; the second tap does nothing. Undo it.
+23. **Two taps (rows 1, 4):** tap `Pelena`, then `Mokra`. The choices open right above the pads and your thumb barely moves. The pill says `Pelena · mokra`, and the pad shows a soft check for about a second.
+24. **Fix a mistake (rows 4, 9):** tap `Izmeni` on that pill, change the type and save. The pill says `Izmena je sačuvana`, with no buttons. Then log a bottle and tap `Poništi`: only the bottle disappears.
+25. **Hold (rows 4, 7):** hold any pad for half a second. You feel one light tick and the full sheet opens.
+26. **Bare Night Home (rows 1, 2, 5):** between 21:00 and 06:30 Home shows only the hero, the pads and `Prikaži sve`. Tap it: the rest fades in. `Sakrij` hides it again. Nothing glows.
+27. **The moment (rows 6, 8):** after a save the numbers move first, then the pill rises, then the hedgehog notices. It feels like one calm breath, never like waiting.
+28. **VoiceOver (row 12):** on `Prikaži sve` VoiceOver adds "Skupljeno", and after opening "Prošireno". After a diaper it says "Sačuvano. Pelena, mokra".
 
 ## Result
 

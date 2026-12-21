@@ -140,8 +140,8 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(wetButton.waitForExistence(timeout: 5))
         if !wetButton.isHittable { app.swipeUp() }
         wetButton.tap()
-        XCTAssertTrue(app.staticTexts["Sačuvano"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["×2"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Pelena, mokra"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["×2"].exists, "a named result stands for one entry (ADR-042)")
         XCTAssertFalse(app.staticTexts["Hranjenje je sačuvano"].exists)
 
         app.buttons["home.action.feed"].press(forDuration: 0.8)
@@ -160,7 +160,7 @@ final class CraftForgivenessUITests: XCTestCase {
 
         let feedSavedBanner = app.staticTexts["Hranjenje je sačuvano"]
         XCTAssertTrue(feedSavedBanner.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["Sačuvano"].exists)
+        XCTAssertFalse(app.staticTexts["Pelena, mokra"].exists)
         XCTAssertFalse(app.staticTexts["×2"].exists)
         XCTAssertFalse(app.staticTexts["×3"].exists)
 

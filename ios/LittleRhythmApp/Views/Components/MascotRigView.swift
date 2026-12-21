@@ -71,7 +71,10 @@ final class MascotRigDriver {
     func update(policy: MascotRigPolicy) { schedule.update(policy: policy) }
     func sample(_ date: Date) -> MascotRigFrame { schedule.sample(at: seconds(date)) }
     func tap(conditions: MascotConditions) { schedule.tap(at: seconds(Date()), conditions: conditions) }
-    func witness(conditions: MascotConditions) { schedule.witness(at: seconds(Date()), conditions: conditions) }
+    /// The hedgehog notices a saved log `BedsideMoment.witnessDelaySeconds` after the save (bedside spec §4).
+    func witness(conditions: MascotConditions) {
+        schedule.witness(at: seconds(Date()) + BedsideMoment.witnessDelaySeconds, conditions: conditions)
+    }
 }
 
 /// Layered rig: base → ears (anatomical pivots) → one eye patch, with belly warp, head tilt and blush.

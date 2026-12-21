@@ -76,7 +76,7 @@ final class MotionTourUITests: XCTestCase {
         tapAndPause(app.buttons["feed.timer.start.left"])
         tapAndPause(app.buttons["home.timer.feed.side.right"])
         tapAndPause(app.buttons["home.timer.feed.save"])
-        XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hranjenje, manje od minuta"].waitForExistence(timeout: 5))
         tapUndoPill(app.buttons["Poništi"])
         pauseForVideo()
     }

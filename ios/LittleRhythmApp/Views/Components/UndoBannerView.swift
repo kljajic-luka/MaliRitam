@@ -9,6 +9,8 @@ struct UndoToastHost: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
     var bottomClearanceOverride: CGFloat?
+    /// Opens what the pill names. Called only while the store still shows that same result.
+    var onEdit: (UndoBannerState) -> Void = { _ in }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -21,6 +23,7 @@ struct UndoToastHost: View {
     @State private var hasFiredDismissDetent = false
     @State private var previousDismissProgress: Double = 0
     @State private var isMorphPulsing = false
+    @State private var isUndoing = false
     @State private var lifecycleTask: Task<Void, Never>?
     @State private var pulseTask: Task<Void, Never>?
 
@@ -29,10 +32,7 @@ struct UndoToastHost: View {
     }
 
     private var bottomClearance: CGFloat {
-        if let bottomClearanceOverride {
-            return bottomClearanceOverride
-        }
-        return dynamicTypeSize.isAccessibilitySize ? 68 : 62
+        bottomClearanceOverride ?? (dynamicTypeSize.isAccessibilitySize ? 68 : 62)
     }
 
     var body: some View {
@@ -41,18 +41,26 @@ struct UndoToastHost: View {
                 UndoBannerView(
                     undoBanner: banner,
                     coalescedCount: store.undoToastState?.coalescedCount ?? 1,
+                    title: store.l10n.undoBannerTitle(
+                        for: banner, volumeUnit: store.babyProfile.volumeUnit, timeZone: store.currentTimeZone),
+                    spokenTitle: store.l10n.spokenUndoBannerTitle(
+                        for: banner, volumeUnit: store.babyProfile.volumeUnit, timeZone: store.currentTimeZone),
                     l10n: store.l10n,
                     palette: palette,
+                    onEdit: { if store.undoBanner == banner { onEdit(banner) } },
                     onUndo: {
-                        Task { await store.performUndo() }
+                        isUndoing = store.undoBanner == banner
+                        Task { await store.performUndo(of: banner) }
                     }
                 )
+                // One container: without it, VoiceOver's touch areas can stay where the pill was before it rose.
+                .accessibilityElement(children: .contain)
                 .scaleEffect(
                     isVisible ? (isMorphPulsing ? 1.035 : 1.0) : toastSpec.enterScale,
                     anchor: .bottom
                 )
                 .offset(y: (isVisible ? 0 : CGFloat(toastSpec.enterOffsetY)) + dragOffsetY)
-                .opacity(isVisible ? 1 : 0)
+                .ritamFloatingFade(isVisible: isVisible)
                 .simultaneousGesture(dismissDragGesture)
                 .padding(.horizontal, NotebookSpacing.screenInset)
                 .padding(.bottom, bottomClearance)
@@ -64,8 +72,9 @@ struct UndoToastHost: View {
                 isVisible = true
             }
         }
-        .onChange(of: store.undoBanner?.id) { _, _ in
-            handleBannerChange(store.undoBanner)
+        // The whole state, not its id: a started, then discarded timer or a logged, then deleted entry keeps one id.
+        .onChange(of: store.undoBanner) { _, next in
+            handleBannerChange(next)
         }
         .onChange(of: store.undoToastState?.pulseRevision) { oldValue, newValue in
             guard let oldValue, let newValue, newValue > oldValue, isVisible, !reduceMotion else { return }
@@ -125,6 +134,9 @@ struct UndoToastHost: View {
     private func handleBannerChange(_ nextBanner: UndoBannerState?) {
         lifecycleTask?.cancel()
         let spec = toastSpec
+        // Spec §4: Poništi slips the pill away in 0.22 s; a timeout keeps the calmer exit.
+        let exitCurve = isUndoing ? spec.flickExitCurve : spec.exitCurve
+        isUndoing = false
 
         if let nextBanner {
             if presentedBanner != nil, isVisible {
@@ -142,17 +154,17 @@ struct UndoToastHost: View {
                 if delayMs > 0 {
                     try? await Task.sleep(for: .milliseconds(delayMs))
                 }
-                guard !Task.isCancelled, store.undoBanner?.id == nextBanner.id else { return }
+                guard !Task.isCancelled, store.undoBanner == nextBanner else { return }
                 withAnimation(spec.enterCurve.swiftUIAnimation) {
                     isVisible = true
                 }
             }
         } else if presentedBanner != nil {
-            withAnimation(spec.exitCurve.swiftUIAnimation) {
+            withAnimation(exitCurve.swiftUIAnimation) {
                 isVisible = false
                 dragOffsetY = reduceMotion ? 0 : 12
             }
-            let exitWaitMs = Int((spec.exitCurve.durationSeconds * 1000).rounded()) + 20
+            let exitWaitMs = Int((exitCurve.durationSeconds * 1000).rounded()) + 20
             lifecycleTask = Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(exitWaitMs))
                 guard !Task.isCancelled, store.undoBanner == nil else { return }
@@ -193,53 +205,41 @@ struct UndoToastHost: View {
     }
 }
 
-/// Calm floating thumb-zone Undo capsule (`Hranjenje je sačuvano` / `Sačuvano` · `Poništi`)
-/// shown after durable commits or deletes. Uses `#available(iOS 26, *)` `.glassEffect(.regular, in: .capsule)`
-/// with Night v3 / Day opaque hairline capsule fallback on iOS 17–25.
-/// Preserves `"Hranjenje je sačuvano"`, `"Sačuvano"`, and `"Poništi"` / `"Undo"` selectors.
+/// Calm floating thumb-zone pill naming the exact result (`Pelena · mokra` · `Izmeni` · `Poništi`, `ADR-042`),
+/// shown after durable commits, timer starts, edits or deletes. Uses `#available(iOS 26, *)`
+/// `.glassEffect(.regular, in: .capsule)` with a Night v3 / Day opaque hairline fallback on iOS 17–25.
+/// Text that does not fit beside the buttons moves above them; nothing is truncated.
 struct UndoBannerView: View {
     let undoBanner: UndoBannerState
     var coalescedCount: Int = 1
+    let title: String
+    let spokenTitle: String
     let l10n: L10n
     let palette: NurseryPalette
+    let onEdit: () -> Void
     let onUndo: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var isCreationState: Bool {
-        switch undoBanner {
-        case .created, .careCreated: return true
-        case .deleted, .careDeleted, .sleepTimerDiscarded, .feedTimerDiscarded: return false
-        }
-    }
+    private var showsCoalescedCount: Bool { coalescedCount > 1 && undoBanner.allowsCoalescedCount }
 
-    private var isFeedCreatedState: Bool {
-        if case .created(let event) = undoBanner {
-            return event.kind == .feed
-        }
-        return false
-    }
-
-    private var showsCoalescedCount: Bool {
-        coalescedCount > 1 && !isFeedCreatedState
-    }
+    /// A named result speaks for itself; the glyph stays for general texts and the button-free confirmation.
+    private var showsGlyph: Bool { undoBanner.summary == nil || !undoBanner.offersUndo }
 
     var body: some View {
         toastSurface {
             Group {
                 if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
-                        statusHeader
-                        undoButton
-                    }
-                    .padding(.vertical, NotebookSpacing.xs)
+                    stackedLayout.padding(.vertical, NotebookSpacing.xs)
                 } else {
-                    HStack(spacing: NotebookSpacing.sm) {
-                        statusHeader
-                        Spacer(minLength: 0)
-                        undoButton
-                            .layoutPriority(1)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: NotebookSpacing.sm) {
+                            statusHeader
+                            Spacer(minLength: 0)
+                            actionButtons.layoutPriority(1)
+                        }
+                        stackedLayout
                     }
                     .padding(.vertical, NotebookSpacing.xxs)
                 }
@@ -261,17 +261,32 @@ struct UndoBannerView: View {
         }
     }
 
+    private var stackedLayout: some View {
+        VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
+            statusHeader
+            ViewThatFits(in: .horizontal) {
+                actionButtons
+                VStack(alignment: .leading, spacing: 0) { actionButtonPair }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var statusHeader: some View {
         HStack(spacing: NotebookSpacing.xs) {
-            Image(systemName: isCreationState ? "checkmark.circle.fill" : "arrow.uturn.backward.circle.fill")
-                .font(.subheadline.weight(.semibold))
-                .symbolRenderingMode(.hierarchical)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .foregroundStyle(palette.accent)
-                .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace.downUp.byLayer))
-                .accessibilityHidden(true)
-            Text(l10n.undoBannerTitle(for: undoBanner))
-                .font(.subheadline.weight(.semibold))
+            if showsGlyph {
+                Image(systemName: undoBanner.glyphName)
+                    .font(.subheadline.weight(.semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .foregroundStyle(palette.accent)
+                    .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace.downUp.byLayer))
+                    .accessibilityHidden(true)
+            }
+            Text(title)
+                .font(.subheadline.weight(.semibold)).monospacedDigit()
+                .accessibilityLabel(spokenTitle)
+                .accessibilityIdentifier("undo.pill.title")
                 .foregroundStyle(palette.primaryText)
                 .multilineTextAlignment(.leading)
                 .lineLimit(nil)
@@ -287,11 +302,28 @@ struct UndoBannerView: View {
         }
     }
 
-    private var undoButton: some View {
-        Button(action: onUndo) {
-            Text(l10n.undoBannerActionTitle(for: undoBanner))
+    private var actionButtons: some View {
+        // Large text fills its whole target, so the two words need a wider gap against a mis-tap.
+        HStack(spacing: dynamicTypeSize.isAccessibilitySize ? NotebookSpacing.lg : NotebookSpacing.xs) {
+            actionButtonPair
+        }
+    }
+
+    @ViewBuilder
+    private var actionButtonPair: some View {
+        if undoBanner.offersEdit {
+            pillButton(l10n.editAction, color: palette.secondaryText, action: onEdit)
+        }
+        if undoBanner.offersUndo {
+            pillButton(l10n.undoBannerActionTitle(for: undoBanner), color: palette.accent, action: onUndo)
+        }
+    }
+
+    private func pillButton(_ title: String, color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(palette.accent)
+                .foregroundStyle(color)
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minWidth: 56, minHeight: NotebookSpacing.minHitTarget)

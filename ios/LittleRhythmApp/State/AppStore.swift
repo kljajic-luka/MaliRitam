@@ -39,6 +39,10 @@ public enum UndoBannerState: Equatable, Sendable {
     case careDeleted(CareEntry)
     case sleepTimerDiscarded(ActiveSleepDraft)
     case feedTimerDiscarded(ActiveFeedDraft)
+    case sleepTimerStarted(ActiveSleepDraft)
+    case feedTimerStarted(ActiveFeedDraft)
+    /// A saved correction, named by the entry or timer it changed. No buttons (bedside spec §5).
+    case editSaved(UUID)
 
     public var id: UUID {
         switch self {
@@ -46,10 +50,12 @@ public enum UndoBannerState: Equatable, Sendable {
             return event.id
         case .careCreated(let entry), .careDeleted(let entry):
             return entry.id
-        case .sleepTimerDiscarded(let draft):
+        case .sleepTimerDiscarded(let draft), .sleepTimerStarted(let draft):
             return draft.id
-        case .feedTimerDiscarded(let draft):
+        case .feedTimerDiscarded(let draft), .feedTimerStarted(let draft):
             return draft.id
+        case .editSaved(let id):
+            return id
         }
     }
 
@@ -57,7 +63,8 @@ public enum UndoBannerState: Equatable, Sendable {
         switch self {
         case .created(let event), .deleted(let event):
             return event
-        case .careCreated, .careDeleted, .sleepTimerDiscarded, .feedTimerDiscarded:
+        case .careCreated, .careDeleted, .sleepTimerDiscarded, .feedTimerDiscarded, .sleepTimerStarted,
+            .feedTimerStarted, .editSaved:
             return nil
         }
     }
@@ -66,7 +73,8 @@ public enum UndoBannerState: Equatable, Sendable {
         switch self {
         case .careCreated(let entry), .careDeleted(let entry):
             return entry
-        case .created, .deleted, .sleepTimerDiscarded, .feedTimerDiscarded:
+        case .created, .deleted, .sleepTimerDiscarded, .feedTimerDiscarded, .sleepTimerStarted,
+            .feedTimerStarted, .editSaved:
             return nil
         }
     }
@@ -548,7 +556,7 @@ public final class AppStore {
             haptics.playFeedSaved(enabled: preferences.hapticsEnabled)
             let banner = UndoBannerState.created(savedEvent)
             showUndoBanner(banner)
-            postAccessibilityAnnouncement(l10n.undoBannerTitle(for: banner), delayMilliseconds: 150)
+            announceUndoBanner(banner)
             advanceMomNoteIfEnabled()
             await reloadAll()
             if shouldSettle { pendingFirstLogSettle = true }
@@ -571,7 +579,7 @@ public final class AppStore {
             let savedEvent = try await service.logDiaper(offset: offset, details: details)
             haptics.playDiaperSaved(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
+            announceUndoBanner(.created(savedEvent))
             advanceMomNoteIfEnabled()
             await reloadAll()
             if shouldSettle { pendingFirstLogSettle = true }
@@ -623,9 +631,11 @@ public final class AppStore {
         let shouldSettle = !preferences.hasPlayedFirstLogSettle && homeDanasSummary.isEmpty
 
         do {
-            _ = try await service.startSleepTimer(startedAtUtc: startedAtUtc, tags: tags)
+            let draft = try await service.startSleepTimer(startedAtUtc: startedAtUtc, tags: tags)
             DiagnosticsManager.shared.timers.info("Sleep timer started")
             haptics.playSleepStarted(enabled: preferences.hapticsEnabled)
+            showUndoBanner(.sleepTimerStarted(draft))
+            announceUndoBanner(.sleepTimerStarted(draft))
             await recordFeedbackFeatureUsed(.sleepTimer)
             await reloadAll()
             if shouldSettle { pendingFirstLogSettle = true }
@@ -672,7 +682,7 @@ public final class AppStore {
             DiagnosticsManager.shared.timers.info("Sleep timer stopped")
             haptics.playSleepStopped(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
+            announceUndoBanner(.created(savedEvent))
             advanceMomNoteIfEnabled()
             await reloadAll()
             return true
@@ -730,7 +740,7 @@ public final class AppStore {
             )
             haptics.playSleepStopped(enabled: preferences.hapticsEnabled)
             showUndoBanner(.created(savedEvent))
-            postAccessibilityAnnouncement(l10n.undoCreatedBannerText, delayMilliseconds: 150)
+            announceUndoBanner(.created(savedEvent))
             advanceMomNoteIfEnabled()
             await reloadAll()
             if shouldSettle { pendingFirstLogSettle = true }
@@ -752,9 +762,11 @@ public final class AppStore {
         let shouldSettle = !preferences.hasPlayedFirstLogSettle && homeDanasSummary.isEmpty
 
         do {
-            _ = try await service.startFeedTimer(side: side, startedAtUtc: startedAtUtc)
+            let draft = try await service.startFeedTimer(side: side, startedAtUtc: startedAtUtc)
             DiagnosticsManager.shared.timers.info("Feed timer started")
             haptics.playSleepStarted(enabled: preferences.hapticsEnabled)
+            showUndoBanner(.feedTimerStarted(draft))
+            announceUndoBanner(.feedTimerStarted(draft))
             await recordFeedbackFeatureUsed(.nursingTimer)
             await reloadAll()
             if shouldSettle { pendingFirstLogSettle = true }
@@ -812,7 +824,7 @@ public final class AppStore {
             haptics.playFeedSaved(enabled: preferences.hapticsEnabled)
             let banner = UndoBannerState.created(savedEvent)
             showUndoBanner(banner)
-            postAccessibilityAnnouncement(l10n.undoBannerTitle(for: banner), delayMilliseconds: 150)
+            announceUndoBanner(banner)
             advanceMomNoteIfEnabled()
             await reloadAll()
             return true
@@ -876,6 +888,7 @@ public final class AppStore {
                 await recordUXFriction(.immediateEdit)
             }
             haptics.playSoftTick(enabled: preferences.hapticsEnabled)
+            confirmEditSaved(id: id)
             await reloadAll()
             return true
         } catch {
@@ -899,7 +912,7 @@ public final class AppStore {
     }
 
     public func performUndo() async {
-        guard canPersistUserWrites, let currentBanner = undoBanner else { return }
+        guard canPersistUserWrites, let currentBanner = undoBanner, currentBanner.offersUndo else { return }
         let wasRapidUndo = undoToastState?.isRapidUndo(at: clock.now) ?? false
         undoDismissTask?.cancel()
         undoDismissTask = nil
@@ -952,6 +965,10 @@ public final class AppStore {
                 if wasRapidUndo { await recordUXFriction(.rapidUndo) }
                 postAccessibilityAnnouncement(l10n.undoTimerRestoredVoiceOverAnnouncement)
                 await reloadAll()
+            case .sleepTimerStarted, .feedTimerStarted:
+                try await undoTimerStart(currentBanner, wasRapidUndo: wasRapidUndo)
+            case .editSaved:
+                break
             }
         } catch {
             lastErrorMessage = l10n.errorMessage(for: error)
@@ -1542,10 +1559,12 @@ public final class AppStore {
         #endif
     }
 
-    private func showUndoBanner(_ state: UndoBannerState) {
+    func showUndoBanner(_ state: UndoBannerState) {
+        // A timer start or a saved edit is never part of a "×2" run of logs.
+        let existingToast = undoBanner?.isTimerStart == true || undoBanner?.offersUndo == false ? nil : undoToastState
         undoBanner = state
         let nextToast = UndoToastState.present(
-            existing: undoToastState,
+            existing: existingToast,
             targetId: state.id,
             now: clock.now,
             isVoiceOverOrAX: isVoiceOverOrAccessibilityContentSize

@@ -60,9 +60,11 @@ final class BedsideHomeLayoutUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(link.frame.height, 44)
         for pad in padButtons(app) { XCTAssertTrue(pad.isHittable, pad.identifier) }
         XCTAssertLessThan(element(app, "home.hero").frame.maxY, link.frame.minY, "link sits under the hero")
+        XCTAssertEqual(link.value as? String, "Skupljeno", "VoiceOver hears the state (H4)")
         attach(app, "FL_H2_2 Night 03:17 · bare")
 
         reveal(app)
+        XCTAssertEqual(link.value as? String, "Prošireno")
         attach(app, "FL_H2_2 Night 03:17 · Prikaži sve")
         link.tap()
         XCTAssertTrue(waitForAbsence(element(app, "home.danas")), "Sakrij hides Danas again")

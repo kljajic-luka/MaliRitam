@@ -120,6 +120,7 @@ def main() -> int:
         ios_root / "LittleRhythmCore/Sources/RhythmContent/MomSupportCatalog.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter+MorningBubble.swift",
+        ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter+BedsidePill.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/FamilyPostcardFormatter.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/RitamExportBuilder.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/FeedbackMessageBuilder.swift",

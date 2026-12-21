@@ -121,6 +121,16 @@ extension View {
     public func ritamFloatingSurface<FloatingShape: InsettableShape>(
         palette: NurseryPalette, in shape: FloatingShape = Capsule()
     ) -> some View { modifier(RitamFloatingSurfaceModifier(palette: palette, shape: shape)) }
+    /// Fades a floating surface in place. Liquid Glass ignores a plain `.opacity`, so it popped in early at full
+    /// strength; inside a glass container the whole surface fades.
+    @ViewBuilder
+    public func ritamFloatingFade(isVisible: Bool) -> some View {
+        if #available(iOS 26, *) {
+            GlassEffectContainer { self }.opacity(isVisible ? 1 : 0)
+        } else {
+            opacity(isVisible ? 1 : 0)
+        }
+    }
     public func ritamPaperGrain(palette: NurseryPalette) -> some View {
         modifier(RitamPaperGrainModifier(palette: palette))
     }

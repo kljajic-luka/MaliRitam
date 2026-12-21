@@ -163,6 +163,9 @@ Rules:
 
 - Only the timer-start rows are new store behaviour. Today a timer start shows no pill. Poništi on a fresh start discards the draft silently, with the undo haptic.
 - A discard of a running timer from its own sheet keeps today's "Vrati" pill.
+- A timer-start pill closes when the app goes to the background (Product Owner, 2026-12-21). The pill's clock pauses there, so a Poništi hours later would wipe a long sleep or feed.
+- Izmeni pauses the pill; Otkaži brings it back for its remaining time.
+- A feed or sleep shorter than a minute reads `< 1 min` (VoiceOver: `manje od minuta` / `less than a minute`).
 - `Izmena je sačuvana` is shared with twelve-UX polish PR 3 ([plan](../plans/2026-12-06-twelve-ux-details-polish-plan.md)). Whichever PR lands first adds the one key, and the other reuses it.
 - These stay as today:
   - Liquid Glass on iOS 26, with a solid fallback;
@@ -190,7 +193,7 @@ Rules:
 
 ## 7. Copy
 
-New strings use `L10n` `pick()` (no `Localizable.xcstrings` edits by lanes), and every one carries a proofreader flag:
+New strings use `L10n` `pick()` (no `Localizable.xcstrings` edits by lanes), and every one carries a proofreader flag. The pill sentences live in Core (`SerbianFormatter+BedsidePill.swift`, flag `home.pill`), so the package tests cover both languages:
 
 | Use | sr-Latn (Ekavica) | en |
 |---|---|---|

@@ -114,7 +114,7 @@ struct HomeHeroCard: View {
                         .transition(.opacity)
                 }
             }
-            .motion(.select, value: readoutState)
+            .motion(.number, value: readoutState)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(subLine.map { "\(spokenValue), \($0)" } ?? spokenValue)
