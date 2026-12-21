@@ -4,6 +4,8 @@ All notable user-visible and release-readiness changes. One line per change, wri
 
 ## [Unreleased]
 
+## [1.0.0-beta.2] - 2026-12-21
+
 ### Changed
 
 - Home keeps the bedside first: taller 76 pt log pads, a calm first screen by day, and at night just the hero, the pads and a quiet "Prikaži sve" / "Show everything" link.
