@@ -96,7 +96,8 @@ public struct RootView: View {
                 syncUnforcedSystemScheme(systemColorScheme)
                 NurseryHaptics.shared.configure(clock: store.clock)
                 NurseryHaptics.shared.prewarm(enabled: store.preferences.hapticsEnabled)
-                store.resumeUndoTimer()
+                // Behind its own sheet the pill keeps waiting; the sheet resumes it on dismiss.
+                if activeCaptureSheet == nil && editedPillEntry == nil { store.resumeUndoTimer() }
                 Task {
                     await store.reloadAll()
                     if case .unavailable = store.zajedno.state {
@@ -113,20 +114,18 @@ public struct RootView: View {
                 }
             }
         }
-        .onChange(of: [store.home.activeSleep?.id, store.home.activeFeed?.id]) { _, _ in
-            store.closeTimerStartPillIfEnded()
-        }
+        .onChange(of: store.runningTimerPills) { _, _ in store.closeTimerStartPillIfStale() }
         .onChange(of: store.selectedTab) { _, nextTab in store.recordTabVisit(nextTab) }
         .onChange(of: activeUtilitySheet) { _, nextSheet in store.recordUtilitySheetVisit(nextSheet) }
         .onReceive(NotificationCenter.default.publisher(for: .littleRhythmStoreDidMutate)) { _ in
             Task { await store.reloadAll() }
         }
-        .sheet(item: $activeCaptureSheet, onDismiss: store.resumeUndoTimer) { sheet in
+        .sheet(item: $activeCaptureSheet, onDismiss: store.resumePillAfterSheet) { sheet in
             styledSheet(captureSheetContent(for: sheet))
                 .presentationDetents([.medium, .large], selection: $captureSheetDetent)
                 .presentationDragIndicator(.visible)
         }
-        .sheet(item: $editedPillEntry, onDismiss: store.resumeUndoTimer) { entry in
+        .sheet(item: $editedPillEntry, onDismiss: store.resumePillAfterSheet) { entry in
             styledSheet(EventEditSheet(store: store, palette: palette, event: entry))
         }
         .sheet(item: $activeUtilitySheet, onDismiss: handleUtilitySheetDismiss) { sheet in

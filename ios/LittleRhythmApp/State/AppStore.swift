@@ -785,7 +785,7 @@ public final class AppStore {
         defer { isSubmitting = false }
 
         do {
-            _ = try await service.switchFeedTimerSide(to: side)
+            confirmStartCorrected(try await service.switchFeedTimerSide(to: side))
             await reloadAll()
             return true
         } catch {

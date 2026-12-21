@@ -68,6 +68,21 @@ struct TimerStartUndoTests {
         return (EventService(repository: store, clock: SystemClock()), store)
     }
 
+    /// A partner's timer: the same facts under another id.
+    private static func copy(of draft: ActiveSleepDraft) -> ActiveSleepDraft {
+        ActiveSleepDraft(
+            id: UUID(), babyId: draft.babyId, startedAtUtc: draft.startedAtUtc,
+            enteredTimeZoneId: draft.enteredTimeZoneId, enteredUtcOffsetSeconds: draft.enteredUtcOffsetSeconds,
+            tags: draft.tags, createdAtUtc: draft.createdAtUtc)
+    }
+
+    private static func copy(of draft: ActiveFeedDraft) -> ActiveFeedDraft {
+        ActiveFeedDraft(
+            id: UUID(), babyId: draft.babyId, startedAtUtc: draft.startedAtUtc,
+            enteredTimeZoneId: draft.enteredTimeZoneId, enteredUtcOffsetSeconds: draft.enteredUtcOffsetSeconds,
+            activeSide: draft.activeSide, createdAtUtc: draft.createdAtUtc)
+    }
+
     @Test("A fresh sleep start is discarded and saves no entry")
     func freshSleep() async throws {
         let (service, store) = try makeService()
@@ -103,6 +118,37 @@ struct TimerStartUndoTests {
         #expect(try await store.fetchActiveFeedDraft()?.id == secondFeed.id)
     }
 
+    /// The id check and the delete are one transaction: a partner's timer that lands at the same moment stays.
+    @Test("A timer that replaces the start during the undo is never discarded")
+    func replacementDuringUndoStays() async throws {
+        let (service, store) = try makeService()
+        for _ in 0..<300 {
+            let sleep = try await service.startSleepTimer()
+            let feed = try await service.startFeedTimer(side: .left)
+            let (otherSleep, otherFeed) = (Self.copy(of: sleep), Self.copy(of: feed))
+            async let undoneSleep = service.undoSleepStart(draftId: sleep.id)
+            async let undoneFeed = service.undoFeedStart(draftId: feed.id)
+            async let replacedSleep: Void = store.replaceActiveSleepDraftFromZajedno(otherSleep, meta: nil, at: Date())
+            async let replacedFeed: Void = store.replaceActiveFeedDraftFromZajedno(otherFeed, meta: nil, at: Date())
+            _ = try await (undoneSleep, undoneFeed, replacedSleep, replacedFeed)
+            try #require(try await store.fetchActiveSleepDraft()?.id == otherSleep.id)
+            try #require(try await store.fetchActiveFeedDraft()?.id == otherFeed.id)
+            _ = try await service.discardSleepTimer()
+            _ = try await service.discardFeedTimer()
+        }
+    }
+
+    @Test("An undo that finds another timer sends nothing to the partner")
+    func refusedUndoQueuesNothing() async throws {
+        let (service, store) = try makeService()
+        _ = try await service.startSleepTimer()
+        _ = try await service.startFeedTimer(side: .left)
+        let queued = try await store.fetchPendingOutboxOps().count
+        #expect(try await service.undoSleepStart(draftId: UUID()) == false)
+        #expect(try await service.undoFeedStart(draftId: UUID()) == false)
+        #expect(try await store.fetchPendingOutboxOps().count == queued)
+    }
+
     @Test("Undo after the timer already ended keeps the saved entry")
     func endedTimerKeepsEntry() async throws {
         let (service, store) = try makeService()
@@ -122,6 +168,15 @@ struct BedsideMomentTests {
         #expect(BedsideMoment.witnessDelaySeconds == 0.15)
         #expect(MotionResolver.resolveToast(reduceMotion: false, hour: 14).entryDelaySeconds == 0.11)
         #expect(MotionResolver.resolve(.number, reduceMotion: false, hour: 14).entryDelaySeconds == 0.06)
+    }
+
+    @Test("A start pill returns from its sheet only in the first minute")
+    func startPillReturn() {
+        let shownAt = Date(timeIntervalSince1970: 1_800_000_000)
+        for (elapsed, mayReturn) in [(0.0, true), (59.9, true), (60, false), (3600, false), (-1, false)] {
+            let now = shownAt.addingTimeInterval(elapsed)
+            #expect(BedsideMoment.startPillMayReturn(shownAt: shownAt, now: now) == mayReturn, "\(elapsed) s")
+        }
     }
 
     @Test("Only a saved feed, diaper or sleep checks its own pad")

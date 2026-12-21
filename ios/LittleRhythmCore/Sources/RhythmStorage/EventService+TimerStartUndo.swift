@@ -6,15 +6,16 @@ import RhythmDomain
 extension EventService {
     /// Returns `false`, changing nothing, when the running sleep is no longer `draftId`.
     public func undoSleepStart(draftId: UUID) async throws -> Bool {
-        guard try await repository.fetchActiveSleepDraft()?.id == draftId else { return false }
-        _ = try await discardSleepTimer()
+        guard try await repository.discardActiveSleepDraft(ifId: draftId, at: clock.now) else { return false }
+        try? await syncWidgetProjection()
+        CoreDiagnosticsLog.sleepTimerDiscarded(restoredPrevious: false)
         return true
     }
 
     /// Returns `false`, changing nothing, when the running nursing timer is no longer `draftId`.
     public func undoFeedStart(draftId: UUID) async throws -> Bool {
-        guard try await repository.fetchActiveFeedDraft()?.id == draftId else { return false }
-        _ = try await discardFeedTimer()
+        guard try await repository.discardActiveFeedDraft(ifId: draftId, at: clock.now) else { return false }
+        CoreDiagnosticsLog.feedTimerDiscarded(restoredPrevious: false)
         return true
     }
 }

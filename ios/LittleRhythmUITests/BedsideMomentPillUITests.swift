@@ -29,8 +29,8 @@ final class BedsideMomentPillUITests: XCTestCase {
         XCTAssertTrue(waitForPill(app, "Pelena, mokra"))
         let (edit, undo) = (app.buttons["Izmeni"], app.buttons["Poništi"])
         undo.tap()
-        XCTAssertTrue(waitForAbsence(pill(app)))
-        XCTAssertFalse(app.buttons["Vrati"].exists, "Poništi shows no second pill")
+        XCTAssertFalse(app.buttons["Vrati"].waitForExistence(timeout: 1.5), "Poništi shows no second pill")
+        XCTAssertFalse(pill(app).exists)
         XCTAssertEqual(danasCount(app, prefix: "mokr"), wetBefore)
         XCTAssertEqual(danasCount(app, prefix: "hranjenj"), feedsBefore)
 
@@ -112,11 +112,10 @@ final class BedsideMomentPillUITests: XCTestCase {
         XCTAssertEqual(sleep.label, "Završi san", "looking at the sheet changes nothing")
 
         app.buttons["Poništi"].tap()
-        XCTAssertTrue(waitForLabel(sleep, "Spavanje"))
-        XCTAssertTrue(waitForAbsence(pill(app)))
-        XCTAssertFalse(app.buttons["Vrati"].exists, "a fresh start is undone silently")
+        XCTAssertFalse(app.buttons["Vrati"].waitForExistence(timeout: 1.5), "a fresh start is undone silently")
+        XCTAssertEqual(sleep.label, "Spavanje")
+        XCTAssertFalse(pill(app).exists)
 
-        Thread.sleep(forTimeInterval: 1.1)
         sleep.tap()
         XCTAssertTrue(waitForPillPrefix(app, "Spavanje, od "))
         settle()
@@ -138,10 +137,7 @@ final class BedsideMomentPillUITests: XCTestCase {
         XCTAssertTrue(sleep.waitForExistence(timeout: 12))
         sleep.tap()
         XCTAssertTrue(waitForLabel(sleep, "Završi san"))
-        feed.tap()
-        let right = app.buttons["home.tray.feed.right"]
-        XCTAssertTrue(right.waitForExistence(timeout: 3))
-        right.tap()
+        startNursing(app, "right")
         XCTAssertTrue(waitForPill(app, "Dojenje, desna"))
         app.buttons["Izmeni"].tap()
         let saveNursing = app.buttons["feed.sheet.saveNursing"]
@@ -150,17 +146,60 @@ final class BedsideMomentPillUITests: XCTestCase {
         XCTAssertTrue(waitForAbsence(saveNursing))
         XCTAssertEqual(feed.label, "Završi podoj", "looking at the sheet changes nothing")
         app.buttons["Poništi"].tap()
-        XCTAssertTrue(waitForLabel(feed, "Hranjenje"))
+        XCTAssertFalse(app.buttons["Vrati"].waitForExistence(timeout: 1.5), "a fresh start is undone silently")
+        XCTAssertEqual(feed.label, "Hranjenje")
         XCTAssertEqual(sleep.label, "Završi san", "the sleep keeps running")
-        XCTAssertFalse(app.buttons["Vrati"].exists)
 
-        Thread.sleep(forTimeInterval: 1.1)
-        feed.tap()
-        XCTAssertTrue(right.waitForExistence(timeout: 3))
-        right.tap()
+        startNursing(app, "right")
         XCTAssertTrue(waitForPill(app, "Dojenje, desna"))
         settle()
         attach(app, "FL_H4_2 nursing started, sleep running · sr")
+    }
+
+    /// A corrected side is an edit: the pill never keeps naming the old side, and offers no Undo for the correction.
+    func testCorrectedSideConfirmsAndNeverNamesTheOldSide() {
+        let app = launch(scenario: "home-populated-light")
+        let feed = app.buttons["home.action.feed"]
+        XCTAssertTrue(feed.waitForExistence(timeout: 12))
+        startNursing(app, "left")
+        XCTAssertTrue(waitForPill(app, "Dojenje, leva"))
+        app.buttons["home.timer.feed.side.right"].tap()
+        XCTAssertTrue(waitForPill(app, "Izmena je sačuvana"))
+        XCTAssertFalse(app.buttons["Poništi"].exists, "a correction is not undone from here")
+        XCTAssertEqual(feed.label, "Završi podoj", "the corrected feed keeps running")
+        feed.tap()
+        XCTAssertTrue(waitForLabel(feed, "Hranjenje"))
+
+        Thread.sleep(forTimeInterval: 1.1)
+        startNursing(app, "left")
+        XCTAssertTrue(waitForPill(app, "Dojenje, leva"))
+        app.buttons["Izmeni"].tap()
+        XCTAssertTrue(app.buttons["feed.sheet.saveNursing"].waitForExistence(timeout: 5))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Desna")).firstMatch.tap()
+        Thread.sleep(forTimeInterval: 5)
+        app.buttons["Otkaži"].firstMatch.tap()
+        XCTAssertTrue(waitForPill(app, "Izmena je sačuvana"), "the confirmation waits for the sheet to close")
+        XCTAssertFalse(app.buttons["Poništi"].exists)
+        XCTAssertEqual(feed.label, "Završi podoj")
+    }
+
+    /// The pill keeps waiting behind its own sheet when the app is left and reopened, then leaves by itself.
+    func testPillWaitsBehindItsSheetAcrossAnAppSwitch() {
+        let app = launch(scenario: "home-populated-light", clock: [])
+        XCTAssertTrue(app.buttons["home.action.diaper"].waitForExistence(timeout: 12))
+        saveDiaper(app, "wet")
+        XCTAssertTrue(waitForPill(app, "Pelena, mokra"))
+        app.buttons["Izmeni"].tap()
+        let editTitle = app.navigationBars["Izmeni zapis"]
+        XCTAssertTrue(editTitle.waitForExistence(timeout: 5))
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertTrue(editTitle.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 5)
+        app.buttons["Otkaži"].firstMatch.tap()
+        XCTAssertTrue(waitForAbsence(editTitle))
+        XCTAssertTrue(app.buttons["Poništi"].exists, "the way back survives the app switch")
+        XCTAssertTrue(waitForAbsence(pill(app), timeout: 8), "then the pill leaves by itself")
     }
 
     /// A start pill never waits in the background: hours later its Poništi would wipe a long sleep.
@@ -248,84 +287,6 @@ final class BedsideMomentPillUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Edit"].isHittable && app.buttons["Undo"].isHittable)
         settle()
         attach(app, "FL_H4_1 longest pill Day · en")
-    }
-}
-
-// MARK: - Helpers
-
-extension BedsideMomentPillUITests {
-    private func launch(scenario: String, clock: [String] = []) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", scenario] + clock
-        app.launch()
-        return app
-    }
-
-    private func saveDiaper(_ app: XCUIApplication, _ choice: String) {
-        app.buttons["home.action.diaper"].tap()
-        let button = app.buttons["home.tray.diaper.\(choice)"]
-        XCTAssertTrue(button.waitForExistence(timeout: 3))
-        button.tap()
-    }
-
-    private func saveBottle(_ app: XCUIApplication) {
-        app.buttons["home.action.feed"].tap()
-        let bottle = app.buttons["home.tray.feed.bottle"]
-        XCTAssertTrue(bottle.waitForExistence(timeout: 3))
-        bottle.tap()
-    }
-
-    private func pill(_ app: XCUIApplication) -> XCUIElement { app.staticTexts["undo.pill.title"] }
-
-    private func waitForPill(_ app: XCUIApplication, _ label: String) -> Bool { waitForLabel(pill(app), label) }
-
-    private func waitForPillPrefix(_ app: XCUIApplication, _ prefix: String) -> Bool {
-        let predicate = NSPredicate(format: "label BEGINSWITH %@", prefix)
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: pill(app))
-        return XCTWaiter().wait(for: [expectation], timeout: 5) == .completed
-    }
-
-    /// Lets the pill and the check settle before a still.
-    private func settle() { Thread.sleep(forTimeInterval: 0.5) }
-
-    /// Scrolls a sheet up until the element is reachable. Drags along the margin: a swipe in the middle
-    /// would land on the time control and change the time instead.
-    private func reach(_ target: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<5 where !(target.exists && target.isHittable) {
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.85))
-            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.4))
-            start.press(forDuration: 0.05, thenDragTo: end)
-        }
-        XCTAssertTrue(target.isHittable, target.debugDescription)
-    }
-
-    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)[identifier].firstMatch
-    }
-
-    private func danasCount(_ app: XCUIApplication, prefix: String) -> Int? {
-        let predicate = NSPredicate(format: "label MATCHES[c] %@", "^[0-9]+ \(prefix).*")
-        let tile = app.descendants(matching: .any).matching(predicate).firstMatch
-        guard tile.waitForExistence(timeout: 3) else { return nil }
-        return Int(tile.label.split(separator: " ").first ?? "")
-    }
-
-    private func waitForLabel(_ element: XCUIElement, _ label: String, timeout: TimeInterval = 5) -> Bool {
-        let predicate = NSPredicate(format: "label == %@", label)
-        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
-        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
-    }
-
-    private func waitForAbsence(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
-        return XCTWaiter().wait(for: [gone], timeout: timeout) == .completed
-    }
-
-    private func attach(_ app: XCUIApplication, _ name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
     }
 }
 #endif

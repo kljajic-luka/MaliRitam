@@ -57,6 +57,7 @@ final class BedsidePadsTrayUITests: XCTestCase {
         left.tap()
         XCTAssertTrue(waitForLabel(feed, "Završi podoj"))
         XCTAssertTrue(app.staticTexts["Dojenje, leva"].waitForExistence(timeout: 5), "the start names its side")
+        XCTAssertNil(danasCount(app, prefix: "hranjenj"), "starting a timer saves no entry")
         XCTAssertEqual(app.buttons["home.action.sleep"].label, "Spavanje", "nursing leaves the sleep pad alone")
         attach(app, "FL_H3_1 Završi podoj · sr")
 

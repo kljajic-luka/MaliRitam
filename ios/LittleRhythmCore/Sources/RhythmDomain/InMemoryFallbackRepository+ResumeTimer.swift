@@ -101,6 +101,20 @@ extension InMemoryFallbackRepository {
         return restored
     }
 
+    public func discardActiveSleepDraft(ifId draftId: UUID, at now: Date) async throws -> Bool {
+        _ = now
+        guard activeSleepDraft?.id == draftId else { return false }
+        activeSleepDraft = nil
+        return true
+    }
+
+    public func discardActiveFeedDraft(ifId draftId: UUID, at now: Date) async throws -> Bool {
+        _ = now
+        guard activeFeedDraft?.id == draftId else { return false }
+        activeFeedDraft = nil
+        return true
+    }
+
     private func resumeFeedInMemory(
         event: BabyEvent,
         details: FeedDetails,

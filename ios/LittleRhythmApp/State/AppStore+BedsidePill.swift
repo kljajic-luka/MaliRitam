@@ -39,7 +39,7 @@ extension UndoBannerState {
         }
     }
 
-    /// `×2` only beside general texts: a named result, or a feed, always stands for one entry.
+    /// `×2` shows only beside general texts. The count itself still covers every log in the run, named ones included.
     var allowsCoalescedCount: Bool {
         if case .created(let event) = self, event.kind == .feed { return false }
         return summary == nil
@@ -78,13 +78,33 @@ extension AppStore {
         announceUndoBanner(.editSaved(id))
     }
 
-    /// A start pill whose timer has ended or been replaced has nothing left to undo.
-    func closeTimerStartPillIfEnded() {
-        switch undoBanner {
-        case .sleepTimerStarted(let draft) where home.activeSleep?.id != draft.id: dismissUndoBanner()
-        case .feedTimerStarted(let draft) where home.activeFeed?.id != draft.id: dismissUndoBanner()
-        default: break
+    /// A side changed on the timer that was just started is a correction, so the pill stops offering an Undo for it.
+    /// Behind an open sheet the confirmation waits until the sheet closes.
+    func confirmStartCorrected(_ draft: ActiveFeedDraft) {
+        guard case .feedTimerStarted(let started) = undoBanner, started.id == draft.id,
+            started.activeSide != draft.activeSide
+        else { return }
+        let isBehindSheet = undoToastState?.isPaused == true
+        confirmEditSaved(id: draft.id)
+        if isBehindSheet { pauseUndoTimer() }
+    }
+
+    /// The running timers as start pills, to notice when one ends, is replaced or changes.
+    var runningTimerPills: [UndoBannerState?] {
+        [
+            home.activeSleep.map(UndoBannerState.sleepTimerStarted),
+            home.activeFeed.map(UndoBannerState.feedTimerStarted),
+        ]
+    }
+
+    /// A start pill whose timer has ended, been replaced or no longer matches its text has nothing left to undo.
+    func closeTimerStartPillIfStale() {
+        guard let banner = undoBanner, banner.isTimerStart else { return }
+        let isStillTrue = runningTimerPills.contains { running in
+            guard let running, running.id == banner.id else { return false }
+            return pillText(running) == pillText(banner)
         }
+        if !isStillTrue { dismissUndoBanner() }
     }
 
     /// The pill pauses while the app is away, so a start pill must not wait there: hours later its Poništi
@@ -93,9 +113,23 @@ extension AppStore {
         if undoBanner?.isTimerStart == true { dismissUndoBanner() }
     }
 
+    /// After the pill's sheet closes, the pill returns for its remaining time. A timer start returns only in its
+    /// first minute, for the same reason as in the background.
+    func resumePillAfterSheet() {
+        if undoBanner?.isTimerStart == true, let shownAt = undoToastState?.presentedAtUtc,
+            !BedsideMoment.startPillMayReturn(shownAt: shownAt, now: clock.now)
+        {
+            dismissUndoBanner()
+        }
+        resumeUndoTimer()
+    }
+
+    private func pillText(_ banner: UndoBannerState) -> String {
+        l10n.spokenUndoBannerTitle(for: banner, volumeUnit: babyProfile.volumeUnit, timeZone: currentTimeZone)
+    }
+
     func announceUndoBanner(_ banner: UndoBannerState) {
-        let spoken = l10n.spokenUndoBannerTitle(
-            for: banner, volumeUnit: babyProfile.volumeUnit, timeZone: currentTimeZone)
+        let spoken = pillText(banner)
         // A named entry is heard as saved first: "Sačuvano. Pelena, mokra".
         let isSavedEntry = banner.summary?.undoScope == .deleteEntry
         postAccessibilityAnnouncement(

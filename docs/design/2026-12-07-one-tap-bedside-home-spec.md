@@ -164,7 +164,8 @@ Rules:
 - Only the timer-start rows are new store behaviour. Today a timer start shows no pill. Poništi on a fresh start discards the draft silently, with the undo haptic.
 - A discard of a running timer from its own sheet keeps today's "Vrati" pill.
 - A timer-start pill closes when the app goes to the background (Product Owner, 2026-12-21). The pill's clock pauses there, so a Poništi hours later would wipe a long sleep or feed.
-- Izmeni pauses the pill; Otkaži brings it back for its remaining time.
+- Izmeni pauses the pill; Otkaži brings it back for its remaining time. A timer-start pill comes back only in the first minute after the start (Product Owner, 2026-12-21), for the same reason as in the background.
+- Changing the side of a nursing feed while its start pill is up counts as a saved correction: the pill reads "Izmena je sačuvana", with no Poništi.
 - A feed or sleep shorter than a minute reads `< 1 min` (VoiceOver: `manje od minuta` / `less than a minute`).
 - `Izmena je sačuvana` is shared with twelve-UX polish PR 3 ([plan](../plans/2026-12-06-twelve-ux-details-polish-plan.md)). Whichever PR lands first adds the one key, and the other reuses it.
 - These stay as today:
