@@ -67,6 +67,7 @@ struct UndoToastHost: View {
                 .padding(.horizontal, NotebookSpacing.screenInset)
                 .modifier(HomePillPaperBacking(isOn: showsPaperBacking, isVisible: isVisible, palette: palette))
                 .padding(.bottom, bottomClearance - (showsPaperBacking ? NotebookSpacing.sm : 0))
+                .modifier(AccessibilityPillRoom(clearance: bottomClearance, isBacked: showsPaperBacking))
             }
         }
         .onAppear {
@@ -234,7 +235,7 @@ struct UndoBannerView: View {
         toastSurface {
             Group {
                 if dynamicTypeSize.isAccessibilitySize {
-                    stackedLayout.padding(.vertical, NotebookSpacing.xs)
+                    LargestFittingText { stackedLayout.padding(.vertical, NotebookSpacing.xs) }
                 } else {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: NotebookSpacing.sm) {
@@ -245,10 +246,10 @@ struct UndoBannerView: View {
                         stackedLayout
                     }
                     .padding(.vertical, NotebookSpacing.xxs)
+                    .frame(minHeight: NotebookSpacing.minHitTarget)
                 }
             }
             .padding(.horizontal, NotebookSpacing.md)
-            .frame(minHeight: NotebookSpacing.minHitTarget)
         }
     }
 
@@ -327,8 +328,7 @@ struct UndoBannerView: View {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(color)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
                 .frame(minWidth: 56, minHeight: NotebookSpacing.minHitTarget)
                 .contentShape(Rectangle())
         }
