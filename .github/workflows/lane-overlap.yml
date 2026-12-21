@@ -4,18 +4,20 @@ name: Lane overlap
 # close in one PR changes the answer for the others, and writes the result as the commit status "Lane overlap" on each
 # head. That status is the required check; the job below is only the scan.
 #
-# `pull_request_target`, not `pull_request`: GitHub starts no `pull_request` run for a PR with a merge conflict, and a
-# fork's run gets a read-only token, so closing such a PR would never free its files. This trigger holds a write token
-# on a public repository. NEVER check out or run code from the PR here: the job reads PR data through the API only.
+# Why four triggers: GitHub starts no `pull_request` run for a PR with a merge conflict, and gives a fork's or
+# Dependabot's run a read-only token. A push to any branch of ours covers the first case. The timer covers the rest,
+# such as closing a conflicted PR. `pull_request_target` would cover all of it, but GitHub blocks it by default on a
+# public repository, and it hands a write token to runs that strangers start. The script comes from the default branch.
 
 on:
-  pull_request_target:
+  pull_request:
     # `edited` covers a changed base branch, `closed` frees the files of a merged or closed PR.
     types: [opened, synchronize, reopened, edited, closed]
-  # A merge that changed what is open, and a second chance after a scan that failed.
   push:
-    branches: ["main"]
-  # By hand: gh workflow run lane-overlap.yml
+    branches: ["**"]
+  schedule:
+    - cron: "*/30 * * * *"
+  # By hand, when half an hour is too long: gh workflow run lane-overlap.yml
   workflow_dispatch:
 
 permissions:
@@ -23,14 +25,17 @@ permissions:
 
 # One scan at a time, so an older answer never overwrites a newer one. A waiting scan may be replaced by a later one:
 # the later one judges the same PRs with fresher data. A running scan is never cancelled halfway.
+# A run with a read-only token waits in a group of its own, so it can never replace a scan that can write.
 concurrency:
-  group: lane-overlap
+  group: ${{ github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]') && format('lane-overlap-read-only-{0}', github.run_id) || 'lane-overlap' }}
   cancel-in-progress: false
 
 jobs:
   lane-scan:
     # Not "Lane overlap": that name belongs to the commit status this job writes.
     name: "Lane scan"
+    # Without a write token there is nothing to do. The next push or the timer judges that PR.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
