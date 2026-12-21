@@ -114,7 +114,7 @@ def known_tests() -> set[str]:
     found = set()
     for path in UI_TESTS.glob("*.swift"):
         text = path.read_text(encoding="utf-8")
-        owner = re.search(r"^(?:final class|extension) (\w+Tests)\b", text, re.M)
+        owner = re.search(r"^(?:@\w+ )*(?:(?:public|open|internal|final) )*(?:class|extension) (\w+Tests)\b", text, re.M)
         if owner:
             found.update(f"{owner.group(1)}/{name}" for name in re.findall(r"\bfunc (test\w+)\(", text))
     return found
@@ -126,13 +126,18 @@ def expected_tests(journey: str, plan: dict) -> set[str]:
     return {test for test in known_tests() if any(covers(wanted, test) for wanted in plan[journey])} - skipped
 
 
-def judge(journey: str, expected: set[str], cases: list[dict], second: list[dict], stills: int) -> tuple[list[str], list[str]]:
+def judge(journey: str, expected: set[str], cases: list[dict], second: list[dict], stills: int, exit_code: str) -> tuple[list[str], list[str]]:
     """(why the journey is no proof, the tests that passed only on the second try)"""
-    first = {case["name"]: case["result"] for case in cases}
+    first: dict[str, str] = {}
+    for case in cases:  # a test can be listed twice, for example after a crash; then anything but a pass wins
+        if first.get(case["name"], "Passed") == "Passed":
+            first[case["name"]] = case["result"]
     again = {case["name"] for case in second if case["result"] == "Passed"}
     retried = sorted(name for name, result in first.items() if result == "Failed" and name in again)
     problems = [f"{name} {result.lower()}" for name, result in first.items() if result != "Passed" and name not in retried]
     problems += [f"{test} never ran in the {journey} run" for test in sorted(expected - set(first))]
+    if exit_code != "0" and "Failed" not in first.values():
+        problems.append(f"the {journey} run ended with xcodebuild exit {exit_code}, but no test failed")
     if not expected:
         problems.append(f"the {journey} run had no tests")
     if not stills:
@@ -233,7 +238,9 @@ def cmd_collect(args: argparse.Namespace) -> int:
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             summary["problems"].append(f"the {journey} run left no readable result ({type(error).__name__})")
         proof = [png for png in stills if png.name.startswith(PROOF_PREFIX)]
-        problems, retried = judge(journey, expected_tests(journey, plan), cases, second, len(proof))
+        exit_file = results / f"{journey}.exit"
+        exit_code = exit_file.read_text(encoding="utf-8").strip() if exit_file.is_file() else "unknown"
+        problems, retried = judge(journey, expected_tests(journey, plan), cases, second, len(proof), exit_code)
         summary["problems"] += problems
         summary["retried"] += retried
         summary["stills"] += len(stills)

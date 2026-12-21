@@ -123,6 +123,7 @@ PY
   xcrun simctl ui "$UDID" content_size "$size"
   wait_for_calm
   run_tests "$journey" "${select[@]}" || code=$?
+  echo "$code" >"$OUT/results/$journey.exit"
   echo "Run '$journey': exit $code in $((SECONDS - started)) s ($(machine_state))"
   [[ "$code" -ne 0 ]] || return 0
   # One second try for a few failed tests, never a silent one: the page and the PR comment name them.

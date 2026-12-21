@@ -118,8 +118,9 @@ def _tree(*cases: tuple[str, str, str]) -> dict:
 
 
 def test_judge() -> None:
-    def judge(cases: tuple, second: tuple = (), expected: tuple = ("A/testOne", "A/testTwo"), stills: int = 5) -> tuple:
-        return ui_proof.judge("standard", set(expected), ui_proof.test_cases(_tree(*cases)), ui_proof.test_cases(_tree(*second)), stills)
+    def judge(cases: tuple, second: tuple = (), expected: tuple = ("A/testOne", "A/testTwo"), stills: int = 5, code: str = "") -> tuple:
+        code = code or ("65" if "Failed" in str(cases) else "0")
+        return ui_proof.judge("standard", set(expected), ui_proof.test_cases(_tree(*cases)), ui_proof.test_cases(_tree(*second)), stills, code)
 
     one, two = ("A", "testOne", "Passed"), ("A", "testTwo", "Passed")
     red = ("A", "testTwo", "Failed")
@@ -132,10 +133,14 @@ def test_judge() -> None:
     assert judge((one, red), second=(two,)) == ([], ["A/testTwo"]), "A second try counts, and is named"
     assert judge((one, ("A", "testTwo", "Skipped")), second=(two,))[0] == ["A/testTwo skipped"], "A skip gets no second try"
     assert judge((one,), second=(two,))[0] == ["A/testTwo never ran in the standard run"]
+    assert judge((one, two), code="65")[0] and judge((one, two), code="unknown")[0], "A red run with no red test is no proof"
+    assert judge((one, two, red))[0] == judge((one, red, two))[0] == ["A/testTwo failed"], "A failure wins over a pass of the same test"
     assert judge((), expected=())[0], "An empty run is no proof"
 
 
 def test_expected_tests() -> None:
+    every = {(path.name, name) for path in ui_proof.UI_TESTS.glob("*.swift") for name in re.findall(r"\bfunc (test\w+)\(", path.read_text(encoding="utf-8"))}
+    assert len(ui_proof.known_tests()) == len(every), "A UI test file declares its class in a way known_tests() does not see"
     plan = ui_proof.make_plan([f"{APP}/Views/HomeView.swift"], ui_proof.load_map(), risk_tier.load_policy())
     standard, ax5 = ui_proof.expected_tests("standard", plan), ui_proof.expected_tests("ax5", plan)
     assert "BedsideMomentPillUITests/testNightPill" in standard and "BedsideMomentPillUITests/testStartPillClosesInTheBackgroundAndTheTimerStays" in standard
@@ -166,8 +171,9 @@ def test_collect_command() -> None:
             work.mkdir()
             out.mkdir()
             (work / "plan.json").write_text(json.dumps({"surfaces": ["Home"], "standard": ["A"], "ax5": ["A"], "skip": []}), encoding="utf-8")
-            for name in results:
+            for name, result in results.items():
                 (work / f"{name}.xcresult").mkdir()
+                (work / f"{name}.exit").write_text("65\n" if result == "Failed" else "0\n", encoding="utf-8")
 
             def xcresult(*args: str) -> str:
                 name = Path(args[-1]).stem
