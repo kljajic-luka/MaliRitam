@@ -1,25 +1,20 @@
+# Every workflow here is manual-only (no `triggering:` block). The per-PR macOS gate is the GitHub
+# "Mac gate" check on the self-hosted Mac runner (.github/workflows/ios-ci.yml, Fast lane plan D1).
 workflows:
+  # Manual fallback for the Mac gate: the former automatic PR check, kept for a run on Codemagic's Mac.
   ios-pr-check:
     name: Mali Ritam — iOS PR Check
     instance_type: mac_mini_m2
     max_build_duration: 30
-    triggering:
-      events:
-        - pull_request
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: false
-      cancel_previous_builds: true
     cache:
       cache_paths:
         - $CM_BUILD_DIR/ios/LittleRhythmCore/.build
         - $HOME/Library/Caches/org.swift.swiftpm
     environment:
-      # Pinned (ADR-035, ADR-038): must equal XCODE_APP in .github/workflows/testflight-upload.yml and Tier 3 in
-      # ios-ci.yml (GitHub `xcode-27` image), so the PR gate compiles exactly what ships.
+      # Pinned (ADR-035, ADR-038): must equal XCODE_APP in .github/workflows/testflight-upload.yml and XCODE_PIN
+      # (Mac gate) plus Tier 3 in ios-ci.yml, so every gate compiles exactly what ships.
       # Probe newer Xcode with the manual `ios-xcode-latest-probe`.
-      xcode: "27.2"
+      xcode: "27.3"
       groups:
         - github # secure LR_GITHUB_TOKEN for scripts/ci/cm_pr_failure_comment.sh
       vars:
@@ -214,7 +209,7 @@ workflows:
         - name: Post PR check status comment
           script: ./scripts/ci/cm_pr_failure_comment.sh
 
-  # Manual-only simulator visual QA & motion workflow (never auto-triggered on PRs).
+  # Manual-only simulator visual QA & motion workflow.
   # Audit v2: every journey gets its own Simulator screen recording plus frame strips
   # (scripts/ci/frame_strips.py), so motion can be reviewed on an iPad or by an agent from stills.
   ios-screenshots:
@@ -222,7 +217,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 60  # Audit v2: 9 recorded journeys (incl. mascot memory XCTMemoryMetric) + frame strips
     environment:
-      xcode: "27.2"
+      xcode: "27.3"
       vars:
         HOMEBREW_NO_AUTO_UPDATE: "1"
     scripts:
