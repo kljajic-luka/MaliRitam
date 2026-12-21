@@ -28,11 +28,9 @@ APPROVED_LABEL = "po-approved"
 SIZE_LABEL = "size-exception"
 CHECK_NAME = "Risk tier"
 WORKFLOW_FILE = "risk-tier.yml"
-# GitHub lists at most 3,000 files per PR. A longer PR cannot be judged, so it is T3.
 VERDICTS = ("APPROVE", "APPROVE WITH MINOR NOTES", "REQUEST CHANGES")
-VERDICT_RE = re.compile(
-    r"^Reviewer verdict: (APPROVE WITH MINOR NOTES|APPROVE|REQUEST CHANGES) ([0-9a-f]{40})\s*$", re.M
-)
+# Matched against the first line of a comment only: a verdict line quoted further down is an example, not a verdict.
+VERDICT_RE = re.compile(r"Reviewer verdict: (APPROVE WITH MINOR NOTES|APPROVE|REQUEST CHANGES) ([0-9a-f]{40})\s*")
 TRUSTED_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
 
 
@@ -127,16 +125,16 @@ def net_swift_lines(files: list[dict]) -> int:
 
 
 def latest_verdict(comments: list[dict], head_sha: str) -> tuple[str | None, str | None]:
-    """(verdict for this head, newest other SHA that has a verdict). Quoted or indented lines never count."""
+    """(verdict for this head, newest other SHA that has a verdict)."""
     current = stale = None
     for comment in sorted(comments, key=lambda c: (c["created_at"], c["id"])):
         if comment.get("author_association") not in TRUSTED_AUTHORS:
             continue
-        for verdict, sha in VERDICT_RE.findall((comment.get("body") or "").replace("\r\n", "\n")):
-            if sha == head_sha:
-                current = verdict
-            else:
-                stale = sha
+        match = VERDICT_RE.fullmatch((comment.get("body") or "").split("\n", 1)[0])
+        if match and match.group(2) == head_sha:
+            current = match.group(1)
+        elif match:
+            stale = match.group(2)
     return current, stale
 
 
@@ -183,24 +181,33 @@ def local_files(base: str | None) -> list[dict]:
     """The local diff (commits, working tree and untracked files) in the shape GitHub's PR files API uses."""
     start = fork_point(base)
     files = []
-    status_fields = git("diff", "--name-status", "--no-renames", "-z", start).split("\0")
-    statuses = dict(zip(status_fields[1::2], status_fields[0::2]))
-    for row in git("diff", "--numstat", "--no-renames", "-z", start).split("\0"):
-        if row:
-            added, deleted, path = row.split("\t", 2)
-            files.append(
-                {
-                    "filename": path,
-                    "status": "removed" if statuses.get(path) == "D" else "modified",
-                    "additions": int(added) if added.isdigit() else 0,
-                    "deletions": int(deleted) if deleted.isdigit() else 0,
-                }
-            )
+    removed = set(git("diff", "--name-only", "--diff-filter=D", "-M", "-z", start).split("\0"))
+    fields = iter(git("diff", "--numstat", "-M", "-z", start).split("\0"))
+    for row in fields:
+        if not row:
+            continue
+        added, deleted, path = row.split("\t", 2)
+        entry = {
+            "status": "modified",
+            "additions": int(added) if added.isdigit() else 0,
+            "deletions": int(deleted) if deleted.isdigit() else 0,
+        }
+        if not path:  # a rename: git gives the old and the new path as the next two fields
+            entry.update(status="renamed", previous_filename=next(fields))
+            path = next(fields)
+        elif path in removed:
+            entry["status"] = "removed"
+        files.append({"filename": path, **entry})
     for path in git("ls-files", "--others", "--exclude-standard", "-z").split("\0"):
-        if path:
+        if path and (REPO_ROOT / path).is_file():
             lines = len((REPO_ROOT / path).read_bytes().splitlines())
             files.append({"filename": path, "status": "added", "additions": lines, "deletions": 0})
     return files
+
+
+def touched_paths(files: list[dict]) -> list[str]:
+    """Every path a diff touches. A rename touches two, so moving a file out of a T3 folder is still T3."""
+    return [name for entry in files for name in (entry["filename"], entry.get("previous_filename")) if name]
 
 
 def gh_json(*args: str):
@@ -239,7 +246,7 @@ def report(lines: list[str]) -> None:
 
 
 def cmd_classify(args: argparse.Namespace) -> int:
-    paths = args.paths or [entry["filename"] for entry in local_files(args.base)]
+    paths = args.paths or touched_paths(local_files(args.base))
     tier, rows = classify(paths, load_policy())
     for path, file_tier, reason in rows:
         print(f"{file_tier}  {path}  [{reason}]", file=sys.stderr)
@@ -279,15 +286,15 @@ def cmd_check(args: argparse.Namespace) -> int:
         return 1
     files = gh_pages(f"repos/{repo}/pulls/{args.pr}/files")
     labels = {label["name"] for label in pull["labels"]}
-    paths = [name for entry in files for name in (entry["filename"], entry.get("previous_filename")) if name]
     problems = []
     try:
         policy = load_policy()
-        tier, rows = classify(paths, policy)
+        tier, rows = classify(touched_paths(files), policy)
     except PolicyError as error:
         policy = {"t3_needs_po_approval": True}
         tier, rows = "T3", [("(policy)", "T3", str(error))]
         problems.append(str(error))
+    # GitHub lists at most 3,000 files per PR. A longer PR cannot be judged, so it is T3.
     if len(files) != pull["changed_files"]:
         tier = "T3"
         rows.append(("(file list)", "T3", f"GitHub listed {len(files)} of {pull['changed_files']} files"))

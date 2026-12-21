@@ -32,6 +32,7 @@ cleanup() {
   rm -rf "$WORK"
 }
 trap cleanup EXIT
+git worktree prune # a killed run can leave its worktrees registered in the runner's checkout
 
 say() { echo "$*" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
@@ -79,15 +80,20 @@ if [[ -n "$(gh pr list --repo "$SLUG" --head "$BRANCH" --state all --json number
 fi
 git -c credential.helper= -c credential.helper='!gh auth git-credential' fetch --quiet "https://github.com/$SLUG.git" "$WATCH_BRANCH"
 git worktree add --quiet -B "$BRANCH" "$WORK/revert" FETCH_HEAD
+if [[ "$(git rev-parse FETCH_HEAD)" != "$AFTER" ]] && run_gate "$WORK/revert" tip; then
+  say "Main watch: \`$SHORT\` was red, but newer commits on \`$WATCH_BRANCH\` already fixed it. No revert PR."
+  exit 0
+fi
 for commit in $(git rev-list --first-parent "$BEFORE..$AFTER"); do
   if ! git -C "$WORK/revert" revert --no-edit "$commit" >/dev/null; then
     say "Main watch: RED at \`$SHORT\`. The revert conflicts with newer commits on \`$WATCH_BRANCH\`, so no PR was opened."
     exit 1
   fi
 done
+# No PR exists for this branch (checked above), so a leftover from a run that died before `gh pr create` is replaced.
 git -C "$WORK/revert" commit --quiet --amend -m "$REVERT_TITLE $SHORT" -m "Reverts: $SUBJECT" -m "Account: C"
 git -C "$WORK/revert" -c credential.helper= -c credential.helper='!gh auth git-credential' \
-  push --quiet "https://github.com/$SLUG.git" "HEAD:refs/heads/$BRANCH"
+  push --quiet --force "https://github.com/$SLUG.git" "HEAD:refs/heads/$BRANCH"
 
 {
   echo "\`$WATCH_BRANCH\` went red with \`$AFTER\` (\"$SUBJECT\")."

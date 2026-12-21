@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import os
 import re
 import subprocess
@@ -47,7 +49,7 @@ PLAN_ROWS = {
         f"{CORE}/Sources/RhythmDomain/RhythmEngine.swift",
         f"{CORE}/Sources/RhythmContent/ScienceCatalog.swift",
         f"{CORE}/Sources/RhythmSharedBridge/LiveActivityPhase.swift",
-        f"{APP}/State/AppStore.swift",
+        f"{APP}/State/AppStore+HomeSummary.swift",
         f"{APP}/Intents/LedgerWidgetIntents.swift",
         f"{APP}/LiveActivity/SleepLiveActivityController.swift",
         "ios/LittleRhythmWidgets/LatestLedgerWidget.swift",
@@ -80,6 +82,9 @@ SENSITIVE_IN_LOWER_FOLDERS = [
     f"{APP}/State/AppStore+IntentSpool.swift",
     f"{APP}/State/AppStore+ZajednoSync.swift",
     f"{APP}/State/DatabaseLocator.swift",
+    f"{APP}/State/AppStore.swift",
+    f"{APP}/Intents/IntentExecutionBridge.swift",
+    f"{APP}/Views/UtilitySheets.swift",
     f"{APP}/Diagnostics/DiagnosticsManager.swift",
     f"{APP}/LittleRhythmApp.entitlements",
     f"{CORE}/Sources/RhythmDomain/EventRepository.swift",
@@ -117,6 +122,21 @@ def test_real_tree_keeps_sensitive_files_in_t3() -> None:
         if sensitive.search(path) and ".xcassets/" not in path and risk_tier.classify_path(path, policy)[0] != "T3"
     ]
     assert not low, f"Storage, backup or privacy paths below T3: {low}"
+
+    # File names can hide what the code does, so app and library sources are also judged by what they call.
+    uses = re.compile(
+        r"\bSQLiteEventStore\b|\bPendingIntentSpool\b|\bJSONBackupCodec\b|\bBackupCrypto\b|\bFileProtectionType\b"
+        r"|completeFileProtection|isExcludedFromBackup|\beraseAll\w*\(|\bCK(?:Record|Share|Container)\b"
+        r"|import (?:CloudKit|SQLite3|RhythmBackup)\b"
+    )
+    hidden = []
+    for path in tracked.splitlines():
+        if path.endswith(".swift") and "Tests/" not in path and risk_tier.classify_path(path, policy)[0] != "T3":
+            source = (REPO_ROOT / path).read_text(encoding="utf-8")
+            code = "\n".join(line for line in source.splitlines() if not line.lstrip().startswith("//"))
+            if uses.search(code):
+                hidden.append(f"{path} ({uses.search(code).group(0)})")
+    assert not hidden, f"These files touch storage, backup or privacy: list them under T3 in risk-tiers.yml: {hidden}"
 
 
 def test_mixed_and_unknown_diffs() -> None:
@@ -176,6 +196,8 @@ def test_permits() -> None:
         ("T2 with a stale verdict", ("T2", set(), [stale], policy, 0), 1),
         ("T2 short SHA", ("T2", set(), [_comment(f"Reviewer verdict: APPROVE {HEAD[:8]}")], policy, 0), 1),
         ("T2 quoted verdict", ("T2", set(), [_comment(f"> Reviewer verdict: APPROVE {HEAD}")], policy, 0), 1),
+        ("T2 approval shown inside a rejection", ("T2", set(), [_comment(f"{reject_later['body']}\n```\n{approve['body']}\n```")], policy, 0), 1),
+        ("T2 approval line below other text", ("T2", set(), [_comment(f"Waiting for:\n{approve['body']}")], policy, 0), 1),
         ("T2 verdict by a stranger", ("T2", set(), [_comment(approve["body"], who="NONE")], policy, 0), 1),
         ("T2 changes requested later", ("T2", set(), [reject_later, approve], policy, 0), 1),
         ("T2 ignores po-approved", ("T2", approved, [], policy, 0), 1),
@@ -247,6 +269,14 @@ def test_budget_command() -> None:
         over = run()
         assert over.returncode == 1 and "451" in over.stderr, f"451 net lines must fail: {over}"
         assert run(SIZE_EXCEPTION="1").returncode == 0
+        (repo / "ios/New.swift").unlink()
+        renamed_from = _commit(repo, "ios/Long.swift", "".join(f"let v{i} = {i}\n" for i in range(600)), "long")
+        _sh(repo, "git", "mv", "ios/Long.swift", "ios/Moved.swift")
+        moved = subprocess.run(
+            [sys.executable, "scripts/ci/risk_tier.py", "budget", "--base", renamed_from], cwd=repo, env=env, capture_output=True, text=True
+        )
+        assert moved.returncode == 0 and "lines 0 " in moved.stdout, f"A pure rename adds nothing: {moved}"
+        _sh(repo, "git", "reset", "-q", "--hard", renamed_from)
         (stub / "gh").write_text('#!/bin/sh\necho \'{"labels":[{"name":"size-exception"}]}\'\n', encoding="utf-8")
         assert run().returncode == 0, "The PR label must excuse the size"
 
@@ -269,6 +299,98 @@ if [ -f "$MAC_GATE_ROOT/BROKEN" ]; then
 fi
 exit 0
 """
+
+
+def _pull(files: list[dict], labels: tuple = (), comments: tuple = (), changed: int | None = None) -> dict:
+    return {
+        "pull": {"head": {"sha": HEAD}, "labels": [{"name": n} for n in labels], "changed_files": len(files) if changed is None else changed},
+        "files": files,
+        "comments": list(comments),
+    }
+
+
+def _check(state: dict, head_sha: str = HEAD, policy: Path = risk_tier.POLICY_PATH) -> tuple[int, str, list[tuple]]:
+    """Run the real `check` command against stubbed GitHub data. Returns (exit code, output, label writes)."""
+    writes: list[tuple] = []
+    saved = risk_tier.gh_json, risk_tier.gh_pages, risk_tier.set_tier_label, risk_tier.load_policy
+    risk_tier.gh_json = lambda *args: state["pull"]
+    risk_tier.gh_pages = lambda path: state["files"] if path.endswith("/files") else state["comments"]
+    risk_tier.set_tier_label = lambda repo, number, labels, tier: writes.append((number, tier))
+    risk_tier.load_policy = lambda: saved[3](policy)
+    out = io.StringIO()
+    env = {key: os.environ.pop(key, None) for key in ("GITHUB_REPOSITORY", "GITHUB_STEP_SUMMARY")}
+    os.environ["GITHUB_REPOSITORY"] = "owner/repo"
+    try:
+        with contextlib.redirect_stdout(out):
+            code = risk_tier.main(["check", "--pr", "7", "--head-sha", head_sha])
+    finally:
+        risk_tier.gh_json, risk_tier.gh_pages, risk_tier.set_tier_label, risk_tier.load_policy = saved
+        os.environ.pop("GITHUB_REPOSITORY")
+        os.environ.update({key: value for key, value in env.items() if value is not None})
+    return code, out.getvalue(), writes
+
+
+def test_check_command() -> None:
+    def changed(path: str, **more) -> dict:
+        return {"filename": path, "status": "modified", "additions": 1, "deletions": 0, **more}
+
+    doc, domain, store = changed("docs/a.md"), changed(PLAN_ROWS["T2"][0]), changed(PLAN_ROWS["T3"][0])
+    approve = _comment(f"Reviewer verdict: APPROVE {HEAD}\n\nEvidence")
+    moved = changed("docs/old-store.md", status="renamed", previous_filename=PLAN_ROWS["T3"][0])
+    big = changed("ios/LittleRhythmUITests/A.swift", additions=451)
+    cases = [
+        ("docs pass alone", _pull([doc]), 0, "T0"),
+        ("T2 is red without a verdict", _pull([doc, domain]), 1, "T2"),
+        ("T2 is green with one", _pull([doc, domain], comments=(approve,)), 0, "T2"),
+        ("T3 is red without the label", _pull([store], comments=(approve,)), 1, "T3"),
+        ("T3 is red without a verdict", _pull([store], labels=("po-approved",)), 1, "T3"),
+        ("T3 is green with both", _pull([store], labels=("po-approved",), comments=(approve,)), 0, "T3"),
+        ("a rename out of storage stays T3", _pull([moved], comments=(approve,)), 1, "T3"),
+        ("a cut-off file list is T3", _pull([doc], changed=3001), 1, "T3"),
+        ("a big Swift PR is red", _pull([big]), 1, "T1"),
+        ("a big Swift PR with the label", _pull([big], labels=("size-exception",)), 0, "T1"),
+    ]
+    for name, state, code, tier in cases:
+        got, out, writes = _check(state)
+        assert (got, writes) == (code, [(7, tier)]), f"{name}: got exit {got}, labels {writes}\n{out}"
+    got, out, writes = _check(_pull([doc]), head_sha=OLD)
+    assert got == 1 and not writes, f"A run for an older head must not decide: {out}"
+    with tempfile.TemporaryDirectory() as tmp:
+        broken = Path(tmp) / "risk-tiers.yml"
+        broken.write_text("T0:\n", encoding="utf-8")
+        ready = _pull([doc], labels=("po-approved",), comments=(approve,))
+        for path in (broken, Path(tmp) / "missing.yml"):
+            got, out, writes = _check(ready, policy=path)
+            assert (got, writes) == (1, [(7, "T3")]), f"An unreadable policy must be red and T3: {out}"
+
+
+def test_verdict_command() -> None:
+    posted: list[tuple] = []
+    saved = risk_tier.gh_json, risk_tier.repo_slug
+
+    def fake(*args):
+        if "POST" in args:
+            posted.append(args)
+            return {"html_url": "https://example.test/comment"}
+        return {"workflow_runs": []} if "/actions/" in args[-1] else {"head": {"sha": HEAD}}
+
+    with tempfile.TemporaryDirectory() as tmp:
+        body = Path(tmp) / "review.md"
+        body.write_text("Evidence\n", encoding="utf-8")
+        run = lambda sha: risk_tier.main(  # noqa: E731
+            ["verdict", "--pr", "7", "--sha", sha, "--verdict", "APPROVE", "--body-file", str(body)]
+        )
+        risk_tier.gh_json, risk_tier.repo_slug = fake, lambda: "owner/repo"
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                assert run(OLD) == 1 and not posted, "A verdict for an older head must never be posted"
+                assert run(HEAD) == 0 and len(posted) == 1
+                body.write_text(" \n", encoding="utf-8")
+                assert run(HEAD) == 1 and len(posted) == 1, "A verdict without evidence must be refused"
+        finally:
+            risk_tier.gh_json, risk_tier.repo_slug = saved
+    text = posted[0][-1][len("body=") :]
+    assert risk_tier.latest_verdict([_comment(text)], HEAD) == ("APPROVE", None), f"The check must read its own format: {text}"
 
 
 def test_main_watch() -> None:
@@ -325,6 +447,20 @@ def test_main_watch() -> None:
         files = _sh(origin, "git", "ls-tree", "--name-only", branch).splitlines()
         assert "BROKEN" not in files and "c.txt" in files, f"The branch must undo only the bad merge: {files}"
 
+        # A run that died after its push left the branch behind: the next run replaces it and opens the PR.
+        _sh(repo, "git", "checkout", "-q", green)
+        leftover = _commit(repo, "leftover.txt", "1\n", "revert: from a dead run")
+        _sh(repo, "git", "push", "-q", "--force", str(origin), f"{leftover}:refs/heads/{branch}")
+        code, out, calls = watch(green2, red)
+        assert code == 1 and "/pull/999" in out, f"A leftover revert branch must not block the PR: {out}"
+
+        _sh(repo, "git", "checkout", "-q", red2)
+        _sh(repo, "git", "rm", "-q", "BROKEN")
+        _commit(repo, "d.txt", "1\n", "fix: forward (#5)")
+        _sh(repo, "git", "push", "-q", str(origin), "HEAD:main")
+        code, out, calls = watch(green2, red)
+        assert code == 0 and "pr create" not in calls, f"An already fixed main needs no revert PR: {out}"
+
         existing.write_text("999\n", encoding="utf-8")
         code, out, calls = watch(green2, red)
         assert code == 1 and "pr create" not in calls, f"One revert PR per red merge: {out}"
@@ -341,7 +477,7 @@ def test_workflow_contracts() -> None:
     assert '    name: "Risk tier"\n' in risk, "The required check context must stay exactly 'Risk tier'"
     assert "\n    if:" not in risk, "Risk tier must have no job-level `if`: a skipped required check passes"
     assert "ref: ${{ github.event.repository.default_branch }}" in risk, "The policy must come from the default branch"
-    for event in ("synchronize", "labeled", "unlabeled"):
+    for event in ("synchronize", "labeled", "unlabeled", "edited"):
         assert event in risk, f"Risk tier must run again on '{event}'"
     watch = WATCH_YML.read_text(encoding="utf-8")
     assert 'branches: ["main"]' in watch and "runs-on: [self-hosted, macOS, maliritam]" in watch
@@ -357,6 +493,8 @@ def main() -> int:
     test_permits()
     test_net_swift_lines()
     test_budget_command()
+    test_check_command()
+    test_verdict_command()
     test_main_watch()
     test_workflow_contracts()
     print("PASS [test-fast-lane]: risk tiers, permits, stale verdicts, Swift budget and main watch verified.")

@@ -1,11 +1,12 @@
 name: Risk tier
 # The merge permit, decided by code (Fast lane plan section 3). A file of its own, not a job in ios-ci.yml,
 # because it must run again when a label changes, and that must never restart or cancel the Mac gate.
-# The policy and the script come from the default branch, so a PR cannot lower its own tier.
+# The policy and the script come from the default branch, so editing them in a PR changes nothing for that PR.
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+    # `edited` covers a changed base branch: the diff, and so the tier, can change without a push.
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited]
 
 permissions:
   contents: read

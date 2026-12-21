@@ -1,5 +1,6 @@
 # Risk tiers: which merge permit a changed file needs (Fast lane plan section 3).
-# Read by scripts/ci/risk_tier.py, always from the default branch, so a PR cannot lower its own tier.
+# scripts/ci/risk_tier.py and this file are read from the default branch, so editing them in a PR changes nothing
+# for that PR.
 #
 # How a tier is picked:
 #   - A file gets the HIGHEST tier that has a matching pattern. Order in this file does not matter.
@@ -35,7 +36,6 @@ T2:
   - "ios/LittleRhythmCore/Sources/RhythmDomain/**"
   - "ios/LittleRhythmCore/Sources/RhythmContent/**"
   - "ios/LittleRhythmCore/Sources/RhythmSharedBridge/**"
-  - "ios/LittleRhythmCore/Tools/**"
   - "ios/LittleRhythmApp/LittleRhythmApp.swift"
   - "ios/LittleRhythmApp/State/**"
   - "ios/LittleRhythmApp/Intents/**"
@@ -51,6 +51,12 @@ T3:
   - "ios/LittleRhythmCore/Package.swift"
   - "ios/LittleRhythmApp/Sync/**"
   - "ios/LittleRhythmApp/Diagnostics/**"
+  # Files in lower-tier folders that write backups, erase data or open the database themselves.
+  # test-fast-lane.py scans the code and fails when another such file is missing here.
+  - "ios/LittleRhythmApp/State/AppStore.swift"
+  - "ios/LittleRhythmApp/Intents/IntentExecutionBridge.swift"
+  - "ios/LittleRhythmApp/Views/UtilitySheets.swift"
+  - "ios/LittleRhythmCore/Tools/**"
   # The same subjects by file name, wherever the file lives (tests and frozen fixtures included).
   - "ios/**/*Storage*"
   - "ios/**/*SQLite*"
