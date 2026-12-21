@@ -92,6 +92,7 @@ SENSITIVE_IN_LOWER_FOLDERS = [
     f"{CORE}/Sources/RhythmContent/CSVExporter.swift",
     f"{CORE}/Sources/RhythmSharedBridge/WidgetProjectionStore.swift",
     f"{CORE}/Tests/LittleRhythmCoreTests/SQLiteMigrationTests.swift",
+    f"{CORE}/Tests/LittleRhythmCoreTests/EventServiceAndSnapshotsTests.swift",
     f"{CORE}/Tests/LittleRhythmCoreTests/Fixtures/FrozenV2BackupFixture.swift",
     "ios/PRIVACY_AND_APP_STORE_PACK.md",
     "site/privacy/index.html",
@@ -232,7 +233,9 @@ def test_net_swift_lines() -> None:
 
 
 def _env(**extra: str) -> dict[str, str]:
-    return {**{k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GITHUB_"))}, **extra}
+    # These tests also run inside the main watch, so its own settings must not reach the copies under test.
+    inherited = ("GIT_", "GITHUB_", "WATCH_", "MAC_GATE_")
+    return {**{k: v for k, v in os.environ.items() if not k.startswith(inherited)}, **extra}
 
 
 def _sh(repo: Path, *args: str, env: dict[str, str] | None = None) -> str:

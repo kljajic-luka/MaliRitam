@@ -62,6 +62,7 @@ T3:
   - "ios/**/*SQLite*"
   - "ios/**/*Database*"
   - "ios/**/*Repository*"
+  - "ios/**/*EventService*"
   - "ios/**/*Migration*"
   - "ios/**/*Backup*"
   - "ios/**/*Restore*"

@@ -646,7 +646,7 @@
   1. **Mac gate:** the required macOS check runs `scripts/ci/mac_gate.sh` on a self-hosted runner on the Product Owner's Mac. Codemagic stays manual-only.
   2. **Xcode pin:** `27.3` everywhere, moved from `27.2` in PR `#177`. The gate still builds with exactly the Xcode that ships.
   3. **Risk tiers:** `.github/risk-tiers.yml` maps every path to T0..T3, the highest tier wins, and anything unknown is T3. The required `Risk tier` check reads the policy from `main`. T2 needs a reviewer verdict that names the full head SHA. T3 also needs the label `po-approved`, set only after the Product Owner's yes in chat.
-  4. **Sensitive code outranks its folder:** a view, state or test file that touches storage, backup, erase or privacy is T3. A test scans the code for such files and fails when one is missing from the policy.
+  4. **Sensitive code outranks its folder:** a view, state or intent file that touches storage, backup, erase or privacy is T3. A test scans the app and library code for such files and fails when one is missing from the policy. Tests are T1 unless their file name says they test storage, backup, sync or privacy; tests that only use the store as a fixture stay T1.
   5. **Main watch:** every push to `main` is checked on the Mac. A revert PR opens only when the merge fails twice and the commit before it passes.
   6. **`main` rules:** auto-merge on, "branch up to date" off, no bypass for any role.
 - **Consequences:**
