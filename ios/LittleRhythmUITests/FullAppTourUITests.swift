@@ -149,10 +149,11 @@ final class FullAppTourUITests: XCTestCase {
     }
 
     @discardableResult
-    /// Holding a pad opens its full sheet (`ADR-042`).
+    /// Holding a pad opens its full sheet (`ADR-042`). The app asks for 0.5 s; on a busy Mac a hold of 0.8 s was
+    /// once taken for a tap, so the UI proof tests hold for 1.5 s.
     private func holdIfPresent(_ element: XCUIElement, timeout: TimeInterval = 4) -> Bool {
         guard element.waitForExistence(timeout: timeout), element.isHittable else { return false }
-        element.press(forDuration: 0.8)
+        element.press(forDuration: 1.5)
         pause(1.0)
         return true
     }

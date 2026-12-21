@@ -51,6 +51,7 @@ The earlier Next.js prototype is quarantined under `legacy-web/` — **NEVER rea
 ## Shared Skills
 
 - [`independent-review`](.agents/skills/independent-review/SKILL.md) — Fresh review of behavior-changing PRs with rerunnable evidence tied to the tested commit.
+- [`verify-app`](.agents/skills/verify-app/SKILL.md) — Prove a view change on the Simulator. PRs that change views need its green `UI proof` job.
 - [`verify-caregiver-journeys`](.agents/skills/verify-caregiver-journeys/SKILL.md) — R10 verification for first logging, widgets, and overnight Ritam.
 - Codex and Antigravity discover these in `.agents/skills/`. Claude Code imports this file and discovers the same skills through `.claude/skills/`.
 

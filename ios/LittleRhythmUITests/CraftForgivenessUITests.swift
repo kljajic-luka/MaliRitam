@@ -52,7 +52,7 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.action.diaper"].exists)
         XCTAssertTrue(app.buttons["home.action.sleep"].exists)
 
-        feedPad.press(forDuration: 0.8)  // Holding a pad opens its full sheet (ADR-042).
+        feedPad.press(forDuration: 1.5)  // Holding a pad opens its full sheet (ADR-042).
         XCTAssertTrue(app.buttons["feed.sheet.recordNow"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["feed.timer.start.left"].exists)
         XCTAssertTrue(app.buttons["feed.timer.start.right"].exists)
@@ -77,7 +77,7 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(elementContaining(in: app, text: "Od hranjenja · 25 min").waitForExistence(timeout: 5))
         XCTAssertTrue(elementContaining(in: app, text: "14:13").exists)
 
-        app.buttons["home.action.feed"].press(forDuration: 0.8)
+        app.buttons["home.action.feed"].press(forDuration: 1.5)
         let moreDetails = elementStartingWith(in: app, prefix: "Više detalja")
         XCTAssertTrue(moreDetails.waitForExistence(timeout: 5))
         moreDetails.tap()
@@ -120,7 +120,7 @@ final class CraftForgivenessUITests: XCTestCase {
 
         XCTAssertTrue(app.descendants(matching: .any)["home.danas"].firstMatch.waitForExistence(timeout: 12))
 
-        app.buttons["home.action.feed"].press(forDuration: 0.8)
+        app.buttons["home.action.feed"].press(forDuration: 1.5)
         let recordNow = app.buttons["feed.sheet.recordNow"]
         XCTAssertTrue(recordNow.waitForExistence(timeout: 5))
         app.buttons["Otkaži"].firstMatch.tap()
@@ -129,13 +129,13 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Hranjenje je sačuvano"].exists)
         XCTAssertFalse(app.buttons["Poništi"].exists)
 
-        app.buttons["home.action.feed"].press(forDuration: 0.8)
+        app.buttons["home.action.feed"].press(forDuration: 1.5)
         XCTAssertTrue(recordNow.waitForExistence(timeout: 5))
         recordNow.tap()
         XCTAssertTrue(app.staticTexts["Hranjenje je sačuvano"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["×2"].exists)
 
-        app.buttons["home.action.diaper"].press(forDuration: 0.8)
+        app.buttons["home.action.diaper"].press(forDuration: 1.5)
         let wetButton = app.buttons["diaper.sheet.wet"]
         XCTAssertTrue(wetButton.waitForExistence(timeout: 5))
         if !wetButton.isHittable { app.swipeUp() }
@@ -144,7 +144,7 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["×2"].exists, "a named result stands for one entry (ADR-042)")
         XCTAssertFalse(app.staticTexts["Hranjenje je sačuvano"].exists)
 
-        app.buttons["home.action.feed"].press(forDuration: 0.8)
+        app.buttons["home.action.feed"].press(forDuration: 1.5)
         let moreDetails = elementStartingWith(in: app, prefix: "Više detalja")
         XCTAssertTrue(moreDetails.waitForExistence(timeout: 5))
         moreDetails.tap()

@@ -130,7 +130,7 @@ final class BedsideHomeLayoutUITests: XCTestCase {
         attach(app, "FL_H2_3 AX5 Day · sr")
 
         let allEntries = app.buttons["home.recent.allEntries"]
-        for _ in 0..<14 where !isVisibleAbovePads(allEntries, in: app) { scrollContentUp(app) }
+        scrollIntoView(allEntries, in: app)
         XCTAssertTrue(isVisibleAbovePads(allEntries, in: app), "Svi zapisi reachable by scrolling: \(allEntries.frame)")
         XCTAssertGreaterThanOrEqual(allEntries.frame.height, 44)
         assertPadsReachable(app)
@@ -142,7 +142,7 @@ final class BedsideHomeLayoutUITests: XCTestCase {
         let link = app.buttons["home.night.showAll"]
         XCTAssertTrue(link.waitForExistence(timeout: 12))
         try skipUnlessGenuineAX5(app)
-        for _ in 0..<6 where !isVisibleAbovePads(link, in: app) { scrollContentUp(app) }
+        scrollIntoView(link, in: app)
         XCTAssertTrue(isVisibleAbovePads(link, in: app), "night link reachable by scrolling: \(link.frame)")
         XCTAssertGreaterThanOrEqual(link.frame.height, 44)
         XCTAssertGreaterThanOrEqual(link.frame.width, 44)
@@ -197,6 +197,20 @@ final class BedsideHomeLayoutUITests: XCTestCase {
     private func isVisibleAbovePads(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let padTop = app.buttons["home.action.feed"].frame.minY
         return element.exists && element.isHittable && element.frame.maxY <= padTop && element.frame.minY >= 0
+    }
+
+    /// Flicks up until the element shows above the pads. At AX5 one flick is taller than that gap, so it can jump past
+    /// the element when a label gets longer; then short drags without momentum bring it back.
+    private func scrollIntoView(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<20 where !isVisibleAbovePads(element, in: app) {
+            if element.exists, element.frame.minY < 0 {
+                let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.14))
+                let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+                top.press(forDuration: 0.05, thenDragTo: lower, withVelocity: .default, thenHoldForDuration: 0.2)
+            } else {
+                scrollContentUp(app)
+            }
+        }
     }
 
     /// Drags inside the visible content above the pinned pads; at AX5 a centred swipe lands on the pads instead.
