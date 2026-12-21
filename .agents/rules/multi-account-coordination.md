@@ -30,7 +30,7 @@ description: "Mandatory 3-account (A/B/C) coordination, pre-edit path/PR claim c
    - Never paste parent emails, screenshots showing baby names or private `Nega i terapija` notes, or decrypted backups into any agent session (also enforced by `.agents/rules/pii-session-hygiene.md`).
 
 6. **Zero Manual Chores Rule:**
-   - Once the Product Owner approves a step or independently reviewed PR in chat, agents execute all GitHub/CLI/merge/rebase/doc steps themselves (including `gh pr merge --squash --admin --delete-branch` when authorized and GraphQL `resolveReviewThread` after fixes).
+   - Once the Product Owner approves a step or independently reviewed PR in chat, agents execute all GitHub/CLI/merge/rebase/doc steps themselves (including `gh pr merge --auto --squash`, never `--admin`, and GraphQL `resolveReviewThread` after fixes). The `Risk tier` check decides which PRs need a reviewer verdict or the Product Owner's yes (`AGENTS.md`, Merge Permit).
    - Only ask the Product Owner to act manually for: physical iPhone testing, Apple ID/payment/legal identity (from iPad Safari), human clinical/language sign-offs, or a hard HTTP 403 token block.
 
 7. **1 Goal = Hard Stop + Kickoff Rule (No Endless Sessions):**

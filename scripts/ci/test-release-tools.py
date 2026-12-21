@@ -62,6 +62,7 @@ def test_workflow_contract() -> None:
 
 IOS_CI_YML = REPO_ROOT / ".github/workflows/ios-ci.yml"
 SIM_RECORDING_YML = REPO_ROOT / ".github/workflows/simulator-recording.yml"
+MAIN_WATCH_YML = REPO_ROOT / ".github/workflows/main-watch.yml"
 MAC_GATE_SH = REPO_ROOT / "scripts/ci/mac_gate.sh"
 
 
@@ -77,10 +78,11 @@ def test_xcode_pin_parity() -> None:
         assert dev_dirs == found, f"{path.name}: DEVELOPER_DIR {sorted(dev_dirs)} != XCODE_APP {sorted(found)}"
         assert "runs-on: xcode-27" in text, f"{path.name}: the release Xcode lives on GitHub's xcode-27 image"
         pins[path.name] = found
-    # The Mac gate has no fixed Xcode path (self-hosted Mac): it pins the version and mac_gate.sh enforces it.
-    mac_gate_pins = set(re.findall(r'^\s+XCODE_PIN:\s*"([0-9.]+)"\s*$', IOS_CI_YML.read_text(encoding="utf-8"), re.M))
-    assert mac_gate_pins, "ios-ci.yml Mac gate must pin XCODE_PIN to a quoted Xcode version"
-    pins["ios-ci.yml (Mac gate)"] = mac_gate_pins
+    # The self-hosted Mac has no fixed Xcode path: the workflows pin the version and mac_gate.sh enforces it.
+    for path in (IOS_CI_YML, MAIN_WATCH_YML):
+        mac_pins = set(re.findall(r'^\s+XCODE_PIN:\s*"([0-9.]+)"\s*$', path.read_text(encoding="utf-8"), re.M))
+        assert mac_pins, f"{path.name} must pin XCODE_PIN to a quoted Xcode version"
+        pins[f"{path.name} (Mac runner)"] = mac_pins
     codemagic = CODEMAGIC_YML.read_text(encoding="utf-8")
     pinned = set(re.findall(r'^\s+xcode:\s*"([0-9.]+)"\s*$', codemagic, re.M))
     assert pinned, "codemagic.yaml must pin a quoted Xcode version for ios-pr-check / ios-screenshots"
@@ -237,6 +239,8 @@ def test_check_sh_empty_swift_bash32() -> None:
             "scripts/check-docs-drift.py",
             "scripts/hooks/test-hooks.py",
             "scripts/ci/test-release-tools.py",
+            "scripts/ci/test-fast-lane.py",
+            "scripts/ci/risk_tier.py",
             "scripts/check-site.py",
         ):
             stub = repo / stub_rel

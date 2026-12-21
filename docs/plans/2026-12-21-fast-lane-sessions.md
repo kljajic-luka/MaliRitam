@@ -1,6 +1,6 @@
 # Fast Lane: Five Sessions to an Autonomous PR Flow
 
-> **Status:** Proposed by the Product Owner's answers on `2026-12-21`. Not yet an ADR. Session 01 records `FD #33` and the next free ADR once PR `#175` (which holds `FD #32` and the decision logs) is merged.
+> **Status:** Proposed by the Product Owner's answers on `2026-12-21`. Recorded as `FD #33` and `ADR-044`.
 > **Goal:** every PR is written, verified and merged by AI agents. The Product Owner's stated end state is full autonomy. The human stays only where code cannot yet prove safety.
 > **How to use:** paste one kickoff prompt into a new chat. Sessions 01, 02, 03 run in order. 04 and 05 may run in parallel after 03.
 > **Sidebar:** section `7 · Fast lane · <done>/5`, sessions `Fast lane <NN> · <outcome>`.
@@ -28,7 +28,7 @@ Throughput then: about 2 merged PRs a day.
 | D3 | Per-PR hand edits of status docs stop. Up to 3 agents work in parallel lanes. | AGENTS "1 session at a time", account lanes A, B, C |
 | D4 | pstack is a source of ideas, not a dependency. Borrowed: evidence before "done", an app-specific verification skill, fresh verifiers plus green CI on the exact head as the merge permit, lessons fixed in code before prose. | none |
 
-**Open point inside D2 (recommendation, needs a yes in session 02):** tier T3 below keeps the Product Owner's approval for now. A lost baby log on a parent's phone cannot be rolled back, and an App Store build cannot be recalled. T3 becomes autonomous by flipping one switch in the policy file once the numbers in section 5 support it.
+**T3 inside D2 (Product Owner's yes, `2026-12-21`):** tier T3 below keeps the Product Owner's approval for now. A lost baby log on a parent's phone cannot be rolled back, and an App Store build cannot be recalled. T3 becomes autonomous by flipping one switch in the policy file once the numbers in section 5 support it.
 
 ## 3. Risk tiers (the merge permit, decided by code)
 

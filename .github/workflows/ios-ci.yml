@@ -2,7 +2,7 @@ name: Little Rhythm iOS CI (2026 Cost-Optimized Tiered Pipeline)
 # BUDGET RULE (ADR-035, amended by Fast lane plan D1 on 2026-12-21): GitHub-hosted = Linux PR gate + TestFlight
 # release lane. The per-PR macOS gate ("Mac gate") runs on the Product Owner's Mac through a self-hosted runner
 # at $0 (scripts/ci/mac-runner.sh). GitHub-hosted macOS jobs stay manual-only (billed per minute on private
-# repos). No push-to-main runs: squash merges were already validated on the PR.
+# repos). Pushes to main are checked by main-watch.yml on the same Mac; the merge permit is risk-tier.yml.
 
 on:
   push:
@@ -115,6 +115,12 @@ jobs:
       - name: Verify Antigravity PreToolUse & Stop hooks
         if: steps.scope.outputs.docs_only != 'true'
         run: python3 scripts/hooks/test-hooks.py
+
+      - name: Test the merge tooling (release, risk tier, main watch)
+        if: steps.scope.outputs.docs_only != 'true'
+        run: |
+          python3 scripts/ci/test-release-tools.py
+          python3 scripts/ci/test-fast-lane.py
 
       - name: Tier 1 Summary
         if: always()

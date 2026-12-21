@@ -5,7 +5,11 @@
 #
 # Usage:
 #   scripts/ci/mac_gate.sh [--base <sha>]   # --base scopes SwiftLint to the Swift files changed since <sha>
+#   scripts/ci/mac_gate.sh --quick          # the main watch: guardrails, core tests and one Debug build
 # Env:
+#   MAC_GATE_ROOT           checkout to verify (default: the one this script is in; the main watch points it
+#                           at the commit before a red merge)
+#   MAC_GATE_FAILED_FILE    when set, the names of the failed steps are written there, one per line
 #   XCODE_PIN               required Xcode version (the workflow passes the pinned release Xcode; unset = no pin check)
 #   MAC_GATE_DERIVED_DATA   DerivedData folder for the simulator builds (the workflow passes a per-job temp
 #                           folder so every CI build is clean; unset = Xcode's default, incremental per checkout)
@@ -14,15 +18,20 @@
 # the end if any step failed. Only a wrong Xcode stops the run at once (nothing after it would be valid).
 set -uo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-cd "$REPO_ROOT"
+REPO_ROOT="${MAC_GATE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+cd "$REPO_ROOT" || exit 2
 
 BASE_SHA=""
+QUICK=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --base)
       BASE_SHA="${2:-}"
       shift 2
+      ;;
+    --quick)
+      QUICK=1
+      shift
       ;;
     *)
       echo "Unknown option: $1" >&2
@@ -53,6 +62,7 @@ run_step() { # run_step "<name>" <function>
   else
     STEP_RESULTS+=("FAIL")
     FAILED=1
+    [[ -n "${MAC_GATE_FAILED_FILE:-}" ]] && echo "$name" >> "$MAC_GATE_FAILED_FILE"
     [[ -n "${GITHUB_ACTIONS:-}" ]] && echo "::error::Mac gate step failed: $name (exit $code)"
   fi
 }
@@ -88,6 +98,15 @@ step_tools() {
   fi
   command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
   command -v swiftlint >/dev/null 2>&1 || brew install swiftlint
+}
+
+step_guardrails() {
+  python3 scripts/lint-copy.py
+  python3 scripts/check-docs-drift.py
+  python3 scripts/hooks/test-hooks.py
+  python3 scripts/ci/test-release-tools.py
+  if [[ -f scripts/ci/test-fast-lane.py ]]; then python3 scripts/ci/test-fast-lane.py; fi
+  python3 scripts/check-site.py
 }
 
 step_core_tests() {
@@ -174,6 +193,7 @@ step_release_audit() {
   ./ios/scripts/audit_copy_and_release.sh
 }
 
+[[ -n "${MAC_GATE_FAILED_FILE:-}" ]] && : > "$MAC_GATE_FAILED_FILE"
 XCODE_ACTUAL="$(xcodebuild -version 2>/dev/null | awk 'NR == 1 { print $2 }')"
 run_step "Pinned Xcode" step_xcode_pin
 if [[ "$FAILED" -ne 0 ]]; then
@@ -181,6 +201,14 @@ if [[ "$FAILED" -ne 0 ]]; then
   exit 1
 fi
 run_step "Metal Toolchain, XcodeGen, SwiftLint" step_tools
+if [[ "$QUICK" -eq 1 ]]; then
+  run_step "Copy, docs, hooks, release and site guardrails" step_guardrails
+  run_step "Core tests (swift test, all modules)" step_core_tests
+  run_step "Generate Xcode project" step_generate_project
+  run_step "Debug simulator build" step_build_debug
+  report
+  exit "$FAILED"
+fi
 run_step "Core tests (swift test, all modules)" step_core_tests
 run_step "SwiftLint on the diff" step_swiftlint
 run_step "Generate Xcode project" step_generate_project

@@ -636,3 +636,27 @@
   - Equal pads on the open lake: keeps the `2026-12-20` call, but the most used pad stays as small as the others.
   - Keeping the Welcome steps: more complete profiles, but questions before the first log.
   - The Burrow at night, or the blossom with slow breathing: the first makes day and night two different places, the second moves at 3 a.m.
+
+## ADR-044 — Fast Lane: Code Decides the Merge Permit, the Mac Gate Runs on the Product Owner's Mac (Amends `ADR-035`, `ADR-038`)
+
+- **Date:** `2026-12-21`
+- **Status:** Accepted (Product Owner, `FD #33`). Amends `ADR-035` (Codemagic as the per-PR macOS gate) and the Xcode version in `ADR-038`. No app code, no stored data. Plan: [`docs/plans/2026-12-21-fast-lane-sessions.md`](../docs/plans/2026-12-21-fast-lane-sessions.md).
+- **Context:** Checks took minutes, but every PR waited hours or days for a human, and no macOS check ran automatically after Codemagic billing went off. The Product Owner wants PRs written, verified and merged by agents.
+- **Decision:**
+  1. **Mac gate:** the required macOS check runs `scripts/ci/mac_gate.sh` on a self-hosted runner on the Product Owner's Mac. Codemagic stays manual-only.
+  2. **Xcode pin:** `27.3` everywhere, moved from `27.2` in PR `#177`. The gate still builds with exactly the Xcode that ships.
+  3. **Risk tiers:** `.github/risk-tiers.yml` maps every path to T0..T3, the highest tier wins, and anything unknown is T3. The required `Risk tier` check reads the policy from `main`. T2 needs a reviewer verdict that names the full head SHA. T3 also needs the label `po-approved`, set only after the Product Owner's yes in chat.
+  4. **Sensitive code outranks its folder:** a view, state or intent file that touches storage, backup, erase or privacy is T3. A test scans the app and library code for such files and fails when one is missing from the policy. Tests are T1 unless their file name says they test storage, backup, sync or privacy; tests that only use the store as a fixture stay T1.
+  5. **Main watch:** every push to `main` is checked on the Mac. A revert PR opens only when the merge fails twice and the commit before it passes. The job uses GitHub's job token (repository setting "Allow GitHub Actions to create and approve pull requests" on), because the runner cannot read the Product Owner's `gh` login and should not: open PRs run on the same runner. GitHub starts no checks on such a PR until an agent closes and reopens it once. The token cannot push changes to `.github/workflows`, so a bad workflow merge is reverted by hand.
+  6. **`main` rules:** auto-merge on, "branch up to date" off, no bypass for any role.
+- **Consequences:**
+  - Two PRs that are each green can still break `main` together. Main watch finds that after the merge, not before.
+  - Swift merges wait while the Mac is off, and there is no bypass; the way out is an edit of the ruleset by the Product Owner.
+  - All agents share one GitHub account, so the check proves that a verdict or label exists for the head, not who gave it.
+  - `po-approved` stays on a PR after later pushes; the verdict does not, so new code always gets a new review.
+  - Removing the rules of a branch while PRs wait on auto-merge merges them at once. Turn their auto-merge off first.
+- **Alternatives considered:**
+  - A merge queue: not offered to private repositories of personal accounts.
+  - Keeping "branch up to date": with one Mac, every merge would send all other PRs through the Mac gate again.
+  - Hosted macOS runners: billed per minute.
+  - Full autonomy for T3 now: a lost baby log on a parent's phone cannot be rolled back.

@@ -1,0 +1,40 @@
+name: Main watch
+# Runs on every push to main, on the self-hosted Mac at $0. It replaces the "branch must be up to date" rule:
+# if a merge turned main red, scripts/ci/main_watch.sh proves it and opens a revert PR that names the cause.
+# No concurrency group on purpose: every merge is checked on its own, so the last merge is always the suspect.
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  main-watch:
+    name: "Main watch"
+    runs-on: [self-hosted, macOS, maliritam]
+    timeout-minutes: 30
+    # Only this job, and only after a merge to main, may push a revert branch and open its PR.
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      # The release Xcode, equal to XCODE_PIN in ios-ci.yml (test-release-tools.py fails on drift).
+      XCODE_PIN: "27.3"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check main, and open a revert PR if this merge broke it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TMPDIR: ${{ runner.temp }}
+          MAC_GATE_DERIVED_DATA: ${{ runner.temp }}/MainWatchDerivedData
+          WATCH_BRANCH: ${{ github.ref_name }}
+          WATCH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        # /bin/bash on purpose: macOS hides the environment, and so the token, of Apple's own binaries from `ps`.
+        run: /bin/bash ./scripts/ci/main_watch.sh "${{ github.event.before }}" "${{ github.sha }}"
