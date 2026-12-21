@@ -1,6 +1,6 @@
 # git-cliff configuration for Mali Ritam / Little Rhythm
 # Generates Keep a Changelog 1.1.0 entries from Conventional Commits, excluding legacy-web/.
-# Usage: git cliff --bump -o ios/CHANGELOG.md (or preview via `git cliff --unreleased`)
+# Usage: preview via `git cliff --unreleased`. Never write ios/CHANGELOG.md with it: `scripts/release.sh --cut-changelog` does that.
 
 [changelog]
 header = """

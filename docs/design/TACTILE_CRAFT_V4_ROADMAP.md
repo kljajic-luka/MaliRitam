@@ -1,6 +1,6 @@
 # Tactile, Haptic & Canvas Craft v4 — Pre-Build-#1 Execution Roadmap (`ADR-025`)
 
-> **Normative Contract:** [`ios/DECISIONS.md`](../../ios/DECISIONS.md) (`ADR-025`) · **Founder Call:** [`docs/FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md) (Row 9) · **Board:** [`docs/TASK_BOARD.md`](../TASK_BOARD.md)
+> **Normative Contract:** [`ios/DECISIONS.md`](../../ios/DECISIONS.md) (`ADR-025`) · **Founder Call:** [`docs/FOUNDER_DECISIONS.md`](../FOUNDER_DECISIONS.md) (Row 9)
 
 This document translates the `ADR-025` Design Engineering & Indie Craft standard into **5 lane-pure, `<= 400` net-Swift-LOC PR specs (`CRAFT-001` .. `CRAFT-005`)** to execute sequentially (`1 Goal = Hard Stop` per chat, fresh `Account C` review on each UI PR) **before cutting TestFlight Build #1**.
 

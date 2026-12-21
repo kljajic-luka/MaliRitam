@@ -1,7 +1,7 @@
 # Mali Ritam / Little Rhythm — Brainstorming Precedence & Overrides
 
 > **Read this file FIRST before applying `/brainstorm`.**
-> Whenever any upstream guidance in [`../SKILL.md`](../SKILL.md) conflicts with a rule below or with [`AGENTS.md`](../../../../AGENTS.md) / [`.agents/rules/multi-account-coordination.md`](../../../rules/multi-account-coordination.md), **Mali Ritam project rules win.**
+> Whenever any upstream guidance in [`../SKILL.md`](../SKILL.md) conflicts with a rule below or with [`AGENTS.md`](../../../../AGENTS.md) / [`.agents/rules/parallel-lanes.md`](../../../rules/parallel-lanes.md), **Mali Ritam project rules win.**
 
 - **Upstream Source:** `obra/superpowers/skills/brainstorming` (`MIT License`, Copyright © 2025 Jesse Vincent — preserved in [`../LICENSE`](../LICENSE)).
 - **Pinned Upstream Commit:** `22f0b463e7a5e579904dd6211a520321035526f7` (desktop-only `scripts/server.cjs`, `scripts/start-server.sh`, and `visual-companion.md` intentionally omitted for cloud Linux + iPad Antigravity execution).
@@ -12,7 +12,7 @@ Before sending your **very first message** or asking Question 1, silently read:
 
 1. [`docs/FOUNDER_DECISIONS.md`](../../../../docs/FOUNDER_DECISIONS.md) — **Never** re-open or re-ask already-decided founder calls (`sr-Latn` Ekavica + `en` only, Age Rating `9+`, `Lifestyle` + `Reference`, `FR` excluded pending ANSSI, paid Individual enrollment, `v1.0` free Serbia/Balkans first -> `v1.1` `$9.99`/`€24.99`/`$24.99` `Mali Ritam Pro` + Routine-Only `CKShare`, PostHog/Loops/Canny rejection, Calm Premium v3 + Tactile Craft v4 in Build #1).
 2. [`ios/DECISIONS.md`](../../../../ios/DECISIONS.md) (`ADR-001` .. `ADR-025`, paying particular attention to **`ADR-024`** Calm Premium v3 and **`ADR-025`** Tactile, Haptic & Canvas Craft v4) + [`docs/design/TACTILE_CRAFT_V4_ROADMAP.md`](../../../../docs/design/TACTILE_CRAFT_V4_ROADMAP.md) when touching UI, motion, haptics, or state.
-3. [`docs/PROJECT_STATE.md`](../../../../docs/PROJECT_STATE.md), [`docs/HANDOFF.md`](../../../../docs/HANDOFF.md), and [`docs/TASK_BOARD.md`](../../../../docs/TASK_BOARD.md) (+ `git fetch` and `gh pr list --state open`).
+3. [`docs/PROJECT_STATE.md`](../../../../docs/PROJECT_STATE.md), and [`docs/HANDOFF.md`](../../../../docs/HANDOFF.md) (+ `git fetch` and `gh pr list --state open`).
 4. The **relevant existing Swift / documentation files** under `ios/` or `site/` that the idea touches — **never** read, search, or index quarantined `legacy-web/`.
 
 ## 2. Hardware & Communication Reality (Mac available since `2026-12-06`)
@@ -50,6 +50,6 @@ Instead, when visual comparison helps decide layout, hierarchy, or flow:
 - **Canonical Spec Path:** Commit approved brainstorm design docs to **`docs/design/YYYY-MM-DD-<topic>.md`** (never `docs/superpowers/specs/`). When a brainstorm locks or supersedes an architectural, storage, security, or design-system invariant, also append a new numbered ADR in [`ios/DECISIONS.md`](../../../../ios/DECISIONS.md) (never silently rewrite accepted ADRs).
 - **Builder Check via `research` Subagent:** For project-sized designs, run [`builder-check-prompt.md`](builder-check-prompt.md) via `invoke_subagent` (`TypeName: "research"`, `Model: "inherit"`, `Workspace: "inherit"`) before presenting the final design doc for approval.
 - **Post-Approval Handoff (`kickoff-spec` + `1 Goal = Hard Stop`):** Never invoke `superpowers:writing-plans`. Once the Product Owner approves `docs/design/YYYY-MM-DD-<topic>.md`:
-  1. Commit the design doc (+ ADR / living docs sync if in an `Account: C` planning/spec PR), run `./scripts/check.sh --base origin/main` and `python3 scripts/check-docs-drift.py --base origin/main`, open/merge the spec PR once approved.
-  2. Invoke Mali Ritam's [`kickoff-spec`](../../kickoff-spec/SKILL.md) skill to emit **1 copy-paste Next-Session Kickoff Prompt** (`Account A|B|C` + exact blast-radius fence + EARS requirements + boundary test matrix) for the first atomic implementation PR (`<= 450` net Swift LOC).
+  1. Commit the design doc (+ an ADR if architectural, in an `ops` lane spec PR), run `./scripts/check.sh --base origin/main` and `python3 scripts/check-docs-drift.py --base origin/main`, open/merge the spec PR once approved.
+  2. Invoke Mali Ritam's [`kickoff-spec`](../../kickoff-spec/SKILL.md) skill to emit **1 copy-paste Next-Session Kickoff Prompt** (lane `ui|core|ops` + exact blast-radius fence + EARS requirements + boundary test matrix) for the first atomic implementation PR (`<= 450` net Swift LOC).
   3. Close out cleanly under the **`1 Goal = Hard Stop`** rule (`✅ MISSION COMPLETE — CLOSE THIS CHAT` + `ask_question` Option 1 = `(Recommended) Done — closing this chat now`).

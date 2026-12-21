@@ -13,16 +13,24 @@
 - [ ] **Bilingual & non-clinical copy:** `sr-Latn` (Ekavica) + `en` parity preserved; zero gendered baby grammar, zero fake zeros, zero streaks, zero clinical/dosage wording.
 - [ ] **Privacy & SQLite invariants:** Primary DB stays in private App Support (`FileProtectionType.complete`, `synchronous = FULL`); `Nega i terapija` stays strictly local; zero third-party SDKs; all numeric `os.Logger` values tagged `privacy: .private`.
 - [ ] **Code hygiene:** No new force unwraps (`!`/`try!`), no `print`/`debugPrint`/`dump`, no `// swiftlint:disable`, and all new/refactored Swift files `<= 400` lines.
-- [ ] **Living docs & 3-account sync:**
-  - [ ] `ios/CHANGELOG.md` updated under `## [Unreleased]` (or marked internal-only refactor).
+- [ ] **Lane & docs (no shared status doc is edited):**
+  - [ ] Label `lane:ui`, `lane:core` or `lane:ops` set, commits end with the trailer `Lane: <lane>`.
+  - [ ] One new file in `ios/changelog.d/` (or internal-only work, so none). `ios/CHANGELOG.md` untouched.
   - [ ] `ios/DECISIONS.md` / `ios/ARCHITECTURE.md` updated if architecture, schema, or security changed.
-  - [ ] `docs/HANDOFF.md` refreshed for Account A/B/C continuity (and `ios/GLAVNI_KOMPAS.md` if Product Owner milestone shifted).
+  - [ ] `docs/PROJECT_STATE.md` and `ios/GLAVNI_KOMPAS.md` touched only if a milestone, a blocker or the toolchain changed.
 
 ## Verification Evidence
 - `./scripts/check.sh`: <!-- PASS / exact output -->
 - `swift test` / `xcodebuild`: <!-- PASS (CI or local Mac) / BLOCKED (needs Mac/device) -->
 - **Red-to-green & independent review:** <!-- Test name(s) + fresh-context reviewer verdict (or N/A for docs-only) -->
 - **Physical iPhone check** (if UI/extension/persistence changed): <!-- Verified on iPhone / BLOCKED (needs Mac/device) -->
+
+## Handoff
+<!-- For the next session, which has not seen this chat. The Stop hook asks for it; docs/HANDOFF.md only points here. -->
+- **State:** <!-- verified commit SHA, what works now -->
+- **Not done or not verified:** <!-- open ends, BLOCKED items, or "nothing" -->
+- **Next:** <!-- the single recommended next goal, with its lane -->
+- **Careful with:** <!-- traps, files not to touch, or "nothing" -->
 
 ## Visual & 3 a.m. Ergonomics (If SwiftUI Views Changed)
 - [ ] Verified in Day (`Jutarnji lan`) and Night (`Noćni mir`) themes.

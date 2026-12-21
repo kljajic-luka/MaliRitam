@@ -3,12 +3,16 @@
 
 Validates:
 1. Required living documentation files exist and are non-empty.
-2. ios/CHANGELOG.md contains a valid `## [Unreleased]` heading.
+2. ios/CHANGELOG.md contains a valid `## [Unreleased]` heading, and every file in ios/changelog.d/ can be folded into it.
 3. Relative Markdown links in AGENTS.md, README.md, docs/PROJECT_STATE.md,
    docs/HANDOFF.md, and ios/ARCHITECTURE.md resolve to existing files.
 4. AGENTS.md stays strictly under the 200-line context-rot threshold.
 5. .agents/rules/*.md remain flat with valid snake_case frontmatter triggers (< 24 KB each).
-6. When `--base <sha>` is provided (e.g., in CI):
+6. No shared status doc comes back (Fast lane plan D3): docs/HANDOFF.md stays a short pointer without session entries,
+   docs/TASK_BOARD.md stays gone, the PR template asks for a hand-off, and no live rule or skill names the old board or
+   the old account lanes.
+7. When `--base <sha>` is provided (e.g., in CI):
+   - Fails if a PR types an entry into [Unreleased] of ios/CHANGELOG.md (it belongs in a new file in ios/changelog.d/).
    - Fails if any files inside quarantined `legacy-web/` were modified (unless pure rename from pre-quarantine commit).
    - Warns/fails if SQLite schema DDL changed without updating ios/DECISIONS.md or ios/ARCHITECTURE.md.
 """
@@ -21,6 +25,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import changelog  # noqa: E402
 
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 VALID_TRIGGERS = {"always_on", "glob", "model_decision", "manual"}
@@ -48,7 +55,8 @@ def check_diff_invariants(repo_root: Path, base_sha: str) -> list[str]:
     errors: list[str] = []
     try:
         out = subprocess.check_output(
-            ["git", "diff", "--name-status", f"{base_sha}..HEAD"],
+            # Three dots: what this branch changed since it left the base, never what the base gained since.
+            ["git", "diff", "--name-status", f"{base_sha}...HEAD"],
             cwd=repo_root,
             text=True,
         )
@@ -82,7 +90,7 @@ def check_diff_invariants(repo_root: Path, base_sha: str) -> list[str]:
     ]
     if sqlite_files:
         diff_text = subprocess.check_output(
-            ["git", "diff", f"{base_sha}..HEAD", "--", *sqlite_files],
+            ["git", "diff", f"{base_sha}...HEAD", "--", *sqlite_files],
             cwd=repo_root,
             text=True,
         )
@@ -98,10 +106,32 @@ def check_diff_invariants(repo_root: Path, base_sha: str) -> list[str]:
                 "SQLite schema/migration changed in RhythmStorage/SQLiteEventStore*.swift without updating ios/DECISIONS.md or ios/ARCHITECTURE.md"
             )
 
+    if changelog.CHANGELOG in changed_paths and (repo_root / changelog.CHANGELOG).exists():
+        fork_point = subprocess.check_output(["git", "merge-base", base_sha, "HEAD"], cwd=repo_root, text=True).strip()
+        before = subprocess.run(
+            ["git", "show", f"{fork_point}:{changelog.CHANGELOG}"], cwd=repo_root, capture_output=True, text=True, check=False
+        ).stdout
+        typed = changelog.new_unreleased_lines(before, (repo_root / changelog.CHANGELOG).read_text(encoding="utf-8"))
+        if typed:
+            errors.append(
+                f"{changelog.CHANGELOG} [Unreleased] was edited by hand ({typed[0][:60]!r}). Put the entry in a new file in "
+                f"{changelog.FRAGMENTS}/ (see its README.md); `scripts/release.sh --cut-changelog` folds it in. "
+                "Correcting a released section is fine."
+            )
+
     return errors
 
 
 AGENTS_MAX_LINES = 100
+HANDOFF_MAX_LINES = 30
+# A session log: a list item or heading that starts with a date, in any of the shapes the old file used.
+HANDOFF_ENTRY_RE = re.compile(r"^\s*(?:[-*]|\d+\.|#+)\s*[*`_]*20\d\d-\d\d-\d\d", re.M)
+RETIRED_TERMS_RE = re.compile(r"TASK_BOARD|\bAccounts? [ABC]\b|\bAccount: ?[ABC]\b|\b[Aa]ccount_lane\b")
+LIVE_RULE_GLOBS = (
+    "AGENTS.md", "CLAUDE.md", "README.md", ".github/*.md", ".agents/rules/*.md", ".agents/skills/**/*.md",
+    "docs/HANDOFF.md", "docs/PROJECT_STATE.md", "docs/pilot/*.md", "design/README.md", "design/mascot/README.md",
+    "ios/ARCHITECTURE.md", "ios/GITHUB_STANDARD.md", "ios/GLAVNI_KOMPAS.md", "ios/docs/README.md",
+)
 CAMEL_TRIGGER_RE = re.compile(r"^(?:alwaysOn|triggerMode|globsPattern)\s*:", re.M)
 
 
@@ -141,6 +171,29 @@ def validate_changelog_unreleased(changelog_path: Path) -> list[str]:
     if "3-step onboarding" in unreleased_body:
         return ["ios/CHANGELOG.md [Unreleased] still mentions '3-step onboarding' (onboarding is 2-step per PR #78)"]
     return []
+
+
+def validate_no_shared_status_docs(repo_root: Path) -> list[str]:
+    """Status that several PRs would have to edit lives in GitHub: the PR body, its labels and the PR list."""
+    errors: list[str] = []
+    if (repo_root / "docs/TASK_BOARD.md").exists():
+        errors.append("docs/TASK_BOARD.md is back: the board is the open PR list with the labels lane:ui, lane:core, lane:ops")
+    handoff = (repo_root / "docs/HANDOFF.md").read_text(encoding="utf-8")
+    if len(handoff.splitlines()) > HANDOFF_MAX_LINES or HANDOFF_ENTRY_RE.search(handoff):
+        errors.append(
+            f"docs/HANDOFF.md is a pointer (<= {HANDOFF_MAX_LINES} lines, no dated entries): "
+            "write the hand-off in the '## Handoff' section of the PR body"
+        )
+    if "](plans/" not in handoff:
+        errors.append("docs/HANDOFF.md must link the active plan in docs/plans/")
+    if not re.search(r"^## Handoff\b", (repo_root / ".github/PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8"), re.M):
+        errors.append(".github/PULL_REQUEST_TEMPLATE.md must keep its '## Handoff' section")
+    for path in sorted({path for pattern in LIVE_RULE_GLOBS for path in repo_root.glob(pattern)}):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            term = RETIRED_TERMS_RE.search(line)
+            if term:
+                errors.append(f"{path.relative_to(repo_root)}:{number} still says '{term.group(0)}' (use lanes ui, core, ops)")
+    return errors
 
 
 def validate_rule_frontmatter(rule: Path, repo_root: Path) -> list[str]:
@@ -204,6 +257,8 @@ def main() -> int:
         "ios/ARCHITECTURE.md",
         "ios/DECISIONS.md",
         "ios/CHANGELOG.md",
+        "ios/changelog.d/README.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
     ]
     for rel in required_docs:
         p = repo_root / rel
@@ -217,6 +272,10 @@ def main() -> int:
 
     # Keep a Changelog Unreleased heading & drift check
     errors.extend(validate_changelog_unreleased(repo_root / "ios/CHANGELOG.md"))
+    errors.extend(changelog.fragment_errors(repo_root))
+
+    # Three lanes at once: no shared status doc (Fast lane plan D3)
+    errors.extend(validate_no_shared_status_docs(repo_root))
 
     # Relative markdown link validation
     for rel in [
@@ -225,8 +284,9 @@ def main() -> int:
         "docs/PROJECT_STATE.md",
         "docs/HANDOFF.md",
         "docs/FOUNDER_DECISIONS.md",
-        "docs/TASK_BOARD.md",
         "ios/ARCHITECTURE.md",
+        "ios/GLAVNI_KOMPAS.md",
+        "ios/changelog.d/README.md",
         "design/README.md",
         "design/mascot/README.md",
         ".agents/skills/premium-ui/SKILL.md",
@@ -283,7 +343,7 @@ def main() -> int:
         print(f"FAIL [check-docs-drift]: {len(errors)} drift issue(s) found.", file=sys.stderr)
         return 1
 
-    print("PASS [check-docs-drift]: docs, links, CHANGELOG [Unreleased], AGENTS.md <=100 & invariants, rules, skills & hooks valid.")
+    print("PASS [check-docs-drift]: docs, links, CHANGELOG [Unreleased] & fragments, no shared status docs, AGENTS.md <=100 & invariants, rules, skills & hooks valid.")
     return 0
 
 

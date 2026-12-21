@@ -18,7 +18,7 @@ Companion reference for [`.agents/skills/premium-ui/SKILL.md`](../SKILL.md) and 
 
 ## 2. Anti-AI Tell Audit (Pre-PR Self-Check)
 
-Before requesting Account C review, verify **every** box:
+Before requesting an independent review, verify **every** box:
 
 - [ ] **No AI gradients, blobs, or card-glass:** Zero linear/radial background gradients, zero gradient text, zero Liquid Glass on scrolling content cards/rows.
 - [ ] **No "card soup" on Home:** Passive `"Danas"` and `"Poslednji zapisi"` breathe on the raw canvas with `0.5 pt` hairlines; interactive pads carry distinct `68–72 pt` tactile elevation.

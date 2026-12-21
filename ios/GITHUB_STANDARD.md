@@ -106,7 +106,7 @@ Pošto u istom folderu stoji i stari veb prototip, na našu čistu granu šaljem
 
 1. **Seci `[Unreleased]` u dnevniku promena (na radnoj grani → PR na `main`):**
    - Pokreni `./scripts/release.sh --cut-changelog v1.0.0-beta.N`.
-   - Skripta prebacuje stavke iz `## [Unreleased]` u sekciju sa datumom `## [1.0.0-beta.N] - YYYY-MM-DD` u [CHANGELOG.md](CHANGELOG.md), a iznad nje ostavlja prazan `## [Unreleased]` naslov (obavezan za `scripts/check-docs-drift.py`).
+   - Skripta prebacuje stavke iz `## [Unreleased]` i sve fajlove iz `ios/changelog.d/` (jedan mali fajl po PR-u) u sekciju sa datumom `## [1.0.0-beta.N] - YYYY-MM-DD` u [CHANGELOG.md](CHANGELOG.md), a iznad nje ostavlja prazan `## [Unreleased]` naslov (obavezan za `scripts/check-docs-drift.py`) i briše te fajlove. Pregled unapred: `python3 scripts/changelog.py preview`.
    - Spoji tu izmenu na `main` kroz PR.
 2. **Napravi i pošalji SemVer oznaku sa čistog `main`-a:**
    - Pokreni `./scripts/release.sh v1.0.0-beta.N` (proverava čist radni direktorijum, `MARKETING_VERSION` u `ios/project.yml`, postojanje `## [1.0.0-beta.N]` u `CHANGELOG.md`, pokreće `./scripts/check.sh` i pravi lokalnu anotiranu oznaku).

@@ -116,11 +116,12 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
         run: python3 scripts/hooks/test-hooks.py
 
-      - name: Test the merge tooling (release, risk tier, main watch)
+      - name: Test the merge tooling (release, risk tier, main watch, lanes)
         if: steps.scope.outputs.docs_only != 'true'
         run: |
           python3 scripts/ci/test-release-tools.py
           python3 scripts/ci/test-fast-lane.py
+          python3 scripts/ci/test-lanes.py
 
       - name: Tier 1 Summary
         if: always()

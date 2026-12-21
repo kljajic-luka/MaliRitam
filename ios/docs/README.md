@@ -61,4 +61,4 @@ Start with [`AGENTS.md`](../../AGENTS.md) for the current engineering workflow a
 
 ## 4. Current Agent Workflow
 
-Follow [`AGENTS.md`](../../AGENTS.md) and the [account coordination rules](../../.agents/rules/multi-account-coordination.md) for scope, path claims, and approvals. Use the [independent review skill](../../.agents/skills/independent-review/SKILL.md) for PR review and the [caregiver journey recipe](../../.agents/skills/verify-caregiver-journeys/SKILL.md) for R10 evidence from Linux, Codemagic, and iPhone.
+Follow [`AGENTS.md`](../../AGENTS.md) and the [lane rules](../../.agents/rules/parallel-lanes.md) for scope, path claims, and approvals. Use the [independent review skill](../../.agents/skills/independent-review/SKILL.md) for PR review and the [caregiver journey recipe](../../.agents/skills/verify-caregiver-journeys/SKILL.md) for R10 evidence from Linux, Codemagic, and iPhone.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Antigravity Stop hook: nudges agent back into the loop if iOS source/config files changed
-while docs/HANDOFF.md was not refreshed, capped at 2 nudges per conversation to prevent quota loops.
+"""Antigravity & Claude Code Stop hook: nudges the agent back into the loop if iOS source/config files changed
+while the branch's PR has no filled `## Handoff` section, capped at 2 nudges per conversation to prevent quota loops.
+When GitHub cannot be asked (no `gh`, no network), the stop is allowed: a hook never blocks on what it cannot know.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from pathlib import Path
 
 MAX_NUDGES_PER_CONVERSATION = 2
 MAX_TRACKED_CONVERSATIONS = 100
+GH_TIMEOUT_SECONDS = 6  # the hook itself is stopped after 10
 IOS_SENSITIVE_RE = re.compile(
     r"^ios/.*(?:\.swift$|project\.yml$|Package\.swift$|Info\.plist$|PrivacyInfo\.xcprivacy$)"
 )
@@ -100,6 +102,37 @@ def changed_files(repo_root: Path) -> list[str]:
     return list(seen.keys())
 
 
+def handoff_written(body: str) -> bool:
+    """True when the PR body has a `## Handoff` section with words beyond the template's labels and comments."""
+    section = re.search(r"^## Handoff\b[^\n]*\n(.*?)(?=^## |\Z)", body.replace("\r\n", "\n"), re.M | re.S)
+    if not section:
+        return False
+    text = re.sub(r"<!--.*?-->", "", section.group(1), flags=re.S)
+    text = re.sub(r"^\s*- \*\*[^*\n]+\*\*", "", text, flags=re.M)
+    return bool(re.search(r"\w", text))
+
+
+def handoff_problem(repo_root: Path) -> str | None:
+    """What is missing, or None when the hand-off is written or GitHub cannot be asked."""
+    body = os.environ.get("MALI_RITAM_TEST_PR_BODY")
+    if body is None:
+        try:
+            done = subprocess.run(
+                ["gh", "pr", "view", "--json", "body", "--jq", ".body"],
+                cwd=repo_root, capture_output=True, text=True, timeout=GH_TIMEOUT_SECONDS, check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"WARN [stop-handoff.py]: could not ask GitHub for the PR ({exc}); allowing stop.", file=sys.stderr)
+            return None
+        if done.returncode != 0 and "no pull requests found" not in done.stderr:
+            print(f"WARN [stop-handoff.py]: gh failed ({done.stderr.strip()[:200]}); allowing stop.", file=sys.stderr)
+            return None
+        if done.returncode != 0:
+            return "this branch has no PR yet"
+        body = done.stdout
+    return None if handoff_written(body) else "the '## Handoff' section of this branch's PR is missing or empty"
+
+
 def resolve_conversation_id(payload: dict[str, object]) -> str:
     for key in ("conversationId", "conversation_id", "sessionId", "session_id"):
         val = payload.get(key)
@@ -139,10 +172,7 @@ def main() -> int:
     if not changed:
         return emit("allow")
 
-    ios_changed = any(IOS_SENSITIVE_RE.search(path) for path in changed)
-    handoff_updated = any(path == "docs/HANDOFF.md" for path in changed)
-
-    if not ios_changed or handoff_updated:
+    if not any(IOS_SENSITIVE_RE.search(path) for path in changed):
         return emit("allow")
 
     conv_id = resolve_conversation_id(payload)
@@ -157,6 +187,10 @@ def main() -> int:
         )
         return emit("allow")
 
+    problem = handoff_problem(repo_root)
+    if problem is None:
+        return emit("allow")
+
     # Pop + reinsert to refresh recency order for LRU trimming.
     counts.pop(conv_id, None)
     counts[conv_id] = used + 1
@@ -164,9 +198,10 @@ def main() -> int:
     return emit(
         "continue",
         (
-            "iOS source or compliance files changed in the working tree, but docs/HANDOFF.md has not been updated "
-            f"(nudge {used + 1}/{MAX_NUDGES_PER_CONVERSATION}). Refresh docs/HANDOFF.md (or run /session-handoff) "
-            "with verified checks and next steps before ending the turn."
+            f"iOS source or compliance files changed, but {problem} "
+            f"(nudge {used + 1}/{MAX_NUDGES_PER_CONVERSATION}). Write the verified checks, open ends and the next step "
+            "into the PR body under '## Handoff' (or run /session-handoff) before ending the turn. "
+            "Never write them into docs/HANDOFF.md."
         ),
     )
 

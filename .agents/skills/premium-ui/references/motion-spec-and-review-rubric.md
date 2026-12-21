@@ -4,7 +4,7 @@ Companion reference for [`.agents/skills/premium-ui/SKILL.md`](../SKILL.md) and 
 
 ## 1. PR Body Motion & Haptics Spec Template
 
-Copy this block into every Account A PR that touches SwiftUI transitions, springs, keyframes, symbol effects, mascot animations, or haptics:
+Copy this block into every `ui` lane PR that touches SwiftUI transitions, springs, keyframes, symbol effects, mascot animations, or haptics:
 
 ```markdown
 ## Motion & Haptics Spec (`ADR-025` / `ADR-024`)
@@ -23,7 +23,7 @@ Copy this block into every Account A PR that touches SwiftUI transitions, spring
 
 ## 2. Eight-Dimension Review Rubric (`1–5` Scale)
 
-Account C reviewers score every UI PR in the review summary. **Passing bar:** `>= 4/5` on every applicable dimension, zero `<= 2/5` scores, and zero broken `AGENTS.md` / `ADR-025` / `ADR-024` invariants.
+Independent reviewers score every UI PR in the review summary. **Passing bar:** `>= 4/5` on every applicable dimension, zero `<= 2/5` scores, and zero broken `AGENTS.md` / `ADR-025` / `ADR-024` invariants.
 
 | Dimension | `1–2` (Block Merge) | `3` (Needs Revision) | `4–5` (Approve) |
 |---|---|---|---|

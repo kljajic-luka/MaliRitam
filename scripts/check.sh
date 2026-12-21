@@ -65,9 +65,10 @@ run_all_checks() {
   echo "==> [3/7] Antigravity PreToolUse & Stop hook test suite"
   python3 scripts/hooks/test-hooks.py
 
-  echo "==> [4/7] Release traceability, Codemagic PR comment, risk tier & main watch tests"
+  echo "==> [4/7] Release traceability, Codemagic PR comment, risk tier, main watch & lane tests"
   python3 scripts/ci/test-release-tools.py
   python3 scripts/ci/test-fast-lane.py
+  python3 scripts/ci/test-lanes.py
 
   echo "==> [5/7] Static site routes, security headers, copy & legal parity"
   python3 scripts/check-site.py

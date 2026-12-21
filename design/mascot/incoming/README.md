@@ -1,6 +1,6 @@
 # Mascot Incoming Deliveries — Gouache Hedgehog 02
 
-Staging folder for founder-curated mascot source art. **These files are not shipped in the app bundle.** Session 11 (`PREMIUM-UI-011`, Account A) converts them into `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/*.imageset` per [`../README.md`](../README.md).
+Staging folder for founder-curated mascot source art. **These files are not shipped in the app bundle.** Session 11 (`PREMIUM-UI-011`, `ui` lane) converts them into `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/*.imageset` per [`../README.md`](../README.md).
 
 ## Provenance
 

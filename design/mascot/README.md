@@ -72,7 +72,7 @@ Every required state ships with **both** a `day` and a `night` variant using the
 
 ### Incoming -> Session 11 Integration Pipeline
 1. **Founder Curation & Delivery (Off-Repo -> `design/mascot/incoming/`):** The founder drop is staged in [`incoming/`](incoming/) (11 state JPEGs + contact sheet). Backgrounds are still solid and five required night variants are still missing. Remaining founder/Session 11 prep: generate the missing night paintings, run background removal or token matching (`#F7F4EF` / `#101413`), color-temperature night pass, and `blink` pixel alignment, producing transparent PNG/PDF masters. Incoming stays staging-only — **never** bundled directly into the iOS target.
-2. **Session 11 Conversion (Account A):** Account A converts/optimizes approved files from `design/mascot/incoming/` into `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/*.imageset` with explicit `light` / `dark` appearance slots (or explicit `mascot_<state>_<day|night>` sets bound to `NurseryPalette.resolvedTheme`), verifies every imageset is `<= 150 KB` and total mascot footprint is `<= 2 MB`, and wires the SwiftUI mascot component.
+2. **Session 11 Conversion (`ui` lane):** the `ui` lane converts/optimizes approved files from `design/mascot/incoming/` into `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/*.imageset` with explicit `light` / `dark` appearance slots (or explicit `mascot_<state>_<day|night>` sets bound to `NurseryPalette.resolvedTheme`), verifies every imageset is `<= 150 KB` and total mascot footprint is `<= 2 MB`, and wires the SwiftUI mascot component.
 
 ---
 
@@ -106,5 +106,5 @@ Every required state ships with **both** a `day` and a `night` variant using the
 
 ## 8. Lane Ownership
 
-- **Account C (Governance / Docs):** Owns `design/README.md`, `design/mascot/README.md`, prompt packs, curation checklists, and Session 11 review sign-off.
-- **Account A (iOS UI):** Owns `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/*.imageset` conversion and all SwiftUI mascot views/animations (Session 11).
+- **`ops` lane (rules and docs):** Owns `design/README.md`, `design/mascot/README.md`, prompt packs, curation checklists, and Session 11 review sign-off.
+- **`ui` lane (iOS UI):** Owns `ios/LittleRhythmApp/Resources/Assets.xcassets/Mascot/*.imageset` conversion and all SwiftUI mascot views/animations (Session 11).

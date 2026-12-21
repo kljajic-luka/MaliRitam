@@ -1,0 +1,51 @@
+name: Lane overlap
+# Fails a PR while an older open PR changes the same Swift file (Fast lane plan session 03), so three lanes can work
+# at once. The rules are in scripts/ci/lane_overlap.py. Every run judges ALL open PRs, because a push, a merge or a
+# close in one PR changes the answer for the others, and writes the result as the commit status "Lane overlap" on each
+# head. That status is the required check; the job below is only the scan.
+#
+# `pull_request_target`, not `pull_request`: GitHub starts no `pull_request` run for a PR with a merge conflict, and a
+# fork's run gets a read-only token, so closing such a PR would never free its files. This trigger holds a write token
+# on a public repository. NEVER check out or run code from the PR here: the job reads PR data through the API only.
+
+on:
+  pull_request_target:
+    # `edited` covers a changed base branch, `closed` frees the files of a merged or closed PR.
+    types: [opened, synchronize, reopened, edited, closed]
+  # A merge that changed what is open, and a second chance after a scan that failed.
+  push:
+    branches: ["main"]
+  # By hand: gh workflow run lane-overlap.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One scan at a time, so an older answer never overwrites a newer one. A waiting scan may be replaced by a later one:
+# the later one judges the same PRs with fresher data. A running scan is never cancelled halfway.
+concurrency:
+  group: lane-overlap
+  cancel-in-progress: false
+
+jobs:
+  lane-scan:
+    # Not "Lane overlap": that name belongs to the commit status this job writes.
+    name: "Lane scan"
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - name: Checkout the default branch (trusted script)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Judge every open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCAN_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/ci/lane_overlap.py scan

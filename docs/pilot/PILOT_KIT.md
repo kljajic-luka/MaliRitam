@@ -1,6 +1,6 @@
 # Mali Ritam — Pilot Kit (Wave 1 & Wave 2)
 
-> **Owner:** Drafted by Account C (`Founder Decision #13` #4/#6/#8, `Founder Decision #14` #6, `Founder Decision #16`, `Founder Decision #21`) · Run by the **founder's assistant** (and founder) during **Wave 1** (5 close moms, ~1 week) and **Wave 2** (10–15 moms in January).
+> **Owner:** Drafted by the agents (`Founder Decision #13` #4/#6/#8, `Founder Decision #14` #6, `Founder Decision #16`, `Founder Decision #21`) · Run by the **founder's assistant** (and founder) during **Wave 1** (5 close moms, ~1 week) and **Wave 2** (10–15 moms in January).
 > **Gate before sending invites:** Complete [`READINESS.md`](READINESS.md) and the founder's own iPhone pass ([`FOUNDER_IPHONE_SCRIPT.md`](FOUNDER_IPHONE_SCRIPT.md) + [R10 checklist](../plans/2026-12-01-r10-founder-iphone-checklist.md)).
 > **Hard privacy rule (always on):** Use a **30-seat TestFlight Public Link** shared privately in Viber/WhatsApp (so the developer never collects or uploads tester email addresses to App Store Connect; EU DSA **`Non-Trader`** for closed TestFlight). **Never** paste tester names, emails, baby names, birth dates, or real `Dnevna nega` screenshots into GitHub Issues or AI sessions.
 

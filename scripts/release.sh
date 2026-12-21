@@ -3,9 +3,9 @@
 #
 # Modes:
 #   ./scripts/release.sh --cut-changelog v1.0.0-beta.1
-#       Cuts `ios/CHANGELOG.md` `## [Unreleased]` into `## [1.0.0-beta.1] - YYYY-MM-DD`
-#       (keeping `## [Unreleased]` above it per Keep a Changelog / check-docs-drift.py)
-#       for commit & merge via a PR to `main`.
+#       Cuts `ios/CHANGELOG.md` `## [Unreleased]` and every file in `ios/changelog.d/` into
+#       `## [1.0.0-beta.1] - YYYY-MM-DD` (keeping `## [Unreleased]` above it per Keep a Changelog /
+#       check-docs-drift.py) and deletes those files, for commit & merge via a PR to `main`.
 #
 #   ./scripts/release.sh v1.0.0-beta.1
 #       Validates clean git tree, SemVer tag format, ios/project.yml MARKETING_VERSION,
@@ -47,49 +47,13 @@ if [[ "$PROJECT_VER" != "$EXPECTED_BASE" ]]; then
 fi
 
 if [[ "$MODE" == "cut" ]]; then
-  if ! git diff --quiet -- ios/CHANGELOG.md 2>/dev/null; then
-    echo "ERROR: ios/CHANGELOG.md has uncommitted edits. Commit or restore it before cutting." >&2
+  if [[ -n "$(git status --porcelain -- ios/CHANGELOG.md ios/changelog.d)" ]]; then
+    echo "ERROR: ios/CHANGELOG.md or ios/changelog.d has uncommitted edits. Commit or restore them before cutting." >&2
     exit 1
   fi
 
   TODAY_UTC="$(date -u +%Y-%m-%d)"
-  python3 - "$REPO_ROOT/ios/CHANGELOG.md" "$EXPECTED_VER" "$TODAY_UTC" <<'PY'
-import re
-import sys
-from pathlib import Path
-
-changelog_path = Path(sys.argv[1])
-version = sys.argv[2]
-today = sys.argv[3]
-text = changelog_path.read_text(encoding="utf-8")
-
-if "## [Unreleased]" not in text:
-    sys.exit("ERROR: ios/CHANGELOG.md is missing '## [Unreleased]'.")
-if re.search(rf"^## \[{re.escape(version)}\]", text, re.M):
-    sys.exit(f"ERROR: ios/CHANGELOG.md already contains '## [{version}]'.")
-
-marker = "## [Unreleased]"
-before, after = text.split(marker, 1)
-next_section_match = re.search(r"\n(?=## \[)", after)
-if next_section_match:
-    unreleased_body = after[: next_section_match.start()].strip("\n")
-    rest = after[next_section_match.start() :].lstrip("\n")
-else:
-    unreleased_body = after.strip("\n")
-    rest = ""
-
-if not unreleased_body.strip():
-    sys.exit("ERROR: ios/CHANGELOG.md '## [Unreleased]' is empty; nothing to cut.")
-
-updated = (
-    before
-    + "## [Unreleased]\n\n"
-    + f"## [{version}] - {today}\n"
-    + unreleased_body
-    + ("\n\n" + rest if rest else "\n")
-)
-changelog_path.write_text(updated, encoding="utf-8")
-PY
+  python3 -B scripts/changelog.py cut "$EXPECTED_VER" "$TODAY_UTC"
 
   if [[ -f scripts/check-docs-drift.py ]]; then
     if [[ -f AGENTS.md ]]; then
@@ -103,7 +67,7 @@ if errs: sys.exit("\n".join(errs))'
     fi
   fi
   echo "PASS: Cut ios/CHANGELOG.md [Unreleased] -> [${EXPECTED_VER}] - ${TODAY_UTC} (kept ## [Unreleased] heading)."
-  echo "Next step: review 'git diff ios/CHANGELOG.md', merge it via PR to 'main', then run '$0 $TAG' on clean 'main'."
+  echo "Next step: review 'git diff ios/', merge it via PR to 'main', then run '$0 $TAG' on clean 'main'."
   exit 0
 fi
 
@@ -120,6 +84,15 @@ fi
 if ! grep -qF "## [${EXPECTED_VER}]" ios/CHANGELOG.md; then
   echo "ERROR: ios/CHANGELOG.md does not contain a cut '## [${EXPECTED_VER}]' section." >&2
   echo "Run '$0 --cut-changelog ${TAG}' on a feature branch and merge to 'main' first." >&2
+  exit 1
+fi
+
+LEFTOVER="$(find ios/changelog.d -type f -name '*.md' ! -name README.md 2>/dev/null | sort || true)"
+if [[ -n "$LEFTOVER" ]]; then
+  echo "ERROR: these entries were merged after the changelog was cut, so ${TAG} would ship them unannounced:" >&2
+  echo "$LEFTOVER" >&2
+  echo "Tag the commit that merged the cut instead: 'git checkout <that commit>', then run '$0 $TAG' again." >&2
+  echo "If that commit holds them too, open one PR that moves each entry into '## [${EXPECTED_VER}]' of ios/CHANGELOG.md and deletes its file." >&2
   exit 1
 fi
 

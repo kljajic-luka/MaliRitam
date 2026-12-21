@@ -1,13 +1,13 @@
 # One-Tap Bedside Home — Four beta.2 Sessions
 
 > **Source of truth:** [`FD #30`](../FOUNDER_DECISIONS.md) · [`ADR-042`](../../ios/DECISIONS.md) · [spec](../design/2026-12-07-one-tap-bedside-home-spec.md) (decisions D1–D13) · [mockup](../design/assets/2026-12-07/one-tap-bedside-home-mockup.html).
-> **Start gate:** start PR 1 only after TestFlight Build #1 (`v1.0.0-beta.1`) is tagged **and** installed on the founder's iPhone. Nothing here may change Build #1 (D7). The founder's first Build #1 nights are the tuning input: read them in [`HANDOFF.md`](../HANDOFF.md) first.
+> **Start gate:** start PR 1 only after TestFlight Build #1 (`v1.0.0-beta.1`) is tagged **and** installed on the founder's iPhone. Nothing here may change Build #1 (D7). The founder's first Build #1 nights are the tuning input: read them in [`PROJECT_STATE.md`](../PROJECT_STATE.md) (0b) first.
 > **How to use:**
 > - One session at a time, in this order: PR 1 → PR 2 → PR 3 → PR 4. Paste one prompt into a new chat.
 > - Each later PR rebases on `main` first.
 > - Each prompt is self-contained and has one goal (the one-goal-per-chat rule).
 > **Merge gate (every PR here touches Swift):** `FD #20` applies, with no bypass. That means Codemagic `ios-pr-check` green, or one manual GitHub Tier 3 run on the exact head while Codemagic billing is off, plus the Product Owner's merge call in chat.
-> **Overlap:** twelve-UX polish PRs 2–3 ([plan](2026-12-06-twelve-ux-details-polish-plan.md)) and the living-hedgehog M-series (`FD #28`) touch the same Home files. Never run them at the same time as a session here, and claim files on [`TASK_BOARD.md`](../TASK_BOARD.md).
+> **Overlap:** twelve-UX polish PRs 2–3 ([plan](2026-12-06-twelve-ux-details-polish-plan.md)) and the living-hedgehog M-series (`FD #28`) touch the same Home files. Never run them at the same time as a session here, and check who holds the files (`python3 scripts/ci/lane_overlap.py claims <paths>`).
 > **After PR 4:** a separate release mission cuts `1.0.0-beta.2` and runs TestFlight. That is outside this plan.
 
 | PR | Account | Branch | Goal |
