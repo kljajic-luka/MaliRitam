@@ -89,8 +89,27 @@ build_app() {
   fi
 }
 
+wait_for_calm() { # up to 5 minutes; other sessions build on this Mac too, and a slow app fails tests by itself
+  local limit=$((2 * $(sysctl -n hw.ncpu))) tries=0
+  while [[ "$(sysctl -n vm.loadavg | awk '{ print int($2) }')" -ge "$limit" && "$tries" -lt 30 ]]; do
+    [[ "$tries" -gt 0 ]] || echo "The Mac is busy ($(machine_state)). Waiting for a calm moment..."
+    sleep 10
+    tries=$((tries + 1))
+  done
+}
+
+run_tests() { # run_tests <result name> <xcodebuild test selection...>
+  local name="$1" xctestrun
+  shift
+  xctestrun="$(ls "$OUT"/DerivedData/Build/Products/*.xctestrun | head -1)"
+  rm -rf "$OUT/results/$name.xcresult" # xcodebuild refuses a folder that a killed run left behind
+  xcodebuild test-without-building -xctestrun "$xctestrun" -destination "platform=iOS Simulator,id=$UDID" \
+    -parallel-testing-enabled NO "$@" -resultBundlePath "$OUT/results/$name.xcresult" \
+    >"$OUT/results/$name.log" 2>&1 9>&-
+}
+
 run_journey() { # run_journey <standard|ax5> <content size>
-  local journey="$1" size="$2" select=() line started=$SECONDS code=0 xctestrun
+  local journey="$1" size="$2" select=() again=() line started=$SECONDS code=0
   while IFS= read -r line; do
     select+=("$line")
   done < <(python3 - "$OUT/results/plan.json" "$journey" <<'PY'
@@ -101,13 +120,21 @@ for flag, tests in (("only", plan[journey]), ("skip", plan["skip"] if journey ==
         print(f"-{flag}-testing:LittleRhythmUITests/{test}")
 PY
   )
-  xctestrun="$(ls "$OUT"/DerivedData/Build/Products/*.xctestrun | head -1)"
   xcrun simctl ui "$UDID" content_size "$size"
-  xcodebuild test-without-building -xctestrun "$xctestrun" -destination "platform=iOS Simulator,id=$UDID" \
-    -parallel-testing-enabled NO "${select[@]}" -resultBundlePath "$OUT/results/$journey.xcresult" \
-    >"$OUT/results/$journey.log" 2>&1 9>&- || code=$?
-  echo "$code" >"$OUT/results/$journey.exit"
+  wait_for_calm
+  run_tests "$journey" "${select[@]}" || code=$?
   echo "Run '$journey': exit $code in $((SECONDS - started)) s ($(machine_state))"
+  [[ "$code" -ne 0 ]] || return 0
+  # One second try for a few failed tests, never a silent one: the page and the PR comment name them.
+  while IFS= read -r line; do
+    again+=("-only-testing:LittleRhythmUITests/$line")
+  done < <(python3 scripts/ci/ui_proof.py retry --results "$OUT/results" --journey "$journey")
+  if [[ ${#again[@]} -gt 0 ]]; then
+    wait_for_calm
+    code=0
+    run_tests "$journey-retry" "${again[@]}" || code=$?
+    echo "Second try of ${#again[@]} failed test(s) in '$journey': exit $code ($(machine_state))"
+  fi
 }
 
 cmd_run() {

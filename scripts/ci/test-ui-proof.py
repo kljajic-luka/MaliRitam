@@ -19,7 +19,6 @@ import risk_tier  # noqa: E402
 import ui_proof  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-UI_TESTS = REPO_ROOT / "ios/LittleRhythmUITests"
 WORKFLOW = REPO_ROOT / ".github/workflows/ui-proof.yml"
 SCRIPT = REPO_ROOT / "scripts/ci/ui_proof.sh"
 APP = "ios/LittleRhythmApp"
@@ -30,13 +29,8 @@ PAGE_URL = f"{RUN_URL}/artifacts/2"
 
 def test_map_names_real_tests_and_files() -> None:
     """A renamed test or view must break this test, not silently shrink the proof."""
-    known: set[str] = set()
-    for path in UI_TESTS.glob("*.swift"):
-        text = path.read_text(encoding="utf-8")
-        owner = re.search(r"^(?:final class|extension) (\w+UITests|\w+Tests)\b", text, re.M)
-        if owner:
-            known.add(owner.group(1))
-            known.update(f"{owner.group(1)}/{name}" for name in re.findall(r"\bfunc (test\w+)\(", text))
+    known = ui_proof.known_tests()
+    known |= {test.split("/")[0] for test in known}
     feature_map = ui_proof.load_map()
     assert set(feature_map) == {"always", "skip", "surfaces"}, "The map has exactly three keys"
     assert set(feature_map["surfaces"]) >= {"Home", "Ritam", "Nauka", "Zapisi"}, "The plan names these four surfaces"
@@ -124,17 +118,30 @@ def _tree(*cases: tuple[str, str, str]) -> dict:
 
 
 def test_judge() -> None:
-    cases = ui_proof.test_cases(_tree(("A", "testOne", "Passed"), ("A", "testTwo", "Passed"), ("B", "testX", "Passed")))
-    assert [case["name"] for case in cases] == ["A/testOne", "A/testTwo", "B/testX"], cases
-    assert ui_proof.judge("standard", ["A", "B/testX"], cases, 5) == []
-    assert ui_proof.judge("standard", ["A"], cases, 0) == ["no proof screenshots in the standard run"]
-    assert ui_proof.judge("standard", ["A", "Gone"], cases, 5) == ["Gone did not pass in the standard run"]
-    for code in ("65", "unknown"):
-        assert ui_proof.judge("standard", ["A"], cases, 5, code), "A run that crashed after its first tests is no proof"
-    for result in ("Failed", "Skipped"):
-        bad = ui_proof.test_cases(_tree(("A", "testOne", "Passed"), ("A", "testTwo", result)))
-        assert ui_proof.judge("ax5", ["A"], bad, 5) == [f"A/testTwo {result.lower()}"]
-    assert len(ui_proof.judge("standard", ["A"], [], 0)) == 2, "An empty run is no proof"
+    def judge(cases: tuple, second: tuple = (), expected: tuple = ("A/testOne", "A/testTwo"), stills: int = 5) -> tuple:
+        return ui_proof.judge("standard", set(expected), ui_proof.test_cases(_tree(*cases)), ui_proof.test_cases(_tree(*second)), stills)
+
+    one, two = ("A", "testOne", "Passed"), ("A", "testTwo", "Passed")
+    red = ("A", "testTwo", "Failed")
+    assert [case["name"] for case in ui_proof.test_cases(_tree(one, two, ("B", "testX", "Passed")))] == ["A/testOne", "A/testTwo", "B/testX"]
+    assert judge((one, two)) == ([], [])
+    assert judge((one, two), stills=0)[0] == ["no proof screenshots in the standard run"]
+    assert judge((one,))[0] == ["A/testTwo never ran in the standard run"], "A run that was cut off is no proof"
+    assert judge((one, red)) == (["A/testTwo failed"], [])
+    assert judge((one, red), second=(red,)) == (["A/testTwo failed"], [])
+    assert judge((one, red), second=(two,)) == ([], ["A/testTwo"]), "A second try counts, and is named"
+    assert judge((one, ("A", "testTwo", "Skipped")), second=(two,))[0] == ["A/testTwo skipped"], "A skip gets no second try"
+    assert judge((one,), second=(two,))[0] == ["A/testTwo never ran in the standard run"]
+    assert judge((), expected=())[0], "An empty run is no proof"
+
+
+def test_expected_tests() -> None:
+    plan = ui_proof.make_plan([f"{APP}/Views/HomeView.swift"], ui_proof.load_map(), risk_tier.load_policy())
+    standard, ax5 = ui_proof.expected_tests("standard", plan), ui_proof.expected_tests("ax5", plan)
+    assert "BedsideMomentPillUITests/testNightPill" in standard and "BedsideMomentPillUITests/testStartPillClosesInTheBackgroundAndTheTimerStays" in standard
+    assert not standard & set(plan["skip"]), "A test that is left out on purpose is not missing"
+    assert {"UIProofCaptureUITests/testDaySurfaces", "UIProofCaptureUITests/testNightSurfaces"} <= standard & ax5
+    assert set(plan["ax5"][1:]) <= ax5
 
 
 @contextlib.contextmanager
@@ -151,45 +158,66 @@ def patched(module, **fakes):
 
 
 def test_collect_command() -> None:
-    """Two green runs pass. One bad, missing or cut-off run makes the command, and so the job, red."""
+    """Green runs pass. A bad, missing or cut-off run makes the command, and so the job, red."""
 
-    def collect(exits: dict, results: dict) -> tuple[int, dict]:
+    def collect(results: dict) -> tuple[int, dict]:
         with tempfile.TemporaryDirectory() as tmp:
             work, out = Path(tmp) / "results", Path(tmp) / "out"
             work.mkdir()
             out.mkdir()
-            (work / "plan.json").write_text(json.dumps({"surfaces": ["Home"], "standard": ["A"], "ax5": ["A"]}), encoding="utf-8")
-            for journey, code in exits.items():
-                (work / f"{journey}.exit").write_text(f"{code}\n", encoding="utf-8")
+            (work / "plan.json").write_text(json.dumps({"surfaces": ["Home"], "standard": ["A"], "ax5": ["A"], "skip": []}), encoding="utf-8")
+            for name in results:
+                (work / f"{name}.xcresult").mkdir()
 
             def xcresult(*args: str) -> str:
-                return json.dumps(_tree(("A", "testOne", results[Path(args[-1]).stem])))
+                name = Path(args[-1]).stem
+                if name not in results:
+                    raise subprocess.CalledProcessError(1, "xcresulttool")
+                return json.dumps(_tree(("A", "testOne", results[name])))
 
             with patched(
-                ui_proof, xcresult=xcresult, inline_jpeg=lambda png, _: "data:,",
+                ui_proof, xcresult=xcresult, inline_jpeg=lambda png, _: "data:,", known_tests=lambda: {"A/testOne"},
                 export_stills=lambda bundle, folder: [Path("Proof Home Day.png"), Path("other.png")],
             ):
                 code = ui_proof.main(["collect", "--results", str(work), "--out", str(out), "--sha", HEAD])
-            assert HEAD in (out / "ui-proof.html").read_text(encoding="utf-8")
+            page = (out / "ui-proof.html").read_text(encoding="utf-8")
+            assert HEAD in page and ("second try" in page) == ("standard-retry" in results and results["standard-retry"] == "Passed")
             return code, json.loads((out / "summary.json").read_text(encoding="utf-8"))
 
     green = {"standard": "Passed", "ax5": "Passed"}
-    code, summary = collect({"standard": 0, "ax5": 0}, green)
+    code, summary = collect(green)
     assert (code, summary["problems"], summary["stills"], summary["passed"]) == (0, [], 4, 2), summary
-    for name, exits, results in (
-        ("a red AX5 run", {"standard": 0, "ax5": 65}, {**green, "ax5": "Failed"}),
-        ("a red standard run", {"standard": 65, "ax5": 0}, {**green, "standard": "Failed"}),
-        ("a crash after the first test", {"standard": 65, "ax5": 0}, green),
-        ("an AX5 run that never started", {"standard": 0}, green),
+    code, summary = collect({**green, "standard": "Failed", "standard-retry": "Passed"})
+    assert (code, summary["retried"], summary["passed"]) == (0, ["A/testOne"], 2), summary
+    for name, results in (
+        ("a red AX5 run", {**green, "ax5": "Failed"}),
+        ("a red standard run", {**green, "standard": "Failed"}),
+        ("a red second try", {**green, "standard": "Failed", "standard-retry": "Failed"}),
+        ("a skipped test", {**green, "ax5": "Skipped"}),
+        ("an AX5 run that never started", {"standard": "Passed"}),
     ):
-        code, summary = collect(exits, results)
+        code, summary = collect(results)
         assert code == 1 and summary["problems"], f"{name} must be red"
+
+
+def test_retry_command() -> None:
+    def retry(failed: int) -> list[str]:
+        cases = [("A", f"test{n}", "Failed") for n in range(failed)] + [("A", "testFine", "Passed"), ("A", "testSkip", "Skipped")]
+        out = io.StringIO()
+        with patched(ui_proof, xcresult=lambda *args: json.dumps(_tree(*cases))), contextlib.redirect_stdout(out):
+            assert ui_proof.main(["retry", "--results", "/x", "--journey", "ax5"]) == 0
+        return out.getvalue().split()
+
+    assert retry(2) == ["A/test0", "A/test1"]
+    assert retry(ui_proof.MAX_RETRIES + 1) == [], "Many failures are a broken build, not a slow Mac"
 
 
 def test_comment() -> None:
     summary = {"surfaces": ["Home"], "stills": 24, "passed": 30, "problems": []}
     good = ui_proof.comment_body(HEAD, "success", summary, PAGE_URL, RUN_URL)
-    assert good.startswith(f"UI proof: PASS {HEAD}\n") and PAGE_URL in good and "24 screenshots" in good
+    assert good.startswith(f"UI proof: PASS {HEAD}\n") and PAGE_URL in good and "24 screenshots" in good and "second try" not in good
+    shaky = ui_proof.comment_body(HEAD, "success", {**summary, "retried": ["A/testTwo"]}, PAGE_URL, RUN_URL)
+    assert shaky.startswith(f"UI proof: PASS {HEAD}\n") and "Passed only on the second try: A/testTwo" in shaky, "Never a silent retry"
     for name, result, data, page in (
         ("a red job", "failure", summary, PAGE_URL),
         ("a dead job", "failure", {}, ""),
@@ -322,9 +350,9 @@ def test_workflow_contract() -> None:
 def test_script_guards() -> None:
     text = SCRIPT.read_text(encoding="utf-8")
     subprocess.run(["bash", "-n", str(SCRIPT)], check=True)
-    assert '"$OUT/results/$journey.exit"' in text and "run_journey ax5" in text, "Both runs, and how they ended, reach the verdict"
+    assert 'run_journey ax5 "$AX5_SIZE"' in text and 'run_journey standard "$STANDARD_SIZE"' in text, "Both text sizes are run"
     assert text.index("  take_turn\n") < text.index('[[ "$build" -eq 0 ]] || build_app'), "One proof at a time, build included"
-    assert "-retry-tests-on-failure" not in text, "A silent retry would hide a flaky test"
+    assert "-retry-tests-on-failure" not in text, "xcodebuild's own retry is silent and would hide a flaky test"
     assert "simctl shutdown all" not in text and "simctl erase" not in text and "simctl delete unavailable" not in text, (
         "Other sessions use their own Simulators on this Mac"
     )

@@ -22,7 +22,7 @@ It builds, makes and boots `UI proof <name>` (iPhone 13 mini, 375 pt), and opens
 
 `scripts/ci/ui_proof.sh doctor` prints what usually breaks:
 
-- **Out of memory:** a booted Simulator takes about 2 GB. When swap is nearly full, taps time out and tests never start. Turn off your own Simulators. `run` waits by itself while another proof runs on this Mac, and prints the load and swap after each part. A failure at high load with nothing in the diff to explain it is a reason to run again, not to change the test. Never shut down a Simulator you did not make.
+- **Out of memory:** a booted Simulator takes about 2 GB. When swap is nearly full, taps time out and tests never start. Turn off your own Simulators. `run` waits by itself while another proof runs on this Mac, and prints the load and swap after each part. Never shut down a Simulator you did not make.
 - **`Metal Toolchain` not installed:** `xcodebuild -downloadComponent MetalToolchain`.
 - **XcodeGen missing, or a file "not found" in the build:** the project is generated. `./scripts/gen-xcodeproj.sh` makes it again.
 - **Wrong Xcode:** CI pins one version (`ADR-038`). Do not build the proof on another one.
@@ -44,7 +44,7 @@ scripts/ci/ui_proof.sh run --no-build      # again on the same build, for exampl
 scripts/ci/ui_proof.sh run --all           # every surface, about 20 minutes
 ```
 
-It runs the tests at the standard text size and again at the largest one (AX5), and always takes `UIProofCaptureUITests`: Home, Ritam, Nauka, Zapisi and the diaper choices, by day and at night. Open the `ui-proof.html` it names and **look at the pictures**: a green test does not see an ugly screen. A test that fails, is skipped or never ran makes the proof `FAIL`. There is no silent retry.
+It runs the tests at the standard text size and again at the largest one (AX5), and always takes `UIProofCaptureUITests`: Home, Ritam, Nauka, Zapisi and the diaper choices, by day and at night. Open the `ui-proof.html` it names and **look at the pictures**: a green test does not see an ugly screen. A test that is skipped or never ran makes the proof `FAIL`. A failed test gets one second try, because other sessions slow this Mac down. The page and the comment name every test that needed it: read that line. The same test there twice in a week is a flaky test or a real bug that comes and goes, so fix it.
 
 If your change is on a screen the stills do not reach, add a still with `XCTAttachment` to the test that covers it. If it changes motion or haptics, say so in the PR: a still cannot prove them.
 

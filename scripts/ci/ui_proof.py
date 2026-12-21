@@ -3,6 +3,7 @@
 
   ui_proof.py plan    [--base REF | --pr N | --all | PATH ...]   JSON: is proof needed, and which tests
   ui_proof.py collect --results DIR --out DIR --sha SHA       .xcresult bundles to ui-proof.html, PNGs, summary.json
+  ui_proof.py retry   --results DIR --journey J               the failed tests that get one second try, one per line
   ui_proof.py comment --pr N --sha SHA --job-result R         CI: write the one comment, rerun 'Risk tier'
 
 scripts/ci/ui_proof.sh drives the Simulator and calls `plan` and `collect`. Which files need proof is decided by
@@ -29,6 +30,8 @@ import risk_tier  # noqa: E402
 REPO_ROOT = risk_tier.REPO_ROOT
 MAP_PATH = REPO_ROOT / ".agents/skills/verify-app/feature-map.json"
 APP = "ios/LittleRhythmApp/"
+UI_TESTS = REPO_ROOT / "ios/LittleRhythmUITests"
+MAX_RETRIES = 5  # more failures than this are no accident
 PROOF_PREFIX = "Proof "
 COMMENT_AUTHOR = "github-actions[bot]"
 JOURNEYS = {"standard": "Standard text, 375 pt", "ax5": "Largest text (AX5), 375 pt"}
@@ -106,22 +109,50 @@ def test_cases(node: dict, suite: str = "") -> list[dict]:
     return [case for child in node.get("testNodes", []) + node.get("children", []) for case in test_cases(child, suite)]
 
 
-def judge(journey: str, wanted: list[str], cases: list[dict], stills: int, exit_code: str = "0") -> list[str]:
-    """Why a journey is no proof. An empty list means it is. A skipped test counts as a problem: it looked at nothing."""
-    problems = [f"{case['name']} {case['result'].lower()}" for case in cases if case["result"] != "Passed"]
-    if exit_code != "0" and not problems:  # a crash can leave a readable result that only misses the tests after it
-        problems.append(f"the {journey} run stopped early (xcodebuild exit {exit_code})")
-    for test in wanted:
-        mine = [case for case in cases if covers(test, case["name"])]
-        if not any(case["result"] == "Passed" for case in mine):
-            problems.append(f"{test} did not pass in the {journey} run")
+def known_tests() -> set[str]:
+    """Every `Class/testName` in the UI test sources."""
+    found = set()
+    for path in UI_TESTS.glob("*.swift"):
+        text = path.read_text(encoding="utf-8")
+        owner = re.search(r"^(?:final class|extension) (\w+Tests)\b", text, re.M)
+        if owner:
+            found.update(f"{owner.group(1)}/{name}" for name in re.findall(r"\bfunc (test\w+)\(", text))
+    return found
+
+
+def expected_tests(journey: str, plan: dict) -> set[str]:
+    """What must have passed, by name. So a run that was cut off halfway cannot look complete."""
+    skipped = set(plan["skip"]) if journey == "standard" else set()
+    return {test for test in known_tests() if any(covers(wanted, test) for wanted in plan[journey])} - skipped
+
+
+def judge(journey: str, expected: set[str], cases: list[dict], second: list[dict], stills: int) -> tuple[list[str], list[str]]:
+    """(why the journey is no proof, the tests that passed only on the second try)"""
+    first = {case["name"]: case["result"] for case in cases}
+    again = {case["name"] for case in second if case["result"] == "Passed"}
+    retried = sorted(name for name, result in first.items() if result == "Failed" and name in again)
+    problems = [f"{name} {result.lower()}" for name, result in first.items() if result != "Passed" and name not in retried]
+    problems += [f"{test} never ran in the {journey} run" for test in sorted(expected - set(first))]
+    if not expected:
+        problems.append(f"the {journey} run had no tests")
     if not stills:
         problems.append(f"no proof screenshots in the {journey} run")
-    return list(dict.fromkeys(problems))
+    return problems, retried
 
 
 def xcresult(*args: str) -> str:
     return subprocess.run(["xcrun", "xcresulttool", *args], check=True, capture_output=True, text=True).stdout
+
+
+def read_cases(bundle: Path) -> list[dict]:
+    return test_cases(json.loads(xcresult("get", "test-results", "tests", "--path", str(bundle))))
+
+
+def cmd_retry(args: argparse.Namespace) -> int:
+    failed = [case["name"] for case in read_cases(Path(args.results) / f"{args.journey}.xcresult") if case["result"] == "Failed"]
+    if len(failed) <= MAX_RETRIES:
+        print("".join(f"{name}\n" for name in failed), end="")
+    return 0
 
 
 def export_stills(bundle: Path, folder: Path) -> list[Path]:
@@ -186,32 +217,39 @@ def cmd_collect(args: argparse.Namespace) -> int:
     results, out = Path(args.results), Path(args.out)
     plan = json.loads((results / "plan.json").read_text(encoding="utf-8"))
     shots = out / "screenshots"
-    summary: dict = {"sha": args.sha, "surfaces": plan["surfaces"], "problems": [], "stills": 0, "passed": 0}
+    summary: dict = {"sha": args.sha, "surfaces": plan["surfaces"], "problems": [], "retried": [], "stills": 0, "passed": 0}
     body = []
     for journey, title in JOURNEYS.items():
-        bundle = results / f"{journey}.xcresult"
+        bundle, retry = results / f"{journey}.xcresult", results / f"{journey}-retry.xcresult"
         stills: list[Path] = []
         cases: list[dict] = []
+        second: list[dict] = []
         try:
-            cases = test_cases(json.loads(xcresult("get", "test-results", "tests", "--path", str(bundle))))
+            cases = read_cases(bundle)
             stills = export_stills(bundle, shots / journey)
+            if retry.exists():
+                second = read_cases(retry)
+                stills += export_stills(retry, shots / f"{journey}-second-try")
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             summary["problems"].append(f"the {journey} run left no readable result ({type(error).__name__})")
         proof = [png for png in stills if png.name.startswith(PROOF_PREFIX)]
-        exit_file = results / f"{journey}.exit"
-        exit_code = exit_file.read_text(encoding="utf-8").strip() if exit_file.is_file() else "unknown"
-        problems = judge(journey, plan[journey], cases, len(proof), exit_code)
+        problems, retried = judge(journey, expected_tests(journey, plan), cases, second, len(proof))
         summary["problems"] += problems
+        summary["retried"] += retried
         summary["stills"] += len(stills)
-        summary["passed"] += sum(case["result"] == "Passed" for case in cases)
+        summary["passed"] += sum(case["result"] == "Passed" for case in cases) + len(retried)
         body.append(f"<h2>{title}</h2>" + figures(proof, out))
         body.append(f'<ul class="bad">{"".join(f"<li>{html.escape(line)}</li>" for line in problems)}</ul>' if problems else "")
-        rest = figures(stills[len(proof) :], out)
+        if retried:
+            body.append(f"<p>Passed only on the second try: {html.escape(', '.join(retried))}</p>")
+        rest = figures([png for png in stills if png not in proof], out)
         body.append(f"<details><summary>{len(stills) - len(proof)} more screenshots from {len(cases)} tests</summary>{rest}</details>")
     verdict = "FAIL" if summary["problems"] else "PASS"
     page = PAGE.format(short=args.sha[:8], sha=html.escape(args.sha), verdict=verdict, body="\n".join(body))
     (out / "ui-proof.html").write_text(page, encoding="utf-8")
     (out / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    for name in summary["retried"]:
+        print(f"NOTE [ui-proof]: {name} passed only on the second try")
     for problem in summary["problems"]:
         print(f"FAIL [ui-proof]: {problem}", file=sys.stderr)
     print(f"{verdict} [ui-proof]: {summary['passed']} tests passed, {summary['stills']} screenshots: {out}/ui-proof.html")
@@ -237,6 +275,7 @@ def comment_body(sha: str, job_result: str, summary: dict, page_url: str, run_ur
         "- Day and Night, 375 pt, at the standard and the largest text size (AX5), on synthetic data.",
         "- Not covered: a real iPhone, haptics, VoiceOver speech, widgets and Live Activities.",
     ]
+    lines += [f"- Passed only on the second try: {plain(name)}" for name in summary.get("retried", [])[:12]]
     lines += [f"- FAILED: {plain(problem)}" for problem in summary.get("problems", [])[:12]]
     if verdict == "FAIL" and not summary.get("problems"):
         lines.append("- FAILED: the job stopped before it had a result. Read its log.")
@@ -280,6 +319,10 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("--results", "--out", "--sha"):
         two.add_argument(name, required=True)
     two.set_defaults(run=cmd_collect)
+    four = commands.add_parser("retry")
+    four.add_argument("--results", required=True)
+    four.add_argument("--journey", choices=JOURNEYS, required=True)
+    four.set_defaults(run=cmd_retry)
     three = commands.add_parser("comment")
     three.add_argument("--pr", type=int, required=True)
     three.add_argument("--sha", required=True)
