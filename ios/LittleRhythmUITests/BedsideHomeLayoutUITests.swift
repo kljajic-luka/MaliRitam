@@ -17,7 +17,7 @@ final class BedsideHomeLayoutUITests: XCTestCase {
     }
 
     /// FL_H2_1: ordinary Day shows hero, Danas and the `Poslednji zapisi` heading peeking above 76 pt pads;
-    /// a pad tap still opens its sheet in this PR.
+    /// a pad tap opens the tray above them, never a sheet (PR 3).
     func testDayFirstScreenAnchorsHeroDanasAndPeekAbove76ptPads() throws {
         let app = launch(scenario: "home-populated-light", Self.dayClock)
         let danas = element(app, "home.danas")
@@ -42,7 +42,8 @@ final class BedsideHomeLayoutUITests: XCTestCase {
         attach(app, "FL_H2_1 Day 14:20 · sr")
 
         app.buttons["home.action.diaper"].tap()
-        XCTAssertTrue(app.buttons["diaper.sheet.wet"].waitForExistence(timeout: 5), "pad still opens its sheet")
+        XCTAssertTrue(app.buttons["home.tray.diaper.wet"].waitForExistence(timeout: 5), "a pad tap stays on Home")
+        XCTAssertFalse(app.buttons["diaper.sheet.wet"].exists, "no sheet on tap (ADR-042)")
     }
 
     /// FL_H2_2: Night look + Night Calm shows the bare Home; `Prikaži sve` reveals, `Sakrij` hides, and leaving Home,
@@ -85,6 +86,25 @@ final class BedsideHomeLayoutUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["home.night.showAll"].waitForExistence(timeout: 12))
         XCTAssertFalse(element(app, "home.danas").exists, "relaunch starts bare: nothing stored")
+    }
+
+    /// H2 review carry: when the night rule turns off while the content is revealed (the sun toggle at 03:17),
+    /// the reveal resets, so turning Night back on starts bare again.
+    func testNightRevealCollapsesWhenTheSunToggleEndsTheNightRule() throws {
+        let app = launch(scenario: "home-populated-dark", Self.nightClock)
+        XCTAssertTrue(app.buttons["home.night.showAll"].waitForExistence(timeout: 12))
+        try skipIfPadsStacked(app)
+        reveal(app)
+
+        let toggle = app.buttons["home.theme.toggle"]
+        toggle.tap()
+        XCTAssertTrue(waitForAbsence(app.buttons["home.night.showAll"]), "Day look ends the bare night")
+        XCTAssertTrue(element(app, "home.danas").exists, "the full Home shows by day look")
+
+        toggle.tap()
+        XCTAssertTrue(app.buttons["home.night.showAll"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.buttons["home.night.showAll"].label, "Prikaži sve")
+        XCTAssertTrue(waitForAbsence(element(app, "home.danas")), "the reveal reset with the rule")
     }
 
     /// Dark look by day keeps the full Home (the night rule needs Night Calm hours too).

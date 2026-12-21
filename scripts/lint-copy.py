@@ -205,6 +205,7 @@ def main() -> int:
     check_home_copy_consistency(ios_root, repo_root, strings, violations)
     check_night_polish_guards(ios_root, repo_root, violations)
     check_feed_side_fact_badge(ios_root, repo_root, violations)
+    check_bedside_pad_guards(ios_root, repo_root, violations)
     check_weekly_change_copy_and_neutrality(ios_root, repo_root, violations)
 
     if violations:
@@ -912,6 +913,47 @@ def check_night_polish_guards(ios_root: Path, repo_root: Path, violations: list[
             violations.append(
                 f"{path.relative_to(repo_root)}: use NightSafeLink for Nauka sources (no bright Safari jump at night)."
             )
+
+
+def check_bedside_pad_guards(ios_root: Path, repo_root: Path, violations: list[str]) -> None:
+    """FD #30 / ADR-042: holding a Home pad opens its full sheet (no hold-to-start-timer menu), and the nursing
+    stop word on Home ("Završi podoj" / "End feed") comes from the one L10n key homeNursingPadStopAction."""
+    home_views = sorted((ios_root / "LittleRhythmApp/Views/Home").glob("*.swift"))
+    home_views.append(ios_root / "LittleRhythmApp/Views/HomeView.swift")
+    for path in home_views:
+        if not path.exists():
+            continue
+        rel = path.relative_to(repo_root)
+        code = _strip_swift(path.read_text(encoding="utf-8"), keep_strings=True)
+        if re.search(r"\bholdForTimerAction\b", code):
+            violations.append(f"{rel}: Home pads never use holdForTimerAction; a 0.5 s hold opens the full sheet (ADR-042)")
+        if re.search(r'"[^"]*\bZavr\u0161i podoj\b[^"]*"|"End feed"', code):
+            violations.append(f"{rel}: the Home nursing stop word must come from l10n.homeNursingPadStopAction")
+
+    pads_path = ios_root / "LittleRhythmApp/Views/Home/HomeQuickCaptureActions.swift"
+    if not pads_path.exists():
+        violations.append("Missing ios/LittleRhythmApp/Views/Home/HomeQuickCaptureActions.swift")
+    else:
+        rel = pads_path.relative_to(repo_root)
+        code = _strip_swift(pads_path.read_text(encoding="utf-8"), keep_strings=False)
+        if re.search(r"\.contextMenu\b", code):
+            violations.append(f"{rel}: Home pads must not attach a .contextMenu (hold opens the full sheet, ADR-042)")
+        if "homeNursingPadStopAction" not in code:
+            violations.append(f"{rel}: the nursing pad must read l10n.homeNursingPadStopAction while nursing runs")
+
+    stop_literals = 0
+    for path in sorted((ios_root / "LittleRhythmApp/Design").glob("L10n*.swift")):
+        src = path.read_text(encoding="utf-8")
+        stop_literals += len(re.findall(r'"Zavr\u0161i podoj"', src))
+        block = _extract_swift_decl_block(src, r"\bvar\s+homeNursingPadStopAction\s*:\s*String\b")
+        if block is not None and re.findall(r'"([^"]+)"', block) != ["Zavr\u0161i podoj", "End feed"]:
+            violations.append(
+                f"{path.relative_to(repo_root)}: homeNursingPadStopAction must be pick(\"Zavr\u0161i podoj\", \"End feed\")"
+            )
+    if stop_literals != 1:
+        violations.append(
+            f"L10n: 'Zavr\u0161i podoj' must be defined exactly once (homeNursingPadStopAction); found {stop_literals}"
+        )
 
 
 def check_feed_side_fact_badge(ios_root: Path, repo_root: Path, violations: list[str]) -> None:

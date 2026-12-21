@@ -126,7 +126,7 @@ final class R9AccessibilityUITests: XCTestCase {
         app.buttons["primary.tab.home"].tap()
         let feed = app.buttons["home.action.feed"]
         XCTAssertTrue(feed.waitForExistence(timeout: 5))
-        feed.tap()
+        feed.press(forDuration: 0.8)  // Holding a pad opens its full sheet (ADR-042).
         let nursing = app.buttons["feed.sheet.recordNow"]
         XCTAssertTrue(nursing.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["feed.sheet.quickBottle"].exists)
@@ -185,7 +185,9 @@ final class R9AccessibilityUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(headerMenu.frame.width, 44)
         XCTAssertGreaterThanOrEqual(headerMenu.frame.height, 44)
     }
+}
 
+extension R9AccessibilityUITests {
     private func launch(_ scenario: String) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [

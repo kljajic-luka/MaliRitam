@@ -7,3 +7,5 @@ Add one when an agent was corrected or repeated a mistake; newest at the bottom.
 - 2026-12-06: Edited files while still on `main` → Run `git branch --show-current` and branch before the first edit.
 -->
 - 2026-12-11: A test set `isExcludedFromBackup = true` through Foundation and expected the app to clear it at once, so macOS's delayed second write re-marked the file and the flake was read as a storage bug → Plant a "legacy" backup mark with `LegacyBackupFlagFixture`, never with Foundation.
+- 2026-12-20: Estimated a new SwiftUI slice at 330 app lines and landed at about 570, because doc comments and blank lines were left out → Estimate new SwiftUI files with about 30% doc comments and blanks before promising a line gate.
+- 2026-12-20: A UI test with `-UITestClockISO` started and ended a sleep, and the store refused it because the frozen clock made the end equal the start (live timers also count real time from the frozen start) → Run tests that start and stop timers on the real clock; pin the clock only for layout captures without live timers.

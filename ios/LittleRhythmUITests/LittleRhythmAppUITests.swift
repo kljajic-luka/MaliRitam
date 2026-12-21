@@ -72,15 +72,12 @@ final class LittleRhythmAppUITests: XCTestCase {
     private func verifyFeedUndoAndDiaperCapture(in app: XCUIApplication) throws {
         let feedAction = app.buttons["home.action.feed"]
         XCTAssertTrue(feedAction.exists)
-        tapScrollingIfNeeded(feedAction, in: app)
+        feedAction.press(forDuration: 0.8)  // Holding a pad opens its full sheet (ADR-042).
 
         let recordNowButton = app.buttons["feed.sheet.recordNow"]
         XCTAssertTrue(recordNowButton.waitForExistence(timeout: 3))
-        XCTAssertTrue(
-            app.descendants(matching: .any)
-                .matching(NSPredicate(format: "label BEGINSWITH %@", "Više detalja"))
-                .firstMatch.exists
-        )
+        let moreDetails = NSPredicate(format: "label BEGINSWITH %@", "Više detalja")
+        XCTAssertTrue(app.descendants(matching: .any).matching(moreDetails).firstMatch.exists)
         try auditAccessibility(app, screen: "feedSheet")
         recordNowButton.tap()
         waitUntilAbsent(recordNowButton)
@@ -93,7 +90,7 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         let diaperAction = app.buttons["home.action.diaper"]
         XCTAssertTrue(diaperAction.exists)
-        tapScrollingIfNeeded(diaperAction, in: app)
+        diaperAction.press(forDuration: 0.8)
 
         let dirtyButton = app.buttons["diaper.sheet.dirty"]
         XCTAssertTrue(dirtyButton.waitForExistence(timeout: 5))
@@ -108,7 +105,7 @@ final class LittleRhythmAppUITests: XCTestCase {
     }
 
     private func verifyLiveBreastfeedingAndSleepTimers(in app: XCUIApplication) {
-        tapScrollingIfNeeded(app.buttons["home.action.feed"], in: app)
+        app.buttons["home.action.feed"].press(forDuration: 0.8)
         let startLeftButton = app.buttons["feed.timer.start.left"]
         XCTAssertTrue(startLeftButton.waitForExistence(timeout: 5))
         startLeftButton.tap()
@@ -129,7 +126,7 @@ final class LittleRhythmAppUITests: XCTestCase {
 
         let sleepAction = app.buttons["home.action.sleep"]
         XCTAssertTrue(sleepAction.waitForExistence(timeout: 5))
-        tapScrollingIfNeeded(sleepAction, in: app)
+        sleepAction.press(forDuration: 0.8)
 
         let startSleepButton = app.buttons["sleep.sheet.startTimer"]
         XCTAssertTrue(startSleepButton.waitForExistence(timeout: 5))

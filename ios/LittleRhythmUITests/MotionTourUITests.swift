@@ -63,7 +63,7 @@ final class MotionTourUITests: XCTestCase {
     }
 
     private func exerciseHomeFeedAndNursing(_ app: XCUIApplication, danasBlock: XCUIElement) {
-        tapAndPause(app.buttons["home.action.feed"])
+        holdAndPause(app.buttons["home.action.feed"])
         let recordNow = app.buttons["feed.sheet.recordNow"]
         XCTAssertTrue(recordNow.waitForExistence(timeout: 5))
         recordNow.tap()
@@ -72,7 +72,7 @@ final class MotionTourUITests: XCTestCase {
         tapUndoPill(app.buttons["Poništi"])
         pauseForVideo()
 
-        tapAndPause(app.buttons["home.action.feed"])
+        holdAndPause(app.buttons["home.action.feed"])
         tapAndPause(app.buttons["feed.timer.start.left"])
         tapAndPause(app.buttons["home.timer.feed.side.right"])
         tapAndPause(app.buttons["home.timer.feed.save"])
@@ -131,7 +131,7 @@ final class MotionTourUITests: XCTestCase {
         tapAndPause(app.buttons["onboarding.skip"])
         XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
 
-        tapAndPause(app.buttons["home.action.feed"])
+        holdAndPause(app.buttons["home.action.feed"])
         tapAndPause(app.buttons["feed.sheet.recordNow"])
         pauseForVideo(seconds: 1.6)
         waitUntilAbsent(app.staticTexts["Hranjenje je sačuvano"], timeout: 5)
@@ -173,6 +173,13 @@ final class MotionTourUITests: XCTestCase {
     private func tapUndoPill(_ button: XCUIElement) {
         XCTAssertTrue(button.waitForExistence(timeout: 5))
         button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
+    /// Holding a pad opens its full sheet (`ADR-042`); a tap now logs in place or opens the tray.
+    private func holdAndPause(_ button: XCUIElement) {
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        button.press(forDuration: 0.8)
+        pauseForVideo()
     }
 
     private func tapAndPause(_ button: XCUIElement, required: Bool = true) {

@@ -86,7 +86,7 @@ final class LittleRhythmVisualQATests: XCTestCase {
                 start.press(forDuration: 0.05, thenDragTo: end)
                 attempts += 1
             }
-            feedButton.tap()
+            feedButton.press(forDuration: 0.8)  // A tap would end the feed (Završi podoj); holding opens its sheet.
             XCTAssertTrue(app.buttons["feed.sheet.saveNursing"].waitForExistence(timeout: 5))
             attachScreenshot(of: app, named: "06-feed-sheet-quick-and-timer-dark.png")
         }
