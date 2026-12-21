@@ -2,11 +2,24 @@
   "always": [
     "UIProofCaptureUITests"
   ],
+  "skip": [
+    "BedsideMomentPillUITests/testStartPillIsGoneAfterAMinuteBehindItsSheet"
+  ],
   "surfaces": {
     "Home": {
       "files": [
         "Views/Home*",
-        "Views/Home/**"
+        "Views/Home/**",
+        "Views/Components/UndoBannerView.swift",
+        "Views/Components/LiveElapsedText.swift",
+        "Design/L10n+BedsidePill.swift",
+        "Design/L10n+HomeRedesign.swift"
+      ],
+      "smoke": [
+        "BedsideHomeLayoutUITests/testDayFirstScreenAnchorsHeroDanasAndPeekAbove76ptPads",
+        "BedsideHomeLayoutUITests/testNightShowEverythingRevealsAndCollapsesWithoutPersistence",
+        "BedsidePadsTrayUITests/testBreastTrayStartsNursingAndEndFeedSavesIt",
+        "BedsideMomentPillUITests/testSavedDiaperIsNamedAndUndoRemovesOnlyIt"
       ],
       "tests": [
         "BedsideHomeLayoutUITests",
@@ -28,12 +41,18 @@
         "Views/SleepCaptureSheet.swift",
         "Views/EditActiveSleepSheet.swift",
         "Views/EventEdit*",
-        "Views/CaptureSheetComponents.swift"
+        "Views/CaptureSheetComponents.swift",
+        "Views/Components/MagneticBackfillScrubber.swift",
+        "Design/L10n+CaptureAndCare.swift",
+        "Design/L10n+SheetsAndSettings.swift"
+      ],
+      "smoke": [
+        "BedsidePadsTrayUITests/testHoldOpensEachFullSheetOnceAndNeverATray"
       ],
       "tests": [
         "CraftForgivenessUITests",
         "FullAppTourUITests/testTourHomeAndCaptureSheets",
-        "BedsidePadsTrayUITests/testHoldOpensEachFullSheetOnceAndNeverATray"
+        "BedsideMomentPillUITests/testEditOpensTheEntryAndConfirmsWithoutButtons"
       ],
       "ax5": []
     },
@@ -41,11 +60,15 @@
       "files": [
         "Views/Ritam*",
         "Views/Ritam/**",
-        "Views/Rhythm*"
+        "Views/Rhythm*",
+        "Design/L10n+RitamConceptC.swift",
+        "Design/L10n+WeeklyChange.swift"
+      ],
+      "smoke": [
+        "FullAppTourUITests/testTourDayTwoRitam"
       ],
       "tests": [
-        "FullAppTourUITests/testTourRitamNaukaZapisi",
-        "FullAppTourUITests/testTourDayTwoRitam"
+        "FullAppTourUITests/testTourRitamNaukaZapisi"
       ],
       "ax5": []
     },
@@ -54,6 +77,7 @@
         "Views/Nauka*",
         "Views/Nauka/**"
       ],
+      "smoke": [],
       "tests": [
         "FullAppTourUITests/testTourRitamNaukaZapisi"
       ],
@@ -62,22 +86,29 @@
     "Zapisi": {
       "files": [
         "Views/History*",
-        "Views/Care*"
+        "Views/Care*",
+        "Design/L10n+CaptureAndCare.swift",
+        "Design/L10n+SheetsAndSettings.swift"
+      ],
+      "smoke": [
+        "FullAppTourUITests/testTourPrivateCareLog"
       ],
       "tests": [
-        "FullAppTourUITests/testTourRitamNaukaZapisi",
-        "FullAppTourUITests/testTourPrivateCareLog"
+        "FullAppTourUITests/testTourRitamNaukaZapisi"
       ],
       "ax5": []
     },
     "Welcome": {
       "files": [
         "Views/Onboarding*",
-        "Views/Onboarding/**"
+        "Views/Onboarding/**",
+        "Design/L10n+Onboarding.swift"
+      ],
+      "smoke": [
+        "WelcomeCaptureUITests"
       ],
       "tests": [
         "LittleRhythmAppUITests/testOnboardingSkipLandsOnHome",
-        "WelcomeCaptureUITests",
         "R9AccessibilityUITests/testWelcomeProfileAndHomeDay",
         "FullAppTourUITests/testTourOnboardingAndEmptyStates"
       ],
@@ -90,7 +121,15 @@
         "Views/FamilyPostcardSheet.swift",
         "Views/FeedbackSheet.swift",
         "Views/BackupImportSheets.swift",
-        "Views/Zajedno/**"
+        "Views/Zajedno/**",
+        "Views/Components/Feedback*",
+        "Design/L10n+Feedback.swift",
+        "Design/L10n+PortabilityErrors.swift",
+        "Design/L10n+SheetsAndSettings.swift",
+        "Design/L10n+Zajedno.swift"
+      ],
+      "smoke": [
+        "ZajednoExperienceUITests/testZajednoInviteAndLeaveFlow"
       ],
       "tests": [
         "FullAppTourUITests/testTourMenusAndSettings",

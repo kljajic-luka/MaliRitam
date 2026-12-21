@@ -64,14 +64,21 @@ build_app() {
 }
 
 run_journey() { # run_journey <standard|ax5> <content size>
-  local journey="$1" size="$2" only=() test started=$SECONDS code=0 xctestrun
-  while IFS= read -r test; do
-    only+=("-only-testing:LittleRhythmUITests/$test")
-  done < <(python3 -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))[sys.argv[2]]))' "$OUT/results/plan.json" "$journey")
+  local journey="$1" size="$2" select=() line started=$SECONDS code=0 xctestrun
+  while IFS= read -r line; do
+    select+=("$line")
+  done < <(python3 - "$OUT/results/plan.json" "$journey" <<'PY'
+import json, sys
+plan, journey = json.load(open(sys.argv[1])), sys.argv[2]
+for flag, tests in (("only", plan[journey]), ("skip", plan["skip"] if journey == "standard" else [])):
+    for test in tests:
+        print(f"-{flag}-testing:LittleRhythmUITests/{test}")
+PY
+  )
   xctestrun="$(ls "$OUT"/DerivedData/Build/Products/*.xctestrun | head -1)"
   xcrun simctl ui "$UDID" content_size "$size"
   xcodebuild test-without-building -xctestrun "$xctestrun" -destination "platform=iOS Simulator,id=$UDID" \
-    -parallel-testing-enabled NO "${only[@]}" -resultBundlePath "$OUT/results/$journey.xcresult" \
+    -parallel-testing-enabled NO "${select[@]}" -resultBundlePath "$OUT/results/$journey.xcresult" \
     >"$OUT/results/$journey.log" 2>&1 || code=$?
   echo "Run '$journey': exit $code in $((SECONDS - started)) s"
 }

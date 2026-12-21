@@ -40,31 +40,47 @@ def load_map(path: Path = MAP_PATH) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def surfaces_for(paths: list[str], feature_map: dict) -> list[str]:
-    """The surfaces a diff touches. A view or design file that no surface names is shared, so it touches all."""
-    surfaces = feature_map["surfaces"]
+def surfaces_for(paths: list[str], feature_map: dict) -> tuple[list[str], bool]:
+    """(the surfaces these files belong to, does any file belong to none and so to all of them)"""
     touched: set[str] = set()
+    shared = False
     for path in paths:
         name = path.removeprefix(APP)
         hits = {
             surface
-            for surface, entry in surfaces.items()
+            for surface, entry in feature_map["surfaces"].items()
             if any(risk_tier.pattern_regex(pattern, ignore_case=False).fullmatch(name) for pattern in entry["files"])
         }
-        if not hits:
-            return list(surfaces)
+        shared = shared or not hits
         touched |= hits
-    return [surface for surface in surfaces if surface in touched]
+    return [surface for surface in feature_map["surfaces"] if surface in touched], shared
+
+
+def covers(wanted: str, test: str) -> bool:
+    return test == wanted or test.startswith(f"{wanted}/")
 
 
 def make_plan(paths: list[str], feature_map: dict, policy: dict, everything: bool = False) -> dict:
+    """A touched surface runs all its tests. A shared file runs the short `smoke` set of every surface."""
     views = risk_tier.view_paths(paths, policy)
-    surfaces = list(feature_map["surfaces"]) if everything else surfaces_for(views, feature_map)
-    plan: dict = {"needed": everything or bool(views), "views": views, "surfaces": surfaces}
-    for journey, key in (("standard", "tests"), ("ax5", "ax5")):
-        tests = [test for surface in surfaces for test in feature_map["surfaces"][surface][key]]
-        plan[journey] = list(dict.fromkeys(feature_map["always"] + tests)) if plan["needed"] else []
-    return plan
+    surfaces = feature_map["surfaces"]
+    touched, shared = (list(surfaces), False) if everything else surfaces_for(views, feature_map)
+    standard, ax5 = list(feature_map["always"]), list(feature_map["always"])
+    for surface, entry in surfaces.items():
+        if shared or surface in touched:
+            standard += entry["smoke"] + (entry["tests"] if surface in touched else [])
+            ax5 += entry["ax5"]
+    needed = everything or bool(views)
+    return {
+        "needed": needed,
+        "views": views,
+        "surfaces": touched + (["short check of every surface"] if shared else []),
+        # A test inside a class that is already listed would only be named twice.
+        "standard": [t for t in dict.fromkeys(standard) if not any(o != t and covers(o, t) for o in standard)] if needed else [],
+        "ax5": list(dict.fromkeys(ax5)) if needed else [],
+        # AX5 tests skip themselves at the standard size, after a slow launch.
+        "skip": feature_map["skip"] + [test for entry in surfaces.values() for test in entry["ax5"]],
+    }
 
 
 def cmd_plan(args: argparse.Namespace) -> int:
@@ -90,7 +106,7 @@ def judge(journey: str, wanted: list[str], cases: list[dict], stills: int) -> li
     """Why a journey is no proof. An empty list means it is."""
     problems = [f"{case['name']} {case['result'].lower()}" for case in cases if case["result"] not in ("Passed", "Skipped")]
     for test in wanted:
-        mine = [case for case in cases if case["name"] == test or case["name"].startswith(f"{test}/")]
+        mine = [case for case in cases if covers(test, case["name"])]
         if not any(case["result"] == "Passed" for case in mine):
             problems.append(f"{test} did not pass in the {journey} run")
     if journey == "ax5":  # AX5 tests skip themselves when the Simulator is not really at AX5
@@ -116,7 +132,7 @@ def export_stills(bundle: Path, folder: Path) -> list[Path]:
             if source.suffix.lower() != ".png" or not source.is_file():
                 continue
             human = re.sub(r"_\d+_[0-9A-Fa-f-]{36}\.png$", "", attachment.get("suggestedHumanReadableName", source.name))
-            name = re.sub(r"[^\w .+-]+", " ", human.removesuffix(".png")).strip() or source.stem
+            name = re.sub(r"[^\w .+·-]+", " ", human.removesuffix(".png").replace(":", ".")).strip() or source.stem
             target, count = folder / f"{name}.png", 2
             while target.exists():
                 target, count = folder / f"{name} {count}.png", count + 1
@@ -129,7 +145,7 @@ def export_stills(bundle: Path, folder: Path) -> list[Path]:
 def inline_jpeg(png: Path, work: Path) -> str:
     small = work / f"{png.stem}.jpg"
     subprocess.run(
-        ["sips", "-s", "format", "jpeg", "-s", "formatOptions", "70", "--resampleWidth", "562", str(png), "--out", str(small)],
+        ["sips", "-s", "format", "jpeg", "-s", "formatOptions", "60", "--resampleWidth", "480", str(png), "--out", str(small)],
         check=True, capture_output=True,
     )
     data = base64.b64encode(small.read_bytes()).decode("ascii")

@@ -34,15 +34,15 @@ def test_map_names_real_tests_and_files() -> None:
             known.add(owner.group(1))
             known.update(f"{owner.group(1)}/{name}" for name in re.findall(r"\bfunc (test\w+)\(", text))
     feature_map = ui_proof.load_map()
-    assert set(feature_map) == {"always", "surfaces"}, "The map has exactly two keys"
+    assert set(feature_map) == {"always", "skip", "surfaces"}, "The map has exactly three keys"
     assert set(feature_map["surfaces"]) >= {"Home", "Ritam", "Nauka", "Zapisi"}, "The plan names these four surfaces"
     tracked = subprocess.run(["git", "ls-files", APP], cwd=REPO_ROOT, check=True, capture_output=True, text=True).stdout.splitlines()
     names = [path.removeprefix(f"{APP}/") for path in tracked]
-    for test in feature_map["always"]:
+    for test in feature_map["always"] + feature_map["skip"]:
         assert test in known, f"No such UI test: {test}"
     for surface, entry in feature_map["surfaces"].items():
-        assert set(entry) == {"files", "tests", "ax5"}, surface
-        for test in entry["tests"] + entry["ax5"]:
+        assert set(entry) == {"files", "smoke", "tests", "ax5"}, surface
+        for test in entry["smoke"] + entry["tests"] + entry["ax5"]:
             assert test in known, f"{surface}: no such UI test: {test}"
         for pattern in entry["files"]:
             regex = risk_tier.pattern_regex(pattern, ignore_case=False)
@@ -67,11 +67,15 @@ def test_plan() -> None:
         assert got["needed"] and got["surfaces"] == [surface], f"{path}: {got['surfaces']}"
         for journey in ("standard", "ax5"):
             assert "UIProofCaptureUITests" in got[journey], "The Day and Night stills run for every view change"
-    everything = plan(everything=True)
+    smoke = [test for entry in feature_map["surfaces"].values() for test in entry["smoke"]]
     for shared in (f"{APP}/Design/L10n.swift", f"{APP}/Views/RootView.swift", f"{APP}/Views/BrandNew.swift", f"{APP}/Resources/Localizable.xcstrings"):
-        got = plan(shared, f"{APP}/Views/HomeView.swift")
-        assert got["surfaces"] == everything["surfaces"], f"A shared or unknown view file runs everything: {shared}"
-    assert len(everything["standard"]) == len(set(everything["standard"])), "No test runs twice"
+        got = plan(shared)
+        assert set(got["standard"]) == {"UIProofCaptureUITests", *smoke}, f"A shared or unknown file checks every surface: {shared}"
+        both = plan(shared, f"{APP}/Views/HomeView.swift")
+        assert "BedsidePadsTrayUITests" in both["standard"] and "WelcomeCaptureUITests" in both["standard"], both["standard"]
+        assert not any(test.startswith("BedsidePadsTrayUITests/") for test in both["standard"]), "No test is named twice"
+    everything = plan(everything=True)
+    assert everything["needed"] and everything["surfaces"] == list(feature_map["surfaces"])
 
 
 def _tree(*cases: tuple[str, str, str]) -> dict:

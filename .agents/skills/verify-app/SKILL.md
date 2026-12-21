@@ -41,7 +41,7 @@ Tap by accessibility label or identifier, never by guessed coordinates. If a con
 ```bash
 scripts/ci/ui_proof.sh run                 # the tests your diff needs, then the screenshot page
 scripts/ci/ui_proof.sh run --no-build      # again on the same build, for example to look for a flake
-scripts/ci/ui_proof.sh run --all           # every surface
+scripts/ci/ui_proof.sh run --all           # every surface, about 20 minutes
 ```
 
 It runs the tests at the standard text size and again at the largest one (AX5), and always takes `UIProofCaptureUITests`: Home, Ritam, Nauka, Zapisi and the diaper choices, by day and at night. Open the `ui-proof.html` it names and **look at the pictures**: a green test does not see an ugly screen. A test that fails, never ran, or skipped itself at AX5 makes the proof `FAIL`. There is no silent retry.
@@ -56,9 +56,10 @@ On the PR, wait for the comment and open its link. After a failure, fix the caus
 
 ## 6. Feature map
 
-[`feature-map.json`](feature-map.json) is the one list of which tests cover which surface. `python3 scripts/ci/ui_proof.py plan <path>` shows what a file triggers. A view or design file that no surface names is shared, so it runs everything.
+[`feature-map.json`](feature-map.json) is the one list of which tests cover which surface. `python3 scripts/ci/ui_proof.py plan <path>` shows what a file triggers. A touched surface runs its `smoke` and `tests`. A view or design file that no surface names is shared, so every surface runs its short `smoke` set.
 
-- New view: add its file pattern to the surface it belongs to. New UI test: add it to `tests`, or to `ax5` when it needs the largest text size.
+- New view: add its file pattern to the surface it belongs to. New UI test: add it to `tests`, or to `ax5` when it needs the largest text size. Keep `smoke` short: one Mac serves every lane, and a shared file runs all of it.
+- `skip` leaves out a test inside a listed class that proves no picture and only waits. Run it by name when you change what it checks.
 - `scripts/ci/test-ui-proof.py` fails when the map names a test or file that does not exist.
 - Tests that are red on `main` for a known reason stay out of the map until they are fixed. They are listed in [`docs/TECH_DEBT.md`](../../../docs/TECH_DEBT.md).
 
