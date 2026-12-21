@@ -47,11 +47,13 @@ boot_simulator() { # sets UDID; the Simulator is made once and kept, because a f
   xcrun simctl bootstatus "$UDID" -b >/dev/null
 }
 
-make_out() { # the marker says this script made the folder, so `cleanup` may delete it
-  if [[ ! -d "$OUT" ]]; then
-    mkdir -p "$OUT"
-    touch "$OUT/.ui-proof"
+make_out() { # the marker says this script made the folder, so it may delete what is inside
+  if [[ -d "$OUT" && ! -f "$OUT/.ui-proof" ]]; then
+    echo "ERROR: $OUT exists and this script did not make it. Set UI_PROOF_OUT to a new folder." >&2
+    exit 2
   fi
+  mkdir -p "$OUT"
+  touch "$OUT/.ui-proof"
 }
 
 build_app() {

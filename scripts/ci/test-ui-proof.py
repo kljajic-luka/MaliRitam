@@ -82,6 +82,39 @@ def test_plan() -> None:
     assert everything["needed"] and everything["surfaces"] == list(feature_map["surfaces"])
 
 
+def test_plan_reads_the_pr_files() -> None:
+    """A moved view still counts: Risk tier sees its old path too, so a plan that missed it would leave the PR red."""
+    files = [{"filename": "docs/HomeView.swift", "previous_filename": f"{APP}/Views/HomeView.swift", "status": "renamed"}]
+    out = io.StringIO()
+    with patched(risk_tier, repo_slug=lambda: "owner/repo", gh_pages=lambda path: files), contextlib.redirect_stdout(out):
+        assert ui_proof.main(["plan", "--pr", "7"]) == 0
+    assert json.loads(out.getvalue())["surfaces"] == ["Home"], out.getvalue()
+
+
+def test_script_keeps_foreign_folders() -> None:
+    if sys.platform != "darwin":
+        print("SKIP [ui_proof.sh folders]: macOS only.")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        stub, out = Path(tmp) / "bin", Path(tmp) / "mine"
+        stub.mkdir()
+        (stub / "xcrun").write_text("#!/bin/sh\necho '{\"devices\":{}}'\n", encoding="utf-8")
+        (stub / "xcrun").chmod(0o755)
+        (out / "results").mkdir(parents=True)
+        (out / "results/keep.txt").write_text("x", encoding="utf-8")
+        env = {**os.environ, "UI_PROOF_OUT": str(out), "UI_PROOF_NAME": "test"}
+        # The script puts Homebrew first in PATH, so a function stands in for xcrun.
+        call = lambda *args: subprocess.run(  # noqa: E731
+            ["/bin/bash", "-c", f'xcrun() {{ "{stub}/xcrun" "$@"; }}; export -f xcrun; exec "{SCRIPT}" "$@"', "_", *args],
+            env=env, capture_output=True, text=True,
+        )
+        for args in (("cleanup",), ("run", "--plan", "/dev/null")):
+            done = call(*args)
+            assert (out / "results/keep.txt").is_file(), f"{args} touched a folder it did not make: {done}"
+        (out / ".ui-proof").write_text("", encoding="utf-8")
+        assert call("cleanup").returncode == 0 and not out.exists(), "cleanup removes its own folder"
+
+
 def _tree(*cases: tuple[str, str, str]) -> dict:
     suites: dict[str, list] = {}
     for suite, name, result in cases:
