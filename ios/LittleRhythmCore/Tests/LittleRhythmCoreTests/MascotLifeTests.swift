@@ -136,3 +136,4 @@ struct MascotLifeTests {
         }
     }
 }
+// Scratch line for the Fast lane 02 proof.
