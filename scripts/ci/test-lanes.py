@@ -87,8 +87,8 @@ def test_swift_files() -> None:
     assert lane_overlap.swift_files(files) == {HOME, "ios/New.swift", "ios/Old.swift"}, "A rename holds both names"
 
 
-def _github(files: dict[int, list[str]], refuse: str = "") -> tuple[dict, list[tuple]]:
-    """Stubbed GitHub: open PRs by number with their files. Returns (stubs, status writes)."""
+def _github(files: dict[int, list[str]], refuse: str = "", present: dict | None = None) -> tuple[dict, list[tuple]]:
+    """Stubbed GitHub: open PRs by number with their files, and statuses already there. Returns (stubs, status writes)."""
     writes: list[tuple] = []
 
     def pages(path: str) -> list[dict]:
@@ -102,6 +102,9 @@ def _github(files: dict[int, list[str]], refuse: str = "") -> tuple[dict, list[t
         ]
 
     def write(*args: str) -> dict:
+        read = re.fullmatch(r"repos/owner/repo/commits/(\w{40})/status\?per_page=100", args[1])
+        if read:
+            return {"statuses": [{"context": "Other", "state": "error", "description": "x"}] + (present or {}).get(int(read.group(1), 16), [])}
         fields = dict(part.split("=", 1) for flag, part in zip(args, args[1:]) if flag == "-f")
         sha = args[3].rsplit("/", 1)[1]
         if sha == refuse:
@@ -139,15 +142,22 @@ def test_scan_command() -> None:
     assert code == 1 and writes == [(8, "failure")], f"One refused status must not hide the others, and must be red: {writes}"
     stubs, writes = _github({})
     assert _run(stubs, "scan")[0] == 0 and not writes
+    good = {"context": "Lane overlap", "state": "success", "description": lane_overlap.judge(_pull(7), [])[1]}
+    stubs, writes = _github({7: [HOME], 8: [HOME]}, present={7: [good], 8: [good]})
+    assert _run(stubs, "scan")[0] == 0 and writes == [(8, "failure")], f"Only a changed answer is written: {writes}"
 
-    shared = [_pull(1, HOME), _pull(2, HOME, sha="f" * 40), _pull(3, sha="f" * 40)]
-    saved, lane_overlap.load_pulls = lane_overlap.load_pulls, lambda repo: shared
-    try:
-        stubs, writes = _github({})
-        _run(stubs, "scan")
-    finally:
-        lane_overlap.load_pulls = saved
-    assert (int("f" * 40, 16), "failure") in writes and len(writes) == 2, f"Two PRs on one commit: the red result wins: {writes}"
+    same = "f" * 40
+    for name, pulls, expected in [
+        ("two of our PRs: the red result wins", [_pull(1, HOME), _pull(2, HOME, sha=same), _pull(3, sha=same)], "failure"),
+        ("a fork PR on our commit changes nothing", [_pull(5, HOME, sha=same), _pull(4, HOME, sha=same, fork=True)], "success"),
+    ]:
+        saved, lane_overlap.load_pulls = lane_overlap.load_pulls, lambda repo, pulls=pulls: pulls
+        try:
+            stubs, writes = _github({})
+            _run(stubs, "scan")
+        finally:
+            lane_overlap.load_pulls = saved
+        assert [state for number, state in writes if number == int(same, 16)] == [expected], f"{name}: {writes}"
 
 
 def test_claims_command() -> None:
@@ -157,6 +167,11 @@ def test_claims_command() -> None:
     assert code == 1 and "#7" in out and "#8" not in out, f"Another PR's file is a claim, this branch's own is not: {out}"
     code, out = _run(stubs, "claims", FEED)
     assert code == 0, out
+    saved, lane_overlap.load_pulls = lane_overlap.load_pulls, lambda repo: [_pull(7, HOME, fork=True)]
+    try:
+        assert _run(stubs, "claims", HOME)[0] == 0, "A fork PR claims nothing"
+    finally:
+        lane_overlap.load_pulls = saved
 
 
 def test_workflow_contract() -> None:
@@ -165,6 +180,7 @@ def test_workflow_contract() -> None:
     assert lane_overlap.CONTEXT == "Lane overlap", "The required check context must stay exactly 'Lane overlap'"
     for event in ("opened", "synchronize", "reopened", "edited", "closed"):
         assert event in text, f"The scan must run on '{event}'"
+    assert '\n  push:\n    branches: ["main"]\n' in text and "\n  workflow_dispatch:\n" in text, "A failed scan needs a second chance"
     assert "cancel-in-progress: false" in text and "  group: lane-overlap\n" in text, "One scan at a time, across all PRs"
     assert "\n  pull_request_target:\n" in text and "\n  pull_request:" not in text, "A conflicted or fork PR starts no pull_request run"
     assert len(re.findall(r"^\s+(?:- )?uses:", text, re.M)) == 1 and "\n          ref: ${{ github.event.repository.default_branch }}\n" in text, (
@@ -216,6 +232,8 @@ def test_changelog_fragments() -> None:
         ("night-peek.md", "### Added\n- One.\n\n### Fixed\n- Two.\n", ""),
         ("README.md", "Anything.\n", ""),
         ("Night Peek.md", "### Added\n- One.\n", "name it after the branch"),
+        (".night-peek.md", "### Added\n- One.\n", "name it after the branch"),
+        (".DS_Store", "x", ""),
         ("night-peek.txt", "### Added\n- One.\n", "name it after the branch"),
         ("a.md", "", "is empty"),
         ("a.md", "- One.\n", "line 1"),

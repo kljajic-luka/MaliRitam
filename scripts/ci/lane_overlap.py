@@ -85,6 +85,14 @@ def judge(pull: dict, pulls: list[dict]) -> tuple[str, str]:
     return "failure", text if len(text) <= DESCRIPTION_LIMIT else text[: DESCRIPTION_LIMIT - 3] + "..."
 
 
+def current_result(repo: str, sha: str) -> tuple[str, str] | None:
+    """The newest "Lane overlap" status on a commit."""
+    for status in risk_tier.gh_json("api", f"repos/{repo}/commits/{sha}/status?per_page=100")["statuses"]:
+        if status["context"] == CONTEXT:
+            return status["state"], status["description"]
+    return None
+
+
 def cmd_scan(_: argparse.Namespace) -> int:
     repo = risk_tier.repo_slug()
     pulls = load_pulls(repo)
@@ -95,6 +103,8 @@ def cmd_scan(_: argparse.Namespace) -> int:
         lines.append(f"| #{pull['number']} | {', '.join(pull['lanes']) or 'no lane label'} | `{pull['branch']}` | {state}: {reason} |")
         for number, files in blockers(pull, pulls):
             lines += [f"| | | | shared with #{number}: `{path}` |" for path in files[:20]]
+        if pull["fork"] and pull["sha"] in results:
+            continue  # forks sort last, so this is our own commit: a stranger's PR on it must not change its result
         if results.get(pull["sha"], ("success", ""))[0] == "success":
             results[pull["sha"]] = (state, reason)
     failed = False
@@ -102,6 +112,8 @@ def cmd_scan(_: argparse.Namespace) -> int:
         fields = {"state": state, "context": CONTEXT, "description": reason, "target_url": os.environ.get("SCAN_RUN_URL", "")}
         args = [part for key, value in fields.items() if value for part in ("-f", f"{key}={value}")]
         try:
+            if current_result(repo, sha) == (state, reason):
+                continue  # GitHub takes at most 1,000 statuses per commit, and anyone can start a scan
             risk_tier.gh_json("api", "-X", "POST", f"repos/{repo}/statuses/{sha}", *args)
         except subprocess.CalledProcessError as error:
             failed = True

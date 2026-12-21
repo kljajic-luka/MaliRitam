@@ -92,6 +92,7 @@ if [[ -n "$LEFTOVER" ]]; then
   echo "ERROR: these entries were merged after the changelog was cut, so ${TAG} would ship them unannounced:" >&2
   echo "$LEFTOVER" >&2
   echo "Tag the commit that merged the cut instead: 'git checkout <that commit>', then run '$0 $TAG' again." >&2
+  echo "If that commit holds them too, open one PR that moves each entry into '## [${EXPECTED_VER}]' of ios/CHANGELOG.md and deletes its file." >&2
   exit 1
 fi
 
