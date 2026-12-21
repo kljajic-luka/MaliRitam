@@ -614,3 +614,49 @@
   - Keeping the sheet on tap: the friction this ADR removes.
   - 64 pt or 88 pt pads (D9).
   - A fully bare night with no link (D11): a 3 a.m. Dnevna nega entry would have no place on Home.
+
+## ADR-043 — First Light: Wide Feeding Pad and Open Lake, Home as the First Screen, a Still Blossom Night (Amends `ADR-024`, `ADR-034`, `ADR-037`, `ADR-042`)
+
+- **Date:** `2026-12-21`
+- **Status:** Accepted (Product Owner, `FD #32`). Not built yet. Amends `ADR-034` spec §6.1 (hero card) and §6.4 (Welcome), `ADR-024` §7.9 night-idle amendment and `ADR-037` decision 4 (hedgehog life at night, on Home only), and `ADR-042` decision 6 (the night breath). It also replaces the equal pad widths of `FD #30` item 1 and bedside spec §2. Zero DDL. Decisions, gaps, owners and the visual gate: [`docs/design/2026-12-21-first-light-native-decisions.md`](../docs/design/2026-12-21-first-light-native-decisions.md).
+- **Context:** The Product Owner chose six interactive browser studies as the target look. Compared side by side with the app on matching synthetic records, three of them contradicted recorded decisions: the pad widths and hero card, the Welcome steps, and what the hedgehog does at night.
+- **Decision:**
+  1. **Home:** the feeding pad is about 1.58 times as wide as each of the other two, in every feeding mode and appearance, with the order and 76 pt height unchanged. The time and the hedgehog sit directly on the scene, with no card surface. From AX1 the pads stack as today.
+  2. **First launch:** the ready, empty Home is the first screen. It shows language, CSV import, the privacy line and both legal links. Name, birth date and feeding mode live in Settings. A locked, loading or failed store never shows an empty Home, and the completion flag is never derived from an empty journal.
+  3. **Night Home:** the painted blossom shore and the hedgehog are completely still, and only running timer digits change. The `FD #28` night rules stay in Core, unused by Home. How a pressed pad, the tray, the pill and a tap on the hedgehog respond at night is still pending (Q18).
+  4. **Visual gate:** visual PRs need a side-by-side comparison and an independent PASS on the exact head before the merge call.
+  5. **No new runtime:** the scene and the greeting use SwiftUI and bundled art. `ADR-041` stays Proposed.
+- **Consequences:**
+  - One more visual session (`FL-H5`) comes before the painted shore.
+  - `Završi san` barely fits a narrow pad on a 390 pt phone, so every pad change must check the longest Serbian words.
+  - The scene art needs a larger master, recorded rights and its own size budget before anything ships.
+  - Fewer parents will set a feeding mode at the start, so the `combo` tray must work well as the default.
+  - UI tests that open or skip Welcome must change with `FL-F1`.
+- **Alternatives considered:**
+  - Equal pads on the open lake: keeps the `2026-12-20` call, but the most used pad stays as small as the others.
+  - Keeping the Welcome steps: more complete profiles, but questions before the first log.
+  - The Burrow at night, or the blossom with slow breathing: the first makes day and night two different places, the second moves at 3 a.m.
+
+## ADR-044 — Fast Lane: Code Decides the Merge Permit, the Mac Gate Runs on the Product Owner's Mac (Amends `ADR-035`, `ADR-038`)
+
+- **Date:** `2026-12-21`
+- **Status:** Accepted (Product Owner, `FD #33`). Amends `ADR-035` (Codemagic as the per-PR macOS gate) and the Xcode version in `ADR-038`. No app code, no stored data. Plan: [`docs/plans/2026-12-21-fast-lane-sessions.md`](../docs/plans/2026-12-21-fast-lane-sessions.md).
+- **Context:** Checks took minutes, but every PR waited hours or days for a human, and no macOS check ran automatically after Codemagic billing went off. The Product Owner wants PRs written, verified and merged by agents.
+- **Decision:**
+  1. **Mac gate:** the required macOS check runs `scripts/ci/mac_gate.sh` on a self-hosted runner on the Product Owner's Mac. Codemagic stays manual-only.
+  2. **Xcode pin:** `27.3` everywhere, moved from `27.2` in PR `#177`. The gate still builds with exactly the Xcode that ships.
+  3. **Risk tiers:** `.github/risk-tiers.yml` maps every path to T0..T3, the highest tier wins, and anything unknown is T3. The required `Risk tier` check reads the policy from `main`. T2 needs a reviewer verdict that names the full head SHA. T3 also needs the label `po-approved`, set only after the Product Owner's yes in chat.
+  4. **Sensitive code outranks its folder:** a view, state or test file that touches storage, backup, erase or privacy is T3. A test scans the code for such files and fails when one is missing from the policy.
+  5. **Main watch:** every push to `main` is checked on the Mac. A revert PR opens only when the merge fails twice and the commit before it passes.
+  6. **`main` rules:** auto-merge on, "branch up to date" off, no bypass for any role.
+- **Consequences:**
+  - Two PRs that are each green can still break `main` together. Main watch finds that after the merge, not before.
+  - Swift merges wait while the Mac is off, and there is no bypass; the way out is an edit of the ruleset by the Product Owner.
+  - All agents share one GitHub account, so the check proves that a verdict or label exists for the head, not who gave it.
+  - `po-approved` stays on a PR after later pushes; the verdict does not, so new code always gets a new review.
+  - Removing the rules of a branch while PRs wait on auto-merge merges them at once. Turn their auto-merge off first.
+- **Alternatives considered:**
+  - A merge queue: not offered to private repositories of personal accounts.
+  - Keeping "branch up to date": with one Mac, every merge would send all other PRs through the Mac gate again.
+  - Hosted macOS runners: billed per minute.
+  - Full autonomy for T3 now: a lost baby log on a parent's phone cannot be rolled back.
