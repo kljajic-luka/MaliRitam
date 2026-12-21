@@ -82,3 +82,5 @@ public enum BedsidePadRule {
         return Int(UserPreferences.clampedBottleVolumeMl(safe).rounded())
     }
 }
+
+// Scratch: harmless comment to prove the Mac gate builds and tests a Swift PR. Never merged.
