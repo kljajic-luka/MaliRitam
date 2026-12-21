@@ -266,3 +266,4 @@ extension SQLiteEventStore {
         }
     }
 }
+// Scratch line for the Fast lane 02 proof.
