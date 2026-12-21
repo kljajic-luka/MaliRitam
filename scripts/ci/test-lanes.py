@@ -145,11 +145,15 @@ def test_scan_command() -> None:
     good = {"context": "Lane overlap", "state": "success", "description": lane_overlap.judge(_pull(7), [])[1]}
     stubs, writes = _github({7: [HOME], 8: [HOME]}, present={7: [good], 8: [good]})
     assert _run(stubs, "scan")[0] == 0 and writes == [(8, "failure")], f"Only a changed answer is written: {writes}"
+    behind_other = {**good, "state": "failure", "description": "#5 goes first: it also changes HomeView.swift."}
+    stubs, writes = _github({7: [HOME], 8: [HOME]}, present={8: [behind_other]})
+    assert _run(stubs, "scan")[0] == 0 and (8, "failure") in writes, f"A red PR must name the PR that blocks it now: {writes}"
 
     same = "f" * 40
     for name, pulls, expected in [
         ("two of our PRs: the red result wins", [_pull(1, HOME), _pull(2, HOME, sha=same), _pull(3, sha=same)], "failure"),
         ("a fork PR on our commit changes nothing", [_pull(5, HOME, sha=same), _pull(4, HOME, sha=same, fork=True)], "success"),
+        ("a fork PR on its own commit gets a result too", [_pull(5, HOME), _pull(4, HOME, sha=same, fork=True)], "failure"),
     ]:
         saved, lane_overlap.load_pulls = lane_overlap.load_pulls, lambda repo, pulls=pulls: pulls
         try:
@@ -180,13 +184,23 @@ def test_workflow_contract() -> None:
     assert lane_overlap.CONTEXT == "Lane overlap", "The required check context must stay exactly 'Lane overlap'"
     for event in ("opened", "synchronize", "reopened", "edited", "closed"):
         assert event in text, f"The scan must run on '{event}'"
-    assert '\n  push:\n    branches: ["main"]\n' in text and "\n  workflow_dispatch:\n" in text, "A failed scan needs a second chance"
-    assert "cancel-in-progress: false" in text and "  group: lane-overlap\n" in text, "One scan at a time, across all PRs"
-    assert "\n  pull_request_target:\n" in text and "\n  pull_request:" not in text, "A conflicted or fork PR starts no pull_request run"
-    assert len(re.findall(r"^\s+(?:- )?uses:", text, re.M)) == 1 and "\n          ref: ${{ github.event.repository.default_branch }}\n" in text, (
-        "This trigger holds a write token: only the default branch may be checked out"
+    assert '\n  push:\n    branches: ["**", "!dependabot/**"]\n' in text, (
+        "A push to a conflicted PR starts no pull_request run, and Dependabot's push cannot write"
     )
-    assert "github.event.pull_request" not in text and "github.head_ref" not in text, "No PR text may reach this workflow"
+    assert '\n  schedule:\n    - cron: "7,37 * * * *"\n' in text and "\n  workflow_dispatch:\n" in text, "Closing a conflicted PR starts no run at all"
+    read_only = "github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]'"
+    group = re.search(r"^  group: (.+)$", text, re.M).group(1)
+    assert "cancel-in-progress: false" in text and group.endswith("|| 'lane-overlap' }}"), "One scan at a time, across all PRs"
+    assert f"({read_only}) && format('lane-overlap-read-only-{{0}}', github.run_id)" in group, "A read-only run must not replace a scan"
+    assert re.findall(r"^    if: (.+)$", text, re.M) == [
+        "github.event_name != 'pull_request' || "
+        "(github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')"
+    ], "Every run that can write must scan"
+    assert "pull_request_target" not in text, "GitHub blocks it on public repositories: every run ends in startup_failure"
+    assert len(re.findall(r"^\s+(?:- )?uses:", text, re.M)) == 1 and "\n          ref: ${{ github.event.repository.default_branch }}\n" in text, (
+        "The run holds a write token: only the default branch may be checked out"
+    )
+    assert not re.search(r"pull_request\.(?!head\.repo\.full_name)|github\.head_ref", text), "No PR text may reach this workflow"
     assert re.findall(r"^\s+run: (.+)$", text, re.M) == ["python3 scripts/ci/lane_overlap.py scan"]
     assert "statuses: write" in text and "contents: write" not in text
 
