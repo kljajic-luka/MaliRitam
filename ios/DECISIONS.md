@@ -615,15 +615,15 @@
   - 64 pt or 88 pt pads (D9).
   - A fully bare night with no link (D11): a 3 a.m. Dnevna nega entry would have no place on Home.
 
-## ADR-043 — First Light: Wide Feeding Pad and Open Lake, Home as the First Screen, a Still Blossom Night (Amends `ADR-034`, `ADR-037`, `ADR-042`)
+## ADR-043 — First Light: Wide Feeding Pad and Open Lake, Home as the First Screen, a Still Blossom Night (Amends `ADR-024`, `ADR-034`, `ADR-037`, `ADR-042`)
 
 - **Date:** `2026-12-21`
-- **Status:** Accepted (Product Owner, `FD #32`). Not built yet. Amends `ADR-034` spec §6.1 (hero card) and §6.4 (Welcome), `ADR-037` decision 4 (hedgehog life at night, on Home only), and `ADR-042` (equal pad widths, and the night breath in decision 6). Zero DDL. Decisions, gaps, owners and the visual gate: [`docs/design/2026-12-21-first-light-native-decisions.md`](../docs/design/2026-12-21-first-light-native-decisions.md).
-- **Context:** The Product Owner chose six interactive browser studies as the target look. Compared side by side with the app on the same synthetic records, three of them contradicted recorded decisions: the pad widths and hero card, the Welcome steps, and what the hedgehog does at night.
+- **Status:** Accepted (Product Owner, `FD #32`). Not built yet. Amends `ADR-034` spec §6.1 (hero card) and §6.4 (Welcome), `ADR-024` §7.9 night-idle amendment and `ADR-037` decision 4 (hedgehog life at night, on Home only), and `ADR-042` decision 6 (the night breath). It also replaces the equal pad widths of `FD #30` item 1 and bedside spec §2. Zero DDL. Decisions, gaps, owners and the visual gate: [`docs/design/2026-12-21-first-light-native-decisions.md`](../docs/design/2026-12-21-first-light-native-decisions.md).
+- **Context:** The Product Owner chose six interactive browser studies as the target look. Compared side by side with the app on matching synthetic records, three of them contradicted recorded decisions: the pad widths and hero card, the Welcome steps, and what the hedgehog does at night.
 - **Decision:**
   1. **Home:** the feeding pad is about 1.58 times as wide as each of the other two, in every feeding mode and appearance, with the order and 76 pt height unchanged. The time and the hedgehog sit directly on the scene, with no card surface. From AX1 the pads stack as today.
   2. **First launch:** the ready, empty Home is the first screen. It shows language, CSV import, the privacy line and both legal links. Name, birth date and feeding mode live in Settings. A locked, loading or failed store never shows an empty Home, and the completion flag is never derived from an empty journal.
-  3. **Night Home:** the painted blossom shore and the hedgehog are completely still, and only running timer digits change. The `FD #28` night rules stay in Core, unused by Home.
+  3. **Night Home:** the painted blossom shore and the hedgehog are completely still, and only running timer digits change. The `FD #28` night rules stay in Core, unused by Home. How a pressed pad, the tray, the pill and a tap on the hedgehog respond at night is still pending (Q18).
   4. **Visual gate:** visual PRs need a side-by-side comparison and an independent PASS on the exact head before the merge call.
   5. **No new runtime:** the scene and the greeting use SwiftUI and bundled art. `ADR-041` stays Proposed.
 - **Consequences:**
