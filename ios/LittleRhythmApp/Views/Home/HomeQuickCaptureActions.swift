@@ -209,12 +209,12 @@ struct BedsidePadRow: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
-        var x = bounds.minX
+        var leading = bounds.minX
         for (subview, padWidth) in zip(subviews, widths(total: bounds.width, count: subviews.count)) {
             subview.place(
-                at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading,
+                at: CGPoint(x: leading, y: bounds.minY), anchor: .topLeading,
                 proposal: ProposedViewSize(width: padWidth, height: bounds.height))
-            x += padWidth + spacing
+            leading += padWidth + spacing
         }
     }
 
