@@ -2,7 +2,8 @@ import LittleRhythmCore
 import SwiftUI
 
 /// Build #1 pinned thumb-zone 3-pad log deck (`ADR-034`, Spec §6.1), one-tap since `ADR-042` (bedside spec §2, §6):
-/// 76 pt pads (`FD #30` D9) sharing one height, icon above label, 8 pt gaps, 3 pt Day key edge / Night tinted rim,
+/// 76 pt pads (`FD #30` D9) sharing one height, the feeding pad about 1.58 times as wide as the other two
+/// (`FD #32`, `ADR-043`), icon above label, 8 pt gaps, 3 pt Day key edge / Night tinted rim,
 /// `"Završi san"` / `"Završi podoj"` while a timer runs, the usual bottle amount under Hranjenje when one tap
 /// saves it, hold 0.5 s or `Sve opcije` for the full sheet, Voice Control `.accessibilityInputLabels`, AX stack.
 struct HomeQuickCaptureActions: View {
@@ -41,8 +42,7 @@ struct HomeQuickCaptureActions: View {
                 if stacked {
                     VStack(spacing: NotebookSpacing.xs) { pads(stacked: true) }
                 } else {
-                    HStack(spacing: NotebookSpacing.xs) { pads(stacked: false) }
-                        .fixedSize(horizontal: false, vertical: true)
+                    BedsidePadRow(spacing: NotebookSpacing.xs) { pads(stacked: false) }
                 }
             }
             .animation(selectMotion.animation, value: showFeedPadHint)
@@ -191,5 +191,42 @@ private struct HomeLogPadLabel: View {
     private func glyph(_ name: String) -> some View {
         Image(systemName: name).font(.title3.weight(.semibold)).symbolRenderingMode(.hierarchical)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge).foregroundStyle(tokens.ink).accessibilityHidden(true)
+    }
+}
+
+/// One row of pads sharing one height, the first (feeding) pad `leadingWeight` times as wide as each of the
+/// others (`FD #32`, `ADR-043`: about 1.58 : 1 : 1 in every feeding mode, by day and at night).
+struct BedsidePadRow: Layout {
+    static let leadingWeight: CGFloat = 1.58
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        let width = proposal.width ?? idealWidth(subviews)
+        let heights = zip(subviews, widths(total: width, count: subviews.count)).map { subview, padWidth in
+            subview.sizeThatFits(ProposedViewSize(width: padWidth, height: nil)).height
+        }
+        return CGSize(width: width, height: heights.max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        var x = bounds.minX
+        for (subview, padWidth) in zip(subviews, widths(total: bounds.width, count: subviews.count)) {
+            subview.place(
+                at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading,
+                proposal: ProposedViewSize(width: padWidth, height: bounds.height))
+            x += padWidth + spacing
+        }
+    }
+
+    private func widths(total: CGFloat, count: Int) -> [CGFloat] {
+        guard count > 0 else { return [] }
+        let weights = (0..<count).map { $0 == 0 ? Self.leadingWeight : 1 }
+        let unit = max(0, total - spacing * CGFloat(count - 1)) / weights.reduce(0, +)
+        return weights.map { $0 * unit }
+    }
+
+    private func idealWidth(_ subviews: Subviews) -> CGFloat {
+        subviews.map { $0.sizeThatFits(.unspecified).width }.reduce(0, +)
+            + spacing * CGFloat(max(0, subviews.count - 1))
     }
 }
