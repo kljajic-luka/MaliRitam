@@ -135,6 +135,7 @@ private struct HomeLogPadLabel: View {
     let isChecked: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Group {
@@ -153,8 +154,11 @@ private struct HomeLogPadLabel: View {
             } else {
                 VStack(spacing: caption == nil ? NotebookSpacing.xxs : 2) {
                     iconView
+                    // From xLarge a narrow pad cannot hold `Završi san` on one line even at the 0.75 floor,
+                    // so the label may take a second line there instead of being cut (the pads grow together).
                     Text(title).titleRounded(.subheadline, weight: .bold).foregroundStyle(tokens.ink)
-                        .lineLimit(1).minimumScaleFactor(0.75)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(dynamicTypeSize >= .xLarge ? 2 : 1).minimumScaleFactor(0.75)
                     captionView
                 }
                 .padding(.horizontal, NotebookSpacing.xs)
