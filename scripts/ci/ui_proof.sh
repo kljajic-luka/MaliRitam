@@ -149,6 +149,7 @@ cmd_run() {
     esac
   done
   make_out
+  take_turn # before anything is deleted: the other run may use this same folder
   rm -rf "$OUT/results" "$OUT/proof"
   mkdir -p "$OUT/results" "$OUT/proof"
   if [[ -n "$plan_file" ]]; then
@@ -160,7 +161,6 @@ cmd_run() {
     echo "PASS [ui-proof]: no view or design file changed, nothing to prove. Use --all to run everything."
     return 0
   fi
-  take_turn
   [[ "$build" -eq 0 ]] || build_app
   caffeinate -i -w $$ 9>&- & # the Mac stays awake until this script ends
   # Booted only while it works, so it holds no memory between runs.

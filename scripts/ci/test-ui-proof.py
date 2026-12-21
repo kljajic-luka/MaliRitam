@@ -351,7 +351,7 @@ def test_script_guards() -> None:
     text = SCRIPT.read_text(encoding="utf-8")
     subprocess.run(["bash", "-n", str(SCRIPT)], check=True)
     assert 'run_journey ax5 "$AX5_SIZE"' in text and 'run_journey standard "$STANDARD_SIZE"' in text, "Both text sizes are run"
-    assert text.index("  take_turn\n") < text.index('[[ "$build" -eq 0 ]] || build_app'), "One proof at a time, build included"
+    assert text.index("  take_turn #") < text.index('rm -rf "$OUT/results" "$OUT/proof"'), "One proof at a time, from the first deletion on"
     assert "-retry-tests-on-failure" not in text, "xcodebuild's own retry is silent and would hide a flaky test"
     assert "simctl shutdown all" not in text and "simctl erase" not in text and "simctl delete unavailable" not in text, (
         "Other sessions use their own Simulators on this Mac"
