@@ -14,6 +14,12 @@ final class R9AccessibilityUITests: XCTestCase {
         for pad in ["feed", "diaper", "sleep"] { XCTAssertTrue(app.buttons["home.action.\(pad)"].isHittable) }
         var auditFailures: [String] = []
         try audit(app, screen: "r9.firstScreen.sr.day", recordedFailures: &auditFailures)
+        // Known false alarm (docs/TECH_DEBT.md): the audit flags these three tab labels on every tab screen, though they
+        // measure 5.2:1 by day and 4.8:1 at night. Only their contrast is left out; every other finding still fails.
+        auditFailures.removeAll { finding in
+            finding.contains("Contrast failed")
+                && ["Ritam", "Nauka", "Zapisi"].contains { finding.contains("label='\($0)'") }
+        }
         capture(app, named: "R9 first screen · sr-Latn · Day")
         XCTAssertTrue(auditFailures.isEmpty, auditFailures.joined(separator: "\n"))
     }
