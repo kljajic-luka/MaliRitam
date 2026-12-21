@@ -225,3 +225,4 @@ public enum RhythmEngine {
         (value * 10.0).rounded() / 10.0
     }
 }
+// Scratch line for the Fast lane 02 proof.
