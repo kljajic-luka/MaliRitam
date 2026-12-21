@@ -3,8 +3,7 @@
     "UIProofCaptureUITests"
   ],
   "skip": [
-    "BedsideMomentPillUITests/testStartPillIsGoneAfterAMinuteBehindItsSheet",
-    "BedsideMomentPillUITests/testAX5PillStacksAboveThePads"
+    "BedsideMomentPillUITests/testStartPillIsGoneAfterAMinuteBehindItsSheet"
   ],
   "surfaces": {
     "Home": {
@@ -12,6 +11,7 @@
         "Views/Home*",
         "Views/Home/**",
         "Views/Components/UndoBannerView.swift",
+        "Views/Components/AccessibilityPillFit.swift",
         "Views/Components/LiveElapsedText.swift",
         "Design/L10n+BedsidePill.swift",
         "Design/L10n+HomeRedesign.swift"
@@ -33,6 +33,7 @@
         "BedsideHomeLayoutUITests/testSerbianAX5DayScrollsWithoutClippedActions",
         "BedsideHomeLayoutUITests/testSerbianAX5NightLinkKeepsTargetAndReveals",
         "BedsidePadsTrayUITests/testAX5StackedTrayFitsAboveThePadsOrOpensTheSheet",
+        "BedsideMomentPillUITests/testAX5PillStacksAboveThePads",
         "FirstLightWidePadUITests/testAccessibilitySizesStackThePadsAtFullWidth"
       ]
     },
