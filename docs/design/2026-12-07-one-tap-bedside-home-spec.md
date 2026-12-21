@@ -117,10 +117,10 @@ So a phone in Dark Mode keeps the full Home at 15:00, and tapping the sun at 05:
 - the one-time feed pad hint (`HomeFeedPadHintStrip`);
 - the first-log settle.
 
-**AX3 and larger:**
+**AX3 and larger** (the pads already stack from AX1; the tray follows them there too, Product Owner, 2026-12-21, PR 3):
 
-- The pads stack vertically, as today, and the tray stacks its choices vertically above them.
-- If the stacked tray does not fit above the pads, that pad opens its full sheet instead.
+- The pads stack vertically, as today, and the tray stacks its choices vertically above them, below the header.
+- If the stacked tray does not fit between the header and the pads, that pad opens its full sheet instead. On a small phone this means the full sheet at every accessibility size; a large phone keeps the stacked diaper tray up to about AX3.
 - The no-scroll Day first screen does not apply at these sizes.
 
 ## 4. The logging moment (D5, D12: keep these timings)
