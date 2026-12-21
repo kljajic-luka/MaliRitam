@@ -32,7 +32,7 @@
 
 | ID | Question | Answer | Changes |
 |---|---|---|---|
-| **Q15** | Release and start | First Light ships **after `1.0.0-beta.2`**, in the next beta. Its code may be built and reviewed now, but **no First Light PR merges until `v1.0.0-beta.2` is tagged** on the app code of `main` `5338a132` (the same app code as the audited `7f6e1f0`). The tag itself is a separate release mission that needs its own authorization. | The earlier "no First Light code starts" wording |
+| **Q15** | Release and start | First Light ships **after `1.0.0-beta.2`**, in the next beta. Its code may be built and reviewed now, but **no First Light PR merges until `v1.0.0-beta.2` is tagged** on the app code of `main` `5338a132` (the same app code as the audited `7f6e1f0`). The tag itself is a separate release mission that needs its own authorization. **Amended later on `2026-12-21` (Product Owner, chat):** FL-H5 was merged before the tag and without the visual gate, on the Product Owner's direct call (`#203`, `#204`). So `v1.0.0-beta.2` must be tagged on `4dfea1d2` or earlier app code, and a visual check of FL-H5 on `main` is still owed. | The earlier "no First Light code starts" wording |
 | **Q1** | Large daytime number | **Time since the last feed stays large**, with the clock time below it. Night keeps the clock time (`ADR-037`). Approved exception to the Home study. | Nothing in the app |
 | **Q2** | Danas | **One quiet line** of today's totals instead of three colored tiles. | `ADR-034` spec §6.1 item 3 (soft tiles) |
 | **Q3** | Bubble, banner, peek, calm space, pill | **All three stay, in today's order.** The calm space is part of the open scene. The pill gets its own room **above** the `Poslednji zapisi` heading, so it covers no text. | Where the pill rests on Home (bedside spec §5) |
@@ -164,7 +164,7 @@ Copy this table into the PR and the handoff:
 **FL-H5 · Wide pad and open Home** is new. It goes first so the first-launch work builds on the final pads.
 
 - **Goal:** the wide feeding pad, and the time and hedgehog without a card, on today's paper background. No scene art: that is FL-M1A.
-- **Start condition:** Q15 is answered and met, and Q1 to Q5 are answered as far as they touch Home. All six were answered on `2026-12-21` (§1). Under Q15 the work is built now and merges only after the `v1.0.0-beta.2` tag.
+- **Start condition:** Q15 is answered and met, and Q1 to Q5 are answered as far as they touch Home. All six were answered on `2026-12-21` (§1). FL-H5 is merged (`#203` wide pad, `#204` open Home), ahead of the tag and without a visual PASS, on the Product Owner's call.
 - **Likely files:** `Views/Home/HomeQuickCaptureActions.swift`, `HomeHeroCard.swift`, `HomeEmptyStateCard.swift`, `HomeDanasBlock.swift`, `HomeLiveTimerSurface.swift`, `HomeBedsideLayout.swift`, `Views/HomeView.swift`, and their UI tests.
 - **Keep:** every rule of `ADR-042`, one haptic per action, zero DDL.
 - **Split** into pad width, then open hero, if the plan exceeds 450 net Swift lines.

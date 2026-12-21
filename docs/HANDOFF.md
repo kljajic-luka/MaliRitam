@@ -12,6 +12,6 @@ This file is a pointer. **Do not write session notes here** (`scripts/check-docs
 | What the next release will say | `python3 scripts/changelog.py preview` |
 | How three lanes share the repo | [Lane rules](../.agents/rules/parallel-lanes.md) |
 
-**Active plans:** [Fast lane](plans/2026-12-21-fast-lane-sessions.md) (autonomous PR flow) and [First Light decisions](design/2026-12-21-first-light-native-decisions.md) (Home redesign; First Light PRs merge only after the `v1.0.0-beta.2` tag).
+**Active plans:** [Fast lane](plans/2026-12-21-fast-lane-sessions.md) (autonomous PR flow) and [First Light decisions](design/2026-12-21-first-light-native-decisions.md) (Home redesign; FL-H5 is merged, beta.2 must be tagged on `4dfea1d2` or earlier).
 
 Session notes written here before `2026-12-21` are in this file's git history.
