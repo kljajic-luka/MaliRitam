@@ -15,6 +15,10 @@ jobs:
     name: "Main watch"
     runs-on: [self-hosted, macOS, maliritam]
     timeout-minutes: 30
+    # Only this job, and only after a merge to main, may push a revert branch and open its PR.
+    permissions:
+      contents: write
+      pull-requests: write
     env:
       # The release Xcode, equal to XCODE_PIN in ios-ci.yml (test-release-tools.py fails on drift).
       XCODE_PIN: "27.3"
@@ -27,6 +31,7 @@ jobs:
 
       - name: Check main, and open a revert PR if this merge broke it
         env:
+          GH_TOKEN: ${{ github.token }}
           TMPDIR: ${{ runner.temp }}
           MAC_GATE_DERIVED_DATA: ${{ runner.temp }}/MainWatchDerivedData
           WATCH_BRANCH: ${{ github.ref_name }}

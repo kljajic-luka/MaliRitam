@@ -296,6 +296,7 @@ esac
 """
 # The stub gate is red when the checkout holds BROKEN, and red once per file in FLAKES.
 GATE_STUB = """#!/bin/sh
+if [ -n "$GH_TOKEN" ]; then echo "the gate can read the write token"; exit 1; fi
 if [ -f "$FLAKE_FILE" ]; then rm "$FLAKE_FILE"; echo "Core tests" >> "$MAC_GATE_FAILED_FILE"; exit 1; fi
 if [ -f "$MAC_GATE_ROOT/BROKEN" ]; then
   echo "error: testBottle failed"; echo "Core tests" >> "$MAC_GATE_FAILED_FILE"; exit 1
@@ -413,7 +414,7 @@ def test_main_watch() -> None:
         existing.write_text("", encoding="utf-8")
         env = _env(
             PATH=f"{stub}:{os.environ['PATH']}", WATCH_GATE=str(stub / "gate"), WATCH_RUN_URL="https://example.test/run/1",
-            GH_LOG=str(log), GH_EXISTING=str(existing), GH_BODY=str(body), FLAKE_FILE=str(flake),
+            GH_TOKEN="job-token", GH_LOG=str(log), GH_EXISTING=str(existing), GH_BODY=str(body), FLAKE_FILE=str(flake),
             GIT_AUTHOR_NAME="T", GIT_AUTHOR_EMAIL="t@example.com", GIT_COMMITTER_NAME="T", GIT_COMMITTER_EMAIL="t@example.com",
             GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0=f"url.{origin}.insteadOf", GIT_CONFIG_VALUE_0="https://github.com/owner/repo.git",
         )
@@ -444,7 +445,7 @@ def test_main_watch() -> None:
         code, out, calls = watch(green2, red)
         assert code == 1 and "pr create" in calls and "/pull/999" in out, f"A breaking merge needs a revert PR: {out}"
         text = body.read_text(encoding="utf-8")
-        for needle in (red, green2, "Core tests", "testBottle failed", "feat: breaks main (#3)", "https://example.test/run/1"):
+        for needle in (red, green2, "Core tests", "testBottle failed", "feat: breaks main (#3)", "https://example.test/run/1", "close and reopen"):
             assert needle in text, f"The revert PR must name the cause, missing {needle!r}: {text}"
         branch = f"revert/{_sh(repo, 'git', 'rev-parse', '--short=8', red)}"
         files = _sh(origin, "git", "ls-tree", "--name-only", branch).splitlines()
@@ -484,7 +485,7 @@ def test_workflow_contracts() -> None:
         assert event in risk, f"Risk tier must run again on '{event}'"
     watch = WATCH_YML.read_text(encoding="utf-8")
     assert 'branches: ["main"]' in watch and "runs-on: [self-hosted, macOS, maliritam]" in watch
-    assert "pull_request" not in watch, "Main watch holds the Mac user's gh login: it must never run for a PR"
+    assert "pull_request" not in watch, "Main watch holds a write token: it must never run for a PR"
     assert "concurrency:" not in watch, "Every merge is checked on its own, so none may be cancelled"
 
 

@@ -647,7 +647,7 @@
   2. **Xcode pin:** `27.3` everywhere, moved from `27.2` in PR `#177`. The gate still builds with exactly the Xcode that ships.
   3. **Risk tiers:** `.github/risk-tiers.yml` maps every path to T0..T3, the highest tier wins, and anything unknown is T3. The required `Risk tier` check reads the policy from `main`. T2 needs a reviewer verdict that names the full head SHA. T3 also needs the label `po-approved`, set only after the Product Owner's yes in chat.
   4. **Sensitive code outranks its folder:** a view, state or intent file that touches storage, backup, erase or privacy is T3. A test scans the app and library code for such files and fails when one is missing from the policy. Tests are T1 unless their file name says they test storage, backup, sync or privacy; tests that only use the store as a fixture stay T1.
-  5. **Main watch:** every push to `main` is checked on the Mac. A revert PR opens only when the merge fails twice and the commit before it passes.
+  5. **Main watch:** every push to `main` is checked on the Mac. A revert PR opens only when the merge fails twice and the commit before it passes. The job uses GitHub's job token (repository setting "Allow GitHub Actions to create and approve pull requests" on), because the runner cannot read the Product Owner's `gh` login and should not: open PRs run on the same runner. GitHub starts no checks on such a PR until an agent closes and reopens it once. The token cannot push changes to `.github/workflows`, so a bad workflow merge is reverted by hand.
   6. **`main` rules:** auto-merge on, "branch up to date" off, no bypass for any role.
 - **Consequences:**
   - Two PRs that are each green can still break `main` together. Main watch finds that after the merge, not before.

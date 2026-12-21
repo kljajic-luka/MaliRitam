@@ -12,8 +12,8 @@
 # A revert PR is opened only when the merge is proven to be the cause: the gate fails twice on the merge and
 # passes on the commit before it. A flake, a broken Mac or an already red main never blames a merge.
 # The script only opens the PR. That PR needs the same checks and permits as any other.
-# It pushes and opens the PR with the `gh` login of the user the runner runs as: a PR opened with the
-# workflow's own GITHUB_TOKEN would not start the required checks.
+# It pushes and opens the PR with the job's own token (GH_TOKEN), never with the Mac user's login, which the
+# runner cannot read. GitHub starts no checks on such a PR, so its body asks for one close and reopen.
 set -euo pipefail
 
 BEFORE="${1:?usage: main_watch.sh <before-sha> <after-sha>}"
@@ -38,7 +38,8 @@ say() { echo "$*" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
 run_gate() { # run_gate <checkout> <name>; leaves $WORK/<name>.log and $WORK/<name>.failed
   : > "$WORK/$2.failed"
-  MAC_GATE_ROOT="$1" MAC_GATE_FAILED_FILE="$WORK/$2.failed" \
+  # The gate runs repository code, so it never sees the write token.
+  env -u GH_TOKEN MAC_GATE_ROOT="$1" MAC_GATE_FAILED_FILE="$WORK/$2.failed" \
     MAC_GATE_DERIVED_DATA="${MAC_GATE_DERIVED_DATA:+$MAC_GATE_DERIVED_DATA-$2}" "${GATE[@]}" 2>&1 | tee "$WORK/$2.log"
 }
 
@@ -92,8 +93,11 @@ for commit in $(git rev-list --first-parent "$BEFORE..$AFTER"); do
 done
 # No PR exists for this branch (checked above), so a leftover from a run that died before `gh pr create` is replaced.
 git -C "$WORK/revert" commit --quiet --amend -m "$REVERT_TITLE $SHORT" -m "Reverts: $SUBJECT" -m "Account: C"
-git -C "$WORK/revert" -c credential.helper= -c credential.helper='!gh auth git-credential' \
-  push --quiet --force "https://github.com/$SLUG.git" "HEAD:refs/heads/$BRANCH"
+if ! git -C "$WORK/revert" -c credential.helper= -c credential.helper='!gh auth git-credential' \
+  push --quiet --force "https://github.com/$SLUG.git" "HEAD:refs/heads/$BRANCH"; then
+  say "Main watch: RED at \`$SHORT\` ($(paste -sd ',' "$WORK/second.failed")). The revert could not be pushed (the job token may not change .github/workflows). Revert this merge by hand."
+  exit 1
+fi
 
 {
   echo "\`$WATCH_BRANCH\` went red with \`$AFTER\` (\"$SUBJECT\")."
@@ -111,6 +115,8 @@ git -C "$WORK/revert" -c credential.helper= -c credential.helper='!gh auth git-c
   echo '```'
   echo
   echo "</details>"
+  echo
+  echo "**To start its checks, close and reopen this PR once** (\`gh pr close <N> && gh pr reopen <N>\`): GitHub starts none on a PR that a workflow opened."
   echo
   echo "Merge this to bring \`$WATCH_BRANCH\` back, or close it when a fix forward is merged first. Opened by \`scripts/ci/main_watch.sh\`."
 } > "$WORK/body.md"
