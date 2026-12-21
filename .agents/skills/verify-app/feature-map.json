@@ -102,17 +102,19 @@
       ],
       "ax5": []
     },
-    "Welcome": {
+    "First entry": {
       "files": [
-        "Views/Onboarding*",
+        "Views/Home/HomeEmptyStateCard.swift",
+        "Views/RootLoadingView.swift",
         "Views/Onboarding/**",
+        "Design/L10n+FirstEntry.swift",
         "Design/L10n+Onboarding.swift"
       ],
       "smoke": [
         "WelcomeCaptureUITests"
       ],
       "tests": [
-        "LittleRhythmAppUITests/testOnboardingSkipLandsOnHome",
+        "FirstLightEntryUITests",
         "R9AccessibilityUITests/testWelcomeProfileAndHomeDay",
         "FullAppTourUITests/testTourOnboardingAndEmptyStates"
       ],
