@@ -14,9 +14,11 @@ on:
     # `edited` covers a changed base branch, `closed` frees the files of a merged or closed PR.
     types: [opened, synchronize, reopened, edited, closed]
   push:
-    branches: ["**"]
+    # Dependabot's push gets a read-only token too, and here it would take the place of a waiting scan.
+    branches: ["**", "!dependabot/**"]
   schedule:
-    - cron: "*/30 * * * *"
+    # Off the full and half hour, when GitHub is busiest and may drop timed runs.
+    - cron: "7,37 * * * *"
   # By hand, when half an hour is too long: gh workflow run lane-overlap.yml
   workflow_dispatch:
 

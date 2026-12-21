@@ -184,13 +184,18 @@ def test_workflow_contract() -> None:
     assert lane_overlap.CONTEXT == "Lane overlap", "The required check context must stay exactly 'Lane overlap'"
     for event in ("opened", "synchronize", "reopened", "edited", "closed"):
         assert event in text, f"The scan must run on '{event}'"
-    assert '\n  push:\n    branches: ["**"]\n' in text, "A push to a conflicted PR starts no pull_request run"
-    assert "\n  schedule:\n    - cron: " in text and "\n  workflow_dispatch:\n" in text, "Closing a conflicted PR starts no run at all"
+    assert '\n  push:\n    branches: ["**", "!dependabot/**"]\n' in text, (
+        "A push to a conflicted PR starts no pull_request run, and Dependabot's push cannot write"
+    )
+    assert '\n  schedule:\n    - cron: "7,37 * * * *"\n' in text and "\n  workflow_dispatch:\n" in text, "Closing a conflicted PR starts no run at all"
     read_only = "github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]'"
     group = re.search(r"^  group: (.+)$", text, re.M).group(1)
     assert "cancel-in-progress: false" in text and group.endswith("|| 'lane-overlap' }}"), "One scan at a time, across all PRs"
     assert f"({read_only}) && format('lane-overlap-read-only-{{0}}', github.run_id)" in group, "A read-only run must not replace a scan"
-    assert "(github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')" in text
+    assert re.findall(r"^    if: (.+)$", text, re.M) == [
+        "github.event_name != 'pull_request' || "
+        "(github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')"
+    ], "Every run that can write must scan"
     assert "pull_request_target" not in text, "GitHub blocks it on public repositories: every run ends in startup_failure"
     assert len(re.findall(r"^\s+(?:- )?uses:", text, re.M)) == 1 and "\n          ref: ${{ github.event.repository.default_branch }}\n" in text, (
         "The run holds a write token: only the default branch may be checked out"
