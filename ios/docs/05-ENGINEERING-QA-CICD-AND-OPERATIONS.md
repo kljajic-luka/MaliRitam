@@ -102,24 +102,27 @@ Every visual QA artifact is clearly labeled **`SYNTHETIC SIMULATOR CAPTURE`** �
 
 ```mermaid
 flowchart LR
-    PR["Pull Request -> main"] --> CM["Codemagic: ios-pr-check (mac_mini_m2)\nAuto on every PR (fast-pass docs/site-only)\nXcodeGen + Debug & Release build\nswift test --parallel (5 modules incl. RhythmBackup)\nSwiftLint strict + audit_copy_and_release.sh"]
+    PR["Pull Request -> main"] --> MG["GitHub Actions: Mac gate (self-hosted Mac runner, $0)\nAuto on every PR (docs-only passes in seconds on Linux)\nPinned Xcode + swift test --parallel (5 modules incl. RhythmBackup)\nXcodeGen + Debug, BetaSynthetic & Release builds\nSwiftLint strict + audit_copy_and_release.sh"]
     PR --> FastCore["GitHub Actions Tier 1 & 2 (Linux)\nCopy, Docs, Privacy, Hooks, Gitleaks\nLinux Core Swift 6 tests"]
-    CM -. "Manual" .-> SimQA["Codemagic ios-screenshots\nVisual QA + MotionTour + performAccessibilityAudit()\nLabeled screenshots + per-journey recordings + frame strips"]
-    Main["main"] -. "Manual workflow_dispatch" .-> TF["GitHub testflight-upload.yml (xcode-27, Xcode 27.2)\nSigned archive + binary audit + TestFlight upload"]
+    MG -. "Manual" .-> SimQA["Codemagic ios-screenshots\nVisual QA + MotionTour + performAccessibilityAudit()\nLabeled screenshots + per-journey recordings + frame strips"]
+    Main["main"] -. "Manual workflow_dispatch" .-> TF["GitHub testflight-upload.yml (xcode-27, Xcode 27.3)\nSigned archive + binary audit + TestFlight upload"]
 ```
 
-### Codemagic Automatic PR Check (`codemagic.yaml` · `ios-pr-check`)
-Per **`Founder Decision #20`**, every PR targeting `main` that touches `*.swift`, `ios/project.yml`, `ios/Config/`, or `Package.swift` MUST pass the automatic Codemagic **`Mali Ritam — iOS PR Check`** (`ios-pr-check`) workflow with zero bypass (if Codemagic minutes are exhausted, Swift PRs wait).
-- **Trigger:** `pull_request` targeting `main` (`source: false`, `cancel_previous_builds: true`), with SwiftPM caching (`ios/LittleRhythmCore/.build`, `$HOME/Library/Caches/org.swift.swiftpm`).
-- **Docs/site-only fast-pass:** PRs touching only `docs/`, `site/`, `ios/docs/`, `ios/*.md`, `.agents/`, or other non-iOS-code paths short-circuit immediately and report success so the required status check never hangs. Docs/site-only PRs may still be admin-merged after Product Owner approval.
-- **Full iOS verification steps:**
-  1. `./scripts/gen-xcodeproj.sh` (XcodeGen from `ios/project.yml`).
-  2. Unsigned `Debug` iOS Simulator compile (`generic/platform=iOS Simulator`, `CODE_SIGNING_ALLOWED=NO`).
-  3. `swift test --package-path ios/LittleRhythmCore --parallel` (all 5 modules including `RhythmBackup`).
-  4. Strict SwiftLint on changed Swift files (`.swiftlint.yml` for `<= 400`-line files; `.swiftlint-safety.yml` for grandfathered `> 400`-line files).
-  5. `./ios/scripts/audit_copy_and_release.sh` (bilingual copy/privacy lint, `plutil -lint`, `LittleRhythmCoreCLIHarness`, unsigned `Release` iOS Simulator compile, and `ZERO_LEAKS` + `PrivacyInfo.xcprivacy` binary audit).
-- **Pinned Xcode (`ADR-035`, `ADR-038`):** `ios-pr-check` and `ios-screenshots` pin the same Xcode as `.github/workflows/testflight-upload.yml` and GitHub Tier 3 (currently `27.2` on GitHub's `xcode-27` image), so the PR gate compiles exactly what ships; `scripts/ci/test-release-tools.py` fails on drift. The manual `ios-xcode-latest-probe` workflow checks `main` against Codemagic's newest Xcode before the pin moves.
-- **Codemagic billing off (`FD #20` note):** while Codemagic reports `BILLING_NOT_ENABLED`, the evidence for a Swift/build PR is one manual GitHub Tier 3 run on the exact head SHA; any merge override stays the Product Owner's call.
+### Mac gate: the required per-PR macOS check (`.github/workflows/ios-ci.yml` · `scripts/ci/mac_gate.sh`)
+Per **`Founder Decision #20`** as amended by the Fast lane plan D1 (`2026-12-21`, [`docs/plans/2026-12-21-fast-lane-sessions.md`](../../docs/plans/2026-12-21-fast-lane-sessions.md)), every PR targeting `main` that touches `*.swift`, `ios/project.yml`, `ios/Config/`, or `Package.swift` MUST pass the **`Mac gate`** check with zero bypass. It runs on a GitHub Actions self-hosted runner on the Product Owner's Mac at `$0` (if the Mac is off or asleep, Swift PRs wait in the queue).
+- **Trigger:** every `pull_request` targeting `main`. The job runs on the Mac (labels `self-hosted`, `macOS`, `maliritam`) when `ios_changed` is true and the branch lives in this repository.
+- **Docs-only fast-pass:** when `ios_changed` is false the same check runs on `ubuntu-slim` and reports success in seconds, so the required check never hangs and never reports "skipped". An iOS change from a fork never reaches the Mac: it fails on `ubuntu-slim`.
+- **Full iOS verification steps (`scripts/ci/mac_gate.sh`, also runnable locally on a Mac before pushing):**
+  1. Pinned Xcode check: the Mac's `xcodebuild -version` must equal `XCODE_PIN`, or the run stops at once.
+  2. `swift test --package-path ios/LittleRhythmCore --parallel` (all 5 modules including `RhythmBackup`).
+  3. Strict SwiftLint on changed Swift files (`.swiftlint.yml` for new files; `.swiftlint-safety.yml` for modified or moved files).
+  4. `./scripts/gen-xcodeproj.sh` (XcodeGen from `ios/project.yml`) and the 3-config build-settings isolation check.
+  5. Unsigned `Debug` and `BetaSynthetic` iOS Simulator compiles (`generic/platform=iOS Simulator`, `CODE_SIGNING_ALLOWED=NO`).
+  6. `./ios/scripts/audit_copy_and_release.sh` (bilingual copy/privacy lint, `plutil -lint`, `LittleRhythmCoreCLIHarness`, unsigned `Release` iOS Simulator compile, and `ZERO_LEAKS` + `PrivacyInfo.xcprivacy` binary audit).
+  Every step runs even after a failure, so one run shows every result; the job summary lists each step with its time.
+- **Runner (`scripts/ci/mac-runner.sh install | status | remove`):** GitHub's official runner in `~/actions-runner-maliritam`, started at login by a LaunchAgent (no sudo). Runner hooks hold a `caffeinate` assertion only while a job runs. Jobs get a fixed `PATH`.
+- **Pinned Xcode (`ADR-035`, `ADR-038`):** the Mac gate (`XCODE_PIN`), GitHub Tier 3, `testflight-upload.yml`, `simulator-recording.yml` and `codemagic.yaml` pin one Xcode (currently `27.3`), so the gate compiles exactly what ships; `scripts/ci/test-release-tools.py` fails on drift. Each move of the pin is one coordinated CI PR.
+- **Manual fallbacks:** GitHub Tier 3 (hosted `xcode-27`, `workflow_dispatch`) runs the same checks when the Mac runner is down and proves the pin on the image the TestFlight lane uses. Every Codemagic workflow (`ios-pr-check`, `ios-screenshots`, `ios-xcode-latest-probe`) is manual-only and cannot run while Codemagic reports `BILLING_NOT_ENABLED`.
 - **Manual visual QA:** `ios-screenshots` in `codemagic.yaml` remains strictly manual (no `triggering:` block) to preserve macOS build minutes. It builds once, then runs 9 visual-QA, motion-tour, flow, AX5, and mascot-memory journeys, each with its own Simulator screen recording and test-results JSON (`logs/journeys.tsv` lists pass/fail per journey); `scripts/ci/frame_strips.py` turns every recording into time-stamped frame strips (`strips/`).
 - **Hedgehog rig RAM CI gate (Audit v2 row 8, spec §7):** Journey `09-mascot-memory` runs `MascotMemoryUITests` (`XCTMemoryMetric` on steady-state Home with the animated hedgehog rig vs. `-UIAccessibilityReduceMotionEnabled 1`), and `scripts/ci/check_mascot_memory.py` enforces `animated_peak_mb - reduce_motion_peak_mb <= 12.0` (saving `qa-artifacts/logs/mascot-memory.json`). This is the founder-accepted CI substitute for the Mac Instruments rig RAM check while no MacBook is available.
 

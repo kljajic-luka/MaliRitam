@@ -1,7 +1,8 @@
 name: Little Rhythm iOS CI (2026 Cost-Optimized Tiered Pipeline)
-# BUDGET RULE (ADR-035): GitHub = Linux PR gate + TestFlight release lane; Codemagic = macOS PR gate + simulator QA.
-# macOS jobs here are manual-only (10× minutes on private repos). No push-to-main runs: squash merges
-# were already validated on the PR, and re-running them doubled Linux minutes.
+# BUDGET RULE (ADR-035, amended by Fast lane plan D1 on 2026-12-21): GitHub-hosted = Linux PR gate + TestFlight
+# release lane. The per-PR macOS gate ("Mac gate") runs on the Product Owner's Mac through a self-hosted runner
+# at $0 (scripts/ci/mac-runner.sh). GitHub-hosted macOS jobs stay manual-only (billed per minute on private
+# repos). No push-to-main runs: squash merges were already validated on the PR.
 
 on:
   push:
@@ -67,7 +68,7 @@ jobs:
             exit 0
           fi
 
-          # BUDGET RULE: the macOS tier (Tier 3) is strictly workflow_dispatch-only.
+          # BUDGET RULE: the GitHub-hosted macOS tier (Tier 3) is strictly workflow_dispatch-only.
           if [[ "$IS_RELEASE_TAG" == "true" ]]; then
             echo "ios_changed=true" >> "$GITHUB_OUTPUT"
             echo "swift_changed=false" >> "$GITHUB_OUTPUT"
@@ -199,23 +200,75 @@ jobs:
           swift test --parallel
 
   # =========================================================================
-  # TIER 3: Core tests (incl. CryptoKit Backup), SwiftLint, unsigned iOS builds & Release isolation
-  # BUDGET RULE: macOS jobs are manual-only (10× minutes on private repos).
-  # Runs strictly on manual workflow_dispatch. On PRs it is skipped, which still satisfies the
-  # required check. Codemagic `ios-pr-check` is the per-PR macOS gate; simulator QA lives in
-  # Codemagic `ios-screenshots` (the former GitHub Tier 4 duplicated it at 10× the cost).
+  # MAC GATE: the required per-PR macOS check (Fast lane plan D1; amends FD #20 and ADR-035).
+  # iOS changes from a branch of this repo run scripts/ci/mac_gate.sh on the self-hosted Mac runner:
+  # pinned Xcode, full core tests, SwiftLint on the diff, XcodeGen, 3-config isolation, Debug and
+  # BetaSynthetic simulator builds, and the Release audit. Everything else lands on ubuntu-slim and
+  # answers in seconds, so the required check never hangs and never reports "skipped" (a skipped
+  # required check passes). A fork never reaches the Mac: an iOS change from a fork fails here.
+  # =========================================================================
+  mac-gate:
+    name: "Mac gate"
+    needs: fast-guardrails
+    runs-on: ${{ (needs.fast-guardrails.outputs.ios_changed == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON('["self-hosted", "macOS", "maliritam"]') || 'ubuntu-slim' }}
+    timeout-minutes: 20
+    env:
+      # The release Xcode (ADR-035, ADR-038). Must equal XCODE_APP below, testflight-upload.yml,
+      # simulator-recording.yml and `xcode:` in codemagic.yaml; test-release-tools.py fails on drift.
+      XCODE_PIN: "27.3"
+      IOS_CHANGED: ${{ needs.fast-guardrails.outputs.ios_changed }}
+      SWIFT_CHANGED: ${{ needs.fast-guardrails.outputs.swift_changed }}
+      BASE_SHA: ${{ needs.fast-guardrails.outputs.base_sha }}
+    steps:
+      - name: Pass when the Mac has nothing to verify (an iOS change from a fork fails)
+        if: runner.os != 'macOS'
+        run: |
+          if [[ "$IOS_CHANGED" == "true" ]]; then
+            echo "::error::iOS changes from a fork never run on the Mac runner. Push the branch to this repository."
+            exit 1
+          fi
+          echo "No iOS, Swift, script or CI workflow change: nothing for the Mac to verify."
+          printf '%s\n' '### Mac gate: PASS (no iOS change, Mac not needed)' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout repository
+        if: runner.os == 'macOS'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Clean every run: the checkout wipes SwiftPM's .build, and both DerivedData folders live in the
+      # per-job temp folder, apart from any build a local session runs on the same Mac.
+      - name: Run the Mac gate (scripts/ci/mac_gate.sh)
+        if: runner.os == 'macOS'
+        env:
+          TMPDIR: ${{ runner.temp }}
+          MAC_GATE_DERIVED_DATA: ${{ runner.temp }}/MacGateDerivedData
+        run: |
+          if [[ "$SWIFT_CHANGED" == "true" && -n "$BASE_SHA" ]]; then
+            ./scripts/ci/mac_gate.sh --base "$BASE_SHA"
+          else
+            ./scripts/ci/mac_gate.sh
+          fi
+
+  # =========================================================================
+  # TIER 3: the same checks on GitHub's hosted `xcode-27` image (billed per minute on private repos).
+  # Manual workflow_dispatch only: the fallback when the Mac runner is down, and the proof that the
+  # pinned Xcode also builds on the image the TestFlight lane uses. On PRs it is skipped; "Mac gate"
+  # above is the per-PR macOS gate. Simulator QA lives in simulator-recording.yml and Codemagic
+  # `ios-screenshots` (both manual).
   # =========================================================================
   ios-pr-verification:
     name: "Tier 3: Core Tests, SwiftLint & Release Isolation (Xcode 27)"
     needs: [fast-guardrails, security-and-format]
     if: github.event_name == 'workflow_dispatch'
-    # FD #25 part 2: GitHub's `xcode-27` image (Xcode 27 is not on `macos-26`). Keep XCODE_APP equal to
-    # testflight-upload.yml and `xcode:` in codemagic.yaml so the gate compiles what ships (ADR-035, ADR-038).
+    # FD #25 part 2: GitHub's `xcode-27` image (Xcode 27 is not on `macos-26`). Keep XCODE_APP equal to XCODE_PIN
+    # above, testflight-upload.yml and `xcode:` in codemagic.yaml so the gate compiles what ships (ADR-035, ADR-038).
     runs-on: xcode-27
     timeout-minutes: 25
     env:
-      XCODE_APP: /Applications/Xcode_27.2.app
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      XCODE_APP: /Applications/Xcode_27.3.app
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -223,7 +276,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Select pinned Xcode 27.2 & log exact toolchain versions
+      - name: Select pinned Xcode 27.3 & log exact toolchain versions
         run: |
           if [[ ! -d "$XCODE_APP" ]]; then
             echo "ERROR: pinned $XCODE_APP is missing on this runner image; installed:" >&2
@@ -332,7 +385,7 @@ jobs:
         run: |
           # Single-quoted lines: backticks inside double quotes would re-execute the commands.
           {
-            printf '%s\n' '### Tier 3: iOS Verification (`xcode-27` / Xcode 27.2)'
+            printf '%s\n' '### Tier 3: iOS Verification (`xcode-27` / Xcode 27.3)'
             printf '%s\n' "- Job status: **${JOB_STATUS}**"
             printf '%s\n' '- `xcodegen` project generation + 3-config isolation'
             printf '%s\n' '- `swift test --parallel` (`LittleRhythmCore`)'

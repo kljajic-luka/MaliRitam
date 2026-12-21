@@ -61,13 +61,15 @@ def test_workflow_contract() -> None:
 
 
 IOS_CI_YML = REPO_ROOT / ".github/workflows/ios-ci.yml"
+SIM_RECORDING_YML = REPO_ROOT / ".github/workflows/simulator-recording.yml"
+MAC_GATE_SH = REPO_ROOT / "scripts/ci/mac_gate.sh"
 
 
 def test_xcode_pin_parity() -> None:
-    """ADR-035 / ADR-038: the PR gates compile with exactly the Xcode that ships to TestFlight."""
+    """ADR-035 / ADR-038: every gate compiles with exactly the Xcode that ships to TestFlight."""
     xcode_app_re = re.compile(r"^\s+XCODE_APP:\s*/Applications/Xcode_([0-9.]+)\.app\s*$", re.M)
     pins: dict[str, set[str]] = {}
-    for path in (WORKFLOW_PATH, IOS_CI_YML):
+    for path in (WORKFLOW_PATH, IOS_CI_YML, SIM_RECORDING_YML):
         text = path.read_text(encoding="utf-8")
         found = set(xcode_app_re.findall(text))
         assert found, f"{path.name} must pin XCODE_APP=/Applications/Xcode_<version>.app"
@@ -75,12 +77,45 @@ def test_xcode_pin_parity() -> None:
         assert dev_dirs == found, f"{path.name}: DEVELOPER_DIR {sorted(dev_dirs)} != XCODE_APP {sorted(found)}"
         assert "runs-on: xcode-27" in text, f"{path.name}: the release Xcode lives on GitHub's xcode-27 image"
         pins[path.name] = found
+    # The Mac gate has no fixed Xcode path (self-hosted Mac): it pins the version and mac_gate.sh enforces it.
+    mac_gate_pins = set(re.findall(r'^\s+XCODE_PIN:\s*"([0-9.]+)"\s*$', IOS_CI_YML.read_text(encoding="utf-8"), re.M))
+    assert mac_gate_pins, "ios-ci.yml Mac gate must pin XCODE_PIN to a quoted Xcode version"
+    pins["ios-ci.yml (Mac gate)"] = mac_gate_pins
     codemagic = CODEMAGIC_YML.read_text(encoding="utf-8")
     pinned = set(re.findall(r'^\s+xcode:\s*"([0-9.]+)"\s*$', codemagic, re.M))
     assert pinned, "codemagic.yaml must pin a quoted Xcode version for ios-pr-check / ios-screenshots"
     pins["codemagic.yaml"] = pinned
     versions = set().union(*pins.values())
     assert len(versions) == 1, f"Xcode pins drifted across CI (ADR-035): {pins}"
+
+
+def test_mac_gate_contract() -> None:
+    """Fast lane plan D1: the required macOS check runs on the self-hosted Mac and can never pass by being skipped."""
+    text = IOS_CI_YML.read_text(encoding="utf-8")
+    job = text.split("  mac-gate:\n", 1)[1].split("\n  ios-pr-verification:\n", 1)[0]
+    assert '    name: "Mac gate"\n' in job, "The required check context must stay exactly 'Mac gate'"
+    assert "\n    if:" not in job, "Mac gate must have no job-level `if`: a skipped required check passes"
+    runs_on = re.search(r"^    runs-on: (.+)$", job, re.M)
+    assert runs_on, "Mac gate must declare runs-on"
+    for needle in ("ios_changed == 'true'", "head.repo.full_name == github.repository", '"self-hosted"', '"maliritam"', "'ubuntu-slim'"):
+        assert needle in runs_on.group(1), f"Mac gate runs-on must keep: {needle}"
+    assert "./scripts/ci/mac_gate.sh" in job, "Mac gate must run scripts/ci/mac_gate.sh"
+    assert 'if [[ "$IOS_CHANGED" == "true" ]]; then' in job and "exit 1" in job, (
+        "An iOS change that lands off the Mac (a fork) must fail, not pass"
+    )
+    gate = MAC_GATE_SH.read_text(encoding="utf-8")
+    for needle in (
+        '"$XCODE_ACTUAL" != "$XCODE_PIN"',
+        "swift test --package-path ios/LittleRhythmCore --parallel",
+        "./scripts/gen-xcodeproj.sh",
+        "build_simulator Debug",
+        "./ios/scripts/audit_copy_and_release.sh",
+    ):
+        assert needle in gate, f"mac_gate.sh must keep: {needle}"
+    codemagic = CODEMAGIC_YML.read_text(encoding="utf-8")
+    assert not re.search(r"^\s+triggering:", codemagic, re.M), (
+        "Codemagic stays manual-only; the per-PR macOS gate is 'Mac gate'"
+    )
 
 
 def test_docs_contract() -> None:
@@ -613,6 +648,7 @@ def test_mascot_memory_checker() -> None:
 def main() -> int:
     test_workflow_contract()
     test_xcode_pin_parity()
+    test_mac_gate_contract()
     test_docs_contract()
     test_release_sh_flow()
     test_check_sh_empty_swift_bash32()
