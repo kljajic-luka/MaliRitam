@@ -55,6 +55,16 @@ Whenever a PR touches `LittleRhythmApp/Sync/*`, CloudKit/`CKShare`, entitlements
 5. **Log & error surface redaction:** Inspect error and catch paths to confirm `os.Logger` marks dynamic IDs, record names, volumes, durations, and dates `privacy: .private` (zero baby names, free-text notes, or `print`/`debugPrint`).
 6. **Privilege & privacy-label integrity:** Confirm zero third-party SDKs, least-privilege entitlements and CI permissions, and honest `PrivacyInfo.xcprivacy` declarations.
 
+## Post the Verdict (the merge permit for T2 and T3)
+
+The required `Risk tier` check reads the verdict from a PR comment. Write the review to a file and post it yourself, from the reviewing session, for the exact SHA you checked out:
+
+```bash
+python3 scripts/ci/risk_tier.py verdict --pr <N> --sha "$(git rev-parse HEAD)" --verdict "APPROVE" --body-file <review.md>
+```
+
+It writes `Reviewer verdict: <VERDICT> <full head SHA>` above your review and runs the check again. It refuses when the PR head has moved, and any later push makes the verdict stale: review the new head and post again. The session that wrote the change never posts its own verdict.
+
 ## Output Format (Match Product Owner's Language)
 
 - **Verdict:** `APPROVE` / `APPROVE WITH MINOR NOTES` / `REQUEST CHANGES`

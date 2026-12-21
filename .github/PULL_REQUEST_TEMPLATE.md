@@ -3,7 +3,8 @@
 
 - **Related issue:** <!-- e.g. Fixes #12 or N/A -->
 - **Change type:** <!-- feat / fix / refactor / test / docs / chore / ci / sec -->
-- **Risk level:** <!-- LOW / MEDIUM / HIGH — 1-line worst-case impact if wrong -->
+- **Risk tier:** <!-- T0 / T1 / T2 / T3 from `python3 scripts/ci/risk_tier.py classify`, plus the 1-line worst-case impact if wrong -->
+- **Size exception:** <!-- N/A, or why this PR is above the net Swift line budget (label `size-exception`) -->
 
 ## Mali Ritam Engineering & Safety Checklist (Required before Squash & Merge to `main`)
 - [ ] **Tight scope & quarantine:** One clear feature/task per PR; zero modifications inside `legacy-web/` or secret/signing files.

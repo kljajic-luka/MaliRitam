@@ -1,0 +1,47 @@
+name: Risk tier
+# The merge permit, decided by code (Fast lane plan section 3). A file of its own, not a job in ios-ci.yml,
+# because it must run again when a label changes, and that must never restart or cancel the Mac gate.
+# The policy and the script come from the default branch, so a PR cannot lower its own tier.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+# The newest run reads the live labels and comments, so an older one is never needed.
+concurrency:
+  group: risk-tier-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  risk-tier:
+    name: "Risk tier"
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout the default branch (trusted policy and script)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      # Only while the default branch has no policy yet, which is true for the PR that adds it.
+      - name: Checkout the PR when the default branch has no policy
+        if: hashFiles('scripts/ci/risk_tier.py') == ''
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set the tier label and check the permit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 scripts/ci/risk_tier.py check
+          --pr "${{ github.event.pull_request.number }}"
+          --head-sha "${{ github.event.pull_request.head.sha }}"

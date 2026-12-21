@@ -65,8 +65,9 @@ run_all_checks() {
   echo "==> [3/7] Antigravity PreToolUse & Stop hook test suite"
   python3 scripts/hooks/test-hooks.py
 
-  echo "==> [4/7] Release traceability & Codemagic PR comment tests"
+  echo "==> [4/7] Release traceability, Codemagic PR comment, risk tier & main watch tests"
   python3 scripts/ci/test-release-tools.py
+  python3 scripts/ci/test-fast-lane.py
 
   echo "==> [5/7] Static site routes, security headers, copy & legal parity"
   python3 scripts/check-site.py
@@ -87,22 +88,9 @@ run_all_checks() {
     )
   fi
 
-  if [[ "$MODE" == "changed" && ${#CHANGED_SWIFT[@]} -gt 0 ]]; then
-    NET_SWIFT_LOC="$(python3 - "$DIFF_TARGET" "${CHANGED_SWIFT[@]}" <<'PY'
-import subprocess, sys
-from pathlib import Path
-base, files, added, deleted, tracked = sys.argv[1], sys.argv[2:], 0, 0, set()
-out = subprocess.run(["git", "diff", "--numstat", base, "--", *files], capture_output=True, text=True, check=False).stdout
-for a, d, p in (ln.split("\t")[:3] for ln in out.splitlines() if len(ln.split("\t")) >= 3):
-    if a.isdigit() and d.isdigit():
-        added += int(a); deleted += int(d); tracked.add(p)
-added += sum(len(Path(f).read_text("utf-8", errors="ignore").splitlines()) for f in files if f not in tracked and Path(f).is_file())
-print(max(0, added - deleted))
-PY
-)"
-    if [[ "$NET_SWIFT_LOC" -gt 450 ]]; then
-      echo "WARN [loc-budget]: net changed Swift LOC is ${NET_SWIFT_LOC} (> 450 PR budget); consider splitting this PR." >&2
-    fi
+  if [[ "$MODE" == "changed" ]]; then
+    echo "==> Swift size budget (net lines since the branch left its base)"
+    python3 scripts/ci/risk_tier.py budget ${BASE_REF:+--base "$BASE_REF"}
   fi
 
   echo "==> [6/7] Swift format & SwiftLint strict check ($MODE mode)"
