@@ -14,7 +14,6 @@ struct HomeActiveFeedStrip: View {
     let useNightTonal: Bool
     let onOpenMore: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.displayScale) private var displayScale
 
     private var l10n: L10n { store.l10n }
@@ -36,7 +35,8 @@ struct HomeActiveFeedStrip: View {
 
             noticeSection(monotonic: monotonic)
 
-            actionRow
+            // With two timers the pads alone stop them and `•••` sits beside the readout (`FD #32` Q4).
+            if !isCompactDual { actionRow }
         }
         .accessibilityElement(children: .contain)
         .accessibilityAction(
@@ -73,13 +73,14 @@ struct HomeActiveFeedStrip: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
-        if isPrimary && density.showsHeroMascot && dynamicTypeSize < .accessibility3 {
-            HStack(alignment: .center, spacing: NotebookSpacing.md) {
-                HeroHedgehogSlot(
-                    state: palette.resolvedTheme == .night ? .sleeping : .idle,
-                    palette: palette, size: 92, suppressContinuousMotion: true
-                )
+        if isCompactDual {
+            HStack(alignment: .top, spacing: NotebookSpacing.xs) {
                 readout
+                HomeLiveMoreButton(
+                    label: l10n.liveTimerMoreOptionsLabel, palette: palette,
+                    minSize: NotebookSpacing.minHitTarget, action: onOpenMore
+                )
+                .accessibilityIdentifier("home.timer.feed.more")
             }
         } else {
             readout
@@ -145,11 +146,7 @@ struct HomeActiveFeedStrip: View {
             }
             .buttonStyle(
                 NurseryPrimaryButtonStyle.liveTimerAction(
-                    palette: palette,
-                    kind: .feed,
-                    isTonal: useNightTonal,
-                    minHeight: buttonHeight
-                )
+                    palette: palette, kind: .feed, isTonal: useNightTonal, minHeight: buttonHeight)
             )
             .disabled(store.isSubmitting)
             .accessibilityIdentifier("home.timer.feed.save")

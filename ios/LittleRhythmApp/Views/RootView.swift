@@ -27,6 +27,7 @@ public struct RootView: View {
     @State private var pendingUtilitySheet: UtilitySheetKind?
     @State private var isRhythmSegmentsSheetPresented: Bool = false
     @State private var homePinnedDockHeight: CGFloat = 0
+    @State private var homePillRest: HomePillRest = .unmanaged
     @State private var unforcedSystemIsDark: Bool?
 
     public init(store: AppStore) { self.store = store }
@@ -41,7 +42,9 @@ public struct RootView: View {
         return (resolvedTheme == .night && !effectiveSystemIsDark) ? .dark : nil
     }
     private var undoBottomClearance: CGFloat {
-        (store.selectedTab == .home ? homePinnedDockHeight : 0) + NotebookSpacing.sm
+        guard store.selectedTab == .home else { return NotebookSpacing.sm }
+        if case .lifted(let lift) = homePillRest { return homePinnedDockHeight + lift + NotebookSpacing.sm }
+        return homePinnedDockHeight + NotebookSpacing.sm
     }
     private var hasOpenSheet: Bool {
         activeCaptureSheet != nil || editedPillEntry != nil || activeUtilitySheet != nil
@@ -152,9 +155,11 @@ public struct RootView: View {
                     .animation(.easeOut(duration: tabTransition.totalDurationSeconds), value: store.selectedTab)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .onPreferenceChange(HomePinnedDockHeightKey.self) { homePinnedDockHeight = $0 }
+                    .onPreferenceChange(HomePillRestKey.self) { homePillRest = $0 }
                     .overlay(alignment: .bottom) {
                         UndoToastHost(
                             store: store, palette: palette, bottomClearanceOverride: undoBottomClearance,
+                            showsPaperBacking: store.selectedTab == .home && homePillRest == .backed,
                             onEdit: editFromPill
                         )
                     }

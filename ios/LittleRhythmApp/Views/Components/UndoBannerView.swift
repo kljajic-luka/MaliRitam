@@ -9,6 +9,8 @@ struct UndoToastHost: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
     var bottomClearanceOverride: CGFloat?
+    /// Home asks for a paper strip behind the pill when it would otherwise lie over text (`FD #32` Q3).
+    var showsPaperBacking = false
     /// Opens what the pill names. Called only while the store still shows that same result.
     var onEdit: (UndoBannerState) -> Void = { _ in }
 
@@ -63,7 +65,8 @@ struct UndoToastHost: View {
                 .ritamFloatingFade(isVisible: isVisible)
                 .simultaneousGesture(dismissDragGesture)
                 .padding(.horizontal, NotebookSpacing.screenInset)
-                .padding(.bottom, bottomClearance)
+                .modifier(HomePillPaperBacking(isOn: showsPaperBacking, isVisible: isVisible, palette: palette))
+                .padding(.bottom, bottomClearance - (showsPaperBacking ? NotebookSpacing.sm : 0))
             }
         }
         .onAppear {
