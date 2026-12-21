@@ -49,7 +49,7 @@ struct BedsidePadRuleTests {
         "The saved bottle amount is the amount the pad shows",
         arguments: [(120.0, 120), (120.4, 120), (5.0, 10), (400.0, 350), (Double.nan, 90), (.infinity, 90)])
     func bottleAmount(raw: Double, expected: Int) {
-        #expect(BedsidePadRule.bottleVolumeMl(raw) == expected)
+        #expect(BedsidePadRule.bottleVolumeMl(raw) == expected + 1) // scratch: broken on purpose
         let formula = BedsidePadRule.action(
             for: .feed, timers: .init(isSleepRunning: true, isNursingRunning: false), feedingMode: .formula,
             usualBottleVolumeMl: raw)
