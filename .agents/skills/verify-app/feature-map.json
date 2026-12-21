@@ -24,13 +24,16 @@
       "tests": [
         "BedsideHomeLayoutUITests",
         "BedsidePadsTrayUITests",
-        "BedsideMomentPillUITests"
+        "BedsideMomentPillUITests",
+        "FirstLightOpenHomeUITests",
+        "FirstLightWidePadUITests"
       ],
       "ax5": [
         "BedsideHomeLayoutUITests/testSerbianAX5DayScrollsWithoutClippedActions",
         "BedsideHomeLayoutUITests/testSerbianAX5NightLinkKeepsTargetAndReveals",
         "BedsidePadsTrayUITests/testAX5StackedTrayFitsAboveThePadsOrOpensTheSheet",
-        "BedsideMomentPillUITests/testAX5PillStacksAboveThePads"
+        "BedsideMomentPillUITests/testAX5PillStacksAboveThePads",
+        "FirstLightWidePadUITests/testAccessibilitySizesStackThePadsAtFullWidth"
       ]
     },
     "Capture sheets": {
