@@ -16,6 +16,9 @@ extension AppStore {
         }
 
         do {
+            #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
+            if FirstLoadSimulation.requested == .unavailable { throw StorageError.openFailed("simulated") }
+            #endif
             let components = try makeOnDiskComponents(databaseURL: dbURL, clock: clock)
             let store = AppStore(
                 service: components.service,

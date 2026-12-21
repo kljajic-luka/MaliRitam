@@ -87,6 +87,39 @@ final class FirstLightEntryUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["root.loading.error"].exists)
     }
 
+    /// FL_F1_2: the records file does not open at launch. Retry brings back the records and the saved settings: Home
+    /// never opens on default settings, which would then be saved over the parent's own.
+    func testRetryAfterFailedOpenKeepsSettingsAndRecords() {
+        let app = launch(["-UITestResetLocalData"] + Self.dayClock)
+        let language = app.buttons["home.header.language"]
+        XCTAssertTrue(language.waitForExistence(timeout: 12))
+        language.tap()
+        let title = app.staticTexts["home.empty.title"]
+        XCTAssertTrue(waitForLabel(title, "Your first entry"))
+        app.buttons["home.action.diaper"].tap()
+        let wet = app.buttons["home.tray.diaper.wet"]
+        XCTAssertTrue(wet.waitForExistence(timeout: 3))
+        wet.tap()
+        XCTAssertTrue(waitForAbsence(title))
+
+        app.terminate()
+        app.launchArguments = Self.dayClock + ["-UITestFirstLoad", "unavailable"]
+        app.launch()
+        let retry = app.buttons["storage.unavailable.retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 12))
+        retry.tap()
+        XCTAssertTrue(app.buttons["home.action.diaper"].waitForExistence(timeout: 8))
+        XCTAssertTrue(waitForLabel(app.buttons["home.action.diaper"], "Diaper"), "the saved language is kept")
+        XCTAssertFalse(title.exists, "the records are back")
+
+        app.terminate()
+        app.launchArguments = Self.dayClock
+        app.launch()
+        XCTAssertTrue(app.buttons["home.action.diaper"].waitForExistence(timeout: 12))
+        XCTAssertEqual(app.buttons["home.action.diaper"].label, "Diaper", "nothing was saved over the settings")
+        XCTAssertFalse(title.exists)
+    }
+
     /// FL_F1_2: a normal relaunch with records goes from loading to those records.
     func testReturningParentNeverSeesTheFirstScreen() {
         let app = launch(seed("home-populated-light"))

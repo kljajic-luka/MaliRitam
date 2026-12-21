@@ -324,9 +324,8 @@ public final class AppStore {
             }
         }
         #endif
-        // Only `reloadAll()` marks a readable store as ready, after its records have loaded. A locked or failed first
-        // load keeps the loading screen, so a returning parent never sees a false empty Home (`FD #32` FL-D2).
-        if isStorageUnavailable { isBootstrapped = true }
+        // Only `reloadAll()` sets `isBootstrapped`, after the records and settings have loaded. A locked, failed or
+        // unopened store never shows an empty Home, and defaults are never saved over real settings (`FD #32` FL-D2).
     }
 
     public func reloadAll() async {
@@ -344,7 +343,7 @@ public final class AppStore {
 
         do {
             #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
-            if firstLoadSimulation == .failed { throw StorageError.queryFailed("simulated first load") }
+            if firstLoadSimulation == .failed { throw StorageError.queryFailed("disk I/O error") }
             #endif
             async let prefsTask = service.loadPreferences()
             async let profileTask = service.fetchBabyProfile()
@@ -463,6 +462,7 @@ public final class AppStore {
 
             if !isBootstrapped {
                 isBootstrapped = true
+                lastErrorMessage = nil  // An earlier failed first load is over.
                 let schemaLabel = DiagnosticsFormatting.schemaVersionString(currentSchemaVersion)
                 DiagnosticsManager.shared.lifecycle.info(
                     "AppStore bootstrap complete schema=\(schemaLabel, privacy: .private)"
@@ -470,7 +470,10 @@ public final class AppStore {
             }
         } catch {
             DiagnosticsManager.shared.logError(.storage, operation: "reloadAll", error: error)
-            if !PendingIntentDispatcher.isDatabaseLockOrAccessError(error) {
+            // Before the first load a parent sees only the loading screen, so there every failure on an unlocked phone
+            // has to offer a retry.
+            let blocksFirstLoad = !isBootstrapped && isProtectedDatabaseAvailableOnCurrentPlatform()
+            if blocksFirstLoad || !PendingIntentDispatcher.isDatabaseLockOrAccessError(error) {
                 lastErrorMessage = l10n.errorMessage(for: error)
             }
         }
@@ -1508,7 +1511,6 @@ public final class AppStore {
     #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
     func enterSimulatedStorageUnavailableForUITest() {
         updateStorageConnectionState(.unavailable)
-        isBootstrapped = true
     }
     #endif
 

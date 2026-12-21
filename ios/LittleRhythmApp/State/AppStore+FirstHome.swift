@@ -21,9 +21,10 @@ extension AppStore {
 }
 
 #if DEBUG || LR_ALLOW_SYNTHETIC_FIXTURES
-/// `-UITestFirstLoad locked|failed`: holds the first load the way a locked phone or a read error does.
+/// `-UITestFirstLoad locked|failed|unavailable`: a first load on a locked phone, with a read error, or with a database
+/// that does not open at launch.
 enum FirstLoadSimulation: String {
-    case locked, failed
+    case locked, failed, unavailable
 
     static var requested: FirstLoadSimulation? {
         let args = ProcessInfo.processInfo.arguments
