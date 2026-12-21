@@ -9,22 +9,22 @@
 
 | ID | Question | Decision | Overturns |
 |---|---|---|---|
-| **FL-D1** | Home layout | **Wide feeding pad and an open lake.** The time sits directly on the scene, with no hero card. | `FD #30` item 1 equal widths (`2026-12-20`); the bedside spec §2 note that kept the wide pad open; `ADR-034` spec §6.1 item 2 (hero card surface); `FD #30` D13 (the calm space becomes part of the scene) |
+| **FL-D1** | Home layout | **Wide feeding pad and an open lake.** The time sits directly on the scene, with no hero card. | `FD #30` item 1 equal widths (`2026-12-20`); the bedside spec §2 note that kept the wide pad open; `ADR-034` spec §6.1 item 2 (hero card surface) |
 | **FL-D2** | First launch | **The real empty Home replaces the three Welcome steps.** Language, CSV import, the privacy line and both legal links stay visible on it. | `ADR-034` spec §6.4 and the three-step Welcome shipped after it |
-| **FL-D3** | Night Home | **The blossom lakeshore, fully still.** Only running timer digits change. | `FD #29` item 1 Burrow, on Home; `FD #28` night idle set and night breath, on Home; the bedside spec §4 night breath at +150 ms |
+| **FL-D3** | Night Home | **The blossom lakeshore, fully still.** Only running timer digits change. | `FD #29` item 1 Burrow, on Home; `FD #28` night idle set and night breath (`ADR-024` §7.9 amendment), on Home; the bedside spec §4 night breath at +150 ms |
 | **FL-D4** | Start of P1 | P1 is written on top of the open PR 4 branch instead of waiting for it. It covers P1 only. | The packet's start condition, for this docs PR only |
 
 **FL-D1 in detail**
 
-- Width ratio about **1.58 : 1 : 1**, feeding pad first, in every feeding mode, by day and at night, also while a timer runs. App order stays Hranjenje, Pelena, Spavanje. Height stays 76 pt.
+- Width ratio about **1.58 : 1 : 1** as measured in the Home study (the first-launch and night studies draw about 1.5), feeding pad first, in every feeding mode, by day and at night, also while a timer runs. App order stays Hranjenje, Pelena, Spavanje. Height stays 76 pt.
 - Measured fit on a 390 pt phone (20 pt insets, 8 pt gaps): the wide pad is about 147 pt and each narrow pad 93 pt, which leaves about 77 pt for text. `Završi san` needs about 75 pt, so it fits with almost nothing to spare. On a 375 pt screen there is about 73 pt, so it relies on today's 0.75 minimum scale. `Završi podoj` (about 90 pt) gains room.
 - From AX1 the pads stack at full width, as today.
 - Everything else in `ADR-042` stands: one-tap rules, tray, guards, hold for details, pill, bare Night Home.
 
 **FL-D3 in detail**
 
-- The scene, the petals and the hedgehog do not move at night: no breath, blink, nose twitch, drift dots or reaction after a log. Tapping the hedgehog keeps its one night-clamped purr haptic and shows no movement, like Reduce Motion today.
-- Pads, tray and pill keep their Night Calm motion (bedside spec §4).
+- The scene, the petals and the hedgehog do not move at night: no breath, blink, nose twitch, drift dots or reaction after a log.
+- How a pressed pad, the tray, the pill and a tap on the hedgehog respond at night is **not** decided: Q18.
 - The curled pose is scenery. Only a running timer says that a sleep is logged.
 - By day `FD #28` stands. Its tested Core rules stay in the code; Home simply does not use the night set. Other screens and widgets are unchanged.
 
@@ -34,6 +34,8 @@
 |---|---|---|
 | Pad order and 76 pt height | Hranjenje, Pelena, Spavanje. The studies' order is not adopted. | `ADR-042`, study brief ("retain the existing app order") |
 | `Prikaži sve` position | Under the hero, not above the pads | `FD #30` D11, Product Owner `2026-12-20` |
+| Word on the formula pad | `Hranjenje` with the usual amount under it, not the study's `Bottle` | Bedside spec §2, Product Owner `2026-12-20` |
+| Dimmed screen behind the open tray | Stays. The study does not dim. | Bedside spec §2 |
 | Confirmation pill | Glass capsule, not the studies' green bar | PR 4 plan |
 | After an edit | `Izmena je sačuvana` with no buttons | `FD #30`, bedside spec §5 |
 | Tab bar, `•••` menu, moon and sun button | Stay on every tab. The studies leave them out. | `ADR-034` §6.1 |
@@ -48,13 +50,13 @@
 |---|---|---|---|
 | Entry | `RootView`: storage error, then loading, then Welcome while `hasCompletedOnboarding` is false, then the tabs | The same order without the Welcome branch | A locked, loading or failed store never shows an empty Home |
 | Language | `SR · EN` pill on Welcome; Settings | A language control on the empty Home; Settings unchanged | Switching saves `preferredLocale` at once |
-| CSV import | Welcome link and Settings, both open `OnboardingCSVImportSheet`. After an import from Welcome the parent still has to leave Welcome. | A link above the pads opens the same sheet, and Home shows the imported history right after it closes | Cancel changes nothing. An import is never celebrated as a first log. |
-| Privacy | The line "Podaci ostaju samo na ovom iPhone-u i u tvojoj rezervnoj kopiji. Bez naloga i praćenja." / "Records stay only on this iPhone and in your own device backup. No account, no tracking." | The same line under the title | Backup wording stays correct (`ADR-032`) |
+| CSV import | Welcome link and Settings, both open `OnboardingCSVImportSheet`. After an import from Welcome the parent still has to leave Welcome. | A link above the pads (wording: Q16) opens the same sheet, and Home shows the imported history right after it closes | Cancel changes nothing. An import is never celebrated as a first log. |
+| Privacy | The line "Podaci ostaju samo na ovom iPhone-u i u tvojoj rezervnoj kopiji. Bez naloga i praćenja." / "Records stay only on this iPhone and in your own device backup. No account, no tracking." | The same line under the title (the title itself is Q16) | Backup wording stays correct (`ADR-032`) |
 | Legal | Privacy Policy and Terms on Welcome; Settings | Both links on the empty Home; Settings unchanged | Night links keep `NightSafeLink` |
 | Name, birth date | Welcome step 2; Settings | Settings only | Optional, never requested |
 | Feeding mode | Welcome step 3; Settings | Settings only. New installs start as `combo` with no known last side. | The usual bottle is the app's own default, never the studies' 120 mL |
 | `Ubeleži hranjenje odmah` | A Welcome button that opens the feed sheet | Removed: the pads are already there | |
-| Completion flag | Set by finishing, skipping, the quick feed or joining Zajedno | Still needed: the late-night look, the pad hint and the review prompt read it. Proposed: set once, when the first writable Home appears. | Never derived from an empty journal. Undoing the only entry never replays a greeting. |
+| Completion flag | Set by finishing, skipping, the quick feed or joining Zajedno | Still needed: the late-night look, the pad hint and the review prompt read it. Proposed: set once, when the first writable Home appears, without the soft tick that `completeOnboarding()` plays today. | Never derived from an empty journal. Undoing the only entry never replays a greeting. |
 | Reset | `Obriši sve podatke` returns to Welcome | Returns to the empty Home with default settings | Erase itself is unchanged |
 | Existing installs | Flag already true | No visible change | No migration, zero DDL |
 
@@ -71,19 +73,30 @@ Every row compares the chosen study with the baseline. **Decided** means the tar
 | BL1 | Large clock time by day ("Last feed at 09:12") | Large elapsed time ("1 h 12 min") with the clock below | **FL-H5** | Pending Q1 | Product Owner answer recorded |
 | BL1 | Quiet one-line totals | Three colored Danas tiles | **FL-H5** | Pending Q2 | Product Owner answer recorded |
 | BL1 | No morning bubble, banner or list peek | Bubble 07:00 to 11:00, Zajedno banner, `Poslednji zapisi` peek | **FL-H5** | Pending Q3 | Each one has a place that never covers the time or the pads |
-| BL1 | Tray: joined Left and Right, bottle apart | The same | none | Match in structure | Rechecked by FL-H5 with the wide pad |
+| BL1 | Calm water between the time and the pads | An empty calm space below Danas (`FD #30` D13) | **FL-H5** | Pending Q3 | Product Owner answer recorded |
+| BL1 | Tray: joined Left and Right, bottle apart, `Last side · Left` above | Same grouping. The last-side line exists in the app but is not in this capture: the test records had no nursing entry. | **FL-H5** | Structure matches; line not captured | Recaptured with a known last side and the wide pad |
+| BL1 | The confirmation covers nothing | The pill covers the `Poslednji zapisi` heading | **FL-H5** | Pending Q3 | The pill never covers readable text |
+| BL1 | Icon beside the label on the wide pad | Icon above the label | **FL-H5** | Pending Q5 | Product Owner answer recorded |
+| BL1 | One ripple on the water after a save, by day | No water, no ripple | **FL-M1B** | Pending Q9 | Never at night or with Reduce Motion; never delays a tap |
 | BL1 BL3 | Painted shore behind Home | Plain paper background | **FL-M1A** | Decided (D1), blocked by Q7 | Art matches the center column; the text stays readable |
 | BL2 | Empty Home is the first screen | Three Welcome steps, then an empty card | **FL-F1** | Decided (D2) | §3 passes for clean, returning, locked, importing and reset installs |
+| BL2 | Title `Prvi zapis` / `Your first entry`, line `Nalog nije potreban.`, link `Uvezi zapise` / `Import history` | `Ovde je mirno dok ne stigne prvi zapis.` with the hint `Dodirni „Hranjenje“ za prvi unos.`; the import link is only on Welcome | **FL-F1** | Pending Q16 | Product Owner answer recorded; both languages fit |
+| BL2 | Large hedgehog on the shore | Small hedgehog inside a card | **FL-H5** size, **FL-M1A** art | Decided (D1) | No card; size and place compared with the study |
 | BL2 | `Start sleep` / `Pokreni san`, small chevrons on pads that open choices | `Sleep` / `Spavanje`, no chevrons | **FL-F2** | Pending Q6 | Product Owner answer recorded |
 | BL2 | Bottle and nappy line icons | Drop and leaf symbols | **FL-F2** | Pending Q5 | Product Owner answer recorded |
 | BL3 | First daylight stretch about 2.9 s, later one blink | A waving still on Welcome, one morning wave on Home | **FL-M1B** | Decided in the study; `FD #28` overlap pending Q9 | Any tap interrupts it; no haptic; never replays after Undo or import |
 | BL4 | Still blossom night, warm clock | Dark card, breathing hedgehog, gray clock | **FL-M1A** art, **FL-N1** stillness | Decided (D3); clock color pending Q8 | Two frames 10 s apart differ only in timer digits |
 | BL4 | Two timers side by side, stop only on the pads | One card with side switch, two stop buttons and two menus | **FL-N1** | Pending Q4 | Each stop ends only its own timer; side, pause and edit stay reachable |
-| BL4 | Dark from the first frame | At night with the phone in Light mode, the launch screen is cream until Home draws | **FL-N1** | Gap found by P1 | iOS picks the launch color from the phone's appearance, not from the hour: reduce it or record it as a limit |
+| BL4 | The sleeping hedgehog stays on the shore while two timers run | Hidden while two timers run | **FL-N1** | Pending Q4 | Product Owner answer recorded; the art never suggests a logged sleep |
+| BL4 | Pads without a press bounce, no extra hedgehog cue | Night Calm press motion; a tap on the hedgehog gives one soft purr haptic | **FL-N1** | Pending Q18 | Product Owner answer recorded |
+| BL4 (extra still, §8) | Dark from the first frame | At night with the phone in Light mode, the launch screen is cream until Home draws | **FL-N1** | Pending Q19 | Reduced, or recorded as an iOS limit |
 | BL5 | Painted header, day arrows, map above the list | Continuous day sections, care row, no map | **FL-Z1** | Pending Q12 | Marks match the visible rows; private care never appears on the map |
+| BL5 | Rows: name over detail, time on the right | Time on the left, `•••` on the right | **FL-Z1** | Pending Q12 | Product Owner answer recorded |
 | BL5 | Sliding across the map selects an entry, a row tap edits | A row tap, `•••` or a swipe edits; there is no selection | **FL-Z2** | Pending Q12 | Selecting never writes or opens an editor |
-| BL6 | Shore in the ring center, seven days without scrolling | Larger ring, text center, days below the fold | **FL-R1** | Pending Q13 | Exact facts replace the art on selection; Audio Graph and VoiceOver stay |
-| BL6 | Two weekly facts as large numbers | One sentence with counts, then small rings | **FL-R2** | Pending Q14 | Same numbers and hiding rules as `WeeklyChangeReport` |
+| BL5 | Two entries at 14:51 always in the same order | The order at the same minute follows a random id, so it can differ between two installs with the same records | **FL-Z2** | Pending Q12 | One fixed rule, the same in the list and on the map |
+| BL6 | Shore in the ring center, day rows already on the first screen (five visible) | Larger ring, text center, days below the fold | **FL-R1** | Pending Q13 | Exact facts replace the art on selection; Audio Graph and VoiceOver stay |
+| BL6 | Day arrows, earlier and later arrows. No share button, no clock title, no night, day and longest line. | Share button, `24-časovni sat ritma` title, night, day and longest line. No arrows. | **FL-R1** | Pending Q17 | Sharing is never dropped by accident |
+| BL6 | Two weekly facts as large numbers, a painted strip, the date range and a `Why?` link | One sentence with counts, then small rings | **FL-R2** | Pending Q14 | Same numbers and hiding rules as `WeeklyChangeReport` |
 
 The studies cover neither AX sizes nor a regular-size phone. Each owner adds those pairs under §6.
 
@@ -95,19 +108,23 @@ Nothing here is approved. The owner asks the Product Owner before building, with
 |---|---|---|---|---|
 | Q1 | Clock time or elapsed time as the large daytime number? | Keep elapsed time large with the clock below it. `ADR-037` chose clock time for night only. | FL-H5, FL-F2 | Elapsed by day, clock at night |
 | Q2 | Danas as the study's quiet line or today's tiles? | The quiet line: less color competing with the pads | FL-H5 | Tiles |
-| Q3 | Where do the morning bubble, the Zajedno banner and the list peek go on the open scene? | Keep all three, in today's order | FL-H5 | Unchanged |
-| Q4 | With two timers, where do the side switch, pause and edit live? | Keep the side switch visible; drop the second set of stop buttons | FL-H5, FL-N1 | The timer card stays |
-| Q5 | New bottle and nappy icons? | Keep today's symbols, no new assets | FL-F2 | Drop and leaf |
+| Q3 | Where do the morning bubble, the Zajedno banner and the list peek go on the open scene, and does the calm space (`FD #30` D13) become part of it? | Keep all three, in today's order, and let the calm space show the scene | FL-H5 | Unchanged |
+| Q4 | With two timers, where do the side switch, pause and edit live, and does the hedgehog stay? | Keep the side switch visible, drop the second set of stop buttons, and keep the hedgehog as scenery | FL-H5, FL-N1 | The timer card stays |
+| Q5 | New bottle and nappy icons, and the icon beside the label on the wide pad? | Keep today's symbols above the label, no new assets | FL-H5, FL-F2, FL-Z1 | Drop and leaf, above the label |
 | Q6 | `Pokreni san` and chevrons? | Keep `Spavanje`: `Pokreni san` needs about 84 pt and a narrow pad has about 77. Try the chevrons. | FL-F2 | Unchanged |
-| Q7 | Scene art: source, rights, size | The atlas has only 512 × 512 px per scene, and a full-width scene needs about 1,320 px. Make larger day and night art, record the tool and rights, then set a separate scene budget: the 12 MB mascot cap has about 1.7 MB left. | FL-M1A, FL-M1B, FL-N1, FL-Z1, FL-R1 | No scene art ships |
-| Q8 | Warm cream night clock? | Try it as a token, checked for contrast and glare on a real iPhone | FL-N1 | `#E4E6E1` |
-| Q9 | Which open `FD #28` PRs (M2, M3, M5, M6) still ship? | FL-M1B owns the greeting on Home; the others stay queued for daytime | FL-M1B | M1 and M4 are merged, the rest are not built |
+| Q7 | Scene art: source, rights, size | The atlas has only 512 × 512 px per scene, and a full-width scene needs about 1,320 px. Make larger day and night art, record the tool and rights, then set a separate scene budget: the 12 MB mascot cap (app and widget art together) has only 766,213 bytes left, about 0.77 MB. PR M6 would free about 1.25 MB more. | FL-M1A, FL-M1B, FL-N1, FL-Z1, FL-R1 | No scene art ships |
+| Q8 | Warm cream night clock? | Try it as a token, checked for contrast and glare on a real iPhone | FL-N1 | `#D2CEC4` |
+| Q9 | Which open `FD #28` PRs (M2, M3, M5, M6) still ship, and does a save ripple the water by day? | FL-M1B owns the greeting on Home and tries the ripple; the others stay queued for daytime | FL-M1B | M1 and M4 are merged, the rest are not built |
 | Q10 | Do the later `FD #29` stages (character bible, Rive audit, rigging) continue? | Pause them until First Light is on the phone | FL-M1A, FL-M1B | `ADR-041` stays Proposed |
 | Q11 | Undo for a correction, and the detailed bottle control (D01) | None yet: the study is not chosen | FL-L1 to FL-L3 | No buttons after an edit |
-| Q12 | Zapisi: single day with arrows or continuous days? Care row? | Keep older days reachable by scrolling, and keep the care row | FL-Z1, FL-Z2 | Unchanged |
+| Q12 | Zapisi: single day with arrows or continuous days? Care row? Row layout? Order at the same minute? | Keep older days reachable by scrolling, keep the care row and today's rows, and show the entry logged last first | FL-Z1, FL-Z2 | Unchanged |
 | Q13 | Ritam: the study turns the night dial so 18 is on top | Keep midnight on top, so the clock always reads the same way | FL-R1 | 00 on top |
 | Q14 | Weekly facts as numbers or a sentence? | Numbers, with the counts always shown | FL-R2 | Sentence and rings |
 | Q15 | Which release carries First Light, and when does it open? | After PR 4 merges, its audit is done and `1.0.0-beta.2` is protected by a tag | Every code session | No First Light code starts |
+| Q16 | Words on the first screen: title, hint and import link | The study's `Prvi zapis` / `Your first entry`, with the privacy line under it, which already says that no account is needed. Drop the hint. Keep `CSV` in the import link so parents know which file works. | FL-F1 | Today's empty card and Welcome |
+| Q17 | Ritam: arrows, share button, clock title, night, day and longest line | Add both pairs of arrows. Keep sharing and the night, day and longest line. Drop the title. | FL-R1 | Unchanged |
+| Q18 | Night Home: how do a pressed pad, the tray, the pill and a tap on the hedgehog respond? | The Low Light brief asks for no press bounce and no extra mascot cue. Following it: a pressed pad only changes color, the tray and pill fade in without sliding, and a tap on the hedgehog does nothing. | FL-N1 | Night Calm motion (bedside spec §4) and one soft purr haptic |
+| Q19 | Cream launch screen at night when the phone is in Light mode | iOS picks this color from the phone's appearance, not from the hour. Record it as a limit unless FL-N1 finds one color that is calm in both. | FL-N1 | Cream in Light mode, dark in Dark mode |
 
 ## 6. Visual gate (every visual PR from here on)
 
@@ -117,8 +134,8 @@ A visual PR may merge only after the Product Owner has seen the chosen study bes
 2. **Capture:** study on the left, app from the PR head on the right. Same records, time, timers, language and appearance. Whole screen, never only a crop. Label device, iOS, text size, full SHA and date.
 3. **Cover:** Day and Night, `sr-Latn` and `en`, a compact and a regular phone, large text up to AX5, and each state the PR touches: empty, active, saved, failed, interrupted, restored. Motion needs clips of both sides from the same trigger, plus stills at contact, peak and rest, and a Reduce Motion check.
 4. **Judge:** an independent reviewer opens both sides and marks every row `MATCH`, `APPROVED EXCEPTION`, `MISMATCH` or `MISSING`. Only the Product Owner can approve an exception.
-5. **Decide:** PASS needs only `MATCH` and `APPROVED EXCEPTION`. `MISMATCH` means fix and repeat. `MISSING` means BLOCKED. A new head cancels the old verdict.
-6. **Older gaps:** a gap in §4 may stay visible only if this PR neither owns nor changes it.
+5. **Decide:** PASS needs only `MATCH` and `APPROVED EXCEPTION`. `MISMATCH` means fix and repeat. `MISSING` means BLOCKED. A new head cancels the old verdict and approval. Check the live head again right before the merge.
+6. **Older gaps:** a gap in §4 may stay only if this PR neither owns nor changes it, the comparison shows it, and the PR links it to its owner. No new regression and no open-ended "polish later".
 7. A PASS never authorizes a merge. `FD #20`, independent review and the Product Owner's merge call still apply. The Simulator cannot prove haptics, glare or one-handed reach: label those `BLOCKED (needs Mac/device)`.
 
 Copy this table into the PR and the handoff:
@@ -134,7 +151,7 @@ Copy this table into the PR and the handoff:
 **FL-H5 · Wide pad and open Home** is new. It goes first so the first-launch work builds on the final pads.
 
 - **Goal:** the wide feeding pad, and the time and hedgehog without a card, on today's paper background. No scene art: that is FL-M1A.
-- **Start condition:** Q15 is cleared, and Q1 to Q4 are answered as far as they touch Home.
+- **Start condition:** Q15 is answered and met, and Q1 to Q5 are answered as far as they touch Home.
 - **Likely files:** `Views/Home/HomeQuickCaptureActions.swift`, `HomeHeroCard.swift`, `HomeEmptyStateCard.swift`, `HomeDanasBlock.swift`, `HomeLiveTimerSurface.swift`, `HomeBedsideLayout.swift`, `Views/HomeView.swift`, and their UI tests.
 - **Keep:** every rule of `ADR-042`, one haptic per action, zero DDL.
 - **Split** into pad width, then open hero, if the plan exceeds 450 net Swift lines.
@@ -154,4 +171,14 @@ The sheets and their inputs stay on the Product Owner's Mac, outside the repo, a
 
 Blossom atlas (`Still-Water.png`): `d46413835b4c767fa512014ce429bead729d1bc431f6679b1f3853b7c8e3a812`.
 
-Limits: one phone size, default text size, Simulator only. The app has no greeting to film, so BL3 compares stills. In BL4 the two-timer stills were taken at an app clock of 03:02 instead of 03:08, because live timers need the real clock. If PR 4 changes what these screens show before it merges, the affected sheet is retaken.
+Launch screen still for Q19 (`night-launch-screen-light-mode.png`, in the same set, not on a sheet): `30d2240948d213de86d200fab4b1eff5cf092cb298766b549eac6b787843fea6`.
+
+Limits:
+
+- One phone size, default text size, Simulator only.
+- The study frames are 367 to 400 pt wide and shorter than the app's 390 × 844, so compare composition, not exact positions.
+- The app has no greeting to film, so BL3 compares stills.
+- The confirmation pills in BL1 ("After one tap on the bottle") and BL3 came from test records, not from a real tap. The pad's one-second check is therefore not in the capture.
+- Two pairs do not have fully equal records: the BL1 tray has no known last side, and the BL3 return study has one entry while the app has a full day.
+- The BL4 two-timer stills were taken at an app clock of 03:02 instead of 03:08, because live timers need the real clock. Their status bar shows the Mac's time.
+- If PR 4 changes what these screens show before it merges, the affected sheet is retaken.
