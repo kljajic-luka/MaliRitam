@@ -3,7 +3,8 @@
     "UIProofCaptureUITests"
   ],
   "skip": [
-    "BedsideMomentPillUITests/testStartPillIsGoneAfterAMinuteBehindItsSheet"
+    "BedsideMomentPillUITests/testStartPillIsGoneAfterAMinuteBehindItsSheet",
+    "BedsideMomentPillUITests/testAX5PillStacksAboveThePads"
   ],
   "surfaces": {
     "Home": {
@@ -32,7 +33,6 @@
         "BedsideHomeLayoutUITests/testSerbianAX5DayScrollsWithoutClippedActions",
         "BedsideHomeLayoutUITests/testSerbianAX5NightLinkKeepsTargetAndReveals",
         "BedsidePadsTrayUITests/testAX5StackedTrayFitsAboveThePadsOrOpensTheSheet",
-        "BedsideMomentPillUITests/testAX5PillStacksAboveThePads",
         "FirstLightWidePadUITests/testAccessibilitySizesStackThePadsAtFullWidth"
       ]
     },

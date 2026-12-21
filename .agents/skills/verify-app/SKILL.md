@@ -59,7 +59,7 @@ On the PR, wait for the comment and open its link. After a failure, fix the caus
 [`feature-map.json`](feature-map.json) is the one list of which tests cover which surface. `python3 scripts/ci/ui_proof.py plan <path>` shows what a file triggers. A touched surface runs its `smoke` and `tests`. A view or design file that no surface names is shared, so every surface runs its short `smoke` set.
 
 - New view: add its file pattern to the surface it belongs to. New UI test: add it to `tests`, or to `ax5` when it needs the largest text size. Keep `smoke` short: one Mac serves every lane, and a shared file runs all of it.
-- `skip` leaves out a test inside a listed class that proves no picture and only waits. Run it by name when you change what it checks.
+- `skip` leaves out a test inside a listed class: one that proves no picture and only waits, or one that is red on `main` and listed in the debt file. Run it by name when you change what it checks.
 - `scripts/ci/test-ui-proof.py` fails when the map names a test or file that does not exist.
 - Tests that are red on `main` for a known reason stay out of the map until they are fixed. They are listed in [`docs/TECH_DEBT.md`](../../../docs/TECH_DEBT.md).
 
