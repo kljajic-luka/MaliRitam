@@ -73,7 +73,8 @@ Q4 in FL-H5 covers the controls and the hedgehog. The studies' side-by-side layo
 | Topic | Rule that wins | Source |
 |---|---|---|
 | Pad order and 76 pt height | Hranjenje, Pelena, Spavanje. The studies' order is not adopted. | `ADR-042`, study brief ("retain the existing app order") |
-| `Prikaži sve` position | Under the hero, not above the pads | `FD #30` D11, Product Owner `2026-12-20` |
+| `Prikaži sve` position | On the painted night Home it rests just above the pads, as on the accepted Home boards. This replaces the earlier place under the hero (`FD #30` D11, `2026-12-20`). Shipped with FL-M1A (`#210`) | Home boards the Product Owner had before the `2026-12-22` answers |
+| Two running timers | Side by side, each with its clock, start time and `•••` menu. Home no longer shows the total nursing time or the sleep place there. Shipped with FL-M1A (`#210`) | The same boards |
 | Word on the formula pad | `Hranjenje` with the usual amount under it, not the study's `Bottle` | Bedside spec §2, Product Owner `2026-12-20` |
 | Dimmed screen behind the open tray | Stays. The study does not dim. | Bedside spec §2 |
 | Confirmation pill | Glass capsule, not the studies' green bar | PR 4 plan |
