@@ -25,14 +25,14 @@ public enum RhythmConceptCBuilder {
             inputs: sleepInputs, bounds: bounds, allowMidnightWrap: mode == .tonight, calendar: calendar
         )
         let markers = collectPointMarkers(events: activeEvents, bounds: bounds, calendar: calendar)
-        let dayNight = computeDayNightOverlapSeconds(blocks: blocks, calendar: calendar)
-        let totalSleepSeconds = blocks.reduce(0.0) { $0 + $1.durationSeconds }
+        let asleep = stretchesAsleep(blocks)
+        let dayNight = computeDayNightOverlapSeconds(asleep, calendar: calendar)
         let longestSeconds = blocks.map(\.durationSeconds).max() ?? 0.0
 
         return RhythmConceptCSnapshot(
             mode: mode, dateKey: bounds.dateKey, windowStartUtc: bounds.windowStart, windowEndUtc: bounds.windowEnd,
             sleepBlocks: blocks, feedMarkers: markers.feeds, diaperMarkers: markers.diapers,
-            totalSleepMinutes: Int((totalSleepSeconds / 60.0).rounded()),
+            totalSleepMinutes: asleepMinutes(blocks),
             daySleepMinutes: Int((dayNight.day / 60.0).rounded()),
             nightSleepMinutes: Int((dayNight.night / 60.0).rounded()),
             longestSleepMinutes: Int((longestSeconds / 60.0).rounded()),
@@ -40,7 +40,7 @@ public enum RhythmConceptCBuilder {
             activeSleepStartedAtUtc: blocks.first(where: \.isActive)?.originalStartUtc,
             nowMinuteOfDay: bounds.nowMinute, futureStartMinute: bounds.futureStart, futureEndMinute: bounds.futureEnd,
             spannedDayIndices: bounds.spannedDayIndices,
-            hourlySleepMinutes: computeHourlySleepMinutes(blocks: blocks, calendar: calendar),
+            hourlySleepMinutes: computeHourlySleepMinutes(asleep, calendar: calendar),
             hasAnyRecords: !blocks.isEmpty || !markers.feeds.isEmpty || !markers.diapers.isEmpty
         )
     }
@@ -63,11 +63,10 @@ public enum RhythmConceptCBuilder {
                 inputs: sleepInputs, bounds: bounds, allowMidnightWrap: false, calendar: calendar
             )
             let markers = collectPointMarkers(events: activeEvents, bounds: bounds, calendar: calendar)
-            let totalMinutes = Int((blocks.reduce(0.0) { $0 + $1.durationSeconds } / 60.0).rounded())
             return RhythmStripDayRow(
                 dateKey: bounds.dateKey, date: dayStart, dayIndex: dayIndex, sleepBlocks: blocks,
                 feedMinutes: markers.feeds.map(\.minuteOfDay), diaperMinutes: markers.diapers.map(\.minuteOfDay),
-                nowMinuteOfDay: dayIndex == 0 ? bounds.nowMinute : nil, totalSleepMinutes: totalMinutes,
+                nowMinuteOfDay: dayIndex == 0 ? bounds.nowMinute : nil, totalSleepMinutes: asleepMinutes(blocks),
                 feedCount: markers.feeds.count, diaperCount: markers.diapers.count,
                 hasAnyRecords: !blocks.isEmpty || !markers.feeds.isEmpty || !markers.diapers.isEmpty
             )
@@ -163,7 +162,7 @@ extension RhythmConceptCBuilder {
             if interval.endedAtUtc > interval.startedAtUtc {
                 result.append(
                     RawSleepInput(
-                        id: "active-sleep", start: interval.startedAtUtc, end: interval.endedAtUtc, isActive: true
+                        id: runningSleepId, start: interval.startedAtUtc, end: interval.endedAtUtc, isActive: true
                     )
                 )
             }
@@ -257,51 +256,6 @@ extension RhythmConceptCBuilder {
             feeds.sorted { $0.occurredAtUtc < $1.occurredAtUtc },
             diapers.sorted { $0.occurredAtUtc < $1.occurredAtUtc }
         )
-    }
-
-    private static func computeDayNightOverlapSeconds(
-        blocks: [RhythmConceptCSleepBlock], calendar: Calendar
-    ) -> (day: TimeInterval, night: TimeInterval) {
-        var daySeconds: TimeInterval = 0
-        var nightSeconds: TimeInterval = 0
-        for block in blocks {
-            var cursor = calendar.startOfDay(for: block.startUtc)
-            while cursor < block.endUtc {
-                let nextDay = calendar.date(byAdding: .day, value: 1, to: cursor) ?? cursor.addingTimeInterval(86_400)
-                let morning =
-                    calendar.date(bySettingHour: 6, minute: 30, second: 0, of: cursor)
-                    ?? cursor.addingTimeInterval(6.5 * 3600.0)
-                let evening =
-                    calendar.date(bySettingHour: 20, minute: 0, second: 0, of: cursor)
-                    ?? cursor.addingTimeInterval(20.0 * 3600.0)
-                for (segStart, segEnd, isNight) in [
-                    (cursor, morning, true), (morning, evening, false), (evening, nextDay, true),
-                ] {
-                    let overlap = min(block.endUtc, segEnd).timeIntervalSince(max(block.startUtc, segStart))
-                    if overlap > 0 { if isNight { nightSeconds += overlap } else { daySeconds += overlap } }
-                }
-                cursor = nextDay
-            }
-        }
-        return (daySeconds, nightSeconds)
-    }
-
-    private static func computeHourlySleepMinutes(blocks: [RhythmConceptCSleepBlock], calendar: Calendar) -> [Int] {
-        var buckets = Array(repeating: 0.0, count: 24)
-        for block in blocks {
-            var cursor = block.startUtc
-            while cursor < block.endUtc {
-                let hour = min(max(0, calendar.component(.hour, from: cursor)), 23)
-                let nextHour =
-                    calendar.nextDate(
-                        after: cursor, matching: DateComponents(minute: 0, second: 0), matchingPolicy: .nextTime
-                    ) ?? cursor.addingTimeInterval(3600.0)
-                let sliceEnd = min(block.endUtc, max(nextHour, cursor.addingTimeInterval(1.0)))
-                buckets[hour] += sliceEnd.timeIntervalSince(cursor) / 60.0
-                cursor = sliceEnd
-            }
-        }
-        return buckets.map { min(60, Int($0.rounded())) }
     }
 
     private static func wallClockMinute(for date: Date, calendar: Calendar) -> Double {

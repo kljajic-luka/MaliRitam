@@ -3,6 +3,8 @@ import SwiftUI
 
 struct RhythmSelectedDayBreakdown: View {
     let selectedDay: RhythmDaySummary?
+    /// The same day as the dial counts it, so the card and the ring never name two totals.
+    let dial: RhythmConceptCSnapshot
     let volumeUnit: VolumeUnit
     let tummyTimeTitle: String
     let palette: NurseryPalette
@@ -58,9 +60,9 @@ struct RhythmSelectedDayBreakdown: View {
         VStack(spacing: 0) {
             RhythmBreakdownRow(
                 icon: "moon.zzz.fill", chipFill: palette.tintSleep, chipInk: palette.tintSleepInk,
-                title: pick("San", "Sleep"), value: RhythmDayFormatters.sleepSummaryText(for: day, locale: locale),
-                isNumericValue: !day.sleepArcs.isEmpty,
-                detail: RhythmDayFormatters.sleepBreakdownDetail(for: day, locale: locale),
+                title: pick("San", "Sleep"), value: RhythmDayFormatters.sleepSummaryText(for: dial, locale: locale),
+                isNumericValue: !dial.sleepBlocks.isEmpty,
+                detail: RhythmDayFormatters.sleepBreakdownDetail(for: dial, locale: locale),
                 allowsNumericTransition: allowsNumericTransition, palette: palette
             )
             NotebookHairlineDivider(palette: palette)

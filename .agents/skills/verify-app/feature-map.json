@@ -72,15 +72,19 @@
         "Views/Ritam/**",
         "Views/Rhythm*",
         "Design/L10n+RitamConceptC.swift",
+        "Design/L10n+RitamShore.swift",
         "Design/L10n+WeeklyChange.swift"
       ],
       "smoke": [
         "FullAppTourUITests/testTourDayTwoRitam"
       ],
       "tests": [
+        "FirstLightRitamDialUITests",
         "FullAppTourUITests/testTourRitamNaukaZapisi"
       ],
-      "ax5": []
+      "ax5": [
+        "FirstLightRitamDialUITests/testLargestTextKeepsTheFactsAndTheArrows"
+      ]
     },
     "Nauka": {
       "files": [

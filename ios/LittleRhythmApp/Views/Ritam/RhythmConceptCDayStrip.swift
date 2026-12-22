@@ -132,11 +132,10 @@ struct RhythmConceptCDayStrip: View {
             sleepColor: sleepColor,
             feedColor: feedColor,
             diaperColor: diaperColor,
-            trackColor: palette.primaryText.opacity(palette.resolvedTheme == .night ? 0.14 : 0.10),
-            futureTrackColor: palette.primaryText.opacity(0.04),
-            nowColor: palette.primaryText
+            hourColor: palette.primaryText.opacity(palette.resolvedTheme == .night ? 0.14 : 0.10),
+            nowColor: palette.primaryText.opacity(0.55)
         )
-        .frame(height: 18)
+        .frame(height: 28)
         .accessibilityHidden(true)
     }
 
@@ -156,60 +155,36 @@ struct RhythmConceptCDayStrip: View {
     }
 }
 
+/// One day from midnight to midnight with the marks of the ring: sleep on top, feeds as dots, diapers as short ticks.
 private struct RhythmStripTimelineCanvas: View {
     let row: RhythmStripDayRow
     let sleepColor: Color
     let feedColor: Color
     let diaperColor: Color
-    let trackColor: Color
-    let futureTrackColor: Color
+    let hourColor: Color
     let nowColor: Color
 
     var body: some View {
         Canvas { context, size in
-            let barHeight: CGFloat = 10.0
-            let barTop = (size.height - barHeight) / 2.0
-            let corner = CGSize(width: 3, height: 3)
-
-            if let nowMin = row.nowMinuteOfDay {
-                let nowX = xPosition(forMinute: nowMin, width: size.width)
-                let pastRect = CGRect(x: 0, y: barTop, width: max(0, nowX), height: barHeight)
-                let futureRect = CGRect(x: nowX, y: barTop, width: max(0, size.width - nowX), height: barHeight)
-                context.fill(Path(roundedRect: pastRect, cornerSize: corner), with: .color(trackColor))
-                context.fill(Path(roundedRect: futureRect, cornerSize: corner), with: .color(futureTrackColor))
-            } else {
-                let fullRect = CGRect(x: 0, y: barTop, width: size.width, height: barHeight)
-                context.fill(Path(roundedRect: fullRect, cornerSize: corner), with: .color(trackColor))
+            func place(_ minute: Double) -> CGFloat { min(1, max(0, minute / 1440)) * size.width }
+            func bar(at left: CGFloat, width: CGFloat, top: CGFloat = 0, height: CGFloat? = nil, _ color: Color) {
+                let rect = CGRect(x: left, y: top, width: width, height: height ?? size.height)
+                context.fill(Path(roundedRect: rect, cornerRadius: min(4.5, width / 2)), with: .color(color))
             }
-
+            for hour in stride(from: 0.0, through: 24, by: 6) {
+                bar(at: min(size.width - 0.5, place(hour * 60)), width: 0.5, hourColor)
+            }
             for block in row.sleepBlocks {
-                let startX = xPosition(forMinute: block.startMinute, width: size.width)
-                let endX = xPosition(forMinute: block.endMinute, width: size.width)
-                let rect = CGRect(x: startX, y: barTop, width: max(2.5, endX - startX), height: barHeight)
-                context.fill(Path(roundedRect: rect, cornerSize: corner), with: .color(sleepColor))
+                let start = place(block.startMinute)
+                bar(at: start, width: max(4, place(block.endMinute) - start), top: 1, height: 9, sleepColor)
             }
-
-            for diaperMin in row.diaperMinutes {
-                let posX = xPosition(forMinute: diaperMin, width: size.width)
-                let tickRect = CGRect(x: posX - 0.75, y: barTop + barHeight + 1.0, width: 1.5, height: 3.0)
-                context.fill(Path(roundedRect: tickRect, cornerRadius: 0.75), with: .color(diaperColor))
+            for minute in row.feedMinutes {
+                bar(at: place(minute) - 2.8, width: 5.6, top: 13.2, height: 5.6, feedColor)
             }
-
-            for feedMin in row.feedMinutes {
-                let posX = xPosition(forMinute: feedMin, width: size.width)
-                let tickRect = CGRect(x: posX - 1.0, y: barTop - 2.0, width: 2.0, height: barHeight + 4.0)
-                context.fill(Path(roundedRect: tickRect, cornerRadius: 1.0), with: .color(feedColor))
+            for minute in row.diaperMinutes {
+                bar(at: place(minute) - 1, width: 2, top: 21.5, height: 5.5, diaperColor)
             }
-
-            if let nowMin = row.nowMinuteOfDay {
-                let nowX = xPosition(forMinute: nowMin, width: size.width)
-                let nowRect = CGRect(x: nowX - 1.0, y: barTop - 3.0, width: 2.0, height: barHeight + 6.0)
-                context.fill(Path(roundedRect: nowRect, cornerRadius: 1.0), with: .color(nowColor))
-            }
+            if let minute = row.nowMinuteOfDay { bar(at: place(minute) - 0.75, width: 1.5, nowColor) }
         }
-    }
-
-    private func xPosition(forMinute minute: Double, width: CGFloat) -> CGFloat {
-        CGFloat(min(1.0, max(0.0, minute / 1440.0))) * width
     }
 }

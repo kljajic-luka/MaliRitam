@@ -213,26 +213,3 @@ struct RhythmConceptCRingCanvas: View, Equatable {
         Angle.radians(RhythmConceptCGeometry.radians(forMinute: minute))
     }
 }
-
-struct RingAnnulusShape: Shape {
-    let innerRadius: CGFloat
-    let outerRadius: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        var path = Path()
-        path.addEllipse(
-            in: CGRect(
-                x: center.x - outerRadius, y: center.y - outerRadius,
-                width: outerRadius * 2.0, height: outerRadius * 2.0
-            )
-        )
-        path.addEllipse(
-            in: CGRect(
-                x: center.x - innerRadius, y: center.y - innerRadius,
-                width: innerRadius * 2.0, height: innerRadius * 2.0
-            )
-        )
-        return path
-    }
-}

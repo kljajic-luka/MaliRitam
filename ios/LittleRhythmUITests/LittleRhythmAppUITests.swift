@@ -141,7 +141,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         let ritamTab = app.buttons["primary.tab.rhythm"]
         XCTAssertTrue(ritamTab.waitForExistence(timeout: 5))
         ritamTab.tap()
-        XCTAssertTrue(app.staticTexts["24-časovni sat ritma"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["ritam.day.title"].waitForExistence(timeout: 5))
         waitForAnimationsToSettle(seconds: 0.7)
         try auditAccessibility(app, screen: "ritam")
     }
@@ -178,7 +178,7 @@ final class LittleRhythmAppUITests: XCTestCase {
         dismissSheetAndWait(in: app)
 
         app.buttons["primary.tab.rhythm"].tap()
-        XCTAssertTrue(app.staticTexts["24-časovni sat ritma"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["ritam.day.title"].waitForExistence(timeout: 5))
     }
 
     private func verifyUtilitySheets(in app: XCUIApplication) {
