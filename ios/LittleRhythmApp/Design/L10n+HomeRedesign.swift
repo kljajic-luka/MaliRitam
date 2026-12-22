@@ -24,6 +24,9 @@ extension L10n {
     public var homeNursingPadStopAction: String { pick("Završi podoj", "End feed") }
     /// VoiceOver and Voice Control action that opens a pad's full sheet (proofreader flag `home.pad.allOptions`).
     public var homePadAllOptionsAction: String { pick("Sve opcije", "All options") }
+    /// VoiceOver hint on a pad whose tap opens choices (`FD #32` Q6; proofreader flag `home.pad.opensChoices`).
+    /// It names no place: at the largest text the choices can open as a sheet.
+    public var homePadOpensChoicesHint: String { pick("Otvara izbor.", "Opens choices.") }
     /// Bare Night Home link under the hero (`ADR-042`, bedside spec §3 and §7; proofreader flag `home.night.showAll`).
     public var homeNightShowAllAction: String { pick("Prikaži sve", "Show everything") }
     /// The same link once the content shows (proofreader flag `home.night.hide`).
