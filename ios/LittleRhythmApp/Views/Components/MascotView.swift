@@ -7,9 +7,9 @@ public enum MascotState: String, CaseIterable, Hashable, Sendable {
     case idle, wave, privacy, sleeping, searching, reading, resting
 }
 
-/// One-shot Spec §7 moments: V3 curl / V4 wake clips, the rig witness, and the R8 wave pose.
+/// One-shot Spec §7 moments: V3 curl / V4 wake clips and the rig witness.
 public enum MascotMoment: String, Hashable, Sendable {
-    case curl, wake, witness, wave
+    case curl, wake, witness
 }
 
 @MainActor private enum MascotMomentLedger {
@@ -40,8 +40,6 @@ public struct MascotView: View {
     /// Unique per occurrence (event or draft id). A key plays at most once per app run.
     public let momentKey: String?
     public let tapCount: Int
-    /// Called only when a moment actually plays (e.g. Home records the morning wave as done).
-    public let onMomentPlayed: ((MascotMoment) -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
@@ -51,15 +49,12 @@ public struct MascotView: View {
     @State private var isScrolledIntoView = true
     @State private var isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     @State private var activeClip: ActiveMascotClip?
-    @State private var isWaving = false
     @State private var isReacting = false
     @State private var reactionTask: Task<Void, Never>?
-    @State private var waveTask: Task<Void, Never>?
 
     public init(
         state: MascotState, palette: NurseryPalette, size: CGFloat = 120, suppressContinuousMotion: Bool = false,
-        moment: MascotMoment? = nil, momentKey: String? = nil, tapCount: Int = 0,
-        onMomentPlayed: ((MascotMoment) -> Void)? = nil
+        moment: MascotMoment? = nil, momentKey: String? = nil, tapCount: Int = 0
     ) {
         self.state = state
         self.palette = palette
@@ -68,7 +63,6 @@ public struct MascotView: View {
         self.moment = moment
         self.momentKey = momentKey
         self.tapCount = tapCount
-        self.onMomentPlayed = onMomentPlayed
     }
 
     private var night: Bool { palette.resolvedTheme == .night }
@@ -88,7 +82,6 @@ public struct MascotView: View {
     }
 
     private var mood: MascotMood {
-        if isWaving { return .wave }
         switch state {
         case .idle: return .idle
         case .sleeping, .resting: return .sleeping
@@ -124,9 +117,7 @@ public struct MascotView: View {
         .onDisappear {
             isOnScreen = false
             reactionTask?.cancel()
-            waveTask?.cancel()
             isReacting = false
-            isWaving = false
             activeClip = nil
         }
         .onReceive(
@@ -183,7 +174,6 @@ public struct MascotView: View {
         guard start(moment) else { return }
         MascotMomentLedger.record(key)
         if moment == .witness { MascotMomentLedger.lastWitnessUptime = ProcessInfo.processInfo.systemUptime }
-        onMomentPlayed?(moment)
     }
 
     /// Starts the moment if the conditions allow it; `false` means it was declined (and may be offered again).
@@ -200,15 +190,6 @@ public struct MascotView: View {
             guard !conditions.isPaused else { return false }
             driver?.witness(conditions: conditions)
             startReaction(seconds: BedsideMoment.witnessDelaySeconds + MascotDirector.witnessSeconds)
-        case .wave:
-            guard !conditions.isNightCalm, !conditions.isPaused else { return false }
-            isWaving = true
-            waveTask?.cancel()
-            waveTask = Task { @MainActor in
-                try? await Task.sleep(for: .seconds(2.2))
-                guard !Task.isCancelled else { return }
-                isWaving = false
-            }
         }
         return true
     }

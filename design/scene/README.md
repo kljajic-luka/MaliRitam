@@ -26,7 +26,7 @@ The blossom shore behind Home (`FD #32` Q7, `ADR-043`, First Light FL-M1A). Zapi
 Together 1,190,192 bytes.
 
 - **One edit:** the moon is cut out of the night painting and clean sky is painted over its place. `ShorePainting` hangs it lower than painted, in open sky, and Home leaves it out where words stand in its place. [`make_shore_art.swift`](make_shore_art.swift) writes all three files: `swift make_shore_art.swift <folder with the PNGs> <Scene folder> 0.9`.
-- **Sharpness:** the paintings are 1254 px wide. The widest iPhone (440 pt at 3x) shows 1320 px, so there the picture is enlarged by about 5 percent. A sharper version needs a larger painting.
+- **Sharpness:** the paintings are 1254 px wide. The widest iPhone (440 pt at 3x) draws the day picture about 1340 to 1400 px wide, depending on how far down the hedgehog stands, so there it is enlarged by roughly 7 to 12 percent. A sharper version needs a larger painting.
 
 ## Limit
 
