@@ -11,7 +11,10 @@ Validates:
 6. No shared status doc comes back (Fast lane plan D3): docs/HANDOFF.md stays a short pointer without session entries,
    docs/TASK_BOARD.md stays gone, the PR template asks for a hand-off, and no live rule or skill names the old board or
    the old account lanes.
-7. When `--base <sha>` is provided (e.g., in CI):
+7. Every lesson in docs/LESSONS.md names the check that enforces it (the file and the name still exist), or says why
+   there is none.
+8. No agent rule or skill repeats a fact that a decision replaced (RETIRED_FACTS).
+9. When `--base <sha>` is provided (e.g., in CI):
    - Fails if a PR types an entry into [Unreleased] of ios/CHANGELOG.md (it belongs in a new file in ios/changelog.d/).
    - Fails if any files inside quarantined `legacy-web/` were modified (unless pure rename from pre-quarantine commit).
    - Warns/fails if SQLite schema DDL changed without updating ios/DECISIONS.md or ios/ARCHITECTURE.md.
@@ -161,6 +164,47 @@ def validate_agents_invariants(agents_path: Path) -> list[str]:
     return errors
 
 
+LESSON_RE = re.compile(r"- 20\d\d-\d\d-\d\d: .+ → .+ \[check: (?:`([^`:]+)::([^`]+)`(?:, [^\]]+)?|none, [^\]]+)\]")
+
+
+def validate_lessons(repo_root: Path) -> list[str]:
+    """A lesson only helps when something stops the mistake, so each one says what does."""
+    errors: list[str] = []
+    text = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), (repo_root / "docs/LESSONS.md").read_text(encoding="utf-8"), flags=re.S)
+    started = False
+    for number, line in enumerate(text.splitlines(), 1):
+        started = started or line.startswith("- ")
+        if not line.strip() or not (started or re.match(r"\s*[-*+] ", line)):
+            continue  # the heading and the intro above the first lesson
+        lesson = LESSON_RE.fullmatch(line)
+        if not lesson:
+            errors.append(
+                f"docs/LESSONS.md:{number} must read `- YYYY-MM-DD: <mistake> → <rule> [check: `path::name`]`, "
+                "or end with `[check: none, <why>]` (see .agents/skills/correct/SKILL.md)"
+            )
+        elif lesson.group(1):
+            path = repo_root / lesson.group(1)
+            if not path.is_file() or not re.search(rf"\b{re.escape(lesson.group(2))}\b", path.read_text(encoding="utf-8")):
+                errors.append(f"docs/LESSONS.md:{number} names a check that is gone: {lesson.group(1)}::{lesson.group(2)}")
+    return errors
+
+
+# What a rule file still said after a decision changed it, and what holds now.
+RETIRED_FACTS = {
+    "Nega i terapija": "the section is called `Dnevna nega`",
+    "isExcludedFromBackup = true": "the primary database is in device backup since ADR-032",
+}
+
+
+def validate_retired_facts(repo_root: Path) -> list[str]:
+    return [
+        f"{path.relative_to(repo_root)} still says '{fact}': {now}"
+        for path in sorted((repo_root / ".agents").rglob("*.md"))
+        for fact, now in RETIRED_FACTS.items()
+        if fact in path.read_text(encoding="utf-8")
+    ]
+
+
 def validate_changelog_unreleased(changelog_path: Path) -> list[str]:
     if not changelog_path.exists():
         return []
@@ -253,6 +297,7 @@ def main() -> int:
         "docs/FOUNDER_DECISIONS.md",
         "docs/AUDIT_BASELINE.md",
         "docs/TECH_DEBT.md",
+        "docs/LESSONS.md",
         "ios/GLAVNI_KOMPAS.md",
         "ios/ARCHITECTURE.md",
         "ios/DECISIONS.md",
@@ -276,6 +321,11 @@ def main() -> int:
 
     # Three lanes at once: no shared status doc (Fast lane plan D3)
     errors.extend(validate_no_shared_status_docs(repo_root))
+
+    # Lessons name their check, and rules carry no replaced facts
+    if (repo_root / "docs/LESSONS.md").exists():
+        errors.extend(validate_lessons(repo_root))
+    errors.extend(validate_retired_facts(repo_root))
 
     # Relative markdown link validation
     for rel in [
@@ -343,7 +393,7 @@ def main() -> int:
         print(f"FAIL [check-docs-drift]: {len(errors)} drift issue(s) found.", file=sys.stderr)
         return 1
 
-    print("PASS [check-docs-drift]: docs, links, CHANGELOG [Unreleased] & fragments, no shared status docs, AGENTS.md <=100 & invariants, rules, skills & hooks valid.")
+    print("PASS [check-docs-drift]: docs, links, CHANGELOG [Unreleased] & fragments, no shared status docs, lessons name their check, AGENTS.md <=100 & invariants, rules, skills & hooks valid.")
     return 0
 
 

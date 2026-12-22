@@ -15,7 +15,7 @@ Canonical Blueprint: `ios/docs/README.md` (`01` through `07`). Any change under 
 ## 1. Platform, Toolchain & Isolation Floor
 - **Deployment Target:** Keep `iOS 17.0+` and `Swift 6.0` (`SWIFT_STRICT_CONCURRENCY = complete`). Never raise the minimum OS target for decorative visual effects.
 - **Zero Third-Party Dependencies (Release 1):** Use Apple frameworks only (`SwiftUI`, `Canvas`, `Charts`, `SQLite3`, `CryptoKit`, `ActivityKit`, `WidgetKit`, `AppIntents`, `CoreHaptics`, `MetricKit`, `OSLog`). Never add analytics, crash-reporting, or ad SDKs.
-- **Workspace Isolation:** Never read, index, or modify quarantined legacy Next.js files under `legacy-web/`, never read or print `.env*`, signing keys (`*.p8`, `*.p12`, `*.mobileprovision`), or `Local.xcconfig`, and never ship `SyntheticFixtures` or test launch flags in `Release` builds.
+- **Workspace Isolation:** `scripts/hooks/guard-paths.py` blocks `legacy-web/`, `.env*`, signing keys and `Local.xcconfig`; `ios/scripts/audit_copy_and_release.sh` keeps test code out of `Release`. Never look for a way around either.
 - **No External Actions:** Never deploy, enroll in paid services, upload to TestFlight, submit to App Store Connect, or touch real family data.
 
 ## 2. Calm Premium & Tactile Canvas Craft Checklist (`ADR-024` + `ADR-025`)
@@ -43,15 +43,12 @@ Canonical Blueprint: `ios/docs/README.md` (`01` through `07`). Any change under 
 ## 3. Pediatric Trust & Gender-Neutral Bilingual Copy Contract
 - **3-Layer Split:** Keep **Layer 1 (Factual Recorded Observations)** strictly separate from **Layer 2 (General Peer-Reviewed Developmental Science in `Nauka`)**. Never emit **Layer 3 (Clinical Advice / Diagnosis / Dosing)**.
 - **Sparse-First Honesty:** Missing days show `"—"` or neutral empty text (`Još nema zapisa`). Never display fake `0` counts, target bands, goal lines, streaks, or guilt copy.
-- **Strictly Forbidden Copy:**
-  - Gendered baby forms (`dečak`, `devojčica`, `spavao`, `spavala`, `jeo`, `jela`, `utonuo`, `njegov mozak`, `za našeg dečaka`).
-  - Clinical/adequacy verdicts (`hidratacija potvrđena`, `siguran dokaz`, `dovoljno mleka`, `dovoljno sna`, `sve je u redu`, `odlično napreduje`, `zdrav ritam`, `prozor budnosti`, `preporučena strana`, `cilj`, `doza`, `dijagnoza`, `trening sna`).
-  - Third-party documentary branding (`Netflix`, `dokumentarac „Babies”`). Cite peer-reviewed researchers, universities, AAP, and Halo Beba / UNICEF Serbia directly.
-- **Full Bilingual Parity:** Every user-facing string (including `Nauka` articles, decoder, errors, and exports) must ship in both `sr-Latn` (Ekavica) and `en`.
+- **Forbidden Copy:** gendered baby forms, clinical or adequacy verdicts and documentary branding (`Netflix`, *Babies*). The word lists are in `scripts/lint-copy.py`, which also fails on a missing `sr-Latn` or `en` string in the catalog. By eye: what the lists miss, such as other word forms (`utonuo`, `njegov mozak`) and *Babies* as a title, and both languages in `Nauka` articles, errors and exports.
+- **Sources:** cite peer-reviewed researchers, universities, AAP, and Halo Beba / UNICEF Serbia directly.
 
 ## 4. Privacy & Persistence Invariants
-- Keep primary SQLite DB in private App Support (`0o700`, WAL, `synchronous = FULL`, `FileProtectionType.complete`, `isExcludedFromBackup = true`). Never relax primary DB protection.
-- `Nega i terapija` is strictly private & local — exclude from `Za smenu`, `Dnevna razglednica`, Home Widgets, and Live Activities.
+- Keep primary SQLite DB in private App Support (`0o700`, WAL, `synchronous = FULL`, `FileProtectionType.complete`, included in device backup per `ADR-032`). Never relax primary DB protection.
+- `Dnevna nega` is strictly private & local — exclude from `Za smenu`, `Dnevna razglednica`, Home Widgets, and Live Activities.
 - Home Screen Widgets read ONLY a sanitized opt-in `WidgetProjection.json` (latest times, running-sleep start, today's counts; `ADR-036`) in the App Group (zero baby name, zero notes, zero care items), wiped immediately when disabled or erased.
 - Lock Screen Live Activities display neutral timer text only (`Spavanje · od HH:mm` / `Dojenje · Leva`) and enforce `.requiresAuthentication` on all write intents.
 - `os.Logger` must NEVER log user data, timestamps, notes, or nicknames (`.private` or omitted).

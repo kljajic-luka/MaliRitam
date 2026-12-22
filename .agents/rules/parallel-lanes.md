@@ -22,12 +22,10 @@ description: "Up to three parallel lanes (ui, core, ops): one worktree and one P
 
 5. **Mark the lane:** label the PR `lane:ui`, `lane:core` or `lane:ops`, and end every commit body with the trailer `Lane: ui`, `Lane: core` or `Lane: ops`, next to any `Co-Authored-By:` line.
 
-6. **Never** push to `main`, force-push `main`, or merge around the `Risk tier` check (`AGENTS.md`, Merge Permit).
+6. **Session PII Protection:** never paste parent emails, screenshots showing baby names or private `Dnevna nega` notes, or decrypted backups into any agent session (also `.agents/rules/pii-session-hygiene.md`).
 
-7. **Session PII Protection:** never paste parent emails, screenshots showing baby names or private `Dnevna nega` notes, or decrypted backups into any agent session (also `.agents/rules/pii-session-hygiene.md`).
+7. **Zero Manual Chores Rule:** once the Product Owner approves a step or a reviewed PR in chat, agents run all GitHub, CLI, merge and doc steps themselves ([`land-pr`](../skills/land-pr/SKILL.md)). Ask the Product Owner to act only for physical iPhone testing, Apple ID, payment or legal identity, human clinical or language sign-offs, or a hard HTTP 403 token block.
 
-8. **Zero Manual Chores Rule:** once the Product Owner approves a step or a reviewed PR in chat, agents run all GitHub, CLI, merge, rebase and doc steps themselves (including `gh pr merge --auto --squash`, never `--admin`, and GraphQL `resolveReviewThread` after fixes). Ask the Product Owner to act only for physical iPhone testing, Apple ID, payment or legal identity, human clinical or language sign-offs, or a hard HTTP 403 token block.
+8. **1 Goal = Hard Stop + Kickoff Rule:** each chat does **one** atomic PR. Once it is verified and merged, print a **`✅ MISSION COMPLETE — CLOSE THIS CHAT`** box and **one** short copy-paste Kickoff Prompt that names the lane and the single goal, and make Option 1 of `ask_question` **`(Recommended) Done — closing this chat now`**.
 
-9. **1 Goal = Hard Stop + Kickoff Rule:** each chat does **one** atomic PR. Once it is verified and merged, print a **`✅ MISSION COMPLETE — CLOSE THIS CHAT`** box and **one** short copy-paste Kickoff Prompt that names the lane and the single goal, and make Option 1 of `ask_question` **`(Recommended) Done — closing this chat now`**.
-
-10. **Mac-Aware Hardware & Zero-Repeat-Questions Rule:** the Product Owner has a **Mac again (since `2026-12-06`)**, an iPad and an iPhone. Local Mac sessions run Xcode, Simulator and Instruments checks themselves; cloud and Linux sessions label them `BLOCKED (needs Mac/device)`. Sessions that run at the same time on that Mac each use their own Simulator. Never ask the Product Owner to type terminal commands, and never re-ask decided rows in `docs/FOUNDER_DECISIONS.md`.
+9. **Mac-Aware Hardware & Zero-Repeat-Questions Rule:** the Product Owner has a **Mac again (since `2026-12-06`)**, an iPad and an iPhone. Local Mac sessions run Xcode, Simulator and Instruments checks themselves; cloud and Linux sessions label them `BLOCKED (needs Mac/device)`. Sessions that run at the same time on that Mac each use their own Simulator. Never ask the Product Owner to type terminal commands, and never re-ask decided rows in `docs/FOUNDER_DECISIONS.md`.

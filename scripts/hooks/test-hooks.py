@@ -381,6 +381,18 @@ def test_static_sensors() -> int:
     assert any("empty catch" in e for e in lint_copy.check_hollow_tests_source("@Test\nfunc s() { do { try f() } catch {}\n#expect(1 == 1) }\n", "ios/Tests/A.swift")[1])
     assert not lint_copy.check_hollow_tests_source("func assertH(_ x: Int) { #expect(x > 0) }\n@Test\nfunc ok() { assertH(2) }\n", "ios/Tests/A.swift")[1]
 
+    # 2b. Backup marks planted through Foundation in test code (lesson 2026-12-11)
+    planted = "var vals = URLResourceValues()\nvals.isExcludedFromBackup = true\n"
+    for test_path in ("ios/LittleRhythmCore/Tests/LittleRhythmCoreTests/A.swift", "ios/LittleRhythmCore/Tools/CoreTestRunner/main.swift"):
+        found = lint_copy.check_foundation_backup_mark_source(planted, test_path)
+        assert len(found) == 1 and f"{test_path}:2:" in found[0], found
+        for other in ("u.setResourceValues([.isExcludedFromBackupKey: true])\n", "vals.isExcludedFromBackup =\n    true\n",
+                      "try nsURL.setResourceValue(true, forKey: .isExcludedFromBackupKey)\n"):
+            assert lint_copy.check_foundation_backup_mark_source(other, test_path), other
+        for allowed in ("#expect(v.isExcludedFromBackup == true)\n", "/// never `isExcludedFromBackup = true`\n", "v.isExcludedFromBackup = false\n"):
+            assert not lint_copy.check_foundation_backup_mark_source(allowed, test_path), allowed
+    assert not lint_copy.check_foundation_backup_mark_source(planted, "ios/LittleRhythmApp/State/AppStore.swift"), "app code may exclude its files"
+
     # 3. Context budget (AGENTS.md <= 100), invariant drift guards & YAML frontmatter trigger guard
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
