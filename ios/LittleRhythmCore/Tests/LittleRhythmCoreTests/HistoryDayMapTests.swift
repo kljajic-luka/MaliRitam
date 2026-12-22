@@ -75,6 +75,29 @@ struct HistoryDayMapTests {
         }
     }
 
+    @Test("A touch picks the nearest visible start, and in one minute the touched category")
+    func nearest() throws {
+        let night = try sleep("2026-12-19 23:40", "2026-12-20 01:36")
+        let midnight = event(try at("2026-12-20 00:00"), bottle)
+        let nap = try sleep("2026-12-20 06:00", "2026-12-20 11:00")
+        let feed = event(try at("2026-12-20 14:51"), bottle)
+        let diaper = event(try at("2026-12-20 14:51"), .diaper(DiaperDetails(diaperType: .wet)))
+        let map = try map("2026-12-20", [night, midnight, nap, feed, diaper])
+        func pick(_ hour: Double, _ touched: EventKind?) -> UUID? { map.nearest(to: hour / 24, touched: touched)?.id }
+        #expect(pick(0.2, .sleep) == night.id && pick(0.2, .feed) == midnight.id, "both show at 00")
+        #expect(pick(10.2, .sleep) == nap.id, "the start counts, not the long bar")
+        #expect(pick(15, .feed) == feed.id && pick(15, .diaper) == diaper.id && pick(9, .feed) == nap.id)
+    }
+
+    @Test("A sleep over midnight belongs to the next day too, and one until midnight does not")
+    func lastDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = Self.belgrade
+        for (end, key) in [("2026-12-20 00:00", "2026-12-19"), ("2026-12-20 00:01", "2026-12-20")] {
+            #expect(HistoryDayGapBuilder.lastDayKey(of: try sleep("2026-12-19 21:30", end), calendar: calendar) == key)
+        }
+    }
+
     @Test("Deleted entries, other days and private care stay out, and an empty day has no marks or totals")
     func whatStaysOut() throws {
         let deleted = event(try at("2026-12-20 10:00"), bottle, deleted: true)

@@ -150,6 +150,13 @@ public enum HistoryDayGapBuilder {
         return result.sorted(by: >)
     }
 
+    /// The day an entry reaches into. A sleep over midnight belongs to the next day too; one until 00:00 does not.
+    public static func lastDayKey(of event: BabyEvent, calendar: Calendar) -> String {
+        var last = event.occurredAtUtc
+        if case .sleep(let details) = event.payload { last = max(last, details.endedAtUtc.addingTimeInterval(-1)) }
+        return isoDayKey(for: last, calendar: calendar)
+    }
+
     public static func isoDayKey(for date: Date, calendar: Calendar) -> String {
         let comps = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", comps.year ?? 1970, comps.month ?? 1, comps.day ?? 1)

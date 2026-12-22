@@ -43,7 +43,7 @@ public struct HistoryDayMap: Equatable, Sendable {
                 event: event, span: place(start)...place(end),
                 isCutAtStart: start < day.start, isCutAtEnd: end > day.end)
         }
-        let begun = HistoryDayFacts.compute(events: marks.filter { !$0.isCutAtStart }.map(\.event), careEntries: [])
+        let begun = HistoryDayFacts.compute(events: marks.map(\.event), careEntries: [])
         let asleep = marks.reduce(0) { $0 + ($1.span.upperBound - $1.span.lowerBound) } * day.duration
         facts = HistoryDayFacts(
             feedCount: begun.feedCount, diaperCount: begun.diaperCount, sleepSeconds: Int(asleep.rounded()),
@@ -60,6 +60,18 @@ public struct HistoryDayMap: Equatable, Sendable {
         func minute(_ mark: Mark) -> Double { (mark.event.occurredAtUtc.timeIntervalSince1970 / 60).rounded(.down) }
         let mates = marks.filter { minute($0) == minute(mark) }
         return mates.filter { $0.kind == touched } + mates.filter { $0.kind != touched }
+    }
+
+    /// The mark that starts nearest to `place` (0 to 1) on the map. The touched category wins a tie.
+    public func nearest(to place: Double, touched: EventKind?) -> Mark? {
+        func order(_ mark: Mark) -> (Double, Int) { (abs(mark.span.lowerBound - place), mark.kind == touched ? 0 : 1) }
+        return marks.min { order($0) < order($1) }.flatMap { sameMinute(as: $0, touched: touched).first }
+    }
+
+    /// The next mark earlier (-1) or later (1), never around the ends. With nothing picked the way starts at an end.
+    public func neighbour(of id: UUID?, step: Int) -> Mark? {
+        guard let index = marks.firstIndex(where: { $0.id == id }) else { return step < 0 ? marks.last : marks.first }
+        return marks.indices.contains(index + step) ? marks[index + step] : nil
     }
 
     private static func isEarlier(_ lhs: BabyEvent, _ rhs: BabyEvent) -> Bool {

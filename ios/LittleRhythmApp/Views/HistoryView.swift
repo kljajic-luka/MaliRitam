@@ -1,9 +1,9 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Chronological history view ("Zapisi") in Calm Premium (ADR-024) day-grouped ledger style
-/// with sticky day headers carrying facts-only totals, aligned monospaced time columns,
-/// swipe Edit/Delete (immediate soft-delete into floating Undo), and one quiet "—" line for empty days.
+/// Every entry, newest first ("Zapisi"). A map of one day stays above the list and follows it (`FD #32`, Q12). At
+/// accessibility text sizes, and for private care alone, plain day headings with totals take its place. Rows have an
+/// aligned time column and swipe Edit/Delete (a soft delete with Undo), and an empty day is one quiet "—" line.
 public struct HistoryView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
@@ -58,71 +58,79 @@ public struct HistoryView: View {
 
     private var timelineList: some View {
         let archivedCareIds = Set(store.archivedCareItems.map(\.id))
-        let sections = HistoryTimelineBuilder.buildDaySections(
+        let days = HistoryTimelineBuilder.buildDaySections(
             filter: store.historyFilter,
             filteredEvents: store.filteredEventsForHistory,
             careEntries: store.careEntries,
             now: now,
             timeZone: timeZone
         )
+        // Without a map, a day on which a sleep only ends has nothing to show under a filter.
+        let sections = pinsHeader || store.historyFilter == .all ? days : days.filter { !$0.isEmptyDay }
         let itemIds = sections.flatMap { section in
             section.isEmptyDay ? ["empty-\(section.dateKey)"] : section.items.map(\.id)
         }
-        let totalEntryCount = store.history.count + store.careEntries.filter { !$0.isDeleted }.count
         let showsMap = pinsHeader && store.historyFilter != .care && !sections.isEmpty
-
-        let list = List {
-            if !pinsHeader {
-                titleBlock.plainRow(rowInsets(top: NotebookSpacing.xs, bottom: NotebookSpacing.xxs))
-                HistoryFilterBar(selectedFilter: $store.historyFilter, l10n: l10n, palette: palette)
-                    .plainRow(EdgeInsets())
-            }
-            HistoryCareManagementRow(
-                title: l10n.careSectionTitle,
-                actionLabel: l10n.historyManageCareAction,
-                palette: palette,
-                action: openCareManagement
-            )
-            .showsDayAtTop(nil, in: shownDay)
-            .plainRow(rowInsets(top: NotebookSpacing.sm, bottom: NotebookSpacing.sm))
-            .id(Self.topRowId)
-
-            if sections.isEmpty {
-                HistoryEmptyStateContent(
-                    filter: store.historyFilter,
-                    totalEntryCount: totalEntryCount,
-                    l10n: l10n,
-                    palette: palette,
-                    onOpenCareManagement: openCareManagement,
-                    onShowAll: { withAnimation(resolvedSelect.animation) { store.historyFilter = .all } }
-                )
-                .plainRow(rowInsets(top: NotebookSpacing.xs, bottom: NotebookSpacing.md))
-            } else {
-                ForEach(sections) { section in
-                    if showsMap {
-                        mappedDay(section, isNewest: section.id == sections.first?.id, archivedCareIds: archivedCareIds)
-                    } else {
-                        daySection(section, archivedCareIds: archivedCareIds)
-                    }
-                }
-                if showsMap, sections.count > 1 {
-                    // Room for the oldest day to reach the top of the list, where the map picks it up.
-                    Color.clear.frame(height: 220).plainRow(EdgeInsets()).accessibilityHidden(true)
-                }
-            }
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(Color.clear)
-        .onGlobalFrame { shownDay.listTop = $0.minY }
-        .motion(.appear, value: itemIds)
 
         return ScrollViewReader { proxy in
             VStack(spacing: 0) {
-                if pinsHeader { pinnedHeader(sections: sections, showsMap: showsMap, list: proxy) }
-                list
+                if pinsHeader { pinnedHeader(sections: sections, list: proxy) }
+                List {
+                    if showsMap {
+                        Section {
+                            careManagementRow
+                            ForEach(sections) {
+                                mappedDay($0, newest: sections[0].id, archivedCareIds: archivedCareIds)
+                            }
+                            if sections.count > 1 {
+                                // Room for the oldest day to reach the top of the list, where the map picks it up.
+                                Color.clear.frame(height: 220).plainRow(EdgeInsets()).accessibilityHidden(true)
+                            }
+                        } header: {
+                            dayMap(sections: sections, list: proxy)
+                        }
+                    } else {
+                        rowsWithoutMap(sections, archivedCareIds: archivedCareIds)
+                    }
+                }
+                .listStyle(.plain)
+                .contentMargins(.top, showsMap ? 0 : nil, for: .scrollContent)
+                .environment(\.defaultMinListHeaderHeight, 0)
+                .scrollContentBackground(.hidden).background(Color.clear)
+                .motion(.appear, value: itemIds)
+                .onChange(of: itemIds) { _, _ in shownDay.holdDay() }
             }
         }
+    }
+
+    @ViewBuilder
+    private func rowsWithoutMap(_ sections: [HistoryDaySection], archivedCareIds: Set<UUID>) -> some View {
+        if !pinsHeader {
+            titleBlock.plainRow(rowInsets(top: NotebookSpacing.xs, bottom: NotebookSpacing.xxs))
+            HistoryFilterBar(selectedFilter: $store.historyFilter, l10n: l10n, palette: palette)
+                .plainRow(EdgeInsets())
+        }
+        careManagementRow
+        if sections.isEmpty {
+            HistoryEmptyStateContent(
+                filter: store.historyFilter,
+                totalEntryCount: store.history.count + store.careEntries.filter { !$0.isDeleted }.count,
+                l10n: l10n, palette: palette, onOpenCareManagement: openCareManagement,
+                onShowAll: { withAnimation(resolvedSelect.animation) { store.historyFilter = .all } }
+            )
+            .plainRow(rowInsets(top: NotebookSpacing.xs, bottom: NotebookSpacing.md))
+        }
+        ForEach(sections) { daySection($0, archivedCareIds: archivedCareIds) }
+    }
+
+    private var careManagementRow: some View {
+        HistoryCareManagementRow(
+            title: l10n.careSectionTitle, actionLabel: l10n.historyManageCareAction, palette: palette,
+            action: openCareManagement
+        )
+        .showsDayAtTop(nil, in: shownDay)
+        .plainRow(rowInsets(top: NotebookSpacing.sm, bottom: NotebookSpacing.sm))
+        .id(Self.topRowId)
     }
 
     func dayTitle(_ section: HistoryDaySection) -> String {
@@ -144,20 +152,19 @@ public struct HistoryView: View {
     }
 
     @ViewBuilder
-    func dayRows(_ section: HistoryDaySection, isNewest: Bool = false, archivedCareIds: Set<UUID>) -> some View {
+    func dayRows(_ section: HistoryDaySection, archivedCareIds: Set<UUID>) -> some View {
         let firstId = section.items.first?.id
         let lastId = section.items.last?.id
-        let dateKey = isNewest ? nil : section.dateKey
         if section.isEmptyDay {
             HistoryEmptyDayRow(l10n: l10n, palette: palette)
-                .showsDayAtTop(dateKey, in: shownDay)
+                .showsDayAtTop(section.dateKey, in: shownDay)
                 .plainRow(rowInsets(top: 0, bottom: NotebookSpacing.sm))
                 .accessibilityIdentifier("zapisi.emptyDay.\(section.dateKey)")
         }
         ForEach(section.items) { item in
             let position = HistoryRowPosition.resolve(isFirst: item.id == firstId, isLast: item.id == lastId)
             ledgerRowContainer(item: item, position: position, archivedCareIds: archivedCareIds)
-                .showsDayAtTop(dateKey, in: shownDay)
+                .showsDayAtTop(section.dateKey, in: shownDay)
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button(role: .destructive) {
@@ -188,6 +195,7 @@ public struct HistoryView: View {
                 NotebookHairlineDivider(palette: palette)
             }
             timelineItemRow(item: item, archivedCareIds: archivedCareIds)
+                .modifier(HistoryPickedRow(event: item.event, shownDay: shownDay, palette: palette))
         }
         .background(shape.fill(palette.surface))
         .overlay(shape.strokeBorder(palette.border, lineWidth: 1).padding(position.borderPadding))
@@ -260,6 +268,7 @@ extension HistoryView {
     }
 
     private func deleteImmediatelyWithUndo(_ item: HistoryTimelineItem) {
+        shownDay.holdDay()  // A swiped row closes up at once, before the store has changed.
         switch item {
         case .event(let event): Task { await store.deleteEvent(id: event.id) }
         case .care(let entry): Task { await store.deleteCareEntry(id: entry.id) }
