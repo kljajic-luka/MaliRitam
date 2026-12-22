@@ -112,6 +112,7 @@ At night one parent holds the baby; the other wonders "is everything OK, should 
 | Evening feed cluster | Evening = ≥ 1 feed logged 18:00–22:00; ≥ 4 such evenings in **each** week | U 5 od 6 večeri sa zabeleženim hranjenjima, između 18 i 22 h zabeležena su 3 ili više hranjenja. Prošle nedelje: 2 od 5. | On 5 of 6 evenings with feeds logged, 3 or more feeds were recorded between 18:00 and 22:00. The week before: 2 of 5. |
 
 - **Logging-change guard (D6):** if entries per qualifying day differ by > 30 % between the two weeks, that observation is not shown; `Ritam → Ova nedelja` says `„Nema dovoljno uporedivih noći za poređenje ove dve nedelje.“` with `Zašto?` → counts.
+- **Since First Light (`FD #32` Q14, `FL-R2`):** `Ritam → Ova nedelja` shows the two facts as numbers, this week beside the week before, each with its count of logged nights or evenings. The same rules hide a fact. Then its numbers go, its counts stay, and the reason stands in their place: the sentence above for too few nights (or its twin for evenings), or the 30 % line with both rates. `Zašto?` opens the rule of four. The Home card keeps its sentences.
 - **Gaps are never wakings or skipped feeds.** Always show denominators. Neutral in both directions (D21). No arrows, colors, scores, streaks or targets.
 - **Footer:** `Prikazano je samo ono što je zabeleženo.` / `Showing only what's been recorded.`
 - **Pure, Linux-testable evaluator** in `RhythmDomain` (fixtures: sparse weeks, DST week, midnight-bridged sleeps, partner-logged entries, guard trip).

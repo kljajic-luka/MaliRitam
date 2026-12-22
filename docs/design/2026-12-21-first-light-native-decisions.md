@@ -59,7 +59,7 @@ The Product Owner had the Home, Zapisi and Ritam boards of the local preview (st
 | **Q10** | Later `FD #29` stages | **Paused** until First Light is on the phone. | `ADR-041` stays Proposed |
 | **Q12** | Zapisi | **Day map above a continuous list.** Older days stay reachable by scrolling, the care row and today's rows stay, and at equal times the touched category comes first. | The list alone |
 | **Q13** | Ritam dial | **Midnight stays on top.** Approved exception to the study. | Nothing in the app |
-| **Q14** | Weekly facts | **Numbers, with the counts always shown.** | Sentence and rings |
+| **Q14** | Weekly facts | **Numbers, with the counts always shown** (shipped by FL-R2). A fact the weekly report holds back is left out alone, with its reason in place of the numbers. | Sentence and rings |
 | **Q17** | Ritam controls | **Arrows for days and for entries.** Sharing and the night, day and longest line stay. The clock title goes. | The title |
 | **Q18** | Night Home and touch | **Fully still.** A pressed pad only changes shade, the tray and the pill fade in without sliding, and a tap on the hedgehog does nothing. | `FD #30` D12 timings, at night only |
 | **Q19** | Launch screen at night | **Stays as it is, recorded as an iOS limit** (`2026-12-22`). iOS picks the launch colour from the phone's appearance before the app runs, never from the hour: cream in Light mode, dark in Dark mode. | Nothing in the app |
