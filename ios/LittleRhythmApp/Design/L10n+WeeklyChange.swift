@@ -15,6 +15,12 @@ extension L10n {
             "Not enough comparable nights to compare these two weeks."
         )
     }
+    public var weeklyChangeNotEnoughEvenings: String {
+        pick(
+            "Nema dovoljno uporedivih večeri za poređenje ove dve nedelje.",
+            "Not enough comparable evenings to compare these two weeks."
+        )
+    }
 
     public var weeklyChangeWhyAction: String { pick("Zašto?", "Why?") }
     public var weeklyChangeFooter: String {
@@ -24,12 +30,6 @@ extension L10n {
     public var weeklyChangeDismissAction: String { pick("Sakrij", "Hide") }
     public var weeklyChangeDismissA11yLabel: String {
         pick("Sakrij karticu do sledeće nedelje", "Hide card until next week")
-    }
-    public var weeklyChangeSteadySummary: String {
-        pick(
-            "Obe nedelje imaju dovoljno zapisa, bez većih razlika u najdužem snu i večernjim hranjenjima.",
-            "Both weeks have enough logged entries, with similar longest sleep and evening feeds."
-        )
     }
     public var weeklyChangeNoNightsDash: String { "—" }
 
@@ -74,10 +74,11 @@ extension L10n {
         }
     }
 
+    /// The rule behind `"Zašto?"`: how many logged nights and evenings each week needs, beside what it has.
     public func weeklyChangeWhyLines(report: WeeklyChangeReport) -> [String] {
         let sleep = report.sleepSummary
         let evening = report.eveningSummary
-        var lines: [String] = [
+        return [
             pick(
                 "Noći sa zabeleženim snom (najmanje 4 po nedelji): ova nedelja \(sleep.currentQualifyingNights) "
                     + "od 7 · prošla nedelja \(sleep.previousQualifyingNights) od 7.",
@@ -93,31 +94,34 @@ extension L10n {
                     + "\(evening.previousQualifyingEvenings) of 7."
             ),
         ]
-        if sleep.suppressionReason == .loggingRateShifted {
-            let currRate = formatRate(sleep.currentEntriesPerQualifyingDay)
-            let prevRate = formatRate(sleep.previousEntriesPerQualifyingDay)
-            lines.append(
-                pick(
-                    "Broj unosa po noći sa snom razlikuje se za više od 30% (ova nedelja: \(currRate) · "
-                        + "prošla: \(prevRate)).",
-                    "Logged entries per night with sleep differ by more than 30% (this week: \(currRate) · "
-                        + "the week before: \(prevRate))."
-                )
-            )
-        }
-        if evening.suppressionReason == .loggingRateShifted {
-            let currRate = formatRate(evening.currentEntriesPerQualifyingDay)
-            let prevRate = formatRate(evening.previousEntriesPerQualifyingDay)
-            lines.append(
-                pick(
-                    "Broj unosa po večeri sa hranjenjima razlikuje se za više od 30% (ova nedelja: \(currRate) · "
-                        + "prošla: \(prevRate)).",
-                    "Logged entries per evening with feeds differ by more than 30% (this week: \(currRate) · "
-                        + "the week before: \(prevRate))."
-                )
-            )
-        }
-        return lines
+    }
+
+    /// Why the longest sleep is left out of `Ova nedelja`, in the report's own terms. `nil` while it is compared.
+    public func weeklyChangeLeftOut(sleep: WeeklyChangeSleepSummary) -> String? {
+        guard let reason = sleep.suppressionReason else { return nil }
+        guard reason == .loggingRateShifted else { return weeklyChangeNotEnoughTitle }
+        let currRate = formatRate(sleep.currentEntriesPerQualifyingDay)
+        let prevRate = formatRate(sleep.previousEntriesPerQualifyingDay)
+        return pick(
+            "Broj unosa po noći sa snom razlikuje se za više od 30% (ova nedelja: \(currRate) · "
+                + "prošla: \(prevRate)).",
+            "Logged entries per night with sleep differ by more than 30% (this week: \(currRate) · "
+                + "the week before: \(prevRate))."
+        )
+    }
+
+    /// Why the evening feeds are left out of `Ova nedelja`. `nil` while they are compared.
+    public func weeklyChangeLeftOut(evening: WeeklyChangeEveningSummary) -> String? {
+        guard let reason = evening.suppressionReason else { return nil }
+        guard reason == .loggingRateShifted else { return weeklyChangeNotEnoughEvenings }
+        let currRate = formatRate(evening.currentEntriesPerQualifyingDay)
+        let prevRate = formatRate(evening.previousEntriesPerQualifyingDay)
+        return pick(
+            "Broj unosa po večeri sa hranjenjima razlikuje se za više od 30% (ova nedelja: \(currRate) · "
+                + "prošla: \(prevRate)).",
+            "Logged entries per evening with feeds differ by more than 30% (this week: \(currRate) · "
+                + "the week before: \(prevRate))."
+        )
     }
 
     public func weeklyChangeShortWeekday(date: Date, timeZone: TimeZone) -> String {

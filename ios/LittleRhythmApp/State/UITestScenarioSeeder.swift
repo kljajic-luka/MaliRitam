@@ -217,7 +217,8 @@ enum UITestScenarioSeeder {
             )
 
         default:
-            return SeedOutcome(initialTab: .home, initialUndoBanner: nil)
+            return try await seedWeeks(scenario: scenario, repository: repository, clock: clock)
+                ?? SeedOutcome(initialTab: .home, initialUndoBanner: nil)
         }
     }
 

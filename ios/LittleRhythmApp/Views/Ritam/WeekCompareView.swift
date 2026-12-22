@@ -46,8 +46,9 @@ struct RitamSectionSwitcher: View {
     }
 }
 
-/// Always-available `Ritam -> Ova nedelja` comparison showing both weeks' nights/evenings, counts,
-/// and neutral suppression reason behind `"Zašto?"` (`FD #27` D6, D20–D24, spec §4).
+/// `Ritam -> Ova nedelja` (`FD #32` Q14, `FL-R2`): two weekly facts as numbers, each beside its count of logged
+/// nights or evenings. Every number and every hidden comparison comes from `WeeklyChangeReport` (`FD #27` D20–D24);
+/// nothing is calculated here. A measure the report holds back is left out alone, with its reason.
 struct WeekCompareView: View {
     let report: WeeklyChangeReport
     let l10n: L10n
@@ -56,99 +57,108 @@ struct WeekCompareView: View {
     let timeZone: TimeZone
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityInvertColors) private var invertsColors
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.motionClock) private var clock
 
     @State private var showWhyDetails = false
     @State private var whyHapticCount = 0
 
-    private var isSuppressed: Bool {
-        report.sleepSummary.suppressionReason != nil || report.eveningSummary.suppressionReason != nil
-    }
-
-    private var gridColumns: [GridItem] {
-        let columnCount: Int
-        if dynamicTypeSize.isAccessibilitySize {
-            columnCount = 2
-        } else if dynamicTypeSize >= .xLarge {
-            columnCount = 3
-        } else {
-            columnCount = 4
-        }
-        return Array(repeating: GridItem(.flexible(), spacing: NotebookSpacing.xs), count: columnCount)
-    }
+    private var isLargest: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.lg) {
-            summaryCard
-            weekSection(title: l10n.weeklyChangeTitle, week: report.currentWeek)
-            weekSection(title: l10n.weeklyChangePreviousWeekTitle, week: report.previousWeek)
+        let sleep = report.sleepSummary
+        let evening = report.eveningSummary
+        VStack(alignment: .leading, spacing: NotebookSpacing.md) {
+            // Plain paper at the largest text sizes and with inverted colours, as on Home.
+            if !isLargest, !invertsColors { WeekShoreStrip(palette: palette) }
+            rangeRow
+            if showWhyDetails { whyLines }
+            NotebookHairlineDivider(palette: palette)
+            WeekFactBlock(
+                id: "sleep", title: l10n.weekLongestTitle, leftOut: l10n.weeklyChangeLeftOut(sleep: sleep),
+                current: side(
+                    l10n.weeklyChangeTitle, sleep.currentLongestMinutes.map(l10n.weeklyChangeDuration),
+                    l10n.weekNightsLogged(sleep.currentQualifyingNights)),
+                previous: side(
+                    l10n.weeklyChangePreviousWeekTitle, sleep.previousLongestMinutes.map(l10n.weeklyChangeDuration),
+                    l10n.weekNightsLogged(sleep.previousQualifyingNights)),
+                palette: palette)
+            NotebookHairlineDivider(palette: palette)
+            WeekFactBlock(
+                id: "evenings", title: l10n.weekEveningsTitle,
+                leftOut: l10n.weeklyChangeLeftOut(evening: evening),
+                current: side(
+                    l10n.weeklyChangeTitle,
+                    l10n.weekCount(evening.currentClusterEvenings, of: evening.currentQualifyingEvenings),
+                    l10n.weekEveningsLogged(evening.currentQualifyingEvenings)),
+                previous: side(
+                    l10n.weeklyChangePreviousWeekTitle,
+                    l10n.weekCount(evening.previousClusterEvenings, of: evening.previousQualifyingEvenings),
+                    l10n.weekEveningsLogged(evening.previousQualifyingEvenings)),
+                palette: palette)
+            NotebookHairlineDivider(palette: palette)
+            ringRow(l10n.weeklyChangeTitle, report.currentWeek)
+            ringRow(l10n.weeklyChangePreviousWeekTitle, report.previousWeek)
             Text(l10n.weeklyChangeFooter)
                 .font(.footnote)
                 .foregroundStyle(palette.secondaryText)
-                .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .haptic(.selection, trigger: whyHapticCount)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ritam.weekCompare")
     }
 
-    private var summaryCard: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            if !report.observations.isEmpty {
-                ForEach(Array(report.observations.enumerated()), id: \.offset) { _, observation in
-                    Text(l10n.weeklyChangeObservationText(observation))
-                        .font(.body)
-                        .monospacedDigit()
-                        .foregroundStyle(palette.primaryText)
-                        .lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                whyCountsList
-            } else if isSuppressed {
-                Text(l10n.weeklyChangeNotEnoughTitle)
-                    .font(.body)
-                    .foregroundStyle(palette.primaryText)
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
-                whyDisclosureButton
-                if showWhyDetails {
-                    whyCountsList
-                }
-            } else {
-                Text(l10n.weeklyChangeSteadySummary)
-                    .font(.body)
-                    .foregroundStyle(palette.primaryText)
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
-                whyCountsList
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .nurseryCard(palette: palette)
-        .haptic(.selection, trigger: whyHapticCount)
+    private func side(_ title: String, _ value: String?, _ count: String) -> WeekFactBlock.Side {
+        WeekFactBlock.Side(title: title, value: value ?? l10n.weeklyChangeNoNightsDash, count: count)
     }
 
-    private var whyDisclosureButton: some View {
+    private func ringRow(_ title: String, _ week: WeeklyChangeWeekRange) -> some View {
+        WeekRingRow(title: title, week: week, l10n: l10n, palette: palette, now: now, timeZone: timeZone)
+    }
+
+    private var rangeRow: some View {
+        let current = l10n.weekRange(report.currentWeek, timeZone: timeZone)
+        let previous = l10n.weekRange(report.previousWeek, timeZone: timeZone)
+        let layout =
+            isLargest
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: NotebookSpacing.xs))
+        return layout {
+            Text("\(current) / \(previous)")
+                .font(.number(.subheadline, weight: .medium))
+                .foregroundStyle(palette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel(l10n.weekRangesSpoken(current: current, previous: previous))
+                .accessibilityIdentifier("ritam.weekCompare.range")
+            whyButton
+        }
+    }
+
+    private var whyButton: some View {
         Button {
             whyHapticCount += 1
             let resolved = MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
-            withAnimation(resolved.animation) {
-                showWhyDetails.toggle()
-            }
+            withAnimation(palette.resolvedTheme == .night ? nil : resolved.animation) { showWhyDetails.toggle() }
         } label: {
-            HStack(spacing: NotebookSpacing.xxs) {
-                Text(l10n.weeklyChangeWhyAction)
-                Image(systemName: showWhyDetails ? "chevron.up" : "chevron.down")
-                    .font(.footnote.weight(.semibold))
-                    .accessibilityHidden(true)
-            }
+            Text(l10n.weeklyChangeWhyAction)
+                .font(.subheadline.weight(.medium))
+                .underline()
+                .foregroundStyle(palette.accent)
+                .frame(
+                    minWidth: NotebookSpacing.minHitTarget, minHeight: NotebookSpacing.minHitTarget,
+                    alignment: isLargest ? .leading : .trailing
+                )
+                .contentShape(Rectangle())
         }
-        .buttonStyle(NurseryChipButtonStyle(palette: palette, isSelected: showWhyDetails, accent: palette.accent))
+        .buttonStyle(PressableButtonStyle())
         .accessibilityAddTraits(showWhyDetails ? .isSelected : [])
         .accessibilityIdentifier("ritam.weekCompare.why")
     }
 
-    private var whyCountsList: some View {
+    private var whyLines: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
             ForEach(Array(l10n.weeklyChangeWhyLines(report: report).enumerated()), id: \.offset) { _, line in
                 Text(line)
@@ -158,29 +168,7 @@ struct WeekCompareView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-    }
-
-    private func weekSection(title: String, week: WeeklyChangeWeekRange) -> some View {
-        let eveningsByKey = Dictionary(uniqueKeysWithValues: week.evenings.map { ($0.dateKey, $0) })
-        return VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            Text(title)
-                .titleRounded(.headline, weight: .semibold)
-                .foregroundStyle(palette.primaryText)
-                .accessibilityAddTraits(.isHeader)
-
-            LazyVGrid(columns: gridColumns, spacing: NotebookSpacing.xs) {
-                ForEach(week.nights) { night in
-                    WeekCompareDayCell(
-                        night: night,
-                        evening: eveningsByKey[night.dateKey],
-                        l10n: l10n,
-                        palette: palette,
-                        now: now,
-                        timeZone: timeZone
-                    )
-                }
-            }
-            .nurseryCard(palette: palette)
-        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("ritam.weekCompare.whyLines")
     }
 }
