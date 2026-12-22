@@ -2,7 +2,8 @@ import LittleRhythmCore
 import SwiftUI
 
 /// Shared Home Hero hedgehog slot (`88–104 pt`, Spec §6.1 & §7) with ground shadow and the only mascot tap target:
-/// purr haptic (`hedgehogPurr`) plus the rig's ear wiggle + happy eyes by day, slower breath at night.
+/// purr haptic (`hedgehogPurr`) plus the rig's ear wiggle + happy eyes by day. On the still night Home
+/// (`FD #32` Q18) it is a picture: no breath, no moment, no dots, and a tap does nothing.
 struct HeroHedgehogSlot: View {
     let state: MascotState
     let palette: NurseryPalette
@@ -14,6 +15,7 @@ struct HeroHedgehogSlot: View {
     @Environment(\.hapticsEnabled) private var hapticsEnabled
     @Environment(\.motionClock) private var clock
     @Environment(HomeGreeting.self) private var greeting: HomeGreeting?
+    @Environment(\.homeStillNight) private var isStill
     @State private var tapCount = 0
 
     private var isNight: Bool { palette.resolvedTheme == .night }
@@ -31,6 +33,7 @@ struct HeroHedgehogSlot: View {
             .frame(width: size, height: size + 4).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .allowsHitTesting(!isStill)
         .standsOnHomeShore(size: size)
         .accessibilityHidden(true)
     }
@@ -41,8 +44,8 @@ struct HeroHedgehogSlot: View {
         ZStack {
             MascotView(
                 state: state, palette: palette, size: size,
-                suppressContinuousMotion: suppressContinuousMotion || greeting != nil,
-                moment: moment, momentKey: momentKey, tapCount: tapCount
+                suppressContinuousMotion: suppressContinuousMotion || greeting != nil || isStill,
+                moment: isStill ? nil : moment, momentKey: isStill ? nil : momentKey, tapCount: tapCount
             )
             // Dimmed like the painted night around it.
             .saturation(isNight ? 0.85 : 1).colorMultiply(Color(white: isNight ? 0.78 : 1))
@@ -130,7 +133,7 @@ struct HomeOpenHero: View {
                             size: isStale ? nil : (isNightClock ? 60 : 46), style: isStale ? .title2 : .largeTitle,
                             weight: isStale ? .semibold : .bold)
                     )
-                    .foregroundStyle(palette.primaryText).fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(palette.sceneDigits).fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
                 if let anchorText {
                     Text(anchorText)

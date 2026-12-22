@@ -11,6 +11,8 @@ struct LiveSleepElapsedText: View {
     var textStyle: Font.TextStyle = .title2
     /// A larger size for the open scene in place of `textStyle`.
     var digits: CGFloat?
+    /// On the Home scene the digits take its own colour, a warm cream at night.
+    var onScene = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1.0)) { context in
@@ -20,7 +22,7 @@ struct LiveSleepElapsedText: View {
 
             Text(elapsedText)
                 .modifier(HomeSceneDigits(size: digits, style: textStyle))
-                .foregroundStyle(palette.primaryText)
+                .foregroundStyle(onScene ? palette.sceneDigits : palette.primaryText)
                 .lineLimit(1)
                 .fixedSize(horizontal: digits == nil, vertical: false)
                 .layoutPriority(1)
@@ -44,6 +46,8 @@ struct LiveFeedActiveSideElapsedText: View {
     var textStyle: Font.TextStyle = .largeTitle
     /// A larger size for the open scene in place of `textStyle`.
     var digits: CGFloat?
+    /// On the Home scene the digits take its own colour, a warm cream at night.
+    var onScene = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: draft.isPaused ? 60.0 : 1.0)) { context in
@@ -54,7 +58,7 @@ struct LiveFeedActiveSideElapsedText: View {
 
             Text(activeClockText)
                 .modifier(HomeSceneDigits(size: digits, style: textStyle))
-                .foregroundStyle(palette.primaryText)
+                .foregroundStyle(onScene ? palette.sceneDigits : palette.primaryText)
                 .lineLimit(1)
                 .fixedSize(horizontal: digits == nil, vertical: false)
                 .layoutPriority(1)

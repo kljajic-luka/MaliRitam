@@ -72,7 +72,7 @@ struct HomeActiveFeedStrip: View {
             }
             LiveFeedActiveSideElapsedText(
                 draft: draft, store: store, palette: palette, locale: locale,
-                textStyle: digitStyle, digits: isCentred ? 50 : nil
+                textStyle: digitStyle, digits: isCentred ? 50 : nil, onScene: true
             )
             LiveFeedTrailingMetaText(draft: draft, store: store, palette: palette, startedClock: startedClock)
         }

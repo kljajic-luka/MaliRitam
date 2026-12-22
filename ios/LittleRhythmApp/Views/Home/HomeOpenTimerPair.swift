@@ -19,13 +19,15 @@ struct HomeOpenTimerPair: View {
         let nursing = l10n.liveTimerNursingTitle
         HStack(alignment: .top, spacing: NotebookSpacing.sm) {
             column(.sleep, title: l10n.homeHeroSleepingTitle, startedAt: sleep.startedAtUtc) {
-                LiveSleepElapsedText(draft: sleep, store: store, palette: palette, locale: locale, digits: 32)
+                LiveSleepElapsedText(
+                    draft: sleep, store: store, palette: palette, locale: locale, digits: 32, onScene: true)
             }
             column(
                 .feed, title: feed.isPaused ? "\(nursing) · \(l10n.feedPausedBadge)" : nursing,
                 startedAt: feed.startedAtUtc
             ) {
-                LiveFeedActiveSideElapsedText(draft: feed, store: store, palette: palette, locale: locale, digits: 32)
+                LiveFeedActiveSideElapsedText(
+                    draft: feed, store: store, palette: palette, locale: locale, digits: 32, onScene: true)
             }
         }
         .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.sm)

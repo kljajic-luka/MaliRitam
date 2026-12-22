@@ -10,6 +10,19 @@ extension EnvironmentValues {
     }
 }
 
+private struct HomeStillNightKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// Home stands still at night (`FD #32` Q18, `HomeNightStillness`). Set by Home for itself and its pill only.
+    public var homeStillNight: Bool {
+        get { self[HomeStillNightKey.self] }
+        set { self[HomeStillNightKey.self] = newValue }
+    }
+
+    /// Reduce Motion or the still night Home: both take the same paths, a fade or a change of shade and no movement.
+    public var prefersStillness: Bool { accessibilityReduceMotion || homeStillNight }
+}
+
 extension ResolvedMotionCurve {
     public var swiftUIAnimation: Animation? {
         switch self {
@@ -34,7 +47,7 @@ extension ResolvedMotion {
 }
 
 private struct CalmMotionModifier<Value: Equatable>: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.motionClock) private var clock
     let token: MotionToken
     let value: Value
@@ -64,4 +77,11 @@ extension View {
     }
 
     public func motionClock(_ clock: any Clock) -> some View { environment(\.motionClock, clock) }
+
+    /// Marks Home, or its pill while Home shows, as standing still when it is night there (`HomeNightStillness`).
+    func stillAtNight(palette: NurseryPalette, clock: any Clock, onHome: Bool = true) -> some View {
+        environment(
+            \.homeStillNight,
+            onHome && HomeNightStillness.isStill(resolvedTheme: palette.resolvedTheme, clock: clock))
+    }
 }

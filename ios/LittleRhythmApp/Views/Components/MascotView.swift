@@ -68,7 +68,8 @@ public struct MascotView: View {
     private var night: Bool { palette.resolvedTheme == .night }
     private var conditions: MascotConditions {
         MascotConditions(
-            isNightCalm: night || MotionResolver.isNightCalm(clock: clock), reduceMotion: reduceMotion,
+            isNightCalm: HomeNightStillness.isStill(resolvedTheme: palette.resolvedTheme, clock: clock),
+            reduceMotion: reduceMotion,
             isVisible: isOnScreen && isScrolledIntoView && scenePhase == .active, isLowPower: isLowPower,
             suppressContinuous: suppressContinuousMotion
         )
@@ -105,7 +106,8 @@ public struct MascotView: View {
             } else {
                 Circle().fill(palette.elevatedSurface)
             }
-            if mood == .sleeping && policy.showsDriftDots && activeClip == nil {
+            // A hedgehog that is held still shows no dots either (`FD #32` Q18).
+            if mood == .sleeping && policy.showsDriftDots && !suppressContinuousMotion && activeClip == nil {
                 SleepingDriftDots(size: size, palette: palette, isAnimated: policy.isAnimated)
             }
         }

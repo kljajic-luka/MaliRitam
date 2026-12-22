@@ -50,7 +50,7 @@ struct HomeGreetingLifecycle: ViewModifier {
     private var isAllowed: Bool {
         let hasTimer = store.home.activeSleep != nil || store.home.activeFeed != nil
         let conditions = MascotConditions(
-            isNightCalm: palette.resolvedTheme == .night || MotionResolver.isNightCalm(clock: store.clock),
+            isNightCalm: HomeNightStillness.isStill(resolvedTheme: palette.resolvedTheme, clock: store.clock),
             reduceMotion: reduceMotion, isVisible: scenePhase == .active,
             isLowPower: ProcessInfo.processInfo.isLowPowerModeEnabled,
             suppressContinuous: hasTimer || isSheetOpen || controller.openTray != nil)

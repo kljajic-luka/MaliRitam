@@ -224,3 +224,29 @@ struct BedsidePillSummaryTests {
         #expect(BedsidePillSummary(savedEvent: Self.event(.sleep(backwards))) == .sleepEnded(durationSeconds: 0))
     }
 }
+
+@Suite("Home night stillness (FL-N1, Q18)")
+struct HomeNightStillnessTests {
+    private static let belgrade = TimeZone(identifier: "Europe/Belgrade") ?? .gmt
+
+    private static func still(_ theme: ResolvedTheme, _ iso: String) -> Bool {
+        let date = (try? Date(iso, strategy: .iso8601)) ?? .distantPast
+        return HomeNightStillness.isStill(resolvedTheme: theme, date: date, timeZone: belgrade)
+    }
+
+    @Test("The Night look is still at every hour")
+    func nightLookIsAlwaysStill() {
+        #expect(Self.still(.night, "2026-12-21T02:08:00Z"))
+        #expect(Self.still(.night, "2026-12-21T12:00:00Z"))
+    }
+
+    @Test(
+        "The Day look is still only from 21:00 up to 07:00 local",
+        arguments: [
+            ("2026-12-20T19:59:00Z", false), ("2026-12-20T20:00:00Z", true), ("2026-12-21T05:59:00Z", true),
+            ("2026-12-21T06:00:00Z", false), ("2026-12-21T12:00:00Z", false),
+        ])
+    func dayLookFollowsTheClock(iso: String, still: Bool) {
+        #expect(Self.still(.day, iso) == still)
+    }
+}

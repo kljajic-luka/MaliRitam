@@ -25,7 +25,7 @@ struct HomeQuickCaptureActions: View {
     var onDismissFeedPadHint: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.motionClock) private var clock
     @AccessibilityFocusState private var focusedPad: BedsidePad?
@@ -140,7 +140,7 @@ private struct HomeLogPadLabel: View {
     let isOpen: Bool
     let isChecked: Bool
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -177,7 +177,7 @@ private struct HomeLogPadLabel: View {
         .overlay(alignment: stacked ? .trailing : .topTrailing) {
             if opensChoices {
                 HomePadChoicesMark(
-                    isOpen: isOpen, stacked: stacked, turns: !reduceMotion && palette.resolvedTheme == .day,
+                    isOpen: isOpen, stacked: stacked, turns: !reduceMotion,
                     ink: tokens.ink)
             }
         }
@@ -215,7 +215,7 @@ private struct HomeLogPadLabel: View {
 
 /// The chevron on a pad that opens choices (`FD #32` Q6). It lies over the pad's free corner (stacked: the free end),
 /// so the label never moves or shrinks, and in the corner it stops growing before it reaches the icon.
-/// It turns down while the tray is open, at once at night and under Reduce Motion.
+/// It turns down while the tray is open, at once on the still night Home and under Reduce Motion.
 private struct HomePadChoicesMark: View {
     let isOpen: Bool
     let stacked: Bool

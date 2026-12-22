@@ -107,7 +107,7 @@ struct BedsidePadButtonStyle: ButtonStyle {
     }
 
     private struct PadBody: View {
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.prefersStillness) private var reduceMotion
         @Environment(\.motionClock) private var clock
         let configuration: Configuration
 

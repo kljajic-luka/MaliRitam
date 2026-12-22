@@ -65,7 +65,7 @@ struct HomeActiveSleepStrip: View {
             }
             LiveSleepElapsedText(
                 draft: draft, store: store, palette: palette, locale: locale,
-                textStyle: digitStyle, digits: isCentred ? 50 : nil
+                textStyle: digitStyle, digits: isCentred ? 50 : nil, onScene: true
             )
             Text("\(l10n.liveTimerSincePrefix) \(clockText)")
                 .font(.subheadline).monospacedDigit().foregroundStyle(palette.sceneLabel)

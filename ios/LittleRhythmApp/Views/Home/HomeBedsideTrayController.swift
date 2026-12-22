@@ -210,7 +210,7 @@ struct HomeBedsideTrayLifecycle: ViewModifier {
     let isCaptureSheetOpen: Bool
 
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
 
     private var motion: HomeBedsideTrayMotion { .resolve(reduceMotion: reduceMotion, clock: store.clock) }
     private var padMeanings: [BedsidePadAction] {

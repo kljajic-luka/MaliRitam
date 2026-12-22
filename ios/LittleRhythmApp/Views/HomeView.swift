@@ -1,10 +1,7 @@
 import LittleRhythmCore
 import SwiftUI
 
-@MainActor
-private enum HomeLaunchAppearanceState {
-    static var hasAnimatedFirstAppear = false
-}
+@MainActor private enum HomeLaunchAppearanceState { static var hasAnimatedFirstAppear = false }
 
 /// Build #1 Home screen (`ADR-034`, Spec §6.1): header with moon/sun override, unified Hero card + Morning Bubble,
 /// Danas 3 soft tiles, Last entries + `"Svi zapisi"`, companions, and pinned 76 pt thumb-zone pads.
@@ -21,7 +18,7 @@ public struct HomeView: View {
     let onToggleTheme: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var hasAppeared = HomeLaunchAppearanceState.hasAnimatedFirstAppear
@@ -123,6 +120,7 @@ public struct HomeView: View {
             .sheet(isPresented: $showCustomTummySheet) {
                 styledModalSheet(TummyTimeCustomLogSheet(store: store, palette: palette))
             }
+            .stillAtNight(palette: palette, clock: store.clock)
     }
 
     private func styledModalSheet<Content: View>(_ content: Content) -> some View {
@@ -195,7 +193,7 @@ public struct HomeView: View {
             isSettlingFirstLog: isPlayingFirstLogSettle, onEditActiveSleep: { onOpenCapture(.editActiveSleep) }
         )
         .homeAppearStagger(index: 0, isVisible: hasAppeared)
-        .transition(.identity)
+        .transition(.identity).animation(nil, value: isNightContentRevealed)  // The night scene never slides.
         if store.hasZajednoHomeBanner {
             ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
                 .transition(.opacity)
@@ -250,10 +248,9 @@ public struct HomeView: View {
             visibleHeight: visibleHeight, danasMaxY: danasBase, stackSpacing: NotebookSpacing.lg)
     }
 
-    /// `appear` token, no stagger at night; Reduce Motion resolves to the 0.16 s crossfade.
+    /// Still night (Q18): the link moves at once, the content fades in (0.16 s) and leaves at once. Nothing slides.
     private func toggleNightContent() {
-        let motion = MotionResolver.resolve(.appear, reduceMotion: reduceMotion, clock: store.clock)
-        withAnimation(motion.animation) { isNightContentRevealed.toggle() }
+        withAnimation(isNightContentRevealed ? nil : .easeInOut(duration: 0.16)) { isNightContentRevealed.toggle() }
     }
 
     private var pinnedLogPads: some View {
@@ -267,12 +264,13 @@ public struct HomeView: View {
 }
 
 extension HomeView {
-    /// The free height above the pads, shared around the hedgehog. Large text and the opened night need all of it.
+    /// The free height above the pads, shared around the hedgehog. Large text needs all of it.
     private func heroRoom(isBareNight: Bool) -> HomeHeroRoom {
-        guard HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize), !isNightContentRevealed, visibleHeight > 0
-        else { return HomeHeroRoom() }
+        guard HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize), visibleHeight > 0 else { return HomeHeroRoom() }
         guard isBareNight else { return .day(free: danasBase > 0 ? calmSpaceHeight : 0) }
-        return .night(free: nightLinkBase > 0 ? visibleHeight - nightLinkBase - NotebookSpacing.xs : 0)
+        let room = HomeHeroRoom.night(free: nightLinkBase > 0 ? visibleHeight - nightLinkBase - NotebookSpacing.xs : 0)
+        // Opened, the hedgehog keeps its place on the shore; only the room under it goes to the content.
+        return isNightContentRevealed ? HomeHeroRoom(above: room.above) : room
     }
 
     /// The pill rests in the calm space above the entries when there is room, else on a paper strip (`FD #32` Q3).

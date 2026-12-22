@@ -31,7 +31,8 @@
         "FirstLightShoreUITests",
         "FirstLightGreetingUITests",
         "FirstLightWidePadUITests",
-        "FirstLightActionsUITests"
+        "FirstLightActionsUITests",
+        "FirstLightStillNightUITests"
       ],
       "ax5": [
         "BedsideHomeLayoutUITests/testSerbianAX5DayScrollsWithoutClippedActions",
