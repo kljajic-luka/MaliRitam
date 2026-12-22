@@ -6,6 +6,7 @@ import SwiftUI
 /// (`FD #32`, `ADR-043`), icon above label, 8 pt gaps, 3 pt Day key edge / Night tinted rim,
 /// `"Završi san"` / `"Završi podoj"` while a timer runs, the usual bottle amount under Hranjenje when one tap
 /// saves it, hold 0.5 s or `Sve opcije` for the full sheet, Voice Control `.accessibilityInputLabels`, AX stack.
+/// A small chevron and a VoiceOver hint mark the pads whose tap opens choices instead of acting (`FD #32` Q6).
 struct HomeQuickCaptureActions: View {
     let hasActiveSleep: Bool
     var hasActiveFeed: Bool = false
@@ -71,14 +72,15 @@ struct HomeQuickCaptureActions: View {
                 kind: .feed, icon: hasActiveFeed ? "drop.halffull" : "drop.fill",
                 title: hasActiveFeed ? l10n.homeNursingPadStopAction : l10n.actionFeed,
                 caption: hasActiveFeed ? nil : formulaBottleCaption,
-                inputs: hasActiveFeed ? l10n.homePadStopNursingInputLabels : l10n.homePadFeedInputLabels),
+                inputs: hasActiveFeed ? l10n.homePadStopNursingInputLabels : l10n.homePadFeedInputLabels,
+                opensChoices: !hasActiveFeed && formulaBottleCaption == nil),
             stacked: stacked
         )
         pad(
             .diaper,
             face: PadFace(
                 kind: .diaper, icon: "leaf.fill", title: l10n.actionDiaper, caption: nil,
-                inputs: l10n.homePadDiaperInputLabels),
+                inputs: l10n.homePadDiaperInputLabels, opensChoices: true),
             stacked: stacked
         )
         pad(
@@ -100,7 +102,7 @@ struct HomeQuickCaptureActions: View {
         } label: {
             HomeLogPadLabel(
                 icon: face.icon, title: face.title, caption: face.caption, tokens: tokens, palette: palette,
-                stacked: stacked, isOpen: isOpen, isChecked: checkedPad == pad
+                stacked: stacked, opensChoices: face.opensChoices, isOpen: isOpen, isChecked: checkedPad == pad
             )
             .scaleEffect(isOpen ? press.scaleOnPress : 1).opacity(isOpen ? press.opacityOnPress : 1)
         }
@@ -108,6 +110,7 @@ struct HomeQuickCaptureActions: View {
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.5).onEnded { _ in onHoldPad(pad) })
         .accessibilityLabel(face.title)
         .accessibilityValue(face.caption ?? "")
+        .accessibilityHint(face.opensChoices && !isOpen ? l10n.homePadOpensChoicesHint : "")
         .accessibilityInputLabels(face.inputs)
         .accessibilityAction(named: Text(l10n.homePadAllOptionsAction)) { onAllOptions(pad) }
         .accessibilityFocused($focusedPad, equals: pad)
@@ -121,6 +124,8 @@ struct HomeQuickCaptureActions: View {
         let title: String
         let caption: String?
         let inputs: [String]
+        /// The tap opens the tray (or the full sheet at the largest text) and saves nothing yet.
+        var opensChoices = false
     }
 }
 
@@ -131,6 +136,7 @@ private struct HomeLogPadLabel: View {
     let tokens: NurseryPadTokens
     let palette: NurseryPalette
     let stacked: Bool
+    let opensChoices: Bool
     let isOpen: Bool
     let isChecked: Bool
 
@@ -168,6 +174,13 @@ private struct HomeLogPadLabel: View {
                 .frame(maxWidth: .infinity, minHeight: BedsideDeckMetrics.padMinHeight, maxHeight: .infinity)
             }
         }
+        .overlay(alignment: stacked ? .trailing : .topTrailing) {
+            if opensChoices {
+                HomePadChoicesMark(
+                    isOpen: isOpen, stacked: stacked, turns: !reduceMotion && palette.resolvedTheme == .day,
+                    ink: tokens.ink)
+            }
+        }
         .bedsidePadSurface(tokens: tokens, palette: palette)
         .overlay {
             if isOpen {
@@ -197,6 +210,28 @@ private struct HomeLogPadLabel: View {
     private func glyph(_ name: String) -> some View {
         Image(systemName: name).font(.title3.weight(.semibold)).symbolRenderingMode(.hierarchical)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge).foregroundStyle(tokens.ink).accessibilityHidden(true)
+    }
+}
+
+/// The chevron on a pad that opens choices (`FD #32` Q6). It lies over the pad's free corner (stacked: the free end),
+/// so the label never moves or shrinks, and in the corner it stops growing before it reaches the icon.
+/// It turns down while the tray is open, at once at night and under Reduce Motion.
+private struct HomePadChoicesMark: View {
+    let isOpen: Bool
+    let stacked: Bool
+    let turns: Bool
+    let ink: Color
+
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        Image(systemName: "chevron.up").font((stacked ? Font.body : .caption2).weight(.bold))
+            .dynamicTypeSize(...(stacked ? DynamicTypeSize.xxxLarge : .xLarge))
+            .foregroundStyle(ink.opacity(contrast == .increased ? 1 : 0.8))
+            .rotationEffect(.degrees(isOpen ? 180 : 0))
+            .transaction { if !turns { $0.animation = nil } }
+            .padding(stacked ? .trailing : [.top, .trailing], stacked ? NotebookSpacing.sm : 10)
+            .accessibilityHidden(true)
     }
 }
 
