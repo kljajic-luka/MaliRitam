@@ -91,7 +91,7 @@ struct PremiumPolishSession2Tests {
         #expect(facts.diaperCount == 1)
         #expect(facts.sleepSeconds == 5400)
         #expect(facts.careCount == 0)
-        #expect(facts.formattedSummary(locale: AppLocale.srLatn) == "2 podoja · 1 pelena · 1 h 30 min sna")
+        #expect(facts.formattedSummary(locale: AppLocale.srLatn) == "2 hranjenja · 1 pelena · 1 h 30 min sna")
         #expect(facts.formattedSummary(locale: AppLocale.en) == "2 feeds · 1 diaper · 1 h 30 min sleep")
 
         let emptyFacts = HistoryDayFacts.compute(events: [deletedFeed], careEntries: [])

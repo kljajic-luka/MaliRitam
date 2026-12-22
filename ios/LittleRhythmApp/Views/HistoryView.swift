@@ -17,6 +17,8 @@ public struct HistoryView: View {
     @State private var editingEvent: BabyEvent?
     @State private var editingCareEntry: CareEntry?
     @State private var showCareManagementFallback = false
+    @State var shownDay = HistoryShownDay()
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
     public init(
         store: AppStore,
@@ -32,8 +34,10 @@ public struct HistoryView: View {
         self.onToggleTheme = onToggleTheme
     }
 
-    private var l10n: L10n { store.l10n }
-    private var locale: AppLocale { store.preferences.preferredLocale }
+    var l10n: L10n { store.l10n }
+    var locale: AppLocale { store.preferences.preferredLocale }
+    var now: Date { store.currentNow }
+    var timeZone: TimeZone { store.currentTimeZone }
     private var resolvedSelect: ResolvedMotion {
         MotionResolver.resolve(.select, reduceMotion: reduceMotion, clock: clock)
     }
@@ -53,8 +57,6 @@ public struct HistoryView: View {
     }
 
     private var timelineList: some View {
-        let now = store.currentNow
-        let timeZone = store.currentTimeZone
         let archivedCareIds = Set(store.archivedCareItems.map(\.id))
         let sections = HistoryTimelineBuilder.buildDaySections(
             filter: store.historyFilter,
@@ -67,40 +69,23 @@ public struct HistoryView: View {
             section.isEmptyDay ? ["empty-\(section.dateKey)"] : section.items.map(\.id)
         }
         let totalEntryCount = store.history.count + store.careEntries.filter { !$0.isDeleted }.count
+        let showsMap = pinsHeader && store.historyFilter != .care && !sections.isEmpty
 
-        return List {
-            VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                RitamTabHeader(
-                    title: l10n.tabHistory,
-                    l10n: l10n,
-                    palette: palette,
-                    onToggleTheme: onToggleTheme,
-                    onOpenUtility: onOpenUtility
-                )
-                if let nickname = store.preferences.optionalBabyNickname, !nickname.isEmpty {
-                    Text(nickname)
-                        .font(.subheadline)
-                        .foregroundStyle(palette.secondaryText)
-                }
+        let list = List {
+            if !pinsHeader {
+                titleBlock.plainRow(rowInsets(top: NotebookSpacing.xs, bottom: NotebookSpacing.xxs))
+                HistoryFilterBar(selectedFilter: $store.historyFilter, l10n: l10n, palette: palette)
+                    .plainRow(EdgeInsets())
             }
-            .listRowInsets(rowInsets(top: NotebookSpacing.xs, bottom: NotebookSpacing.xxs))
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
-
-            HistoryFilterBar(selectedFilter: $store.historyFilter, l10n: l10n, palette: palette)
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
-
             HistoryCareManagementRow(
                 title: l10n.careSectionTitle,
                 actionLabel: l10n.historyManageCareAction,
                 palette: palette,
                 action: openCareManagement
             )
-            .listRowInsets(rowInsets(top: NotebookSpacing.sm, bottom: NotebookSpacing.sm))
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
+            .showsDayAtTop(nil, in: shownDay)
+            .plainRow(rowInsets(top: NotebookSpacing.sm, bottom: NotebookSpacing.sm))
+            .id(Self.topRowId)
 
             if sections.isEmpty {
                 HistoryEmptyStateContent(
@@ -111,45 +96,45 @@ public struct HistoryView: View {
                     onOpenCareManagement: openCareManagement,
                     onShowAll: { withAnimation(resolvedSelect.animation) { store.historyFilter = .all } }
                 )
-                .listRowInsets(rowInsets(top: NotebookSpacing.xs, bottom: NotebookSpacing.md))
-                .listRowSeparator(.hidden)
-                .listRowBackground(Color.clear)
+                .plainRow(rowInsets(top: NotebookSpacing.xs, bottom: NotebookSpacing.md))
             } else {
                 ForEach(sections) { section in
-                    daySection(section: section, archivedCareIds: archivedCareIds, now: now, timeZone: timeZone)
+                    if showsMap {
+                        mappedDay(section, isNewest: section.id == sections.first?.id, archivedCareIds: archivedCareIds)
+                    } else {
+                        daySection(section, archivedCareIds: archivedCareIds)
+                    }
+                }
+                if showsMap, sections.count > 1 {
+                    // Room for the oldest day to reach the top of the list, where the map picks it up.
+                    Color.clear.frame(height: 220).plainRow(EdgeInsets()).accessibilityHidden(true)
                 }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color.clear)
+        .onGlobalFrame { shownDay.listTop = $0.minY }
         .motion(.appear, value: itemIds)
+
+        return ScrollViewReader { proxy in
+            VStack(spacing: 0) {
+                if pinsHeader { pinnedHeader(sections: sections, showsMap: showsMap, list: proxy) }
+                list
+            }
+        }
     }
 
-    private func daySection(
-        section: HistoryDaySection,
-        archivedCareIds: Set<UUID>,
-        now: Date,
-        timeZone: TimeZone
-    ) -> some View {
+    func dayTitle(_ section: HistoryDaySection) -> String {
+        SerbianFormatter.formatDayHeading(for: section.dateKey, now: now, timeZone: timeZone, locale: locale)
+    }
+
+    private func daySection(_ section: HistoryDaySection, archivedCareIds: Set<UUID>) -> some View {
         Section {
-            if section.isEmptyDay {
-                HistoryEmptyDayRow(l10n: l10n, palette: palette)
-                    .listRowInsets(rowInsets(top: 0, bottom: NotebookSpacing.sm))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    .accessibilityIdentifier("zapisi.emptyDay.\(section.dateKey)")
-            } else {
-                daySectionRows(section: section, archivedCareIds: archivedCareIds, now: now, timeZone: timeZone)
-            }
+            dayRows(section, archivedCareIds: archivedCareIds)
         } header: {
             HistoryDayStickyHeader(
-                title: SerbianFormatter.formatDayHeading(
-                    for: section.dateKey,
-                    now: now,
-                    timeZone: timeZone,
-                    locale: locale
-                ),
+                title: dayTitle(section),
                 factsSummary: section.facts.formattedSummary(locale: locale),
                 palette: palette
             )
@@ -158,59 +143,51 @@ public struct HistoryView: View {
         .textCase(nil)
     }
 
-    private func daySectionRows(
-        section: HistoryDaySection,
-        archivedCareIds: Set<UUID>,
-        now: Date,
-        timeZone: TimeZone
-    ) -> some View {
+    @ViewBuilder
+    func dayRows(_ section: HistoryDaySection, isNewest: Bool = false, archivedCareIds: Set<UUID>) -> some View {
         let firstId = section.items.first?.id
         let lastId = section.items.last?.id
-        return ForEach(section.items) { item in
+        let dateKey = isNewest ? nil : section.dateKey
+        if section.isEmptyDay {
+            HistoryEmptyDayRow(l10n: l10n, palette: palette)
+                .showsDayAtTop(dateKey, in: shownDay)
+                .plainRow(rowInsets(top: 0, bottom: NotebookSpacing.sm))
+                .accessibilityIdentifier("zapisi.emptyDay.\(section.dateKey)")
+        }
+        ForEach(section.items) { item in
             let position = HistoryRowPosition.resolve(isFirst: item.id == firstId, isLast: item.id == lastId)
-            ledgerRowContainer(
-                item: item,
-                position: position,
-                archivedCareIds: archivedCareIds,
-                now: now,
-                timeZone: timeZone
-            )
-            .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
-            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                Button(role: .destructive) {
-                    deleteImmediatelyWithUndo(item)
-                } label: {
-                    Label(l10n.deleteAction, systemImage: "trash")
+            ledgerRowContainer(item: item, position: position, archivedCareIds: archivedCareIds)
+                .showsDayAtTop(dateKey, in: shownDay)
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button(role: .destructive) {
+                        deleteImmediatelyWithUndo(item)
+                    } label: {
+                        Label(l10n.deleteAction, systemImage: "trash")
+                    }
+                    .tint(palette.warningAccent)
+                    Button {
+                        openEditor(for: item)
+                    } label: {
+                        Label(l10n.editAction, systemImage: "pencil")
+                    }
+                    .tint(palette.accent)
                 }
-                .tint(palette.warningAccent)
-                Button {
-                    openEditor(for: item)
-                } label: {
-                    Label(l10n.editAction, systemImage: "pencil")
-                }
-                .tint(palette.accent)
-            }
-            .listRowInsets(
-                rowInsets(top: 0, bottom: position == .last || position == .single ? NotebookSpacing.sm : 0)
-            )
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
+                .plainRow(rowInsets(top: 0, bottom: position == .last || position == .single ? NotebookSpacing.sm : 0))
         }
     }
 
     private func ledgerRowContainer(
         item: HistoryTimelineItem,
         position: HistoryRowPosition,
-        archivedCareIds: Set<UUID>,
-        now: Date,
-        timeZone: TimeZone
+        archivedCareIds: Set<UUID>
     ) -> some View {
         let shape = UnevenRoundedRectangle(cornerRadii: position.cornerRadii, style: .continuous)
         return VStack(spacing: 0) {
             if position.showsTopDivider {
                 NotebookHairlineDivider(palette: palette)
             }
-            timelineItemRow(item: item, archivedCareIds: archivedCareIds, now: now, timeZone: timeZone)
+            timelineItemRow(item: item, archivedCareIds: archivedCareIds)
         }
         .background(shape.fill(palette.surface))
         .overlay(shape.strokeBorder(palette.border, lineWidth: 1).padding(position.borderPadding))
@@ -218,12 +195,7 @@ public struct HistoryView: View {
     }
 
     @ViewBuilder
-    private func timelineItemRow(
-        item: HistoryTimelineItem,
-        archivedCareIds: Set<UUID>,
-        now: Date,
-        timeZone: TimeZone
-    ) -> some View {
+    private func timelineItemRow(item: HistoryTimelineItem, archivedCareIds: Set<UUID>) -> some View {
         let resumable = store.resumableTimers
         switch item {
         case .event(let event):
@@ -260,7 +232,7 @@ public struct HistoryView: View {
 }
 
 extension HistoryView {
-    private func rowInsets(top: CGFloat, bottom: CGFloat) -> EdgeInsets {
+    func rowInsets(top: CGFloat, bottom: CGFloat) -> EdgeInsets {
         let inset = NotebookSpacing.screenInset
         return EdgeInsets(top: top, leading: inset, bottom: bottom, trailing: inset)
     }
