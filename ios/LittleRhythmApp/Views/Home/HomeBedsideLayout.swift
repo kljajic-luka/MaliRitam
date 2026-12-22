@@ -5,9 +5,13 @@ import SwiftUI
 /// `Prikaži sve` reveals Danas, the entries and the companions; `Sakrij` hides them again. Screen state only.
 struct HomeNightShowAllLink: View {
     let isRevealed: Bool
+    /// The night pill rests where the link stands, so the link steps back while the pill is up.
+    var isUnderPill = false
     let l10n: L10n
     let palette: NurseryPalette
     let onToggle: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Button(action: onToggle) {
@@ -27,6 +31,9 @@ struct HomeNightShowAllLink: View {
         .buttonStyle(.plain)
         .accessibilityValue(l10n.homeNightLinkValue(isRevealed: isRevealed))
         .accessibilityIdentifier("home.night.showAll")
+        .opacity(isUnderPill ? 0 : 1).disabled(isUnderPill).accessibilityHidden(isUnderPill)
+        .animation(.easeOut(duration: 0.16), value: isUnderPill)
+        .frame(maxWidth: .infinity, alignment: HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize) ? .center : .leading)
     }
 }
 
@@ -96,6 +103,12 @@ struct HomePillPaperBacking: ViewModifier {
 }
 
 extension View {
+    /// Reports the lower edge in the scrolling content of Home.
+    func homeContentMaxY(_ action: @escaping (CGFloat) -> Void) -> some View {
+        onGeometryChange(
+            for: CGFloat.self, of: { $0.frame(in: .named(HomeBedsideCalmSpace.contentSpace)).maxY }, action: action)
+    }
+
     /// Reports where the entries start: `x` in the scrolling content, `y` in the visible area; `nil` when gone.
     func homeEntriesTop(_ action: @escaping (CGPoint?) -> Void) -> some View {
         onGeometryChange(for: CGPoint.self) { proxy in
@@ -187,9 +200,12 @@ extension HomeView {
             SerbianFormatter.formatWorldDayLabel(birthDateIso: $0, now: now, timeZone: timeZone, locale: locale)
         }
     }
+}
 
+extension AppStore {
+    /// The entry behind the live pill, if it was just saved.
     var recentlyCreatedEvent: BabyEvent? {
-        if case .created(let event) = store.undoBanner { return event }
+        if case .created(let event) = undoBanner { return event }
         return nil
     }
 }
@@ -204,7 +220,8 @@ private struct HomeAppearStaggerModifier: ViewModifier {
         let resolved = MotionResolver.resolve(.appear, reduceMotion: reduceMotion, clock: clock)
         let delay = resolved.staggerDelay(forIndex: index)
         let animation = resolved.animation.map { delay > 0 ? $0.delay(delay) : $0 }
-        content.opacity(isVisible ? 1 : 0).offset(y: isVisible || reduceMotion ? 0 : 10)
+        // The first block stands on the painted shore, so it only fades in and the painting stays still.
+        content.opacity(isVisible ? 1 : 0).offset(y: isVisible || reduceMotion || index == 0 ? 0 : 10)
             .animation(animation, value: isVisible)
     }
 }

@@ -15,6 +15,7 @@ struct HomeLiveTimerSurface: View {
     let now: Date
     let timeZone: TimeZone
     let locale: AppLocale
+    var room = HomeHeroRoom()
     let onOpenEditActiveSleep: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -33,15 +34,22 @@ struct HomeLiveTimerSurface: View {
 
         if !slots.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
+                if let sleep = store.home.activeSleep, let feed = store.home.activeFeed, standsSideBySide {
+                    HomeOpenTimerPair(
+                        sleep: sleep, feed: feed, store: store, palette: palette, timeZone: timeZone, locale: locale
+                    ) { activeMenu = $0 }
+                }
                 ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
-                    if index > 0 {
+                    if index > 0, !standsSideBySide {
                         NotebookHairlineDivider(palette: palette)
                             .padding(.vertical, isCompactDual ? NotebookSpacing.xs : NotebookSpacing.md)
                     }
                     timerRow(for: slot, isCompactDual: isCompactDual, useNightTonal: useNightTonal)
                 }
                 if HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize) {
-                    sceneryHedgehog(slots: slots).frame(maxWidth: .infinity).padding(.top, NotebookSpacing.md)
+                    sceneryHedgehog(slots: slots).frame(maxWidth: .infinity)
+                        .padding(.top, NotebookSpacing.md + room.above).padding(.bottom, room.below)
+                        .endsHomeShoreWords(at: .top)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -63,6 +71,9 @@ struct HomeLiveTimerSurface: View {
         }
     }
 
+    /// Two readouts share one line at the standard sizes. Larger text needs the full width for each timer.
+    private var standsSideBySide: Bool { !dynamicTypeSize.isAccessibilitySize }
+
     /// Scenery only: the pose never says that a sleep is logged, the running timer does (`FD #32` FL-D3).
     private func sceneryHedgehog(slots: [HomeLiveTimerSlot]) -> some View {
         let sleepDraft = slots.first?.kind == .sleep ? store.home.activeSleep : nil
@@ -82,13 +93,15 @@ struct HomeLiveTimerSurface: View {
 
     @ViewBuilder
     private func timerRow(for slot: HomeLiveTimerSlot, isCompactDual: Bool, useNightTonal: Bool) -> some View {
+        let isCentred = !isCompactDual && HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize)
+        let showsReadout = !isCompactDual || !standsSideBySide
         switch slot.kind {
         case .sleep:
             if let sleepDraft = store.home.activeSleep {
                 HomeActiveSleepStrip(
                     draft: sleepDraft, store: store, palette: palette, now: now, timeZone: timeZone,
                     locale: locale, isPrimary: slot.isPrimary, isCompactDual: isCompactDual,
-                    useNightTonal: useNightTonal,
+                    isCentred: isCentred, showsReadout: showsReadout, useNightTonal: useNightTonal,
                     onOpenMore: { activeMenu = .sleep }, onOpenEditActiveSleep: onOpenEditActiveSleep
                 )
             }
@@ -97,7 +110,7 @@ struct HomeLiveTimerSurface: View {
                 HomeActiveFeedStrip(
                     draft: feedDraft, store: store, palette: palette, now: now, timeZone: timeZone,
                     locale: locale, isPrimary: slot.isPrimary, isCompactDual: isCompactDual,
-                    useNightTonal: useNightTonal,
+                    isCentred: isCentred, showsReadout: showsReadout, useNightTonal: useNightTonal,
                     onOpenMore: { activeMenu = .feed }
                 )
             }

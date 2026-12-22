@@ -11,6 +11,10 @@ struct HomeActiveFeedStrip: View {
     let locale: AppLocale
     let isPrimary: Bool
     let isCompactDual: Bool
+    /// One timer stands centred and large on the shore.
+    let isCentred: Bool
+    /// Two timers show their readouts in `HomeOpenTimerPair`; only the side switch and the notices stay here.
+    var showsReadout = true
     let useNightTonal: Bool
     let onOpenMore: () -> Void
 
@@ -25,7 +29,7 @@ struct HomeActiveFeedStrip: View {
         let isResumed = resumedMeta != nil
 
         VStack(alignment: .leading, spacing: isCompactDual ? NotebookSpacing.xs : NotebookSpacing.sm) {
-            heroHeaderRow(startedClock: startedClock)
+            if showsReadout { heroHeaderRow(startedClock: startedClock) }
 
             sideSegmentedToggle
 
@@ -59,19 +63,21 @@ struct HomeActiveFeedStrip: View {
             draft.isPaused
             ? "\(l10n.liveTimerNursingTitle) · \(l10n.feedPausedBadge)"
             : l10n.liveTimerNursingTitle
-        let readout = VStack(alignment: .leading, spacing: isCompactDual ? 2 : NotebookSpacing.xxs) {
+        let edge: HorizontalAlignment = isCentred ? .center : .leading
+        let readout = VStack(alignment: edge, spacing: isCompactDual ? 2 : NotebookSpacing.xxs) {
             HStack(spacing: NotebookSpacing.xs) {
                 Circle().fill(palette.tintFeedInk).frame(width: 7, height: 7).accessibilityHidden(true)
-                Text(title).titleRounded(.subheadline, weight: .semibold).foregroundStyle(palette.secondaryText)
+                Text(title).titleRounded(.subheadline, weight: .semibold).foregroundStyle(palette.sceneLabel)
                     .fixedSize(horizontal: false, vertical: true)
             }
             LiveFeedActiveSideElapsedText(
                 draft: draft, store: store, palette: palette, locale: locale,
-                textStyle: digitStyle
+                textStyle: digitStyle, digits: isCentred ? 50 : nil
             )
             LiveFeedTrailingMetaText(draft: draft, store: store, palette: palette, startedClock: startedClock)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(isCentred ? .center : .leading)
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: edge, vertical: .center))
 
         if isCompactDual {
             HStack(alignment: .top, spacing: NotebookSpacing.xs) {

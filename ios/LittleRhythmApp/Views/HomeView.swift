@@ -31,7 +31,10 @@ public struct HomeView: View {
     /// Screen state only: resets when the tab leaves Home, on background, and when night ends.
     @State private var isNightContentRevealed = false
     @State private var visibleHeight: CGFloat = 0
-    @State private var danasMaxY: CGFloat = 0
+    /// Lower edges of the totals (Day) and of the night link as if the hedgehog had no extra room, so the room that is
+    /// computed from them never chases itself.
+    @State private var danasBase: CGFloat = 0
+    @State private var nightLinkBase: CGFloat = 0
     /// Top of the entries: `x` in the scrolling content, `y` in the visible area.
     @State private var entriesTop: CGPoint?
     @State private var headerMaxY: CGFloat = 0
@@ -138,6 +141,7 @@ public struct HomeView: View {
                         onOpenUtility(.historyImport)
                     }
                     .homeAppearStagger(index: 0, isVisible: hasAppeared)
+                    .transition(.identity)  // One hedgehog on the shore, never two.
                 } else {
                     populatedHomeContent(
                         summary: summary, morningSummary: morningSummary, isBareNight: isBareNight,
@@ -148,6 +152,7 @@ public struct HomeView: View {
             .motion(.select, value: store.hasZajednoHomeBanner)
             .padding(.horizontal, NotebookSpacing.screenInset)
             .padding(.top, NotebookSpacing.xs).padding(.bottom, NotebookSpacing.lg)
+            .homeShoreBackground(palette: palette)
             .coordinateSpace(name: HomeBedsideCalmSpace.contentSpace)
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
@@ -159,7 +164,7 @@ public struct HomeView: View {
             if !bare { isNightContentRevealed = false }
         }
         .ritamCanvasBackground(palette: palette)
-        .preference(key: HomePillRestKey.self, value: pillRest)
+        .preference(key: HomePillRestKey.self, value: pillRest(room: heroRoom(isBareNight: isBareNight)))
         .overlay {
             HomeBedsideTrayScrim(controller: padController, palette: palette) {
                 padController.close(.resolve(reduceMotion: reduceMotion, clock: store.clock))
@@ -174,10 +179,13 @@ public struct HomeView: View {
         now: Date, timeZone: TimeZone
     ) -> some View {
         let locale = store.preferences.preferredLocale
-        heroSection(
-            summary: summary, morningSummary: morningSummary, now: now, timeZone: timeZone, locale: locale
+        let room = heroRoom(isBareNight: isBareNight)
+        HomeHeroSection(
+            store: store, palette: palette, summary: summary, morningSummary: morningSummary, room: room, now: now,
+            isSettlingFirstLog: isPlayingFirstLogSettle, onEditActiveSleep: { onOpenCapture(.editActiveSleep) }
         )
         .homeAppearStagger(index: 0, isVisible: hasAppeared)
+        .transition(.identity)
         if store.hasZajednoHomeBanner {
             ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
                 .transition(.opacity)
@@ -190,22 +198,21 @@ public struct HomeView: View {
         }
         if isBareNight {
             HomeNightShowAllLink(
-                isRevealed: isNightContentRevealed, l10n: l10n, palette: palette, onToggle: toggleNightContent)
+                isRevealed: isNightContentRevealed, isUnderPill: room.below > 0 && store.undoBanner != nil,
+                l10n: l10n, palette: palette, onToggle: toggleNightContent
+            )
+            .homeContentMaxY { nightLinkBase = $0 - room.total }
         }
         if !isBareNight || isNightContentRevealed {
             HomeDanasBlock(summary: summary, l10n: l10n, palette: palette)
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.frame(in: .named(HomeBedsideCalmSpace.contentSpace)).maxY
-                } action: {
-                    danasMaxY = $0
-                }
                 .homeAppearStagger(index: 1, isVisible: hasAppeared)
+                .homeContentMaxY { danasBase = $0 - room.total }
                 .transition(.opacity)
             HomeRecentEntriesSection(
                 store: store, palette: palette, now: now, timeZone: timeZone, locale: locale
             )
             .homeEntriesTop { entriesTop = $0 }
-            .padding(.top, usesCalmSpace(isBareNight: isBareNight) ? calmSpaceHeight : 0)
+            .padding(.top, usesCalmSpace(isBareNight: isBareNight) ? calmSpaceHeight - room.total : 0)
             .homeAppearStagger(index: 2, isVisible: hasAppeared)
             .transition(.opacity)
             WeeklyChangeHomeSlot(store: store, palette: palette, now: now, timeZone: timeZone)
@@ -230,36 +237,13 @@ public struct HomeView: View {
 
     private var calmSpaceHeight: CGFloat {
         HomeBedsideCalmSpace.height(
-            visibleHeight: visibleHeight, danasMaxY: danasMaxY, stackSpacing: NotebookSpacing.lg)
+            visibleHeight: visibleHeight, danasMaxY: danasBase, stackSpacing: NotebookSpacing.lg)
     }
 
     /// `appear` token, no stagger at night; Reduce Motion resolves to the 0.16 s crossfade.
     private func toggleNightContent() {
         let motion = MotionResolver.resolve(.appear, reduceMotion: reduceMotion, clock: store.clock)
         withAnimation(motion.animation) { isNightContentRevealed.toggle() }
-    }
-
-    @ViewBuilder
-    private func heroSection(
-        summary: HomeDanasSummary, morningSummary: MorningSummary?,
-        now: Date, timeZone: TimeZone, locale: AppLocale
-    ) -> some View {
-        if hasActiveTimer {
-            HomeLiveTimerSurface(store: store, palette: palette, now: now, timeZone: timeZone, locale: locale) {
-                onOpenCapture(.editActiveSleep)
-            }
-        } else {
-            VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
-                HomeOpenHero(
-                    summary: summary, volumeUnit: store.babyProfile.volumeUnit, timeZone: timeZone,
-                    l10n: l10n, palette: palette, isSettlingFirstLog: isPlayingFirstLogSettle,
-                    recentCommit: recentlyCreatedEvent
-                )
-                if let morningSummary {
-                    HomeMorningBubble(summary: morningSummary, locale: locale, palette: palette)
-                }
-            }
-        }
     }
 
     private var pinnedLogPads: some View {
@@ -273,11 +257,19 @@ public struct HomeView: View {
 }
 
 extension HomeView {
+    /// The free height above the pads, shared around the hedgehog. Large text and the opened night need all of it.
+    private func heroRoom(isBareNight: Bool) -> HomeHeroRoom {
+        guard HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize), !isNightContentRevealed, visibleHeight > 0
+        else { return HomeHeroRoom() }
+        guard isBareNight else { return .day(free: danasBase > 0 ? calmSpaceHeight : 0) }
+        return .night(free: nightLinkBase > 0 ? visibleHeight - nightLinkBase - NotebookSpacing.xs : 0)
+    }
+
     /// The pill rests in the calm space above the entries when there is room, else on a paper strip (`FD #32` Q3).
-    private var pillRest: HomePillRest {
-        guard let entriesTop, danasMaxY > 0 else { return .unmanaged }
+    private func pillRest(room: HomeHeroRoom) -> HomePillRest {
+        guard let entriesTop, danasBase > 0 else { return .unmanaged }
         return HomePillRoom.rest(
-            gap: entriesTop.x - danasMaxY, entriesTop: entriesTop.y, visibleHeight: visibleHeight)
+            gap: entriesTop.x - danasBase - room.total, entriesTop: entriesTop.y, visibleHeight: visibleHeight)
     }
 
     /// The language button lives on the empty Home only; Settings keeps the switch afterwards.
@@ -293,10 +285,6 @@ extension HomeView {
             l10n: l10n, palette: palette,
             onToggleTheme: onToggleTheme, onOpenUtility: onOpenUtility
         )
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.frame(in: .named(HomeBedsideCalmSpace.contentSpace)).maxY
-        } action: {
-            headerMaxY = $0
-        }
+        .homeContentMaxY { headerMaxY = $0 }
     }
 }

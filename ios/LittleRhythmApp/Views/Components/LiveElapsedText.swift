@@ -9,6 +9,8 @@ struct LiveSleepElapsedText: View {
     let palette: NurseryPalette
     let locale: AppLocale
     var textStyle: Font.TextStyle = .title2
+    /// A larger size for the open scene in place of `textStyle`.
+    var digits: CGFloat?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1.0)) { context in
@@ -17,10 +19,10 @@ struct LiveSleepElapsedText: View {
             let spokenDuration = SerbianFormatter.formatDuration(seconds: elapsed, locale: locale)
 
             Text(elapsedText)
-                .heroNumber(textStyle, weight: .bold)
+                .modifier(HomeSceneDigits(size: digits, style: textStyle))
                 .foregroundStyle(palette.primaryText)
                 .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .fixedSize(horizontal: digits == nil, vertical: false)
                 .layoutPriority(1)
                 .contentTransition(.identity)
                 .accessibilityValue(spokenDuration)
@@ -40,6 +42,8 @@ struct LiveFeedActiveSideElapsedText: View {
     let palette: NurseryPalette
     let locale: AppLocale
     var textStyle: Font.TextStyle = .largeTitle
+    /// A larger size for the open scene in place of `textStyle`.
+    var digits: CGFloat?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: draft.isPaused ? 60.0 : 1.0)) { context in
@@ -49,10 +53,10 @@ struct LiveFeedActiveSideElapsedText: View {
             let spokenActive = SerbianFormatter.formatDuration(seconds: TimeInterval(activeSeconds), locale: locale)
 
             Text(activeClockText)
-                .heroNumber(textStyle, weight: .bold)
+                .modifier(HomeSceneDigits(size: digits, style: textStyle))
                 .foregroundStyle(palette.primaryText)
                 .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .fixedSize(horizontal: digits == nil, vertical: false)
                 .layoutPriority(1)
                 .contentTransition(.identity)
                 .accessibilityValue(spokenActive)
@@ -78,7 +82,7 @@ struct LiveFeedTrailingMetaText: View {
             )
             .font(.subheadline)
             .monospacedDigit()
-            .foregroundStyle(palette.secondaryText)
+            .foregroundStyle(palette.sceneLabel)
             .fixedSize(horizontal: false, vertical: true)
             .contentTransition(.identity)
         }

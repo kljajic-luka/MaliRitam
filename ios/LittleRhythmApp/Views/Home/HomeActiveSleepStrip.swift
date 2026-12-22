@@ -11,6 +11,10 @@ struct HomeActiveSleepStrip: View {
     let locale: AppLocale
     let isPrimary: Bool
     let isCompactDual: Bool
+    /// One timer stands centred and large on the shore.
+    let isCentred: Bool
+    /// Two timers show their readouts in `HomeOpenTimerPair`; only the side switch and the notices stay here.
+    var showsReadout = true
     let useNightTonal: Bool
     let onOpenMore: () -> Void
     let onOpenEditActiveSleep: () -> Void
@@ -24,13 +28,15 @@ struct HomeActiveSleepStrip: View {
         let isResumed = resumedMeta != nil
 
         VStack(alignment: .leading, spacing: isCompactDual ? NotebookSpacing.xs : NotebookSpacing.sm) {
-            heroHeaderRow(clockText: clockText)
+            if showsReadout { heroHeaderRow(clockText: clockText) }
 
-            if let resumedMeta, resumedMeta.gapSeconds >= 60 {
-                ResumedTimerGapToggleChip(meta: resumedMeta, kind: .sleep, store: store, palette: palette)
+            Group {
+                if let resumedMeta, resumedMeta.gapSeconds >= 60 {
+                    ResumedTimerGapToggleChip(meta: resumedMeta, kind: .sleep, store: store, palette: palette)
+                }
+                noticeSection(monotonic: monotonic)
             }
-
-            noticeSection(monotonic: monotonic)
+            .padding(.vertical, showsReadout ? 0 : NotebookSpacing.xs)
 
             // With two timers the pads alone stop them and `•••` sits beside the readout (`FD #32` Q4).
             if !isCompactDual { actionRow }
@@ -57,21 +63,23 @@ struct HomeActiveSleepStrip: View {
     private func heroHeaderRow(clockText: String) -> some View {
         let density: HomeLiveTimerDensity = isCompactDual ? .compactDual : .standard
         let digitStyle = HomeLiveTimerOrdering.digitScale(isPrimary: isPrimary, density: density).textStyle
-        let readout = VStack(alignment: .leading, spacing: isCompactDual ? 2 : NotebookSpacing.xxs) {
+        let edge: HorizontalAlignment = isCentred ? .center : .leading
+        let readout = VStack(alignment: edge, spacing: isCompactDual ? 2 : NotebookSpacing.xxs) {
             HStack(spacing: NotebookSpacing.xs) {
                 Circle().fill(palette.tintSleepInk).frame(width: 7, height: 7).accessibilityHidden(true)
                 Text(sleepTitleText)
-                    .titleRounded(.subheadline, weight: .semibold).foregroundStyle(palette.secondaryText)
+                    .titleRounded(.subheadline, weight: .semibold).foregroundStyle(palette.sceneLabel)
                     .fixedSize(horizontal: false, vertical: true)
             }
             LiveSleepElapsedText(
                 draft: draft, store: store, palette: palette, locale: locale,
-                textStyle: digitStyle
+                textStyle: digitStyle, digits: isCentred ? 50 : nil
             )
             Text("\(l10n.liveTimerSincePrefix) \(clockText)")
-                .font(.subheadline).monospacedDigit().foregroundStyle(palette.secondaryText)
+                .font(.subheadline).monospacedDigit().foregroundStyle(palette.sceneLabel)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(isCentred ? .center : .leading)
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: edge, vertical: .center))
 
         if isCompactDual {
             HStack(alignment: .top, spacing: NotebookSpacing.xs) {

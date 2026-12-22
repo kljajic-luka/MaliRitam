@@ -13,6 +13,7 @@
         "Views/Components/UndoBannerView.swift",
         "Views/Components/AccessibilityPillFit.swift",
         "Views/Components/LiveElapsedText.swift",
+        "Views/Components/ShorePainting.swift",
         "Design/L10n+BedsidePill.swift",
         "Design/L10n+HomeRedesign.swift"
       ],
@@ -27,6 +28,7 @@
         "BedsidePadsTrayUITests",
         "BedsideMomentPillUITests",
         "FirstLightOpenHomeUITests",
+        "FirstLightShoreUITests",
         "FirstLightWidePadUITests"
       ],
       "ax5": [
@@ -34,6 +36,7 @@
         "BedsideHomeLayoutUITests/testSerbianAX5NightLinkKeepsTargetAndReveals",
         "BedsidePadsTrayUITests/testAX5StackedTrayFitsAboveThePadsOrOpensTheSheet",
         "BedsideMomentPillUITests/testAX5PillStacksAboveThePads",
+        "FirstLightShoreUITests/testLargestTextKeepsPlainPaper",
         "FirstLightWidePadUITests/testAccessibilitySizesStackThePadsAtFullWidth"
       ]
     },
