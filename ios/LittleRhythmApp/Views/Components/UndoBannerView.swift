@@ -14,7 +14,7 @@ struct UndoToastHost: View {
     /// Opens what the pill names. Called only while the store still shows that same result.
     var onEdit: (UndoBannerState) -> Void = { _ in }
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.motionClock) private var clock
 
@@ -224,7 +224,7 @@ struct UndoBannerView: View {
     let onUndo: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
 
     private var showsCoalescedCount: Bool { coalescedCount > 1 && undoBanner.allowsCoalescedCount }
 

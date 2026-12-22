@@ -9,7 +9,7 @@ public struct PressableButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View { ButtonBody(configuration: configuration) }
 
     private struct ButtonBody: View {
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.prefersStillness) private var reduceMotion
         @Environment(\.motionClock) private var clock
         let configuration: Configuration
         var body: some View {
@@ -82,7 +82,7 @@ public struct NurseryPrimaryButtonStyle: ButtonStyle {
     }
 
     private struct ButtonBody: View {
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.prefersStillness) private var reduceMotion
         @Environment(\.motionClock) private var clock
         let configuration: Configuration
         let backgroundColor: Color
@@ -143,7 +143,7 @@ public struct NotebookSecondaryActionRowStyle: ButtonStyle {
     }
 
     private struct ButtonBody: View {
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.prefersStillness) private var reduceMotion
         @Environment(\.motionClock) private var clock
         let configuration: Configuration
         let palette: NurseryPalette
@@ -192,7 +192,7 @@ public struct NurseryChipButtonStyle: ButtonStyle {
     }
 
     private struct ChipBody: View {
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.prefersStillness) private var reduceMotion
         @Environment(\.motionClock) private var clock
         let configuration: Configuration
         let palette: NurseryPalette

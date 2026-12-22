@@ -122,4 +122,7 @@ extension View {
 extension NurseryPalette {
     /// Small labels on the painting: stronger than on paper, so they stay readable over the hills and the blossoms.
     var sceneLabel: Color { primaryText.opacity(resolvedTheme == .day ? 0.94 : 0.88) }
+
+    /// The large digits on the painting. At night they are a warm cream (`FD #32` Q8), in every contrast setting.
+    var sceneDigits: Color { resolvedTheme == .night ? Color(hex: 0xEFDDC8) : primaryText }
 }

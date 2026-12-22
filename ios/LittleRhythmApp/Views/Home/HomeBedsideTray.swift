@@ -13,7 +13,7 @@ struct HomeBedsidePadDock: View {
     let onOpenCapture: (CaptureSheetKind) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @ScaledMetric(relativeTo: .headline) private var choiceLineHeight: CGFloat = 22
     @ScaledMetric(relativeTo: .caption) private var captionLineHeight: CGFloat = 16
     @State private var trayHeight: CGFloat = 0

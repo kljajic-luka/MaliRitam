@@ -54,7 +54,7 @@ The Product Owner had the Home, Zapisi and Ritam boards of the local preview (st
 |---|---|---|---|
 | **Q6** | `Pokreni san` and chevrons | **`Spavanje` stays; pads whose tap opens choices get a small chevron.** | The plain pads |
 | **Q7** | Scene art | **The larger day and night pair painted in Codex** on `2026-12-21`. AI-made art in the app is accepted. Scene art has its own **2 MB limit**, apart from the 12 MB mascot cap. | No scene art |
-| **Q8** | Night clock | **Warm cream**, still to be checked for glare on a real iPhone. | `#D2CEC4` |
+| **Q8** | Night clock | **Warm cream** (`#EFDDC8`, shipped by FL-N1), still to be checked for glare on a real iPhone. | `#D2CEC4` |
 | **Q9** | Greeting and ripple | **FL-M1B adds the daytime greeting and one ripple after a daytime save.** | `FD #28` M2, M3, M5 and M6 stay queued |
 | **Q10** | Later `FD #29` stages | **Paused** until First Light is on the phone. | `ADR-041` stays Proposed |
 | **Q12** | Zapisi | **Day map above a continuous list.** Older days stay reachable by scrolling, the care row and today's rows stay, and at equal times the touched category comes first. | The list alone |
@@ -62,9 +62,12 @@ The Product Owner had the Home, Zapisi and Ritam boards of the local preview (st
 | **Q14** | Weekly facts | **Numbers, with the counts always shown.** | Sentence and rings |
 | **Q17** | Ritam controls | **Arrows for days and for entries.** Sharing and the night, day and longest line stay. The clock title goes. | The title |
 | **Q18** | Night Home and touch | **Fully still.** A pressed pad only changes shade, the tray and the pill fade in without sliding, and a tap on the hedgehog does nothing. | `FD #30` D12 timings, at night only |
+| **Q19** | Launch screen at night | **Stays as it is, recorded as an iOS limit** (`2026-12-22`). iOS picks the launch colour from the phone's appearance before the app runs, never from the hour: cream in Light mode, dark in Dark mode. | Nothing in the app |
 | **Merges** | Who merges the remaining visual PRs | **An agent may merge without a new yes** when an independent reviewer has passed the exact head, every required check is green and the result matches the boards. The Product Owner gets the pictures after each merge. Tier T3 files still need the Product Owner's yes. | §6 steps 5 and 7, for the visual PRs from FL-F2 to FL-R2 |
 
-Still open: Q11 (FL-L1 to FL-L3 stay deferred) and Q19.
+Still open: Q11 (FL-L1 to FL-L3 stay deferred).
+
+FL-N1 reads "night" in Q18 one way for all motion on Home (`HomeNightStillness`): the Night look at any hour, or 21:00 to 07:00 in the Day look. That reading is the builder's, for the Product Owner to confirm or narrow.
 
 Q4 in FL-H5 covers the controls and the hedgehog. The studies' side-by-side layout and the night stillness stay with FL-N1.
 
@@ -130,7 +133,7 @@ Every row compares the chosen study with the baseline. **Decided** means the tar
 | BL4 | Two timers side by side, stop only on the pads | One card with side switch, two stop buttons and two menus | **FL-N1** layout, **FL-H5** controls | Decided (Q4): stop only on the pads, side switch and `•••` stay | Each stop ends only its own timer; side, pause and edit stay reachable |
 | BL4 | The sleeping hedgehog stays on the shore while two timers run | Hidden while two timers run | **FL-N1** stillness, **FL-H5** presence | Decided (Q4): the hedgehog stays | The art never suggests a logged sleep |
 | BL4 | Pads without a press bounce, no extra hedgehog cue | Night Calm press motion; a tap on the hedgehog gives one soft purr haptic and a slower breath for a few seconds | **FL-N1** | Decided (Q18) | Product Owner answer recorded |
-| BL4 (extra still, §8) | Dark from the first frame | At night with the phone in Light mode, the launch screen is cream until Home draws | **FL-N1** | Pending Q19 | Reduced, or recorded as an iOS limit |
+| BL4 (extra still, §8) | Dark from the first frame | At night with the phone in Light mode, the launch screen is cream until Home draws | **FL-N1** | Decided (Q19): recorded as an iOS limit | Nothing to build |
 | BL5 | Painted header, day arrows, map above the list | Continuous day sections, care row, no map | **FL-Z1** | Decided (Q12) | Marks match the visible rows; private care never appears on the map |
 | BL5 | Rows: name over detail, time on the right | Time on the left, `•••` on the right | **FL-Z1** | Decided (Q12) | Product Owner answer recorded |
 | BL5 | Sliding across the map selects an entry, a row tap edits | A row tap, `•••` or a swipe edits; there is no selection | **FL-Z2** | Decided (Q12) | Selecting never writes or opens an editor |
@@ -165,7 +168,7 @@ Rows marked **Answered** are decided: see §1. Nothing else here is approved. Th
 | Q16 | Words on the first screen: title, hint and import link | **Answered `2026-12-21`, see §1.** Was proposed: The study's `Prvi zapis` / `Your first entry`, with the privacy line under it, which already says that no account is needed. Drop the hint. Keep `CSV` in the import link so parents know which file works. | FL-F1 | Today's empty card and Welcome |
 | Q17 | Ritam: arrows, share button, clock title, night, day and longest line | **Answered `2026-12-22`, see §1.** Was proposed: Add both pairs of arrows. Keep sharing and the night, day and longest line. Drop the title. | FL-R1 | Unchanged |
 | Q18 | Night Home: how do a pressed pad, the tray, the pill and a tap on the hedgehog respond? | **Answered `2026-12-22`, see §1.** Was proposed: From the Low Light brief: no press bounce and no extra mascot cue, so a pressed pad only changes color and a tap on the hedgehog does nothing. Our addition: the tray and pill fade in without sliding. **Clash:** the Product Owner confirmed today's timings in `FD #30` D12 ("Feels right; keep these timings"), so this would change them at night only. | FL-N1 | Night Calm motion (bedside spec §4); a tap on the hedgehog gives one soft purr haptic and a slower breath |
-| Q19 | Cream launch screen at night when the phone is in Light mode | iOS picks this color from the phone's appearance, not from the hour. Record it as a limit unless FL-N1 finds one color that is calm in both. | FL-N1 | Cream in Light mode, dark in Dark mode |
+| Q19 | Cream launch screen at night when the phone is in Light mode | **Answered `2026-12-22`, see §1.** Was proposed: iOS picks this color from the phone's appearance, not from the hour. Record it as a limit unless FL-N1 finds one color that is calm in both. | FL-N1 | Cream in Light mode, dark in Dark mode |
 
 ## 6. Visual gate (every visual PR from here on)
 

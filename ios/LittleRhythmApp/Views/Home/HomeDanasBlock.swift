@@ -6,7 +6,7 @@ struct HomeFirstLogSettleModifier: ViewModifier {
     let isCaptureSheetOpen: Bool
     @Binding var isPlaying: Bool
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @State private var wasSheetOpenForPending = false
     @State private var settleTask: Task<Void, Never>?
 
@@ -68,7 +68,7 @@ struct HomeDanasBlock: View {
     let palette: NurseryPalette
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.motionClock) private var clock
 
     private var allowsNumericTransition: Bool {

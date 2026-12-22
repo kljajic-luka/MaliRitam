@@ -11,3 +11,18 @@ public enum BedsideNightLayoutRule {
         resolvedTheme == .night && MotionResolver.isNightCalm(date: date, timeZone: timeZone)
     }
 }
+
+/// When Home stands still (`FD #32` Q18): a press only changes shade, the tray and the pill fade without sliding,
+/// and the hedgehog does not move or answer a tap.
+///
+/// Either is enough: the Night look is showing, at any hour, or the local time is inside the Night Calm window.
+/// This is the one meaning of night for all motion on Home; by day, in the Day look, nothing changes.
+public enum HomeNightStillness {
+    public static func isStill(resolvedTheme: ResolvedTheme, date: Date, timeZone: TimeZone) -> Bool {
+        resolvedTheme == .night || MotionResolver.isNightCalm(date: date, timeZone: timeZone)
+    }
+
+    public static func isStill(resolvedTheme: ResolvedTheme, clock: any Clock) -> Bool {
+        isStill(resolvedTheme: resolvedTheme, date: clock.now, timeZone: clock.timeZone)
+    }
+}

@@ -26,7 +26,7 @@ struct SaveMomentButton: View {
     let onCommit: @MainActor () async -> Bool
     let onCommittedDismiss: @MainActor () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.motionClock) private var clock
 
     @State private var isCommitting = false

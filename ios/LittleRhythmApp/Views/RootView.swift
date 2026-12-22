@@ -147,6 +147,7 @@ public struct RootView: View {
                             showsPaperBacking: store.selectedTab == .home && homePillRest == .backed,
                             onEdit: editFromPill
                         )
+                        .stillAtNight(palette: palette, clock: store.clock, onHome: store.selectedTab == .home)
                     }
 
                 RitamFloatingTabBar(selectedTab: $store.selectedTab, l10n: l10n, palette: palette)

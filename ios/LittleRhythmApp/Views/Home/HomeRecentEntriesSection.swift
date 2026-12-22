@@ -135,7 +135,7 @@ private struct HomeRecentLedgerRow: View {
     let onResume: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.motionClock) private var clock
 
     private var allowsNumericTransition: Bool {

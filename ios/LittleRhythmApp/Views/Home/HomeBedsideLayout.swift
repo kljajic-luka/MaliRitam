@@ -33,6 +33,7 @@ struct HomeNightShowAllLink: View {
         .accessibilityIdentifier("home.night.showAll")
         .opacity(isUnderPill ? 0 : 1).disabled(isUnderPill).accessibilityHidden(isUnderPill)
         .animation(.easeOut(duration: 0.16), value: isUnderPill)
+        .animation(nil, value: isRevealed)  // It takes its new place at once and never slides (`FD #32` Q18).
         .frame(maxWidth: .infinity, alignment: HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize) ? .center : .leading)
     }
 }
@@ -211,7 +212,7 @@ extension AppStore {
 }
 
 private struct HomeAppearStaggerModifier: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.motionClock) private var clock
     let index: Int
     let isVisible: Bool
