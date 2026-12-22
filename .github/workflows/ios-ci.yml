@@ -123,6 +123,7 @@ jobs:
           python3 scripts/ci/test-fast-lane.py
           python3 scripts/ci/test-lanes.py
           python3 scripts/ci/test-ui-proof.py
+          python3 scripts/ci/test-flow-metrics.py
 
       - name: Tier 1 Summary
         if: always()

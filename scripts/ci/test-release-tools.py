@@ -275,6 +275,7 @@ def test_check_sh_empty_swift_bash32() -> None:
             "scripts/ci/test-fast-lane.py",
             "scripts/ci/test-lanes.py",
             "scripts/ci/test-ui-proof.py",
+            "scripts/ci/test-flow-metrics.py",
             "scripts/ci/risk_tier.py",
             "scripts/check-site.py",
         ):

@@ -241,6 +241,28 @@ def test_no_shared_status_docs() -> None:
             assert (len(errors) == 1 and expected in errors[0]) if expected else not errors, f"{name}: {errors}"
 
 
+def test_lessons_name_their_check() -> None:
+    cases = [
+        ("a check that exists", "- 2026-12-22: a → b [check: `scripts/a.py::judge`]", ""),
+        ("with a note", "- 2026-12-22: a → b [check: `scripts/a.py::judge`, it counts]", ""),
+        ("none, with a reason", "- 2026-12-22: a → b [check: none, only eyes see it]", ""),
+        ("a format example in a comment", "<!--\n- YYYY-MM-DD: a → b\n-->", ""),
+        ("no check", "- 2026-12-22: a → b", "LESSONS.md:3 must read"),
+        ("none without a reason", "- 2026-12-22: a → b [check: none]", "LESSONS.md:3 must read"),
+        ("no date", "- a → b [check: none, x]", "LESSONS.md:3 must read"),
+        ("the file is gone", "- 2026-12-22: a → b [check: `scripts/b.py::judge`]", "check that is gone: scripts/b.py"),
+        ("the name is gone", "- 2026-12-22: a → b [check: `scripts/a.py::judg`]", "check that is gone: scripts/a.py::judg"),
+    ]
+    for name, line, expected in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for path, text in {"scripts/a.py": "def judge(): pass\n", "docs/LESSONS.md": f"# Lessons\n\n{line}\n"}.items():
+                (root / path).parent.mkdir(exist_ok=True)
+                (root / path).write_text(text, encoding="utf-8")
+            errors = drift.validate_lessons(root)
+            assert (expected in errors[0] if errors else not expected), f"{name}: {errors}"
+
+
 def test_changelog_fragments() -> None:
     cases = [
         ("night-peek.md", "### Added\n- One.\n\n### Fixed\n- Two.\n", ""),
@@ -315,7 +337,7 @@ def test_drift_script_end_to_end() -> None:
             # The script reads text only; links to anything else just have to resolve.
             if name and not name.startswith("legacy-web/") and (REPO_ROOT / name).is_file():
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
-                if name.endswith((".md", ".py", ".json")):
+                if name.endswith((".md", ".py", ".json", ".swift")):
                     (root / name).write_bytes((REPO_ROOT / name).read_bytes())
                 else:
                     (root / name).touch()
@@ -328,11 +350,14 @@ def test_drift_script_end_to_end() -> None:
             ("docs/TASK_BOARD.md", "# Board\n", "TASK_BOARD.md is back"),
             ("ios/changelog.d/bad.md", "no section\n", "bad.md line 1"),
             (".agents/rules/bad.md", "---\ntrigger: sometimes\n---\n", "invalid trigger"),
+            (".agents/rules/old.md", "---\ntrigger: manual\ndescription: x\n---\nNega i terapija\n", "still says 'Nega i terapija'"),
         ]:
             (root / path).write_text(text, encoding="utf-8")
             broken = run()
             assert broken.returncode == 1 and expected in broken.stderr, f"{path} must turn the script red: {broken}"
             (root / path).unlink()
+        (root / "docs/LESSONS.md").write_text("- 2026-12-22: a → b\n", encoding="utf-8")
+        assert "LESSONS.md:1 must read" in run().stderr, "A lesson without its check must turn the script red"
 
 
 def main() -> int:

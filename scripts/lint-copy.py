@@ -548,6 +548,23 @@ def check_cloudkit_v1_source(src: str, rel_path: str) -> list[str]:
     return found
 
 
+# Lesson 2026-12-11: Foundation writes this mark a second time from a background queue, after the call returned.
+FOUNDATION_BACKUP_MARK_RE = re.compile(r"\bisExcludedFromBackup\s*=\s*true\b|\bisExcludedFromBackupKey\s*:\s*true\b")
+TEST_CODE_RE = re.compile(r"Tests/|/Tools/")
+
+
+def check_foundation_backup_mark_source(src: str, rel_path: str) -> list[str]:
+    if not TEST_CODE_RE.search(rel_path):
+        return []
+    lines = _strip_swift(src, keep_strings=False).splitlines()
+    return [
+        f"{rel_path}:{number}: test code plants a backup mark through Foundation, whose late second write makes the test "
+        "flaky (set the attribute itself, as LegacyBackupFlagFixture does)"
+        for number, line in enumerate(lines, 1)
+        if FOUNDATION_BACKUP_MARK_RE.search(line)
+    ]
+
+
 def check_hollow_tests_source(src: str, rel_path: str) -> tuple[int, list[str]]:
     code_lines = _strip_swift(src, keep_strings=False).splitlines()
     funcs: list[tuple[str, int, bool, str]] = []
@@ -606,6 +623,7 @@ def check_cloudkit_and_hollow_tests(ios_root: Path, repo_root: Path, violations:
     for path in all_swift:
         rel, src = str(path.relative_to(repo_root)), path.read_text(encoding="utf-8")
         violations.extend(check_cloudkit_v1_source(src, rel))
+        violations.extend(check_foundation_backup_mark_source(src, rel))
         if any("Tests" in part for part in path.parts):
             t_count, t_errs = check_hollow_tests_source(src, rel)
             total_tests += t_count

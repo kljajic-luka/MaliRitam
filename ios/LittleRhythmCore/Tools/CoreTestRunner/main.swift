@@ -340,10 +340,17 @@ private enum CoreTestRunner {
                     let dst = URL(fileURLWithPath: crashDBURL.path + suffix)
                     if FileManager.default.fileExists(atPath: src.path) {
                         try FileManager.default.copyItem(at: src, to: dst)
-                        var excludedDst = dst
-                        var vals = URLResourceValues()
-                        vals.isExcludedFromBackup = true
-                        try excludedDst.setResourceValues(vals)
+                        // The attribute itself, not URLResourceValues: see LegacyBackupFlagFixture in the tests.
+                        let mark = try PropertyListSerialization.data(
+                            fromPropertyList: "com.apple.backupd", format: .binary, options: 0
+                        )
+                        let status = mark.withUnsafeBytes { bytes in
+                            setxattr(
+                                dst.path, "com.apple.metadata:com_apple_backup_excludeItem",
+                                bytes.baseAddress, bytes.count, 0, 0
+                            )
+                        }
+                        try checkEqual(status, 0, "legacy mark\(suffix) written")
                         try checkEqual(try isExcluded(dst), true, "legacy pre-crash\(suffix) excluded")
                     }
                 }
