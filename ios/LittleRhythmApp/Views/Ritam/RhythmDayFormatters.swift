@@ -1,6 +1,18 @@
 import Foundation
 import LittleRhythmCore
 
+/// One entry of the dial in words. The middle of the ring, the pill above the thumb, the row below and VoiceOver all
+/// read from here, so they can never disagree.
+struct RhythmEntryWords {
+    let kind: String
+    let time: String
+    let detail: String?
+    /// One line without the ring's colours beside it.
+    let line: String
+
+    var spoken: String { [kind, time, detail].compactMap(\.self).joined(separator: ", ") }
+}
+
 /// Shared localized formatters for Ritam Concept C strip rows, center summaries,
 /// selected-day breakdowns, and chronological segment sheets.
 enum RhythmDayFormatters {
@@ -31,14 +43,13 @@ enum RhythmDayFormatters {
         stripRowLabel(for: day.date, dayIndex: day.dayIndex, timeZone: timeZone, locale: locale)
     }
 
-    static func sleepSummaryText(for day: RhythmDaySummary, locale: AppLocale) -> String {
-        guard !day.sleepArcs.isEmpty else { return locale == .srLatn ? "Nema zapisa" : "No records" }
-        let totalSeconds = TimeInterval((day.daySleepMinutes + day.nightSleepMinutes) * 60)
-        return SerbianFormatter.formatDuration(seconds: totalSeconds, locale: locale)
+    static func sleepSummaryText(for day: RhythmConceptCSnapshot, locale: AppLocale) -> String {
+        guard !day.sleepBlocks.isEmpty else { return locale == .srLatn ? "Nema zapisa" : "No records" }
+        return SerbianFormatter.formatDuration(seconds: TimeInterval(day.totalSleepMinutes * 60), locale: locale)
     }
 
-    static func sleepBreakdownDetail(for day: RhythmDaySummary, locale: AppLocale) -> String? {
-        guard !day.sleepArcs.isEmpty else { return nil }
+    static func sleepBreakdownDetail(for day: RhythmConceptCSnapshot, locale: AppLocale) -> String? {
+        guard !day.sleepBlocks.isEmpty else { return nil }
         let dayText = SerbianFormatter.formatDuration(seconds: TimeInterval(day.daySleepMinutes * 60), locale: locale)
         let nightText = SerbianFormatter.formatDuration(
             seconds: TimeInterval(day.nightSleepMinutes * 60), locale: locale
@@ -80,6 +91,37 @@ enum RhythmDayFormatters {
             : "Wet: \(day.wetDiapers) · Dirty: \(day.dirtyDiapers)"
     }
 
+    static func entryWords(
+        _ entry: RhythmConceptCEventRef, volumeUnit: VolumeUnit, l10n: L10n, timeZone: TimeZone
+    ) -> RhythmEntryWords {
+        func clock(_ moment: Date) -> String { SerbianFormatter.formatClock24(moment, in: timeZone) }
+        switch entry {
+        case .sleep(let block) where block.isRunning:
+            let since = "\(l10n.ritamSummarySleepingSince) \(clock(block.originalStartUtc))"
+            let length = l10n.homeDanasCompactDuration(seconds: block.fullDurationSeconds)
+            return RhythmEntryWords(
+                kind: l10n.ritamEventSleepTag, time: since,
+                detail: "\(l10n.ritamSummaryForDurationPrefix) \(length)", line: "\(since) · \(length)")
+        case .sleep(let block):
+            let time = "\(clock(block.originalStartUtc))–\(clock(block.originalEndUtc))"
+            let length = l10n.ritamCompactMinutes(block.fullDurationMinutes)
+            return RhythmEntryWords(
+                kind: l10n.ritamEventSleepTag, time: time, detail: length, line: "\(time) · \(length)")
+        case .feed(let marker):
+            let time = clock(marker.occurredAtUtc)
+            let detail = feedMarkerDetail(marker, volumeUnit: volumeUnit, l10n: l10n)
+            return RhythmEntryWords(
+                kind: l10n.ritamEventFeedTag, time: time, detail: marker.method == nil ? nil : detail,
+                line: "\(time) · \(detail)")
+        case .diaper(let marker):
+            let time = clock(marker.occurredAtUtc)
+            let type = marker.diaperType.map { l10n.homeDanasDiaperTypeLabel($0) }
+            return RhythmEntryWords(
+                kind: l10n.ritamEventDiaperTag, time: time, detail: type,
+                line: [time, l10n.ritamLegendDiaper, type].compactMap(\.self).joined(separator: " · "))
+        }
+    }
+
     static func feedMarkerDetail(
         _ marker: RhythmConceptCFeedMarker,
         volumeUnit: VolumeUnit,
@@ -100,10 +142,5 @@ enum RhythmDayFormatters {
         case nil:
             return l10n.actionFeed
         }
-    }
-
-    static func diaperMarkerDetail(_ marker: RhythmConceptCDiaperMarker, l10n: L10n) -> String {
-        guard let type = marker.diaperType else { return l10n.actionDiaper }
-        return l10n.homeDanasDiaperTypeLabel(type)
     }
 }

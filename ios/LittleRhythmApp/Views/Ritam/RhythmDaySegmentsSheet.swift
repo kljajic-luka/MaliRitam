@@ -5,6 +5,8 @@ import SwiftUI
 /// listing the selected day's precomputed sleep arcs and feed points chronologically.
 struct RhythmDaySegmentsSheet: View {
     let day: RhythmDaySummary
+    /// The dial's total: sleeps that overlap count once.
+    let sleepMinutes: Int
     let l10n: L10n
     let palette: NurseryPalette
     let locale: AppLocale
@@ -20,8 +22,7 @@ struct RhythmDaySegmentsSheet: View {
 
     private var sleepTotalText: String {
         guard !day.sleepArcs.isEmpty else { return "—" }
-        let totalSeconds = TimeInterval((day.daySleepMinutes + day.nightSleepMinutes) * 60)
-        return SerbianFormatter.formatDuration(seconds: totalSeconds, locale: locale)
+        return SerbianFormatter.formatDuration(seconds: TimeInterval(sleepMinutes * 60), locale: locale)
     }
 
     private var feedTotalText: String {

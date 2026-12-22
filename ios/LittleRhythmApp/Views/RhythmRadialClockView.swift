@@ -6,13 +6,13 @@ private enum RitamRingFirstDrawState {
     static var hasDrawnOnce = false
 }
 
-/// Concept C 24-hour radial rhythm ring (`ADR-034`, Spec §6.2, `FD #15`):
-/// - Single 240–272 pt ring, 18 pt round-cap stroke over a 20% track (`00/06/12/18` muted)
-/// - Shape + colour encoding: sleep = arc, feed = outer-orbit dot, diaper = inner-edge tick
+/// The Still Water dial (`FD #32`, `FL-R1`) on the Concept C ring (`ADR-034`, Spec §6.2, `FD #15`):
+/// - One ring with 00 on top: sleep = arc, feed = outer-orbit dot, diaper = inner-edge tick
+/// - The shore and the sleep total in the middle. A picked entry takes their place until it is put back
+/// - Touch and both arrows pick from the same list, with one tick per new entry. Picking changes no record
 /// - Cached `Canvas` in an `Equatable` subview so the 1 Hz centre label never redraws it
 /// - Static in `Noćni mir` (Night) and under Reduce Motion (`ADR-031`); draws once per load by Day
-/// - Scrubbing fires `selectTick` strictly on event crossings with a floating readout 50 pt above thumb
-/// - VoiceOver Audio Graph via `AXChartDescriptorRepresentable`
+/// - VoiceOver: one adjustable element that steps through the entries, with an Audio Graph
 public struct RhythmRadialClockView: View {
     public let snapshot: RhythmConceptCSnapshot
     public let windowTitle: String
@@ -29,16 +29,13 @@ public struct RhythmRadialClockView: View {
     @Environment(\.motionClock) private var clock
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.hapticsEnabled) private var hapticsEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var drawProgress: CGFloat = RitamRingFirstDrawState.hasDrawnOnce ? 1.0 : 0.0
-    @State private var highlightedEvent: RhythmConceptCEventRef?
-    @State private var revertTask: Task<Void, Never>?
-    @State private var isScrubbing = false
-    @State private var scrubThumbPoint: CGPoint = .zero
-    @State private var scrubMinute: Double?
+    @State private var pickedId: String?
+    @State private var thumb: CGPoint?
     @State private var scrubDetector = RhythmScrubCrossDetector()
-    @State private var eventSelectHapticCount = 0
-    @GestureState private var isDragActive = false
+    @State private var pickCount = 0
 
     public init(
         snapshot: RhythmConceptCSnapshot,
@@ -67,14 +64,46 @@ public struct RhythmRadialClockView: View {
     private var isStaticNightOrReduced: Bool { palette.resolvedTheme == .night || reduceMotion }
     private var effectiveDrawProgress: CGFloat { isStaticNightOrReduced ? 1.0 : drawProgress }
 
+    /// Read from the newest data every time, so a running or edited entry never shows old facts.
+    private var picked: RhythmConceptCEventRef? { pickedId.flatMap(snapshot.entry) }
+
     public var body: some View {
+        let isLargest = dynamicTypeSize.isAccessibilitySize
+        VStack(spacing: isLargest ? NotebookSpacing.sm : 0) {
+            dial.frame(maxWidth: isLargest ? 360 : 300)
+            if !isLargest { legend }
+            entryRow
+            if isLargest { legend }
+        }
+        .haptic(.selection, trigger: pickCount, enabled: hapticsEnabled)
+        .task { runInitialDrawIfNeeded() }
+        .onChange(of: snapshot.windowStartUtc) { _, _ in pickedId = nil }
+        .onChange(of: picked == nil) { _, isGone in if isGone { pickedId = nil } }
+    }
+
+    private var legend: some View { RhythmConceptCLegendRow(snapshot: snapshot, palette: palette, l10n: l10n) }
+
+    private var entryRow: some View {
+        let hint = snapshot.hasAnyRecords ? l10n.ritamSlideHint : l10n.rhythmClockNoRecordsShort
+        return RitamArrowRow(
+            earlier: arrow(-1, label: l10n.ritamEarlierEntry, identifier: "ritam.entry.earlier"),
+            later: arrow(1, label: l10n.ritamLaterEntry, identifier: "ritam.entry.later"),
+            palette: palette, l10n: l10n
+        ) {
+            Text(picked.map { words(for: $0).line } ?? hint)
+                .font(.number(.subheadline, weight: picked == nil ? .regular : .semibold))
+                .foregroundStyle(picked == nil ? palette.secondaryText : palette.accent)
+                .accessibilityIdentifier("ritam.entry.readout")
+        }
+    }
+
+    private var dial: some View {
         GeometryReader { proxy in
             let metrics = RhythmConceptCRingMetrics(availableWidth: Double(min(proxy.size.width, proxy.size.height)))
             let side = CGFloat(metrics.canvasSide)
-            let renderModel = makeRenderModel(metrics: metrics)
 
             ZStack {
-                RhythmConceptCRingCanvas(model: renderModel)
+                RhythmConceptCRingCanvas(model: makeRenderModel(metrics: metrics))
                     .equatable()
                     .frame(width: side, height: side)
                     .mask {
@@ -83,60 +112,42 @@ public struct RhythmRadialClockView: View {
                             .stroke(style: StrokeStyle(lineWidth: side, lineCap: .butt))
                             .rotationEffect(.degrees(-90))
                     }
-                    .contentShape(
-                        RingAnnulusShape(
-                            innerRadius: CGFloat(metrics.innerTouchRadius),
-                            outerRadius: CGFloat(metrics.outerTouchRadius)
-                        ),
-                        eoFill: true
-                    )
-                    .gesture(ringInteractionGesture(metrics: metrics))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(l10n.ritamA11yRingLabel), \(windowTitle)")
-                    .accessibilityValue(ringAccessibilitySummary)
+                    .accessibilityValue(picked.map { words(for: $0).spoken } ?? ringAccessibilitySummary)
                     .accessibilityHint(l10n.ritamA11yRingHint)
+                    .accessibilityAdjustableAction { direction in
+                        let next = snapshot.entry(from: picked?.id, step: direction == .increment ? 1 : -1)
+                        if let next { pick(next) }
+                    }
+                    .accessibilityIdentifier("ritam.clock.ring")
                     .modifier(audioGraphModifier)
+
+                RhythmRingTouchSurface(
+                    isOnRing: { metrics.isWithinRingTouchBand(pointX: Double($0.x), pointY: Double($0.y)) },
+                    onTap: { tapRing(at: $0, metrics: metrics) },
+                    onSlide: { slide(to: $0, metrics: metrics) }
+                )
+                .accessibilityHidden(true)
 
                 RhythmConceptCCenterLabel(
                     snapshot: snapshot,
                     windowTitle: windowTitle,
-                    highlightedEvent: highlightedEvent,
+                    picked: picked.map { ($0, words(for: $0)) },
                     activeSleep: activeSleep,
                     clock: clock,
-                    volumeUnit: volumeUnit,
                     palette: palette,
                     l10n: l10n,
-                    timeZone: timeZone,
                     holeDiameter: CGFloat(metrics.centerHoleDiameter),
-                    onTap: {
-                        if highlightedEvent != nil {
-                            clearHighlight()
-                        } else {
-                            onTapCenterSummary()
-                        }
-                    }
+                    onTap: { if picked == nil { onTapCenterSummary() } else { pickedId = nil } }
                 )
 
-                if isScrubbing, let minute = scrubMinute {
-                    floatingScrubReadout(minute: minute, metrics: metrics)
-                }
+                if let thumb { floatingReadout(at: thumb, metrics: metrics) }
             }
             .frame(width: side, height: side)
             .position(x: proxy.size.width / 2.0, y: proxy.size.height / 2.0)
         }
-        .frame(maxWidth: 360)
         .aspectRatio(1, contentMode: .fit)
-        .haptic(.selection, trigger: eventSelectHapticCount, enabled: hapticsEnabled)
-        .task { runInitialDrawIfNeeded() }
-        .onChange(of: snapshot.mode) { _, _ in clearHighlight() }
-        .onChange(of: snapshot.dateKey) { _, _ in clearHighlight() }
-        .onChange(of: isDragActive) { _, active in
-            if !active && isScrubbing { endScrubbing() }
-        }
-        .onDisappear {
-            revertTask?.cancel()
-            endScrubbing(scheduleRevert: false)
-        }
     }
 }
 
@@ -150,85 +161,53 @@ extension RhythmRadialClockView {
             nowMinuteQuantized: snapshot.nowMinuteOfDay.map { Int($0.rounded(.down)) },
             futureStartMinute: snapshot.futureStartMinute.map { Int($0.rounded(.down)) },
             futureEndMinute: snapshot.futureEndMinute.map { Int($0.rounded(.down)) },
-            highlightedEventId: highlightedEvent?.id,
-            scrubMinuteQuantized: isScrubbing ? scrubMinute.map { Int($0.rounded()) } : nil,
+            highlightedEventId: picked?.id,
+            scrubMinuteQuantized: thumb.map { Int(minute(at: $0, metrics: metrics).rounded()) },
             theme: palette.resolvedTheme,
             increasedContrast: colorSchemeContrast == .increased
         )
     }
 
-    private func ringInteractionGesture(metrics: RhythmConceptCRingMetrics) -> some Gesture {
-        DragGesture(minimumDistance: 0, coordinateSpace: .local)
-            .updating($isDragActive) { _, state, _ in state = true }
-            .onChanged { value in
-                guard
-                    isScrubbing
-                        || metrics.isWithinRingTouchBand(
-                            pointX: Double(value.startLocation.x), pointY: Double(value.startLocation.y)
-                        )
-                else { return }
-                let movement = hypot(value.translation.width, value.translation.height)
-                guard isScrubbing || movement >= 8.0 else { return }
-                let minute = RhythmConceptCGeometry.minute(
-                    forPointX: Double(value.location.x), pointY: Double(value.location.y),
-                    centerX: metrics.centerX, centerY: metrics.centerY
-                )
-                if !isScrubbing {
-                    isScrubbing = true
-                    revertTask?.cancel()
-                    scrubDetector.reset()
-                    onUserInteracted()
-                }
-                scrubThumbPoint = value.location
-                scrubMinute = minute
-                let update = scrubDetector.update(atMinute: minute, in: snapshot)
-                highlightedEvent = update.event
-                if update.didCrossIntoEvent { eventSelectHapticCount += 1 }
-            }
-            .onEnded { value in
-                let movement = hypot(value.translation.width, value.translation.height)
-                if isScrubbing || movement >= 8.0 {
-                    endScrubbing()
-                    return
-                }
-                handleRingTap(at: value.location, metrics: metrics)
-            }
+    private func minute(at point: CGPoint, metrics: RhythmConceptCRingMetrics) -> Double {
+        RhythmConceptCGeometry.minute(
+            forPointX: Double(point.x), pointY: Double(point.y), centerX: metrics.centerX, centerY: metrics.centerY)
     }
 
-    private func endScrubbing(scheduleRevert: Bool = true) {
-        isScrubbing = false
-        scrubMinute = nil
-        scrubDetector.reset()
-        if scheduleRevert && highlightedEvent != nil { scheduleAutoRevert() }
+    /// Over an empty stretch the last picked entry stays, so the middle never flickers between facts and shore.
+    private func slide(to point: CGPoint?, metrics: RhythmConceptCRingMetrics) {
+        thumb = point
+        guard let point else {
+            scrubDetector.reset()
+            return
+        }
+        let update = scrubDetector.update(atMinute: minute(at: point, metrics: metrics), in: snapshot)
+        if update.didCrossIntoEvent, let entry = update.event { pick(entry) }
     }
 
-    private func handleRingTap(at point: CGPoint, metrics: RhythmConceptCRingMetrics) {
-        let minute = RhythmConceptCGeometry.minute(
-            forPointX: Double(point.x), pointY: Double(point.y),
-            centerX: metrics.centerX, centerY: metrics.centerY
-        )
-        if let hit = RhythmConceptCGeometry.hitTestEvent(atMinute: minute, in: snapshot) {
-            onUserInteracted()
-            highlightedEvent = hit
-            eventSelectHapticCount += 1
-            scheduleAutoRevert()
-        } else {
-            clearHighlight()
+    private func tapRing(at point: CGPoint, metrics: RhythmConceptCRingMetrics) {
+        let entry = RhythmConceptCGeometry.hitTestEvent(atMinute: minute(at: point, metrics: metrics), in: snapshot)
+        if let entry { pick(entry) } else { pickedId = nil }
+    }
+
+    private func pick(_ entry: RhythmConceptCEventRef) {
+        guard entry.id != pickedId else { return }
+        pickedId = entry.id
+        pickCount += 1
+        onUserInteracted()
+    }
+
+    private func arrow(_ direction: Int, label: String, identifier: String) -> RitamArrow {
+        let next = snapshot.entry(from: picked?.id, step: direction)
+        return RitamArrow(label: label, identifier: identifier, isEnabled: next != nil) {
+            guard let next else { return }
+            pick(next)
+            // Focus stays on the arrow, so VoiceOver says which entry it reached.
+            AccessibilityNotification.Announcement(words(for: next).spoken).post()
         }
     }
 
-    private func scheduleAutoRevert() {
-        revertTask?.cancel()
-        revertTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(6))
-            guard !Task.isCancelled else { return }
-            highlightedEvent = nil
-        }
-    }
-
-    private func clearHighlight() {
-        revertTask?.cancel()
-        highlightedEvent = nil
+    private func words(for entry: RhythmConceptCEventRef) -> RhythmEntryWords {
+        RhythmDayFormatters.entryWords(entry, volumeUnit: volumeUnit, l10n: l10n, timeZone: timeZone)
     }
 
     private func runInitialDrawIfNeeded() {
@@ -245,11 +224,12 @@ extension RhythmRadialClockView {
         withAnimation(resolved.animation) { drawProgress = 1.0 }
     }
 
-    private func floatingScrubReadout(minute: Double, metrics: RhythmConceptCRingMetrics) -> some View {
-        let pos = metrics.floatingReadoutPosition(
-            thumbX: Double(scrubThumbPoint.x), thumbY: Double(scrubThumbPoint.y)
-        )
-        return Text(scrubReadoutText(minute: minute))
+    /// Above the thumb: the entry under it, or the hour where nothing was recorded.
+    private func floatingReadout(at thumb: CGPoint, metrics: RhythmConceptCRingMetrics) -> some View {
+        let position = metrics.floatingReadoutPosition(thumbX: Double(thumb.x), thumbY: Double(thumb.y))
+        let minute = minute(at: thumb, metrics: metrics)
+        let entry = RhythmConceptCGeometry.hitTestEvent(atMinute: minute, in: snapshot)
+        return Text(entry.map { words(for: $0).line } ?? RhythmDayFormatters.formatMinuteClock(minute))
             .font(.number(.footnote, weight: .semibold))
             .foregroundStyle(palette.primaryText)
             .lineLimit(1)
@@ -258,27 +238,9 @@ extension RhythmRadialClockView {
             .padding(.horizontal, NotebookSpacing.sm)
             .padding(.vertical, 6)
             .ritamCardSurface(palette: palette, cornerRadius: NotebookSpacing.controlCornerRadius)
-            .position(x: CGFloat(pos.x), y: CGFloat(pos.y))
+            .position(x: position.x, y: position.y)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-    }
-
-    private func scrubReadoutText(minute: Double) -> String {
-        switch highlightedEvent {
-        case .sleep(let block):
-            let start = SerbianFormatter.formatClock24(block.originalStartUtc, in: timeZone)
-            let end = SerbianFormatter.formatClock24(block.originalEndUtc, in: timeZone)
-            let duration = l10n.ritamCompactMinutes(block.fullDurationMinutes)
-            return "\(start)–\(end) · \(duration)"
-        case .feed(let marker):
-            let time = SerbianFormatter.formatClock24(marker.occurredAtUtc, in: timeZone)
-            return "\(time) · \(RhythmDayFormatters.feedMarkerDetail(marker, volumeUnit: volumeUnit, l10n: l10n))"
-        case .diaper(let marker):
-            let time = SerbianFormatter.formatClock24(marker.occurredAtUtc, in: timeZone)
-            return "\(time) · \(RhythmDayFormatters.diaperMarkerDetail(marker, l10n: l10n))"
-        case nil:
-            return RhythmDayFormatters.formatMinuteClock(minute)
-        }
     }
 
     private var ringAccessibilitySummary: String {

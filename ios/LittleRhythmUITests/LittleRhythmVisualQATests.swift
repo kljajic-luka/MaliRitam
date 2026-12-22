@@ -99,11 +99,11 @@ final class LittleRhythmVisualQATests: XCTestCase {
 
         // 08. Ritam 24-Hour Concentric Radial Clock & Charts (Light & Dark)
         // Wait >= 0.8 s so the 0.55–0.60 s ring draw-in (spec §4) finishes before capture.
-        try launchScenario("ritam-light", waitForText: "24-časovni sat ritma") { app in
+        try launchScenario("ritam-light", waitForText: "Prevuci po satu") { app in
             Thread.sleep(forTimeInterval: 0.9)
             attachScreenshot(of: app, named: "08-ritam-clock-and-charts-light.png")
         }
-        try launchScenario("ritam-dark", waitForText: "24-časovni sat ritma") { app in
+        try launchScenario("ritam-dark", waitForText: "Prevuci po satu") { app in
             Thread.sleep(forTimeInterval: 0.9)
             attachScreenshot(of: app, named: "08-ritam-clock-dark.png")
         }
