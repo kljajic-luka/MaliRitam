@@ -52,7 +52,8 @@ struct HomeEmptyState: View {
                 .accessibilityIdentifier("home.empty.title")
             Text(l10n.firstEntryPrivacy)
                 .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.primaryText.opacity(0.88))  // Readable over the blossoms, also at night.
+                // Readable over the blossoms, and by day also where a wide phone brings the trunk under the line.
+                .foregroundStyle(palette.primaryText.opacity(palette.resolvedTheme == .day ? 1 : 0.88))
                 .accessibilityIdentifier("home.empty.privacy")
         }
         .fixedSize(horizontal: false, vertical: true)

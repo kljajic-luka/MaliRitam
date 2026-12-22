@@ -163,6 +163,7 @@ public struct RootView: View {
                     HomeView(
                         store: store, palette: palette,
                         isCaptureSheetOpen: activeCaptureSheet != nil || editedPillEntry != nil,
+                        isSheetOpen: hasOpenSheet,
                         onOpenCapture: openCapture, onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
                     )
                 case .rhythm:

@@ -11,6 +11,7 @@ struct HomeOpenTimerPair: View {
     let timeZone: TimeZone
     let locale: AppLocale
     let onOpenMore: (HomeLiveTimerMenuKind) -> Void
+    let onOpenEditActiveSleep: () -> Void
 
     private var l10n: L10n { store.l10n }
 
@@ -49,6 +50,7 @@ struct HomeOpenTimerPair: View {
             .buttonStyle(PressableButtonStyle())
             .accessibilityLabel("\(l10n.liveTimerMoreOptionsLabel), \(title)")
             .accessibilityIdentifier("home.timer.\(kind.rawValue).more")
+            .sleepTimerActions(store: store, isOn: kind == .sleep, onOpenEditActiveSleep: onOpenEditActiveSleep)
         }
         .foregroundStyle(palette.sceneLabel)
         .frame(maxWidth: .infinity)

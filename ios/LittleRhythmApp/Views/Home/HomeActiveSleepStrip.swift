@@ -25,7 +25,6 @@ struct HomeActiveSleepStrip: View {
         let monotonic = store.currentMonotonicSample()
         let clockText = SerbianFormatter.formatClock24(draft.startedAtUtc, in: timeZone)
         let resumedMeta = store.activeResumedSleepMeta
-        let isResumed = resumedMeta != nil
 
         VStack(alignment: .leading, spacing: isCompactDual ? NotebookSpacing.xs : NotebookSpacing.sm) {
             if showsReadout { heroHeaderRow(clockText: clockText) }
@@ -42,14 +41,7 @@ struct HomeActiveSleepStrip: View {
             if !isCompactDual { actionRow }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityAction(named: Text(l10n.sleepAdjustStartTimeFullAction)) {
-            onOpenEditActiveSleep()
-        }
-        .accessibilityAction(
-            named: Text(isResumed ? l10n.cancelResumeKeepSavedAction : l10n.sleepDiscardTimerAction)
-        ) {
-            Task { await store.discardSleep() }
-        }
+        .sleepTimerActions(store: store, isOn: showsReadout, onOpenEditActiveSleep: onOpenEditActiveSleep)
     }
 
     private var sleepTitleText: String {
@@ -126,6 +118,23 @@ struct HomeActiveSleepStrip: View {
                 action: onOpenMore
             )
             .accessibilityIdentifier("home.timer.sleep.more")
+        }
+    }
+}
+
+extension View {
+    /// The VoiceOver actions of a running sleep. With two timers the strip can be empty, so they move to `•••`.
+    func sleepTimerActions(store: AppStore, isOn: Bool, onOpenEditActiveSleep: @escaping () -> Void) -> some View {
+        accessibilityActions {
+            if isOn {
+                Button(store.l10n.sleepAdjustStartTimeFullAction, action: onOpenEditActiveSleep)
+                Button(
+                    store.activeResumedSleepMeta != nil
+                        ? store.l10n.cancelResumeKeepSavedAction : store.l10n.sleepDiscardTimerAction
+                ) {
+                    Task { await store.discardSleep() }
+                }
+            }
         }
     }
 }

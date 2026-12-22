@@ -29,6 +29,7 @@
         "BedsideMomentPillUITests",
         "FirstLightOpenHomeUITests",
         "FirstLightShoreUITests",
+        "FirstLightGreetingUITests",
         "FirstLightWidePadUITests",
         "FirstLightActionsUITests"
       ],

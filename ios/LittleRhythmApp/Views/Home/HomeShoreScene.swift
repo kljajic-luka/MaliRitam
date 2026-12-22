@@ -2,7 +2,8 @@ import LittleRhythmCore
 import SwiftUI
 
 /// The painted shore behind the open Home (`ADR-043`). It scrolls with the content, its grass lies under the
-/// hedgehog's feet and it fades into the paper, so no text below it needs a card. It draws once and never animates.
+/// hedgehog's feet and it fades into the paper, so no text below it needs a card. The painting draws once and never
+/// moves; by day the greeting plays on a layer of its own over the lake.
 private struct HomeShoreScene: View {
     /// The line the hedgehog stands on, from the top of the scrolling content.
     let floor: CGFloat
@@ -43,7 +44,11 @@ private struct HomeShoreScene: View {
                 .mask { fade([(night ? 0.02 : 0, 0), (night ? 0.42 : 0.22, 1), (night ? 0.72 : 0.86, 1), (1, 0)]) }
                 .opacity(isFaint ? 0.45 : (night ? 0.74 : 1))
                 .offset(y: top)
-            if !night { readingLight }
+            if !night {
+                HomeShoreGreeting().frame(width: width, height: height)
+                    .opacity(isFaint ? 0.45 : 1).offset(y: top)
+                readingLight
+            }
         }
         .frame(width: width, alignment: .top)
         .opacity(invertsColors ? 0 : 1)

@@ -36,8 +36,8 @@ struct HomeLiveTimerSurface: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let sleep = store.home.activeSleep, let feed = store.home.activeFeed, standsSideBySide {
                     HomeOpenTimerPair(
-                        sleep: sleep, feed: feed, store: store, palette: palette, timeZone: timeZone, locale: locale
-                    ) { activeMenu = $0 }
+                        sleep: sleep, feed: feed, store: store, palette: palette, timeZone: timeZone, locale: locale,
+                        onOpenMore: { activeMenu = $0 }, onOpenEditActiveSleep: onOpenEditActiveSleep)
                 }
                 ForEach(Array(slots.enumerated()), id: \.element.id) { index, slot in
                     if index > 0, !standsSideBySide {
