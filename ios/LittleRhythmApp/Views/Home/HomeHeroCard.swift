@@ -17,9 +17,7 @@ struct HeroHedgehogSlot: View {
     @State private var tapCount = 0
 
     private var isNight: Bool { palette.resolvedTheme == .night }
-    private var groundShadowColor: Color {
-        isNight ? Color(hex: 0x050706, alpha: 0.42) : Color(hex: 0x2D2433, alpha: 0.13)
-    }
+    private var groundShadow: Color { Color(hex: isNight ? 0x050706 : 0x2D2433, alpha: isNight ? 0.42 : 0.13) }
 
     var body: some View {
         Button {
@@ -27,7 +25,7 @@ struct HeroHedgehogSlot: View {
             tapCount += 1
         } label: {
             ZStack(alignment: .bottom) {
-                Ellipse().fill(groundShadowColor).frame(width: size * 0.70, height: 10).blur(radius: 4).offset(y: 2)
+                Ellipse().fill(groundShadow).frame(width: size * 0.70, height: 10).blur(radius: 4).offset(y: 2)
                 MascotView(
                     state: state, palette: palette, size: size, suppressContinuousMotion: suppressContinuousMotion,
                     moment: moment, momentKey: momentKey, tapCount: tapCount, onMomentPlayed: onMomentPlayed
@@ -96,16 +94,11 @@ struct HomeOpenHero: View {
     var body: some View {
         let presentation = summary.feedHeroPresentation(nightClock: palette.resolvedTheme == .night)
         let isStale = presentation.isStale
-        let isNightClock: Bool = {
-            if case .nightClock = presentation { return true }
-            return false
-        }()
+        let isNightClock = if case .nightClock = presentation { true } else { false }
         let heroLabel = isNightClock ? l10n.homeHeroNightLastFeedLabel : l10n.homeHeroSinceFeedLabel
         let heroValue = feedHeroText(for: presentation)
-        let anchorText: String? = {
-            if case .relative(_, let anchor?) = presentation { return l10n.feedAnchorQualifier(anchor) }
-            return nil
-        }()
+        let anchorText: String? =
+            if case .relative(_, let anchor?) = presentation { l10n.feedAnchorQualifier(anchor) } else { nil }
         let subLine = isNightClock ? feedSubLineDetail : feedSubLine
         let readoutState = HomeHeroReadoutState(heroValue: heroValue, anchorText: anchorText, subLine: subLine)
         let spokenValue =
@@ -231,20 +224,18 @@ struct HomeOpenHero: View {
 /// sizes, and texts with no `size`, keep their style.
 struct HomeSceneDigits: ViewModifier {
     @ScaledMetric private var points: CGFloat
-    private let isLarge: Bool
     private let style: Font.TextStyle
     private let weight: Font.Weight
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(size: CGFloat?, style: Font.TextStyle, weight: Font.Weight = .bold) {
         _points = ScaledMetric(wrappedValue: size ?? 0, relativeTo: .largeTitle)
-        isLarge = size != nil
         self.style = style
         self.weight = weight
     }
 
     func body(content: Content) -> some View {
-        if !isLarge || dynamicTypeSize.isAccessibilitySize {
+        if points == 0 || dynamicTypeSize.isAccessibilitySize {
             content.heroNumber(style, weight: weight)
         } else {
             content.font(.system(size: points, weight: weight, design: .rounded).monospacedDigit())

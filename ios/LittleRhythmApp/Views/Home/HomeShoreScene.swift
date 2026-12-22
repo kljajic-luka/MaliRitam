@@ -115,6 +115,6 @@ extension View {
 }
 
 extension NurseryPalette {
-    /// Small labels on the painting: darker than on paper by day, so they stay readable over the hills.
-    var sceneLabel: Color { resolvedTheme == .day ? primaryText.opacity(0.94) : secondaryText }
+    /// Small labels on the painting: stronger than on paper, so they stay readable over the hills and the blossoms.
+    var sceneLabel: Color { primaryText.opacity(resolvedTheme == .day ? 0.94 : 0.88) }
 }

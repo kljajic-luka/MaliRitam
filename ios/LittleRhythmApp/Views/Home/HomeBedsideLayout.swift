@@ -105,11 +105,8 @@ struct HomePillPaperBacking: ViewModifier {
 extension View {
     /// Reports the lower edge in the scrolling content of Home.
     func homeContentMaxY(_ action: @escaping (CGFloat) -> Void) -> some View {
-        onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.frame(in: .named(HomeBedsideCalmSpace.contentSpace)).maxY
-        } action: {
-            action($0)
-        }
+        onGeometryChange(
+            for: CGFloat.self, of: { $0.frame(in: .named(HomeBedsideCalmSpace.contentSpace)).maxY }, action: action)
     }
 
     /// Reports where the entries start: `x` in the scrolling content, `y` in the visible area; `nil` when gone.

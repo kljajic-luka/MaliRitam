@@ -37,9 +37,13 @@ func withoutMoon(_ night: CIImage) -> CIImage {
 func onlyMoon(_ night: CIImage) -> CIImage {
     let side = night.extent.width
     let radius: CGFloat = 0.046
-    let box = CGRect(x: (moon.x - radius) * side, y: (1 - moon.y - radius) * side, width: 2 * radius * side, height: 2 * radius * side)
-    return copyPatch(night, from: moon, to: moon, radius: radius, onto: CIImage(color: .clear).cropped(to: night.extent))
-        .cropped(to: box.integral)
+    let box = CGRect(
+        x: (moon.x - radius) * side, y: (1 - moon.y - radius) * side, width: 2 * radius * side,
+        height: 2 * radius * side)
+    return copyPatch(
+        night, from: moon, to: moon, radius: radius, onto: CIImage(color: .clear).cropped(to: night.extent)
+    )
+    .cropped(to: box.integral)
 }
 
 func painting(_ name: String) -> CIImage {

@@ -4,28 +4,26 @@ import Foundation
 import XCTest
 
 /// First Light FL-M1A (`FD #32` Q7, `ADR-043`): the painted shore behind Home. The painting is hidden from
-/// VoiceOver, so its colours are read from the screen. Contrast and the look are judged on the stills.
+/// VoiceOver, so its light is read from the screen. The look is judged on the stills.
 @MainActor
 final class FirstLightShoreUITests: XCTestCase {
     private static let dayClock = "2026-11-27T13:20:00Z"
     private static let nightClock = "2026-11-27T02:17:00Z"
 
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
+    override func setUpWithError() throws { continueAfterFailure = false }
 
     /// The sky fills the top edge, also under the status bar, and the paper is plain again at the list.
     func testDayShoreFadesIntoThePaperAboveTheList() throws {
         let app = try launch("home-populated-light", Self.dayClock)
-        XCTAssertGreaterThan(try paperDistance(app, atY: 4), 20, "painted sky under the status bar")
-        let heading = app.staticTexts["Poslednji zapisi"].firstMatch
-        XCTAssertLessThanOrEqual(try paperDistance(app, atY: heading.frame.midY), 3, "plain paper behind the list")
+        XCTAssertLessThan(try light(app, from: CGPoint(x: 3, y: 4))[0], 0.85, "painted sky under the status bar")
+        let list = CGPoint(x: 3, y: app.staticTexts["Poslednji zapisi"].firstMatch.frame.midY)
+        XCTAssertGreaterThan(try light(app, from: list)[0], 0.91, "plain paper behind the list")
     }
 
     /// The empty Home stands on the same shore and keeps its message, privacy line, import and pads.
     func testEmptyHomeStandsOnTheShoreAndKeepsItsWords() throws {
         let app = try launch("home-empty-light", Self.dayClock)
-        XCTAssertGreaterThan(try paperDistance(app, atY: 4), 20, "painted sky under the status bar")
+        XCTAssertLessThan(try light(app, from: CGPoint(x: 3, y: 4))[0], 0.85, "painted sky under the status bar")
         let feed = app.buttons["home.action.feed"]
         for name in ["home.empty.title", "home.empty.privacy", "home.empty.import"] {
             let item = app.descendants(matching: .any)[name].firstMatch
@@ -57,7 +55,17 @@ final class FirstLightShoreUITests: XCTestCase {
     /// AX5 has no hedgehog and no painting: large text needs the whole width on plain paper.
     func testLargestTextKeepsPlainPaper() throws {
         let app = try launch("home-populated-light", Self.dayClock, largestText: true)
-        XCTAssertLessThanOrEqual(try paperDistance(app, atY: 4), 3, "no painting at AX5")
+        XCTAssertGreaterThan(try light(app, from: CGPoint(x: 3, y: 4))[0], 0.91, "no painting at AX5")
+    }
+
+    /// The dark look outside night hours puts the small label on the blossoms, and the system's audit misses that.
+    /// Letters fill about a quarter of the line, so the brightest background starts right below that quarter.
+    func testDarkLookByDayKeepsTheSmallLabelReadable() throws {
+        let app = try launch("home-populated-dark", Self.dayClock)
+        let hero = app.descendants(matching: .any)["home.hero"].firstMatch.frame
+        let line = try light(app, from: hero.origin, size: CGSize(width: hero.width, height: 18))
+        let (letters, background) = (line[line.count * 995 / 1000], line[line.count * 3 / 4])
+        XCTAssertGreaterThan((letters + 0.05) / (background + 0.05), 5, "4.5:1 plus room for this short measure")
     }
 
     // MARK: - Helpers
@@ -77,19 +85,22 @@ final class FirstLightShoreUITests: XCTestCase {
         return app
     }
 
-    /// Largest channel distance from the day paper (`0xFFF7EE`) at the left edge of the screen.
-    private func paperDistance(_ app: XCUIApplication, atY: CGFloat) throws -> Int {
+    /// The light of every pixel in a part of the screen, darkest first (relative luminance: the day paper is 0.94).
+    private func light(
+        _ app: XCUIApplication, from corner: CGPoint, size: CGSize = CGSize(width: 1, height: 1)
+    ) throws -> [Float] {
         let image = try XCTUnwrap(app.screenshot().image.cgImage)
         let scale = CGFloat(image.width) / app.frame.width
-        let spot = try XCTUnwrap(image.cropping(to: CGRect(x: 3 * scale, y: atY * scale, width: 1, height: 1)))
+        let part = CGRect(origin: corner, size: size).applying(CGAffineTransform(scaleX: scale, y: scale))
+        let spot = try XCTUnwrap(image.cropping(to: part))
+        let floats = CGBitmapInfo.floatComponents.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
         let context = try XCTUnwrap(
             CGContext(
-                data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
-                space: XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)),
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-        context.draw(spot, in: CGRect(x: 0, y: 0, width: 1, height: 1))
-        let pixel = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
-        return max(abs(Int(pixel[0]) - 255), abs(Int(pixel[1]) - 247), abs(Int(pixel[2]) - 238))
+                data: nil, width: spot.width, height: spot.height, bitsPerComponent: 32, bytesPerRow: spot.width * 4,
+                space: XCTUnwrap(CGColorSpace(name: CGColorSpace.linearGray)), bitmapInfo: floats))
+        context.draw(spot, in: CGRect(x: 0, y: 0, width: spot.width, height: spot.height))
+        let pixels = try XCTUnwrap(context.data).assumingMemoryBound(to: Float.self)
+        return UnsafeBufferPointer(start: pixels, count: spot.width * spot.height).sorted()
     }
 }
 #endif
