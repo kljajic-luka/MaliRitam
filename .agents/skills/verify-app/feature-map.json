@@ -94,6 +94,7 @@
       "files": [
         "Views/History*",
         "Views/Care*",
+        "Design/L10n+DayMap.swift",
         "Design/L10n+CaptureAndCare.swift",
         "Design/L10n+SheetsAndSettings.swift"
       ],
@@ -101,9 +102,12 @@
         "FullAppTourUITests/testTourPrivateCareLog"
       ],
       "tests": [
+        "FirstLightDayMapUITests",
         "FullAppTourUITests/testTourRitamNaukaZapisi"
       ],
-      "ax5": []
+      "ax5": [
+        "FirstLightDayMapUITests/testLargestTextKeepsTheListWithoutAMap"
+      ]
     },
     "First entry": {
       "files": [

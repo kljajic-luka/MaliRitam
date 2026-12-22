@@ -69,7 +69,7 @@ public struct HistoryDayFacts: Equatable, Sendable {
         if feedCount > 0 {
             let text =
                 locale == .srLatn
-                ? SerbianFormatter.formatPlural(count: feedCount, one: "podoj", few: "podoja", many: "podoja")
+                ? SerbianFormatter.formatPlural(count: feedCount, one: "hranjenje", few: "hranjenja", many: "hranjenja")
                 : (feedCount == 1 ? "1 feed" : "\(feedCount) feeds")
             parts.append(text)
         }

@@ -14,6 +14,12 @@ enum HistoryTimelineItem: Identifiable {
         }
     }
 
+    /// `nil` for private care.
+    var event: BabyEvent? {
+        if case .event(let event) = self { return event }
+        return nil
+    }
+
     var timestampUtc: Date {
         switch self {
         case .event(let event):
@@ -83,10 +89,7 @@ enum HistoryTimelineBuilder {
                 }
                 return lhs.id > rhs.id
             }
-            let dayEvents = items.compactMap { item -> BabyEvent? in
-                if case .event(let event) = item { return event }
-                return nil
-            }
+            let dayEvents = items.compactMap(\.event)
             let dayCare = items.compactMap { item -> CareEntry? in
                 if case .care(let entry) = item { return entry }
                 return nil

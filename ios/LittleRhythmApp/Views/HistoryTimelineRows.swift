@@ -59,7 +59,7 @@ struct HistoryEventRow: View {
             VStack(alignment: .leading, spacing: NotebookSpacing.xs) {
                 HStack(spacing: NotebookSpacing.xs) {
                     HistoryCategoryIconChip(
-                        symbolName: symbolName(for: event.kind),
+                        symbolName: Self.symbolName(for: event.kind),
                         background: palette.tint(for: event.kind),
                         ink: palette.tintInk(for: event.kind)
                     )
@@ -83,7 +83,7 @@ struct HistoryEventRow: View {
                     fixedColumn: true
                 )
                 HistoryCategoryIconChip(
-                    symbolName: symbolName(for: event.kind),
+                    symbolName: Self.symbolName(for: event.kind),
                     background: palette.tint(for: event.kind),
                     ink: palette.tintInk(for: event.kind)
                 )
@@ -141,7 +141,7 @@ struct HistoryEventRow: View {
         return trimmed
     }
 
-    private func symbolName(for kind: EventKind) -> String {
+    static func symbolName(for kind: EventKind) -> String {
         switch kind {
         case .feed: return "drop.fill"
         case .diaper: return "leaf.fill"
