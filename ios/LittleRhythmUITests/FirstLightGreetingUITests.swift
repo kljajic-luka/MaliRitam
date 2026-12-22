@@ -113,6 +113,7 @@ extension FirstLightGreetingUITests {
                 return element.exists ? element.frame : .zero
             }
         }
+        Thread.sleep(forTimeInterval: 0.4)  // Home's own first fade-in still slides the totals into place.
         let before = places()
         Thread.sleep(forTimeInterval: 4)
         XCTAssertEqual(places(), before, "the words and the pads stay where they are")
