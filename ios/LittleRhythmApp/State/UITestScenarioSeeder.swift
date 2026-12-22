@@ -61,6 +61,17 @@ enum UITestScenarioSeeder {
             )
             return SeedOutcome(initialTab: .home, initialUndoBanner: nil)
 
+        case "home-empty-formula", "home-empty-breastfeeding":
+            try await seedEmpty(
+                repository: repository,
+                babyId: babyId,
+                hasCompletedOnboarding: true,
+                theme: .day,
+                feedingMode: scenario == "home-empty-formula" ? .formula : .breastfeeding,
+                now: now
+            )
+            return SeedOutcome(initialTab: .home, initialUndoBanner: nil)
+
         case "home-3day-gap-light":
             try await seedThreeDayGap(
                 repository: repository,
@@ -217,10 +228,12 @@ enum UITestScenarioSeeder {
         babyId: UUID,
         hasCompletedOnboarding: Bool,
         theme: ThemePreference,
+        feedingMode: FeedingMode = .combo,
         now: Date
     ) async throws {
         let profile = BabyProfile(
             id: babyId,
+            feedingMode: feedingMode,
             createdAtUtc: now,
             updatedAtUtc: now
         )

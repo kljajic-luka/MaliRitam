@@ -44,10 +44,11 @@ Every valuable capability from the Next.js Web App (`src/`) is intentionally acc
 
 ## 3. Detailed Functional Specification by Surface
 
-### 3.1 First Launch (`OnboardingView`)
-- **Single calm screen**, zero carousel, zero account prompt, zero permission wall, zero mandatory baby profile form.
-- Elements: App title (`Mali Ritam` / `Little Rhythm`), inline language switcher (`SR` / `EN`), calm 1-line subtitle (`Zapiši samo ono što želiš da zapamtiš.`), primary `52 pt` CTA (`Počni bez naloga`), expandable inline disclosure (`Kako se čuvaju podaci?` covering device-only encrypted storage, backup exclusion, manual backup/CSV export, and non-clinical disclaimer).
-- **Acceptance:** Fresh install in Airplane Mode reaches `Početna` in 1 tap and saves first observation in <= 20s cold-start.
+### 3.1 First Launch (the empty `Početna`, `FD #32`, `ADR-043`)
+- **No Welcome step:** the app opens on the real empty Home. Zero account prompt, zero permission wall, zero mandatory baby profile form.
+- Elements: title (`Prvi zapis` / `Your first entry`), the privacy line, the round `EN` / `SR` button, the CSV import link, both legal links and the three working pads.
+- A locked, loading or failed first load shows the loading screen (a failed one with a retry), never an empty Home.
+- **Acceptance:** Fresh install in Airplane Mode opens on `Početna` and saves the first observation in <= 20s cold-start.
 
 ### 3.2 Tab 1: `Početna` (Home — Layered Bedside Hierarchy)
 Top-to-bottom single-column scroll (`20 pt` horizontal inset, zero card-per-row clutter):

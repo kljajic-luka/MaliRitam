@@ -79,7 +79,7 @@ final class FirstLightOpenHomeUITests: XCTestCase {
     /// FL_H5_2: the empty Home uses the same open frame and keeps the pads reachable.
     func testEmptyHomeIsOpenAndCentred() throws {
         let app = launch(scenario: "home-empty-light", Self.dayClock)
-        let message = app.staticTexts["Ovde je mirno dok ne stigne prvi zapis."]
+        let message = app.staticTexts["home.empty.title"]
         XCTAssertTrue(message.waitForExistence(timeout: 12))
         try skipIfPadsStacked(app)
         XCTAssertEqual(message.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 1)

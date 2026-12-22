@@ -19,7 +19,7 @@ final class BedsidePadsTrayUITests: XCTestCase {
     /// FL_H3_1 formula: the pad shows the usual amount, one tap saves exactly that bottle once,
     /// and a sloppy second tap inside 1.0 s does nothing. Sleep and the three nappy choices stay.
     func testFormulaPadSavesTheShownBottleOnceAndKeepsSleepAndNappy() {
-        let app = launchThroughOnboarding(feedingMode: "formula")
+        let app = launchEmptyHome(feedingMode: "formula")
         let feed = app.buttons["home.action.feed"]
         XCTAssertEqual(feed.label, "Hranjenje")
         XCTAssertEqual(feed.value as? String, "90 ml", "the pad shows what one tap saves")
@@ -42,7 +42,7 @@ final class BedsidePadsTrayUITests: XCTestCase {
     /// a side starts the timer, the pad becomes `Završi podoj`, one tap ends and saves the feed,
     /// and then the tray states `Poslednja: Leva` as a fact.
     func testBreastTrayStartsNursingAndEndFeedSavesIt() {
-        let app = launchThroughOnboarding(feedingMode: "breastfeeding")
+        let app = launchEmptyHome(feedingMode: "breastfeeding")
         let feed = app.buttons["home.action.feed"]
         feed.tap()
         let left = app.buttons["home.tray.feed.left"]
@@ -296,21 +296,10 @@ extension BedsidePadsTrayUITests {
         return app
     }
 
-    private func launchThroughOnboarding(feedingMode: String) -> XCUIApplication {
-        let app = launch(scenario: "onboarding-light")
-        let start = app.buttons["onboarding.start"]
-        XCTAssertTrue(start.waitForExistence(timeout: 12))
-        start.tap()
-        let continueButton = app.buttons["onboarding.continue"]
-        XCTAssertTrue(continueButton.waitForExistence(timeout: 5))
-        continueButton.tap()
-        let mode = app.buttons["onboarding.feeding.\(feedingMode)"]
-        let finish = app.buttons["onboarding.finish"]
-        XCTAssertTrue(mode.waitForExistence(timeout: 5))
-        if !mode.isHittable || mode.frame.maxY > finish.frame.minY { app.swipeUp() }
-        mode.tap()
-        app.buttons["onboarding.skip"].tap()
-        XCTAssertTrue(app.buttons["home.action.feed"].waitForExistence(timeout: 8))
+    /// The empty Home of a parent who already chose how they feed in Settings.
+    private func launchEmptyHome(feedingMode: String) -> XCUIApplication {
+        let app = launch(scenario: "home-empty-\(feedingMode)")
+        XCTAssertTrue(app.buttons["home.action.feed"].waitForExistence(timeout: 12))
         return app
     }
 

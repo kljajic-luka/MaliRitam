@@ -72,13 +72,13 @@ Must run cleanly on macOS via **both** `swift test` / `swift run LittleRhythmCor
 
 ### Layer 2: End-to-End XCUITest & Automated Accessibility Audits (`LittleRhythmUITests`)
 Run on iPhone SE (3rd gen / 375 pt small screen) AND iPhone 16 / 16 Pro simulator targets:
-- Cold launch onboarding (`1 tap` to Home) -> 2-tap Feed save -> 1-tap `Poništi` undo.
+- Cold launch straight on the empty Home -> 2-tap Feed save -> 1-tap `Poništi` undo.
 - 2-tap Diaper save + optional stool appearance selection -> History verification.
 - Live dual-side Breastfeeding timer (Start Left -> Switch Right -> Pause -> Save) -> verify duration persisted in `Zapisi`.
 - Live Sleep timer with tag -> Stop -> verify appears on `Ritam` radial clock & `Za smenu`.
 - `Nega i terapija` create item -> pin to Home -> 1-tap log -> verify NOT present in `Za smenu` or `Dnevna razglednica`.
 - `Nauka` interactive Blumberg decoder tap-through + deep link from Home Brain Micro-Insight to `Nauka` card.
-- **`app.performAccessibilityAudit()`** executed on: Onboarding, `Početna` (empty, populated, active timers), `FeedCaptureSheet`, `DiaperCaptureSheet`, `SleepCaptureSheet`, `Ritam`, `Nauka`, `Zapisi`, `Za smenu`, `Za pregled`, `Dnevna razglednica`, `Podešavanja`.
+- **`app.performAccessibilityAudit()`** executed on: `Početna` (empty, populated, active timers), `FeedCaptureSheet`, `DiaperCaptureSheet`, `SleepCaptureSheet`, `Ritam`, `Nauka`, `Zapisi`, `Za smenu`, `Za pregled`, `Dnevna razglednica`, `Podešavanja`.
 
 ### Layer 3: Automated Visual & Screenshot QA Harness
 A dedicated UI test target class (`LittleRhythmVisualQATests`, compiled only under `Debug`/`BetaSynthetic`) that launches the app with deterministic `-UITestSeedScenario <name>` synthetic states and saves labeled PNG artifacts to `ios/qa-artifacts/screenshots/`:

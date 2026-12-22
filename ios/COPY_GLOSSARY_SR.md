@@ -24,9 +24,9 @@ All primary user-facing text is **Serbian Ekavica in Latin script (`sr-Latn`)** 
 
 | Key | Serbian (`sr-Latn`) | English (`en`) | Rule |
 |---|---|---|---|
-| `onboarding.cta` | `Počni bez naloga` | `Start without an account` | One-tap entry, zero setup wall |
-| `onboarding.subtitle` | `Zapiši samo ono što želiš da zapamtiš.` | `Record only what you want to remember.` | No tracking pressure |
-| `onboarding.privacyDisclosure.title` | `Kako se čuvaju podaci?` | `How are records stored?` | Inline disclosure explaining local encrypted storage |
+| `home.empty.title` | `Prvi zapis` | `Your first entry` | First screen, zero setup wall |
+| `home.empty.privacy` | `Podaci ostaju samo na ovom iPhone-u i u tvojoj rezervnoj kopiji. Bez naloga i praćenja.` | `Records stay only on this iPhone and in your own device backup. No account, no tracking.` | Backup wording follows `ADR-032` |
+| `home.empty.import` | `Uvezi zapise (CSV)` | `Import history (CSV)` | Names the file type |
 | `home.ledger.title` | `Poslednji zapisi` | `Latest records` | Shared notebook ledger header |
 | `home.lastFeed.prefix` | `Poslednje zabeleženo hranjenje` | `Last recorded feed` | Never implies completeness |
 | `home.lastDiaper.prefix` | `Poslednja zabeležena pelena` | `Last recorded diaper` | |

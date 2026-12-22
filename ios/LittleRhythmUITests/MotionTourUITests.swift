@@ -85,10 +85,9 @@ final class MotionTourUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", "onboarding-light"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["home.empty.title"].waitForExistence(timeout: 12))
         pauseForVideo(seconds: 1.4)
         try auditTab(app, screen: "motionTour.onboarding.welcome")
-        tapAndPause(app.buttons["onboarding.skip"])
         XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
         tapAndPause(app.buttons["primary.tab.rhythm"])
         try auditTab(app, screen: "motionTour.empty.ritam")
@@ -106,10 +105,9 @@ final class MotionTourUITests: XCTestCase {
             "-UIAccessibilityReduceMotionEnabled", "1",
         ]
         app.launch()
-        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["home.empty.title"].waitForExistence(timeout: 12))
         pauseForVideo(seconds: 0.8)
         try auditTab(app, screen: "motionTour.reduceMotion.onboarding")
-        tapAndPause(app.buttons["onboarding.skip"])
         XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
         try auditTab(app, screen: "motionTour.reduceMotion.home")
         let summary = "ReduceMotion tour accessibility issues:\n" + recordedAuditFailures.joined(separator: "\n")
@@ -124,11 +122,10 @@ final class MotionTourUITests: XCTestCase {
             "-UITestTimeZone", "Europe/Belgrade",
         ]
         app.launch()
-        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.staticTexts["home.empty.title"].waitForExistence(timeout: 12))
         pauseForVideo(seconds: 1.2)
         try auditTab(app, screen: "wow.belgrade0317.welcome")
 
-        tapAndPause(app.buttons["onboarding.skip"])
         XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
 
         holdAndPause(app.buttons["home.action.feed"])

@@ -7,18 +7,17 @@ public enum CaptureSheetKind: String, Identifiable {
 }
 
 public enum UtilitySheetKind: String, Identifiable {
-    case handoff, checkup, postcard, settings, careManagement, backupImport, feedback
+    case handoff, checkup, postcard, settings, careManagement, backupImport, historyImport, feedback
     public var id: String { rawValue }
 }
 
-/// Top-level app container resolving theme, onboarding gate, 4 opacity-crossfaded tabs with floating pill bar,
+/// Top-level app container resolving theme, storage and loading gates, 4 opacity-crossfaded tabs with floating pill bar,
 /// floating Undo capsule above Home pads, calm daytime StoreKit review trigger, and App Switcher privacy shield.
 public struct RootView: View {
     @Bindable var store: AppStore
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var launchMascotNamespace
 
     @State private var activeCaptureSheet: CaptureSheetKind?
     @State private var captureSheetDetent: PresentationDetent = .large
@@ -57,27 +56,13 @@ public struct RootView: View {
             if store.isStorageUnavailable {
                 StorageUnavailableView(store: store, palette: palette)
             } else if !store.isBootstrapped {
-                VStack(spacing: NotebookSpacing.md) {
-                    MascotView(state: .resting, palette: palette, size: 96)
-                    Text(l10n.appName).titleRounded(.subheadline, weight: .semibold)
-                        .foregroundStyle(palette.secondaryText)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity).accessibilityElement(children: .combine)
-            } else if !store.preferences.hasCompletedOnboarding {
-                OnboardingView(store: store, palette: palette, mascotNamespace: launchMascotNamespace) {
-                    activeCaptureSheet = .feed
-                }
-                .transition(.opacity)
+                RootLoadingView(store: store, palette: palette)
             } else {
                 mainShell
-                    .transition(.opacity)
+                    .task(id: store.preferences.hasCompletedOnboarding) { await store.markFirstHomeOpened() }
             }
             if store.isPrivacyShieldActive { privacyShieldOverlay }
         }
-        .animation(
-            reduceMotion ? .easeOut(duration: 0.24) : .spring(duration: 0.58, bounce: 0.08),
-            value: store.preferences.hasCompletedOnboarding
-        )
         .preferredColorScheme(forcedColorScheme).tint(palette.accent)
         .onAppear { syncUnforcedSystemScheme(systemColorScheme) }
         .onChange(of: systemColorScheme) { _, next in syncUnforcedSystemScheme(next) }
@@ -178,7 +163,6 @@ public struct RootView: View {
                     HomeView(
                         store: store, palette: palette,
                         isCaptureSheetOpen: activeCaptureSheet != nil || editedPillEntry != nil,
-                        mascotNamespace: launchMascotNamespace,
                         onOpenCapture: openCapture, onOpenUtility: openUtility, onToggleTheme: toggleQuickTheme
                     )
                 case .rhythm:
@@ -235,6 +219,7 @@ extension RootView {
             )
         case .careManagement: CareItemsManagementSheet(store: store, palette: palette)
         case .backupImport: BackupImportSheet(store: store, palette: palette)
+        case .historyImport: OnboardingCSVImportSheet(store: store, palette: palette) { _ in }
         case .feedback: FeedbackSheet(store: store, palette: palette)
         }
     }

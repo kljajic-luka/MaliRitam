@@ -119,14 +119,10 @@ final class FullAppTourUITests: XCTestCase {
         dismissSheet(app)
     }
 
-    /// Welcome flow, empty states and night mode without seeded data.
+    /// Every tab without records. The name stays because `record_tour.sh` picks it by name.
     func testTourOnboardingAndEmptyStates() {
-        let app = launch(scenario: "onboarding-light")
-        XCTAssertTrue(app.staticTexts["onboarding.headline"].waitForExistence(timeout: 12))
-        snap(app, "onboarding-welcome")
-        tapIfPresent(app.buttons["onboarding.birthDateToggle"])
-        snap(app, "onboarding-birthdate")
-        tapIfPresent(app.buttons["onboarding.skip"])
+        let app = launch(scenario: "home-empty-breastfeeding")
+        XCTAssertTrue(app.staticTexts["home.empty.title"].waitForExistence(timeout: 12))
         snap(app, "home-empty")
         tapIfPresent(app.buttons["primary.tab.rhythm"])
         snap(app, "ritam-empty")

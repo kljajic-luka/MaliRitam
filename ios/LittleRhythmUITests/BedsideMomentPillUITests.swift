@@ -245,10 +245,10 @@ final class BedsideMomentPillUITests: XCTestCase {
     /// The same pill in English.
     func testEnglishPill() {
         let app = launch(scenario: "onboarding-light", clock: Self.dayClock)
-        let language = app.buttons["onboarding.language"]
+        let language = app.buttons["home.header.language"]
         XCTAssertTrue(language.waitForExistence(timeout: 12))
         language.tap()
-        app.buttons["onboarding.skip"].tap()
+        XCTAssertTrue(app.staticTexts["Your first entry"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["home.action.diaper"].waitForExistence(timeout: 8))
         saveDiaper(app, "both")
         XCTAssertTrue(waitForPill(app, "Diaper, wet and dirty"))

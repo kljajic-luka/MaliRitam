@@ -159,7 +159,7 @@ if [[ ! -f "$APP_BUNDLE/PrivacyInfo.xcprivacy" || ! -f "$WIDGET_BUNDLE/PrivacyIn
   exit 1
 fi
 
-LEAKS="$(strings "$APP_BIN" "$WIDGET_BIN" | grep -E 'UITestResetLocalData|UITestSeedScenario|UITestScenarioSeeder|UITestClockISO|UITestTimeZone|SyntheticFixtures|SKProduct' || true)"
+LEAKS="$(strings "$APP_BIN" "$WIDGET_BIN" | grep -E 'UITestResetLocalData|UITestSeedScenario|UITestScenarioSeeder|UITestClockISO|UITestTimeZone|UITestFirstLoad|SyntheticFixtures|SKProduct' || true)"
 WIDGET_CK_LEAKS="$(strings "$WIDGET_BIN" | grep -E 'CKContainer' || true)"
 if [[ -n "$LEAKS" || -n "$WIDGET_CK_LEAKS" ]]; then
   echo "FAIL: Forbidden test/monetization/widget-CloudKit symbols leaked into Release binary:" >&2

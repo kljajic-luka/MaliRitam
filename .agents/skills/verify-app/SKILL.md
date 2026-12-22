@@ -26,7 +26,7 @@ It builds, makes and boots `UI proof <name>` (iPhone 13 mini, 375 pt), and opens
 - **`Metal Toolchain` not installed:** `xcodebuild -downloadComponent MetalToolchain`.
 - **XcodeGen missing, or a file "not found" in the build:** the project is generated. `./scripts/gen-xcodeproj.sh` makes it again.
 - **Wrong Xcode:** CI pins one version (`ADR-038`). Do not build the proof on another one.
-- **App opens on Welcome or shows old data:** the launch arguments did not arrive. Start it with `launch`, not from the Simulator's Home Screen.
+- **App opens on the empty Home or shows old data:** the launch arguments did not arrive. Start it with `launch`, not from the Simulator's Home Screen.
 - **Your Simulator is stuck:** `cleanup`, then `launch`. The first boot of a new Simulator is slow.
 
 ## 3. Drive

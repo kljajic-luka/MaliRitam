@@ -61,7 +61,7 @@ Because Mali Ritam has **zero analytics SDKs** (`Data Not Collected`), live obse
 - **Privacy rule:** Use **synthetic sample entries** during the 10-minute session (no real baby name or `Dnevna nega` notes on screen; do not record screens with personal data).
 - **Golden rule of silence:** Ask the mom to think aloud and **do not jump in to explain** when she pauses. Any hesitation `> 5 seconds` is an exact friction point to log anonymously.
 - **5 tasks (~10 min total):**
-  1. First launch & Welcome screen without instructions (does she reach Home in `< 20 s`?).
+  1. First launch without instructions (does she find the three pads on `Početna` in `< 20 s`? Builds up to `1.0.0-beta.2` show Welcome first).
   2. Log one feed or diaper with **one hand** + try **`Poništi`** on the Undo pill.
   3. Start a sleep or nursing timer, lock the iPhone, and inspect the Lock Screen Live Activity.
   4. Find **`Za smenu`**, Night toggle, and see if she notices **`Podešavanja`** (widget / backup).

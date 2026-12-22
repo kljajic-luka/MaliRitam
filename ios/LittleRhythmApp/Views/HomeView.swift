@@ -17,7 +17,6 @@ public struct HomeView: View {
     let onOpenCapture: (CaptureSheetKind) -> Void
     let onOpenUtility: (UtilitySheetKind) -> Void
     let onToggleTheme: () -> Void
-    let mascotNamespace: Namespace.ID?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -40,7 +39,6 @@ public struct HomeView: View {
 
     public init(
         store: AppStore, palette: NurseryPalette, isCaptureSheetOpen: Bool = false,
-        mascotNamespace: Namespace.ID? = nil,
         onOpenCapture: @escaping (CaptureSheetKind) -> Void,
         onOpenUtility: @escaping (UtilitySheetKind) -> Void = { _ in },
         onToggleTheme: @escaping () -> Void = {}
@@ -48,7 +46,6 @@ public struct HomeView: View {
         self.store = store
         self.palette = palette
         self.isCaptureSheetOpen = isCaptureSheetOpen
-        self.mascotNamespace = mascotNamespace
         self.onOpenCapture = onOpenCapture
         self.onOpenUtility = onOpenUtility
         self.onToggleTheme = onToggleTheme
@@ -137,10 +134,9 @@ public struct HomeView: View {
                         ZajednoHomeBanner(store: store, palette: palette, timeZone: timeZone)
                             .transition(.opacity)
                     }
-                    HomeEmptyState(
-                        l10n: l10n, palette: palette, showFeedPadHint: store.shouldShowFeedPadHint,
-                        mascotNamespace: mascotNamespace
-                    )
+                    HomeEmptyState(l10n: l10n, palette: palette, visibleHeight: visibleHeight) {
+                        onOpenUtility(.historyImport)
+                    }
                     .homeAppearStagger(index: 0, isVisible: hasAppeared)
                 } else {
                     populatedHomeContent(
@@ -284,10 +280,17 @@ extension HomeView {
             gap: entriesTop.x - danasMaxY, entriesTop: entriesTop.y, visibleHeight: visibleHeight)
     }
 
+    /// The language button lives on the empty Home only; Settings keeps the switch afterwards.
+    private var languageSwitch: ((AppLocale) -> Void)? {
+        guard isFirstRunEmptyHome else { return nil }
+        return { locale in Task { _ = await store.updatePreferences { $0.preferredLocale = locale } } }
+    }
+
     /// Measures where the header ends so a stacked tray stops below it.
     private func header(chip: String?) -> some View {
         RitamTabHeader(
-            title: headerTitle, subtitleChip: chip, l10n: l10n, palette: palette,
+            title: headerTitle, subtitleChip: chip, onSwitchLanguage: languageSwitch,
+            l10n: l10n, palette: palette,
             onToggleTheme: onToggleTheme, onOpenUtility: onOpenUtility
         )
         .onGeometryChange(for: CGFloat.self) { proxy in

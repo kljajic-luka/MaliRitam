@@ -39,6 +39,13 @@
 | **Q4** | Two timers | Each timer keeps its `•••` menu, nursing keeps Leva and Desna in view, the **two extra stop buttons go** (the pads stop each timer), and the **hedgehog stays as scenery**. One running timer was not part of the question and keeps its stop button. | The compact two-timer card (`CALM-UX-003`, Premium Audit v2 item 3) |
 | **Q5** | Pad icons | **Today's drop, leaf and moon stay above the label** on all three pads, also on the wide pad. No new art. Approved exception to the studies. | Nothing in the app |
 
+**Answered at the FL-F1 start gate (Product Owner, `2026-12-21`, question cards; never re-ask)**
+
+| ID | Question | Answer | Changes |
+|---|---|---|---|
+| **Q16** | Words on the first screen | Title **`Prvi zapis` / `Your first entry`**, today's privacy line under it, **no hint**, import link **`Uvezi zapise (CSV)` / `Import history (CSV)`**. The longer privacy line and `(CSV)` are approved exceptions to the first-launch study. | The empty card's sentence and hint |
+| **Language** | Where the language control sits on the empty Home | A **small round `EN` / `SR` button** (44 pt, names the language it switches to) left of the moon, **only while Home is empty**. Settings keeps the switch. Approved exception to the study's `English` text button. | The `SR · EN` pill on Welcome |
+
 Q4 in FL-H5 covers the controls and the hedgehog. The studies' side-by-side layout and the night stillness stay with FL-N1.
 
 ## 2. Settled earlier (not reopened)
@@ -62,9 +69,9 @@ Q4 in FL-H5 covers the controls and the hedgehog. The studies' side-by-side layo
 | Part | Today | After FL-F1 | Must stay true |
 |---|---|---|---|
 | Entry | `RootView`: storage error, then loading, then Welcome while `hasCompletedOnboarding` is false, then the tabs | The same order without the Welcome branch | A locked, loading or failed store never shows an empty Home |
-| Language | `SR · EN` pill on Welcome; Settings | A language control on the empty Home; Settings unchanged | Switching saves `preferredLocale` at once |
-| CSV import | Welcome link and Settings, both open `OnboardingCSVImportSheet`. After an import from Welcome the parent still has to leave Welcome. | A link above the pads (wording: Q16) opens the same sheet, and Home shows the imported history right after it closes | Cancel changes nothing. An import is never celebrated as a first log. |
-| Privacy | The line "Podaci ostaju samo na ovom iPhone-u i u tvojoj rezervnoj kopiji. Bez naloga i praćenja." / "Records stay only on this iPhone and in your own device backup. No account, no tracking." | The same line under the title (the title itself is Q16) | Backup wording stays correct (`ADR-032`) |
+| Language | `SR · EN` pill on Welcome; Settings | The round `EN` / `SR` button in the header of the empty Home; Settings unchanged | Switching saves `preferredLocale` at once |
+| CSV import | Welcome link and Settings, both open `OnboardingCSVImportSheet`. After an import from Welcome the parent still has to leave Welcome. | The link `Uvezi zapise (CSV)` above the pads opens the same sheet, and Home shows the imported history right after it closes | Cancel changes nothing. An import is never celebrated as a first log. |
+| Privacy | The line "Podaci ostaju samo na ovom iPhone-u i u tvojoj rezervnoj kopiji. Bez naloga i praćenja." / "Records stay only on this iPhone and in your own device backup. No account, no tracking." | The same line under the title `Prvi zapis` | Backup wording stays correct (`ADR-032`) |
 | Legal | Privacy Policy and Terms on Welcome; Settings | Both links on the empty Home; Settings unchanged | Night links keep `NightSafeLink` |
 | Name, birth date | Welcome step 2; Settings | Settings only | Optional, never requested |
 | Feeding mode | Welcome step 3; Settings | Settings only. New installs start as `combo` with no known last side. | The usual bottle is the app's own default, never the studies' 120 mL |
@@ -93,7 +100,7 @@ Every row compares the chosen study with the baseline. **Decided** means the tar
 | BL1 | One ripple on the water after a save, by day | No water, no ripple | **FL-M1B** | Pending Q9 | Never at night or with Reduce Motion; never delays a tap |
 | BL1 BL3 | Painted shore behind Home | Plain paper background | **FL-M1A** | Decided (D1), blocked by Q7 | Art matches the center column; the text stays readable |
 | BL2 | Empty Home is the first screen | Three Welcome steps, then an empty card | **FL-F1** | Decided (D2) | §3 passes for clean, returning, locked, importing and reset installs |
-| BL2 | Title `Prvi zapis` / `Your first entry`, line `Nalog nije potreban.`, link `Uvezi zapise` / `Import history` | `Ovde je mirno dok ne stigne prvi zapis.` with the hint `Dodirni „Hranjenje“ za prvi unos.`; the import link is only on Welcome | **FL-F1** | Pending Q16 | Product Owner answer recorded; both languages fit |
+| BL2 | Title `Prvi zapis` / `Your first entry`, line `Nalog nije potreban.`, link `Uvezi zapise` / `Import history` | `Ovde je mirno dok ne stigne prvi zapis.` with the hint `Dodirni „Hranjenje“ za prvi unos.`; the import link is only on Welcome | **FL-F1** | Decided (Q16): study title, longer privacy line and `(CSV)`, approved exceptions | Product Owner answer recorded; both languages fit |
 | BL2 | Large hedgehog on the shore | Small hedgehog inside a card | **FL-H5** size, **FL-M1A** art | Decided (D1, D2) | No card; size and place compared with the study |
 | BL2 | `Start sleep` / `Pokreni san`, small chevrons on pads that open choices | `Sleep` / `Spavanje`, no chevrons | **FL-F2** | Pending Q6 | Product Owner answer recorded |
 | BL2 | Bottle and nappy line icons | Drop and leaf symbols | **FL-F2** | Decided (Q5): today's symbols stay, approved exception | Shown as an approved exception in the pairs |
@@ -134,7 +141,7 @@ Rows marked **Answered** are decided: see §1. Nothing else here is approved. Th
 | Q13 | Ritam: the study turns the night dial so 18 is on top | Keep midnight on top, so the clock always reads the same way | FL-R1 | 00 on top |
 | Q14 | Weekly facts as numbers or a sentence? | Numbers, with the counts always shown | FL-R2 | Sentence and rings |
 | Q15 | Which release carries First Light, and when does it open? | **Answered `2026-12-21`, see §1.** Was proposed: PR 4 is merged. Proposed: after its read-only audit is done and `1.0.0-beta.2` is protected by a tag | Every code session | No First Light code starts |
-| Q16 | Words on the first screen: title, hint and import link | The study's `Prvi zapis` / `Your first entry`, with the privacy line under it, which already says that no account is needed. Drop the hint. Keep `CSV` in the import link so parents know which file works. | FL-F1 | Today's empty card and Welcome |
+| Q16 | Words on the first screen: title, hint and import link | **Answered `2026-12-21`, see §1.** Was proposed: The study's `Prvi zapis` / `Your first entry`, with the privacy line under it, which already says that no account is needed. Drop the hint. Keep `CSV` in the import link so parents know which file works. | FL-F1 | Today's empty card and Welcome |
 | Q17 | Ritam: arrows, share button, clock title, night, day and longest line | Add both pairs of arrows. Keep sharing and the night, day and longest line. Drop the title. | FL-R1 | Unchanged |
 | Q18 | Night Home: how do a pressed pad, the tray, the pill and a tap on the hedgehog respond? | From the Low Light brief: no press bounce and no extra mascot cue, so a pressed pad only changes color and a tap on the hedgehog does nothing. Our addition: the tray and pill fade in without sliding. **Clash:** the Product Owner confirmed today's timings in `FD #30` D12 ("Feels right; keep these timings"), so this would change them at night only. | FL-N1 | Night Calm motion (bedside spec §4); a tap on the hedgehog gives one soft purr haptic and a slower breath |
 | Q19 | Cream launch screen at night when the phone is in Light mode | iOS picks this color from the phone's appearance, not from the hour. Record it as a limit unless FL-N1 finds one color that is calm in both. | FL-N1 | Cream in Light mode, dark in Dark mode |

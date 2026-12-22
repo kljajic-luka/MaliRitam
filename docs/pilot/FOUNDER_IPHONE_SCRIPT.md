@@ -13,7 +13,7 @@ Mark each step **PASS** or **FAIL** (+ one sentence if anything failed). If you 
 ## Step 1 — One-thumb night logging (~2 min)
 
 1. Open **Mali Ritam** in **Noćni mir** (tap the moon icon in the header if it's daytime).
-2. Complete or skip the Welcome screen and confirm you land cleanly on **`Početna`**.
+2. Confirm you land cleanly on **`Početna`**. Builds up to `1.0.0-beta.2` show the Welcome screen first: complete or skip it.
 3. Log one of each with **one thumb**:
    - **Feed:** Tap **`Hranjenje`** → **`Zabeleži sada`** (2 taps). Confirm it appears in `Poslednji zapisi` and the Undo pill floats cleanly above the pads.
    - **Diaper:** Tap **`Pelena`** → **`Mokra`** (2 taps). Confirm `Danas` updates.
@@ -46,9 +46,9 @@ Mark each step **PASS** or **FAIL** (+ one sentence if anything failed). If you 
 1. Return to **`Podešavanja`** → scroll to **`Brisanje lokalnih podataka`** → tap **`Obriši sve podatke`**.
 2. Complete **both** confirmation prompts (**`Nastavi`**, then **`Trajno obriši sve`**).
 3. **Pass criteria:**
-   - App resets cleanly to the Welcome screen.
+   - App resets cleanly to the empty **`Početna`** (to the Welcome screen on builds up to `1.0.0-beta.2`).
    - If you enabled the Home Screen widget earlier, check the Home Screen: it reverts immediately to the neutral placeholder (`WidgetProjection.json` wiped).
-   - Skip Welcome and confirm `Početna` and `Zapisi` have **zero** entries (including zero `Dnevna nega` items).
+   - Confirm `Početna` and `Zapisi` have **zero** entries (including zero `Dnevna nega` items).
 
 ## Step 5 — Restore encrypted backup & verify entries (~3 min)
 

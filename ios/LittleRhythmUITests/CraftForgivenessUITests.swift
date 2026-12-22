@@ -3,26 +3,17 @@ import Foundation
 #if canImport(XCTest)
 import XCTest
 
-/// Focused XCUITest coverage for 3-step onboarding, Settings CSV import doorway, and 3 a.m. bedside selectors.
+/// Focused XCUITest coverage for the empty Home, the Settings CSV import doorway, and 3 a.m. bedside selectors.
 @MainActor
 final class CraftForgivenessUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
-    func testWelcomeFeedHintAndSettingsImportCSV() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-UITestResetLocalData"]
-        app.launch()
-
-        XCTAssertTrue(app.buttons["onboarding.importHistory"].exists)
-        let skipButton = app.buttons["onboarding.skip"]
-        XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
-        skipButton.tap()
-
-        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons["home.feedPadHint.dismiss"].exists)
+    func testEmptyHomeWithoutHintAndSettingsImportCSV() throws {
+        let app = launchEmptyHome(feedingMode: "formula")
+        XCTAssertTrue(app.buttons["home.empty.import"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["home.feedPadHint"].firstMatch.exists, "no hint (Q16)")
 
         let headerMenu = app.buttons["home.header.menu"]
         XCTAssertTrue(headerMenu.waitForExistence(timeout: 5))
@@ -40,13 +31,7 @@ final class CraftForgivenessUITests: XCTestCase {
     }
 
     func testBedsidePadsFeedSheetAndNursingSidesIntact() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-UITestResetLocalData"]
-        app.launch()
-
-        skipOnboarding(in: app)
-
-        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 5))
+        let app = launchEmptyHome(feedingMode: "breastfeeding")
         let feedPad = app.buttons["home.action.feed"]
         XCTAssertTrue(feedPad.exists)
         XCTAssertTrue(app.buttons["home.action.diaper"].exists)
@@ -171,10 +156,12 @@ final class CraftForgivenessUITests: XCTestCase {
         XCTAssertTrue(elementContaining(in: app, text: "Mokra pelena").waitForExistence(timeout: 5))
     }
 
-    private func skipOnboarding(in app: XCUIApplication) {
-        let skipButton = app.buttons["onboarding.skip"]
-        XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
-        skipButton.tap()
+    private func launchEmptyHome(feedingMode: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UITestResetLocalData", "-UITestSeedScenario", "home-empty-\(feedingMode)"]
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["home.emptyState"].firstMatch.waitForExistence(timeout: 12))
+        return app
     }
 
     private func waitUntilAbsent(_ element: XCUIElement, timeout: TimeInterval = 5) {
