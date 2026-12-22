@@ -14,6 +14,8 @@ public struct HomeView: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
     let isCaptureSheetOpen: Bool
+    /// Any sheet of the app, also Import and Settings. The greeting waits behind none of them.
+    let isSheetOpen: Bool
     let onOpenCapture: (CaptureSheetKind) -> Void
     let onOpenUtility: (UtilitySheetKind) -> Void
     let onToggleTheme: () -> Void
@@ -42,6 +44,7 @@ public struct HomeView: View {
 
     public init(
         store: AppStore, palette: NurseryPalette, isCaptureSheetOpen: Bool = false,
+        isSheetOpen: Bool = false,
         onOpenCapture: @escaping (CaptureSheetKind) -> Void,
         onOpenUtility: @escaping (UtilitySheetKind) -> Void = { _ in },
         onToggleTheme: @escaping () -> Void = {}
@@ -49,6 +52,7 @@ public struct HomeView: View {
         self.store = store
         self.palette = palette
         self.isCaptureSheetOpen = isCaptureSheetOpen
+        self.isSheetOpen = isSheetOpen
         self.onOpenCapture = onOpenCapture
         self.onOpenUtility = onOpenUtility
         self.onToggleTheme = onToggleTheme
@@ -80,6 +84,12 @@ public struct HomeView: View {
                 HomeLaunchAppearanceState.hasAnimatedFirstAppear = true
                 hasAppeared = true
             }
+            .modifier(
+                HomeGreetingLifecycle(
+                    store: store, palette: palette, controller: padController,
+                    isSheetOpen: isSheetOpen || duplicateConfirmItem != nil || customCareLogItem != nil
+                        || showCustomTummySheet)
+            )
             .modifier(
                 HomeBedsideTrayLifecycle(
                     controller: padController, store: store, isCaptureSheetOpen: isCaptureSheetOpen)

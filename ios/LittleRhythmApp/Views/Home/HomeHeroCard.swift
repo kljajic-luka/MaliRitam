@@ -10,10 +10,10 @@ struct HeroHedgehogSlot: View {
     var suppressContinuousMotion: Bool = false
     var moment: MascotMoment?
     var momentKey: String?
-    var onMomentPlayed: ((MascotMoment) -> Void)?
 
     @Environment(\.hapticsEnabled) private var hapticsEnabled
     @Environment(\.motionClock) private var clock
+    @Environment(HomeGreeting.self) private var greeting: HomeGreeting?
     @State private var tapCount = 0
 
     private var isNight: Bool { palette.resolvedTheme == .night }
@@ -26,18 +26,33 @@ struct HeroHedgehogSlot: View {
         } label: {
             ZStack(alignment: .bottom) {
                 Ellipse().fill(groundShadow).frame(width: size * 0.70, height: 10).blur(radius: 4).offset(y: 2)
-                MascotView(
-                    state: state, palette: palette, size: size, suppressContinuousMotion: suppressContinuousMotion,
-                    moment: moment, momentKey: momentKey, tapCount: tapCount, onMomentPlayed: onMomentPlayed
-                )
-                // Dimmed like the painted night around it.
-                .saturation(isNight ? 0.85 : 1).colorMultiply(Color(white: isNight ? 0.78 : 1))
+                hedgehog(greeting?.playing?.hedgehog)
             }
             .frame(width: size, height: size + 4).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .standsOnHomeShore(size: size)
         .accessibilityHidden(true)
+    }
+
+    /// While the greeting plays its frames stand in for the hedgehog. Afterwards only they fade, over the solid still,
+    /// so the lake never shows through the body.
+    private func hedgehog(_ greeting: HomeGreeting.Playing?) -> some View {
+        ZStack {
+            MascotView(
+                state: state, palette: palette, size: size,
+                suppressContinuousMotion: suppressContinuousMotion || greeting != nil,
+                moment: moment, momentKey: momentKey, tapCount: tapCount
+            )
+            // Dimmed like the painted night around it.
+            .saturation(isNight ? 0.85 : 1).colorMultiply(Color(white: isNight ? 0.78 : 1))
+            .opacity(greeting == nil ? 1 : 0).animation(nil, value: greeting)
+            if let greeting {
+                HomeGreetingHedgehog(playing: greeting, size: size)
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity))
+            }
+        }
+        .animation(.easeOut(duration: MascotDirector.crossfadeSeconds), value: greeting)
     }
 }
 
@@ -83,12 +98,10 @@ struct HomeOpenHero: View {
     var room = HomeHeroRoom()
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @AppStorage("mascot.lastMorningWaveDay") private var lastMorningWaveDay = ""
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.motionClock) private var clock
 
     private var mascotState: MascotState {
-        isSettlingFirstLog ? .resting : (palette.resolvedTheme == .night ? .sleeping : .idle)
+        palette.resolvedTheme == .night ? .sleeping : .idle
     }
 
     var body: some View {
@@ -143,38 +156,26 @@ struct HomeOpenHero: View {
             let moment = heroMoment
             HeroHedgehogSlot(
                 state: mascotState, palette: palette, size: HomeOpenHeroMetrics.hedgehogSize,
-                suppressContinuousMotion: isSettlingFirstLog, moment: moment?.moment, momentKey: moment?.key,
-                onMomentPlayed: { played in
-                    if played == .wave, let key = moment?.key { lastMorningWaveDay = key }
-                }
+                suppressContinuousMotion: isSettlingFirstLog, moment: moment?.moment, momentKey: moment?.key
             )
         }
     }
 
-    /// Spec §7: wake after a sleep stop, witness after a feed/diaper log, else the once-per-morning wave.
+    /// Spec §7: wake after a sleep stop, witness after a feed or diaper log. The greeting replaces the morning wave.
     private var heroMoment: (moment: MascotMoment, key: String)? {
         let now = clock.now
-        if let recentCommit, now.timeIntervalSince(recentCommit.createdAtUtc) < MascotDirector.recentCommitSeconds {
-            if case .sleep(let details) = recentCommit.payload {
-                guard MascotDirector.isLiveSleepStop(endedAt: details.endedAtUtc, createdAt: recentCommit.createdAtUtc)
-                else { return nil }
-                return (.wake, recentCommit.id.uuidString)
-            }
-            if MascotDirector.reaction(toCommitted: recentCommit.kind, createdAt: recentCommit.createdAtUtc, now: now)
-                == .witness
-            {
-                return (.witness, recentCommit.id.uuidString)
-            }
-        }
-        let conditions = MascotConditions(
-            isNightCalm: palette.resolvedTheme == .night || MotionResolver.isNightCalm(clock: clock),
-            reduceMotion: reduceMotion
-        )
-        guard !isSettlingFirstLog,
-            MascotDirector.shouldWaveThisMorning(
-                now: now, timeZone: clock.timeZone, lastWaveDayKey: lastMorningWaveDay, conditions: conditions)
+        guard let recentCommit, now.timeIntervalSince(recentCommit.createdAtUtc) < MascotDirector.recentCommitSeconds
         else { return nil }
-        return (.wave, MascotDirector.dayKey(now, timeZone: clock.timeZone))
+        if case .sleep(let details) = recentCommit.payload {
+            guard MascotDirector.isLiveSleepStop(endedAt: details.endedAtUtc, createdAt: recentCommit.createdAtUtc)
+            else { return nil }
+            return (.wake, recentCommit.id.uuidString)
+        }
+        guard
+            MascotDirector.reaction(toCommitted: recentCommit.kind, createdAt: recentCommit.createdAtUtc, now: now)
+                == .witness
+        else { return nil }
+        return (.witness, recentCommit.id.uuidString)
     }
 
     private func feedHeroText(for presentation: HomeFeedHeroPresentation) -> String {
