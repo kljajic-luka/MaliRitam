@@ -21,7 +21,7 @@ struct HomeEmptyState: View {
 
     var body: some View {
         VStack(alignment: isCentred ? .center : .leading, spacing: NotebookSpacing.md) {
-            words
+            words.endsHomeShoreWords()
             if isCentred {
                 Spacer(minLength: 0)
                 HeroHedgehogSlot(
@@ -52,7 +52,7 @@ struct HomeEmptyState: View {
                 .accessibilityIdentifier("home.empty.title")
             Text(l10n.firstEntryPrivacy)
                 .font(.subheadline.weight(.medium))
-                .foregroundStyle(palette.secondaryText)
+                .foregroundStyle(palette.primaryText.opacity(0.88))  // Readable over the blossoms, also at night.
                 .accessibilityIdentifier("home.empty.privacy")
         }
         .fixedSize(horizontal: false, vertical: true)

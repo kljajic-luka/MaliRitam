@@ -267,6 +267,7 @@ struct HomeBedsideTrayScrim: View {
     var body: some View {
         if controller.openTray != nil || controller.isShieldActive {
             palette.background.opacity(controller.openTray == nil ? 0 : 0.62)
+                .ignoresSafeArea(edges: .top)  // The painted sky reaches under the status bar.
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { _ in onClose() })
                 .accessibilityHidden(true)

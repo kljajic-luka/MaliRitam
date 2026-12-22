@@ -16,8 +16,9 @@ struct HeroHedgehogSlot: View {
     @Environment(\.motionClock) private var clock
     @State private var tapCount = 0
 
+    private var isNight: Bool { palette.resolvedTheme == .night }
     private var groundShadowColor: Color {
-        palette.resolvedTheme == .night ? Color(hex: 0x050706, alpha: 0.42) : Color(hex: 0x2D2433, alpha: 0.13)
+        isNight ? Color(hex: 0x050706, alpha: 0.42) : Color(hex: 0x2D2433, alpha: 0.13)
     }
 
     var body: some View {
@@ -31,10 +32,13 @@ struct HeroHedgehogSlot: View {
                     state: state, palette: palette, size: size, suppressContinuousMotion: suppressContinuousMotion,
                     moment: moment, momentKey: momentKey, tapCount: tapCount, onMomentPlayed: onMomentPlayed
                 )
+                // Dimmed like the painted night around it.
+                .saturation(isNight ? 0.85 : 1).colorMultiply(Color(white: isNight ? 0.78 : 1))
             }
             .frame(width: size, height: size + 4).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .standsOnHomeShore(size: size)
         .accessibilityHidden(true)
     }
 }
@@ -50,6 +54,7 @@ enum HomeOpenHeroMetrics {
 /// The open Home hero frame shared by the idle readout and the empty state: no card surface, the text above
 /// the hedgehog, both centred, so the readout keeps its place when records arrive (`FD #32` FL-D1).
 struct HomeOpenHeroFrame<Readout: View, Hedgehog: View>: View {
+    var room = HomeHeroRoom()
     @ViewBuilder var readout: Readout
     @ViewBuilder var hedgehog: Hedgehog
 
@@ -58,8 +63,8 @@ struct HomeOpenHeroFrame<Readout: View, Hedgehog: View>: View {
     var body: some View {
         let centred = HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize)
         VStack(alignment: centred ? .center : .leading, spacing: NotebookSpacing.md) {
-            readout.multilineTextAlignment(centred ? .center : .leading)
-            if centred { hedgehog }
+            readout.multilineTextAlignment(centred ? .center : .leading).endsHomeShoreWords()
+            if centred { hedgehog.padding(.top, room.above).padding(.bottom, room.below) }
         }
         .frame(maxWidth: .infinity, alignment: centred ? .center : .leading)
         .padding(.top, NotebookSpacing.xs)
@@ -77,6 +82,7 @@ struct HomeOpenHero: View {
     var isSettlingFirstLog: Bool = false
     /// The event behind the live Undo pill, if it was just created (drives witness / wake, Spec §7).
     var recentCommit: BabyEvent?
+    var room = HomeHeroRoom()
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage("mascot.lastMorningWaveDay") private var lastMorningWaveDay = ""
@@ -106,26 +112,30 @@ struct HomeOpenHero: View {
             isNightClock ? l10n.homeHeroNightLastFeedSentence(clock: heroValue) : "\(heroLabel) · \(heroValue)"
 
         let centred = HomeOpenHeroMetrics.showsHedgehog(dynamicTypeSize)
-        HomeOpenHeroFrame {
+        HomeOpenHeroFrame(room: room) {
             // The value owns its line, so a qualifier or a detail line never moves it.
             VStack(alignment: centred ? .center : .leading, spacing: NotebookSpacing.xxs) {
                 Text(heroLabel)
-                    .font(.subheadline.weight(.medium)).foregroundStyle(palette.secondaryText)
+                    .font(.subheadline.weight(.medium)).foregroundStyle(palette.sceneLabel)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(heroValue)
-                    .heroNumber(isStale ? .title2 : .largeTitle, weight: isStale ? .semibold : .bold)
+                    .modifier(
+                        HomeSceneDigits(
+                            size: isStale ? nil : (isNightClock ? 60 : 46), style: isStale ? .title2 : .largeTitle,
+                            weight: isStale ? .semibold : .bold)
+                    )
                     .foregroundStyle(palette.primaryText).fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
                 if let anchorText {
                     Text(anchorText)
-                        .font(.footnote).foregroundStyle(palette.secondaryText)
+                        .font(.footnote).foregroundStyle(palette.sceneLabel)
                         .fixedSize(horizontal: false, vertical: true)
                         .contentTransition(.opacity)
                         .transition(.opacity)
                 }
                 if let subLine {
                     Text(subLine)
-                        .font(.subheadline).monospacedDigit().foregroundStyle(palette.secondaryText)
+                        .font(.subheadline).monospacedDigit().foregroundStyle(palette.sceneLabel)
                         .fixedSize(horizontal: false, vertical: true)
                         .contentTransition(.opacity)
                         .transition(.opacity)
@@ -213,6 +223,32 @@ struct HomeOpenHero: View {
                 return SerbianFormatter.formatVolume(ml: volumeMl, unit: volumeUnit, locale: l10n.locale)
             }
             return summary.lastRecordedBreastSide.map { "\(l10n.feedLastSideMemory) \(l10n.sideName($0))" }
+        }
+    }
+}
+
+/// The digits on the open scene are larger than any text style and still grow with the text size. The accessibility
+/// sizes, and texts with no `size`, keep their style.
+struct HomeSceneDigits: ViewModifier {
+    @ScaledMetric private var points: CGFloat
+    private let isLarge: Bool
+    private let style: Font.TextStyle
+    private let weight: Font.Weight
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    init(size: CGFloat?, style: Font.TextStyle, weight: Font.Weight = .bold) {
+        _points = ScaledMetric(wrappedValue: size ?? 0, relativeTo: .largeTitle)
+        isLarge = size != nil
+        self.style = style
+        self.weight = weight
+    }
+
+    func body(content: Content) -> some View {
+        if !isLarge || dynamicTypeSize.isAccessibilitySize {
+            content.heroNumber(style, weight: weight)
+        } else {
+            content.font(.system(size: points, weight: weight, design: .rounded).monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.6)
         }
     }
 }
