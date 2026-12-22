@@ -13,6 +13,7 @@ What the numbers mean:
 - A revert counts against the PR it takes back. A fix-forward is a merged PR whose body says `Repairs #N`, or whose
   type is `fix` and that changes a code file of a PR merged in the 48 hours before. The second rule is a guess.
 - Red CI leaves out "Risk tier": it is red by design until a verdict or a yes arrives. Its red runs are a separate line.
+  A red run that a rerun turned green is not counted: GitHub lists only the last attempt.
 - UI proof runs come from the bot's PR comment and its edit history. A run that a newer push replaced leaves no comment.
 """
 
@@ -241,10 +242,10 @@ def t3_switch(merged: list[dict]) -> dict:
     """The two conditions of plan section 5 for proposing T3 autonomy, over the last 50 T2 merges."""
     ordered = sorted(merged, key=lambda pull: pull["mergedAt"])
     t2 = [pull for pull in ordered if tier_of(pull) == "T2"][-T2_MERGES_NEEDED:]
-    window = {pull["number"] for pull in t2}
     t3 = [pull for pull in ordered if tier_of(pull) == "T3" and t2 and pull["mergedAt"] >= t2[0]["mergedAt"]]
     not_first_time = [pull["number"] for pull in t3 if first_verdict(pull) in (None, "REQUEST CHANGES")]
-    reverts = [item["pr"] for item in repairs(merged) if item["kind"] == "revert" and item["repairs"] in window]
+    # Any later revert counts here, not only one within 48 hours.
+    reverts = [pull["number"] for pull in ordered if reverted_pull(pull, t2)]
     return {
         "t2_merges": len(t2), "t2_merges_needed": T2_MERGES_NEEDED, "t2_reverts": reverts,
         "t3_merges": len(t3), "t3_not_approved_first_time": not_first_time,

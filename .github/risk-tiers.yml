@@ -109,5 +109,7 @@ T3:
   - "CLAUDE.md"
   - ".agents/rules/**"
   - ".agents/skills/independent-review/**"
+  - ".agents/skills/land-pr/**"
+  - ".agents/skills/correct/**"
   - ".agents/skills/sqlite-migration/**"
   - "legacy-web/**"

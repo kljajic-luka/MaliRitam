@@ -151,6 +151,7 @@ def test_t3_switch() -> None:
         ("49 merges", [*t2[1:], _pull(1, 3, "T3", comments=[ok])], False),
         ("a T3 PR was sent back first", [*t2, _pull(1, 3, "T3", comments=[ok, no])], False),
         ("only a stranger approved", [*t2, _pull(1, 3, "T3", comments=[fake])], False),
+        ("a T2 merge was reverted a week later", [*[_pull(100 + n, 200 + n, "T2", files=()) for n in range(50)], _pull(1, 5, title='Revert "x"', body="Reverts o/r#100")], False),
         ("a T2 merge was reverted", [*t2, _pull(1, 50, title='Revert "x"', body="Reverts o/r#100")], False),
     ]
     for name, pulls, expected in cases:

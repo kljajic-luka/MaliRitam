@@ -13,13 +13,13 @@ import sys
 from pathlib import Path
 
 FORBIDDEN_WORDS = {
-    "spavao", "spavala", "jeo", "jela", "dečak", "devojčica",
+    "spavao", "spavala", "jeo", "jela", "dečak", "dečaka", "devojčica",
     "sin", "ćerka", "muško", "žensko", "napredovao", "napredovala",
     "dobio", "dobila", "hidratacija", "doza", "terapija",
     "dijagnoza", "lek", "leka", "leku", "lekom", "lekovi", "lekova", "lekove",
     "hydrated", "he", "she", "his", "her",
     "boy", "girl", "dose", "diagnosis", "propustila", "kasniš",
-    "streak", "niz", "obavezno", "cilj",
+    "streak", "streaks", "niz", "obavezno", "cilj",
     "terapije", "terapiju", "terapijom", "terapiji", "terapijama", "therapy",
 }
 
@@ -118,6 +118,7 @@ def main() -> int:
     core_catalogs = [
         ios_root / "LittleRhythmCore/Sources/RhythmContent/ScienceCatalog.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/MomSupportCatalog.swift",
+        ios_root / "LittleRhythmCore/Sources/RhythmContent/NightHelperTipsCatalog.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter+MorningBubble.swift",
         ios_root / "LittleRhythmCore/Sources/RhythmContent/SerbianFormatter+BedsidePill.swift",
@@ -549,19 +550,21 @@ def check_cloudkit_v1_source(src: str, rel_path: str) -> list[str]:
 
 
 # Lesson 2026-12-11: Foundation writes this mark a second time from a background queue, after the call returned.
-FOUNDATION_BACKUP_MARK_RE = re.compile(r"\bisExcludedFromBackup\s*=\s*true\b|\bisExcludedFromBackupKey\s*:\s*true\b")
+FOUNDATION_BACKUP_MARK_RE = re.compile(
+    r"\bisExcludedFromBackup\s*=\s*true\b|\bisExcludedFromBackupKey\s*:\s*true\b"
+    r"|\bsetResourceValue\(\s*true\s*,\s*forKey\s*:\s*\.isExcludedFromBackupKey\b"
+)
 TEST_CODE_RE = re.compile(r"Tests/|/Tools/")
 
 
 def check_foundation_backup_mark_source(src: str, rel_path: str) -> list[str]:
     if not TEST_CODE_RE.search(rel_path):
         return []
-    lines = _strip_swift(src, keep_strings=False).splitlines()
+    code = _strip_swift(src, keep_strings=False)
     return [
-        f"{rel_path}:{number}: test code plants a backup mark through Foundation, whose late second write makes the test "
+        f"{rel_path}:{code.count(chr(10), 0, match.start()) + 1}: test code plants a backup mark through Foundation, whose late second write makes the test "
         "flaky (set the attribute itself, as LegacyBackupFlagFixture does)"
-        for number, line in enumerate(lines, 1)
-        if FOUNDATION_BACKUP_MARK_RE.search(line)
+        for match in FOUNDATION_BACKUP_MARK_RE.finditer(code)
     ]
 
 

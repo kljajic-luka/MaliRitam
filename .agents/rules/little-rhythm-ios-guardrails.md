@@ -43,7 +43,7 @@ Canonical Blueprint: `ios/docs/README.md` (`01` through `07`). Any change under 
 ## 3. Pediatric Trust & Gender-Neutral Bilingual Copy Contract
 - **3-Layer Split:** Keep **Layer 1 (Factual Recorded Observations)** strictly separate from **Layer 2 (General Peer-Reviewed Developmental Science in `Nauka`)**. Never emit **Layer 3 (Clinical Advice / Diagnosis / Dosing)**.
 - **Sparse-First Honesty:** Missing days show `"—"` or neutral empty text (`Još nema zapisa`). Never display fake `0` counts, target bands, goal lines, streaks, or guilt copy.
-- **Forbidden Copy:** gendered baby forms, clinical or adequacy verdicts and documentary branding. The word lists are in `scripts/lint-copy.py`, which also fails on a missing `sr-Latn` or `en` string in the catalog. By eye: gendered forms it does not list (`utonuo`, `njegov mozak`), and both languages in `Nauka` articles, errors and exports.
+- **Forbidden Copy:** gendered baby forms, clinical or adequacy verdicts and documentary branding (`Netflix`, *Babies*). The word lists are in `scripts/lint-copy.py`, which also fails on a missing `sr-Latn` or `en` string in the catalog. By eye: what the lists miss, such as other word forms (`utonuo`, `njegov mozak`) and *Babies* as a title, and both languages in `Nauka` articles, errors and exports.
 - **Sources:** cite peer-reviewed researchers, universities, AAP, and Halo Beba / UNICEF Serbia directly.
 
 ## 4. Privacy & Persistence Invariants

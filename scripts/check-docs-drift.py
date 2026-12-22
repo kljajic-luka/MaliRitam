@@ -13,7 +13,7 @@ Validates:
    the old account lanes.
 7. Every lesson in docs/LESSONS.md names the check that enforces it (the file and the name still exist), or says why
    there is none.
-8. No agent rule repeats a fact that a decision replaced (RETIRED_FACTS).
+8. No agent rule or skill repeats a fact that a decision replaced (RETIRED_FACTS).
 9. When `--base <sha>` is provided (e.g., in CI):
    - Fails if a PR types an entry into [Unreleased] of ios/CHANGELOG.md (it belongs in a new file in ios/changelog.d/).
    - Fails if any files inside quarantined `legacy-web/` were modified (unless pure rename from pre-quarantine commit).
@@ -171,9 +171,11 @@ def validate_lessons(repo_root: Path) -> list[str]:
     """A lesson only helps when something stops the mistake, so each one says what does."""
     errors: list[str] = []
     text = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), (repo_root / "docs/LESSONS.md").read_text(encoding="utf-8"), flags=re.S)
+    started = False
     for number, line in enumerate(text.splitlines(), 1):
-        if not line.startswith("- "):
-            continue
+        started = started or line.startswith("- ")
+        if not line.strip() or not (started or re.match(r"\s*[-*+] ", line)):
+            continue  # the heading and the intro above the first lesson
         lesson = LESSON_RE.fullmatch(line)
         if not lesson:
             errors.append(
@@ -197,7 +199,7 @@ RETIRED_FACTS = {
 def validate_retired_facts(repo_root: Path) -> list[str]:
     return [
         f"{path.relative_to(repo_root)} still says '{fact}': {now}"
-        for path in sorted((repo_root / ".agents/rules").glob("*.md"))
+        for path in sorted((repo_root / ".agents").rglob("*.md"))
         for fact, now in RETIRED_FACTS.items()
         if fact in path.read_text(encoding="utf-8")
     ]

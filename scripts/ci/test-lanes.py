@@ -249,6 +249,8 @@ def test_lessons_name_their_check() -> None:
         ("a format example in a comment", "<!--\n- YYYY-MM-DD: a → b\n-->", ""),
         ("no check", "- 2026-12-22: a → b", "LESSONS.md:3 must read"),
         ("none without a reason", "- 2026-12-22: a → b [check: none]", "LESSONS.md:3 must read"),
+        ("another bullet", "* 2026-12-22: a → b [check: none, x]", "LESSONS.md:3 must read"),
+        ("plain text below a lesson", "- 2026-12-22: a → b [check: none, x]\nand more", "LESSONS.md:4 must read"),
         ("no date", "- a → b [check: none, x]", "LESSONS.md:3 must read"),
         ("the file is gone", "- 2026-12-22: a → b [check: `scripts/b.py::judge`]", "check that is gone: scripts/b.py"),
         ("the name is gone", "- 2026-12-22: a → b [check: `scripts/a.py::judg`]", "check that is gone: scripts/a.py::judg"),

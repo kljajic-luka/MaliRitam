@@ -71,6 +71,8 @@ PLAN_ROWS = {
         "scripts/check.sh",
         "AGENTS.md",
         ".agents/rules/post-implementation-gate.md",
+        ".agents/skills/land-pr/SKILL.md",
+        ".agents/skills/correct/SKILL.md",
         ".github/risk-tiers.yml",
     ],
 }

@@ -386,7 +386,9 @@ def test_static_sensors() -> int:
     for test_path in ("ios/LittleRhythmCore/Tests/LittleRhythmCoreTests/A.swift", "ios/LittleRhythmCore/Tools/CoreTestRunner/main.swift"):
         found = lint_copy.check_foundation_backup_mark_source(planted, test_path)
         assert len(found) == 1 and f"{test_path}:2:" in found[0], found
-        assert lint_copy.check_foundation_backup_mark_source("u.setResourceValue([.isExcludedFromBackupKey: true])\n", test_path)
+        for other in ("u.setResourceValues([.isExcludedFromBackupKey: true])\n", "vals.isExcludedFromBackup =\n    true\n",
+                      "try nsURL.setResourceValue(true, forKey: .isExcludedFromBackupKey)\n"):
+            assert lint_copy.check_foundation_backup_mark_source(other, test_path), other
         for allowed in ("#expect(v.isExcludedFromBackup == true)\n", "/// never `isExcludedFromBackup = true`\n", "v.isExcludedFromBackup = false\n"):
             assert not lint_copy.check_foundation_backup_mark_source(allowed, test_path), allowed
     assert not lint_copy.check_foundation_backup_mark_source(planted, "ios/LittleRhythmApp/State/AppStore.swift"), "app code may exclude its files"
