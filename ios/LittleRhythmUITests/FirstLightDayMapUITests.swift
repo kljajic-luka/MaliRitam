@@ -3,19 +3,26 @@ import Foundation
 #if canImport(XCTest)
 import XCTest
 
-/// First Light FL-Z1 (`FD #32`): the day map above the Zapisi list. Marks, clock changes and ties have package tests.
+/// First Light FL-Z1 and FL-Z2 (`FD #32`): the day map above the Zapisi list. Its marks and steps have package tests.
 @MainActor
 final class FirstLightDayMapUITests: XCTestCase {
     private let app = XCUIApplication()
     private var map: XCUIElement { app.descendants(matching: .any)["zapisi.map"].firstMatch }
     private var day: XCUIElement { app.staticTexts["zapisi.day.title"] }
+    private var readout: XCUIElement { app.staticTexts["zapisi.map.readout"] }
+    private var earlier: XCUIElement { app.buttons["zapisi.map.earlier"] }
+    private var later: XCUIElement { app.buttons["zapisi.map.later"] }
 
     /// Zapisi at 14:20 in Belgrade, with two private care entries today and a sleep from 21:30 to 05:45 every night.
     override func setUp() async throws {
         continueAfterFailure = false
+        launch(clock: "2026-11-27T13:20:00Z")
+    }
+
+    private func launch(clock: String) {
         app.launchArguments = [
             "-UITestResetLocalData", "-UITestSeedScenario", "zapisi-care-light",
-            "-UITestClockISO", "2026-11-27T13:20:00Z", "-UITestTimeZone", "Europe/Belgrade",
+            "-UITestClockISO", clock, "-UITestTimeZone", "Europe/Belgrade",
         ]
         app.launch()
         XCTAssertTrue(app.buttons["zapisi.filter.all"].waitForExistence(timeout: 20))
@@ -33,12 +40,12 @@ final class FirstLightDayMapUITests: XCTestCase {
         XCTAssertEqual(map.value as? String, "3 hranjenja · 2 pelene · 10 h 35 min sna · 5 min na stomaku")
         let row = app.staticTexts["zapisi.list.day"].firstMatch
         XCTAssertEqual(row.label, "Juče")
-        XCTAssertLessThan(row.frame.minY - map.frame.maxY, 60, "the list starts with the day on the map")
+        XCTAssertLessThan(row.frame.minY - later.frame.maxY, 40, "the list starts with the day on the map")
 
         app.buttons["zapisi.filter.sleep"].tap()
         XCTAssertTrue(day.wait(for: \.label, toEqual: "Juče", timeout: 5), "a filter keeps the day")
         XCTAssertEqual(map.value as? String, "10 h 35 min sna")
-        XCTAssertLessThan(row.frame.minY - map.frame.maxY, 60, "\(row.label)")
+        XCTAssertLessThan(row.frame.minY - later.frame.maxY, 40, "\(row.label)")
         app.buttons["zapisi.filter.all"].tap()
 
         app.buttons["zapisi.day.newer"].tap()
@@ -62,6 +69,118 @@ final class FirstLightDayMapUITests: XCTestCase {
         XCTAssertFalse(day.exists)
         let today = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Danas, 1 hranjenje'"))
         XCTAssertTrue(today.firstMatch.exists, app.debugDescription)
+    }
+
+    /// FL_Z2_1: a sideways slide picks and reveals the nearest entry and writes nothing. A vertical drag scrolls.
+    func testSlidePicksAndRevealsWhileAVerticalDragScrolls() {
+        app.buttons["zapisi.day.older"].tap()
+        XCTAssertTrue(day.wait(for: \.label, toEqual: "Juče", timeout: 5))
+        let heading = app.staticTexts["zapisi.list.day"].firstMatch
+        let top = heading.frame.minY
+        spot(12, lane: 3).press(forDuration: 0.05, thenDragTo: spot(12, lane: -2))
+        XCTAssertLessThan(heading.exists ? heading.frame.minY : 0, top - 30, "the list scrolls")
+        XCTAssertFalse(readout.exists, "a vertical drag picks nothing")
+
+        // A slow finger picks like a fast one.
+        for (speed, start, end, time) in [(150.0, 6.0, 18.0, "18:45"), (150, 20, 7, "07:30"), (900, 11, 8, "08:05")] {
+            spot(start, lane: 2).press(
+                forDuration: 0.05, thenDragTo: spot(end, lane: 2.3), withVelocity: .init(speed), thenHoldForDuration: 0)
+            assertPickedRowInView(time)
+        }
+        XCTAssertEqual([readout.label, map.value as? String], Array(repeating: "08:05 · Mokra pelena", count: 2))
+        XCTAssertFalse(app.buttons["Vrati"].exists || app.buttons["Poništi"].exists || app.buttons["Sačuvaj"].exists)
+        app.buttons["zapisi.day.newer"].tap()
+        XCTAssertTrue(readout.waitForNonExistence(timeout: 3), "another day ends the pick")
+    }
+
+    /// FL_Z2_2: two entries of 14:20 are both reached, the touched lane wins, and private care is never named.
+    func testArrowsReachBothEntriesOfOneMinute() {
+        app.buttons["primary.tab.home"].tap()
+        for (pad, choice) in [("diaper", "home.tray.diaper.wet"), ("feed", "home.tray.feed.bottle")] {
+            app.buttons["home.action.\(pad)"].tap()
+            XCTAssertTrue(app.buttons[choice].waitForExistence(timeout: 5))
+            app.buttons[choice].tap()
+            XCTAssertTrue(app.buttons[choice].waitForNonExistence(timeout: 5))
+        }
+        app.buttons["primary.tab.history"].tap()
+        for (lane, words) in [(2.0, "od 2 · Mokra pelena"), (1, "od 2 · Flašica")] {
+            spot(14.4, lane: lane).tap()
+            XCTAssertTrue(readout.waitForExistence(timeout: 5))
+            XCTAssertTrue(readout.label.contains(words), readout.label)
+        }
+        while later.isEnabled { later.tap() }
+        var seen = [readout.label]
+        while earlier.isEnabled {
+            earlier.tap()
+            seen.append(readout.label)
+        }
+        XCTAssertEqual(seen.map { $0.prefix(5) }, ["14:20", "14:20", "13:55", "13:15", "12:45", "11:05", "21:30"])
+    }
+
+    /// FL_Z2_3: the pick stays on its entry through a new time and through Undo, and ends with a delete or a filter.
+    func testPickFollowsItsEntryThroughEditDeleteAndUndo() {
+        spot(13.2, lane: 2).tap()
+        XCTAssertTrue(readout.waitForExistence(timeout: 5))
+        let moved = readout.label.replacingOccurrences(of: "13:15", with: "14:05")
+        row("13:15").tap()
+        XCTAssertTrue(app.buttons["-15m"].waitForExistence(timeout: 5))
+        app.buttons["-15m"].tap()
+        app.buttons["Sačuvaj"].firstMatch.tap()
+        XCTAssertTrue(readout.wait(for: \.label, toEqual: moved, timeout: 5), readout.label)
+        assertPickedRowInView("14:05")
+
+        row("14:05").swipeLeft()
+        app.buttons["Obriši"].firstMatch.tap()
+        XCTAssertTrue(readout.waitForNonExistence(timeout: 5), "a deleted entry is not picked")
+        app.buttons["Vrati"].firstMatch.tap()
+        XCTAssertTrue(readout.waitForExistence(timeout: 5), "Undo brings the pick back")
+        XCTAssertEqual(readout.label, moved)
+        app.buttons["zapisi.filter.diaper"].tap()
+        XCTAssertTrue(readout.waitForNonExistence(timeout: 5), "a filter ends the pick")
+    }
+
+    /// At 02:00 a sleep has ended on the new day, and nothing has started on it.
+    func testSleepFilterOpensOnTheNewDayAfterMidnight() {
+        launch(clock: "2026-11-27T01:00:00Z")
+        app.buttons["zapisi.filter.sleep"].tap()
+        XCTAssertTrue(app.buttons["zapisi.filter.sleep"].wait(for: \.isSelected, toEqual: true, timeout: 5))
+        XCTAssertEqual([day.label, map.value as? String], ["Danas", "1 h 50 min sna"])
+        XCTAssertEqual(app.otherElements["zapisi.emptyDay.2026-11-27"].label, "Nijedan san nije počeo ovog dana")
+    }
+
+    /// The last row of today lies under the map. Without it yesterday moves there, and the map still shows today.
+    func testDeletingARowKeepsTheShownDay() {
+        let last = row("11:05")
+        let start = app.collectionViews.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        for _ in 0..<12 where !last.exists || abs(last.frame.minY - later.frame.maxY) > 12 {
+            let way = last.exists ? min(max(later.frame.maxY - last.frame.minY, -150), 150) : -150
+            let end = start.withOffset(CGVector(dx: 0, dy: way))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        last.swipeLeft()
+        app.buttons["Obriši"].firstMatch.tap()
+        XCTAssertTrue(last.waitForNonExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertLessThan(app.staticTexts["zapisi.list.day"].firstMatch.frame.minY - later.frame.maxY, 40)
+        XCTAssertEqual(day.label, "Danas")
+    }
+
+    /// A place on the map: the lane symbols take the first 32 pt, and each lane is 25 pt high.
+    private func spot(_ hour: Double, lane: Double) -> XCUICoordinate {
+        map.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: 32 + hour / 24 * (map.frame.width - 32), dy: lane * 25 + 12))
+    }
+
+    private func row(_ time: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", time)).firstMatch
+    }
+
+    private func assertPickedRowInView(_ time: String) {
+        XCTAssertTrue(readout.waitForExistence(timeout: 3) && readout.label.hasPrefix(time), readout.debugDescription)
+        let row = row(time)
+        XCTAssertTrue(row.isSelected && row.isHittable, row.debugDescription)
+        XCTAssertGreaterThanOrEqual(row.frame.minY, later.frame.maxY - 1, "below the map")
+        XCTAssertLessThanOrEqual(row.frame.maxY, app.buttons["primary.tab.history"].frame.minY + 1, "above the tabs")
     }
 }
 #endif

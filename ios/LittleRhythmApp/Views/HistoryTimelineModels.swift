@@ -40,6 +40,7 @@ struct HistoryDaySection: Identifiable {
 }
 
 enum HistoryTimelineBuilder {
+    /// Newest day first. A day on which a sleep from the day before ends counts too, for its part on the map.
     static func buildDaySections(
         filter: HistoryFilter,
         filteredEvents: [BabyEvent],
@@ -69,6 +70,9 @@ enum HistoryTimelineBuilder {
         for item in timeline {
             let key = HistoryDayGapBuilder.isoDayKey(for: item.timestampUtc, calendar: calendar)
             grouped[key, default: []].append(item)
+            if let event = item.event, event.kind == .sleep {
+                grouped[HistoryDayGapBuilder.lastDayKey(of: event, calendar: calendar), default: []] += []
+            }
         }
 
         let orderedKeys: [String]
