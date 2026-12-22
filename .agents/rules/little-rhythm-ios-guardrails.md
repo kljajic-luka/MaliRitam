@@ -51,7 +51,7 @@ Canonical Blueprint: `ios/docs/README.md` (`01` through `07`). Any change under 
 - `Dnevna nega` is strictly private & local — exclude from `Za smenu`, `Dnevna razglednica`, Home Widgets, and Live Activities.
 - Home Screen Widgets read ONLY a sanitized opt-in `WidgetProjection.json` (latest times, running-sleep start, today's counts; `ADR-036`) in the App Group (zero baby name, zero notes, zero care items), wiped immediately when disabled or erased.
 - Lock Screen Live Activities display neutral timer text only (`Spavanje · od HH:mm` / `Dojenje · Leva`) and enforce `.requiresAuthentication` on all write intents.
-- `os.Logger` must NEVER log user data, notes, or nicknames.
+- `os.Logger` must NEVER log user data, timestamps, notes, or nicknames (`.private` or omitted).
 
 ## 5. Ethical Monetization & Release 1.0 Boundaries
 - Release 1.0 ships 100% free with zero StoreKit paywall UI and zero unused IAP/CloudKit entitlements (only the `EntitlementProviding` free-core stub, `NaraHuckleberryCSVImporter`, and external 2-question OS poll link).
