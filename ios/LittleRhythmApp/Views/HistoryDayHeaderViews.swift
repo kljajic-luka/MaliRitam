@@ -45,6 +45,7 @@ struct HistoryDayStickyHeader: View {
 struct HistoryEmptyDayRow: View {
     let l10n: L10n
     let palette: NurseryPalette
+    let isFiltered: Bool  // Then the day is here only because a sleep from the day before ended on it.
 
     var body: some View {
         HStack(spacing: NotebookSpacing.sm) {
@@ -58,7 +59,7 @@ struct HistoryEmptyDayRow: View {
         .padding(.vertical, NotebookSpacing.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(l10n.historyEmptyDayAccessibilityLabel)
+        .accessibilityLabel(isFiltered ? l10n.dayMapNoSleepBegan : l10n.historyEmptyDayAccessibilityLabel)
     }
 }
 

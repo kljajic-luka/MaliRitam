@@ -9,7 +9,7 @@ final class HistoryShownDay {
     /// `nil` while the list rests at its top: then the map follows the newest day.
     private(set) var dateKey: String?
     /// Kept after a delete, so Undo brings the entry back picked.
-    private(set) var pickedId: UUID?
+    var pickedId: UUID?
     @ObservationIgnored var newestKey: String?
     @ObservationIgnored var listTop: CGFloat = 0
     @ObservationIgnored var rowTops: [UUID: CGFloat] = [:]
@@ -30,8 +30,6 @@ final class HistoryShownDay {
         holdDay()
         self.dateKey = dateKey
     }
-
-    func pick(_ id: UUID) { pickedId = id }
 
     func rowMoved(to frame: CGRect, of dateKey: String?) {
         let isAtTop = frame.minY <= listTop + 20 && frame.maxY > listTop + 20

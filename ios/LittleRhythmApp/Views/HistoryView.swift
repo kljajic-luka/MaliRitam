@@ -156,7 +156,7 @@ public struct HistoryView: View {
         let firstId = section.items.first?.id
         let lastId = section.items.last?.id
         if section.isEmptyDay {
-            HistoryEmptyDayRow(l10n: l10n, palette: palette)
+            HistoryEmptyDayRow(l10n: l10n, palette: palette, isFiltered: store.historyFilter != .all)
                 .showsDayAtTop(section.dateKey, in: shownDay)
                 .plainRow(rowInsets(top: 0, bottom: NotebookSpacing.sm))
                 .accessibilityIdentifier("zapisi.emptyDay.\(section.dateKey)")

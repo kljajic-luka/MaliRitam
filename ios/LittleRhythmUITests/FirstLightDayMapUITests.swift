@@ -3,8 +3,7 @@ import Foundation
 #if canImport(XCTest)
 import XCTest
 
-/// First Light FL-Z1 and FL-Z2 (`FD #32`): the day map above the Zapisi list, and picking entries on it. Marks, clock
-/// changes, ties and steps have package tests.
+/// First Light FL-Z1 and FL-Z2 (`FD #32`): the day map above the Zapisi list. Its marks and steps have package tests.
 @MainActor
 final class FirstLightDayMapUITests: XCTestCase {
     private let app = XCUIApplication()
@@ -72,8 +71,7 @@ final class FirstLightDayMapUITests: XCTestCase {
         XCTAssertTrue(today.firstMatch.exists, app.debugDescription)
     }
 
-    /// FL_Z2_1: a sideways slide picks, tints and reveals the nearest entry and writes nothing. A vertical drag from the
-    /// same place scrolls the list instead.
+    /// FL_Z2_1: a sideways slide picks and reveals the nearest entry and writes nothing. A vertical drag scrolls.
     func testSlidePicksAndRevealsWhileAVerticalDragScrolls() {
         app.buttons["zapisi.day.older"].tap()
         XCTAssertTrue(day.wait(for: \.label, toEqual: "Juče", timeout: 5))
@@ -83,12 +81,13 @@ final class FirstLightDayMapUITests: XCTestCase {
         XCTAssertLessThan(heading.exists ? heading.frame.minY : 0, top - 30, "the list scrolls")
         XCTAssertFalse(readout.exists, "a vertical drag picks nothing")
 
-        spot(11, lane: 2).press(forDuration: 0.05, thenDragTo: spot(7.8, lane: 2))
-        assertPickedRowInView("08:05")
-        XCTAssertEqual(readout.label, "08:05 · Mokra pelena")
-        XCTAssertEqual(map.value as? String, readout.label, "VoiceOver hears the same words")
-        spot(11, lane: 2).press(forDuration: 0.05, thenDragTo: spot(18.6, lane: 2))
-        assertPickedRowInView("18:45")
+        // A slow finger picks like a fast one.
+        for (speed, start, end, time) in [(150.0, 6.0, 18.0, "18:45"), (150, 20, 7, "07:30"), (900, 11, 8, "08:05")] {
+            spot(start, lane: 2).press(
+                forDuration: 0.05, thenDragTo: spot(end, lane: 2.3), withVelocity: .init(speed), thenHoldForDuration: 0)
+            assertPickedRowInView(time)
+        }
+        XCTAssertEqual([readout.label, map.value as? String], Array(repeating: "08:05 · Mokra pelena", count: 2))
         XCTAssertFalse(app.buttons["Vrati"].exists || app.buttons["Poništi"].exists || app.buttons["Sačuvaj"].exists)
         app.buttons["zapisi.day.newer"].tap()
         XCTAssertTrue(readout.waitForNonExistence(timeout: 3), "another day ends the pick")
@@ -145,8 +144,8 @@ final class FirstLightDayMapUITests: XCTestCase {
         launch(clock: "2026-11-27T01:00:00Z")
         app.buttons["zapisi.filter.sleep"].tap()
         XCTAssertTrue(app.buttons["zapisi.filter.sleep"].wait(for: \.isSelected, toEqual: true, timeout: 5))
-        XCTAssertEqual(day.label, "Danas")
-        XCTAssertEqual(map.value as? String, "1 h 50 min sna")
+        XCTAssertEqual([day.label, map.value as? String], ["Danas", "1 h 50 min sna"])
+        XCTAssertEqual(app.otherElements["zapisi.emptyDay.2026-11-27"].label, "Nijedan san nije počeo ovog dana")
     }
 
     /// The last row of today lies under the map. Without it yesterday moves there, and the map still shows today.

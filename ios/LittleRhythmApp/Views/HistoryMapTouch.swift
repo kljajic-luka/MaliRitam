@@ -34,8 +34,9 @@ struct HistoryMapTouch: UIViewRepresentable {
         }
 
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-            guard let way = (gesture as? UIPanGestureRecognizer)?.translation(in: gesture.view) else { return true }
-            return abs(way.x) > abs(way.y)
+            // The speed, because the way of a slow finger is often still zero here.
+            guard let speed = (gesture as? UIPanGestureRecognizer)?.velocity(in: gesture.view) else { return true }
+            return abs(speed.x) > abs(speed.y)
         }
 
         /// The list starts to scroll only after the slide has said no.

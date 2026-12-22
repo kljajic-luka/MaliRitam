@@ -70,7 +70,7 @@ enum HistoryTimelineBuilder {
         for item in timeline {
             let key = HistoryDayGapBuilder.isoDayKey(for: item.timestampUtc, calendar: calendar)
             grouped[key, default: []].append(item)
-            if let event = item.event {
+            if let event = item.event, event.kind == .sleep {
                 grouped[HistoryDayGapBuilder.lastDayKey(of: event, calendar: calendar), default: []] += []
             }
         }

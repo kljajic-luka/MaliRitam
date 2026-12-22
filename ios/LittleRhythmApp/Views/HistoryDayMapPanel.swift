@@ -37,6 +37,9 @@ struct HistoryDayMapPanel: View {
         let index = shownDay.index(in: sections)
         // A sleep lasts 24 hours at most, so none reaches here from more than two days back.
         let events = sections.dropFirst(index).prefix(3).flatMap(\.items).compactMap(\.event)
+        let pickedEvent = shownDay.pickedId.flatMap { id in
+            sections.lazy.flatMap(\.items).compactMap(\.event).first { $0.id == id }
+        }
         if sections.indices.contains(index),
             let map = HistoryDayMap(dateKey: sections[index].dateKey, events: events, timeZone: timeZone)
         {
@@ -71,11 +74,6 @@ struct HistoryDayMapPanel: View {
         }
     }
 
-    private var pickedEvent: BabyEvent? {
-        guard let id = shownDay.pickedId else { return nil }
-        return sections.lazy.flatMap(\.items).compactMap(\.event).first { $0.id == id }
-    }
-
     private func title(of index: Int) -> String {
         SerbianFormatter.formatDayHeading(
             for: sections[index].dateKey, now: now, timeZone: timeZone, locale: l10n.locale)
@@ -86,7 +84,9 @@ struct HistoryDayMapPanel: View {
         // Under Sve the line keeps to feeds, diapers and sleep; tummy time has its marks and the spoken totals.
         let short = HistoryDayFacts(
             feedCount: facts.feedCount, diaperCount: facts.diaperCount, sleepSeconds: facts.sleepSeconds)
-        let line = (filter == .all && !short.isEmpty ? short : facts).formattedSummary(locale: l10n.locale)
+        // Breaks only after a dot, so "10 h 35 min sna" stays whole.
+        let line = (filter == .all && !short.isEmpty ? short : facts).formattedSummary(locale: l10n.locale)?
+            .replacingOccurrences(of: " ", with: "\u{A0}").replacingOccurrences(of: "·\u{A0}", with: "· ")
         return VStack(spacing: 2) {
             Text(title).titleRounded(.headline, weight: .semibold).foregroundStyle(palette.primaryText)
                 .accessibilityAddTraits(.isHeader).accessibilityIdentifier("zapisi.day.title")
@@ -162,7 +162,7 @@ struct HistoryDayMapPanel: View {
 
     private func pick(_ mark: HistoryDayMap.Mark?) {
         guard let mark, mark.id != shownDay.pickedId else { return }
-        shownDay.pick(mark.id)
+        shownDay.pickedId = mark.id
         NurseryHaptics.shared.playScrubberDetent(enabled: hapticsEnabled, clock: clock)  // Softer in Night Calm.
     }
 
