@@ -25,12 +25,24 @@ public struct EventEditSheet: View {
         store.currentNow.addingTimeInterval(TimeInterval(EventValidator.maxFutureSkewSeconds))
     }
 
+    /// Decided by the saved entry, so the sheet keeps its layout when the method changes inside it.
+    private var isBottleEntry: Bool {
+        guard case .feed(let details) = event.payload else { return false }
+        return details.method == .bottle
+    }
+
     public var body: some View {
         NavigationStack {
-            ScrollView {
-                sheetContent
-                    .padding(.horizontal, NotebookSpacing.screenInset)
-                    .padding(.vertical, NotebookSpacing.md)
+            Group {
+                if isBottleEntry {
+                    EventEditBottleForm(store: store, palette: palette, event: event, draft: $draft) { saveButton }
+                } else {
+                    ScrollView {
+                        sheetContent
+                            .padding(.horizontal, NotebookSpacing.screenInset)
+                            .padding(.vertical, NotebookSpacing.md)
+                    }
+                }
             }
             .background(palette.background)
             .navigationTitle(l10n.editTitle)

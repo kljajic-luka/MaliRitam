@@ -217,6 +217,9 @@ enum UITestScenarioSeeder {
             )
 
         default:
+            if let bottle = try await seedBottle(scenario: scenario, repository: repository, clock: clock) {
+                return bottle
+            }
             return try await seedWeeks(scenario: scenario, repository: repository, clock: clock)
                 ?? SeedOutcome(initialTab: .home, initialUndoBanner: nil)
         }
