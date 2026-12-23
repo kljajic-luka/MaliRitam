@@ -49,9 +49,9 @@ public enum WeeklyChangeEvaluator {
         let buckets = bucketEvents(events: events, since: scanFloor, now: now, babyId: babyId, calendar: calendar)
 
         let currentWeek = buildWeekRange(
-            startDate: currentStart, endDate: currentEnd, buckets: buckets, calendar: calendar)
+            startDate: currentStart, endDate: currentEnd, buckets: buckets, now: now, calendar: calendar)
         let previousWeek = buildWeekRange(
-            startDate: previousStart, endDate: currentStart, buckets: buckets, calendar: calendar
+            startDate: previousStart, endDate: currentStart, buckets: buckets, now: now, calendar: calendar
         )
         let sleepSummary = summarizeSleep(current: currentWeek, previous: previousWeek)
         let eveningSummary = summarizeEvenings(current: currentWeek, previous: previousWeek)
@@ -161,7 +161,7 @@ extension WeeklyChangeEvaluator {
     }
 
     private static func buildWeekRange(
-        startDate: Date, endDate: Date, buckets: WeeklyEventBuckets, calendar: Calendar
+        startDate: Date, endDate: Date, buckets: WeeklyEventBuckets, now: Date, calendar: Calendar
     ) -> WeeklyChangeWeekRange {
         var nights: [WeeklyChangeNightRecord] = []
         var evenings: [WeeklyChangeEveningRecord] = []
@@ -190,9 +190,12 @@ extension WeeklyChangeEvaluator {
                 )
             )
         }
+        let (nightsSoFar, eveningsSoFar) = WeeklyChangeWeekRange.countSoFar(
+            nights: nights, evenings: evenings, endDate: endDate, now: now, calendar: calendar
+        )
         return WeeklyChangeWeekRange(
             weekKey: weekKey(for: startDate, calendar: calendar), startDate: startDate, endDate: endDate,
-            nights: nights, evenings: evenings
+            nights: nights, evenings: evenings, nightsSoFar: nightsSoFar, eveningsSoFar: eveningsSoFar
         )
     }
 

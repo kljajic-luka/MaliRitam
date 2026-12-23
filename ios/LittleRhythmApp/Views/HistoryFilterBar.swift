@@ -102,11 +102,12 @@ struct HistoryEmptyStateContent: View {
             )
         } else if totalEntryCount == 0 {
             EmptyStateView(
-                state: .resting,
+                state: .none,
                 title: l10n.historyEmptyTitle,
                 message: l10n.historyEmpty,
                 palette: palette
             )
+            .accessibilityIdentifier("zapisi.emptyCard")
         } else {
             EmptyStateView(
                 state: .searching,

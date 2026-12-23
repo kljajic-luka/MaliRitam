@@ -118,7 +118,8 @@
         "FullAppTourUITests/testTourRitamNaukaZapisi"
       ],
       "ax5": [
-        "FirstLightDayMapUITests/testLargestTextKeepsTheListWithoutAMap"
+        "FirstLightDayMapUITests/testLargestTextKeepsTheListWithoutAMap",
+        "FirstLightDayMapUITests/testLargestTextEmptyZapisiKeepsItsWords"
       ]
     },
     "First entry": {

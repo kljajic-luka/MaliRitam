@@ -39,6 +39,12 @@ extension UITestScenarioSeeder {
                 + Array(repeating: Day(0, 1, 3), count: 3)
                 + Array(repeating: Day(240, 0, 7), count: 3) + [Day(240, 3, 0)]
                 + Array(repeating: Day(0, 3, 1), count: 3)
+        case "ritam-weeks-shifted-evenings":
+            // Mirror: 4 and 4 entries per night (sleep compares), 4 and 7 entries per evening (75% apart).
+            return Array(repeating: Day(180, 0, 3), count: 3) + [Day(180, 3, 0)]
+                + Array(repeating: Day(0, 1, 3), count: 3)
+                + Array(repeating: Day(240, 0, 3), count: 3) + [Day(240, 3, 0)]
+                + Array(repeating: Day(0, 3, 5), count: 3)
         default:
             return nil
         }

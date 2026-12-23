@@ -59,15 +59,22 @@ The Product Owner had the Home, Zapisi and Ritam boards of the local preview (st
 | **Q10** | Later `FD #29` stages | **Paused** until First Light is on the phone. | `ADR-041` stays Proposed |
 | **Q12** | Zapisi | **Day map above a continuous list.** Older days stay reachable by scrolling, the care row and today's rows stay, and at equal times the touched category comes first. | The list alone |
 | **Q13** | Ritam dial | **Midnight stays on top.** Approved exception to the study. | Nothing in the app |
-| **Q14** | Weekly facts | **Numbers, with the counts always shown** (shipped by FL-R2). A fact the weekly report holds back is left out alone, with its reason in place of the numbers. | Sentence and rings |
+| **Q14** | Weekly facts | **Numbers, with the counts always shown** (shipped by FL-R2; **amended `2026-12-23` in FL-Q3**, see below). A fact the weekly report holds back is left out alone, with its reason in place of the numbers. | Sentence and rings |
 | **Q17** | Ritam controls | **Arrows for days and for entries.** Sharing and the night, day and longest line stay. The clock title goes. | The title |
 | **Q18** | Night Home and touch | **Fully still.** A pressed pad only changes shade, the tray and the pill fade in without sliding, and a tap on the hedgehog does nothing. | `FD #30` D12 timings, at night only |
 | **Q19** | Launch screen at night | **Stays as it is, recorded as an iOS limit** (`2026-12-22`). iOS picks the launch colour from the phone's appearance before the app runs, never from the hour: cream in Light mode, dark in Dark mode. | Nothing in the app |
 | **Merges** | Who merges the remaining visual PRs | **An agent may merge without a new yes** when an independent reviewer has passed the exact head, every required check is green and the result matches the boards. The Product Owner gets the pictures after each merge. Tier T3 files still need the Product Owner's yes. | §6 steps 5 and 7, for the visual PRs from FL-F2 to FL-R2 |
 
-Still open: Q11 (FL-L1 to FL-L3 stay deferred).
+**Answered after the FL-Q2 final audit (Product Owner, `2026-12-23`; never re-ask)**
 
-FL-N1 reads "night" in Q18 one way for all motion on Home (`HomeNightStillness`): the Night look at any hour, or 21:00 to 07:00 in the Day look. That reading is the builder's, for the Product Owner to confirm or narrow.
+| # | Question | Answer | Changes |
+|---|---|---|---|
+| **1** | Empty Zapisi (two hedgehogs) | **Only the hedgehog in the painted header.** The `Još nema zapisa` card keeps its words and loses its drawing (shipped by FL-Q3). | The resting hedgehog inside the empty Zapisi card |
+| **2** | 30% logging-rate reason in the week view | **A short reason in view with no rates; the two rates (`ova nedelja: 7,0 · prošla: 4,0`) stand behind `Zašto?`** for both the sleep fact and the evenings fact (shipped by FL-Q3). | The inline rates added in FL-R2 |
+| **3** | Running-week counts (`od 7` vs nights/evenings so far) | **Amends Q14 and the accepted week board:** the running week counts only the nights and evenings so far (`2 od 2 noći` on a Wednesday with both past nights logged, not `2 od 7`), taking the passed-night / passed-evening rule from `WeeklyChangeEvaluator`. A finished week stays `od 7`. On a Monday before any night or evening has passed, it reads `"još nije prošla nijedna noć"` / `"no night has passed yet"` (and `"još nije prošlo nijedno veče"` / `"no evening has passed yet"`) so it never reads `0 od 0`. VoiceOver and `Zašto?` read the same numbers (shipped by FL-Q3). | The accepted week board's `od 7` for the running week (`Q14`) |
+| **4** | Still night on Home (`HomeNightStillness`) | **Stays as built:** Night look at any hour, or 21:00 to 07:00 in the Day look. | Confirms FL-N1's reading of Q18 |
+
+Still open: Q11 (FL-L1 to FL-L3 stay deferred).
 
 Q4 in FL-H5 covers the controls and the hedgehog. The studies' side-by-side layout and the night stillness stay with FL-N1.
 
