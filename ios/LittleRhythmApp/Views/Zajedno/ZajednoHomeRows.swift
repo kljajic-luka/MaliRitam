@@ -6,7 +6,7 @@ struct ZajednoSendHugRow: View {
     @Bindable var store: AppStore
     let palette: NurseryPalette
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var l10n: L10n { store.l10n }

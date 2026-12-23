@@ -12,6 +12,7 @@
         "Views/Home/**",
         "Views/Components/UndoBannerView.swift",
         "Views/Components/AccessibilityPillFit.swift",
+        "Views/Components/RitamTabHeader.swift",
         "Views/Components/LiveElapsedText.swift",
         "Views/Components/ShorePainting.swift",
         "Design/L10n+BedsidePill.swift",
@@ -37,6 +38,7 @@
       "ax5": [
         "BedsideHomeLayoutUITests/testSerbianAX5DayScrollsWithoutClippedActions",
         "BedsideHomeLayoutUITests/testSerbianAX5NightLinkKeepsTargetAndReveals",
+        "BedsideHomeLayoutUITests/testSerbianAX5HeaderButtonsStayBesideTheName",
         "BedsidePadsTrayUITests/testAX5StackedTrayFitsAboveThePadsOrOpensTheSheet",
         "BedsideMomentPillUITests/testAX5PillStacksAboveThePads",
         "FirstLightShoreUITests/testLargestTextKeepsPlainPaper",

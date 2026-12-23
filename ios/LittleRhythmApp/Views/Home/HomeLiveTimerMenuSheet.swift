@@ -11,7 +11,7 @@ struct HomeLiveTimerMenuSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.prefersStillness) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
     @State private var hasAppeared = false
 

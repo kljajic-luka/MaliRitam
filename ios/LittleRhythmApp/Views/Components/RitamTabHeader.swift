@@ -21,6 +21,10 @@ struct RitamTabHeader: View {
     /// Three buttons beside the title would break its words at the largest text sizes, so there they go below it.
     private var stacksButtons: Bool { onSwitchLanguage != nil && dynamicTypeSize.isAccessibilitySize }
 
+    /// At the largest text the words grow tall and the pads leave little room, so the buttons stay on the first line.
+    /// Centered, they slid down to the pads, and the menu was drawn on top of the confirmation.
+    private var buttonsAlignment: VerticalAlignment { dynamicTypeSize.isAccessibilitySize ? .top : .center }
+
     var body: some View {
         let isNight = palette.resolvedTheme == .night
         let toggleLabel = isNight ? l10n.homeThemeSwitchToDayAction : l10n.homeThemeSwitchToNightAction
@@ -36,7 +40,7 @@ struct RitamTabHeader: View {
         let layout =
             stacksButtons
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: NotebookSpacing.xs))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: NotebookSpacing.sm))
+            : AnyLayout(HStackLayout(alignment: buttonsAlignment, spacing: NotebookSpacing.sm))
         layout {
             VStack(alignment: .leading, spacing: NotebookSpacing.xxs) {
                 Text(title).titleRounded(.title2, weight: .bold).foregroundStyle(palette.primaryText)
