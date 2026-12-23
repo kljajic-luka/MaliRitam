@@ -42,6 +42,11 @@ final class FirstLightBottleEditUITests: XCTestCase {
         XCTAssertTrue(rows(containing: "95 ml").firstMatch.waitForExistence(timeout: 5))
         XCTAssertEqual(rows(containing: "95 ml").count, 1)
         XCTAssertEqual(rows(containing: "120 ml").count, 1, "only the older bottle still reads 120")
+        rows(containing: "95 ml").firstMatch.tap()
+        XCTAssertTrue(amount.waitForExistence(timeout: 5))
+        XCTAssertEqual(amount.value as? String, "95 ml", "the entry reopens on the corrected amount")
+        XCTAssertTrue(row("note").isHittable, "Save never covers the rows")
+        attach("FL_L2_2 reopened from Zapisi Day · sr")
     }
 
     /// FL_L2_3: a refused save shows its reason and keeps every typed value; the corrected note then saves.

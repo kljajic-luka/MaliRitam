@@ -26,7 +26,7 @@ public struct EventEditSheet: View {
     }
 
     /// Decided by the saved entry, so the sheet keeps its layout when the method changes inside it.
-    private var isBottleEntry: Bool {
+    static func isBottle(_ event: BabyEvent) -> Bool {
         guard case .feed(let details) = event.payload else { return false }
         return details.method == .bottle
     }
@@ -34,7 +34,7 @@ public struct EventEditSheet: View {
     public var body: some View {
         NavigationStack {
             Group {
-                if isBottleEntry {
+                if Self.isBottle(event) {
                     EventEditBottleForm(store: store, palette: palette, event: event, draft: $draft) { saveButton }
                 } else {
                     ScrollView {
