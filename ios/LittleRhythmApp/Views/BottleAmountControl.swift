@@ -32,7 +32,7 @@ struct BottleAmountControl: View {
                     value
                     stepButton(up: true)
                 }
-                .frame(minHeight: 84)
+                .frame(minHeight: 72)
             }
             Text(caption ?? " ")
                 .font(.subheadline)
@@ -40,9 +40,10 @@ struct BottleAmountControl: View {
                 .foregroundStyle(palette.secondaryText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: captionHeight)
+                .frame(maxWidth: .infinity, minHeight: captionHeight, alignment: .top)
                 .accessibilityHidden(caption == nil)
             presets
+                .padding(.top, NotebookSpacing.xs)
         }
         .haptic(.selection, trigger: volumeMl)
     }
