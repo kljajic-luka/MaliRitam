@@ -12,7 +12,6 @@
         "Views/Home/**",
         "Views/Components/UndoBannerView.swift",
         "Views/Components/AccessibilityPillFit.swift",
-        "Views/Components/RitamTabHeader.swift",
         "Views/Components/LiveElapsedText.swift",
         "Views/Components/ShorePainting.swift",
         "Design/L10n+BedsidePill.swift",
