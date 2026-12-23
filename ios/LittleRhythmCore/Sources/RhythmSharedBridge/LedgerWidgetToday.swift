@@ -6,7 +6,7 @@ import RhythmDomain
 public struct LedgerWidgetTodayCounts: Equatable, Sendable {
     public let feedCount: Int
     public let diaperCount: Int
-    /// Completed sleep today plus the running sleep's part of today, up to `now`.
+    /// Completed sleep today before any running sleep, plus the running sleep's part of today, up to `now`.
     public let sleepSeconds: TimeInterval
 
     public init(feedCount: Int, diaperCount: Int, sleepSeconds: TimeInterval) {

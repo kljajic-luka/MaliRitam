@@ -44,7 +44,11 @@ public struct HistoryDayMap: Equatable, Sendable {
                 isCutAtStart: start < day.start, isCutAtEnd: end > day.end)
         }
         let begun = HistoryDayFacts.compute(events: marks.map(\.event), careEntries: [])
-        let asleep = marks.reduce(0) { $0 + ($1.span.upperBound - $1.span.lowerBound) } * day.duration
+        let sleepSpans: [(start: Date, end: Date)] = marks.compactMap { mark in
+            guard case .sleep(let details) = mark.event.payload else { return nil }
+            return (start: mark.event.occurredAtUtc, end: details.endedAtUtc)
+        }
+        let asleep = SleepIntervals.totalSeconds(SleepIntervals.merge(sleepSpans, clippedTo: day))
         facts = HistoryDayFacts(
             feedCount: begun.feedCount, diaperCount: begun.diaperCount, sleepSeconds: Int(asleep.rounded()),
             tummyTimeMinutes: begun.tummyTimeMinutes)

@@ -204,9 +204,13 @@ public struct HomeDanasSummary: Equatable, Sendable {
         let sleepState = buildSleepState(
             activeSleep: scopedSleep, lastCompletedSleep: home.lastCompletedSleep, now: now, monotonic: monotonic
         )
+        let todayWindow = DateInterval(start: todayStart, end: tomorrowStart)
+        let activeSpan = scopedSleep.map { draft -> (start: Date, end: Date) in
+            let span = draft.resolvedCommitInterval(at: now, monotonic: monotonic)
+            return (start: span.startedAtUtc, end: span.endedAtUtc)
+        }
         let today = buildTodayCounts(
-            events: activeEvents, activeSleep: scopedSleep,
-            window: (start: todayStart, end: tomorrowStart), now: now, monotonic: monotonic
+            events: activeEvents, activeSleepSpan: activeSpan, window: todayWindow, sleepWindow: todayWindow
         )
         let isEmpty =
             lastFeed == nil && lastDiaper == nil && sleepState == nil
@@ -242,14 +246,39 @@ public struct HomeDanasSummary: Equatable, Sendable {
         )
     }
 
+    /// Today's counts for `WidgetProjection`: excludes any sleep covered by a running sleep's start
+    /// onward so the widget can add `now - max(activeStart, todayStart)` live without double-counting.
+    public static func buildWidgetTodayCounts(
+        events: [BabyEvent], activeSleep: ActiveSleepDraft? = nil,
+        clock: any Clock, calendar: Calendar? = nil, babyId: UUID? = nil
+    ) -> HomeTodayCounts {
+        let now = clock.now
+        let resolvedCal = resolveCalendar(calendar, timeZone: clock.timeZone)
+        let activeEvents = events.filter { !$0.isDeleted && (babyId == nil || $0.babyId == babyId) }
+        let scopedSleep = activeSleep.flatMap { (babyId == nil || $0.babyId == babyId) ? $0 : nil }
+        let todayStart = resolvedCal.startOfDay(for: now)
+        let tomorrowStart = resolvedCal.date(byAdding: .day, value: 1, to: todayStart) ?? now.addingTimeInterval(86_400)
+        let todayWindow = DateInterval(start: todayStart, end: tomorrowStart)
+        let sleepWindow: DateInterval?
+        if let scopedSleep {
+            let cutoff = min(max(scopedSleep.startedAtUtc, todayStart), tomorrowStart)
+            sleepWindow = cutoff > todayStart ? DateInterval(start: todayStart, end: cutoff) : nil
+        } else {
+            sleepWindow = todayWindow
+        }
+        return buildTodayCounts(
+            events: activeEvents, activeSleepSpan: nil, window: todayWindow, sleepWindow: sleepWindow
+        )
+    }
+
     private static func buildTodayCounts(
-        events: [BabyEvent], activeSleep: ActiveSleepDraft?,
-        window: (start: Date, end: Date), now: Date, monotonic: MonotonicSample?
+        events: [BabyEvent], activeSleepSpan: (start: Date, end: Date)?,
+        window: DateInterval, sleepWindow: DateInterval?
     ) -> HomeTodayCounts {
         var feeds = 0
         var diapers = 0
         var wetDiapers = 0
-        var sleepSec: TimeInterval = 0
+        var sleepSpans: [(start: Date, end: Date)] = []
         var tummyCount = 0
         var tummyMin = 0
 
@@ -259,22 +288,21 @@ public struct HomeDanasSummary: Equatable, Sendable {
             case .feed where inToday: feeds += 1
             case .diaper(let details) where inToday:
                 diapers += 1
-                if details.diaperType == .wet || details.diaperType == .both {
-                    wetDiapers += 1
-                }
+                if details.diaperType == .wet || details.diaperType == .both { wetDiapers += 1 }
             case .tummyTime(let details) where inToday:
                 tummyCount += 1
                 tummyMin += max(0, details.durationMinutes)
             case .sleep(let details):
-                sleepSec += overlapSeconds(event.occurredAtUtc, details.endedAtUtc, window.start, window.end)
+                sleepSpans.append((start: event.occurredAtUtc, end: details.endedAtUtc))
             case .feed, .diaper, .tummyTime:
                 break
             }
         }
-        if let activeSleep {
-            let span = activeSleep.resolvedCommitInterval(at: now, monotonic: monotonic)
-            sleepSec += overlapSeconds(span.startedAtUtc, span.endedAtUtc, window.start, window.end)
+        if let activeSleepSpan {
+            sleepSpans.append(activeSleepSpan)
         }
+        let sleepSec =
+            sleepWindow.map { SleepIntervals.totalSeconds(SleepIntervals.merge(sleepSpans, clippedTo: $0)) } ?? 0
         return HomeTodayCounts(
             feedCount: feeds > 0 ? feeds : nil,
             diaperCount: diapers > 0 ? diapers : nil,
@@ -282,12 +310,5 @@ public struct HomeDanasSummary: Equatable, Sendable {
             totalSleepSeconds: sleepSec > 0 ? sleepSec : nil,
             tummyTimeMinutes: tummyCount > 0 ? tummyMin : nil
         )
-    }
-
-    private static func overlapSeconds(_ start: Date, _ end: Date, _ winStart: Date, _ winEnd: Date) -> TimeInterval {
-        guard end > start else { return 0 }
-        let clippedStart = max(start, winStart)
-        let clippedEnd = min(end, winEnd)
-        return clippedEnd > clippedStart ? clippedEnd.timeIntervalSince(clippedStart) : 0
     }
 }

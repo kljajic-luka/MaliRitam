@@ -117,7 +117,7 @@ public actor WidgetProjectionStore {
 }
 
 /// Today's counts for the widget, tagged with the local midnight they belong to (`ADR-036`).
-/// `counts` must be built without the running sleep (the widget adds that part live).
+/// `counts` must exclude any sleep covered by the running sleep (the widget adds that part live).
 public struct WidgetProjectionToday: Equatable, Sendable {
     public let startUtc: Date
     public let counts: HomeTodayCounts

@@ -32,8 +32,10 @@ extension EventService {
         let home = HomeSnapshot.build(
             events: events, activeSleep: sleepDraft, activeFeed: feedDraft, now: clock.now, timeZone: clock.timeZone
         )
-        // Counts exclude the running sleep (the widget adds it live) and `Dnevna nega` by type.
-        let danas = HomeDanasSummary.build(events: events, clock: clock, babyId: prefs.activeBabyId)
+        // Counts exclude any sleep covered by the running sleep (the widget adds it live) and `Dnevna nega` by type.
+        let todayCounts = HomeDanasSummary.buildWidgetTodayCounts(
+            events: events, activeSleep: sleepDraft, clock: clock, babyId: prefs.activeBabyId
+        )
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = clock.timeZone
         let zajednoMetadata = await resolveZajednoWidgetMetadata(now: clock.now)
@@ -43,7 +45,7 @@ extension EventService {
             locale: prefs.preferredLocale,
             now: clock.now,
             feedTimestampAnchor: prefs.feedTimestampAnchor,
-            today: WidgetProjectionToday(startUtc: calendar.startOfDay(for: clock.now), counts: danas.today),
+            today: WidgetProjectionToday(startUtc: calendar.startOfDay(for: clock.now), counts: todayCounts),
             zajednoSyncedAtUtc: zajednoMetadata.syncedAtUtc,
             lastPartnerHugAtUtc: zajednoMetadata.lastPartnerHugAtUtc
         )
