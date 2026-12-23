@@ -52,7 +52,14 @@ extension HistoryView {
         .ritamCanvasBackground(palette: palette)
         .textCase(nil)
         .onGlobalFrame { shownDay.listTop = $0.maxY }
-        .onChange(of: sections.first?.dateKey, initial: true) { _, newest in shownDay.newestKey = newest }
+        .onChange(of: sections.first?.dateKey, initial: true) { old, newest in
+            shownDay.newestKey = newest
+            guard let old, let newest, newest > old, shownDay.dateKey == nil, let pickedId = shownDay.pickedId else {
+                return
+            }
+            let isOnNewest = sections.first?.items.contains { $0.event?.id == pickedId } == true
+            if !isOnNewest { shownDay.pickedId = nil }
+        }
         .listRowInsets(EdgeInsets())  // Last, or the list keeps its own margins around the heading.
     }
 

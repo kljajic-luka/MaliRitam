@@ -220,6 +220,53 @@ final class FirstLightDayMapUITests: XCTestCase {
         XCTAssertEqual(day.label, "Danas")
     }
 
+    /// FL_Q4_2: when a newer day appears while the list rests at its top, an older pick is cleared instead of staying
+    /// tinted, while deleting and undoing today's only entry still restores its pick.
+    func testNewerDayAtTopClearsOldPickWhileUndoStillRestoresIt() {
+        launch()
+        app.buttons["zapisi.filter.diaper"].tap()
+        XCTAssertTrue(app.buttons["zapisi.filter.diaper"].wait(for: \.isSelected, toEqual: true, timeout: 5))
+
+        // Deleting today's only diaper drops the top day to Juče; Undo still brings today and its pick back.
+        spot(13.2, lane: 0).tap()
+        XCTAssertTrue(readout.waitForExistence(timeout: 5) && readout.label.hasPrefix("13:15"), readout.label)
+        let todayRow = row("13:15")
+        XCTAssertTrue(todayRow.isSelected)
+        todayRow.swipeLeft()
+        app.buttons["Obriši"].firstMatch.tap()
+        XCTAssertTrue(day.wait(for: \.label, toEqual: "Juče", timeout: 5))
+        app.buttons["Vrati"].firstMatch.tap()
+        XCTAssertTrue(day.wait(for: \.label, toEqual: "Danas", timeout: 5))
+        XCTAssertTrue(readout.waitForExistence(timeout: 5) && readout.label.hasPrefix("13:15"), readout.label)
+        XCTAssertTrue(todayRow.isSelected, "Undo restores the pick on today's only entry")
+
+        // Now remove today's diaper so Juče becomes the top day while the list rests at its top.
+        todayRow.swipeLeft()
+        app.buttons["Obriši"].firstMatch.tap()
+        XCTAssertTrue(todayRow.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(day.wait(for: \.label, toEqual: "Juče", timeout: 5))
+
+        // Pick Juče's 08:05 diaper on the map.
+        spot(8.1, lane: 0).tap()
+        XCTAssertTrue(readout.waitForExistence(timeout: 5) && readout.label.hasPrefix("08:05"), readout.label)
+        let oldPick = row("08:05")
+        XCTAssertTrue(oldPick.isSelected, "picked row starts selected")
+
+        // Edit Juče's other diaper (16:10) to Today ("Sada") so a newer day appears at the top of the list.
+        let other = row("16:10")
+        XCTAssertTrue(other.waitForExistence(timeout: 5))
+        other.tap()
+        let nowChip = app.buttons["Sada"]
+        XCTAssertTrue(nowChip.waitForExistence(timeout: 5))
+        nowChip.tap()
+        app.buttons["Sačuvaj"].firstMatch.tap()
+
+        XCTAssertTrue(day.wait(for: \.label, toEqual: "Danas", timeout: 5), "map follows the new top day")
+        XCTAssertTrue(readout.waitForNonExistence(timeout: 3), "map shows no pick on the new day")
+        XCTAssertFalse(oldPick.isSelected, "old pick on yesterday must not stay selected/tinted")
+        attach("FL_Q4_zapisi_newer_day_clears_pick")
+    }
+
     /// A place on the map: the lane symbols take the first 32 pt, and each lane is 25 pt high.
     private func spot(_ hour: Double, lane: Double) -> XCUICoordinate {
         map.coordinate(withNormalizedOffset: .zero)

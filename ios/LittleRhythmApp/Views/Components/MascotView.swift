@@ -101,8 +101,13 @@ public struct MascotView: View {
         ZStack {
             if let activeClip {
                 MascotClipPlayer(clip: activeClip.clip, night: activeClip.night, size: size) { self.activeClip = nil }
+                    .transition(.identity)
             } else if MascotArt.exists(MascotArt.rig("base", night: night)) {
-                living.id(mood).transition(.opacity)
+                ZStack {
+                    living.id(mood).transition(.opacity)
+                }
+                .animation(.easeOut(duration: MascotDirector.crossfadeSeconds), value: mood)
+                .transition(.identity)
             } else {
                 Circle().fill(palette.elevatedSurface)
             }
@@ -111,7 +116,7 @@ public struct MascotView: View {
                 SleepingDriftDots(size: size, palette: palette, isAnimated: policy.isAnimated)
             }
         }
-        .animation(.easeOut(duration: MascotDirector.crossfadeSeconds), value: mood)
+        .animation(nil, value: activeClip)
         .frame(width: size, height: size).allowsHitTesting(false).accessibilityHidden(true)
         .accessibilityIgnoresInvertColors(true)
         .onAppear { isOnScreen = true }

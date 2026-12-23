@@ -82,6 +82,61 @@ final class FirstLightGreetingUITests: XCTestCase {
         let timer = try poseChangeAfterOpening(at: "2026-11-27T13:20:00Z", Self.firstOpen, scenario: nil)
         XCTAssertLessThan(timer, Self.otherPose, "running sleep")
     }
+
+    /// FL_Q4_1: opening the app right after a sleep start plays the curl clip without leaving a faint second curled
+    /// hedgehog below the totals during Home's first fade-in.
+    func testOpeningRightAfterSleepStartShowsNoSecondCurledHedgehog() throws {
+        let first = launch(at: "2026-11-27T13:20:00Z", scenario: "home-populated-light")
+        first.buttons["home.action.sleep"].tap()
+        XCTAssertTrue(first.staticTexts["undo.pill.title"].waitForExistence(timeout: 5))
+        first.terminate()
+
+        // Hold on RootLoadingView so tapping retry enters Home's first appear immediately, without `launch()` waiting
+        // past the 0.3 s window.
+        let reopened = XCUIApplication()
+        reopened.launchArguments = [
+            "-UITestClockISO", "2026-11-27T13:20:01Z", "-UITestTimeZone", "Europe/Belgrade",
+            "-UITestFirstLoad", "failed",
+        ]
+        reopened.launch()
+        let retry = reopened.buttons["root.loading.retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 15))
+        retry.tap()
+
+        let deadline = Date().addingTimeInterval(1.2)
+        var frames: [XCUIScreenshot] = []
+        while Date() < deadline && frames.count < 28 {
+            frames.append(XCUIScreen.main.screenshot())
+        }
+
+        let danas = reopened.descendants(matching: .any)["home.danas"].firstMatch
+        let entries = reopened.staticTexts["Poslednji zapisi"].firstMatch
+        XCTAssertTrue(danas.waitForExistence(timeout: 10) && entries.waitForExistence(timeout: 5))
+        let screen = reopened.windows.firstMatch.frame
+        let top = (danas.frame.maxY + 6) / screen.height
+        let bottom = (entries.frame.minY - 6) / screen.height
+        XCTAssertGreaterThan(bottom - top, 0.04, "expected calm paper band between totals and Poslednji zapisi")
+
+        var worstShare = 0.0
+        var worstIndex = 0
+        for (index, shot) in frames.enumerated() {
+            let share = try ghostShareInCalmBand(shot, top: top, bottom: bottom)
+            if share > worstShare { (worstShare, worstIndex) = (share, index) }
+        }
+        // Confirm the capture window actually covered Home appearing (not only RootLoadingView).
+        let finalSky = try XCTUnwrap(frames.last).image
+        XCTAssertGreaterThan(try skyWarmth(finalSky), 15, "capture window did not reach Home")
+        let peakIndex = worstShare > 0.02 ? worstIndex : min(2, max(0, frames.count - 1))
+        if frames.indices.contains(peakIndex) {
+            let proof = XCTAttachment(screenshot: frames[peakIndex])
+            proof.name = "FL_Q4_open_after_sleep_peak"
+            proof.lifetime = .keepAlways
+            add(proof)
+        }
+        XCTAssertLessThan(
+            worstShare, 0.08,
+            "second curled hedgehog appeared below totals on frame \(worstIndex)/\(frames.count) (share=\(worstShare))")
+    }
 }
 
 // MARK: - Helpers
@@ -130,9 +185,35 @@ extension FirstLightGreetingUITests {
         Double(zip(one, other).filter { abs(Int($0) - Int($1)) > limit }.count) / Double(max(1, one.count))
     }
 
+    /// Red-minus-blue at the top centre: Home's peach sky is warm (> 20); RootLoadingView's paper is near neutral.
+    private func skyWarmth(_ screen: UIImage) throws -> Int {
+        let image = try XCTUnwrap(screen.cgImage)
+        let spot = try XCTUnwrap(
+            image.cropping(to: CGRect(x: image.width / 2, y: image.height / 8, width: 1, height: 1)))
+        var rgb = [UInt8](repeating: 0, count: 4)
+        let context = try XCTUnwrap(
+            CGContext(
+                data: &rgb, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(spot, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return Int(rgb[0]) - Int(rgb[2])
+    }
+
+    /// Compares the left and right halves of the calm paper strip between totals and `Poslednji zapisi`. Both halves
+    /// are uniform paper on a clean open; a ghost curled hedgehog darkens the left half by 15–50 shades.
+    private func ghostShareInCalmBand(_ shot: XCUIScreenshot, top: CGFloat, bottom: CGFloat) throws -> Double {
+        let left = try greyBand(shot.image, share: CGRect(x: 0.14, y: top, width: 0.24, height: bottom - top))
+        let right = try greyBand(shot.image, share: CGRect(x: 0.62, y: top, width: 0.24, height: bottom - top))
+        let darker = zip(left, right).filter { Int($1) - Int($0) > 8 }.count
+        return Double(darker) / Double(max(1, min(left.count, right.count)))
+    }
+
     /// A part of the screen in grey, one value for each point.
     private func picture(_ share: CGRect) throws -> [UInt8] {
-        let screen = XCUIScreen.main.screenshot().image
+        try greyBand(XCUIScreen.main.screenshot().image, share: share)
+    }
+
+    private func greyBand(_ screen: UIImage, share: CGRect) throws -> [UInt8] {
         let image = try XCTUnwrap(screen.cgImage)
         let size = CGAffineTransform(scaleX: CGFloat(image.width), y: CGFloat(image.height))
         let part = try XCTUnwrap(image.cropping(to: share.applying(size).integral))
