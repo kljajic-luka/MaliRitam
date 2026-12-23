@@ -10,8 +10,8 @@ struct EventEditFeedSection: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private func pick(_ sr: String, _ en: String) -> String {
-        locale == .srLatn ? sr : en
+    private func pick(_ serbian: String, _ english: String) -> String {
+        locale == .srLatn ? serbian : english
     }
 
     var body: some View {
@@ -144,8 +144,8 @@ struct EventEditBreastDetails: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private func pick(_ sr: String, _ en: String) -> String {
-        locale == .srLatn ? sr : en
+    private func pick(_ serbian: String, _ english: String) -> String {
+        locale == .srLatn ? serbian : english
     }
 
     @ViewBuilder
