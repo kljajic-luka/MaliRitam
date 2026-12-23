@@ -16,21 +16,28 @@ final class FirstLightDayMapUITests: XCTestCase {
     /// Zapisi at 14:20 in Belgrade, with two private care entries today and a sleep from 21:30 to 05:45 every night.
     override func setUp() async throws {
         continueAfterFailure = false
-        launch(clock: "2026-11-27T13:20:00Z")
     }
 
-    private func launch(clock: String) {
+    private func launch(scenario: String = "zapisi-care-light", clock: String = "2026-11-27T13:20:00Z") {
         app.launchArguments = [
-            "-UITestResetLocalData", "-UITestSeedScenario", "zapisi-care-light",
+            "-UITestResetLocalData", "-UITestSeedScenario", scenario,
             "-UITestClockISO", clock, "-UITestTimeZone", "Europe/Belgrade",
         ]
         app.launch()
-        XCTAssertTrue(app.buttons["zapisi.filter.all"].waitForExistence(timeout: 20))
+        if scenario == "zapisi-care-light" {
+            XCTAssertTrue(app.buttons["zapisi.filter.all"].waitForExistence(timeout: 20))
+        } else {
+            let tab = app.buttons["primary.tab.history"]
+            XCTAssertTrue(tab.waitForExistence(timeout: 20))
+            tab.tap()
+            XCTAssertTrue(app.buttons["zapisi.filter.all"].waitForExistence(timeout: 10))
+        }
     }
 
     /// FL_Z1_1 and FL_Z1_2: arrows and scrolling take the map and the list to the same day, and each day counts its
     /// own part of the night.
     func testArrowsAndScrollingMoveTheMapAndTheListTogether() {
+        launch()
         XCTAssertEqual(day.label, "Danas")
         XCTAssertEqual(map.value as? String, "1 hranjenje · 1 pelena · 7 h sna · 6 min na stomaku", "no private care")
         XCTAssertFalse(app.buttons["zapisi.day.newer"].isEnabled)
@@ -57,6 +64,7 @@ final class FirstLightDayMapUITests: XCTestCase {
 
     /// FL_Z1_3: private care alone has no map, and its days keep their dates.
     func testPrivateCareFilterHasNoMap() {
+        launch()
         app.scrollViews["zapisi.filters"].swipeLeft()
         app.buttons["zapisi.filter.care"].tap()
         XCTAssertTrue(map.waitForNonExistence(timeout: 5))
@@ -65,14 +73,58 @@ final class FirstLightDayMapUITests: XCTestCase {
     }
 
     func testLargestTextKeepsTheListWithoutAMap() throws {
+        launch()
         try XCTSkipIf(map.exists, "Needs an accessibility text size")
         XCTAssertFalse(day.exists)
         let today = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Danas, 1 hranjenje'"))
         XCTAssertTrue(today.firstMatch.exists, app.debugDescription)
     }
 
+    /// FL_Q3_1: empty Zapisi keeps only the painted header hedgehog; the `Još nema zapisa` card keeps its words
+    /// without a drawing, by day and at night, in Serbian and in English.
+    func testEmptyZapisiKeepsItsWordsWithoutADrawingInTheCard() {
+        launch(scenario: "home-empty-light")
+        let card = app.descendants(matching: .any)["zapisi.emptyCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertTrue(card.label.contains("Još nema zapisa"), card.label)
+        XCTAssertTrue(card.label.contains("Još nema sačuvanih zapisa. Dodaj prvi kada ti zatreba."), card.label)
+        XCTAssertLessThan(card.frame.height, 130, "a 76 pt drawing in the card would push its height above 170 pt")
+        attach("FL_Q3_empty_zapisi_day_sr")
+
+        app.buttons["home.theme.toggle"].tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        XCTAssertLessThan(card.frame.height, 130, "night card stays drawing-free")
+        attach("FL_Q3_empty_zapisi_night_sr")
+
+        app.buttons["primary.tab.home"].tap()
+        let lang = app.buttons["home.header.language"]
+        XCTAssertTrue(lang.waitForExistence(timeout: 5))
+        lang.tap()
+        app.buttons["primary.tab.history"].tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertTrue(card.label.contains("No entries yet"), card.label)
+        XCTAssertTrue(card.label.contains("No saved records yet. Add one whenever it helps."), card.label)
+        XCTAssertLessThan(card.frame.height, 130, "English card stays drawing-free")
+        attach("FL_Q3_empty_zapisi_night_en")
+    }
+
+    /// FL_Q3_1 AX5: empty Zapisi at the largest text size keeps its words inside the screen width.
+    func testLargestTextEmptyZapisiKeepsItsWords() throws {
+        launch(scenario: "home-empty-light")
+        let stackedTabs =
+            app.buttons["primary.tab.history"].frame.minY > app.buttons["primary.tab.home"].frame.maxY - 1
+        try XCTSkipIf(!stackedTabs, "Needs an accessibility text size")
+        let card = app.descendants(matching: .any)["zapisi.emptyCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        XCTAssertTrue(card.label.contains("Još nema zapisa"), card.label)
+        XCTAssertGreaterThanOrEqual(card.frame.minX, 0)
+        XCTAssertLessThanOrEqual(card.frame.maxX, app.frame.maxX)
+        attach("FL_Q3_empty_zapisi_ax5")
+    }
+
     /// FL_Z2_1: a sideways slide picks and reveals the nearest entry and writes nothing. A vertical drag scrolls.
     func testSlidePicksAndRevealsWhileAVerticalDragScrolls() {
+        launch()
         app.buttons["zapisi.day.older"].tap()
         XCTAssertTrue(day.wait(for: \.label, toEqual: "Juče", timeout: 5))
         let heading = app.staticTexts["zapisi.list.day"].firstMatch
@@ -95,6 +147,7 @@ final class FirstLightDayMapUITests: XCTestCase {
 
     /// FL_Z2_2: two entries of 14:20 are both reached, the touched lane wins, and private care is never named.
     func testArrowsReachBothEntriesOfOneMinute() {
+        launch()
         app.buttons["primary.tab.home"].tap()
         for (pad, choice) in [("diaper", "home.tray.diaper.wet"), ("feed", "home.tray.feed.bottle")] {
             app.buttons["home.action.\(pad)"].tap()
@@ -119,6 +172,7 @@ final class FirstLightDayMapUITests: XCTestCase {
 
     /// FL_Z2_3: the pick stays on its entry through a new time and through Undo, and ends with a delete or a filter.
     func testPickFollowsItsEntryThroughEditDeleteAndUndo() {
+        launch()
         spot(13.2, lane: 2).tap()
         XCTAssertTrue(readout.waitForExistence(timeout: 5))
         let moved = readout.label.replacingOccurrences(of: "13:15", with: "14:05")
@@ -150,6 +204,7 @@ final class FirstLightDayMapUITests: XCTestCase {
 
     /// The last row of today lies under the map. Without it yesterday moves there, and the map still shows today.
     func testDeletingARowKeepsTheShownDay() {
+        launch()
         let last = row("11:05")
         let start = app.collectionViews.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
         for _ in 0..<12 where !last.exists || abs(last.frame.minY - later.frame.maxY) > 12 {
@@ -181,6 +236,13 @@ final class FirstLightDayMapUITests: XCTestCase {
         XCTAssertTrue(row.isSelected && row.isHittable, row.debugDescription)
         XCTAssertGreaterThanOrEqual(row.frame.minY, later.frame.maxY - 1, "below the map")
         XCTAssertLessThanOrEqual(row.frame.maxY, app.buttons["primary.tab.history"].frame.minY + 1, "above the tabs")
+    }
+
+    private func attach(_ name: String) {
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
     }
 }
 #endif

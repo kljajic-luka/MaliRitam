@@ -114,25 +114,56 @@ public struct WeeklyChangeEveningRecord: Identifiable, Equatable, Sendable {
 }
 
 /// Complete Monday–Sunday local calendar week containing 7 night records and 7 evening records.
+/// `nightsSoFar` and `eveningsSoFar` are `7` for a finished week and count only the nights or evenings
+/// that have passed or already qualify in the running week.
 public struct WeeklyChangeWeekRange: Equatable, Sendable {
     public let weekKey: String
     public let startDate: Date
     public let endDate: Date
     public let nights: [WeeklyChangeNightRecord]
     public let evenings: [WeeklyChangeEveningRecord]
+    public let nightsSoFar: Int
+    public let eveningsSoFar: Int
 
     public init(
         weekKey: String,
         startDate: Date,
         endDate: Date,
         nights: [WeeklyChangeNightRecord],
-        evenings: [WeeklyChangeEveningRecord]
+        evenings: [WeeklyChangeEveningRecord],
+        nightsSoFar: Int? = nil,
+        eveningsSoFar: Int? = nil
     ) {
         self.weekKey = weekKey
         self.startDate = startDate
         self.endDate = endDate
         self.nights = nights
         self.evenings = evenings
+        self.nightsSoFar = nightsSoFar ?? nights.count
+        self.eveningsSoFar = eveningsSoFar ?? evenings.count
+    }
+
+    /// Counts nights (`18:00..<02:00`) and evenings (`18:00..<22:00`) passed or already logged so far; finished weeks
+    /// stay at `7`.
+    static func countSoFar(
+        nights: [WeeklyChangeNightRecord], evenings: [WeeklyChangeEveningRecord],
+        endDate: Date, now: Date, calendar: Calendar
+    ) -> (Int, Int) {
+        guard now < endDate else { return (nights.count, evenings.count) }
+        let todayStart = calendar.startOfDay(for: now)
+        let nowHour = calendar.component(.hour, from: now)
+        let nightsCount = nights.filter { night in
+            if night.qualifies { return true }
+            let nextDay = calendar.date(byAdding: .day, value: 1, to: night.date) ?? night.date
+            let nextIsToday = calendar.isDate(nextDay, inSameDayAs: todayStart)
+            return (!nextIsToday && nextDay < todayStart) || (nextIsToday && nowHour >= 2)
+        }.count
+        let eveningsCount = evenings.filter { evening in
+            if evening.qualifies { return true }
+            let isToday = calendar.isDate(evening.date, inSameDayAs: todayStart)
+            return (!isToday && evening.date < todayStart) || (isToday && nowHour >= 22)
+        }.count
+        return (nightsCount, eveningsCount)
     }
 }
 

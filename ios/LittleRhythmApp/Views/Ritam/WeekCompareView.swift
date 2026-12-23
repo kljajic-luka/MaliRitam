@@ -79,10 +79,10 @@ struct WeekCompareView: View {
                 id: "sleep", title: l10n.weekLongestTitle, leftOut: l10n.weeklyChangeLeftOut(sleep: sleep),
                 current: side(
                     l10n.weeklyChangeTitle, sleep.currentLongestMinutes.map(l10n.weeklyChangeDuration),
-                    l10n.weekNightsLogged(sleep.currentQualifyingNights)),
+                    l10n.weekNightsLogged(sleep.currentQualifyingNights, of: report.currentWeek.nightsSoFar)),
                 previous: side(
                     l10n.weeklyChangePreviousWeekTitle, sleep.previousLongestMinutes.map(l10n.weeklyChangeDuration),
-                    l10n.weekNightsLogged(sleep.previousQualifyingNights)),
+                    l10n.weekNightsLogged(sleep.previousQualifyingNights, of: report.previousWeek.nightsSoFar)),
                 palette: palette)
             NotebookHairlineDivider(palette: palette)
             WeekFactBlock(
@@ -91,11 +91,11 @@ struct WeekCompareView: View {
                 current: side(
                     l10n.weeklyChangeTitle,
                     l10n.weekCount(evening.currentClusterEvenings, of: evening.currentQualifyingEvenings),
-                    l10n.weekEveningsLogged(evening.currentQualifyingEvenings)),
+                    l10n.weekEveningsLogged(evening.currentQualifyingEvenings, of: report.currentWeek.eveningsSoFar)),
                 previous: side(
                     l10n.weeklyChangePreviousWeekTitle,
                     l10n.weekCount(evening.previousClusterEvenings, of: evening.previousQualifyingEvenings),
-                    l10n.weekEveningsLogged(evening.previousQualifyingEvenings)),
+                    l10n.weekEveningsLogged(evening.previousQualifyingEvenings, of: report.previousWeek.eveningsSoFar)),
                 palette: palette)
             NotebookHairlineDivider(palette: palette)
             ringRow(l10n.weeklyChangeTitle, report.currentWeek)

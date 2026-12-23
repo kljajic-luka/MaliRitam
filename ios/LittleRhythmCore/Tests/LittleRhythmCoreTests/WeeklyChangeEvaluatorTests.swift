@@ -162,6 +162,71 @@ struct WeeklyChangeEvaluatorTests {
         let rev = Obs.longestSleepBeforeMidnight(currentCount: 0, currentTotal: 4, previousCount: 4, previousTotal: 4)
         #expect(repC.observations == [rev])
     }
+
+    @Test("Running week counts only nights and evenings so far while a finished week stays 7")
+    func runningWeekCountsOnlyNightsAndEveningsSoFar() {
+        let mon0100 = Fixtures.belgradeDate(day: 16, hour: 1)
+        let mon1400 = Fixtures.belgradeDate(day: 16, hour: 14)
+        let mon2000 = Fixtures.belgradeDate(day: 16, hour: 20)
+        let mon2200 = Fixtures.belgradeDate(day: 16, hour: 22)
+        let tue0159 = Fixtures.belgradeDate(day: 17, hour: 1, minute: 59)
+        let tue0200 = Fixtures.belgradeDate(day: 17, hour: 2)
+        let wed1400 = Fixtures.belgradeDate(day: 18, hour: 14)
+        let sun1904 = Fixtures.belgradeDate(day: 22, hour: 19, minute: 4)
+        let sun2300 = Fixtures.belgradeDate(day: 22, hour: 23)
+
+        // Monday before any night or evening has passed: running week is 0, finished week stays 7 even at 01:00.
+        for mondayNow in [mon0100, mon1400, mon2000] {
+            let report = WeeklyChangeEvaluator.evaluate(events: [], now: mondayNow, timeZone: belgrade)
+            #expect(report.currentWeek.nightsSoFar == 0 && report.currentWeek.eveningsSoFar == 0)
+            #expect(report.previousWeek.nightsSoFar == 7 && report.previousWeek.eveningsSoFar == 7)
+        }
+
+        // An entry already logged in Monday's live window counts that slot so qualifying never exceeds soFar.
+        let monFeedOnly = WeeklyChangeEvaluator.evaluate(
+            events: [Fixtures.feed(day: 16, hour: 19)], now: mon2000, timeZone: belgrade)
+        #expect(monFeedOnly.currentWeek.nightsSoFar == 0 && monFeedOnly.currentWeek.eveningsSoFar == 1)
+        let monSleepOnly = WeeklyChangeEvaluator.evaluate(
+            events: [Fixtures.night(day: 16, hour: 18, minute: 30, minutes: 60)], now: mon2000, timeZone: belgrade)
+        #expect(monSleepOnly.currentWeek.nightsSoFar == 1 && monSleepOnly.currentWeek.eveningsSoFar == 0)
+
+        // Monday 22:00 closes the evening window; Tuesday 02:00 closes Monday's night window.
+        let afterMonEvening = WeeklyChangeEvaluator.evaluate(events: [], now: mon2200, timeZone: belgrade)
+        #expect(afterMonEvening.currentWeek.nightsSoFar == 0 && afterMonEvening.currentWeek.eveningsSoFar == 1)
+        let beforeNightClose = WeeklyChangeEvaluator.evaluate(events: [], now: tue0159, timeZone: belgrade)
+        #expect(beforeNightClose.currentWeek.nightsSoFar == 0 && beforeNightClose.currentWeek.eveningsSoFar == 1)
+        let atNightClose = WeeklyChangeEvaluator.evaluate(events: [], now: tue0200, timeZone: belgrade)
+        #expect(atNightClose.currentWeek.nightsSoFar == 1 && atNightClose.currentWeek.eveningsSoFar == 1)
+
+        // Wednesday 14:00 with Monday and Tuesday logged: 2 of 2 nights and 2 of 2 evenings; previous stays 7.
+        let monTue = [
+            Fixtures.night(day: 16, hour: 21, minutes: 200), Fixtures.night(day: 17, hour: 21, minutes: 210),
+            Fixtures.feed(day: 16, hour: 19), Fixtures.feed(day: 17, hour: 19),
+        ]
+        let wedReport = WeeklyChangeEvaluator.evaluate(events: monTue, now: wed1400, timeZone: belgrade)
+        #expect(wedReport.currentWeek.nightsSoFar == 2 && wedReport.currentWeek.eveningsSoFar == 2)
+        #expect(wedReport.sleepSummary.currentQualifyingNights == 2)
+        #expect(wedReport.eveningSummary.currentQualifyingEvenings == 2)
+        #expect(wedReport.previousWeek.nightsSoFar == 7 && wedReport.previousWeek.eveningsSoFar == 7)
+
+        // Sunday 19:04 vs 23:00: Sunday evening closes at 22:00 while Sunday night stays open until Monday 02:00.
+        let sunEarly = WeeklyChangeEvaluator.evaluate(events: [], now: sun1904, timeZone: belgrade)
+        #expect(sunEarly.currentWeek.nightsSoFar == 6 && sunEarly.currentWeek.eveningsSoFar == 6)
+        let sunLate = WeeklyChangeEvaluator.evaluate(events: [], now: sun2300, timeZone: belgrade)
+        #expect(sunLate.currentWeek.nightsSoFar == 6 && sunLate.currentWeek.eveningsSoFar == 7)
+
+        // Belgrade spring-forward (2026-03-29 01:59 CET -> 03:00 CEST) and fall-back (2026-10-25 01:59 -> 02:00 CEST).
+        let springBefore = WeeklyChangeEvaluator.evaluate(
+            events: [], now: Fixtures.utcDate(month: 3, day: 29, hour: 0, minute: 59), timeZone: belgrade)
+        let springAfter = WeeklyChangeEvaluator.evaluate(
+            events: [], now: Fixtures.utcDate(month: 3, day: 29, hour: 1, minute: 0), timeZone: belgrade)
+        #expect(springBefore.currentWeek.nightsSoFar == 5 && springAfter.currentWeek.nightsSoFar == 6)
+        let fallBefore = WeeklyChangeEvaluator.evaluate(
+            events: [], now: Fixtures.utcDate(month: 10, day: 24, hour: 23, minute: 59), timeZone: belgrade)
+        let fallAfter = WeeklyChangeEvaluator.evaluate(
+            events: [], now: Fixtures.utcDate(month: 10, day: 25, hour: 0, minute: 0), timeZone: belgrade)
+        #expect(fallBefore.currentWeek.nightsSoFar == 5 && fallAfter.currentWeek.nightsSoFar == 6)
+    }
 }
 
 enum WeeklyChangeFixtures {
