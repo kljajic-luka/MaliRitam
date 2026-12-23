@@ -4,7 +4,7 @@ import Foundation
 import XCTest
 
 /// First Light FL-L3 (`FD #32`, Q11): holding the feeding pad opens one new bottle, amount first, with the control of
-/// the edit sheet. The pad's one tap stays as it is. Case IDs FL_L3_1..5.
+/// the edit sheet. The pad's one tap stays as it is. Case IDs FL_L3_1..6.
 @MainActor
 final class FirstLightNewBottleUITests: XCTestCase {
     /// 10:30 in Belgrade by day and 03:12 at night, the times of the D01 study.
@@ -97,7 +97,7 @@ final class FirstLightNewBottleUITests: XCTestCase {
         XCTAssertFalse(entry.label.contains(" ml"), entry.label)
     }
 
-    /// FL_L3_4: ounces come back to the same amount, and the chosen contents stay above Save. Also run at AX5.
+    /// FL_L3_4: ounces come back to the same amount. Also run at AX5, where Save stays in view.
     func testOuncesAndLargeText() {
         launch("home-bottle-dark-en-oz", Self.nightClock)
         openNewBottle()
@@ -112,16 +112,6 @@ final class FirstLightNewBottleUITests: XCTestCase {
         XCTAssertEqual(amount.value as? String, "4.1 oz")
         XCTAssertFalse(line("The next bottle").exists)
 
-        for _ in 0..<4 where row("contents").frame.maxY > save.frame.minY { app.swipeUp() }
-        row("contents").tap()
-        let formula = app.buttons["Formula"]
-        XCTAssertTrue(formula.waitForExistence(timeout: 3))
-        Thread.sleep(forTimeInterval: 0.6)
-        formula.tap()
-        Thread.sleep(forTimeInterval: 0.6)
-        XCTAssertEqual(row("contents").value as? String, "Formula, Expanded")
-        XCTAssertLessThanOrEqual(formula.frame.maxY, save.frame.minY, "the chosen button never slides under Save")
-        attach("FL_L3_4 contents Night · en oz")
         save.tap()
         XCTAssertTrue(pill("Bottle, 4.1 oz"))
     }
@@ -144,6 +134,38 @@ final class FirstLightNewBottleUITests: XCTestCase {
         for _ in 0..<4 where !save.isHittable { app.swipeUp() }
         save.tap()
         XCTAssertTrue(pill("Flašica, 180 ml"))
+    }
+
+    /// FL_L3_6: at AX5 `Adaptirana formula` makes the row value two lines, and the chosen button must stay above Save.
+    /// In the new bottle and in the edit sheet.
+    func testChosenContentsStayAboveSave() {
+        launch("home-bottle")
+        openNewBottle()
+        chooseFormula(above: save)
+        attach("FL_L3_6 new Day · sr")
+        app.buttons["Otkaži"].firstMatch.tap()
+        XCTAssertTrue(amount.waitForNonExistence(timeout: 5))
+
+        app.buttons["home.action.feed"].tap()
+        let edit = app.buttons["Izmeni"]
+        XCTAssertTrue(edit.waitForExistence(timeout: 5))
+        edit.tap()
+        XCTAssertTrue(amount.waitForExistence(timeout: 5))
+        chooseFormula(above: app.buttons["Sačuvaj"])
+        attach("FL_L3_6 edit Day · sr")
+    }
+
+    private func chooseFormula(above save: XCUIElement) {
+        for _ in 0..<5 where row("contents").frame.maxY > save.frame.minY { app.swipeUp() }
+        XCTAssertEqual(row("contents").value as? String, "Bez unosa, Skupljeno")
+        row("contents").tap()
+        let formula = app.buttons["Adaptirana formula"]
+        XCTAssertTrue(formula.waitForExistence(timeout: 3))
+        Thread.sleep(forTimeInterval: 0.6)
+        formula.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(row("contents").value as? String, "Adaptirana formula, Prošireno")
+        XCTAssertLessThanOrEqual(formula.frame.maxY, save.frame.minY, "the chosen button never slides under Save")
     }
 
     // MARK: - Helpers

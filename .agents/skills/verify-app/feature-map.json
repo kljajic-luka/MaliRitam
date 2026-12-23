@@ -75,6 +75,7 @@
       ],
       "ax5": [
         "FirstLightBottleEditUITests/testOuncesAndLargeText",
+        "FirstLightNewBottleUITests/testChosenContentsStayAboveSave",
         "FirstLightNewBottleUITests/testOuncesAndLargeText"
       ]
     },
