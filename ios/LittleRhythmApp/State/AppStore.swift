@@ -139,6 +139,8 @@ public final class AppStore {
     @ObservationIgnored var firstLoadSimulation = FirstLoadSimulation.requested
     #endif
 
+    /// What the newest bottle did to the usual amount, for its own Undo only (`AppStore+Feedback`).
+    @ObservationIgnored var usualBottleChange: UsualBottleChange?
     private var momNoteIndex: Int = 0
     private var undoDismissTask: Task<Void, Never>?
     private var announcementTask: Task<Void, Never>?
@@ -550,7 +552,7 @@ public final class AppStore {
         do {
             let savedEvent = try await service.logFeed(offset: offset, details: details)
             if details.method == .bottle, let volumeMl = details.volumeMl {
-                await recordLastBottleVolumeMl(Double(volumeMl))
+                await recordLastBottleVolumeMl(Double(volumeMl), from: savedEvent.id)
             }
             haptics.playFeedSaved(enabled: preferences.hapticsEnabled)
             let banner = UndoBannerState.created(savedEvent)
@@ -923,6 +925,7 @@ public final class AppStore {
             switch currentBanner {
             case .created(let event):
                 _ = try await service.deleteEvent(id: event.id)
+                await restoreUsualBottle(undoing: event.id)
                 playUndoRewindHaptic()
                 if wasRapidUndo { await recordUXFriction(.rapidUndo) }
                 postAccessibilityAnnouncement(l10n.undoCreatedVoiceOverAnnouncement)
