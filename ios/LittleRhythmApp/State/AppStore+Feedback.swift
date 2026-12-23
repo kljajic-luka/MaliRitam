@@ -145,10 +145,17 @@ extension AppStore {
         }
     }
 
-    public func recordLastBottleVolumeMl(_ rawVolumeMl: Double) async {
-        let clamped = UserPreferences.clampedBottleVolumeMl(rawVolumeMl)
-        guard preferences.lastBottleVolumeMl != clamped else { return }
-        await persistPreferencesMutation(operation: "recordLastBottleVolumeMl") { $0.lastBottleVolumeMl = clamped }
+    public func recordLastBottleVolumeMl(_ rawVolumeMl: Double, from eventID: UUID) async {
+        usualBottleChange = UsualBottleChange(eventID: eventID, volumeMl: rawVolumeMl, preferences: preferences)
+        guard let change = usualBottleChange else { return }
+        await persistPreferencesMutation(operation: "recordLastBottleVolumeMl") { change.apply(to: &$0) }
+    }
+
+    /// Undo of a new bottle: the usual amount goes back to what it was before that bottle.
+    func restoreUsualBottle(undoing eventID: UUID) async {
+        guard let change = usualBottleChange, change.eventID == eventID else { return }
+        usualBottleChange = nil
+        await persistPreferencesMutation(operation: "restoreUsualBottle") { change.revert(in: &$0) }
     }
 
     public func recordUXFriction(_ kind: UXFrictionKind, at now: Date? = nil) async {
