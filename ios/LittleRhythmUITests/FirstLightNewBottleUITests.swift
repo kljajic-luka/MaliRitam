@@ -4,12 +4,16 @@ import Foundation
 import XCTest
 
 /// First Light FL-L3 (`FD #32`, Q11): holding the feeding pad opens one new bottle, amount first, with the control of
-/// the edit sheet. The pad's one tap stays as it is. Case IDs FL_L3_1..6.
+/// the edit sheet. The pad's one tap stays as it is. Case IDs FL_L3_1..7.
 @MainActor
 final class FirstLightNewBottleUITests: XCTestCase {
     /// 10:30 in Belgrade by day and 03:12 at night, the times of the D01 study.
     private static let dayClock = ["-UITestClockISO", "2026-11-27T09:30:00Z", "-UITestTimeZone", "Europe/Belgrade"]
     private static let nightClock = ["-UITestClockISO", "2026-11-27T02:12:00Z", "-UITestTimeZone", "Europe/Belgrade"]
+
+    private static let largestText = [
+        "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+    ]
 
     private let app = XCUIApplication()
 
@@ -51,12 +55,7 @@ final class FirstLightNewBottleUITests: XCTestCase {
         launch("home-bottle")
         openNewBottle()
         app.buttons["bottle.amount.less"].tap()
-        row("note").tap()
-        let note = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
-        XCTAssertTrue(note.waitForExistence(timeout: 3))
-        note.tap()
-        note.typeText(String(repeating: "a", count: 161))
-        Thread.sleep(forTimeInterval: 0.6)
+        let note = typeTooLongNote()
         XCTAssertFalse(app.buttons["Gotovo"].exists, "nothing may lie on Save above the keyboard")
         XCTAssertLessThanOrEqual(note.frame.maxY, save.frame.minY, "the typed lines stay above Save")
         attach("FL_L3_2 typing Day · sr")
@@ -64,24 +63,35 @@ final class FirstLightNewBottleUITests: XCTestCase {
         XCTAssertTrue(
             app.staticTexts["Beleška može imati najviše 160 znakova."].firstMatch.waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 0.6)
-        // Home shows the same message behind the sheet, so take the one a finger can reach.
-        let close = app.buttons.matching(identifier: "Zatvori").allElementsBoundByIndex.first { $0.isHittable }
+        let close = reachableReason
         XCTAssertNotNil(close, "the sheet scrolls to the reason")
         XCTAssertEqual(amount.value as? String, "115 ml", "the amount stays")
         XCTAssertEqual((note.value as? String)?.count, 161, "the note stays")
         attach("FL_L3_2 refused Day · sr")
 
-        // The same reason a second time, from the note again, is seen again.
-        for _ in 0..<6 where !note.isHittable || note.frame.maxY > save.frame.minY { app.swipeUp() }
-        save.tap()
-        Thread.sleep(forTimeInterval: 1)
-        let again = app.buttons.matching(identifier: "Zatvori").allElementsBoundByIndex.first { $0.isHittable }
-        XCTAssertNotNil(again, "a repeated reason is in view too")
-        again?.tap()
+        close?.tap()
         app.buttons["Otkaži"].firstMatch.tap()
         XCTAssertTrue(amount.waitForNonExistence(timeout: 5))
         XCTAssertTrue(padAmount("120 ml"), "nothing was saved")
         XCTAssertFalse(hero.label.contains("115 ml"), hero.label)
+    }
+
+    /// FL_L3_7: at the largest text the reason leaves the screen, and the same reason a second time is seen again.
+    func testRepeatedReasonIsSeenAgain() {
+        launch("home-bottle", Self.dayClock + Self.largestText)
+        openNewBottle()
+        let note = typeTooLongNote()
+        XCTAssertLessThanOrEqual(note.frame.maxY, save.frame.minY, "the typed lines stay above Save")
+        attach("FL_L3_7 typing Day · sr")
+        save.tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertNotNil(reachableReason, "the first reason is in view")
+        for _ in 0..<8 where reachableReason != nil { app.swipeUp() }
+        XCTAssertNil(reachableReason, "scrolled away before the second Save")
+        save.tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertNotNil(reachableReason, "the same reason is in view again")
+        attach("FL_L3_7 refused twice Day · sr")
     }
 
     /// FL_L3_3: no amount is saved as no amount and leaves the usual one alone; the picked time is the saved time.
@@ -199,6 +209,23 @@ final class FirstLightNewBottleUITests: XCTestCase {
         XCTAssertTrue(pad.waitForExistence(timeout: 12))
         pad.press(forDuration: 1.5)
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
+    }
+
+    private func typeTooLongNote() -> XCUIElement {
+        for _ in 0..<5 where !row("note").isHittable || row("note").frame.maxY > save.frame.minY { app.swipeUp() }
+        row("note").tap()
+        let note = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 3))
+        Thread.sleep(forTimeInterval: 0.6)
+        note.tap()
+        note.typeText(String(repeating: "a", count: 161))
+        Thread.sleep(forTimeInterval: 0.6)
+        return note
+    }
+
+    /// Home shows the same message behind the sheet, so take the one a finger can reach.
+    private var reachableReason: XCUIElement? {
+        app.buttons.matching(identifier: "Zatvori").allElementsBoundByIndex.first { $0.isHittable }
     }
 
     private func pill(_ label: String) -> Bool { wait("label == %@", label, app.staticTexts["undo.pill.title"]) }
