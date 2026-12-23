@@ -152,6 +152,25 @@ final class BedsideHomeLayoutUITests: XCTestCase {
         XCTAssertTrue(element(app, "home.danas").waitForExistence(timeout: 5))
     }
 
+    /// At AX5 the header's words fill the room above the pads. Its buttons stay beside the name on the first line,
+    /// where neither the pads nor the confirmation reach them.
+    func testSerbianAX5HeaderButtonsStayBesideTheName() throws {
+        let looks = [("home-active-timers-dark", Self.nightClock), ("home-populated-light", Self.dayClock)]
+        for (scenario, clock) in looks {
+            let app = launch(scenario: scenario, clock)
+            XCTAssertTrue(app.buttons["home.action.feed"].waitForExistence(timeout: 12))
+            try skipUnlessGenuineAX5(app)
+            attach(app, "AX5 header buttons · \(scenario)")
+            let name = app.staticTexts["Sunce"].firstMatch
+            XCTAssertTrue(name.exists)
+            for identifier in ["home.theme.toggle", "home.header.menu"] {
+                let button = app.buttons[identifier]
+                XCTAssertTrue(isVisibleAbovePads(button, in: app), "\(identifier) \(button.frame)")
+                XCTAssertLessThan(button.frame.midY, name.frame.maxY, "\(identifier) is beside the name")
+            }
+        }
+    }
+
     // MARK: - Helpers
 
     private func launch(scenario: String, _ extraArgs: [String]) -> XCUIApplication {

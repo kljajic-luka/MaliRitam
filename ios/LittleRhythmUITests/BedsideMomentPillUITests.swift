@@ -236,6 +236,8 @@ final class BedsideMomentPillUITests: XCTestCase {
             XCTAssertLessThanOrEqual(button.frame.maxY, feed.frame.minY, "and above the pads")
             XCTAssertLessThanOrEqual(button.frame.maxX, app.frame.maxX)
         }
+        let menu = app.buttons["home.header.menu"]
+        XCTAssertLessThanOrEqual(menu.frame.maxY, pill(app).frame.minY, "the header menu never lies on the pill")
         let isStacked = undo.frame.minY >= edit.frame.maxY - 1
         XCTAssertTrue(isStacked || undo.frame.minX - edit.frame.maxX >= 16, "a clear gap: \(edit.frame) \(undo.frame)")
         undo.tap()

@@ -37,6 +37,7 @@
       "ax5": [
         "BedsideHomeLayoutUITests/testSerbianAX5DayScrollsWithoutClippedActions",
         "BedsideHomeLayoutUITests/testSerbianAX5NightLinkKeepsTargetAndReveals",
+        "BedsideHomeLayoutUITests/testSerbianAX5HeaderButtonsStayBesideTheName",
         "BedsidePadsTrayUITests/testAX5StackedTrayFitsAboveThePadsOrOpensTheSheet",
         "BedsideMomentPillUITests/testAX5PillStacksAboveThePads",
         "FirstLightShoreUITests/testLargestTextKeepsPlainPaper",
