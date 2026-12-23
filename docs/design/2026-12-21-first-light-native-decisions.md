@@ -81,8 +81,11 @@ The Product Owner had the Home, Zapisi and Ritam boards of the local preview (st
 | **Q11, control** | How to correct a bottle amount | **Presets with fine steps:** 30, 60, 90, 120, 150, 180, with -5 and +5 beside the number. The amount comes first, Save is always in view, and time, contents, method and note are rows below. One line under a changed amount says what it was and that the next bottle stays the same. No amount stays apart from zero. | The amount below time, method and contents; Save at the end of the scroll |
 | **Q11, Undo** | Buttons after a correction | **None**, as in `FD #30`. An edit never changes the usual amount. | Nothing in the app |
 | **FL-L2 scope** | Edit sheets that share the code | **Only a saved bottle gets the new layout** (shipped by FL-L2). Diaper, sleep and tummy time stay as they are; a nursing entry switched to a bottle gets the new control in today's sheet. The time row holds the full time control with its slider and older date. | - |
+| **FL-L3 scope** | What holding the feeding pad opens | **The full study sheet with formula feeding:** the amount first, rows below it, Save always in view. Saving at once logs the usual amount, so the separate quick button is gone there. Breastfeeding and mixed feeding keep today's sheet with the timers and get the same control under `Više detalja`. | The quick button and the folded details, with formula feeding only |
+| **FL-L2 and FL-L3, nursing** | A bottle switched to nursing in the bottle form | **Side and durations replace the amount** (approved exception, plan of FL-L2 on `2026-12-23`). The study shows only the side; the app keeps its duration steppers, so no saved field is lost. | - |
+| **FL-L3, line** | A word when a new bottle changes the usual amount | **Yes, the study's line:** `Sledeća flašica biće 95 ml.` It never says what it was, because nothing was saved before. | The usual amount changed without a word |
 
-The study is `D01-chosen-presets.html` (on the Product Owner's Mac, outside the repo), SHA-256 `61514a516e4766fba7feb3dc2299779ee1c0cbc50f85a4b58e8fd842d58bae61`. FL-L3 brings the same control to the detailed entry.
+The study is `D01-chosen-presets.html` (on the Product Owner's Mac, outside the repo), SHA-256 `61514a516e4766fba7feb3dc2299779ee1c0cbc50f85a4b58e8fd842d58bae61`. FL-L3 brought the same control to the detailed entry.
 
 Nothing in §5 is open.
 

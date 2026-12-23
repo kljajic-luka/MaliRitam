@@ -4,6 +4,7 @@ import SwiftUI
 /// Streamlined feed capture sheet:
 /// - Breastfeeding = 1-tap live timer (Left / Right) + quiet "Log without timer" fallback
 /// - Bottle = 1-tap instant log with remembered volume (no timer)
+/// - Formula feeding = the bottle form at once, amount first (`NewBottleForm`)
 /// - Optional volume/time/note details tucked cleanly inside a collapsible disclosure.
 public struct FeedCaptureSheet: View {
     @Bindable var store: AppStore
@@ -16,7 +17,7 @@ public struct FeedCaptureSheet: View {
     @State private var showEarlierTime = false
     @State private var offsetChoice: QuickOffsetChoice = .now
     @State private var customDate: Date
-    @State private var detailMethod: FeedMethod
+    @State private var detailMethod: FeedMethod = .breast
     @State private var breastSide: BreastSide?
     @State private var showManualSideDurations = false
     @State private var leftDurationMinutes = 0
@@ -29,9 +30,7 @@ public struct FeedCaptureSheet: View {
     public init(store: AppStore, palette: NurseryPalette) {
         self.store = store
         self.palette = palette
-        let defaultMethod: FeedMethod = store.babyProfile.feedingMode == .formula ? .bottle : .breast
         self._customDate = State(initialValue: store.currentNow)
-        self._detailMethod = State(initialValue: defaultMethod)
         self._breastSide = State(initialValue: store.suggestedNextBreastSide)
         self._volumeMl = State(initialValue: Int(store.preferences.effectiveDefaultBottleVolumeMl.rounded()))
     }
@@ -45,14 +44,23 @@ public struct FeedCaptureSheet: View {
         store.currentNow.addingTimeInterval(TimeInterval(EventValidator.maxFutureSkewSeconds))
     }
 
+    private var showsBottleForm: Bool {
+        store.babyProfile.feedingMode == .formula && store.home.activeFeed == nil
+    }
+
     public var body: some View {
         CaptureSheetScaffold(
             store: store,
             palette: palette,
             title: l10n.actionFeed,
-            didCommit: isFinishingSave || store.home.activeFeed != nil
+            didCommit: isFinishingSave || store.home.activeFeed != nil,
+            isFullForm: showsBottleForm
         ) {
-            if store.home.activeFeed != nil {
+            if showsBottleForm {
+                NewBottleForm(store: store, palette: palette) { isFinishingSave = true }
+                    // A nursing timer that just ended closes this sheet, so nothing may be saved meanwhile.
+                    .disabled(isFinishingSave)
+            } else if store.home.activeFeed != nil {
                 FeedNursingTimerSection(store: store, palette: palette) {
                     isFinishingSave = true
                 }
@@ -68,14 +76,9 @@ public struct FeedCaptureSheet: View {
     @ViewBuilder
     private var idleFeedContent: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.md) {
-            if store.babyProfile.feedingMode == .formula {
-                bottleInstantButton(variant: .primary)
-            } else {
-                breastTimerSection
-                NotebookHairlineDivider(palette: palette)
-                bottleInstantButton(variant: .quiet)
-            }
-
+            breastTimerSection
+            NotebookHairlineDivider(palette: palette)
+            bottleInstantButton
             moreDetailsDisclosure
         }
     }
@@ -154,10 +157,10 @@ public struct FeedCaptureSheet: View {
         }
     }
 
-    private func bottleInstantButton(variant: SaveMomentVariant) -> some View {
+    private var bottleInstantButton: some View {
         let amount = defaultBottleAmountMl
         let formattedVolume = SerbianFormatter.formatVolume(ml: amount, unit: volumeUnit, locale: locale)
-        return quickButton(l10n.feedQuickBottleAmount(formattedVolume), id: "quickBottle", variant: variant) {
+        return quickButton(l10n.feedQuickBottleAmount(formattedVolume), id: "quickBottle", variant: .quiet) {
             await commitQuickFeed(details: FeedDetails(method: .bottle, volumeMl: amount))
         }
     }
@@ -181,14 +184,12 @@ public struct FeedCaptureSheet: View {
                     hapticsEnabled: store.preferences.hapticsEnabled
                 )
 
-                if store.babyProfile.feedingMode != .formula {
-                    Picker("", selection: $detailMethod) {
-                        Text(l10n.feedMethodBreast).tag(FeedMethod.breast)
-                        Text(l10n.feedMethodBottle).tag(FeedMethod.bottle)
-                    }
-                    .pickerStyle(.segmented)
-                    .haptic(.selection, trigger: detailMethod)
+                Picker("", selection: $detailMethod) {
+                    Text(l10n.feedMethodBreast).tag(FeedMethod.breast)
+                    Text(l10n.feedMethodBottle).tag(FeedMethod.bottle)
                 }
+                .pickerStyle(.segmented)
+                .haptic(.selection, trigger: detailMethod)
 
                 if detailMethod == .breast {
                     FeedBreastDetailsSection(
@@ -203,8 +204,9 @@ public struct FeedCaptureSheet: View {
                     FeedBottleDetailsSection(
                         bottleContent: $bottleContent,
                         volumeMl: $volumeMl,
+                        caption: store.nextBottleCaption(for: volumeMl),
+                        usualMl: defaultBottleAmountMl,
                         volumeUnit: volumeUnit,
-                        locale: locale,
                         palette: palette,
                         l10n: l10n
                     )

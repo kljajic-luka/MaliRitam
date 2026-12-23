@@ -1,9 +1,9 @@
 import LittleRhythmCore
 import SwiftUI
 
-/// Edit layout of one saved bottle (`FD #32`, Q11): the amount first, everything else as rows below it,
-/// and Save always in view. The usual amount is only read here: an edit never changes it.
-struct EventEditBottleForm<SaveButton: View>: View {
+/// One bottle, new or saved (`FD #32`, Q11): the amount first, everything else as rows below it, and Save always in view.
+/// The caller says what stands under the amount and what Save does.
+struct BottleEntryForm<SaveButton: View>: View {
     private enum Row: Hashable {
         case time
         case contents
@@ -13,14 +13,20 @@ struct EventEditBottleForm<SaveButton: View>: View {
 
     let store: AppStore
     let palette: NurseryPalette
-    let event: BabyEvent
     @Binding var draft: EventEditDraft
+    /// Kept apart from the draft, because a new bottle runs with the clock until the parent picks a time.
+    @Binding var occurredAt: Date
+    var caption: String?
+    /// The amount the sheet opened with.
+    let startMl: Int?
+    /// Goes up with every refused save, because the same reason twice does not change the message.
+    let refusedSaves: Int
     @ViewBuilder let saveButton: SaveButton
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var openRow: Row?
 
-    private static var errorAnchor: String { "event.edit.error" }
+    private static var errorAnchor: String { "bottle.form.error" }
 
     private var l10n: L10n { store.l10n }
     private var locale: AppLocale { store.preferences.preferredLocale }
@@ -43,8 +49,8 @@ struct EventEditBottleForm<SaveButton: View>: View {
                         }
                     } else {
                         BottleAmountControl(
-                            volumeMl: $draft.volumeMl, caption: changeCaption, volumeUnit: volumeUnit, l10n: l10n,
-                            palette: palette)
+                            volumeMl: $draft.volumeMl, caption: caption, startMl: startMl, volumeUnit: volumeUnit,
+                            l10n: l10n, palette: palette)
                     }
                     rows
                 }
@@ -57,6 +63,13 @@ struct EventEditBottleForm<SaveButton: View>: View {
                 guard let row else { return }
                 Task { @MainActor in proxy.scrollTo(row) }
             }
+            // A choice can make its row taller, so the chosen button must not slide under Save.
+            .onChange(of: draft.bottleContent) {
+                Task { @MainActor in proxy.scrollTo(Row.contents) }
+            }
+            .onChange(of: draft.feedMethod) {
+                Task { @MainActor in proxy.scrollTo(Row.method) }
+            }
             // What is being typed stays above Save, when the keyboard comes up and as the note grows.
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
                 guard openRow == .note else { return }
@@ -66,10 +79,9 @@ struct EventEditBottleForm<SaveButton: View>: View {
                 Task { @MainActor in proxy.scrollTo(Row.note, anchor: .bottom) }
             }
             // A refused save must be seen, also when the parent has scrolled down to the note.
-            .onChange(of: store.lastErrorMessage) { _, message in
-                guard message != nil else { return }
+            .onChange(of: refusedSaves) {
                 dismissActiveKeyboard()
-                proxy.scrollTo(Self.errorAnchor, anchor: .top)
+                Task { @MainActor in proxy.scrollTo(Self.errorAnchor, anchor: .top) }
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -78,21 +90,6 @@ struct EventEditBottleForm<SaveButton: View>: View {
                 .padding(.vertical, NotebookSpacing.sm)
                 .background(palette.background)
         }
-    }
-
-    // MARK: - Amount
-
-    /// What it was, and that the next one-tap bottle stays the same. Only under a changed amount.
-    private var changeCaption: String? {
-        guard case .feed(let saved) = event.payload, let original = saved.volumeMl, draft.volumeMl != original else {
-            return nil
-        }
-        let usual = Int(store.preferences.effectiveDefaultBottleVolumeMl.rounded())
-        return l10n.bottleAmountChanged(from: formatted(original), usual: formatted(usual))
-    }
-
-    private func formatted(_ volumeMl: Int) -> String {
-        SerbianFormatter.formatVolume(ml: volumeMl, unit: volumeUnit, locale: locale)
     }
 
     // MARK: - Rows
@@ -138,9 +135,11 @@ struct EventEditBottleForm<SaveButton: View>: View {
             .buttonStyle(PressableButtonStyle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(title)
-            .accessibilityValue(value == nil ? l10n.editRowUnset : spoken ?? value ?? "")
-            .accessibilityAddTraits(isOpen ? [.isButton, .isSelected] : .isButton)
-            .accessibilityIdentifier("event.edit.row.\(row)")
+            .accessibilityValue(
+                l10n.editRowSpoken(value == nil ? l10n.editRowUnset : spoken ?? value ?? "", isOpen: isOpen)
+            )
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("bottle.row.\(row)")
 
             if isOpen {
                 content()
@@ -205,12 +204,12 @@ struct EventEditBottleForm<SaveButton: View>: View {
     /// The clock time, with the day in front when it was not today.
     private var timeText: String {
         let timeZone = store.currentTimeZone
-        let clock = SerbianFormatter.formatClock24(draft.occurredAtUtc, in: timeZone)
+        let clock = SerbianFormatter.formatClock24(occurredAt, in: timeZone)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        guard !calendar.isDate(draft.occurredAtUtc, inSameDayAs: store.currentNow) else { return clock }
+        guard !calendar.isDate(occurredAt, inSameDayAs: store.currentNow) else { return clock }
         let day = SerbianFormatter.formatDayHeading(
-            for: CheckupSnapshot.localDateKey(for: draft.occurredAtUtc, calendar: calendar),
+            for: CheckupSnapshot.localDateKey(for: occurredAt, calendar: calendar),
             now: store.currentNow, timeZone: timeZone, locale: locale)
         return "\(day) · \(clock)"
     }
@@ -218,7 +217,7 @@ struct EventEditBottleForm<SaveButton: View>: View {
     /// Today's full time control, with its slider and older date.
     private var timeControl: some View {
         MagneticBackfillScrubber(
-            date: $draft.occurredAtUtc,
+            date: $occurredAt,
             now: store.currentNow,
             maxDate: store.currentNow,
             pickerMaxDate: store.currentNow.addingTimeInterval(TimeInterval(EventValidator.maxFutureSkewSeconds)),

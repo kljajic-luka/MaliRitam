@@ -74,6 +74,8 @@ struct CaptureSheetScaffold<Content: View>: View {
     let palette: NurseryPalette
     let title: String
     var didCommit: Bool = false
+    /// The content scrolls and shows a refused save itself, on the plain sheet of an edit.
+    var isFullForm: Bool = false
     @ViewBuilder let content: () -> Content
 
     @Environment(\.dismiss) private var dismiss
@@ -81,29 +83,18 @@ struct CaptureSheetScaffold<Content: View>: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: NotebookSpacing.md) {
-                    if let errorMessage = store.lastErrorMessage {
-                        InlineErrorBanner(
-                            message: errorMessage,
-                            closeTitle: store.l10n.closeAction,
-                            palette: palette
-                        ) {
-                            store.dismissError()
-                        }
-                    }
-
+            Group {
+                if isFullForm {
                     content()
+                } else {
+                    scrollingContent
                 }
-                .padding(.horizontal, NotebookSpacing.screenInset)
-                .padding(.vertical, NotebookSpacing.md)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .background(palette.sheetBackground)
+            .background(background)
             .navigationTitle(title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(palette.sheetBackground, for: .navigationBar)
+            .toolbarBackground(background, for: .navigationBar)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -112,12 +103,13 @@ struct CaptureSheetScaffold<Content: View>: View {
                         dismiss()
                     }
                 }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button(store.l10n.doneAction) {
-                        dismissActiveKeyboard()
+                // A full form keeps Save right above the keyboard, where this button would lie on it.
+                if !isFullForm {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button(store.l10n.doneAction) { dismissActiveKeyboard() }
+                            .font(.body.weight(.semibold))
                     }
-                    .font(.body.weight(.semibold))
                 }
             }
         }
@@ -131,6 +123,25 @@ struct CaptureSheetScaffold<Content: View>: View {
             guard !didCommit, let openedAt else { return }
             store.recordSheetAbandonment(dwellSeconds: store.clock.now.timeIntervalSince(openedAt))
         }
+    }
+
+    private var background: Color { isFullForm ? palette.background : palette.sheetBackground }
+
+    private var scrollingContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: NotebookSpacing.md) {
+                if let errorMessage = store.lastErrorMessage {
+                    InlineErrorBanner(message: errorMessage, closeTitle: store.l10n.closeAction, palette: palette) {
+                        store.dismissError()
+                    }
+                }
+
+                content()
+            }
+            .padding(.horizontal, NotebookSpacing.screenInset)
+            .padding(.vertical, NotebookSpacing.md)
+        }
+        .scrollDismissesKeyboard(.interactively)
     }
 }
 

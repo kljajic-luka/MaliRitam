@@ -104,33 +104,20 @@ struct FeedBreastDetailsSection: View {
 struct FeedBottleDetailsSection: View {
     @Binding var bottleContent: BottleContent?
     @Binding var volumeMl: Int?
+    let caption: String?
+    let usualMl: Int
     let volumeUnit: VolumeUnit
-    let locale: AppLocale
     let palette: NurseryPalette
     let l10n: L10n
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.motionClock) private var clock
-
-    private let mlPresets = [30, 60, 90, 120, 150, 180]
-    private let ozPresets = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
-
-    private var allowsNumericTransition: Bool {
-        MotionResolver.resolve(.number, reduceMotion: reduceMotion, clock: clock).allowsNumericTransition
-    }
-
-    private var presetColumns: [GridItem] {
-        if dynamicTypeSize.isAccessibilitySize {
-            return [GridItem(.flexible())]
-        }
-        return [GridItem(.adaptive(minimum: 84), spacing: NotebookSpacing.xs)]
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: NotebookSpacing.md) {
             bottleContentSection
-            volumeSection
+            BottleAmountControl(
+                volumeMl: $volumeMl, caption: caption, startMl: usualMl, volumeUnit: volumeUnit, l10n: l10n,
+                palette: palette)
         }
     }
 
@@ -152,115 +139,6 @@ struct FeedBottleDetailsSection: View {
         }
         .haptic(.selection, trigger: bottleContent)
         .motion(.select, value: bottleContent)
-    }
-
-    private var volumeSection: some View {
-        VStack(alignment: .leading, spacing: NotebookSpacing.sm) {
-            CaptureSectionLabel(text: l10n.feedVolumeUnitTitle(unit: volumeUnit), palette: palette)
-
-            LazyVGrid(columns: presetColumns, spacing: NotebookSpacing.xs) {
-                Button(l10n.feedVolumeUnspecified(unit: volumeUnit)) {
-                    volumeMl = nil
-                }
-                .buttonStyle(
-                    NurseryChipButtonStyle(
-                        palette: palette,
-                        isSelected: volumeMl == nil,
-                        accent: palette.accent
-                    )
-                )
-
-                volumePresetChips
-            }
-
-            volumeStepper
-        }
-        .haptic(.selection, trigger: volumeMl)
-    }
-
-    @ViewBuilder
-    private var volumePresetChips: some View {
-        if volumeUnit == .ml {
-            ForEach(mlPresets, id: \.self) { presetMl in
-                Button("\(presetMl) ml") {
-                    volumeMl = volumeMl == presetMl ? nil : presetMl
-                }
-                .buttonStyle(
-                    NurseryChipButtonStyle(
-                        palette: palette,
-                        isSelected: volumeMl == presetMl,
-                        accent: palette.accent
-                    )
-                )
-            }
-        } else {
-            ForEach(ozPresets, id: \.self) { ozValue in
-                let targetMl = VolumeUnit.ozToMl(ozValue)
-                let label = SerbianFormatter.formatVolume(ml: targetMl, unit: .oz, locale: locale)
-                Button(label) {
-                    volumeMl = volumeMl == targetMl ? nil : targetMl
-                }
-                .buttonStyle(
-                    NurseryChipButtonStyle(
-                        palette: palette,
-                        isSelected: volumeMl == targetMl,
-                        accent: palette.accent
-                    )
-                )
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var volumeStepper: some View {
-        if volumeUnit == .ml {
-            Stepper(
-                value: Binding(
-                    get: { volumeMl ?? 90 },
-                    set: {
-                        volumeMl = min(EventValidator.maxVolumeMl, max(EventValidator.minVolumeMl, $0))
-                    }
-                ),
-                in: EventValidator.minVolumeMl...EventValidator.maxVolumeMl,
-                step: 5
-            ) {
-                volumeStepperLabel(
-                    volumeMl.map { SerbianFormatter.formatVolume(ml: $0, unit: .ml, locale: locale) }
-                        ?? l10n.feedVolumeUnspecified(unit: .ml)
-                )
-            }
-            .padding(.top, NotebookSpacing.xxs)
-        } else {
-            Stepper(
-                value: Binding(
-                    get: { volumeMl.map { SerbianFormatter.mlToOz($0) } ?? 3.0 },
-                    set: { newOz in
-                        let clamped = min(16.5, max(0.5, newOz))
-                        let convertedMl = VolumeUnit.ozToMl(clamped)
-                        volumeMl = min(EventValidator.maxVolumeMl, max(EventValidator.minVolumeMl, convertedMl))
-                    }
-                ),
-                in: 0.5...16.5,
-                step: 0.5
-            ) {
-                volumeStepperLabel(
-                    volumeMl.map { SerbianFormatter.formatVolume(ml: $0, unit: .oz, locale: locale) }
-                        ?? l10n.feedVolumeUnspecified(unit: .oz)
-                )
-            }
-            .padding(.top, NotebookSpacing.xxs)
-        }
-    }
-
-    private func volumeStepperLabel(_ text: String) -> some View {
-        Text(text)
-            .number(.headline, weight: .semibold)
-            .foregroundStyle(palette.primaryText)
-            .contentTransition(allowsNumericTransition ? .numericText() : .identity)
-            .motion(.number, value: volumeMl)
-            .multilineTextAlignment(.leading)
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func bottleContentChip(_ content: BottleContent, title: String) -> some View {

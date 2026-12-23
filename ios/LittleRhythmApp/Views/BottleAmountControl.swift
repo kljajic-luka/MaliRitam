@@ -7,6 +7,8 @@ struct BottleAmountControl: View {
     @Binding var volumeMl: Int?
     /// One quiet line under the number. Its space is always kept, so nothing moves when it appears.
     var caption: String?
+    /// The amount the sheet opened with. Ounce steps come back to it exactly.
+    var startMl: Int?
     let volumeUnit: VolumeUnit
     let l10n: L10n
     let palette: NurseryPalette
@@ -122,7 +124,7 @@ struct BottleAmountControl: View {
     }
 
     private func stepButton(up isUp: Bool) -> some View {
-        let isAvailable = BottleAmountRule.stepped(volumeMl, up: isUp, unit: volumeUnit) != nil
+        let isAvailable = stepped(up: isUp) != nil
         let isWide = dynamicTypeSize.isAccessibilitySize
         let shape = RoundedRectangle(cornerRadius: isWide ? NotebookSpacing.controlCornerRadius : 30)
         return Button {
@@ -151,8 +153,12 @@ struct BottleAmountControl: View {
     private var stepNumber: String { l10n.bottleAmountStep(unit: volumeUnit) }
 
     private func step(up isUp: Bool) {
-        guard let next = BottleAmountRule.stepped(volumeMl, up: isUp, unit: volumeUnit) else { return }
+        guard let next = stepped(up: isUp) else { return }
         volumeMl = next
+    }
+
+    private func stepped(up isUp: Bool) -> Int? {
+        BottleAmountRule.stepped(volumeMl, up: isUp, unit: volumeUnit, startingFrom: startMl)
     }
 
     // MARK: - Presets

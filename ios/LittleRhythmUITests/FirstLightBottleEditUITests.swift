@@ -94,15 +94,15 @@ final class FirstLightBottleEditUITests: XCTestCase {
         XCTAssertEqual(amount.value as? String, "No ml")
         XCTAssertTrue(app.staticTexts["It was 120 ml. The next bottle stays 120 ml."].exists)
 
-        XCTAssertEqual(row("time").value as? String, "03:12")
+        XCTAssertEqual(row("time").value as? String, "03:12, Collapsed")
         row("time").tap()
         let slider = app.descendants(matching: .any)["Earlier time scrubber"].firstMatch
         slider.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).tap()
-        XCTAssertEqual(row("time").value as? String, "Yesterday · 15:22", "the slider works inside the row")
+        XCTAssertEqual(row("time").value as? String, "Yesterday · 15:22, Expanded", "the slider works inside the row")
         let halfHour = app.buttons["-30m"]
         XCTAssertTrue(halfHour.waitForExistence(timeout: 3))
         halfHour.tap()
-        XCTAssertEqual(row("time").value as? String, "02:42")
+        XCTAssertEqual(row("time").value as? String, "02:42, Expanded")
         attach("FL_L2_4 time open Night · en")
         app.buttons["Older date & time…"].tap()
         XCTAssertTrue(app.datePickers.firstMatch.waitForExistence(timeout: 3))
@@ -123,6 +123,10 @@ final class FirstLightBottleEditUITests: XCTestCase {
         app.buttons["bottle.amount.more"].tap()
         XCTAssertEqual(amount.value as? String, "4.6 oz")
         attach("FL_L2_5 changed Night · en oz")
+        app.buttons["bottle.amount.less"].tap()
+        XCTAssertEqual(amount.value as? String, "4.1 oz")
+        XCTAssertFalse(app.staticTexts["It was 4.1 oz. The next bottle stays 4.1 oz."].exists, "back means unchanged")
+        app.buttons["bottle.amount.more"].tap()
         save("Save").tap()
         XCTAssertTrue(pill("Change saved"))
         XCTAssertEqual(app.buttons["home.action.feed"].value as? String, "4.1 oz", "the usual amount stays")
@@ -132,7 +136,7 @@ final class FirstLightBottleEditUITests: XCTestCase {
 
     private var amount: XCUIElement { app.descendants(matching: .any)["bottle.amount.value"].firstMatch }
     private var hero: XCUIElement { app.descendants(matching: .any)["home.hero"].firstMatch }
-    private func row(_ name: String) -> XCUIElement { app.buttons["event.edit.row.\(name)"] }
+    private func row(_ name: String) -> XCUIElement { app.buttons["bottle.row.\(name)"] }
     private func save(_ title: String) -> XCUIElement { app.buttons[title] }
 
     private func rows(containing text: String) -> XCUIElementQuery {

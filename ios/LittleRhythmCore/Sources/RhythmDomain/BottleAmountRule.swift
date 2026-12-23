@@ -16,17 +16,29 @@ public enum BottleAmountRule {
 
     /// One step up or down inside the limits a save accepts. Without an amount it starts from 90 ml or 3 oz.
     /// Returns nil when there is no room left in that direction.
-    public static func stepped(_ volumeMl: Int?, up isUp: Bool, unit: VolumeUnit) -> Int? {
+    /// `startMl` is the amount the sheet opened with. In ounces a step that lands on its number gives it back exactly,
+    /// so 120 ml (4.1 oz) stays 120 ml after one step up and one down.
+    public static func stepped(
+        _ volumeMl: Int?, up isUp: Bool, unit: VolumeUnit, startingFrom startMl: Int? = nil
+    ) -> Int? {
         let next: Int
         switch unit {
         case .ml:
             next = (volumeMl ?? 90) + (isUp ? stepMl : -stepMl)
         case .oz:
-            let shownOz = volumeMl.map { (VolumeUnit.mlToOz($0) * 10).rounded() / 10 } ?? 3
-            next = VolumeUnit.ozToMl(min(16.5, max(0.5, shownOz + (isUp ? stepOz : -stepOz))))
+            let target = (volumeMl.map(shownOz) ?? 3) + (isUp ? stepOz : -stepOz)
+            if let startMl, abs(shownOz(startMl) - target) < 0.05 {
+                next = startMl
+            } else {
+                next = VolumeUnit.ozToMl(min(16.5, max(0.5, target)))
+            }
         }
         let clamped = min(EventValidator.maxVolumeMl, max(EventValidator.minVolumeMl, next))
         guard let volumeMl else { return clamped }
         return (isUp ? clamped > volumeMl : clamped < volumeMl) ? clamped : nil
+    }
+
+    private static func shownOz(_ volumeMl: Int) -> Double {
+        (VolumeUnit.mlToOz(volumeMl) * 10).rounded() / 10
     }
 }
