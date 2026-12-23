@@ -62,6 +62,9 @@ final class FirstLightBottleEditUITests: XCTestCase {
         XCTAssertLessThanOrEqual(note.frame.maxY, save("Sačuvaj").frame.minY, "an opened row is never under Save")
         note.tap()
         note.typeText(String(repeating: "a", count: 161))
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertLessThanOrEqual(note.frame.maxY, save("Sačuvaj").frame.minY, "the typed lines stay above Save")
+        attach("FL_L2_3 typing Day · sr")
         save("Sačuvaj").tap()
         let reason = app.staticTexts["Beleška može imati najviše 160 znakova."].firstMatch
         XCTAssertTrue(reason.waitForExistence(timeout: 5))
@@ -76,7 +79,7 @@ final class FirstLightBottleEditUITests: XCTestCase {
         row("note").tap()
         row("note").tap()  // Opening it again brings the field above Save at every text size.
         Thread.sleep(forTimeInterval: 0.6)
-        note.tap()
+        note.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.85)).tap()  // The cursor goes to the end.
         note.typeText(XCUIKeyboardKey.delete.rawValue)
         save("Sačuvaj").tap()
         XCTAssertTrue(pill("Izmena je sačuvana"))

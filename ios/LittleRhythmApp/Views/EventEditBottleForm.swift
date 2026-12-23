@@ -57,6 +57,14 @@ struct EventEditBottleForm<SaveButton: View>: View {
                 guard let row else { return }
                 Task { @MainActor in proxy.scrollTo(row) }
             }
+            // What is being typed stays above Save, when the keyboard comes up and as the note grows.
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                guard openRow == .note else { return }
+                proxy.scrollTo(Row.note, anchor: .bottom)
+            }
+            .onChange(of: draft.noteDraft) {
+                Task { @MainActor in proxy.scrollTo(Row.note, anchor: .bottom) }
+            }
             // A refused save must be seen, also when the parent has scrolled down to the note.
             .onChange(of: store.lastErrorMessage) { _, message in
                 guard message != nil else { return }
