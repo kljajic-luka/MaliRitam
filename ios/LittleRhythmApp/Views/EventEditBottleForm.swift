@@ -169,7 +169,8 @@ struct EventEditBottleForm<SaveButton: View>: View {
     ) -> some View {
         let layout =
             dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: NotebookSpacing.xs)) : AnyLayout(HStackLayout(spacing: NotebookSpacing.xs))
+            ? AnyLayout(VStackLayout(spacing: NotebookSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: NotebookSpacing.xs))
         layout {
             ForEach(values, id: \.self) { value in
                 Button {

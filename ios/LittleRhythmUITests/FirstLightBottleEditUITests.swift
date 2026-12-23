@@ -61,7 +61,8 @@ final class FirstLightBottleEditUITests: XCTestCase {
         note.tap()
         note.typeText(String(repeating: "a", count: 161))
         save("Sačuvaj").tap()
-        XCTAssertTrue(app.staticTexts["Beleška može imati najviše 160 znakova."].firstMatch.waitForExistence(timeout: 5))
+        let reason = app.staticTexts["Beleška može imati najviše 160 znakova."].firstMatch
+        XCTAssertTrue(reason.waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 0.6)
         // Home shows the same message behind the sheet, so take the one a finger can reach.
         let close = app.buttons.matching(identifier: "Zatvori").allElementsBoundByIndex.first { $0.isHittable }
