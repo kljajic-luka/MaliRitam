@@ -52,6 +52,11 @@ struct EventEditBottleForm<SaveButton: View>: View {
                 .padding(.vertical, NotebookSpacing.xs)
             }
             .scrollDismissesKeyboard(.interactively)
+            // An opened row must not end up under Save. One turn later its new height is known.
+            .onChange(of: openRow) { _, row in
+                guard let row else { return }
+                Task { @MainActor in proxy.scrollTo(row) }
+            }
             // A refused save must be seen, also when the parent has scrolled down to the note.
             .onChange(of: store.lastErrorMessage) { _, message in
                 guard message != nil else { return }
@@ -135,6 +140,7 @@ struct EventEditBottleForm<SaveButton: View>: View {
                     .padding(.bottom, NotebookSpacing.md)
             }
         }
+        .id(row)
     }
 
     @ViewBuilder

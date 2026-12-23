@@ -58,6 +58,8 @@ final class FirstLightBottleEditUITests: XCTestCase {
         row("note").tap()
         let note = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
         XCTAssertTrue(note.waitForExistence(timeout: 3))
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertLessThanOrEqual(note.frame.maxY, save("Sačuvaj").frame.minY, "an opened row is never under Save")
         note.tap()
         note.typeText(String(repeating: "a", count: 161))
         save("Sačuvaj").tap()
@@ -71,6 +73,9 @@ final class FirstLightBottleEditUITests: XCTestCase {
         attach("FL_L2_3 refused Day · sr")
         close?.tap()
 
+        row("note").tap()
+        row("note").tap()  // Opening it again brings the field above Save at every text size.
+        Thread.sleep(forTimeInterval: 0.6)
         note.tap()
         note.typeText(XCUIKeyboardKey.delete.rawValue)
         save("Sačuvaj").tap()
