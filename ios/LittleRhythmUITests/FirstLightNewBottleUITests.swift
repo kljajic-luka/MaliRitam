@@ -56,6 +56,10 @@ final class FirstLightNewBottleUITests: XCTestCase {
         XCTAssertTrue(note.waitForExistence(timeout: 3))
         note.tap()
         note.typeText(String(repeating: "a", count: 161))
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertFalse(app.buttons["Gotovo"].exists, "nothing may lie on Save above the keyboard")
+        XCTAssertLessThanOrEqual(note.frame.maxY, save.frame.minY, "the typed lines stay above Save")
+        attach("FL_L3_2 typing Day · sr")
         save.tap()
         XCTAssertTrue(
             app.staticTexts["Beleška može imati najviše 160 znakova."].firstMatch.waitForExistence(timeout: 5))
@@ -66,7 +70,14 @@ final class FirstLightNewBottleUITests: XCTestCase {
         XCTAssertEqual(amount.value as? String, "115 ml", "the amount stays")
         XCTAssertEqual((note.value as? String)?.count, 161, "the note stays")
         attach("FL_L3_2 refused Day · sr")
-        close?.tap()
+
+        // The same reason a second time, from the note again, is seen again.
+        for _ in 0..<6 where !note.isHittable || note.frame.maxY > save.frame.minY { app.swipeUp() }
+        save.tap()
+        Thread.sleep(forTimeInterval: 1)
+        let again = app.buttons.matching(identifier: "Zatvori").allElementsBoundByIndex.first { $0.isHittable }
+        XCTAssertNotNil(again, "a repeated reason is in view too")
+        again?.tap()
         app.buttons["Otkaži"].firstMatch.tap()
         XCTAssertTrue(amount.waitForNonExistence(timeout: 5))
         XCTAssertTrue(padAmount("120 ml"), "nothing was saved")

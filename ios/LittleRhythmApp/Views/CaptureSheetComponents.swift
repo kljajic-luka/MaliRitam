@@ -103,12 +103,13 @@ struct CaptureSheetScaffold<Content: View>: View {
                         dismiss()
                     }
                 }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button(store.l10n.doneAction) {
-                        dismissActiveKeyboard()
+                // A full form keeps Save right above the keyboard, where this button would lie on it.
+                if !isFullForm {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button(store.l10n.doneAction) { dismissActiveKeyboard() }
+                            .font(.body.weight(.semibold))
                     }
-                    .font(.body.weight(.semibold))
                 }
             }
         }

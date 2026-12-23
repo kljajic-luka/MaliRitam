@@ -19,6 +19,8 @@ struct BottleEntryForm<SaveButton: View>: View {
     var caption: String?
     /// The amount the sheet opened with.
     let startMl: Int?
+    /// Goes up with every refused save, because the same reason twice does not change the message.
+    let refusedSaves: Int
     @ViewBuilder let saveButton: SaveButton
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -77,10 +79,9 @@ struct BottleEntryForm<SaveButton: View>: View {
                 Task { @MainActor in proxy.scrollTo(Row.note, anchor: .bottom) }
             }
             // A refused save must be seen, also when the parent has scrolled down to the note.
-            .onChange(of: store.lastErrorMessage) { _, message in
-                guard message != nil else { return }
+            .onChange(of: refusedSaves) {
                 dismissActiveKeyboard()
-                proxy.scrollTo(Self.errorAnchor, anchor: .top)
+                Task { @MainActor in proxy.scrollTo(Self.errorAnchor, anchor: .top) }
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {

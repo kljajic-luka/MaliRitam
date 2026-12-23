@@ -58,6 +58,8 @@ public struct FeedCaptureSheet: View {
         ) {
             if showsBottleForm {
                 NewBottleForm(store: store, palette: palette) { isFinishingSave = true }
+                    // A nursing timer that just ended closes this sheet, so nothing may be saved meanwhile.
+                    .disabled(isFinishingSave)
             } else if store.home.activeFeed != nil {
                 FeedNursingTimerSection(store: store, palette: palette) {
                     isFinishingSave = true

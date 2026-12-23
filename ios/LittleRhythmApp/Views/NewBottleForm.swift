@@ -13,6 +13,7 @@ struct NewBottleForm: View {
     /// `nil` runs with the clock, so a bottle saved a few minutes later gets the time of Save.
     @State private var pickedTime: Date?
     @State private var didSave = false
+    @State private var refusedSaves = 0
     private let usualMl: Int
 
     init(store: AppStore, palette: NurseryPalette, onSaved: @escaping () -> Void) {
@@ -41,7 +42,8 @@ struct NewBottleForm: View {
         TimelineView(.everyMinute) { _ in
             BottleEntryForm(
                 store: store, palette: palette, draft: $draft, occurredAt: occurredAt,
-                caption: store.nextBottleCaption(for: draft.volumeMl), startMl: usualMl
+                caption: store.nextBottleCaption(for: draft.volumeMl), startMl: usualMl,
+                refusedSaves: refusedSaves
             ) {
                 SaveMomentButton(
                     title: store.l10n.saveAction, palette: palette, idleSymbol: nil,
@@ -59,7 +61,7 @@ struct NewBottleForm: View {
         dismissActiveKeyboard()
         guard case .feed(let details) = draft.buildPayload(for: .feed) else { return false }
         didSave = await store.logFeed(offset: pickedTime.map(QuickTimeOffset.custom) ?? .now, details: details)
-        if didSave { onSaved() }
+        if didSave { onSaved() } else { refusedSaves += 1 }
         return didSave
     }
 }

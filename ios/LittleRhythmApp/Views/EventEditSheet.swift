@@ -9,6 +9,7 @@ public struct EventEditSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var draft: EventEditDraft
+    @State private var refusedSaves = 0
 
     public init(store: AppStore, palette: NurseryPalette, event: BabyEvent) {
         self.store = store
@@ -56,7 +57,7 @@ public struct EventEditSheet: View {
                 if Self.isBottle(event) {
                     BottleEntryForm(
                         store: store, palette: palette, draft: $draft, occurredAt: $draft.occurredAtUtc,
-                        caption: bottleCaption, startMl: savedVolumeMl
+                        caption: bottleCaption, startMl: savedVolumeMl, refusedSaves: refusedSaves
                     ) { saveButton }
                 } else {
                     ScrollView {
@@ -165,7 +166,7 @@ public struct EventEditSheet: View {
                     occurredAtUtc: draft.occurredAtUtc,
                     payload: payload
                 )
-                if didSave { dismiss() }
+                if didSave { dismiss() } else { refusedSaves += 1 }
             }
         } label: {
             Text(l10n.saveAction)
