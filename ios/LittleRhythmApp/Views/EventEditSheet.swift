@@ -31,11 +31,33 @@ public struct EventEditSheet: View {
         return details.method == .bottle
     }
 
+    private var savedVolumeMl: Int? {
+        guard case .feed(let details) = event.payload else { return nil }
+        return details.volumeMl
+    }
+
+    /// What it was, and that the next one-tap bottle stays the same: an edit never changes the usual amount.
+    /// Nothing when both amounts read the same on screen.
+    private var bottleCaption: String? {
+        guard let savedVolumeMl else { return nil }
+        let original = formatted(savedVolumeMl)
+        guard draft.volumeMl.map(formatted) != original else { return nil }
+        let usual = Int(store.preferences.effectiveDefaultBottleVolumeMl.rounded())
+        return l10n.bottleAmountChanged(from: original, usual: formatted(usual))
+    }
+
+    private func formatted(_ volumeMl: Int) -> String {
+        SerbianFormatter.formatVolume(ml: volumeMl, unit: volumeUnit, locale: locale)
+    }
+
     public var body: some View {
         NavigationStack {
             Group {
                 if Self.isBottle(event) {
-                    EventEditBottleForm(store: store, palette: palette, event: event, draft: $draft) { saveButton }
+                    BottleEntryForm(
+                        store: store, palette: palette, draft: $draft, occurredAt: $draft.occurredAtUtc,
+                        caption: bottleCaption, startMl: savedVolumeMl
+                    ) { saveButton }
                 } else {
                     ScrollView {
                         sheetContent

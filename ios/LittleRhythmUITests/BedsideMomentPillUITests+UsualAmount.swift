@@ -63,10 +63,6 @@ extension BedsideMomentPillUITests {
         let pad = app.buttons["home.action.feed"]
         XCTAssertTrue(pad.waitForExistence(timeout: 12))
         pad.press(forDuration: 1.5)
-        let details = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label BEGINSWITH %@", "Više detalja")).firstMatch
-        XCTAssertTrue(details.waitForExistence(timeout: 5))
-        details.tap()
         let choice = app.buttons[amount]
         XCTAssertTrue(choice.waitForExistence(timeout: 5))
         reach(choice, in: app)

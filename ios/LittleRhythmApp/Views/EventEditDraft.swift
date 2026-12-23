@@ -17,6 +17,15 @@ struct EventEditDraft {
     var noteDraft: String = ""
     let originalFeedEndedAtUtc: Date?
 
+    /// A new bottle with the usual amount.
+    init(newBottleMl volumeMl: Int, at now: Date) {
+        self.occurredAtUtc = now
+        self.sleepEndedAtUtc = now
+        self.feedMethod = .bottle
+        self.volumeMl = volumeMl
+        self.originalFeedEndedAtUtc = nil
+    }
+
     init(event: BabyEvent) {
         self.occurredAtUtc = event.occurredAtUtc
         self.sleepEndedAtUtc = event.occurredAtUtc.addingTimeInterval(3600)

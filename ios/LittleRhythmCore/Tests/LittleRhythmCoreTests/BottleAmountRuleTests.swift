@@ -40,4 +40,28 @@ struct BottleAmountRuleTests {
         #expect(BottleAmountRule.stepped(120, up: true, unit: .oz) == VolumeUnit.ozToMl(4.6))
         #expect(BottleAmountRule.stepped(118, up: false, unit: .oz) == VolumeUnit.ozToMl(3.5))
     }
+
+    @Test("Ounce steps come back to the amount the sheet opened with", arguments: [1, 5, 119, 120, 121, 250, 487, 500])
+    func ounceStepsReturnToTheStart(start: Int) {
+        for isUp in [true, false] {
+            for count in 1...4 {
+                var amount: Int? = start
+                var taken = 0
+                while taken < count,
+                    let next = BottleAmountRule.stepped(amount, up: isUp, unit: .oz, startingFrom: start)
+                {
+                    amount = next
+                    taken += 1
+                }
+                // A step cut short by a limit has no equal step back.
+                guard taken == count, let turned = amount, (15...485).contains(turned) else { continue }
+                for _ in 0..<count {
+                    amount = BottleAmountRule.stepped(amount, up: !isUp, unit: .oz, startingFrom: start)
+                }
+                #expect(amount == start, "\(count) steps \(isUp ? "up" : "down") and back")
+            }
+        }
+        // Without a start the step only knows the number on screen, as before.
+        #expect(BottleAmountRule.stepped(136, up: false, unit: .oz) == VolumeUnit.ozToMl(4.1))
+    }
 }
