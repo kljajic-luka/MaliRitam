@@ -7,44 +7,17 @@ extension RhythmConceptCBuilder {
     /// The time asleep without overlaps. Two entries can cover the same hour (an edit, a second phone, an import):
     /// each keeps its own arc, and the hour counts once.
     static func stretchesAsleep(_ blocks: [RhythmConceptCSleepBlock]) -> [DateInterval] {
-        blocks.sorted { $0.startUtc < $1.startUtc }.reduce(into: []) { stretches, block in
-            if let last = stretches.last, block.startUtc <= last.end {
-                stretches[stretches.count - 1].end = max(last.end, block.endUtc)
-            } else {
-                stretches.append(DateInterval(start: block.startUtc, end: block.endUtc))
-            }
-        }
+        SleepIntervals.merge(blocks.map { (start: $0.startUtc, end: $0.endUtc) })
     }
 
     static func asleepMinutes(_ blocks: [RhythmConceptCSleepBlock]) -> Int {
-        Int((stretchesAsleep(blocks).reduce(0) { $0 + $1.duration } / 60).rounded())
+        Int((SleepIntervals.totalSeconds(stretchesAsleep(blocks)) / 60).rounded())
     }
 
     static func computeDayNightOverlapSeconds(
         _ stretches: [DateInterval], calendar: Calendar
     ) -> (day: TimeInterval, night: TimeInterval) {
-        var daySeconds: TimeInterval = 0
-        var nightSeconds: TimeInterval = 0
-        for stretch in stretches {
-            var cursor = calendar.startOfDay(for: stretch.start)
-            while cursor < stretch.end {
-                let nextDay = calendar.date(byAdding: .day, value: 1, to: cursor) ?? cursor.addingTimeInterval(86_400)
-                let morning =
-                    calendar.date(bySettingHour: 6, minute: 30, second: 0, of: cursor)
-                    ?? cursor.addingTimeInterval(6.5 * 3600.0)
-                let evening =
-                    calendar.date(bySettingHour: 20, minute: 0, second: 0, of: cursor)
-                    ?? cursor.addingTimeInterval(20.0 * 3600.0)
-                for (segStart, segEnd, isNight) in [
-                    (cursor, morning, true), (morning, evening, false), (evening, nextDay, true),
-                ] {
-                    let overlap = min(stretch.end, segEnd).timeIntervalSince(max(stretch.start, segStart))
-                    if overlap > 0 { if isNight { nightSeconds += overlap } else { daySeconds += overlap } }
-                }
-                cursor = nextDay
-            }
-        }
-        return (daySeconds, nightSeconds)
+        SleepIntervals.dayNightSeconds(stretches, calendar: calendar)
     }
 
     static func computeHourlySleepMinutes(_ stretches: [DateInterval], calendar: Calendar) -> [Int] {

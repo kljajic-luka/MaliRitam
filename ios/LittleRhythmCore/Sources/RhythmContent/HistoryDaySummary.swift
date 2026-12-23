@@ -31,7 +31,7 @@ public struct HistoryDayFacts: Equatable, Sendable {
     public static func compute(events: [BabyEvent], careEntries: [CareEntry]) -> HistoryDayFacts {
         var feeds = 0
         var diapers = 0
-        var sleepSec = 0
+        var sleepSpans: [(start: Date, end: Date)] = []
         var tummyMin = 0
 
         for event in events where !event.isDeleted {
@@ -41,13 +41,13 @@ public struct HistoryDayFacts: Equatable, Sendable {
             case .diaper:
                 diapers += 1
             case .sleep(let details):
-                let duration = Int(details.endedAtUtc.timeIntervalSince(event.occurredAtUtc).rounded())
-                sleepSec += max(0, duration)
+                sleepSpans.append((start: event.occurredAtUtc, end: details.endedAtUtc))
             case .tummyTime(let details):
                 tummyMin += max(0, details.durationMinutes)
             }
         }
 
+        let sleepSec = Int(SleepIntervals.totalSeconds(SleepIntervals.merge(sleepSpans)).rounded())
         let care = careEntries.reduce(into: 0) { count, entry in
             if !entry.isDeleted { count += 1 }
         }

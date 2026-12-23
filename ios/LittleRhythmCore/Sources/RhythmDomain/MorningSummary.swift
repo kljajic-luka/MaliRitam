@@ -54,23 +54,11 @@ public struct MorningSummary: Equatable, Sendable {
                 break
             }
         }
-        let merged = mergeIntervals(sleepSpans)
-        let longestSleep = merged.map { $0.end.timeIntervalSince($0.start) }.max()
+        let merged = SleepIntervals.merge(sleepSpans)
+        let longestSleep = merged.map(\.duration).max()
         guard longestSleep != nil || nightFeeds > 0 else { return nil }
         return MorningSummary(
             wakingsCount: max(0, merged.count - 1), longestSleepSeconds: longestSleep, nightFeedCount: nightFeeds
         )
-    }
-
-    private static func mergeIntervals(_ intervals: [(start: Date, end: Date)]) -> [(start: Date, end: Date)] {
-        var merged: [(start: Date, end: Date)] = []
-        for span in intervals.sorted(by: { $0.start < $1.start }) {
-            if let last = merged.last, span.start <= last.end {
-                merged[merged.count - 1].end = max(last.end, span.end)
-            } else {
-                merged.append(span)
-            }
-        }
-        return merged
     }
 }

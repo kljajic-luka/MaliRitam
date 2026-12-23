@@ -61,7 +61,8 @@ public struct HomeSnapshot: Equatable, Sendable {
         now: Date,
         timeZone: TimeZone = .current
     ) -> HomeSnapshot {
-        let sortedActive = events
+        let sortedActive =
+            events
             .filter { !$0.isDeleted }
             .sorted(by: SnapshotSorting.newestFirst)
 
@@ -72,9 +73,10 @@ public struct HomeSnapshot: Equatable, Sendable {
 
         var breastMemory: BreastSideMemory?
         for event in sortedActive where event.kind == .feed {
-            if case let .feed(details) = event.payload,
-               details.method == .breast,
-               let side = details.breastSide {
+            if case .feed(let details) = event.payload,
+                details.method == .breast,
+                let side = details.breastSide
+            {
                 breastMemory = BreastSideMemory(
                     side: side,
                     occurredAtUtc: event.occurredAtUtc,
@@ -94,7 +96,8 @@ public struct HomeSnapshot: Equatable, Sendable {
         var tummyMinutesToday = 0
         for event in sortedActive where event.kind == .tummyTime {
             if event.occurredAtUtc >= todayStart && event.occurredAtUtc < tomorrowStart,
-               case let .tummyTime(details) = event.payload {
+                case .tummyTime(let details) = event.payload
+            {
                 tummyCountToday += 1
                 tummyMinutesToday += max(0, details.durationMinutes)
             }
@@ -156,7 +159,8 @@ public struct ShiftHandoffSnapshot: Equatable, Sendable {
         now: Date,
         feedTimestampAnchor: FeedTimestampAnchor = .start
     ) -> ShiftHandoffSnapshot {
-        let sortedActive = events
+        let sortedActive =
+            events
             .filter { !$0.isDeleted }
             .sorted(by: SnapshotSorting.newestFirst)
 
@@ -290,215 +294,10 @@ public struct CheckupSnapshot: Equatable, Sendable {
 
     public static func localDateKey(for date: Date, calendar: Calendar) -> String {
         let comps = calendar.dateComponents([.year, .month, .day], from: date)
-        let y = comps.year ?? 1970
-        let m = comps.month ?? 1
-        let d = comps.day ?? 1
-        return String(format: "%04d-%02d-%02d", y, m, d)
-    }
-}
-
-/// Strictly factual, sparse-safe 24-hour snapshot for Family Postcard ("Dnevna razglednica").
-/// Strictly excludes Nega i terapija (`CareItem`/`CareEntry`).
-public struct FamilyPostcardSnapshot: Equatable, Sendable {
-    public let generatedAtUtc: Date
-    public let totalSleepSeconds24h: TimeInterval
-    public let longestCompletedSleepSeconds24h: TimeInterval?
-    public let isSleepActive: Bool
-    public let feedCount24h: Int
-    public let bottleVolumeMl24h: Int
-    public let wetDiaperCount24h: Int
-    public let dirtyDiaperCount24h: Int
-    public let unspecifiedDiaperCount24h: Int
-    public let diaperChangeCount24h: Int
-    public let tummyTimeMinutes24h: Int
-    public let hasAnyRecords: Bool
-
-    public init(
-        generatedAtUtc: Date,
-        totalSleepSeconds24h: TimeInterval,
-        isSleepActive: Bool,
-        feedCount24h: Int,
-        bottleVolumeMl24h: Int,
-        wetDiaperCount24h: Int,
-        dirtyDiaperCount24h: Int,
-        unspecifiedDiaperCount24h: Int,
-        tummyTimeMinutes24h: Int,
-        hasAnyRecords: Bool,
-        diaperChangeCount24h: Int,
-        longestCompletedSleepSeconds24h: TimeInterval? = nil
-    ) {
-        self.generatedAtUtc = generatedAtUtc
-        self.totalSleepSeconds24h = totalSleepSeconds24h
-        self.longestCompletedSleepSeconds24h = longestCompletedSleepSeconds24h
-        self.isSleepActive = isSleepActive
-        self.feedCount24h = feedCount24h
-        self.bottleVolumeMl24h = bottleVolumeMl24h
-        self.wetDiaperCount24h = wetDiaperCount24h
-        self.dirtyDiaperCount24h = dirtyDiaperCount24h
-        self.unspecifiedDiaperCount24h = unspecifiedDiaperCount24h
-        self.diaperChangeCount24h = diaperChangeCount24h
-        self.tummyTimeMinutes24h = tummyTimeMinutes24h
-        self.hasAnyRecords = hasAnyRecords
-    }
-
-    public static func build(
-        events: [BabyEvent],
-        activeSleep: ActiveSleepDraft? = nil,
-        now: Date,
-        monotonic: MonotonicSample? = nil
-    ) -> FamilyPostcardSnapshot {
-        let windowStart = now.addingTimeInterval(-24 * 3600)
-        var totalSleepSeconds: TimeInterval = 0
-        var longestCompletedSleep: TimeInterval = 0
-        var isSleepActive = false
-        var feedCount = 0
-        var bottleVolumeMl = 0
-        var wetDiapers = 0
-        var dirtyDiapers = 0
-        var unspecifiedDiapers = 0
-        var diaperChanges = 0
-        var tummyMinutes = 0
-
-        for event in events where !event.isDeleted {
-            switch event.payload {
-            case .sleep(let details):
-                let s = max(event.occurredAtUtc, windowStart)
-                let e = min(details.endedAtUtc, now)
-                if e > s {
-                    let duration = e.timeIntervalSince(s)
-                    totalSleepSeconds += duration
-                    longestCompletedSleep = max(longestCompletedSleep, duration)
-                }
-            case .feed(let details):
-                if event.occurredAtUtc >= windowStart && event.occurredAtUtc <= now {
-                    feedCount += 1
-                    if let ml = details.volumeMl, ml > 0 {
-                        bottleVolumeMl += ml
-                    }
-                }
-            case .diaper(let details):
-                if event.occurredAtUtc >= windowStart && event.occurredAtUtc <= now {
-                    diaperChanges += 1
-                    switch details.diaperType {
-                    case .wet:
-                        wetDiapers += 1
-                    case .dirty:
-                        dirtyDiapers += 1
-                    case .both:
-                        wetDiapers += 1
-                        dirtyDiapers += 1
-                    case nil:
-                        unspecifiedDiapers += 1
-                    }
-                }
-            case .tummyTime(let details):
-                if event.occurredAtUtc >= windowStart && event.occurredAtUtc <= now {
-                    tummyMinutes += max(0, details.durationMinutes)
-                }
-            }
-        }
-
-        if let activeSleep {
-            isSleepActive = true
-            let interval = activeSleep.resolvedCommitInterval(at: now, monotonic: monotonic)
-            let s = max(interval.startedAtUtc, windowStart)
-            let e = min(interval.endedAtUtc, now)
-            if e > s {
-                totalSleepSeconds += e.timeIntervalSince(s)
-            }
-        }
-
-        let hasAny = totalSleepSeconds > 0
-            || isSleepActive
-            || feedCount > 0
-            || wetDiapers > 0
-            || dirtyDiapers > 0
-            || unspecifiedDiapers > 0
-            || tummyMinutes > 0
-
-        return FamilyPostcardSnapshot(
-            generatedAtUtc: now,
-            totalSleepSeconds24h: totalSleepSeconds,
-            isSleepActive: isSleepActive,
-            feedCount24h: feedCount,
-            bottleVolumeMl24h: bottleVolumeMl,
-            wetDiaperCount24h: wetDiapers,
-            dirtyDiaperCount24h: dirtyDiapers,
-            unspecifiedDiaperCount24h: unspecifiedDiapers,
-            tummyTimeMinutes24h: tummyMinutes,
-            hasAnyRecords: hasAny,
-            diaperChangeCount24h: diaperChanges,
-            longestCompletedSleepSeconds24h: longestCompletedSleep > 0 ? longestCompletedSleep : nil
-        )
-    }
-}
-
-/// Structured checkup report model decoupled from any PDF renderer (Release 1.0 boundary).
-public struct CheckupReportData: Equatable, Sendable {
-    public let babyNickname: String?
-    public let birthDateIso: String?
-    public let developmentalStage: DevelopmentalStage?
-    public let feedingMode: FeedingMode
-    public let volumeUnit: VolumeUnit
-    public let range: CheckupRange
-    public let checkup: CheckupSnapshot
-    public let displayTimeZoneId: String
-    public let generatedAtUtc: Date
-
-    public init(
-        babyNickname: String?,
-        birthDateIso: String?,
-        developmentalStage: DevelopmentalStage?,
-        feedingMode: FeedingMode,
-        volumeUnit: VolumeUnit,
-        range: CheckupRange,
-        checkup: CheckupSnapshot,
-        displayTimeZoneId: String,
-        generatedAtUtc: Date
-    ) {
-        self.babyNickname = babyNickname
-        self.birthDateIso = birthDateIso
-        self.developmentalStage = developmentalStage
-        self.feedingMode = feedingMode
-        self.volumeUnit = volumeUnit
-        self.range = range
-        self.checkup = checkup
-        self.displayTimeZoneId = displayTimeZoneId
-        self.generatedAtUtc = generatedAtUtc
-    }
-}
-
-public enum ReportDataBuilder {
-    public static func buildCheckupReport(
-        events: [BabyEvent],
-        baby: BabyProfile?,
-        range: CheckupRange,
-        now: Date,
-        timeZone: TimeZone
-    ) -> CheckupReportData {
-        let checkup = CheckupSnapshot.build(
-            events: events,
-            range: range,
-            now: now,
-            timeZone: timeZone
-        )
-        let stage = DevelopmentalStage.resolve(
-            birthDateIso: baby?.birthDateIso,
-            manualStage: baby?.manualStage,
-            now: now,
-            timeZone: timeZone
-        )
-        return CheckupReportData(
-            babyNickname: baby?.nickname,
-            birthDateIso: baby?.birthDateIso,
-            developmentalStage: stage,
-            feedingMode: baby?.feedingMode ?? .combo,
-            volumeUnit: baby?.volumeUnit ?? .ml,
-            range: range,
-            checkup: checkup,
-            displayTimeZoneId: timeZone.identifier,
-            generatedAtUtc: now
-        )
+        let year = comps.year ?? 1970
+        let month = comps.month ?? 1
+        let day = comps.day ?? 1
+        return String(format: "%04d-%02d-%02d", year, month, day)
     }
 }
 
