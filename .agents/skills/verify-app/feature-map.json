@@ -53,6 +53,8 @@
         "Views/SleepCaptureSheet.swift",
         "Views/EditActiveSleepSheet.swift",
         "Views/EventEdit*",
+        "Views/BottleAmountControl.swift",
+        "Design/L10n+BottleAmount.swift",
         "Views/CaptureSheetComponents.swift",
         "Views/Components/MagneticBackfillScrubber.swift",
         "Design/L10n+CaptureAndCare.swift",
@@ -64,9 +66,12 @@
       "tests": [
         "CraftForgivenessUITests",
         "FullAppTourUITests/testTourHomeAndCaptureSheets",
-        "BedsideMomentPillUITests/testEditOpensTheEntryAndConfirmsWithoutButtons"
+        "BedsideMomentPillUITests/testEditOpensTheEntryAndConfirmsWithoutButtons",
+        "FirstLightBottleEditUITests"
       ],
-      "ax5": []
+      "ax5": [
+        "FirstLightBottleEditUITests/testOuncesAndLargeText"
+      ]
     },
     "Ritam": {
       "files": [

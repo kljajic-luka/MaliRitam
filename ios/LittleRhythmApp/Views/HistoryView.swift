@@ -46,7 +46,10 @@ public struct HistoryView: View {
         timelineList
             .ritamCanvasBackground(palette: palette)
             .sheet(item: $editingEvent) { event in
-                sheetStyled(EventEditSheet(store: store, palette: palette, event: event))
+                // A bottle opens at full height: at half height Save would cover the rows without a hint of them.
+                sheetStyled(
+                    EventEditSheet(store: store, palette: palette, event: event),
+                    detents: EventEditSheet.isBottle(event) ? [.large] : [.medium, .large])
             }
             .sheet(item: $editingCareEntry) { entry in
                 sheetStyled(CareEntryEditSheet(store: store, palette: palette, entry: entry))
@@ -245,9 +248,11 @@ extension HistoryView {
         return EdgeInsets(top: top, leading: inset, bottom: bottom, trailing: inset)
     }
 
-    private func sheetStyled<Content: View>(_ content: Content) -> some View {
+    private func sheetStyled<Content: View>(
+        _ content: Content, detents: Set<PresentationDetent> = [.medium, .large]
+    ) -> some View {
         content
-            .presentationDetents([.medium, .large])
+            .presentationDetents(detents)
             .presentationDragIndicator(.visible)
             .ritamSheetPresentation(palette: palette)
             .tint(palette.accent)

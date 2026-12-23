@@ -74,7 +74,17 @@ The Product Owner had the Home, Zapisi and Ritam boards of the local preview (st
 | **3** | Running-week counts (`od 7` vs nights/evenings so far) | **Amends Q14 and the accepted week board:** the running week counts only the nights and evenings so far (`2 od 2 noći` on a Wednesday with both past nights logged, not `2 od 7`), taking the passed-night / passed-evening rule from `WeeklyChangeEvaluator`. A finished week stays `od 7`. On a Monday before any night or evening has passed, it reads `"još nije prošla nijedna noć"` / `"no night has passed yet"` (and `"još nije prošlo nijedno veče"` / `"no evening has passed yet"`) so it never reads `0 od 0`. VoiceOver and `Zašto?` read the same numbers (shipped by FL-Q3). | The accepted week board's `od 7` for the running week (`Q14`) |
 | **4** | Still night on Home (`HomeNightStillness`) | **Stays as built:** Night look at any hour, or 21:00 to 07:00 in the Day look. | Confirms FL-N1's reading of Q18 |
 
-Still open: Q11 (FL-L1 to FL-L3 stay deferred).
+**Answered from the D01 bottle study (Product Owner, `2026-12-23`, question cards; never re-ask)**
+
+| ID | Question | Answer | Changes |
+|---|---|---|---|
+| **Q11, control** | How to correct a bottle amount | **Presets with fine steps:** 30, 60, 90, 120, 150, 180, with -5 and +5 beside the number. The amount comes first, Save is always in view, and time, contents, method and note are rows below. One line under a changed amount says what it was and that the next bottle stays the same. No amount stays apart from zero. | The amount below time, method and contents; Save at the end of the scroll |
+| **Q11, Undo** | Buttons after a correction | **None**, as in `FD #30`. An edit never changes the usual amount. | Nothing in the app |
+| **FL-L2 scope** | Edit sheets that share the code | **Only a saved bottle gets the new layout** (shipped by FL-L2). Diaper, sleep and tummy time stay as they are; a nursing entry switched to a bottle gets the new control in today's sheet. The time row holds the full time control with its slider and older date. | - |
+
+The study is `D01-chosen-presets.html` (on the Product Owner's Mac, outside the repo), SHA-256 `61514a516e4766fba7feb3dc2299779ee1c0cbc50f85a4b58e8fd842d58bae61`. FL-L3 brings the same control to the detailed entry.
+
+Nothing in §5 is open.
 
 Q4 in FL-H5 covers the controls and the hedgehog. The studies' side-by-side layout and the night stillness stay with FL-N1.
 
@@ -167,7 +177,7 @@ Rows marked **Answered** are decided: see §1. Nothing else here is approved. Th
 | Q8 | Warm cream night clock? | **Answered `2026-12-21`, see §1.** Was proposed: Try it as a token, checked for contrast and glare on a real iPhone | FL-N1 | `#D2CEC4` |
 | Q9 | Which open `FD #28` PRs (M2, M3, M5, M6) still ship, and does a save ripple the water by day? | **Answered `2026-12-21`, see §1.** Was proposed: FL-M1B owns the greeting on Home and tries the ripple; the others stay queued for daytime | FL-M1B | M1 and M4 are merged, the rest are not built |
 | Q10 | Do the later `FD #29` stages (character bible, Rive audit, rigging) continue? | **Answered `2026-12-21`, see §1.** Was proposed: Pause them until First Light is on the phone | FL-M1A, FL-M1B | `ADR-041` stays Proposed |
-| Q11 | Undo for a correction, and the detailed bottle control (D01) | None yet: the study is not chosen | FL-L1 to FL-L3 | No buttons after an edit |
+| Q11 | Undo for a correction, and the detailed bottle control (D01) | **Answered `2026-12-23`, see §1.** | FL-L1 to FL-L3 | No buttons after an edit |
 | Q12 | Zapisi: single day with arrows or continuous days? Care row? Row layout? Order at the same minute? | **Answered `2026-12-22`, see §1.** Was proposed: Keep older days reachable by scrolling, keep the care row and today's rows, and use the History brief's rule for equal times: the touched category first, then a fixed order by entry | FL-Z1, FL-Z2 | Unchanged |
 | Q13 | Ritam: the study turns the night dial so 18 is on top | **Answered `2026-12-22`, see §1.** Was proposed: Keep midnight on top, so the clock always reads the same way | FL-R1 | 00 on top |
 | Q14 | Weekly facts as numbers or a sentence? | **Answered `2026-12-22`, see §1.** Was proposed: Numbers, with the counts always shown | FL-R2 | Sentence and rings |
@@ -197,7 +207,7 @@ Copy this table into the PR and the handoff:
 
 ## 7. Order of work
 
-`P1` (this PR) → **`FL-H5`** → `FL-F1` → `FL-F2` → `FL-M1A` → `FL-M1B` → `FL-N1` → `FL-L1` to `FL-L3` (or deferred while D01 is open) → `FL-Z1` → `FL-Z2` → `FL-R1` → `FL-R2` → final audit.
+`P1` (this PR) → **`FL-H5`** → `FL-F1` → `FL-F2` → `FL-M1A` → `FL-M1B` → `FL-N1` → `FL-L1` to `FL-L3` (D01 answered on `2026-12-23`; L1 and L2 are one PR) → `FL-Z1` → `FL-Z2` → `FL-R1` → `FL-R2` → final audit.
 
 **FL-H5 · Wide pad and open Home** is new. It goes first so the first-launch work builds on the final pads.
 
