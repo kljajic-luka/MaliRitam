@@ -167,7 +167,7 @@ jobs:
 
       - name: Install verified Swift 6 toolchain & SQLite dev headers
         if: needs.fast-guardrails.outputs.ios_changed == 'true'
-        uses: tryswift/setup-swift@ce5fe39afee72fd792fabab6db8ec3005962daf7
+        uses: tryswift/setup-swift@8878a700c23da36ceec2cc4951e23013277683eb
         with:
           swift-version: "6.3.2"
           cache: true
